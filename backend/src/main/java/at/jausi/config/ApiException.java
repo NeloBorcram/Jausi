@@ -1,0 +1,41 @@
+package at.jausi.config;
+
+import java.util.List;
+import org.springframework.http.HttpStatus;
+
+/** An expected API error; {@link ApiExceptionHandler} turns it into the contract's error format. */
+public class ApiException extends RuntimeException {
+    private final HttpStatus status;
+    private final String code;
+    private final List<ApiError.FieldReason> fields;
+
+    public ApiException(HttpStatus status, String code, String message, List<ApiError.FieldReason> fields) {
+        super(message);
+        this.status = status;
+        this.code = code;
+        this.fields = List.copyOf(fields);
+    }
+
+    /** 400 VALIDATION for a single field with a reason code from the contract. */
+    public static ApiException validation(String field, String reason) {
+        return new ApiException(HttpStatus.BAD_REQUEST, "VALIDATION", "Invalid input.",
+            List.of(new ApiError.FieldReason(field, reason)));
+    }
+
+    public static ApiException conflict(String message) {
+        return new ApiException(HttpStatus.CONFLICT, "CONFLICT", message, List.of());
+    }
+
+    /** 404 NOT_FOUND, also for resources of other accounts (docs/api.md). */
+    public static ApiException notFound(String message) {
+        return new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", message, List.of());
+    }
+
+    public HttpStatus status() {
+        return status;
+    }
+
+    public ApiError body() {
+        return ApiError.of(code, getMessage(), fields);
+    }
+}
