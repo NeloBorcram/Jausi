@@ -1,53 +1,54 @@
 /**
- * Matching: Abgleich der Rezepte mit dem aktuellen Vorrat (docs/api.md#matching).
+ * Matching: compares recipes with the current pantry (docs/api.md#matching).
  *
- * Reine Funktion ohne Netz, Speicher oder Oberfläche (NFR-05, ADR-0005).
- * Fehlend ist jede Zutat eines Rezepts, die nicht im Vorrat steht; Mengen
- * spielen keine Rolle. Jedes übergebene Rezept erscheint genau einmal im Ergebnis.
+ * Pure function without network, storage or UI (NFR-05, ADR-0005).
+ * An ingredient is missing if it belongs to the recipe but is not in the
+ * pantry; quantities do not matter. Every given recipe appears exactly once
+ * in the result.
  */
 
-export interface MatchingRezept {
-  rezeptId: number;
+export interface MatchingRecipe {
+  recipeId: number;
   name: string;
-  zutatIds: number[];
+  ingredientIds: number[];
 }
 
-export interface MatchingErgebnis {
-  rezeptId: number;
+export interface MatchingResult {
+  recipeId: number;
   name: string;
-  anzahlFehlend: number;
-  fehlendeZutatIds: number[];
+  missingCount: number;
+  missingIngredientIds: number[];
 }
 
 /**
- * Berechnet je Rezept die fehlenden Zutaten und ihre Anzahl (US-09).
- * `anzahlFehlend` ist gleich `fehlendeZutatIds.length`.
+ * Computes the missing ingredients and their count per recipe (US-09).
+ * `missingCount` equals `missingIngredientIds.length`.
  */
-export function berechneMatching(
-  rezepte: MatchingRezept[],
-  vorrat: Set<number>,
-): MatchingErgebnis[] {
-  return rezepte.map((rezept) => {
-    // Set entfernt doppelte Zutat-IDs; die Reihenfolge des Rezepts bleibt erhalten.
-    const fehlend = [...new Set(rezept.zutatIds)].filter(
-      (zutatId) => !vorrat.has(zutatId),
+export function computeMatching(
+  recipes: MatchingRecipe[],
+  pantry: Set<number>,
+): MatchingResult[] {
+  return recipes.map((recipe) => {
+    // The Set removes duplicate ingredient IDs; the recipe's order is kept.
+    const missing = [...new Set(recipe.ingredientIds)].filter(
+      (ingredientId) => !pantry.has(ingredientId),
     );
     return {
-      rezeptId: rezept.rezeptId,
-      name: rezept.name,
-      anzahlFehlend: fehlend.length,
-      fehlendeZutatIds: fehlend,
+      recipeId: recipe.recipeId,
+      name: recipe.name,
+      missingCount: missing.length,
+      missingIngredientIds: missing,
     };
   });
 }
 
 /**
- * Filter „nur vollständig passende Rezepte“ (US-08): behält nur Ergebnisse
- * ohne fehlende Zutat. Ein leeres Ergebnis bedeutet „Keine Rezepte mit allen
- * Zutaten vorhanden“.
+ * Filter "only fully matching recipes" (US-08): keeps only results without a
+ * missing ingredient. An empty result means "no recipes with all ingredients
+ * available".
  */
-export function filtereVollstaendigPassende(
-  ergebnisse: MatchingErgebnis[],
-): MatchingErgebnis[] {
-  return ergebnisse.filter((ergebnis) => ergebnis.anzahlFehlend === 0);
+export function filterFullyMatching(
+  results: MatchingResult[],
+): MatchingResult[] {
+  return results.filter((result) => result.missingCount === 0);
 }

@@ -1,41 +1,41 @@
 import { describe, expect, it } from "vitest";
 import {
-  berechneMatching,
-  filtereVollstaendigPassende,
-  type MatchingErgebnis,
+  computeMatching,
+  filterFullyMatching,
+  type MatchingResult,
 } from "./matching";
-import { ladeTestfaelle, type Testfall } from "./testfaelle";
+import { loadTestCases, type TestCase } from "./testCases";
 
-const testfaelle = ladeTestfaelle();
+const testCases = loadTestCases();
 
-/** Ergebnis in lesbare, reihenfolgeunabhängige Form bringen (Namen statt IDs). */
-function lesbar(ergebnisse: MatchingErgebnis[], fall: Testfall) {
-  return ergebnisse
-    .map((e) => ({
-      name: e.name,
-      anzahlFehlend: e.anzahlFehlend,
-      fehlendeZutaten: e.fehlendeZutatIds
-        .map((id) => fall.zutatName.get(id) ?? `unbekannte ID ${id}`)
+/** Brings a result into a readable, order-independent form (names instead of IDs). */
+function readable(results: MatchingResult[], testCase: TestCase) {
+  return results
+    .map((r) => ({
+      name: r.name,
+      missingCount: r.missingCount,
+      missingIngredients: r.missingIngredientIds
+        .map((id) => testCase.ingredientName.get(id) ?? `unknown ID ${id}`)
         .sort((a, b) => a.localeCompare(b, "de")),
     }))
     .sort((a, b) => a.name.localeCompare(b.name, "de"));
 }
 
-function erwartetLesbar(fall: Testfall) {
-  return fall.erwartet
+function expectedReadable(testCase: TestCase) {
+  return testCase.expected
     .map((e) => ({
       name: e.name,
-      anzahlFehlend: e.fehlendeZutaten.length,
-      fehlendeZutaten: [...e.fehlendeZutaten].sort((a, b) =>
+      missingCount: e.missingIngredients.length,
+      missingIngredients: [...e.missingIngredients].sort((a, b) =>
         a.localeCompare(b, "de"),
       ),
     }))
     .sort((a, b) => a.name.localeCompare(b.name, "de"));
 }
 
-describe("Testfälle aus matching-testfaelle.csv", () => {
-  it("enthält alle 13 Fälle", () => {
-    expect(testfaelle.map((f) => f.id)).toEqual(
+describe("test cases from matching-cases.csv", () => {
+  it("contains all 13 cases", () => {
+    expect(testCases.map((c) => c.id)).toEqual(
       Array.from(
         { length: 13 },
         (_, i) => `M${String(i + 1).padStart(2, "0")}`,
@@ -44,60 +44,60 @@ describe("Testfälle aus matching-testfaelle.csv", () => {
   });
 });
 
-describe("berechneMatching – Fälle aus matching-testfaelle.csv (US-09, NFR-05)", () => {
+describe("computeMatching – cases from matching-cases.csv (US-09, NFR-05)", () => {
   it.each(
-    testfaelle
-      .filter((f) => !f.nurVollstaendigPassende)
-      .map((f) => [`${f.id}: ${f.beschreibung} (${f.bezug})`, f] as const),
-  )("%s", (_titel, fall) => {
-    const ergebnis = berechneMatching(fall.rezepte, fall.vorrat);
+    testCases
+      .filter((c) => !c.onlyFullyMatching)
+      .map((c) => [`${c.id}: ${c.description} (${c.reference})`, c] as const),
+  )("%s", (_title, testCase) => {
+    const results = computeMatching(testCase.recipes, testCase.pantry);
 
-    expect(lesbar(ergebnis, fall)).toEqual(erwartetLesbar(fall));
-    for (const e of ergebnis) {
-      expect(e.anzahlFehlend).toBe(e.fehlendeZutatIds.length);
-      const rezept = fall.rezepte.find((r) => r.name === e.name);
-      expect(e.rezeptId).toBe(rezept?.rezeptId);
+    expect(readable(results, testCase)).toEqual(expectedReadable(testCase));
+    for (const r of results) {
+      expect(r.missingCount).toBe(r.missingIngredientIds.length);
+      const recipe = testCase.recipes.find((rec) => rec.name === r.name);
+      expect(r.recipeId).toBe(recipe?.recipeId);
     }
   });
 });
 
-describe("filtereVollstaendigPassende – Filter „nur vollständig passende“ aus matching-testfaelle.csv (US-08)", () => {
+describe('filterFullyMatching – filter "only fully matching" from matching-cases.csv (US-08)', () => {
   it.each(
-    testfaelle
-      .filter((f) => f.nurVollstaendigPassende)
-      .map((f) => [`${f.id}: ${f.beschreibung} (${f.bezug})`, f] as const),
-  )("%s", (_titel, fall) => {
-    const ergebnis = filtereVollstaendigPassende(
-      berechneMatching(fall.rezepte, fall.vorrat),
+    testCases
+      .filter((c) => c.onlyFullyMatching)
+      .map((c) => [`${c.id}: ${c.description} (${c.reference})`, c] as const),
+  )("%s", (_title, testCase) => {
+    const results = filterFullyMatching(
+      computeMatching(testCase.recipes, testCase.pantry),
     );
 
-    expect(lesbar(ergebnis, fall)).toEqual(erwartetLesbar(fall));
+    expect(readable(results, testCase)).toEqual(expectedReadable(testCase));
   });
 });
 
-describe("berechneMatching – Randfälle aus den Anforderungen", () => {
-  it("US-09/fachliche Regeln: doppelte Zutat-ID im Rezept zählt nur einmal als fehlend", () => {
-    const ergebnis = berechneMatching(
-      [{ rezeptId: 1, name: "Eierreis", zutatIds: [1, 2, 2] }],
+describe("computeMatching – edge cases from the requirements", () => {
+  it("US-09/business rules: a duplicate ingredient ID in a recipe counts as missing only once", () => {
+    const results = computeMatching(
+      [{ recipeId: 1, name: "Eierreis", ingredientIds: [1, 2, 2] }],
       new Set([1]),
     );
-    expect(ergebnis).toEqual([
+    expect(results).toEqual([
       {
-        rezeptId: 1,
+        recipeId: 1,
         name: "Eierreis",
-        anzahlFehlend: 1,
-        fehlendeZutatIds: [2],
+        missingCount: 1,
+        missingIngredientIds: [2],
       },
     ]);
   });
 
-  it("NFR-05/ADR-0005 reine Funktion: Eingaben bleiben unverändert", () => {
-    const rezepte = [{ rezeptId: 1, name: "Eierreis", zutatIds: [1, 2] }];
-    const vorrat = new Set([1]);
-    berechneMatching(rezepte, vorrat);
-    expect(rezepte).toEqual([
-      { rezeptId: 1, name: "Eierreis", zutatIds: [1, 2] },
+  it("NFR-05/ADR-0005 pure function: inputs stay unchanged", () => {
+    const recipes = [{ recipeId: 1, name: "Eierreis", ingredientIds: [1, 2] }];
+    const pantry = new Set([1]);
+    computeMatching(recipes, pantry);
+    expect(recipes).toEqual([
+      { recipeId: 1, name: "Eierreis", ingredientIds: [1, 2] },
     ]);
-    expect([...vorrat]).toEqual([1]);
+    expect([...pantry]).toEqual([1]);
   });
 });
