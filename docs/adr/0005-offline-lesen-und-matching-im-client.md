@@ -10,7 +10,7 @@ informiert: ["Manuela", "Alex"]
 
 ## Kontext und Fragestellung
 
-[ADR-0002](0002-architekturstil-client-server.md) macht Jausi zu einer Client-Server-Web-App. Dort liegt das Matching auf dem Server, und Offline-Nutzung folgt erst nach dem MVP. Am 23.11.2026 hat Manuel eine PWA mit begrenztem Offline-Modus vorgeschlagen: bereits geladene Rezepte und den Vorrat ohne Verbindung lesen, das Matching lokal rechnen und alle anderen Funktionen nur online anbieten ([T2](../teamfragen.md#entschieden)). Jausi wird in der Küche und beim Einkaufen genutzt, also oft ohne gutes Netz (AF-4, AF-5).
+[ADR-0002](0002-architekturstil-client-server.md) macht Jausi zu einer Client-Server-Web-App. Dort liegt das Matching auf dem Server, und Offline-Nutzung folgt erst nach dem MVP. Am 23.11.2026 hat Manuel eine PWA mit begrenztem Offline-Modus vorgeschlagen: bereits geladene Rezepte und den Vorrat ohne Verbindung lesen, das Matching lokal rechnen und alle anderen Funktionen nur online anbieten ([T2](../team/teamfragen.md#entschieden)). Jausi wird in der Küche und beim Einkaufen genutzt, also oft ohne gutes Netz (AF-4, AF-5).
 
 Die Frage ist, ob das ins MVP kommt und wo das Matching dann läuft. Diese Entscheidung betrifft nicht die Installation auf dem Startbildschirm, Änderungen ohne Verbindung oder eine Synchronisierung.
 

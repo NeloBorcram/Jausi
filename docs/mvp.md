@@ -1,54 +1,52 @@
 # MVP-Scope
 
-## Ziel
-
-Ein Nutzer erfasst vorhandene Zutaten und eigene Rezepte. Jausi zeigt, welche Rezepte zu den vorhandenen Zutaten passen und welche Zutaten fehlen. Der Umfang soll für ein vierköpfiges Team innerhalb des Semesterprojekts realistisch bleiben.
+> **Kurzfassung:** Vorrat und eigene Rezepte erfassen; Jausi zeigt passende Rezepte und fehlende Zutaten. Mengen, eigene Zutaten und AI bleiben draußen. Die Demo ist die spätere Abnahme.
 
 ## ✅ Im MVP enthalten
 
-- Konto: mit E-Mail-Adresse und Passwort anlegen, an- und abmelden und löschen; die Daten sind auf jedem Gerät verfügbar.
-- Datenschutzerklärung und Impressum (im MVP als Platzhalter), ohne Anmeldung erreichbar.
-- Zutatenkatalog: fest vorgegeben, vom Team von Hand gepflegt und für alle Konten gleich; passende Zutaten werden beim Tippen vorgeschlagen.
+- Konto mit E-Mail und Passwort: anlegen, an- und abmelden, löschen.
+- Datenschutzerklärung und Impressum, ohne Anmeldung erreichbar.
+- Fester Zutatenkatalog mit Vorschlägen beim Tippen.
 - Vorrat: Zutaten aus dem Katalog hinzufügen und entfernen.
-- Rezeptarchiv: Rezepte anlegen, anzeigen, bearbeiten und nach Bestätigung löschen.
-- Matching mit dem Vorrat: Anzahl fehlender Zutaten je Rezept im Archiv, Filter für vollständig passende Rezepte, fehlende Zutaten in den Rezeptdetails.
-- Dauerhafte Speicherung je Konto auf dem Server.
-- Eingabevalidierung und verständliche Hinweise bei leerem Vorrat oder Archiv und ohne Internetverbindung.
-- Ohne Verbindung: Vorrat, Archiv mit Matching und Rezeptdetails mit dem Stand der letzten Verbindung lesen; Änderungen nur online.
-- Bedienung im Browser des Smartphones, auf Android und iPhone.
+- Rezepte: anlegen, anzeigen, bearbeiten, nach Bestätigung löschen.
+- Matching: fehlende Zutaten je Rezept, Filter für vollständig passende Rezepte.
+- Speicherung auf dem Server, Eingabevalidierung, Hinweise bei leeren Listen.
+- Ohne Internet den letzten Stand lesen; Ändern nur online.
+- Smartphone-Browser (Android, iPhone).
 
-Der MVP umfasst aus [requirements.md](requirements.md) die User Stories US-01 bis US-06, US-08, US-09, US-13, US-19, US-23, US-24, US-26, US-30 und US-31, die funktionalen Anforderungen FR-01 bis FR-03, FR-05, FR-06, FR-16, FR-21 und FR-22 sowie die nichtfunktionalen Anforderungen NFR-01, NFR-03 bis NFR-06 und NFR-09. Begriffe wie Zutatenkatalog und Matching sind dort im Abschnitt „Begriffe“ definiert. Spätere Scope-Änderungen sind enthalten (siehe [Entscheidungen der Teamprüfung](#entscheidungen-der-teamprüfung)).
+Der MVP umfasst aus [requirements.md](requirements.md) die User Stories US-01 bis US-06, US-08, US-09, US-13, US-19, US-23, US-24, US-26, US-30 und US-31. Funktional: FR-01 bis FR-03, FR-05, FR-06, FR-16, FR-21 und FR-22. Nichtfunktional: NFR-01, NFR-03 bis NFR-06 und NFR-09.
 
 ## ❌ Außerhalb des MVP
 
-- **Mengen:** Mengenvergleich, Umrechnung von Einheiten, automatische Verbrauchsbuchung.
-- **Eigene Zutaten verwalten:** anlegen mit Duplikatprüfung (US-17, US-18, Should), umbenennen (US-14, Should), unbenutzte löschen (US-15, Could). Zutaten außerhalb des Katalogs können im MVP nur in der Zubereitung stehen.
-- **Konten:** Passwort zurücksetzen (US-25, Should); Sperre nach fehlgeschlagenen Anmeldungen nur, wenn Zeit bleibt.
-- **Bedienkomfort:** Abfrage beim Verlassen ungespeicherter Rezepte (US-32, Should); Notiz zu Zutaten im Vorrat (US-33, Should).
-- **Automatik:** AI-Rezeptgenerierung, Rezeptimporte, Barcode- oder Bilderkennung, Erkennung von Plural- und Schreibvarianten.
-- **Weitere Themen:** Ablaufdaten, Benachrichtigungen, Ernährungs- und Allergiefilter.
-- **Weitere Should/Could-Stories (nach dem MVP):** Suche (US-07), Filter „höchstens zwei fehlende Zutaten“ (US-10), Favoriten (US-11), Einkaufsliste (US-12) und Abhaken beim Einkaufen (US-20), Kategorien für Zutaten und Rezepte (US-21, US-22), Abschnitte in der Zubereitung (US-16).
-- **Später (nach dem Kurs):** siehe Abschnitt „Für später vorgemerkt“.
-- **Should-NFRs:** Leistungsziele NFR-02, NFR-07, NFR-08 und Lesbarkeit NFR-10 werden gemessen und dokumentiert, wenn im Kurs Zeit bleibt; sie sind keine Abnahmebedingung.
+- **Mengen:** Mengenvergleich, Einheiten umrechnen, Verbrauch buchen.
+- **Eigene Zutaten** anlegen, umbenennen, löschen.
+- **Konten:** Passwort zurücksetzen, Anmeldesperre.
+- **Komfort:** Abfrage bei ungespeicherten Rezepten, Notiz im Vorrat.
+- **Automatik:** AI-Rezepte, Importe, Barcode- und Bilderkennung.
+- **Sonstiges:** Ablaufdaten, Benachrichtigungen, Ernährungsfilter.
+- **Weitere Stories:** Suche, Favoriten, Einkaufsliste, Kategorien.
+- **Should-NFRs** messen, wenn Zeit bleibt.
+
+Prioritäten und IDs stehen in requirements.md.
 
 ## 🗂️ Für später vorgemerkt
 
-Legitime Funktionen für Jausi, die bewusst nicht im Rahmen des Kurses umgesetzt werden. Sie sind dokumentiert, damit sie nicht jedes Mal neu diskutiert werden; aufgenommen werden sie nur durch eine ausdrückliche Entscheidung des Teams.
+Nur per ausdrücklicher Teamentscheidung im Kurs.
 
 | Funktion | Bezug | Warum später |
 | --- | --- | --- |
-| Eigene App für Android und iPhone | [architecture.md](architecture.md) | Die Web-App deckt beide Plattformen ab; eine App nutzt später dieselbe Server-API. |
-| Jausi auf dem Startbildschirm installieren (Manifest, Icon) | [ADR-0005](adr/0005-offline-lesen-und-matching-im-client.md) | Offline-Lesen funktioniert auch im Browser-Tab; die Installation schützt die lokale Kopie auf dem iPhone besser. |
-| Daten exportieren | US-29 | Recht auf Datenübertragbarkeit; bis dahin erfüllt das Team Anfragen von Hand. |
-| Einkaufsliste ohne Internet | US-28 | Setzt die Einkaufsliste (US-12, Could) und Offline-Fähigkeit voraus. |
-| Verbrauchsstatistik | US-27 | Braucht über längere Zeit gesammelte Daten. |
-| Zutatenkatalog aus einer externen Quelle | [requirements.md](requirements.md#bekannte-einschränkungen-und-risiken) | Lizenz, Umfang und deutsche Bezeichnungen müssten erst geprüft werden. |
-| Ernährungsmerkmale wie vegan oder vegetarisch je Zutat, für Rezepte abgeleitet | [datenmodell.md](datenmodell.md#entitäten) | Verlangt einen feineren Katalog (Brot, Pesto oder Brühe sind je nach Produkt verschieden). Allergene wie glutenfrei oder laktosefrei nur mit großer Vorsicht, weil falsche Angaben gesundheitlich gefährlich sind. |
-| Synchronisierung, gemeinsame Haushalte | – | Mehrere Personen an denselben Daten bringen Rechte und Konflikte mit sich. |
+| Eigene App für Android und iPhone | architecture.md | Die Web-App deckt beide ab. |
+| Installation auf dem Startbildschirm | ADR-0005 | Offline-Lesen klappt auch im Browser-Tab. |
+| Daten exportieren | US-29 | Bis dahin erfüllt das Team Anfragen von Hand. |
+| Einkaufsliste ohne Internet | US-28 | Braucht erst die Einkaufsliste (US-12). |
+| Verbrauchsstatistik | US-27 | Braucht lange gesammelte Daten. |
+| Zutatenkatalog aus externer Quelle | requirements.md | Lizenz und deutsche Bezeichnungen ungeprüft. |
+| Ernährungsmerkmale wie vegan je Zutat | datenmodell.md | Braucht feineren Katalog; falsche Allergenangaben sind gefährlich. |
+| Synchronisierung, gemeinsame Haushalte | – | Rechte und Konflikte bei geteilten Daten. |
 
 ## 🎬 Geplanter vollständiger Demo-Anwendungsfall
 
-Dieser Ablauf beschreibt die spätere Produktabnahme und deckt die Anwendungsfälle AF-6 und AF-1 bis AF-3 aus [requirements.md](requirements.md) ab. In Phase 1 wird seine Eindeutigkeit geprüft; die Software wird noch nicht umgesetzt oder getestet.
+Deckt AF-1 bis AF-3 und AF-6 ab.
 
 > **Voraussetzung:** Jausi läuft im Browser eines dokumentierten Smartphone-Testgeräts; ein zweites Gerät mit Browser, etwa ein Laptop, steht bereit. Es gibt noch kein Konto. Der Zutatenkatalog enthält unter anderem Reis, Tomate und Ei.
 
@@ -63,26 +61,28 @@ Dieser Ablauf beschreibt die spätere Produktabnahme und deckt die Anwendungsfä
 
 ## ☑️ Definition of Done für Phase 1
 
-Abgehakt sind nur Punkte, die sich anhand der Dokumente nachprüfen lassen. Die übrigen bestätigt das Team.
+Abgehakt ist nur, was die Dokumente belegen.
 
-- [x] Ein anderer Entwickler versteht Produktziel, Problem und Zielgruppe ohne wesentliche Rückfragen.
-- [x] Mindestens 8–10 User Stories liegen vor; jede Must-Story hat überprüfbare Akzeptanzkriterien.
-- [x] Funktionale und mindestens drei relevante nichtfunktionale Anforderungen sind eindeutig und priorisiert.
-- [x] MVP und spätere Erweiterungen sind klar getrennt; mindestens ein vollständiger demonstrierbarer Anwendungsfall ist beschrieben.
-- [x] Zwei unterschiedliche AI-Anwendungen sind mit Eingaben, Ergebnissen und kritischer Bewertung dokumentiert: Anforderungsgenerierung und Prüfung auf Widersprüche, Lücken und Unklarheiten.
-- [x] Die fünf gepflegten Dokumente (README, Anforderungen, MVP-Scope, AI-Einsatz, Personas) sind konsistent; das Team hat die noch offenen fachlichen Punkte geprüft und seine Entscheidungen dokumentiert.
-
-Stand der Phasen: [kursvorgaben.md](kursvorgaben.md); Implementierungsstand: [implementation.md](implementation.md).
+- [x] Ein anderer Entwickler versteht Ziel, Problem und Zielgruppe ohne wesentliche Rückfragen.
+- [x] Mindestens 8–10 User Stories; jede Must-Story hat prüfbare Akzeptanzkriterien.
+- [x] Funktionale und mindestens drei nichtfunktionale Anforderungen sind eindeutig und priorisiert.
+- [x] MVP und Erweiterungen sind getrennt; ein vollständiger demonstrierbarer Anwendungsfall ist beschrieben.
+- [x] Zwei AI-Anwendungen sind mit Eingaben, Ergebnissen und kritischer Bewertung dokumentiert: Anforderungen erzeugen und auf Widersprüche, Lücken, Unklarheiten prüfen.
+- [x] Die fünf gepflegten Dokumente sind konsistent; das Team hat offene Punkte geprüft und entschieden.
 
 ## Geplante spätere Produktabnahme
 
 - [ ] Alle Must-Stories erfüllen ihre Akzeptanzkriterien.
-- [ ] Die nichtfunktionalen Must-Anforderungen wurden geprüft; Ergebnisse und Testgerät werden dokumentiert.
+- [ ] Nichtfunktionale Must-Anforderungen sind geprüft; Ergebnisse und Testgerät dokumentiert.
 - [ ] Matching-Tests decken vollständige, teilweise und fehlende Übereinstimmung sowie leeren Vorrat ab.
 - [ ] Ein anderes Teammitglied hat die Umsetzung geprüft.
-- [ ] Die fünf gepflegten Dokumente sind konsistent und aktuell; bekannte Einschränkungen sind dokumentiert.
-- [ ] Installation, Start und Testausführung sind im README nachvollziehbar beschrieben.
+- [ ] Die gepflegten Dokumente sind aktuell; bekannte Einschränkungen sind dokumentiert.
+- [ ] Installation, Start und Tests sind im README nachvollziehbar beschrieben.
 
 ## Entscheidungen der Teamprüfung
 
-Das Team hat die offenen Punkte vom 09.11.2026 geprüft und Phase 1 am 13.11.2026 bestätigt; die Entscheidungen sind in [requirements.md](requirements.md) eingearbeitet. Danach wurden Nutzungskontext und Konten mit [ADR-0002](adr/0002-architekturstil-client-server.md) geändert und am 02.12.2026 Offline-Lesen mit [ADR-0005](adr/0005-offline-lesen-und-matching-im-client.md) ins MVP aufgenommen (Manuels Vorschlag, T2). Zwischenstände stehen im [AI-Protokoll](ai-usage.md#protokoll) und in der Git-Historie.
+| Entscheidung | Quelle |
+| --- | --- |
+| Phase 1 am 13.11.2026 bestätigt | requirements.md |
+| Nutzungskontext und Konten geändert | ADR-0002 |
+| Offline-Lesen im MVP (02.12.2026, Vorschlag Manuel) | ADR-0005, T2 |

@@ -1,32 +1,33 @@
 # Anforderungen und User Stories
 
-> [!NOTE]
-> Phase 1, am 13.11.2026 vom Team bestätigt. Spätere Scope-Änderungen sind eingearbeitet; Liste in [mvp.md](mvp.md#entscheidungen-der-teamprüfung).
+**Kurzfassung:** Jausi verbindet Vorrat und Rezeptarchiv und zeigt, was mit vorhandenen Zutaten kochbar ist.
+Hier stehen Anwendungsfälle, Begriffe, fachliche Regeln, User Stories mit Akzeptanzkriterien sowie funktionale und nichtfunktionale Anforderungen.
+Die Must-Stories bilden den MVP. Spätere Scope-Änderungen sind eingearbeitet, Liste in [mvp.md](mvp.md#entscheidungen-der-teamprüfung).
 
 **Inhalt:** [Kontext](#kontext) · [Anwendungsfälle](#wichtigste-anwendungsfälle) · [Begriffe](#begriffe) · [Fachliche Regeln](#fachliche-regeln) · [User Stories](#user-stories-mit-akzeptanzkriterien) · [Funktionale Anforderungen](#funktionale-anforderungen) · [Nichtfunktionale Anforderungen](#nichtfunktionale-anforderungen) · [Einschränkungen und Risiken](#bekannte-einschränkungen-und-risiken)
 
 ## Kontext
 
-- **Produkt:** Jausi verbindet Lebensmittelvorrat und persönliches Rezeptarchiv und zeigt, was mit vorhandenen Zutaten kochbar ist. Problem und Zahlen stehen im [README](../README.md).
-- **Zielgruppe:** Menschen, die mit vorhandenen Zutaten kochen möchten, primär Studierende. Die Personas Lena (primär), Andrea und Jonas stehen in [personas.md](personas.md). „Nutzer“ in den Stories meint alle Personas.
-- **Nutzung:** hauptsächlich auf dem Smartphone, in der Küche (Was kann ich kochen? Rezept lesen) und beim Einkaufen (Was fehlt? Vorrat ergänzen). Im MVP ist Jausi eine Web-App für den Browser des Smartphones. Mit einem Konto sind die Daten auf jedem Gerät verfügbar; ohne Verbindung sind Vorrat und Rezepte lesbar, Änderungen brauchen eine Verbindung (US-30). Eine eigene App und weitere Offline-Funktionen folgen nach dem MVP.
-- **Rahmen:** Semesterprojekt eines vierköpfigen Teams mit kleinem MVP. Architekturstil: Web-App mit Server und Konten ([ADR-0002](adr/0002-architekturstil-client-server.md)), lesbar ohne Verbindung ([ADR-0005](adr/0005-offline-lesen-und-matching-im-client.md)).
+- **Produkt:** Jausi verbindet Lebensmittelvorrat und persönliches Rezeptarchiv. Problem und Zahlen stehen im [README](../README.md).
+- **Zielgruppe:** Menschen, die mit vorhandenen Zutaten kochen wollen, vor allem Studierende. Personas Lena (primär), Andrea und Jonas in [personas.md](personas.md); „Nutzer“ meint alle.
+- **Nutzung:** meist auf dem Smartphone, in der Küche und beim Einkaufen. Im MVP ist Jausi eine Web-App im Browser. Mit Konto sind die Daten auf jedem Gerät verfügbar. Ohne Verbindung sind Vorrat und Rezepte lesbar, Änderungen brauchen eine Verbindung. Eine eigene App folgt erst nach dem MVP.
+- **Rahmen:** Semesterprojekt von vier Personen mit kleinem MVP. Architekturstil: Web-App mit Server und Konten, lesbar ohne Verbindung ([ADR-0002](adr/0002-architekturstil-client-server.md), [ADR-0005](adr/0005-offline-lesen-und-matching-im-client.md)).
 
 ## Wichtigste Anwendungsfälle
 
-Jeder Anwendungsfall beschreibt, wer wann warum handelt und was danach gilt. Jede User Story gehört zu mindestens einem Anwendungsfall.
+Jede User Story gehört zu mindestens einem Anwendungsfall.
 
 | ID | Anwendungsfall | Persona | Auslöser | Ergebnis | User Stories | Im MVP |
 | --- | --- | --- | --- | --- | --- | --- |
-| AF-1 | Vorrat pflegen | alle | nach dem Einkauf oder Kochen | Der Vorrat stimmt mit den Zutaten daheim überein. | US-01–03, US-13–15, US-17, US-18, US-21, US-33 | Teilweise (nur Must-Stories) |
-| AF-2 | Rezepte sammeln | Jonas | ein neues Gericht gekocht oder entdeckt | Das Rezept ist im Archiv und wiederauffindbar. | US-04–07, US-11, US-13, US-17–19, US-22, US-32 | Teilweise (nur Must-Stories) |
-| AF-3 | Was kann ich kochen? | Lena | Hunger, Blick in den Kühlschrank | Ein Rezept ist gewählt, dessen Zutaten alle vorhanden sind. | US-08, US-09 | Ja, vollständig (Hauptanwendungsfall) |
-| AF-4 | Einkauf planen | Andrea | vor dem Wocheneinkauf | Sie weiß, welche Zutaten sie für welche Rezepte nachkaufen muss. | US-09, US-10, US-12, US-20, US-28 | Teilweise (nur Must-Story US-09) |
-| AF-5 | Nach Rezept kochen | alle | am Herd, Smartphone in der Hand | Das Gericht ist zubereitet, ohne lange im Rezept zu suchen. | US-05, US-16, US-30 | Teilweise (nur Must-Stories US-05, US-30) |
-| AF-6 | Konto nutzen | alle | erster Start, neues Gerät oder keine Verbindung | Die Person kommt an ihre eigenen Daten und kann sie mitnehmen. | US-23–26, US-29–31 | Teilweise (nur Must-Stories) |
-| AF-7 | Verbrauch nachvollziehen | Andrea | Rückblick auf die letzten Wochen | Sie weiß, welche Zutaten sie oft kauft und verbraucht. | US-27 | Nein |
+| AF-1 | Vorrat pflegen | alle | nach Einkauf oder Kochen | Vorrat stimmt mit den Zutaten daheim überein. | US-01–03, US-13–15, US-17, US-18, US-21, US-33 | Teilweise |
+| AF-2 | Rezepte sammeln | Jonas | neues Gericht gekocht oder entdeckt | Rezept ist im Archiv und auffindbar. | US-04–07, US-11, US-13, US-17–19, US-22, US-32 | Teilweise |
+| AF-3 | Was kann ich kochen? | Lena | Hunger, Blick in den Kühlschrank | Ein Rezept ist gewählt, dessen Zutaten alle da sind. | US-08, US-09 | Ja (Hauptanwendungsfall) |
+| AF-4 | Einkauf planen | Andrea | vor dem Wocheneinkauf | Sie weiß, was sie für welche Rezepte nachkaufen muss. | US-09, US-10, US-12, US-20, US-28 | Teilweise |
+| AF-5 | Nach Rezept kochen | alle | am Herd, Smartphone in der Hand | Gericht ist zubereitet, ohne langes Suchen im Rezept. | US-05, US-16, US-30 | Teilweise |
+| AF-6 | Konto nutzen | alle | erster Start, neues Gerät, keine Verbindung | Die Person kommt an ihre Daten und kann sie mitnehmen. | US-23–26, US-29–31 | Teilweise |
+| AF-7 | Verbrauch nachvollziehen | Andrea | Rückblick auf die letzten Wochen | Sie weiß, was sie oft kauft und verbraucht. | US-27 | Nein |
 
-AF-6 (Konto) ist die Voraussetzung für alle anderen; AF-1 und AF-2 sind die Voraussetzung für den Hauptanwendungsfall AF-3:
+„Teilweise“ heißt: nur die Must-Stories laut [Story Map](#story-map). AF-6 ist Voraussetzung für alle anderen, AF-1 und AF-2 für AF-3:
 
 ```mermaid
 flowchart LR
@@ -42,22 +43,22 @@ flowchart LR
 
 ## Begriffe
 
-Die Begriffe gelten verbindlich für alle Projektdokumente; wörtliche Zitate in [ai-usage.md](ai-usage.md) bleiben unverändert.
+Verbindlich für alle Projektdokumente; wörtliche Zitate in [ai-usage.md](ai-usage.md) bleiben unverändert.
 
 | Begriff | Bedeutung | Nicht verwenden |
 | --- | --- | --- |
-| **Zutatenkatalog** | Fest vorgegebene Liste aller Zutaten mit genau einer Schreibweise je Zutat. Das Team pflegt sie von Hand; sie ist für alle Konten gleich. Vorrat und Rezepte verwenden nur Zutaten daraus. Eigene Zutaten anzulegen ist eine spätere Erweiterung (US-17, Should). | Zutatenliste |
+| **Zutatenkatalog** | Vom Team gepflegte, für alle Konten gleiche Liste aller Zutaten, eine Schreibweise je Zutat. Vorrat und Rezepte verwenden nur Zutaten daraus. | Zutatenliste |
 | **Vorrat** | Zutaten aus dem Katalog, die gerade daheim sind, ohne Mengen. | Bestand, Vorratsliste, Inventur, Inventurliste |
-| **Rezept** | Name, mindestens eine Zutat und eine Zubereitung als Freitext; Mengen sind optional und Freitext. | – |
+| **Rezept** | Name, mindestens eine Zutat, Zubereitung als Freitext; Mengen optional als Freitext. | – |
 | **Rezeptarchiv** (kurz: Archiv) | Alle gespeicherten Rezepte. | Rezeptliste, Rezeptsammlung |
-| **Zutatenvorschlag** | Zutat aus dem Katalog, die beim Eintippen angezeigt wird (US-13). Nicht dasselbe wie Matching. | – |
-| **Matching** | Abgleich eines Rezepts mit dem Vorrat: Welche Zutaten sind da, welche fehlen? Mengen zählen nicht. | Rezeptvorschlag |
+| **Zutatenvorschlag** | Zutat aus dem Katalog, die beim Eintippen erscheint. Nicht dasselbe wie Matching. | – |
+| **Matching** | Abgleich eines Rezepts mit dem Vorrat: Welche Zutaten sind da, welche fehlen? Ohne Mengen. | Rezeptvorschlag |
 | **Vollständig passendes Rezept** | Alle Zutaten des Rezepts stehen im Vorrat. | – |
 | **Fehlende Zutat** | Zutat eines Rezepts, die nicht im Vorrat steht. | – |
 | **Favorit** | Vom Nutzer markiertes Rezept (Could). | Lieblingsrezept |
-| **Einkaufsliste** | Zutaten aus dem Katalog, die der Nutzer kaufen will (Could). Abgehakte Zutaten wandern in den Vorrat. | Shoppingliste |
-| **Konto** | Zugang einer Person mit E-Mail-Adresse und Passwort. Vorrat, Rezeptarchiv und Einkaufsliste gehören zu genau einem Konto; der Zutatenkatalog ist für alle gleich. | Account, Profil |
-| **Kategorie** | Vom Nutzer selbst angelegte Gruppe für Zutaten oder Rezepte, etwa „Gemüse“ oder „Frühstück“ (Could). | Tag, Label |
+| **Einkaufsliste** | Zutaten aus dem Katalog, die der Nutzer kaufen will; abgehakte wandern in den Vorrat (Could). | Shoppingliste |
+| **Konto** | Zugang mit E-Mail-Adresse und Passwort. Vorrat, Archiv und Einkaufsliste gehören zu genau einem Konto. | Account, Profil |
+| **Kategorie** | Selbst angelegte Gruppe für Zutaten oder Rezepte, etwa „Gemüse“ oder „Frühstück“ (Could). | Tag, Label |
 
 ```mermaid
 erDiagram
@@ -72,53 +73,53 @@ erDiagram
 ## Fachliche Regeln
 
 **Zutaten**
-- Vorrat und Rezepte verwenden nur Zutaten aus dem Zutatenkatalog. Im MVP ist der Katalog fest: Nutzer können keine Zutaten anlegen, umbenennen oder löschen.
-- Beim Tippen werden alle Zutaten vorgeschlagen, deren Name die Eingabe enthält, ohne Beachtung der Groß-/Kleinschreibung und alphabetisch sortiert.
-- Enthält keine Zutat des Katalogs die Eingabe, erscheint ein Hinweis, und es wird nichts übernommen.
+- Vorrat und Rezepte verwenden nur Zutaten aus dem Zutatenkatalog. Im MVP ist er fest: Nutzer legen keine Zutaten an, benennen keine um und löschen keine.
+- Vorgeschlagen werden alle Zutaten, deren Name die Eingabe enthält, unabhängig von Groß-/Kleinschreibung, alphabetisch sortiert.
+- Passt keine Zutat, erscheint ein Hinweis, und nichts wird übernommen.
 
 **Eigene Zutaten (Should, nach dem MVP)**
-- Fehlt eine Zutat, wird sie neu angelegt, direkt dort übernommen, wo sie eingegeben wurde (Vorrat oder Rezept), und steht danach überall zur Auswahl (US-17).
-- Namen, die sich nur in Groß-/Kleinschreibung oder in Leerzeichen am Rand unterscheiden, gelten als gleich. Dann wird die vorhandene Zutat verwendet; die zuerst eingegebene Schreibweise bleibt (US-18).
-- Ein Zutatenname darf nicht leer sein und nicht nur aus Leerzeichen bestehen.
+- Eine fehlende Zutat wird neu angelegt, dort übernommen, wo sie eingegeben wurde, und steht danach überall zur Auswahl.
+- Namen, die sich nur in Groß-/Kleinschreibung oder Leerzeichen am Rand unterscheiden, gelten als gleich. Dann gilt die vorhandene Zutat mit ihrer ersten Schreibweise.
+- Ein Zutatenname darf nicht leer sein oder nur aus Leerzeichen bestehen.
 
 **Vorrat**
-- Jede Zutat steht höchstens einmal im Vorrat; was nicht darin steht, gilt als nicht vorhanden. Mengen werden nicht erfasst.
-- Eine Zutat im Vorrat kann eine optionale Notiz als Freitext haben, etwa „halbe Packung“ (US-33, Should); sie zählt nicht fürs Matching.
-- Salz, Öl und andere Grundzutaten werden wie alle Zutaten behandelt und nicht automatisch als vorhanden angenommen.
+- Jede Zutat steht höchstens einmal im Vorrat; was fehlt, gilt als nicht vorhanden. Mengen werden nicht erfasst.
+- Eine optionale Notiz als Freitext ist möglich, etwa „halbe Packung“ (Should). Sie zählt nicht fürs Matching.
+- Grundzutaten wie Salz und Öl gelten nicht automatisch als vorhanden.
 
 **Rezepte**
-- Ein Rezept ist gültig mit Name, mindestens einer Zutat und einer nicht leeren Zubereitung (Freitext).
-- Jede Zutat steht höchstens einmal in einem Rezept; erneutes Hinzufügen zeigt einen Hinweis.
-- Rezeptnamen sind eindeutig; Namen, die sich nur in Groß-/Kleinschreibung oder in Leerzeichen am Rand unterscheiden, gelten als gleich.
-- Mengen und Hinweise sind optional und werden je Zutat als Freitext erfasst, etwa „500 g“, „1 Prise“ oder „1 Packung, glutenfrei“.
-- Zutaten, die nicht im Zutatenkatalog stehen, können im MVP nur in der Zubereitung erwähnt werden; sie zählen nicht fürs Matching.
+- Gültig ist ein Rezept mit Name, mindestens einer Zutat und nicht leerer Zubereitung.
+- Jede Zutat steht höchstens einmal im Rezept; erneutes Hinzufügen zeigt einen Hinweis.
+- Rezeptnamen sind eindeutig; Groß-/Kleinschreibung und Leerzeichen am Rand zählen nicht.
+- Mengen und Hinweise sind optional, je Zutat als Freitext, etwa „500 g“ oder „1 Packung, glutenfrei“.
+- Zutaten außerhalb des Katalogs lassen sich im MVP nur in der Zubereitung erwähnen und zählen nicht fürs Matching.
 
 **Anzeige und Speichern**
-- Vorrat und Archiv sind alphabetisch sortiert, ohne Beachtung der Groß-/Kleinschreibung.
-- Das Archiv zeigt bei jedem Rezept, ob alle Zutaten vorhanden sind oder wie viele fehlen.
-- Änderungen am Vorrat werden sofort gespeichert. Rezepte werden mit „Speichern“ gesichert. Wer ein Rezept mit ungespeicherten Änderungen verlässt, bekommt eine Sicherheitsabfrage (US-32, Should).
+- Vorrat und Archiv sind alphabetisch sortiert, unabhängig von Groß-/Kleinschreibung.
+- Das Archiv zeigt je Rezept, ob alle Zutaten da sind oder wie viele fehlen.
+- Änderungen am Vorrat werden sofort gespeichert, Rezepte mit „Speichern“. Wer ungespeicherte Änderungen verlässt, bekommt eine Sicherheitsabfrage (Should).
 
 **Matching**
 - Ein Rezept passt vollständig, wenn alle seine Zutaten im Vorrat stehen. Mengen werden nicht geprüft.
-- Änderungen am Vorrat ändern keine Rezepte; das Matching verwendet immer den aktuellen Vorrat.
+- Änderungen am Vorrat ändern keine Rezepte; das Matching nutzt immer den aktuellen Vorrat.
 
 **Konto**
-- Das Konto dient nur der Anmeldung und der Zuordnung der Daten. Profilfunktionen wie Name, Bild oder Einstellungen sind nicht vorgesehen.
-- Die E-Mail-Adresse ist eindeutig, ohne Beachtung der Groß-/Kleinschreibung.
-- Ein Passwort hat mindestens 8 Zeichen.
-- Jede Person sieht und ändert nur Vorrat, Rezepte und Einkaufsliste ihres eigenen Kontos.
+- Das Konto dient nur der Anmeldung und der Zuordnung der Daten, ohne Name, Bild oder Einstellungen.
+- Die E-Mail-Adresse ist eindeutig, unabhängig von Groß-/Kleinschreibung. Ein Passwort hat mindestens 8 Zeichen.
+- Jede Person sieht und ändert nur die Daten ihres eigenen Kontos.
 
 **Einkaufsliste (Could)**
-- Die Einkaufsliste enthält nur Zutaten aus dem Zutatenkatalog.
-- Abgehakte Zutaten werden in den Vorrat übernommen und von der Liste entfernt.
+- Sie enthält nur Zutaten aus dem Katalog. Abgehakte Zutaten wandern in den Vorrat und verlassen die Liste.
 
 ## User Stories mit Akzeptanzkriterien
 
-Die Stories sind nach Anwendungsfall gruppiert. Ein Klick klappt eine Story mit ihren Akzeptanzkriterien (AK) im Format Gegeben / Wenn / Dann auf. Hinweistexte dürfen im Design (Phase 2) umformuliert werden; ihre Aussage bleibt gleich. Alle Stories außer denen zu AF-6 setzen voraus, dass die Person angemeldet ist.
+Ein Klick öffnet eine Story mit ihren Akzeptanzkriterien (AK) im Format Gegeben / Wenn / Dann. Hinweistexte dürfen im Design umformuliert werden, ihre Aussage bleibt. Außer bei AF-6 ist die Person angemeldet.
 
 ### Story Map
 
-**Must** ist nötig für den Kernablauf: anmelden, Zutaten erfassen, Rezepte verwalten, passende Rezepte und fehlende Zutaten sehen, alles dauerhaft im Konto gespeichert, im Browser des Smartphones bedienbar und ohne Verbindung lesbar. Die Must-Zeile ist der MVP. **Should** verbessert die Nutzung, **Could** ist Komfort; beide sind im Kurs möglich, wenn Zeit bleibt. **Später** sind legitime Funktionen, die bewusst erst nach dem Kurs in Frage kommen.
+- **Must** ist der MVP: anmelden, Zutaten erfassen, Rezepte verwalten, passende Rezepte und fehlende Zutaten sehen, im Konto gespeichert, auf dem Smartphone bedienbar, ohne Verbindung lesbar.
+- **Should** verbessert die Nutzung, **Could** ist Komfort; beide nur, wenn Zeit bleibt.
+- **Später** kommt erst nach dem Kurs in Frage.
 
 | | 🥕 AF-1<br>Vorrat pflegen | 📖 AF-2<br>Rezepte sammeln | 🍳 AF-3<br>Was kann ich kochen? | 🛒 AF-4<br>Einkauf planen | 👩‍🍳 AF-5<br>Nach Rezept kochen | 🔐 AF-6<br>Konto nutzen | 📊 AF-7<br>Verbrauch nachvollziehen |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -460,7 +461,7 @@ Die Stories sind nach Anwendungsfall gruppiert. Ein Klick klappt eine Story mit 
 
 > Als Nutzer möchte ich gewarnt werden, wenn ich ein Rezept mit ungespeicherten Änderungen verlasse, damit ich keine Eingaben versehentlich verliere.
 
-*Bis 13.11.2026 als AK 4 Teil von US-06 (Must); für den Kurs auf Should gesetzt, weil der Kernablauf ohne die Abfrage funktioniert.*
+*Should, weil der Kernablauf ohne die Abfrage funktioniert.*
 
 **Akzeptanzkriterien**
 
@@ -915,67 +916,64 @@ Die Stories sind nach Anwendungsfall gruppiert. Ein Klick klappt eine Story mit 
 
 </details>
 
+
 ## Funktionale Anforderungen
 
 | ID | Anforderung | Priorität | Bezug |
 | --- | --- | --- | --- |
-| FR-01 | Das System stellt einen fest vorgegebenen Zutatenkatalog bereit und schlägt beim Eintippen passende Zutaten daraus vor. | Must | US-01, US-04, US-13 |
-| FR-02 | Das System zeigt den Vorrat an und erlaubt, Zutaten aus dem Zutatenkatalog hinzuzufügen und zu entfernen; jede Zutat steht höchstens einmal im Vorrat. | Must | US-01–03 |
-| FR-03 | Das System erlaubt, Rezepte anzulegen, anzuzeigen, zu bearbeiten und nach einer Sicherheitsabfrage zu löschen, und prüft dabei die Regeln für gültige Rezepte. | Must | US-04–06, US-19 |
-| FR-04 | Das System findet Rezepte, deren Name den Suchbegriff enthält, ohne Beachtung der Groß-/Kleinschreibung. | Should | US-07 |
-| FR-05 | Das System berechnet für jedes Rezept die fehlenden Zutaten aus dem aktuellen Vorrat, zeigt deren Anzahl im Archiv und bietet einen Filter für vollständig passende Rezepte. | Must | US-08, US-09 |
-| FR-06 | Das System speichert Vorrat und Rezepte dauerhaft auf dem Server, dem Konto zugeordnet, sodass sie nach einem Neustart und nach der Anmeldung auf jedem Gerät unverändert vorhanden sind. | Must | US-01–06, US-08, US-09, US-19, US-24 |
-| FR-07 | Das System filtert Rezepte mit höchstens zwei fehlenden Zutaten und zeigt deren Anzahl. | Should | US-10 |
-| FR-08 | Das System erlaubt, Rezepte als Favoriten zu markieren und nach Favoriten zu filtern. | Could | US-11 |
-| FR-09 | Das System übernimmt die fehlenden Zutaten eines Rezepts ohne Duplikate auf eine Einkaufsliste. | Could | US-12 |
-| FR-10 | Das System erlaubt, Zutaten umzubenennen und zusammenzuführen, und aktualisiert dabei Vorrat und alle Rezepte. | Should | US-14 |
-| FR-11 | Das System erlaubt, Zutaten nach einer Sicherheitsabfrage zu löschen, wenn sie weder im Vorrat noch in einem Rezept vorkommen. | Could | US-15 |
-| FR-12 | Das System erlaubt, die Zubereitung in benannte, einklappbare Abschnitte zu gliedern. | Could | US-16 |
-| FR-13 | Das System übernimmt abgehakte Zutaten der Einkaufsliste in den Vorrat und entfernt sie von der Liste. | Could | US-20 |
-| FR-14 | Das System erlaubt, Zutaten und Rezepten optional eine selbst angelegte Kategorie zuzuordnen und Vorrat und Archiv danach zu filtern. | Could | US-21, US-22 |
-| FR-15 | Das System erlaubt, eigene Zutaten anzulegen, speichert sie dauerhaft im Zutatenkatalog und verhindert Duplikate gemäß den fachlichen Regeln. | Should | US-17, US-18 |
-| FR-16 | Das System erlaubt, ein Konto mit E-Mail-Adresse und Passwort anzulegen, sich an- und abzumelden und das Konto mit allen Daten zu löschen, und zeigt jeder Person nur die Daten ihres Kontos. | Must | US-23, US-24, US-26 |
-| FR-17 | Das System erlaubt, ein vergessenes Passwort per E-Mail zurückzusetzen. | Should | US-25 |
-| FR-18 | Das System zählt, wie oft Zutaten zum Vorrat hinzugefügt und entfernt wurden, und zeigt das für einen gewählten Zeitraum an. Gespeichert werden nur Zählungen je Zutat und Woche (Datensparsamkeit). | Später | US-27 |
-| FR-19 | Das System hält die Einkaufsliste ohne Internetverbindung lesbar und abhakbar und überträgt die Änderungen, sobald wieder eine Verbindung besteht. | Später | US-28 |
-| FR-20 | Das System erlaubt, alle Daten des eigenen Kontos als Datei in einem gängigen, maschinenlesbaren Format herunterzuladen. | Später | US-29 |
-| FR-21 | Das System hält eine lokale Kopie von Vorrat und Rezepten auf dem Gerät, die ohne Verbindung lesbar ist und beim Abmelden gelöscht wird. | Must | US-30 |
-| FR-22 | Das System zeigt eine Datenschutzerklärung und ein Impressum, die ohne Anmeldung erreichbar sind; die Datenschutzerklärung ist bei der Registrierung verlinkt. | Must | US-31 |
-| FR-23 | Das System erlaubt, zu jeder Zutat im Vorrat eine optionale Notiz als Freitext zu speichern und zu ändern. | Should | US-33 |
+| FR-01 | Fest vorgegebener Zutatenkatalog; beim Eintippen werden passende Zutaten vorgeschlagen. | Must | US-01, US-04, US-13 |
+| FR-02 | Vorrat anzeigen, Zutaten aus dem Katalog hinzufügen und entfernen; jede Zutat höchstens einmal. | Must | US-01–03 |
+| FR-03 | Rezepte anlegen, anzeigen, bearbeiten und nach Sicherheitsabfrage löschen; Regeln für gültige Rezepte prüfen. | Must | US-04–06, US-19 |
+| FR-04 | Rezepte finden, deren Name den Suchbegriff enthält, unabhängig von Groß-/Kleinschreibung. | Should | US-07 |
+| FR-05 | Fehlende Zutaten je Rezept aus dem aktuellen Vorrat berechnen, ihre Anzahl im Archiv zeigen, Filter für vollständig passende Rezepte. | Must | US-08, US-09 |
+| FR-06 | Vorrat und Rezepte dauerhaft auf dem Server im Konto speichern; nach Neustart und Anmeldung auf jedem Gerät unverändert. | Must | US-01–06, US-08, US-09, US-19, US-24 |
+| FR-07 | Rezepte mit höchstens zwei fehlenden Zutaten filtern und die Anzahl zeigen. | Should | US-10 |
+| FR-08 | Rezepte als Favoriten markieren und danach filtern. | Could | US-11 |
+| FR-09 | Fehlende Zutaten eines Rezepts ohne Duplikate auf die Einkaufsliste übernehmen. | Could | US-12 |
+| FR-10 | Zutaten umbenennen und zusammenführen; Vorrat und alle Rezepte folgen. | Should | US-14 |
+| FR-11 | Zutaten nach Sicherheitsabfrage löschen, wenn sie weder im Vorrat noch in einem Rezept vorkommen. | Could | US-15 |
+| FR-12 | Zubereitung in benannte, einklappbare Abschnitte gliedern. | Could | US-16 |
+| FR-13 | Abgehakte Zutaten der Einkaufsliste in den Vorrat übernehmen und von der Liste entfernen. | Could | US-20 |
+| FR-14 | Zutaten und Rezepten optional eine selbst angelegte Kategorie zuordnen; Vorrat und Archiv danach filtern. | Could | US-21, US-22 |
+| FR-15 | Eigene Zutaten anlegen, dauerhaft im Katalog speichern, Duplikate laut fachlichen Regeln verhindern. | Should | US-17, US-18 |
+| FR-16 | Konto mit E-Mail-Adresse und Passwort anlegen, an- und abmelden, Konto mit allen Daten löschen; jede Person sieht nur ihre Daten. | Must | US-23, US-24, US-26 |
+| FR-17 | Vergessenes Passwort per E-Mail zurücksetzen. | Should | US-25 |
+| FR-18 | Zählen, wie oft Zutaten zum Vorrat hinzugefügt und entfernt wurden, und das für einen Zeitraum zeigen. Gespeichert werden nur Zählungen je Zutat und Woche (Datensparsamkeit). | Später | US-27 |
+| FR-19 | Einkaufsliste ohne Verbindung lesbar und abhakbar halten; Änderungen bei Verbindung übertragen. | Später | US-28 |
+| FR-20 | Alle Daten des eigenen Kontos als Datei in einem gängigen, maschinenlesbaren Format herunterladen. | Später | US-29 |
+| FR-21 | Lokale Kopie von Vorrat und Rezepten auf dem Gerät, ohne Verbindung lesbar, beim Abmelden gelöscht. | Must | US-30 |
+| FR-22 | Datenschutzerklärung und Impressum ohne Anmeldung erreichbar; Datenschutzerklärung bei der Registrierung verlinkt. | Must | US-31 |
+| FR-23 | Zu jeder Zutat im Vorrat eine optionale Notiz als Freitext speichern und ändern. | Should | US-33 |
 
 ## Nichtfunktionale Anforderungen
 
 | ID | Anforderung und Prüfung | Priorität |
 | --- | --- | --- |
-| NFR-01 | Deutschsprachige Oberfläche, die im Browser eines Smartphones mit 360 Pixel Breite ohne horizontales Scrollen bedienbar ist; Vorrat und Archiv sind von der Hauptnavigation mit einem Tipp erreichbar. Prüfung durch manuellen Durchlauf aller Must-Stories auf je einem dokumentierten Android- und iPhone-Testgerät. | Must |
-| NFR-02 | Matching (US-08, US-09): Mit dem Referenzdatensatz erscheinen die vollständig passenden Rezepte und die fehlenden Zutaten je Rezept innerhalb einer Sekunde auf dem dokumentierten Testgerät. | Should |
-| NFR-03 | Nach Speichern, Neustart und erneuter Anmeldung, auch auf einem anderen Gerät, sind Zutatenkatalog, Vorrat und Rezepte unverändert vorhanden. Prüfung mit einem gespeicherten Beispieldatensatz. | Must |
-| NFR-04 | Fehlermeldungen nennen das betroffene Feld und den Grund; bereits eingegebene Daten bleiben nach einer Fehlermeldung erhalten. Das Löschen von Rezepten und Zutaten aus dem Zutatenkatalog erfordert eine Sicherheitsabfrage; das Entfernen einer Zutat aus dem Vorrat nicht. Ohne Internetverbindung erscheint der Hinweis „Keine Internetverbindung“. Prüfung mit ungültigen Eingaben, Abbruch einer Löschaktion und getrennter Verbindung. | Must |
-| NFR-05 | Das Matching ist unabhängig von der Oberfläche testbar; automatisierte Tests prüfen vollständige, teilweise und fehlende Übereinstimmung sowie leeren Vorrat. | Must |
-| NFR-06 | Als personenbezogene Daten werden nur E-Mail-Adresse und Passwort erfasst. Passwörter werden nie im Klartext gespeichert, alle Daten werden verschlüsselt übertragen, und eine Person kann nur die Daten ihres eigenen Kontos lesen und ändern. Server und Datenbank stehen in der EU. Jausi setzt nur technisch notwendige Cookies (Anmeldung) und verwendet kein Tracking und keine Werbung; ein Cookie-Banner ist damit nicht nötig. Vorrats- und Rezeptdaten gehen an keinen AI-Dienst. Prüfung der Eingabefelder, der Datenflüsse, der gesetzten Cookies und eines Zugriffsversuchs auf ein fremdes Konto. | Must |
-| NFR-07 | Zutatenvorschläge (US-13): Mit dem Referenzdatensatz erscheinen die Zutatenvorschläge innerhalb einer Sekunde nach jeder Eingabe auf dem dokumentierten Testgerät. | Should |
-| NFR-08 | Suche (US-07): Mit dem Referenzdatensatz erscheinen die Suchergebnisse innerhalb einer Sekunde auf dem dokumentierten Testgerät. Gilt nur, wenn die Suche umgesetzt wird. | Should |
-| NFR-09 | Ohne Internetverbindung oder bei Serverausfall sind Vorrat, Archiv mit Matching und Rezeptdetails lesbar (US-30, Must). Nach dem MVP ist zusätzlich die Einkaufsliste abhakbar, und Haken werden übertragen, sobald wieder eine Verbindung besteht (US-28). Prüfung im Flugmodus und bei abgeschaltetem Server. Bis 13.11.2026 galt Offline-Nutzung aller Funktionen als Must; mit ADR-0002 später, mit ADR-0005 das Lesen wieder Must. | Must |
-| NFR-10 | Rezepte sind beim Kochen gut lesbar: Fließtext in der Rezeptansicht mindestens 16 Pixel groß, Kontrast zwischen Text und Hintergrund mindestens 4,5:1 (WCAG 2.1, Stufe AA). Prüfung auf dem dokumentierten Testgerät mit einem Kontrast-Prüfwerkzeug. | Should |
+| NFR-01 | Deutsche Oberfläche, im Smartphone-Browser mit 360 Pixel Breite ohne horizontales Scrollen bedienbar. Vorrat und Archiv sind von der Hauptnavigation mit einem Tipp erreichbar. Prüfung: alle Must-Stories manuell auf je einem dokumentierten Android- und iPhone-Testgerät. | Must |
+| NFR-02 | Matching (US-08, US-09): Mit dem Referenzdatensatz erscheinen passende Rezepte und fehlende Zutaten in höchstens einer Sekunde auf dem Testgerät. | Should |
+| NFR-03 | Nach Speichern, Neustart und erneuter Anmeldung, auch auf einem anderen Gerät, sind Zutatenkatalog, Vorrat und Rezepte unverändert. Prüfung mit gespeichertem Beispieldatensatz. | Must |
+| NFR-04 | Fehlermeldungen nennen Feld und Grund; eingegebene Daten bleiben erhalten. Löschen von Rezepten und Katalog-Zutaten braucht eine Sicherheitsabfrage, Entfernen aus dem Vorrat nicht. Ohne Verbindung erscheint „Keine Internetverbindung“. Prüfung mit ungültigen Eingaben, abgebrochener Löschung und getrennter Verbindung. | Must |
+| NFR-05 | Das Matching ist ohne Oberfläche testbar. Automatisierte Tests prüfen vollständige, teilweise und fehlende Übereinstimmung sowie leeren Vorrat. | Must |
+| NFR-06 | Personenbezogen sind nur E-Mail-Adresse und Passwort. Passwörter nie im Klartext, Übertragung verschlüsselt, Zugriff nur aufs eigene Konto. Server und Datenbank in der EU. Nur technisch notwendige Cookies (Anmeldung), kein Tracking, keine Werbung, daher kein Cookie-Banner. Vorrats- und Rezeptdaten gehen an keinen AI-Dienst. Prüfung: Eingabefelder, Datenflüsse, gesetzte Cookies, Zugriffsversuch auf fremdes Konto. | Must |
+| NFR-07 | Zutatenvorschläge (US-13): Mit dem Referenzdatensatz erscheinen sie in höchstens einer Sekunde nach jeder Eingabe auf dem Testgerät. | Should |
+| NFR-08 | Suche (US-07), falls umgesetzt: Mit dem Referenzdatensatz erscheinen Ergebnisse in höchstens einer Sekunde auf dem Testgerät. | Should |
+| NFR-09 | Ohne Verbindung oder bei Serverausfall sind Vorrat, Archiv mit Matching und Rezeptdetails lesbar (US-30). Nach dem MVP ist auch die Einkaufsliste abhakbar; Haken werden bei Verbindung übertragen (US-28). Prüfung im Flugmodus und bei abgeschaltetem Server. | Must |
+| NFR-10 | Rezepte sind beim Kochen gut lesbar: Fließtext mindestens 16 Pixel, Kontrast mindestens 4,5:1 (WCAG 2.1 AA). Prüfung auf dem Testgerät mit Kontrast-Prüfwerkzeug. | Should |
 
-**Referenzdatensatz für NFR-02, NFR-07 und NFR-08:** der vollständige Zutatenkatalog, 200 Zutaten im Vorrat und 100 Rezepte mit je bis zu 20 Zutaten. Die Datenmengen sind ein Referenzwert für die Messung, keine Obergrenze. Testgerät und Messmethode werden nach Festlegung der Plattform dokumentiert. Gemessen wird nur, wenn im Kurs Zeit bleibt; dann genügen die Demo-Daten, falls der Referenzdatensatz zu aufwendig ist.
+**Referenzdatensatz (NFR-02, NFR-07, NFR-08):** ganzer Zutatenkatalog, 200 Zutaten im Vorrat, 100 Rezepte mit je bis zu 20 Zutaten. Das ist ein Messwert, keine Obergrenze. Testgerät und Messmethode werden mit der Plattform dokumentiert. Gemessen wird nur, wenn Zeit bleibt; dann genügen notfalls die Demo-Daten.
 
 ## Bekannte Einschränkungen und Risiken
 
-- **Mengen:** „Zutat vorhanden“ heißt nicht „genug davon“. Rezeptmengen werden angezeigt, aber nicht mit dem Vorrat verglichen; die Oberfläche macht das sichtbar.
-- **Fester Zutatenkatalog (MVP):** Zutaten, die nicht im Katalog stehen, können nicht erfasst werden. Sie lassen sich nur in der Zubereitung erwähnen und zählen nicht fürs Matching. Eigene Zutaten (US-17, US-18) heben das nach dem MVP auf.
-- **Zutatenkatalog von Hand:** Im Kurs pflegt das Team den Katalog von Hand und beginnt klein; fehlt eine Zutat, wird sie ergänzt. Eine externe Quelle für einen großen Datensatz ist eine spätere Erweiterung. Die folgenden Quellen aus der Recherche des Teams dienen Developern nur als Orientierung, wie Zutaten-Datensätze aufgebaut sein können (Lizenz, Umfang und deutsche Bezeichnungen nicht geprüft):
-  - FoodEx2 (EFSA): europäische Klassifikation von Lebensmitteln und Zutaten
-  - FoodOn: offene Ontologie für Lebensmittel
-  - LanguaL: Thesaurus zur Beschreibung von Lebensmitteln
-  - FooDB: Datenbank der chemischen Inhaltsstoffe von Lebensmitteln
-- **Pluralformen:** Ab US-17 gelten „Tomate“ und „Tomaten“ als verschiedene Zutaten. Die Zutatenvorschläge sollen solche Duplikate vermeiden.
-- **Leeres Archiv (AF-3):** Jausi nützt erst, wenn Rezepte erfasst sind; beim ersten Start findet das Matching nichts.
-- **Einzelerfassung (AF-1, Risiko):** Nach einem großen Einkauf müssen Zutaten einzeln eingetragen werden. Ist das zu mühsam, veraltet der Vorrat. Das Abhaken auf der Einkaufsliste (US-20, Could) mildert das nach dem MVP; mehrere Zutaten auf einmal hinzuzufügen wäre eine weitere mögliche Erweiterung.
-- **Ohne Internet (AF-4, Risiko):** Ohne Verbindung sind Vorrat und Rezepte nur lesbar (US-30); Zutaten lassen sich im Supermarkt ohne Netz nicht abhaken oder ergänzen. Das mildert die Einkaufsliste ohne Internet (US-28, später). Ohne Installation auf dem Startbildschirm kann Safari auf dem iPhone die lokale Kopie nach sieben Tagen ohne Nutzung löschen ([ADR-0005](adr/0005-offline-lesen-und-matching-im-client.md)).
-- **Datenverlust:** Die Daten liegen auf dem Server und sind an das Konto gebunden; ein verlorenes Gerät kostet keine Daten mehr. Ein Ausfall oder Datenverlust des Servers trifft dagegen alle Konten. Wie der Server gesichert wird, klärt Phase 2. Die lokale Kopie (US-30) hält Lesen bei einem Serverausfall möglich; nach dem MVP mildert der Export (US-29) das Risiko und verhindern, dass Daten nur bei uns liegen.
-- **Konten und Sicherheit:** Mit Konten speichert Jausi personenbezogene Daten (E-Mail-Adresse) und muss Zugriffe auf fremde Konten verhindern (NFR-06). Ein vergessenes Passwort lässt sich im MVP nicht zurücksetzen; das kommt mit US-25 (Should). Rechtlicher Rahmen in der EU und in Österreich: DSGVO (Datensparsamkeit, Sicherheit, Auskunft, Löschung, Datenübertragbarkeit), Impressumspflicht (§ 5 ECG, § 25 MedienG) und Cookie-Regeln (§ 165 TKG 2021). Mit dem Hosting-Anbieter ist ein Vertrag zur Auftragsverarbeitung nötig (DSGVO Art. 28). Diese Einordnung hat AI erstellt; sie ist keine Rechtsberatung.
-- **Externe Dienste:** Der MVP braucht einen Server mit Datenbank; das Hosting kann laut [ADR-0001](adr/0001-infrastruktur-und-release.md) kostenpflichtig sein. Für das Zurücksetzen von Passwörtern (US-25, Should) wäre zusätzlich ein E-Mail-Dienst nötig. Eine externe Quelle für den Zutatenkatalog würde nur einmalig als Datengrundlage verwendet. Werden später welche gewählt, sind Verfügbarkeit, Kosten und Abhängigkeiten zu dokumentieren.
-- **Architektur (Phase 2):** Technologien, Datenbank und Anmeldung in [ADR-0003](adr/0003-technologie-stack.md); Architekturstil in [ADR-0002](adr/0002-architekturstil-client-server.md) und [ADR-0005](adr/0005-offline-lesen-und-matching-im-client.md); Hosting und Releases in [ADR-0004](adr/0004-ausfuehrbare-basis.md), das [ADR-0001](adr/0001-infrastruktur-und-release.md) ersetzt.
+- **Mengen:** „Vorhanden“ heißt nicht „genug“. Rezeptmengen werden angezeigt, aber nicht verglichen; die Oberfläche sagt das.
+- **Fester Zutatenkatalog:** Fehlende Zutaten lassen sich im MVP nur in der Zubereitung erwähnen und zählen nicht fürs Matching. Eigene Zutaten heben das nach dem MVP auf (US-17, US-18).
+- **Katalog von Hand:** Das Team pflegt den Katalog, beginnt klein und ergänzt Fehlendes. Eine externe Quelle ist eine spätere Erweiterung. Zur Orientierung, wie solche Datensätze aufgebaut sind (Lizenz, Umfang, deutsche Namen ungeprüft): FoodEx2 (EFSA, Klassifikation), FoodOn (Ontologie), LanguaL (Thesaurus), FooDB (chemische Inhaltsstoffe).
+- **Pluralformen:** Mit eigenen Zutaten gelten „Tomate“ und „Tomaten“ als verschieden. Die Zutatenvorschläge sollen solche Duplikate vermeiden (US-17).
+- **Leeres Archiv:** Ohne erfasste Rezepte findet das Matching nichts (AF-3).
+- **Einzelerfassung (Risiko):** Nach einem großen Einkauf muss jede Zutat einzeln eingetragen werden. Ist das zu mühsam, veraltet der Vorrat. Nach dem MVP hilft das Abhaken der Einkaufsliste; denkbar wäre auch Mehrfachauswahl (AF-1, US-20).
+- **Ohne Internet (Risiko):** Offline sind Vorrat und Rezepte nur lesbar; im Supermarkt lässt sich nichts abhaken oder ergänzen. Das löst später die Einkaufsliste ohne Internet. Safari auf dem iPhone kann die lokale Kopie ohne Installation auf dem Startbildschirm nach sieben Tagen ohne Nutzung löschen (AF-4, US-28, US-30, [ADR-0005](adr/0005-offline-lesen-und-matching-im-client.md)).
+- **Datenverlust:** Ein verlorenes Gerät kostet keine Daten, ein Serverausfall trifft aber alle Konten. Die Sicherung des Servers klärt Phase 2. Die lokale Kopie hält Lesen bei Serverausfall möglich. Nach dem MVP verhindert der Export, dass Daten nur bei uns liegen (US-29, US-30).
+- **Konten und Sicherheit:** Jausi speichert E-Mail-Adressen und muss Zugriffe auf fremde Konten verhindern (NFR-06). Passwort-Zurücksetzen fehlt im MVP (US-25, Should). Rechtsrahmen in EU und Österreich: DSGVO (Datensparsamkeit, Sicherheit, Auskunft, Löschung, Datenübertragbarkeit), Impressumspflicht (§ 5 ECG, § 25 MedienG), Cookie-Regeln (§ 165 TKG 2021). Mit dem Hosting-Anbieter ist ein Vertrag zur Auftragsverarbeitung nötig (DSGVO Art. 28). Diese Einordnung stammt von AI und ist keine Rechtsberatung.
+- **Externe Dienste:** Der MVP braucht Server und Datenbank; Hosting kann kosten ([ADR-0001](adr/0001-infrastruktur-und-release.md)). Passwort-Zurücksetzen braucht einen E-Mail-Dienst. Eine externe Katalogquelle würde nur einmal als Datengrundlage dienen. Verfügbarkeit, Kosten und Abhängigkeiten gewählter Dienste werden dokumentiert.
+- **Architektur:** Entscheidungen zu Stil, Technologien, Hosting und Releases in der [ADR-Übersicht](adr/README.md).
 
-Die Befunde der AI-Prüfungen, die zu diesem Stand geführt haben, stehen in [ai-usage.md](ai-usage.md#befunde-der-ai-prüfungen).
+Befunde der AI-Prüfungen zu diesem Dokument: [ai-usage.md](ai-usage.md#befunde-der-ai-prüfungen).

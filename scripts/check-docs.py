@@ -193,6 +193,52 @@ def check_terms(req):
                 report(rel, line_of(text, match.start()), f"Begriff „{word}“ laut Glossar nicht verwenden")
 
 
+# --- Länge -------------------------------------------------------------------
+
+# Wortbudgets laut Schreibregeln in AGENTS.md; Codeblöcke zählen nicht.
+WORD_BUDGETS = {
+    "README.md": 700,
+    "docs/requirements.md": 6200,  # Akzeptanzkriterien aller Stories bleiben vollständig
+    "docs/mvp.md": 750,
+    "docs/ai-usage.md": 1300,
+    "docs/architecture.md": 1200,
+    "docs/hosting.md": 750,
+    "docs/implementation.md": 900,  # wächst mit Phase 3
+    "docs/api.md": 800,
+    "docs/datenmodell.md": 900,
+    "docs/personas.md": 500,
+    "docs/team/kursvorgaben.md": 600,
+}
+ADR_BUDGET = 1000
+MAX_SENTENCE_WORDS = 40
+
+
+def prose(text):
+    text = re.sub(r"```.*?```", lambda m: "\n" * m.group(0).count("\n"), text, flags=re.S)
+    text = re.sub(r"<!--.*?-->", lambda m: "\n" * m.group(0).count("\n"), text, flags=re.S)
+    return text
+
+
+def check_length():
+    budgets = dict(WORD_BUDGETS)
+    for path in (ROOT / "docs/adr").glob("[0-9][0-9][0-9][0-9]-*.md"):
+        budgets[path.relative_to(ROOT).as_posix()] = ADR_BUDGET
+    for rel, budget in sorted(budgets.items()):
+        words = len(re.findall(r"\w+", prose(read(rel))))
+        if words > budget:
+            report(rel, 0, f"{words} Wörter, Budget {budget}")
+    for rel in sorted(budgets):
+        text = prose(read(rel))
+        for number, line in enumerate(text.split("\n"), 1):
+            if line.lstrip().startswith("|"):
+                continue
+            clean = re.sub(r"\]\([^)]*\)", "]", line)
+            for sentence in re.split(r"(?<=[.!?])\s+(?=[A-ZÄÖÜ„])", clean):
+                count = len(re.findall(r"\w+", sentence))
+                if count > MAX_SENTENCE_WORDS:
+                    report(rel, number, f"Satz mit {count} Wörtern (höchstens {MAX_SENTENCE_WORDS})")
+
+
 # --- ADR-Status --------------------------------------------------------------
 
 def check_adrs():
@@ -221,6 +267,7 @@ def main():
     check_personas(prio)
     check_terms(req)
     check_adrs()
+    check_length()
     for finding in findings:
         print(finding)
     print(f"{len(findings)} Befund(e)" if findings else "Keine Befunde")

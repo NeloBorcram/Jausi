@@ -1,7 +1,7 @@
 # Impressum (Entwurf)
 
 > [!NOTE]
-> **Entwurf (Phase 2), Stand 13.11.2026**, mit AI erarbeitet, **keine Rechtsberatung**. Im MVP ist das Impressum ein Platzhalter (T13a in [teamfragen.md](../docs/teamfragen.md)). Vor einer öffentlichen Veröffentlichung alle Angaben in eckigen Klammern mit echten Daten füllen; erfundene Angaben sind in einem echten Impressum nicht zulässig.
+> **Entwurf (Phase 2), Stand 13.11.2026**, mit AI erarbeitet, **keine Rechtsberatung**. Im MVP ist das Impressum ein Platzhalter (T13a in [teamfragen.md](../docs/team/teamfragen.md)). Vor einer öffentlichen Veröffentlichung alle Angaben in eckigen Klammern mit echten Daten füllen; erfundene Angaben sind in einem echten Impressum nicht zulässig.
 
 ---
 

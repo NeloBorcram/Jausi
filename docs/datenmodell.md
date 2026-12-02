@@ -1,7 +1,7 @@
 # Datenmodell
 
 > [!NOTE]
-> Mit AI erarbeitet; Stand in [kursvorgaben.md](kursvorgaben.md#phase-2--architecture--design). Grundlage: [Begriffe](requirements.md#begriffe) und [Architektur](architecture.md). Typen technologieneutral; Schnittstellen in [api.md](api.md).
+> Mit AI erarbeitet; Stand in [kursvorgaben.md](team/kursvorgaben.md#phase-2--architecture--design). Grundlage: [Begriffe](requirements.md#begriffe) und [Architektur](architecture.md). Typen technologieneutral; Schnittstellen in [api.md](api.md).
 
 Das Modell enthält nur den MVP-Umfang aus [mvp.md](mvp.md). Vorrat und Rezeptarchiv sind keine eigenen Tabellen: Der Vorrat eines Kontos ist die Menge seiner Vorratseinträge, das Rezeptarchiv die Menge seiner Rezepte.
 

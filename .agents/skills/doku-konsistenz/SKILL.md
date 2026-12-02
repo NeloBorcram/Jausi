@@ -9,7 +9,7 @@ description: Prüft die gepflegten Projektdokumente (README, requirements, mvp, 
 
 ## Automatisch
 
-`python3 scripts/check-docs.py` ausführen (läuft auch in der CI). Es prüft Pflichtdokumente, relative Links und Anker, den MVP-Umfang in `docs/mvp.md` gegen die Must-Einträge in `docs/requirements.md`, die Story Map, die Stories der Personas, die Wörter aus „Nicht verwenden“ im Abschnitt „Begriffe“ und den ADR-Status zwischen ADR und Übersicht. `git diff --check` und den API-Vertrag prüft die CI.
+`python3 scripts/check-docs.py` ausführen (läuft auch in der CI). Es prüft Pflichtdokumente, relative Links und Anker, den MVP-Umfang in `docs/mvp.md` gegen die Must-Einträge in `docs/requirements.md`, die Story Map, die Stories der Personas, die Wörter aus „Nicht verwenden“ im Abschnitt „Begriffe“ den ADR-Status zwischen ADR und Übersicht sowie Wortbudgets und Sätze über 40 Wörter. `git diff --check` und den API-Vertrag prüft die CI.
 
 ## Von Hand
 
@@ -17,7 +17,7 @@ Nur, was ein Skript nicht beurteilen kann:
 
 1. **Inhaltliche Widersprüche:** README („Geplanter Funktionsumfang“, „Bewusst nicht im MVP“), Personas („Erkannte Lücke“), Risiken in `requirements.md` und `architecture.md` passen zu den aktuellen Anforderungen und ADRs.
 2. **Anwendungsfälle:** Jede Story gehört zu mindestens einem Anwendungsfall.
-3. **Status an einer Stelle:** Phasenstand, ADR-Status und Teamentscheidungen stehen nur in `docs/kursvorgaben.md`, `docs/adr/README.md` und `docs/teamfragen.md` (Regel in `AGENTS.md`); neue Wiederholungen melden.
+3. **Status an einer Stelle:** Phasenstand, ADR-Status und Teamentscheidungen stehen nur in `docs/team/kursvorgaben.md`, `docs/adr/README.md` und `docs/team/teamfragen.md` (Regel in `AGENTS.md`); neue Wiederholungen melden.
 
 ## Ausgabe
 
