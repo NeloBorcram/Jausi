@@ -1,41 +1,44 @@
 import { ref } from "vue";
 import type { components, paths } from "./schema";
 
-/** Dünne Hülle um fetch, typisiert aus api/openapi.yaml (siehe docs/api.md). */
+/**
+ * Thin wrapper around fetch, typed from api/openapi.yaml (see docs/api.md).
+ * It returns language-neutral codes only; the UI translates them (ADR-0006).
+ */
 
-type Methode = "get" | "post" | "put" | "delete";
-type Pfad = keyof paths;
-type Operation<P extends Pfad, M extends Methode> = NonNullable<paths[P][M]>;
-type PfadMit<M extends Methode> = {
-  [P in Pfad]: paths[P][M] extends undefined ? never : P;
-}[Pfad];
+type Method = "get" | "post" | "put" | "delete";
+type Path = keyof paths;
+type Operation<P extends Path, M extends Method> = NonNullable<paths[P][M]>;
+type PathWith<M extends Method> = {
+  [P in Path]: paths[P][M] extends undefined ? never : P;
+}[Path];
 
-type Erfolg<R> = R extends { 200: infer A }
+type Success<R> = R extends { 200: infer A }
   ? A
   : R extends { 201: infer A }
     ? A
     : R extends { 204: unknown }
       ? { content?: never }
       : never;
-type JsonInhalt<A> = A extends { content: { "application/json": infer J } }
+type JsonContent<A> = A extends { content: { "application/json": infer J } }
   ? J
   : undefined;
 
-export type Antwortdaten<P extends Pfad, M extends Methode> = JsonInhalt<
-  Erfolg<Operation<P, M>["responses"]>
+export type ResponseData<P extends Path, M extends Method> = JsonContent<
+  Success<Operation<P, M>["responses"]>
 >;
 
-type Parameter<O> = O extends { parameters: { path: infer Pa } }
+type PathParams<O> = O extends { parameters: { path: infer Pa } }
   ? [Pa] extends [never | undefined]
     ? { params?: never }
     : { params: Pa }
   : { params?: never };
-type Abfrage<O> = O extends { parameters: { query?: infer Q } }
+type QueryParams<O> = O extends { parameters: { query?: infer Q } }
   ? [Q] extends [never | undefined]
     ? { query?: never }
     : { query?: Q }
   : { query?: never };
-type Koerper<O> = O extends {
+type RequestBody<O> = O extends {
   requestBody: { content: { "application/json": infer B } };
 }
   ? { body: B }
@@ -43,138 +46,145 @@ type Koerper<O> = O extends {
     ? { body?: B }
     : { body?: never };
 
-export type Optionen<P extends Pfad, M extends Methode> = Parameter<
+export type RequestOptions<P extends Path, M extends Method> = PathParams<
   Operation<P, M>
 > &
-  Abfrage<Operation<P, M>> &
-  Koerper<Operation<P, M>>;
+  QueryParams<Operation<P, M>> &
+  RequestBody<Operation<P, M>>;
 
-type VertragsFehler = components["schemas"]["Fehler"]["fehler"];
-export type ApiFehler = Omit<VertragsFehler, "code"> & {
-  code: VertragsFehler["code"] | "UNBEKANNT";
+type ContractError = components["schemas"]["Error"]["error"];
+export type FieldError = NonNullable<ContractError["fields"]>[number];
+/** UNKNOWN: the response did not follow the contract's error format. */
+export type ErrorCode = ContractError["code"] | "UNKNOWN";
+export type ApiError = {
+  code: ErrorCode;
+  fields: FieldError[];
+  /** English hint for developers, never shown to users. */
+  message?: string;
 };
 
-export type ApiErgebnis<T> =
-  | { ok: true; daten: T }
-  | { ok: false; art: "fehler"; status: number; fehler: ApiFehler }
-  | { ok: false; art: "offline"; meldung: string };
+export type ApiResult<T> =
+  | { ok: true; data: T }
+  | { ok: false; kind: "error"; status: number; error: ApiError }
+  | { ok: false; kind: "offline" };
 
-export const KEINE_VERBINDUNG = "Keine Internetverbindung";
+/** true while the server was unreachable on the last request (NFR-04). */
+export const isOffline = ref(false);
 
-/** true, solange der Server zuletzt nicht erreichbar war (NFR-04). */
-export const offline = ref(false);
+let unauthenticatedHandler: () => void = () => {};
 
-let beiNichtAngemeldet: () => void = () => {};
-
-/** Wird bei 401 aufgerufen, außer bei falschen Zugangsdaten; main.ts leitet zur Anmeldung. */
-export function setzeBeiNichtAngemeldet(handler: () => void): void {
-  beiNichtAngemeldet = handler;
+/** Called on 401 except for failed logins; main.ts redirects to the login page. */
+export function onUnauthenticated(handler: () => void): void {
+  unauthenticatedHandler = handler;
 }
 
-const ERSATZ: Record<number, Pick<ApiFehler, "code" | "meldung">> = {
-  401: { code: "NICHT_ANGEMELDET", meldung: "Bitte melde dich an." },
-  403: {
-    code: "VERBOTEN",
-    meldung: "Die Anfrage wurde abgelehnt. Bitte lade die Seite neu.",
-  },
-  404: { code: "NICHT_GEFUNDEN", meldung: "Das gibt es nicht (mehr)." },
+const FALLBACK_CODES: Record<number, ErrorCode> = {
+  401: "UNAUTHENTICATED",
+  403: "FORBIDDEN",
+  404: "NOT_FOUND",
 };
 
 function csrfToken(): string | undefined {
   const cookies = globalThis.document?.cookie ?? "";
-  for (const teil of cookies.split(";")) {
-    const [name, ...wert] = teil.trim().split("=");
-    if (name === "XSRF-TOKEN") return decodeURIComponent(wert.join("="));
+  for (const part of cookies.split(";")) {
+    const [name, ...value] = part.trim().split("=");
+    if (name === "XSRF-TOKEN") return decodeURIComponent(value.join("="));
   }
   return undefined;
 }
 
-function baueUrl(
-  pfad: string,
+function buildUrl(
+  path: string,
   params?: Record<string, unknown>,
   query?: Record<string, unknown>,
 ): string {
-  const ersetzt = pfad.replace(/\{(\w+)\}/g, (_, name: string) =>
+  const resolved = path.replace(/\{(\w+)\}/g, (_, name: string) =>
     encodeURIComponent(String(params?.[name])),
   );
-  const suche = new URLSearchParams();
-  for (const [name, wert] of Object.entries(query ?? {})) {
-    if (wert !== undefined && wert !== null) suche.set(name, String(wert));
+  const search = new URLSearchParams();
+  for (const [name, value] of Object.entries(query ?? {})) {
+    if (value !== undefined && value !== null) search.set(name, String(value));
   }
-  const text = suche.toString();
-  return `/api${ersetzt}${text ? `?${text}` : ""}`;
+  const text = search.toString();
+  return `/api${resolved}${text ? `?${text}` : ""}`;
 }
 
-function istVertragsFehler(wert: unknown): wert is { fehler: VertragsFehler } {
-  if (typeof wert !== "object" || wert === null || !("fehler" in wert)) {
-    return false;
-  }
-  const fehler = (wert as { fehler: unknown }).fehler;
+function isFieldError(value: unknown): value is FieldError {
   return (
-    typeof fehler === "object" &&
-    fehler !== null &&
-    typeof (fehler as VertragsFehler).code === "string" &&
-    typeof (fehler as VertragsFehler).meldung === "string"
+    typeof value === "object" &&
+    value !== null &&
+    typeof (value as FieldError).field === "string" &&
+    typeof (value as FieldError).reason === "string"
   );
 }
 
-async function leseFehler(antwort: Response): Promise<ApiFehler> {
+function parseContractError(value: unknown): ApiError | undefined {
+  if (typeof value !== "object" || value === null || !("error" in value)) {
+    return undefined;
+  }
+  const error = (value as { error: unknown }).error;
+  if (typeof error !== "object" || error === null) return undefined;
+  const { code, message, fields } = error as Record<string, unknown>;
+  if (typeof code !== "string") return undefined;
+  return {
+    code: code as ErrorCode,
+    fields: Array.isArray(fields) ? fields.filter(isFieldError) : [],
+    ...(typeof message === "string" ? { message } : {}),
+  };
+}
+
+async function readError(response: Response): Promise<ApiError> {
   try {
-    const inhalt: unknown = await antwort.json();
-    if (istVertragsFehler(inhalt)) return inhalt.fehler;
+    const parsed = parseContractError(await response.json());
+    if (parsed) return parsed;
   } catch {
-    // kein JSON im Vertragsformat, Ersatzmeldung unten
+    // body is not JSON in the contract format; fall back below
   }
-  return (
-    ERSATZ[antwort.status] ?? {
-      code: "UNBEKANNT",
-      meldung: "Etwas ist schiefgelaufen. Bitte versuche es später erneut.",
-    }
-  );
+  return { code: FALLBACK_CODES[response.status] ?? "UNKNOWN", fields: [] };
 }
 
-export async function anfrage<P extends PfadMit<M>, M extends Methode>(
-  methode: M,
-  pfad: P,
-  ...[optionen]: {} extends Optionen<P, M>
-    ? [optionen?: Optionen<P, M>]
-    : [optionen: Optionen<P, M>]
-): Promise<ApiErgebnis<Antwortdaten<P, M>>> {
-  const { params, query, body } = (optionen ?? {}) as {
+export async function request<P extends PathWith<M>, M extends Method>(
+  method: M,
+  path: P,
+  ...[options]: {} extends RequestOptions<P, M>
+    ? [options?: RequestOptions<P, M>]
+    : [options: RequestOptions<P, M>]
+): Promise<ApiResult<ResponseData<P, M>>> {
+  const { params, query, body } = (options ?? {}) as {
     params?: Record<string, unknown>;
     query?: Record<string, unknown>;
     body?: unknown;
   };
   const headers = new Headers({ Accept: "application/json" });
   if (body !== undefined) headers.set("Content-Type", "application/json");
-  if (methode !== "get") {
+  if (method !== "get") {
     const token = csrfToken();
     if (token) headers.set("X-XSRF-TOKEN", token);
   }
 
-  let antwort: Response;
+  let response: Response;
   try {
-    antwort = await fetch(baueUrl(pfad, params, query), {
-      method: methode.toUpperCase(),
+    response = await fetch(buildUrl(path, params, query), {
+      method: method.toUpperCase(),
       credentials: "same-origin",
       headers,
       body: body === undefined ? undefined : JSON.stringify(body),
       signal: AbortSignal.timeout(15000),
     });
   } catch {
-    offline.value = true;
-    return { ok: false, art: "offline", meldung: KEINE_VERBINDUNG };
+    isOffline.value = true;
+    return { ok: false, kind: "offline" };
   }
-  offline.value = false;
+  isOffline.value = false;
 
-  if (!antwort.ok) {
-    const fehler = await leseFehler(antwort);
-    if (antwort.status === 401 && fehler.code !== "ANMELDUNG_FEHLGESCHLAGEN") {
-      beiNichtAngemeldet();
+  if (!response.ok) {
+    const error = await readError(response);
+    if (response.status === 401 && error.code !== "LOGIN_FAILED") {
+      unauthenticatedHandler();
     }
-    return { ok: false, art: "fehler", status: antwort.status, fehler };
+    return { ok: false, kind: "error", status: response.status, error };
   }
-  const daten =
-    antwort.status === 204 ? undefined : ((await antwort.json()) as unknown);
-  return { ok: true, daten: daten as Antwortdaten<P, M> };
+  const data =
+    response.status === 204 ? undefined : ((await response.json()) as unknown);
+  return { ok: true, data: data as ResponseData<P, M> };
 }

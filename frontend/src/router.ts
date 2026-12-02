@@ -4,87 +4,90 @@ import {
   type RouteRecordRaw,
   type RouterHistory,
 } from "vue-router";
+import { i18n } from "./i18n";
 
 declare module "vue-router" {
   interface RouteMeta {
-    /** Seitentitel im Browser-Tab */
-    titel: string;
-    /** ohne Anmeldung erreichbar */
-    oeffentlich?: boolean;
+    /** i18n key of the page title shown in the browser tab */
+    titleKey: string;
+    /** reachable without login */
+    public?: boolean;
   }
 }
 
-/** Alle Seiten des MVP; jede Story füllt nur ihre eigene Seitendatei. */
+/** All MVP pages; each story fills only its own page file. */
 export const routes: RouteRecordRaw[] = [
-  { path: "/", redirect: { name: "vorrat" } },
+  { path: "/", redirect: { name: "pantry" } },
   {
-    path: "/anmelden",
-    name: "anmelden",
-    component: () => import("./pages/konto/AnmeldenSeite.vue"),
-    meta: { titel: "Anmelden", oeffentlich: true },
+    path: "/login",
+    name: "login",
+    component: () => import("./pages/account/LoginPage.vue"),
+    meta: { titleKey: "pages.login.title", public: true },
   },
   {
-    path: "/registrieren",
-    name: "registrieren",
-    component: () => import("./pages/konto/RegistrierenSeite.vue"),
-    meta: { titel: "Konto anlegen", oeffentlich: true },
+    path: "/register",
+    name: "register",
+    component: () => import("./pages/account/RegisterPage.vue"),
+    meta: { titleKey: "pages.register.title", public: true },
   },
   {
-    path: "/konto",
-    name: "konto",
-    component: () => import("./pages/konto/KontoSeite.vue"),
-    meta: { titel: "Konto" },
+    path: "/account",
+    name: "account",
+    component: () => import("./pages/account/AccountPage.vue"),
+    meta: { titleKey: "pages.account.title" },
   },
   {
-    path: "/vorrat",
-    name: "vorrat",
-    component: () => import("./pages/vorrat/VorratSeite.vue"),
-    meta: { titel: "Vorrat" },
+    path: "/pantry",
+    name: "pantry",
+    component: () => import("./pages/pantry/PantryPage.vue"),
+    meta: { titleKey: "pages.pantry.title" },
   },
   {
-    path: "/archiv",
-    name: "archiv",
-    component: () => import("./pages/rezepte/ArchivSeite.vue"),
-    meta: { titel: "Rezeptarchiv" },
+    path: "/recipes",
+    name: "archive",
+    component: () => import("./pages/recipes/ArchivePage.vue"),
+    meta: { titleKey: "pages.archive.title" },
   },
   {
-    path: "/rezepte/neu",
-    name: "rezept-anlegen",
-    component: () => import("./pages/rezepte/RezeptAnlegenSeite.vue"),
-    meta: { titel: "Rezept anlegen" },
+    path: "/recipes/new",
+    name: "recipe-create",
+    component: () => import("./pages/recipes/RecipeCreatePage.vue"),
+    meta: { titleKey: "pages.recipeCreate.title" },
   },
   {
-    path: "/rezepte/:id(\\d+)",
-    name: "rezept-anzeigen",
-    component: () => import("./pages/rezepte/RezeptSeite.vue"),
-    meta: { titel: "Rezept" },
+    path: "/recipes/:id(\\d+)",
+    name: "recipe",
+    component: () => import("./pages/recipes/RecipePage.vue"),
+    meta: { titleKey: "pages.recipe.title" },
   },
   {
-    path: "/rezepte/:id(\\d+)/bearbeiten",
-    name: "rezept-bearbeiten",
-    component: () => import("./pages/rezepte/RezeptBearbeitenSeite.vue"),
-    meta: { titel: "Rezept bearbeiten" },
+    path: "/recipes/:id(\\d+)/edit",
+    name: "recipe-edit",
+    component: () => import("./pages/recipes/RecipeEditPage.vue"),
+    meta: { titleKey: "pages.recipeEdit.title" },
   },
   {
-    path: "/datenschutz",
-    name: "datenschutz",
-    component: () => import("./pages/rechtliches/DatenschutzSeite.vue"),
-    meta: { titel: "Datenschutzerklärung", oeffentlich: true },
+    path: "/privacy",
+    name: "privacy",
+    component: () => import("./pages/legal/PrivacyPage.vue"),
+    meta: { titleKey: "pages.privacy.title", public: true },
   },
   {
-    path: "/impressum",
-    name: "impressum",
-    component: () => import("./pages/rechtliches/ImpressumSeite.vue"),
-    meta: { titel: "Impressum", oeffentlich: true },
+    path: "/imprint",
+    name: "imprint",
+    component: () => import("./pages/legal/ImprintPage.vue"),
+    meta: { titleKey: "pages.imprint.title", public: true },
   },
-  { path: "/:pfad(.*)*", redirect: { name: "vorrat" } },
+  { path: "/:path(.*)*", redirect: { name: "pantry" } },
 ];
 
-export function erstelleRouter(history: RouterHistory = createWebHistory()) {
+export function createAppRouter(history: RouterHistory = createWebHistory()) {
   const router = createRouter({ history, routes });
   router.afterEach((to) => {
-    if (typeof document !== "undefined" && to.meta.titel) {
-      document.title = `${to.meta.titel} – Jausi`;
+    if (typeof document !== "undefined" && to.meta.titleKey) {
+      document.title = i18n.global.t("app.documentTitle", {
+        page: i18n.global.t(to.meta.titleKey),
+      });
     }
   });
   return router;

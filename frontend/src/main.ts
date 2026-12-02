@@ -1,14 +1,16 @@
 import { createApp } from "vue";
 import App from "./App.vue";
-import { setzeBeiNichtAngemeldet } from "./api/client";
-import { erstelleRouter } from "./router";
+import { onUnauthenticated } from "./api/client";
+import { i18n } from "./i18n";
+import { createAppRouter } from "./router";
 import "./style.css";
 
-const router = erstelleRouter();
-setzeBeiNichtAngemeldet(() => {
-  if (!router.currentRoute.value.meta.oeffentlich) {
-    void router.push({ name: "anmelden" });
+const router = createAppRouter();
+onUnauthenticated(() => {
+  if (!router.currentRoute.value.meta.public) {
+    void router.push({ name: "login" });
   }
 });
 
-createApp(App).use(router).mount("#app");
+document.documentElement.lang = i18n.global.locale.value;
+createApp(App).use(i18n).use(router).mount("#app");

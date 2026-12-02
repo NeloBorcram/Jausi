@@ -1,4 +1,12 @@
+<script setup lang="ts">
+import { useI18n } from "vue-i18n";
+
+const { t } = useI18n();
+</script>
+
 <template>
-  <h1>Impressum</h1>
-  <p class="platzhalter">Folgt mit Issue #14.</p>
+  <h1>{{ t("pages.imprint.title") }}</h1>
+  <p class="placeholder">
+    {{ t("placeholder.comingWith", { issues: "#14" }) }}
+  </p>
 </template>

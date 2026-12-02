@@ -1,15 +1,15 @@
 :root {
-  --violett: #6b4c9a;
-  --violett-dunkel: #4a3270;
-  --gruen: #88c13f;
+  --violet: #6b4c9a;
+  --violet-dark: #4a3270;
+  --green: #88c13f;
   --text: #30213d;
-  --text-leise: #645b68;
-  --hintergrund: #faf7ef;
-  --flaeche: #fffdf8;
-  --linie: #e2d9e5;
+  --text-muted: #645b68;
+  --background: #faf7ef;
+  --surface: #fffdf8;
+  --border: #e2d9e5;
   font-family: system-ui, sans-serif;
   color: var(--text);
-  background: var(--hintergrund);
+  background: var(--background);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
 }
@@ -26,19 +26,19 @@ body {
   min-height: 100vh;
 }
 a {
-  color: var(--violett);
+  color: var(--violet);
 }
-.kopf {
+.app-header {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem 1rem;
   padding: 0.75rem 1rem;
-  background: var(--flaeche);
-  border-bottom: 1px solid var(--linie);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
 }
-.marke {
+.brand {
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -47,11 +47,12 @@ a {
   color: var(--text);
   text-decoration: none;
 }
-.hauptnavigation {
+.main-nav {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.25rem;
 }
-.hauptnavigation a {
+.main-nav a {
   display: inline-block;
   min-height: 44px;
   padding: 0.7rem 0.8rem;
@@ -59,8 +60,8 @@ a {
   font-weight: 600;
   text-decoration: none;
 }
-.hauptnavigation a.router-link-active {
-  background: var(--violett);
+.main-nav a.router-link-active {
+  background: var(--violet);
   color: white;
 }
 .offline {
@@ -71,24 +72,27 @@ a {
   font-weight: 600;
   text-align: center;
 }
-.inhalt {
+.content {
   flex: 1;
   width: 100%;
   max-width: 960px;
   margin: 0 auto;
   padding: 1rem;
 }
-.platzhalter {
-  color: var(--text-leise);
+.placeholder {
+  color: var(--text-muted);
 }
-.fuss {
-  display: flex;
-  justify-content: center;
-  gap: 1.5rem;
+.app-footer {
   padding: 1rem;
   font-size: 0.9rem;
-  border-top: 1px solid var(--linie);
+  border-top: 1px solid var(--border);
 }
-.fuss a {
-  color: var(--text-leise);
+.app-footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem 1.5rem;
+}
+.app-footer a {
+  color: var(--text-muted);
 }

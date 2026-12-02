@@ -4,7 +4,7 @@
  */
 
 export interface paths {
-  "/konto": {
+  "/account": {
     parameters: {
       query?: never;
       header?: never;
@@ -13,7 +13,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** Konto anlegen und anmelden */
+    /** Create an account and log in */
     post: {
       parameters: {
         query?: never;
@@ -26,30 +26,30 @@ export interface paths {
           /**
            * @example {
            *       "email": "Lena@example.org",
-           *       "passwort": "geheim123"
+           *       "password": "secret123"
            *     }
            */
-          "application/json": components["schemas"]["Zugangsdaten"];
+          "application/json": components["schemas"]["Credentials"];
         };
       };
       responses: {
-        /** @description Konto angelegt, Sitzungscookie gesetzt; die E-Mail kommt normalisiert zurück. */
+        /** @description Account created, session cookie set; the e-mail is returned normalized. */
         201: {
           headers: {
-            "Set-Cookie": components["headers"]["SitzungsCookie"];
+            "Set-Cookie": components["headers"]["SessionCookie"];
             [name: string]: unknown;
           };
           content: {
-            "application/json": components["schemas"]["Konto"];
+            "application/json": components["schemas"]["Account"];
           };
         };
-        400: components["responses"]["Validierung"];
-        409: components["responses"]["Konflikt"];
+        400: components["responses"]["Validation"];
+        409: components["responses"]["Conflict"];
       };
     };
     /**
-     * Konto mit allen Daten und Sitzungen löschen
-     * @description Nur mit Passwort. Alle Sitzungen des Kontos enden; alte Sitzungen erhalten danach 401.
+     * Delete the account with all data and sessions
+     * @description Requires the password. All sessions of the account end; old sessions get 401 afterwards.
      */
     delete: {
       parameters: {
@@ -61,21 +61,21 @@ export interface paths {
       requestBody: {
         content: {
           "application/json": {
-            passwort: string;
+            password: string;
           };
         };
       };
       responses: {
-        /** @description Gelöscht, Sitzungscookie entfernt. */
+        /** @description Deleted, session cookie removed. */
         204: {
           headers: {
             [name: string]: unknown;
           };
           content?: never;
         };
-        400: components["responses"]["Validierung"];
-        401: components["responses"]["NichtAngemeldet"];
-        403: components["responses"]["Verboten"];
+        400: components["responses"]["Validation"];
+        401: components["responses"]["Unauthenticated"];
+        403: components["responses"]["Forbidden"];
       };
     };
     options?: never;
@@ -83,14 +83,14 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/sitzung": {
+  "/session": {
     parameters: {
       query?: never;
       header?: never;
       path?: never;
       cookie?: never;
     };
-    /** Prüfen, ob angemeldet */
+    /** Check whether logged in */
     get: {
       parameters: {
         query?: never;
@@ -100,20 +100,20 @@ export interface paths {
       };
       requestBody?: never;
       responses: {
-        /** @description Angemeldet. */
+        /** @description Logged in. */
         200: {
           headers: {
             [name: string]: unknown;
           };
           content: {
-            "application/json": components["schemas"]["Konto"];
+            "application/json": components["schemas"]["Account"];
           };
         };
-        401: components["responses"]["NichtAngemeldet"];
+        401: components["responses"]["Unauthenticated"];
       };
     };
     put?: never;
-    /** Anmelden */
+    /** Log in */
     post: {
       parameters: {
         query?: never;
@@ -123,32 +123,32 @@ export interface paths {
       };
       requestBody: {
         content: {
-          "application/json": components["schemas"]["Zugangsdaten"];
+          "application/json": components["schemas"]["Credentials"];
         };
       };
       responses: {
-        /** @description Angemeldet, Sitzungscookie gesetzt. */
+        /** @description Logged in, session cookie set. */
         200: {
           headers: {
-            "Set-Cookie": components["headers"]["SitzungsCookie"];
+            "Set-Cookie": components["headers"]["SessionCookie"];
             [name: string]: unknown;
           };
           content: {
-            "application/json": components["schemas"]["Konto"];
+            "application/json": components["schemas"]["Account"];
           };
         };
-        /** @description E-Mail oder Passwort falsch, ohne zu verraten, was falsch ist (Code ANMELDUNG_FEHLGESCHLAGEN). */
+        /** @description E-mail or password wrong, without revealing which (code LOGIN_FAILED). */
         401: {
           headers: {
             [name: string]: unknown;
           };
           content: {
-            "application/json": components["schemas"]["Fehler"];
+            "application/json": components["schemas"]["Error"];
           };
         };
       };
     };
-    /** Abmelden */
+    /** Log out */
     delete: {
       parameters: {
         query?: never;
@@ -158,14 +158,14 @@ export interface paths {
       };
       requestBody?: never;
       responses: {
-        /** @description Abgemeldet, Sitzungscookie entfernt. */
+        /** @description Logged out, session cookie removed. */
         204: {
           headers: {
             [name: string]: unknown;
           };
           content?: never;
         };
-        401: components["responses"]["NichtAngemeldet"];
+        401: components["responses"]["Unauthenticated"];
       };
     };
     options?: never;
@@ -173,7 +173,7 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/zutaten": {
+  "/ingredients": {
     parameters: {
       query?: never;
       header?: never;
@@ -181,14 +181,14 @@ export interface paths {
       cookie?: never;
     };
     /**
-     * Zutatenvorschläge aus dem Katalog
-     * @description Alle Zutaten, deren Name den Suchtext enthält, ohne Beachtung der Groß-/Kleinschreibung, alphabetisch. Ohne oder mit leerem Suchtext kommt der ganze Katalog. Eine leere Liste führt in der Oberfläche zum Hinweis „Zutat nicht im Katalog“.
+     * Ingredient suggestions from the catalog
+     * @description All ingredients whose name contains the search text, case-insensitive, sorted alphabetically. Without or with an empty search text the whole catalog is returned. An empty list makes the web app show "ingredient not in catalog".
      */
     get: {
       parameters: {
         query?: {
           /** @example eis */
-          suche?: string;
+          search?: string;
         };
         header?: never;
         path?: never;
@@ -196,7 +196,7 @@ export interface paths {
       };
       requestBody?: never;
       responses: {
-        /** @description Passende Zutaten. */
+        /** @description Matching ingredients. */
         200: {
           headers: {
             [name: string]: unknown;
@@ -214,10 +214,10 @@ export interface paths {
              *       }
              *     ]
              */
-            "application/json": components["schemas"]["Zutat"][];
+            "application/json": components["schemas"]["Ingredient"][];
           };
         };
-        401: components["responses"]["NichtAngemeldet"];
+        401: components["responses"]["Unauthenticated"];
       };
     };
     put?: never;
@@ -228,14 +228,14 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/vorrat": {
+  "/pantry": {
     parameters: {
       query?: never;
       header?: never;
       path?: never;
       cookie?: never;
     };
-    /** Vorrat anzeigen */
+    /** Show the pantry */
     get: {
       parameters: {
         query?: never;
@@ -245,16 +245,16 @@ export interface paths {
       };
       requestBody?: never;
       responses: {
-        /** @description Vorrat, alphabetisch. */
+        /** @description Pantry items, sorted alphabetically. */
         200: {
           headers: {
             [name: string]: unknown;
           };
           content: {
-            "application/json": components["schemas"]["Vorratseintrag"][];
+            "application/json": components["schemas"]["PantryItem"][];
           };
         };
-        401: components["responses"]["NichtAngemeldet"];
+        401: components["responses"]["Unauthenticated"];
       };
     };
     put?: never;
@@ -265,70 +265,70 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/vorrat/{zutatId}": {
+  "/pantry/{ingredientId}": {
     parameters: {
       query?: never;
       header?: never;
       path: {
-        zutatId: components["parameters"]["ZutatId"];
+        ingredientId: components["parameters"]["IngredientId"];
       };
       cookie?: never;
     };
     get?: never;
     /**
-     * Zutat zum Vorrat hinzufügen
-     * @description Idempotent; zweimal hinzufügen ergibt einen Eintrag.
+     * Add an ingredient to the pantry
+     * @description Idempotent; adding twice results in one item.
      */
     put: {
       parameters: {
         query?: never;
         header?: never;
         path: {
-          zutatId: components["parameters"]["ZutatId"];
+          ingredientId: components["parameters"]["IngredientId"];
         };
         cookie?: never;
       };
       requestBody?: never;
       responses: {
-        /** @description Zutat steht im Vorrat. */
+        /** @description The ingredient is in the pantry. */
         200: {
           headers: {
             [name: string]: unknown;
           };
           content: {
-            "application/json": components["schemas"]["Vorratseintrag"];
+            "application/json": components["schemas"]["PantryItem"];
           };
         };
-        401: components["responses"]["NichtAngemeldet"];
-        403: components["responses"]["Verboten"];
-        404: components["responses"]["NichtGefunden"];
+        401: components["responses"]["Unauthenticated"];
+        403: components["responses"]["Forbidden"];
+        404: components["responses"]["NotFound"];
       };
     };
     post?: never;
     /**
-     * Zutat aus dem Vorrat entfernen
-     * @description Ohne Sicherheitsabfrage; auch 204, wenn die Zutat nicht im Vorrat stand.
+     * Remove an ingredient from the pantry
+     * @description No confirmation; also 204 if the ingredient was not in the pantry.
      */
     delete: {
       parameters: {
         query?: never;
         header?: never;
         path: {
-          zutatId: components["parameters"]["ZutatId"];
+          ingredientId: components["parameters"]["IngredientId"];
         };
         cookie?: never;
       };
       requestBody?: never;
       responses: {
-        /** @description Zutat steht nicht (mehr) im Vorrat. */
+        /** @description The ingredient is not (or no longer) in the pantry. */
         204: {
           headers: {
             [name: string]: unknown;
           };
           content?: never;
         };
-        401: components["responses"]["NichtAngemeldet"];
-        403: components["responses"]["Verboten"];
+        401: components["responses"]["Unauthenticated"];
+        403: components["responses"]["Forbidden"];
       };
     };
     options?: never;
@@ -336,14 +336,14 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/rezepte": {
+  "/recipes": {
     parameters: {
       query?: never;
       header?: never;
       path?: never;
       cookie?: never;
     };
-    /** Rezeptarchiv */
+    /** Recipe archive */
     get: {
       parameters: {
         query?: never;
@@ -353,20 +353,20 @@ export interface paths {
       };
       requestBody?: never;
       responses: {
-        /** @description Alle Rezepte des Kontos mit Zutaten und Zubereitung, alphabetisch. Die Web-App berechnet daraus das Matching und hält sie als lokale Kopie (ADR-0005, US-30). */
+        /** @description All recipes of the account with ingredients and instructions, sorted alphabetically. The web app computes the matching from them and keeps them as a local copy (ADR-0005, US-30). */
         200: {
           headers: {
             [name: string]: unknown;
           };
           content: {
-            "application/json": components["schemas"]["Rezept"][];
+            "application/json": components["schemas"]["Recipe"][];
           };
         };
-        401: components["responses"]["NichtAngemeldet"];
+        401: components["responses"]["Unauthenticated"];
       };
     };
     put?: never;
-    /** Rezept anlegen */
+    /** Create a recipe */
     post: {
       parameters: {
         query?: never;
@@ -379,35 +379,35 @@ export interface paths {
           /**
            * @example {
            *       "name": "Tomatenreis",
-           *       "zutaten": [
+           *       "ingredients": [
            *         {
-           *           "zutatId": 3,
-           *           "menge": "200 g"
+           *           "ingredientId": 3,
+           *           "quantity": "200 g"
            *         },
            *         {
-           *           "zutatId": 5
+           *           "ingredientId": 5
            *         }
            *       ],
-           *       "zubereitung": "Reis kochen, Tomaten unterheben."
+           *       "instructions": "Reis kochen, Tomaten unterheben."
            *     }
            */
-          "application/json": components["schemas"]["RezeptEingabe"];
+          "application/json": components["schemas"]["RecipeInput"];
         };
       };
       responses: {
-        /** @description Rezept angelegt. */
+        /** @description Recipe created. */
         201: {
           headers: {
             [name: string]: unknown;
           };
           content: {
-            "application/json": components["schemas"]["Rezept"];
+            "application/json": components["schemas"]["Recipe"];
           };
         };
-        400: components["responses"]["Validierung"];
-        401: components["responses"]["NichtAngemeldet"];
-        403: components["responses"]["Verboten"];
-        409: components["responses"]["Konflikt"];
+        400: components["responses"]["Validation"];
+        401: components["responses"]["Unauthenticated"];
+        403: components["responses"]["Forbidden"];
+        409: components["responses"]["Conflict"];
       };
     };
     delete?: never;
@@ -416,101 +416,101 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/rezepte/{id}": {
+  "/recipes/{id}": {
     parameters: {
       query?: never;
       header?: never;
       path: {
-        id: components["parameters"]["RezeptId"];
+        id: components["parameters"]["RecipeId"];
       };
       cookie?: never;
     };
-    /** Rezept anzeigen */
+    /** Show a recipe */
     get: {
       parameters: {
         query?: never;
         header?: never;
         path: {
-          id: components["parameters"]["RezeptId"];
+          id: components["parameters"]["RecipeId"];
         };
         cookie?: never;
       };
       requestBody?: never;
       responses: {
-        /** @description Rezept mit allen Angaben; fehlende Zutaten berechnet die Web-App (ADR-0005). */
+        /** @description Recipe with all details; the web app computes missing ingredients (ADR-0005). */
         200: {
           headers: {
             [name: string]: unknown;
           };
           content: {
-            "application/json": components["schemas"]["Rezept"];
+            "application/json": components["schemas"]["Recipe"];
           };
         };
-        401: components["responses"]["NichtAngemeldet"];
-        404: components["responses"]["NichtGefunden"];
+        401: components["responses"]["Unauthenticated"];
+        404: components["responses"]["NotFound"];
       };
     };
     /**
-     * Rezept bearbeiten
-     * @description Ersetzt Name, Zutaten und Zubereitung vollständig.
+     * Edit a recipe
+     * @description Replaces name, ingredients and instructions completely.
      */
     put: {
       parameters: {
         query?: never;
         header?: never;
         path: {
-          id: components["parameters"]["RezeptId"];
+          id: components["parameters"]["RecipeId"];
         };
         cookie?: never;
       };
       requestBody: {
         content: {
-          "application/json": components["schemas"]["RezeptEingabe"];
+          "application/json": components["schemas"]["RecipeInput"];
         };
       };
       responses: {
-        /** @description Rezept gespeichert. */
+        /** @description Recipe saved. */
         200: {
           headers: {
             [name: string]: unknown;
           };
           content: {
-            "application/json": components["schemas"]["Rezept"];
+            "application/json": components["schemas"]["Recipe"];
           };
         };
-        400: components["responses"]["Validierung"];
-        401: components["responses"]["NichtAngemeldet"];
-        403: components["responses"]["Verboten"];
-        404: components["responses"]["NichtGefunden"];
-        409: components["responses"]["Konflikt"];
+        400: components["responses"]["Validation"];
+        401: components["responses"]["Unauthenticated"];
+        403: components["responses"]["Forbidden"];
+        404: components["responses"]["NotFound"];
+        409: components["responses"]["Conflict"];
       };
     };
     post?: never;
     /**
-     * Rezept löschen
-     * @description Die Sicherheitsabfrage zeigt die Oberfläche vorher.
+     * Delete a recipe
+     * @description The web app shows the confirmation beforehand.
      */
     delete: {
       parameters: {
         query?: never;
         header?: never;
         path: {
-          id: components["parameters"]["RezeptId"];
+          id: components["parameters"]["RecipeId"];
         };
         cookie?: never;
       };
       requestBody?: never;
       responses: {
-        /** @description Gelöscht. */
+        /** @description Deleted. */
         204: {
           headers: {
             [name: string]: unknown;
           };
           content?: never;
         };
-        401: components["responses"]["NichtAngemeldet"];
-        403: components["responses"]["Verboten"];
-        404: components["responses"]["NichtGefunden"];
+        401: components["responses"]["Unauthenticated"];
+        403: components["responses"]["Forbidden"];
+        404: components["responses"]["NotFound"];
       };
     };
     options?: never;
@@ -522,136 +522,146 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
-    Zugangsdaten: {
+    Credentials: {
       /** Format: email */
       email: string;
-      passwort: string;
+      password: string;
     };
-    Konto: {
+    Account: {
       /**
        * Format: email
-       * @description normalisiert
+       * @description normalized
        */
       email: string;
     };
-    Zutat: {
+    Ingredient: {
+      id: number;
+      /** @description Catalog name in the catalog language (German in the MVP) */
+      name: string;
+    };
+    PantryItem: {
+      ingredientId: number;
+      name: string;
+    };
+    RecipeIngredient: {
+      ingredientId: number;
+      name: string;
+      /** @description Free text for quantity and notes */
+      quantity: string | null;
+    };
+    RecipeIngredientInput: {
+      ingredientId: number;
+      quantity?: string | null;
+    };
+    /** @description Valid according to the domain rules in docs/requirements.md. */
+    RecipeInput: {
+      name: string;
+      ingredients: components["schemas"]["RecipeIngredientInput"][];
+      instructions: string;
+    };
+    Recipe: {
       id: number;
       name: string;
-    };
-    Vorratseintrag: {
-      zutatId: number;
-      name: string;
-    };
-    Rezeptzutat: {
-      zutatId: number;
-      name: string;
-      /** @description Freitext für Menge und Hinweise */
-      menge: string | null;
-    };
-    RezeptzutatEingabe: {
-      zutatId: number;
-      menge?: string | null;
-    };
-    /** @description Gültig nach den fachlichen Regeln in docs/requirements.md. */
-    RezeptEingabe: {
-      name: string;
-      zutaten: components["schemas"]["RezeptzutatEingabe"][];
-      zubereitung: string;
-    };
-    Rezept: {
-      id: number;
-      name: string;
-      zutaten: components["schemas"]["Rezeptzutat"][];
-      zubereitung: string;
+      ingredients: components["schemas"]["RecipeIngredient"][];
+      instructions: string;
     };
     /**
+     * @description Language-neutral error. The web app shows a translated message for `code` and, per field, for `reason` (NFR-04, ADR-0006). `message` is an English hint for developers only and is never shown to users.
      * @example {
-     *       "fehler": {
-     *         "code": "VALIDIERUNG",
-     *         "meldung": "Das Rezept konnte nicht gespeichert werden.",
-     *         "felder": [
+     *       "error": {
+     *         "code": "VALIDATION",
+     *         "message": "Recipe could not be saved.",
+     *         "fields": [
      *           {
-     *             "feld": "zutaten",
-     *             "grund": "Mindestens eine Zutat angeben."
+     *             "field": "ingredients",
+     *             "reason": "REQUIRED"
      *           }
      *         ]
      *       }
      *     }
      */
-    Fehler: {
-      fehler: {
+    Error: {
+      error: {
         /** @enum {string} */
         code:
-          | "VALIDIERUNG"
-          | "NICHT_ANGEMELDET"
-          | "ANMELDUNG_FEHLGESCHLAGEN"
-          | "VERBOTEN"
-          | "NICHT_GEFUNDEN"
-          | "KONFLIKT";
-        meldung: string;
-        /** @description Betroffenes Feld und Grund bei Eingabefehlern (NFR-04). */
-        felder?: {
-          feld: string;
-          grund: string;
+          | "VALIDATION"
+          | "UNAUTHENTICATED"
+          | "LOGIN_FAILED"
+          | "FORBIDDEN"
+          | "NOT_FOUND"
+          | "CONFLICT";
+        message?: string;
+        /** @description Affected field and reason for input errors (NFR-04). */
+        fields?: {
+          field: string;
+          /** @enum {string} */
+          reason:
+            | "REQUIRED"
+            | "INVALID_EMAIL"
+            | "TOO_SHORT"
+            | "DUPLICATE"
+            | "NOT_IN_CATALOG"
+            | "WRONG_PASSWORD"
+            | "ALREADY_EXISTS";
         }[];
       };
     };
   };
   responses: {
-    /** @description Eingabe ungültig, etwa Pflichtfeld leer, E-Mail ungültig, Passwort zu kurz, Zutat doppelt oder nicht im Katalog, falsches Passwort beim Löschen des Kontos (Code VALIDIERUNG). */
-    Validierung: {
+    /** @description Invalid input, e.g. required field empty, invalid e-mail, password too short, duplicate ingredient or not in catalog, wrong password when deleting the account (code VALIDATION). */
+    Validation: {
       headers: {
         [name: string]: unknown;
       };
       content: {
-        "application/json": components["schemas"]["Fehler"];
+        "application/json": components["schemas"]["Error"];
       };
     };
-    /** @description Keine gültige Sitzung, auch die eines gelöschten Kontos (Code NICHT_ANGEMELDET). */
-    NichtAngemeldet: {
+    /** @description No valid session, including sessions of a deleted account (code UNAUTHENTICATED). */
+    Unauthenticated: {
       headers: {
         [name: string]: unknown;
       };
       content: {
-        "application/json": components["schemas"]["Fehler"];
+        "application/json": components["schemas"]["Error"];
       };
     };
-    /** @description CSRF-Prüfung fehlgeschlagen (Code VERBOTEN). */
-    Verboten: {
+    /** @description CSRF check failed (code FORBIDDEN). */
+    Forbidden: {
       headers: {
         [name: string]: unknown;
       };
       content: {
-        "application/json": components["schemas"]["Fehler"];
+        "application/json": components["schemas"]["Error"];
       };
     };
-    /** @description Gibt es nicht oder gehört zu einem anderen Konto (Code NICHT_GEFUNDEN). */
-    NichtGefunden: {
+    /** @description Does not exist or belongs to another account (code NOT_FOUND). */
+    NotFound: {
       headers: {
         [name: string]: unknown;
       };
       content: {
-        "application/json": components["schemas"]["Fehler"];
+        "application/json": components["schemas"]["Error"];
       };
     };
-    /** @description E-Mail-Adresse schon vergeben oder Rezeptname im Konto schon vorhanden (Code KONFLIKT). */
-    Konflikt: {
+    /** @description E-mail address already registered or recipe name already exists in the account (code CONFLICT). */
+    Conflict: {
       headers: {
         [name: string]: unknown;
       };
       content: {
-        "application/json": components["schemas"]["Fehler"];
+        "application/json": components["schemas"]["Error"];
       };
     };
   };
   parameters: {
-    ZutatId: number;
-    RezeptId: number;
+    IngredientId: number;
+    RecipeId: number;
   };
   requestBodies: never;
   headers: {
-    /** @description Setzt das Sitzungscookie. */
-    SitzungsCookie: string;
+    /** @description Sets the session cookie. */
+    SessionCookie: string;
   };
   pathItems: never;
 }

@@ -1,25 +1,33 @@
 <script setup lang="ts">
 import { RouterLink, RouterView } from "vue-router";
-import { offline } from "./api/client";
+import { useI18n } from "vue-i18n";
+import { isOffline } from "./api/client";
+
+const { t } = useI18n();
 </script>
 
 <template>
-  <header class="kopf">
-    <RouterLink to="/vorrat" class="marke">
-      <img src="/favicon.svg" alt="" width="32" height="32" /> Jausi
+  <header class="app-header">
+    <RouterLink :to="{ name: 'pantry' }" class="brand">
+      <img src="/favicon.svg" alt="" width="32" height="32" />
+      {{ t("app.name") }}
     </RouterLink>
-    <nav class="hauptnavigation" aria-label="Hauptnavigation">
-      <RouterLink to="/vorrat">Vorrat</RouterLink>
-      <RouterLink to="/archiv">Archiv</RouterLink>
-      <RouterLink to="/konto">Konto</RouterLink>
+    <nav class="main-nav" :aria-label="t('nav.main')">
+      <RouterLink :to="{ name: 'pantry' }">{{ t("nav.pantry") }}</RouterLink>
+      <RouterLink :to="{ name: 'archive' }">{{ t("nav.archive") }}</RouterLink>
+      <RouterLink :to="{ name: 'account' }">{{ t("nav.account") }}</RouterLink>
     </nav>
   </header>
-  <p v-if="offline" class="offline" role="status">Keine Internetverbindung</p>
-  <main class="inhalt">
+  <p v-if="isOffline" class="offline" role="status">
+    {{ t("status.offline") }}
+  </p>
+  <main class="content">
     <RouterView />
   </main>
-  <footer class="fuss">
-    <RouterLink to="/datenschutz">Datenschutz</RouterLink>
-    <RouterLink to="/impressum">Impressum</RouterLink>
+  <footer class="app-footer">
+    <nav :aria-label="t('nav.legal')">
+      <RouterLink :to="{ name: 'privacy' }">{{ t("nav.privacy") }}</RouterLink>
+      <RouterLink :to="{ name: 'imprint' }">{{ t("nav.imprint") }}</RouterLink>
+    </nav>
   </footer>
 </template>
