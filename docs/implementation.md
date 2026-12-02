@@ -1,10 +1,10 @@
 # Implementierung
 
-> **Kurzfassung:** Spring Boot und Vue, ausgeliefert als ein JAR. Bisher steht nur das Grundgerüst mit Dummy-Seite; Konten, Persistenz und Matching fehlen noch. Grundlage sind [architecture.md](architecture.md) und der API-Vertrag.
+> **Kurzfassung:** Spring Boot und Vue, ausgeliefert als ein JAR. Persistenz, Matching und Frontend-Gerüst stehen; die Must-Stories folgen. Grundlage sind [architecture.md](architecture.md) und der API-Vertrag.
 
 ## Einrichtung für das Team
 
-Einmalig installieren: Git, ein JDK (empfohlen Java 21 LTS; `java -version` prüfen) und den Node-Version-Manager. npm kommt mit Node, Maven über den Wrapper. Docker und Azure CLI sind lokal nicht nötig.
+Einmalig installieren: Git, ein JDK (empfohlen Java 21 LTS; `java -version` prüfen) und den Node-Version-Manager. npm kommt mit Node, Maven über den Wrapper. Docker braucht man für Backend-Tests und die lokale Datenbank.
 
 ### Windows / PowerShell
 
@@ -55,13 +55,19 @@ Für schnelle Frontend-Arbeit zwei Terminals nutzen:
 | Java-Fehler | `JAVA_HOME` auf ein JDK setzen |
 | Port 8080 belegt | alten Server beenden oder `--server.port=8081` an den JAR-Start hängen (dann auch den Vite-Proxy anpassen) |
 
-CI nutzt `.nvmrc`; `.node-version` enthält denselben Wert. Versionsupdates mit `frontend/package.json`, Lockdatei und beiden Dateien prüfen. Lokal geprüft: Node 24.22.3 und JDK 25 mit Java-21-Bytecode; CI verwendet JDK 21.
+CI nutzt `.nvmrc`; `.node-version` enthält denselben Wert. Versionsupdates mit `frontend/package.json`, Lockdatei und beiden Dateien prüfen. CI verwendet JDK 21.
+
+### Frontend mit Mock-Server
+
+Ohne Backend: in `frontend/` `npm run dev:mock` starten (Windows `npm.cmd`). Prism liefert Testdaten aus `api/openapi.yaml` auf Port 4010, Vite leitet `/api` dorthin. `Ctrl+C` beendet beide.
+
+Texte der Oberfläche stehen in `frontend/src/i18n/locales/`, Deutsch in `de.json`. Eine neue Sprache ist eine neue Datei; ein Test prüft, dass jeder verwendete Schlüssel und jeder Fehlercode der API eine deutsche Übersetzung hat.
 
 ## Struktur und Abhängigkeiten
 
 | Teil | Inhalt |
 | --- | --- |
-| `frontend/` | Vue 3.5.46, TypeScript 5.9.3, Vite. TypeScript 7 war mit vue-tsc nicht kompatibel. |
+| `frontend/` | Vue 3.5.46, TypeScript 5.9.3, Vite, vue-router, vue-i18n; Typen aus dem API-Vertrag mit openapi-typescript, Mock mit Prism. TypeScript 7 war mit vue-tsc nicht kompatibel. |
 | `backend/` | Java-21-Ziel, Spring Boot 4.2.0, Starter aus dem Initializr: MVC (später JSON-API), Security (sperrt Fachpfade), Actuator (nur Health), Validation; Data JPA, Flyway, Session JDBC mit PostgreSQL; Testcontainers. |
 | Prüfwerkzeuge | Prettier; Vitest und Spring-Test-Starter prüfen Erreichbarkeit und sichere Standardgrenzen. Tests entstehen vor dem Code. |
 | `compose.yml` | PostgreSQL-Container für die Entwicklung (`dev`). Vor `docker compose --profile database up -d` ein lokales `POSTGRES_PASSWORD` setzen. |
@@ -71,7 +77,7 @@ Das JAR braucht PostgreSQL (Verbindung über `SPRING_DATASOURCE_*`); es gibt kei
 ## Datenbank
 
 - Lokal `POSTGRES_PASSWORD` setzen, `docker compose --profile database up -d`, dann das Backend mit `-Dspring-boot.run.profiles=dev` starten.
-- Die Testdaten aus `data/test/` lädt das Backend nur mit `dev` (Spring-Einstellung `spring.profiles.active`).
+- Die Testdaten aus `data/test/` lädt das Backend nur mit `dev`.
 - Flyway legt Schema und Zutatenkatalog an; `scripts/generate-ingredient-catalog.py` erzeugt die Katalog-Migration aus `data/seed/ingredients.csv`.
 - Backend-Tests starten PostgreSQL per Testcontainers und brauchen ein laufendes Docker.
 
@@ -100,8 +106,8 @@ Schritte 1 und 2 erledigt nach dem Hosting-Deployment `scripts/configure-release
 ## Prüfung
 
 - Backend: 11 Tests erfolgreich (2 HTTP, 9 gegen PostgreSQL per Testcontainers).
-- Frontend: zwei Health-Tests, strenge TypeScript-Prüfung und Produktionsbuild erfolgreich.
+- Frontend: 52 Tests (Matching, API-Client, Router, Sprachdateien, Health), TypeScript-Prüfung und Produktionsbuild erfolgreich.
 - Lokaler JAR-Smoke-Test: Vue-Seite, Maskottchen und Healthcheck erfolgreich, ohne Fachfunktion.
-- Azure: B1 in Germany West Central hat Quote 0; F1 hat auch in Sweden Central, Spain Central, Italy North und Switzerland North keine Quote. Es existieren nur `rg-jausi-app` und zwei Managed Identities.
+- Azure: B1 in Germany West Central hat Quote 0; auch F1 hat in allen fünf erlaubten Regionen keine Quote. Es existieren nur `rg-jausi-app` und zwei Managed Identities.
 
 Nächster Schritt: Quotenerhöhung oder anderes Abonnement (T7). F1 kann keine eigene Domain und schläft ein.

@@ -1,0 +1,62 @@
+{
+  "app": {
+    "name": "Jausi",
+    "documentTitle": "{page} – Jausi"
+  },
+  "nav": {
+    "main": "Hauptnavigation",
+    "legal": "Rechtliches",
+    "pantry": "Vorrat",
+    "archive": "Archiv",
+    "account": "Konto",
+    "privacy": "Datenschutz",
+    "imprint": "Impressum"
+  },
+  "status": {
+    "offline": "Keine Internetverbindung"
+  },
+  "placeholder": {
+    "comingWith": "Folgt mit {issues}."
+  },
+  "pages": {
+    "login": { "title": "Anmelden" },
+    "register": { "title": "Konto anlegen" },
+    "account": { "title": "Konto" },
+    "pantry": { "title": "Vorrat" },
+    "archive": { "title": "Rezeptarchiv" },
+    "recipe": { "title": "Rezept" },
+    "recipeCreate": { "title": "Rezept anlegen" },
+    "recipeEdit": { "title": "Rezept bearbeiten" },
+    "privacy": { "title": "Datenschutzerklärung" },
+    "imprint": { "title": "Impressum" }
+  },
+  "errors": {
+    "code": {
+      "VALIDATION": "Bitte prüfe deine Eingaben.",
+      "UNAUTHENTICATED": "Bitte melde dich an.",
+      "LOGIN_FAILED": "E-Mail oder Passwort falsch",
+      "FORBIDDEN": "Die Anfrage wurde abgelehnt. Bitte lade die Seite neu.",
+      "NOT_FOUND": "Das gibt es nicht (mehr).",
+      "CONFLICT": "Das gibt es bereits.",
+      "UNKNOWN": "Etwas ist schiefgelaufen. Bitte versuche es später erneut."
+    },
+    "reason": {
+      "REQUIRED": "Bitte ausfüllen.",
+      "INVALID_EMAIL": "Keine gültige E-Mail-Adresse.",
+      "TOO_SHORT": "Zu kurz.",
+      "DUPLICATE": "Doppelt angegeben.",
+      "NOT_IN_CATALOG": "Zutat nicht im Katalog",
+      "WRONG_PASSWORD": "Passwort falsch",
+      "ALREADY_EXISTS": "Gibt es bereits."
+    },
+    "field": {
+      "email": "E-Mail-Adresse",
+      "password": "Passwort",
+      "name": "Name",
+      "ingredients": "Zutaten",
+      "instructions": "Zubereitung",
+      "other": "Eingabe"
+    },
+    "fieldMessage": "{field}: {reason}"
+  }
+}

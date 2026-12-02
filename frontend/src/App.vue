@@ -1,54 +1,33 @@
 <script setup lang="ts">
-import { onMounted, ref } from "vue";
-import { checkHealth } from "./health";
+import { RouterLink, RouterView } from "vue-router";
+import { useI18n } from "vue-i18n";
+import { isOffline } from "./api/client";
 
-const status = ref("Verbindung wird geprüft …");
-onMounted(async () => {
-  status.value = (await checkHealth())
-    ? "Mit Jausi verbunden"
-    : "Server gerade nicht erreichbar";
-});
+const { t } = useI18n();
 </script>
 
 <template>
-  <main>
-    <header>
-      <img src="/favicon.svg" alt="" width="36" height="36" /> Jausi
-    </header>
-    <section class="hero" aria-labelledby="headline">
-      <div>
-        <p class="eyebrow">Weniger grübeln. Mehr genießen.</p>
-        <h1 id="headline">Was ist da?<br /><span>Was koch ich?</span></h1>
-        <p class="intro">
-          Dein Vorrat. Deine Rezepte. Eine gute Idee fürs Abendessen.
-        </p>
-        <p class="status" role="status">{{ status }}</p>
-      </div>
-      <img
-        class="mascot"
-        src="/jausi-mascot.png"
-        alt="Das Jausi-Möhrchen mit zwei Einkaufstaschen"
-      />
-    </section>
-    <section class="features" aria-label="Das ist geplant">
-      <article>
-        <span>01</span>
-        <h2>Vorrat im Blick</h2>
-        <p>Was du daheim hast, an einem Ort.</p>
-      </article>
-      <article>
-        <span>02</span>
-        <h2>Rezepte sammeln</h2>
-        <p>Deine Lieblingsgerichte griffbereit.</p>
-      </article>
-      <article>
-        <span>03</span>
-        <h2>Passendes finden</h2>
-        <p>Entdecken, was sich daraus kochen lässt.</p>
-      </article>
-    </section>
-    <footer>
-      Technische Vorschau · Semesterprojekt · Die App-Funktionen entstehen noch.
-    </footer>
+  <header class="app-header">
+    <RouterLink :to="{ name: 'pantry' }" class="brand">
+      <img src="/favicon.svg" alt="" width="32" height="32" />
+      {{ t("app.name") }}
+    </RouterLink>
+    <nav class="main-nav" :aria-label="t('nav.main')">
+      <RouterLink :to="{ name: 'pantry' }">{{ t("nav.pantry") }}</RouterLink>
+      <RouterLink :to="{ name: 'archive' }">{{ t("nav.archive") }}</RouterLink>
+      <RouterLink :to="{ name: 'account' }">{{ t("nav.account") }}</RouterLink>
+    </nav>
+  </header>
+  <p v-if="isOffline" class="offline" role="status">
+    {{ t("status.offline") }}
+  </p>
+  <main class="content">
+    <RouterView />
   </main>
+  <footer class="app-footer">
+    <nav :aria-label="t('nav.legal')">
+      <RouterLink :to="{ name: 'privacy' }">{{ t("nav.privacy") }}</RouterLink>
+      <RouterLink :to="{ name: 'imprint' }">{{ t("nav.imprint") }}</RouterLink>
+    </nav>
+  </footer>
 </template>

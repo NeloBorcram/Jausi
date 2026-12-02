@@ -1,0 +1,44 @@
+import { describe, expect, it } from "vitest";
+import { createMemoryHistory } from "vue-router";
+import { createAppRouter } from "./router";
+
+describe("router", () => {
+  const router = createAppRouter(createMemoryHistory());
+
+  it.each([
+    ["login", "/login"],
+    ["register", "/register"],
+    ["pantry", "/pantry"],
+    ["archive", "/recipes"],
+    ["recipe-create", "/recipes/new"],
+    ["recipe", "/recipes/7"],
+    ["recipe-edit", "/recipes/7/edit"],
+    ["account", "/account"],
+    ["privacy", "/privacy"],
+    ["imprint", "/imprint"],
+  ])("contains the MVP route %s at %s", (name, path) => {
+    expect(router.resolve(path).name).toBe(name);
+  });
+
+  it("opens the pantry without a path", async () => {
+    await router.push("/");
+    expect(router.currentRoute.value.name).toBe("pantry");
+  });
+
+  it("makes only login, registration and the legal pages public", () => {
+    const publicRoutes = router
+      .getRoutes()
+      .filter((route) => route.meta.public)
+      .map((route) => route.name)
+      .sort();
+    expect(publicRoutes).toEqual(["imprint", "login", "privacy", "register"]);
+  });
+
+  it("gives every page a title key", () => {
+    const pages = router.getRoutes().filter((route) => !route.redirect);
+    expect(pages).toHaveLength(10);
+    for (const route of pages) {
+      expect(route.meta.titleKey, String(route.name)).toMatch(/^pages\./);
+    }
+  });
+});

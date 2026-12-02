@@ -1,0 +1,190 @@
+import { ref } from "vue";
+import type { components, paths } from "./schema";
+
+/**
+ * Thin wrapper around fetch, typed from api/openapi.yaml (see docs/api.md).
+ * It returns language-neutral codes only; the UI translates them (ADR-0006).
+ */
+
+type Method = "get" | "post" | "put" | "delete";
+type Path = keyof paths;
+type Operation<P extends Path, M extends Method> = NonNullable<paths[P][M]>;
+type PathWith<M extends Method> = {
+  [P in Path]: paths[P][M] extends undefined ? never : P;
+}[Path];
+
+type Success<R> = R extends { 200: infer A }
+  ? A
+  : R extends { 201: infer A }
+    ? A
+    : R extends { 204: unknown }
+      ? { content?: never }
+      : never;
+type JsonContent<A> = A extends { content: { "application/json": infer J } }
+  ? J
+  : undefined;
+
+export type ResponseData<P extends Path, M extends Method> = JsonContent<
+  Success<Operation<P, M>["responses"]>
+>;
+
+type PathParams<O> = O extends { parameters: { path: infer Pa } }
+  ? [Pa] extends [never | undefined]
+    ? { params?: never }
+    : { params: Pa }
+  : { params?: never };
+type QueryParams<O> = O extends { parameters: { query?: infer Q } }
+  ? [Q] extends [never | undefined]
+    ? { query?: never }
+    : { query?: Q }
+  : { query?: never };
+type RequestBody<O> = O extends {
+  requestBody: { content: { "application/json": infer B } };
+}
+  ? { body: B }
+  : O extends { requestBody?: { content: { "application/json": infer B } } }
+    ? { body?: B }
+    : { body?: never };
+
+export type RequestOptions<P extends Path, M extends Method> = PathParams<
+  Operation<P, M>
+> &
+  QueryParams<Operation<P, M>> &
+  RequestBody<Operation<P, M>>;
+
+type ContractError = components["schemas"]["Error"]["error"];
+export type FieldError = NonNullable<ContractError["fields"]>[number];
+/** UNKNOWN: the response did not follow the contract's error format. */
+export type ErrorCode = ContractError["code"] | "UNKNOWN";
+export type ApiError = {
+  code: ErrorCode;
+  fields: FieldError[];
+  /** English hint for developers, never shown to users. */
+  message?: string;
+};
+
+export type ApiResult<T> =
+  | { ok: true; data: T }
+  | { ok: false; kind: "error"; status: number; error: ApiError }
+  | { ok: false; kind: "offline" };
+
+/** true while the server was unreachable on the last request (NFR-04). */
+export const isOffline = ref(false);
+
+let unauthenticatedHandler: () => void = () => {};
+
+/** Called on 401 except for failed logins; main.ts redirects to the login page. */
+export function onUnauthenticated(handler: () => void): void {
+  unauthenticatedHandler = handler;
+}
+
+const FALLBACK_CODES: Record<number, ErrorCode> = {
+  401: "UNAUTHENTICATED",
+  403: "FORBIDDEN",
+  404: "NOT_FOUND",
+};
+
+function csrfToken(): string | undefined {
+  const cookies = globalThis.document?.cookie ?? "";
+  for (const part of cookies.split(";")) {
+    const [name, ...value] = part.trim().split("=");
+    if (name === "XSRF-TOKEN") return decodeURIComponent(value.join("="));
+  }
+  return undefined;
+}
+
+function buildUrl(
+  path: string,
+  params?: Record<string, unknown>,
+  query?: Record<string, unknown>,
+): string {
+  const resolved = path.replace(/\{(\w+)\}/g, (_, name: string) =>
+    encodeURIComponent(String(params?.[name])),
+  );
+  const search = new URLSearchParams();
+  for (const [name, value] of Object.entries(query ?? {})) {
+    if (value !== undefined && value !== null) search.set(name, String(value));
+  }
+  const text = search.toString();
+  return `/api${resolved}${text ? `?${text}` : ""}`;
+}
+
+function isFieldError(value: unknown): value is FieldError {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    typeof (value as FieldError).field === "string" &&
+    typeof (value as FieldError).reason === "string"
+  );
+}
+
+function parseContractError(value: unknown): ApiError | undefined {
+  if (typeof value !== "object" || value === null || !("error" in value)) {
+    return undefined;
+  }
+  const error = (value as { error: unknown }).error;
+  if (typeof error !== "object" || error === null) return undefined;
+  const { code, message, fields } = error as Record<string, unknown>;
+  if (typeof code !== "string") return undefined;
+  return {
+    code: code as ErrorCode,
+    fields: Array.isArray(fields) ? fields.filter(isFieldError) : [],
+    ...(typeof message === "string" ? { message } : {}),
+  };
+}
+
+async function readError(response: Response): Promise<ApiError> {
+  try {
+    const parsed = parseContractError(await response.json());
+    if (parsed) return parsed;
+  } catch {
+    // body is not JSON in the contract format; fall back below
+  }
+  return { code: FALLBACK_CODES[response.status] ?? "UNKNOWN", fields: [] };
+}
+
+export async function request<P extends PathWith<M>, M extends Method>(
+  method: M,
+  path: P,
+  ...[options]: {} extends RequestOptions<P, M>
+    ? [options?: RequestOptions<P, M>]
+    : [options: RequestOptions<P, M>]
+): Promise<ApiResult<ResponseData<P, M>>> {
+  const { params, query, body } = (options ?? {}) as {
+    params?: Record<string, unknown>;
+    query?: Record<string, unknown>;
+    body?: unknown;
+  };
+  const headers = new Headers({ Accept: "application/json" });
+  if (body !== undefined) headers.set("Content-Type", "application/json");
+  if (method !== "get") {
+    const token = csrfToken();
+    if (token) headers.set("X-XSRF-TOKEN", token);
+  }
+
+  let response: Response;
+  try {
+    response = await fetch(buildUrl(path, params, query), {
+      method: method.toUpperCase(),
+      credentials: "same-origin",
+      headers,
+      body: body === undefined ? undefined : JSON.stringify(body),
+      signal: AbortSignal.timeout(15000),
+    });
+  } catch {
+    isOffline.value = true;
+    return { ok: false, kind: "offline" };
+  }
+  isOffline.value = false;
+
+  if (!response.ok) {
+    const error = await readError(response);
+    if (response.status === 401 && error.code !== "LOGIN_FAILED") {
+      unauthenticatedHandler();
+    }
+    return { ok: false, kind: "error", status: response.status, error };
+  }
+  const data =
+    response.status === 204 ? undefined : ((await response.json()) as unknown);
+  return { ok: true, data: data as ResponseData<P, M> };
+}

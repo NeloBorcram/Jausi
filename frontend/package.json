@@ -8,19 +8,28 @@
   },
   "scripts": {
     "dev": "vite --host 127.0.0.1",
+    "dev:mock": "node scripts/dev-mock.mjs",
+    "api:types": "openapi-typescript ../api/openapi.yaml -o src/api/schema.d.ts && prettier --write src/api/schema.d.ts",
     "build": "vue-tsc --noEmit && vite build",
     "test": "vitest run",
-    "format:check": "prettier --check src index.html vite.config.ts tsconfig.json package.json"
+    "format:check": "prettier --check src scripts index.html vite.config.ts tsconfig.json package.json"
   },
   "dependencies": {
-    "vue": "3.5.46"
+    "vue": "3.5.46",
+    "vue-i18n": "11.4.23",
+    "vue-router": "5.5.1"
   },
   "devDependencies": {
+    "@stoplight/prism-cli": "5.16.0",
     "@vitejs/plugin-vue": "6.0.11",
+    "openapi-typescript": "7.13.0",
     "prettier": "3.10.1",
     "typescript": "5.9.3",
     "vite": "8.3.8",
     "vitest": "5.1.1",
     "vue-tsc": "3.3.14"
+  },
+  "scarfSettings": {
+    "enabled": false
   }
 }
