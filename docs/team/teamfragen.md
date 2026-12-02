@@ -4,7 +4,7 @@ Alle Fragen, die das Team gemeinsam entscheiden muss, stehen nur hier; die ander
 
 ## Offen
 
-Derzeit keine. Neue Fragen mit der nächsten freien Nummer (T16) eintragen.
+Derzeit keine. Neue Fragen mit der nächsten freien Nummer (T17) eintragen.
 
 ## Entschieden
 
@@ -27,3 +27,4 @@ Derzeit keine. Neue Fragen mit der nächsten freien Nummer (T16) eintragen.
 | T14 | Reihenfolge der Zutaten im Rezept und Längengrenzen für Name, Zubereitung und Menge legt fest, wer US-04 umsetzt ([#5](https://github.com/NeloBorcram/Jausi/issues/5)); Ergebnis in [datenmodell.md](../datenmodell.md#entitäten). | Roger, 02.12.2026 |
 | T15 | Der AI-Entwurf des Zutatenkatalogs (218 Zutaten) wird bei der Katalog-Migration in [#16](https://github.com/NeloBorcram/Jausi/issues/16) durchgesehen; Pflege durch Manuela (T8). | Roger, 02.12.2026 |
 | T15a | Zutatenkatalog: Bezeichnungen nach österreichischem Alltagsgebrauch, grob unterteilt ([datenmodell.md](../datenmodell.md#entitäten)). | Roger, 13.11.2026 |
+| T16 | Roger fiel auf, dass der Code deutsche Bezeichner enthält, obwohl das nie beschlossen war. Code und Kommentare sind englisch, die Doku bleibt deutsch, die Oberfläche ist über Sprachdateien für weitere Sprachen vorbereitet ([ADR-0006](../adr/0006-sprache-im-code-und-mehrsprachigkeit.md)). | Roger, 02.12.2026 |

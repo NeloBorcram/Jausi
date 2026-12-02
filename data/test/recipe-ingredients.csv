@@ -1,4 +1,4 @@
-rezeptId,zutatId,menge
+recipeId,ingredientId,quantity
 1,110,400 g
 1,97,500 g
 1,3,1

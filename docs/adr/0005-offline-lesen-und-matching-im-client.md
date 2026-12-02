@@ -31,7 +31,7 @@ Die Frage ist, ob das ins MVP kommt und wo das Matching dann läuft. Diese Entsc
 
 ## Entscheidung und Begründung
 
-**Offline lesen und Matching nur in der Web-App.** Damit wird US-30 ein Must. Die Web-App lädt Vorrat und alle Rezepte des Kontos (`GET /api/rezepte` liefert vollständige Rezepte) und speichert sie als lokale Kopie im Browser. Ein Service Worker liefert die App-Dateien ohne Verbindung aus. Das Matching ist eine reine TypeScript-Funktion in der Web-App und rechnet online wie offline auf denselben Daten. `GET /api/matching` und `fehlendeZutaten` entfallen aus dem [API-Vertrag](../../api/openapi.yaml). Ohne Verbindung sind Änderungen gesperrt (US-30 AK 2).
+**Offline lesen und Matching nur in der Web-App.** Damit wird US-30 ein Must. Die Web-App lädt Vorrat und alle Rezepte des Kontos (`GET /api/recipes` liefert vollständige Rezepte) und speichert sie als lokale Kopie im Browser. Ein Service Worker liefert die App-Dateien ohne Verbindung aus. Das Matching ist eine reine TypeScript-Funktion in der Web-App und rechnet online wie offline auf denselben Daten. `GET /api/matching` und `fehlendeZutaten` (heute `missingIngredientIds` nur in der Web-App) entfallen aus dem [API-Vertrag](../../api/openapi.yaml). Ohne Verbindung sind Änderungen gesperrt (US-30 AK 2).
 
 Begründung: Die Daten für das Offline-Lesen müssen ohnehin im Browser liegen; das Matching braucht nur diese Daten. Eine zweite Implementierung auf dem Server bringt keinen fachlichen Gewinn. Je Konto sind es wenige Dutzend Rezepte, daher ist das Laden des ganzen Archivs unkritisch.
 
@@ -43,7 +43,7 @@ Begründung: Die Daten für das Offline-Lesen müssen ohnehin im Browser liegen;
 - Architektur: Das Modul Matching und die lokale Kopie liegen in der Web-App; das Backend enthält Konto, Zutatenkatalog, Vorrat und Rezepte ([architecture.md](../architecture.md)). ADR-0002 gilt weiter, nur die Lage des Matchings und der Offline-Umfang ändern sich.
 - API: 14 statt 15 Endpunkte ([api.md](../api.md)).
 - Risiko: Auf einem geteilten Gerät liegen Daten im Browser, bis sich die Person abmeldet oder die Sitzung abläuft. Gegenmaßnahme: lokale Kopie beim Abmelden und beim Ablauf der Sitzung löschen.
-- Phase 3: Das Matching-Modul aus [#16](https://github.com/NeloBorcram/Jausi/issues/16) entsteht im Frontend mit den Testfällen aus `data/testdaten/matching-testfaelle.csv`.
+- Phase 3: Das Matching-Modul aus [#16](https://github.com/NeloBorcram/Jausi/issues/16) entsteht im Frontend mit den Testfällen aus `data/test/matching-cases.csv`.
 
 ## Bestätigung
 

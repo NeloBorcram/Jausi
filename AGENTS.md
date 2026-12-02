@@ -4,7 +4,7 @@
 - Halte `README.md`, `docs/requirements.md`, `docs/mvp.md`, `docs/ai-usage.md` und `docs/personas.md` dauerhaft vorhanden und aktuell.
 - Aktualisiere betroffene Inhalte im selben Änderungssatz und führe vor dem Commit `python3 scripts/check-docs.py` aus (Links, Anker, MVP-Umfang, Story Map, Personas, Begriffe, ADR-Status); die CI prüft dasselbe. Vermeide inhaltslose Änderungen an unveränderten Dokumenten.
 - Lege zusätzliche Projektdokumentation immer in `docs/` ab. `README.md` und diese Projektanweisungen bleiben im Repository-Stamm.
-- Schreibe Projektdokumentation auf Deutsch.
+- Sprache ([ADR-0006](docs/adr/0006-sprache-im-code-und-mehrsprachigkeit.md)): Projektdokumentation auf Deutsch. Code, Bezeichner, API, Datenbank und Kommentare auf Englisch, Fachbegriffe nach der Spalte „Im Code“ im Glossar. Texte der Oberfläche nur über die Sprachdateien in `frontend/src/i18n/`, nie fest im Code; die API liefert Codes statt Texten.
 - Halte die Dokumentation kompakt und wiederhole nichts: Jedes Thema steht in genau einer Datei, andere Dateien verlinken dorthin. Ein ADR umfasst etwa eine Seite.
 - Schreibe für Menschen, kurz und direkt:
   - Oben in jedem Dokument eine Kurzfassung mit höchstens fünf Zeilen: worum es geht, was gilt.
@@ -33,5 +33,5 @@
   - Füge nur Pakete hinzu, die es im offiziellen Paketverzeichnis gibt und die gepflegt werden; prüfe Name und Version, statt einem AI-Vorschlag zu vertrauen, und begründe neue Abhängigkeiten im PR.
   - Leite zuerst Tests aus den Akzeptanzkriterien ab. Erzeuge Code und Tests einer Story nicht im selben AI-Durchgang. Lösche, schwäche oder überspringe Tests nie ohne Begründung im PR.
   - Bestimme das Konto immer aus der Sitzung, nie aus Anfragedaten; halte die Modulregel aus `docs/architecture.md` ein.
-  - Gib keine Zugangsdaten, Tokens oder echten Personendaten in Code, Prompts oder Testdaten; Testdaten stammen aus `data/testdaten/`.
+  - Gib keine Zugangsdaten, Tokens oder echten Personendaten in Code, Prompts oder Testdaten; Testdaten stammen aus `data/test/`.
 - Dokumentiere folgenreiche Architektur-, Infrastruktur- und Deploymententscheidungen vor ihrer Umsetzung mit der Vorlage unter `docs/adr/adr-template.md`. Führe vorgeschlagene Entscheidungen in `docs/adr/README.md`; markiere sie erst nach tatsächlicher Teamfreigabe als angenommen.

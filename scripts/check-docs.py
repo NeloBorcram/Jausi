@@ -188,6 +188,9 @@ def check_terms(req):
         text = path.read_text(encoding="utf-8")
         if rel == "docs/requirements.md":
             text = text.replace(glossary, "\n" * glossary.count("\n"))
+        # Code names are English by design (ADR-0006); the glossary rule applies to German prose only.
+        text = re.sub(r"```.*?```", lambda m: "\n" * m.group(0).count("\n"), text, flags=re.S)
+        text = re.sub(r"`[^`\n]*`", "", text)
         for word in banned:
             for match in re.finditer(rf"\b{re.escape(word)}\b", text):
                 report(rel, line_of(text, match.start()), f"Begriff „{word}“ laut Glossar nicht verwenden")
