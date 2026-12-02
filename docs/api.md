@@ -3,7 +3,7 @@
 Die technische Dummy-Basis stellt zusätzlich `GET /actuator/health` ohne Anmeldung bereit; das ist kein Fachendpunkt des OpenAPI-Vertrags. Alle Fachpfade bleiben bis zur Implementierung geschützt.
 
 > [!NOTE]
-> **Phase 2, Stand 02.12.2026**, mit AI erarbeitet; Matching seit [ADR-0005](adr/0005-offline-lesen-und-matching-im-client.md) in der Web-App. Grundregeln und Begründungen zur [Spezifikation](../api/openapi.yaml); Namen wie im [Datenmodell](datenmodell.md); unabhängig vom Stack ([ADR-0003](adr/0003-technologie-stack.md)).
+> Mit AI erarbeitet. Grundregeln und Begründungen zur [Spezifikation](../api/openapi.yaml); Namen wie im [Datenmodell](datenmodell.md).
 
 ## Grundregeln
 
@@ -16,7 +16,7 @@ Die technische Dummy-Basis stellt zusätzlich `GET /actuator/health` ohne Anmeld
 
 ## Endpunkte und Datenformate
 
-Maßgeblich ist der Vertrag [api/openapi.yaml](../api/openapi.yaml) (OpenAPI 3.1): 14 Endpunkte, alle Anfrage- und Antwortformate sowie das einheitliche Fehlerformat. Daraus lassen sich ein Mock-Server für die Oberfläche, eine Dokumentation und Code erzeugen. Gültige Rezepte nach den [fachlichen Regeln](requirements.md#fachliche-regeln). `GET /api/rezepte` liefert alle Rezepte des Kontos vollständig, damit die Web-App mit zwei Anfragen (Vorrat, Rezepte) Archiv, Matching und lokale Kopie füllt ([ADR-0005](adr/0005-offline-lesen-und-matching-im-client.md)).
+Maßgeblich ist der Vertrag [api/openapi.yaml](../api/openapi.yaml) (OpenAPI 3.1): alle Endpunkte, Anfrage- und Antwortformate sowie das einheitliche Fehlerformat. Daraus lassen sich ein Mock-Server für die Oberfläche, eine Dokumentation und Code erzeugen. Gültige Rezepte nach den [fachlichen Regeln](requirements.md#fachliche-regeln). `GET /api/rezepte` liefert alle Rezepte des Kontos vollständig, damit die Web-App mit zwei Anfragen (Vorrat, Rezepte) Archiv, Matching und lokale Kopie füllt ([ADR-0005](adr/0005-offline-lesen-und-matching-im-client.md)).
 
 ## Matching
 

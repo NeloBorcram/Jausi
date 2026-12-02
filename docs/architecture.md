@@ -1,7 +1,7 @@
 # Architektur
 
 > [!NOTE]
-> **Phase 2, Stand 02.12.2026**, mit AI erarbeitet; Stand der ADRs in der [Übersicht](adr/README.md). Offline-Lesen und Matching in der Web-App seit [ADR-0005](adr/0005-offline-lesen-und-matching-im-client.md). Dazu gehören [Datenmodell](datenmodell.md), [API-Design](api.md), [Hosting](hosting.md) und die [ADRs](adr/README.md); Stand der Deliverables und offene Teamentscheidungen in [kursvorgaben.md](kursvorgaben.md#phase-2--architecture--design).
+> Mit AI erarbeitet. Dazu gehören [Datenmodell](datenmodell.md), [API-Design](api.md), [Hosting](hosting.md) und die [ADRs](adr/README.md); Stand der Abgaben in [kursvorgaben.md](kursvorgaben.md#phase-2--architecture--design).
 
 ## Ergebnis auf einen Blick
 

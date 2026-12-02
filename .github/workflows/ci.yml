@@ -25,18 +25,17 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Prüfe Dokumente und Änderungen
+      - name: Prüfe Dokumentation auf Konsistenz
+        run: python3 scripts/check-docs.py
+
+      - name: Prüfe den API-Vertrag
+        run: npx --yes @redocly/cli@2.80.0 lint api/openapi.yaml
+
+      - name: Prüfe Änderungen auf Formatfehler
         shell: bash
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
-          for file in README.md AGENTS.md docs/{requirements,mvp,ai-usage,personas}.md; do
-            if [[ ! -s "$file" ]]; then
-              printf 'Pflichtdokument fehlt oder ist leer: %s\n' "$file" >&2
-              exit 1
-            fi
-          done
-
           if [[ -n "$BASE_SHA" && ! "$BASE_SHA" =~ ^0+$ ]]; then
             git diff --check "$BASE_SHA" HEAD
           else
