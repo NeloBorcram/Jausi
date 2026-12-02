@@ -1,0 +1,91 @@
+import { ref, type Ref } from "vue";
+import { request, type ApiError } from "../api/client";
+import type { components } from "../api/schema";
+
+/**
+ * Ingredient suggestions while typing (US-13), shared by pantry and recipe forms.
+ * Only catalog ingredients can be chosen; nothing is ever created.
+ */
+export type Ingredient = components["schemas"]["Ingredient"];
+
+/** Failed request, translated with errorText() from ../i18n. */
+export type SuggestionFailure =
+  { kind: "offline" } | { kind: "error"; error: ApiError };
+
+export type IngredientSuggestionsOptions = {
+  /** Called with the chosen catalog ingredient. */
+  onSelect: (ingredient: Ingredient) => void;
+};
+
+export type IngredientSuggestions = {
+  /** Text in the input field. */
+  query: Ref<string>;
+  /** Suggestions from GET /ingredients in the order the API returns them. */
+  suggestions: Ref<Ingredient[]>;
+  /** true when the search text matches no catalog ingredient (AK 4). */
+  notInCatalog: Ref<boolean>;
+  /** Set when the last search failed; null otherwise. */
+  failure: Ref<SuggestionFailure | null>;
+  /** Sets the input text and loads matching suggestions. */
+  update: (text: string) => Promise<void>;
+  /** Takes over a suggestion. */
+  select: (ingredient: Ingredient) => void;
+  /** Enter key: takes over the suggestion whose name equals the input, if any. */
+  confirm: () => void;
+};
+
+export function useIngredientSuggestions(
+  options: IngredientSuggestionsOptions,
+): IngredientSuggestions {
+  const query = ref("");
+  const suggestions = ref<Ingredient[]>([]);
+  const notInCatalog = ref(false);
+  const failure = ref<SuggestionFailure | null>(null);
+  // Only the answer to the latest search counts; older ones arrive too late.
+  let latestSearch = 0;
+
+  function show(found: Ingredient[], missing: boolean): void {
+    suggestions.value = found;
+    notInCatalog.value = missing;
+  }
+
+  async function update(text: string): Promise<void> {
+    query.value = text;
+    const search = text.trim();
+    const current = ++latestSearch;
+    failure.value = null;
+    if (!search) {
+      show([], false);
+      return;
+    }
+    const result = await request("get", "/ingredients", { query: { search } });
+    if (current !== latestSearch) return;
+    if (result.ok) {
+      show(result.data, result.data.length === 0);
+    } else {
+      show([], false);
+      failure.value =
+        result.kind === "offline"
+          ? { kind: "offline" }
+          : { kind: "error", error: result.error };
+    }
+  }
+
+  function select(ingredient: Ingredient): void {
+    latestSearch++;
+    query.value = ingredient.name;
+    failure.value = null;
+    show([], false);
+    options.onSelect(ingredient);
+  }
+
+  function confirm(): void {
+    const name = query.value.trim().toLocaleLowerCase();
+    const match = suggestions.value.find(
+      (ingredient) => ingredient.name.toLocaleLowerCase() === name,
+    );
+    if (match) select(match);
+  }
+
+  return { query, suggestions, notInCatalog, failure, update, select, confirm };
+}
