@@ -11,8 +11,6 @@ import org.springframework.data.repository.query.Param;
 public interface IngredientRepository extends Repository<Ingredient, Long> {
     Optional<Ingredient> findById(Long id);
 
-    List<Ingredient> findAllByOrderByNameAsc();
-
     /** Whole catalog, sorted alphabetically ignoring case. */
     @Query("select i from Ingredient i order by lower(i.name), i.name")
     List<Ingredient> findAllSortedByName();

@@ -1,5 +1,6 @@
-package at.jausi.config;
+package at.jausi.security;
 
+import at.jausi.web.ApiError;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;

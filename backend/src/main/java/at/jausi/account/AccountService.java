@@ -1,6 +1,5 @@
 package at.jausi.account;
 
-import at.jausi.config.ApiException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.session.FindByIndexNameSessionRepository;
 import org.springframework.session.Session;
@@ -25,7 +24,7 @@ class AccountService {
     @Transactional
     Account register(String email, String password) {
         if (accounts.existsByEmail(email)) {
-            throw ApiException.conflict("E-mail address already registered.");
+            throw new EmailAlreadyRegisteredException();
         }
         return accounts.save(new Account(email, passwordEncoder.encode(password)));
     }
@@ -37,10 +36,24 @@ class AccountService {
     @Transactional
     void delete(Account account, String password) {
         if (!passwordEncoder.matches(password, account.getPasswordHash())) {
-            throw ApiException.validation("password", "WRONG_PASSWORD");
+            throw new WrongPasswordException();
         }
         accounts.delete(account);
         accounts.flush();
         sessions.findByPrincipalName(account.getEmail()).keySet().forEach(sessions::deleteById);
+    }
+
+    /** The e-mail address belongs to an existing account. */
+    static final class EmailAlreadyRegisteredException extends RuntimeException {
+        EmailAlreadyRegisteredException() {
+            super("E-mail address already registered.");
+        }
+    }
+
+    /** The password confirmation does not match the account. */
+    static final class WrongPasswordException extends RuntimeException {
+        WrongPasswordException() {
+            super("Password confirmation does not match.");
+        }
     }
 }

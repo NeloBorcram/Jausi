@@ -1,5 +1,6 @@
-package at.jausi.config;
+package at.jausi.devdata;
 
+import at.jausi.recipes.Recipe;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -7,7 +8,6 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -53,7 +53,7 @@ class TestDataLoader implements ApplicationRunner {
             String name = recipe.get("name").strip();
             jdbc.update("insert into recipe (id, account_id, name, normalized_name, instructions) values (?, ?, ?, ?, ?)",
                 Long.valueOf(recipe.get("id")), Long.valueOf(recipe.get("accountId")), name,
-                name.toLowerCase(Locale.ROOT), recipe.get("instructions"));
+                Recipe.normalize(name), recipe.get("instructions"));
         }
         for (Map<String, String> ingredient : read("recipe-ingredients.csv")) {
             String quantity = ingredient.get("quantity");

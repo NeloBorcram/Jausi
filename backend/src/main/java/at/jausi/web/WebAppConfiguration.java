@@ -1,4 +1,4 @@
-package at.jausi.config;
+package at.jausi.web;
 
 import java.io.IOException;
 import org.springframework.context.annotation.Configuration;

@@ -1,7 +1,8 @@
-package at.jausi.config;
+package at.jausi.web;
 
 import java.util.List;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 
 /** An expected API error; {@link ApiExceptionHandler} turns it into the contract's error format. */
 public class ApiException extends RuntimeException {
@@ -31,11 +32,13 @@ public class ApiException extends RuntimeException {
         return new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", message, List.of());
     }
 
-    public HttpStatus status() {
-        return status;
+
+    private ApiError body() {
+        return ApiError.of(code, getMessage(), fields);
     }
 
-    public ApiError body() {
-        return ApiError.of(code, getMessage(), fields);
+    /** The response in the contract's error format. */
+    public ResponseEntity<ApiError> toResponse() {
+        return ResponseEntity.status(status).body(body());
     }
 }

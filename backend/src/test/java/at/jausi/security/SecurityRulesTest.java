@@ -1,4 +1,4 @@
-package at.jausi.config;
+package at.jausi.security;
 
 import at.jausi.support.ApiClient;
 import at.jausi.support.ApiResponse;
