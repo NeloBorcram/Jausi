@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { anfrage, offline, setzeBeiNichtAngemeldet } from "./client";
+import { isOffline, onUnauthenticated, request } from "./client";
 
-function antwort(status: number, body?: unknown): Response {
+function reply(status: number, body?: unknown): Response {
   return new Response(body === undefined ? null : JSON.stringify(body), {
     status,
     headers: body === undefined ? {} : { "Content-Type": "application/json" },
@@ -10,7 +10,7 @@ function antwort(status: number, body?: unknown): Response {
 
 const fetchMock = vi.fn<typeof fetch>();
 
-function gesendeteHeader(): Headers {
+function sentHeaders(): Headers {
   const init = fetchMock.mock.calls[0]?.[1];
   return new Headers(init?.headers);
 }
@@ -18,143 +18,171 @@ function gesendeteHeader(): Headers {
 beforeEach(() => {
   fetchMock.mockReset();
   vi.stubGlobal("fetch", fetchMock);
-  vi.stubGlobal("document", { cookie: "andere=1; XSRF-TOKEN=abc%3D123" });
-  setzeBeiNichtAngemeldet(() => {});
-  offline.value = false;
+  vi.stubGlobal("document", { cookie: "other=1; XSRF-TOKEN=abc%3D123" });
+  onUnauthenticated(() => {});
+  isOffline.value = false;
 });
 
 afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("API-Client: CSRF-Schutz", () => {
-  it("sendet bei GET keinen CSRF-Header, aber Cookies der eigenen Herkunft", async () => {
-    fetchMock.mockResolvedValue(antwort(200, []));
-    await anfrage("get", "/vorrat");
+describe("API client: CSRF protection", () => {
+  it("sends no CSRF header on GET but same-origin cookies", async () => {
+    fetchMock.mockResolvedValue(reply(200, []));
+    await request("get", "/pantry");
     const [url, init] = fetchMock.mock.calls[0]!;
-    expect(url).toBe("/api/vorrat");
+    expect(url).toBe("/api/pantry");
     expect(init?.method).toBe("GET");
     expect(init?.credentials).toBe("same-origin");
-    expect(gesendeteHeader().has("X-XSRF-TOKEN")).toBe(false);
+    expect(sentHeaders().has("X-XSRF-TOKEN")).toBe(false);
   });
 
   it.each([
-    ["post", "/rezepte"],
-    ["put", "/vorrat/{zutatId}"],
-    ["delete", "/rezepte/{id}"],
+    ["post", "/recipes"],
+    ["put", "/pantry/{ingredientId}"],
+    ["delete", "/recipes/{id}"],
   ] as const)(
-    "sendet bei %s den CSRF-Header aus dem Cookie XSRF-TOKEN",
-    async (methode, pfad) => {
-      fetchMock.mockResolvedValue(antwort(204));
-      await anfrage(methode, pfad, {
-        params: { zutatId: 3, id: 3 },
-        body: methode === "post" ? { name: "x" } : undefined,
+    "sends the CSRF header from the XSRF-TOKEN cookie on %s",
+    async (method, path) => {
+      fetchMock.mockResolvedValue(reply(204));
+      await request(method, path, {
+        params: { ingredientId: 3, id: 3 },
+        body: method === "post" ? { name: "x" } : undefined,
       } as never);
-      expect(gesendeteHeader().get("X-XSRF-TOKEN")).toBe("abc=123");
+      expect(sentHeaders().get("X-XSRF-TOKEN")).toBe("abc=123");
     },
   );
 
-  it("setzt Pfadparameter ein und sendet den Körper als JSON", async () => {
-    fetchMock.mockResolvedValue(antwort(200, { zutatId: 3, name: "Reis" }));
-    const ergebnis = await anfrage("put", "/vorrat/{zutatId}", {
-      params: { zutatId: 3 },
+  it("fills in path parameters and sends the body as JSON", async () => {
+    fetchMock.mockResolvedValue(reply(200, { ingredientId: 3, name: "Reis" }));
+    const result = await request("put", "/pantry/{ingredientId}", {
+      params: { ingredientId: 3 },
     });
-    expect(fetchMock.mock.calls[0]![0]).toBe("/api/vorrat/3");
-    expect(ergebnis).toEqual({ ok: true, daten: { zutatId: 3, name: "Reis" } });
+    expect(fetchMock.mock.calls[0]![0]).toBe("/api/pantry/3");
+    expect(result).toEqual({
+      ok: true,
+      data: { ingredientId: 3, name: "Reis" },
+    });
 
     fetchMock.mockClear();
-    fetchMock.mockResolvedValue(antwort(201, { id: 1 }));
-    const eingabe = {
+    fetchMock.mockResolvedValue(reply(201, { id: 1 }));
+    const input = {
       name: "Tomatenreis",
-      zutaten: [{ zutatId: 3 }],
-      zubereitung: "Kochen.",
+      ingredients: [{ ingredientId: 3 }],
+      instructions: "Kochen.",
     };
-    await anfrage("post", "/rezepte", { body: eingabe });
+    await request("post", "/recipes", { body: input });
     const init = fetchMock.mock.calls[0]![1]!;
-    expect(JSON.parse(init.body as string)).toEqual(eingabe);
-    expect(gesendeteHeader().get("Content-Type")).toBe("application/json");
+    expect(JSON.parse(init.body as string)).toEqual(input);
+    expect(sentHeaders().get("Content-Type")).toBe("application/json");
+  });
+
+  it("encodes query parameters", async () => {
+    fetchMock.mockResolvedValue(reply(200, []));
+    await request("get", "/ingredients", { query: { search: "eis & reis" } });
+    expect(fetchMock.mock.calls[0]![0]).toBe(
+      "/api/ingredients?search=eis+%26+reis",
+    );
   });
 });
 
-describe("API-Client: Fehlerformat", () => {
-  it("liefert Code, Meldung und Felder aus dem einheitlichen Fehlerformat", async () => {
-    const fehler = {
-      code: "VALIDIERUNG",
-      meldung: "Das Rezept konnte nicht gespeichert werden.",
-      felder: [{ feld: "zutaten", grund: "Mindestens eine Zutat angeben." }],
+describe("API client: error format", () => {
+  it("returns code and fields from the contract's error format", async () => {
+    const error = {
+      code: "VALIDATION",
+      message: "Recipe could not be saved.",
+      fields: [{ field: "ingredients", reason: "REQUIRED" }],
     };
-    fetchMock.mockResolvedValue(antwort(400, { fehler }));
-    const ergebnis = await anfrage("post", "/rezepte", {
-      body: { name: "", zutaten: [], zubereitung: "" },
+    fetchMock.mockResolvedValue(reply(400, { error }));
+    const result = await request("post", "/recipes", {
+      body: { name: "", ingredients: [], instructions: "" },
     });
-    expect(ergebnis).toEqual({ ok: false, art: "fehler", status: 400, fehler });
+    expect(result).toEqual({ ok: false, kind: "error", status: 400, error });
   });
 
-  it("erzeugt einen lesbaren Fehler, wenn der Körper nicht dem Format entspricht", async () => {
+  it("accepts an error without message and fields", async () => {
+    fetchMock.mockResolvedValue(reply(409, { error: { code: "CONFLICT" } }));
+    const result = await request("post", "/account", {
+      body: { email: "lena@example.org", password: "secret123" },
+    });
+    expect(result).toEqual({
+      ok: false,
+      kind: "error",
+      status: 409,
+      error: { code: "CONFLICT", fields: [] },
+    });
+  });
+
+  it("returns code UNKNOWN when the body does not follow the format", async () => {
     fetchMock.mockResolvedValue(
-      new Response("<html>Fehler</html>", { status: 500 }),
+      new Response("<html>Error</html>", { status: 500 }),
     );
-    const ergebnis = await anfrage("get", "/rezepte");
-    expect(ergebnis.ok).toBe(false);
-    if (ergebnis.ok || ergebnis.art !== "fehler") throw new Error("Fehler");
-    expect(ergebnis.status).toBe(500);
-    expect(ergebnis.fehler.code).toBe("UNBEKANNT");
-    expect(ergebnis.fehler.meldung).not.toBe("");
+    const result = await request("get", "/recipes");
+    expect(result).toEqual({
+      ok: false,
+      kind: "error",
+      status: 500,
+      error: { code: "UNKNOWN", fields: [] },
+    });
+  });
+
+  it("derives the code from the status for 403 and 404 without body", async () => {
+    fetchMock.mockResolvedValue(reply(403));
+    const forbidden = await request("delete", "/recipes/{id}", {
+      params: { id: 1 },
+    });
+    expect(forbidden).toMatchObject({ error: { code: "FORBIDDEN" } });
+
+    fetchMock.mockResolvedValue(reply(404));
+    const missing = await request("get", "/recipes/{id}", {
+      params: { id: 1 },
+    });
+    expect(missing).toMatchObject({ error: { code: "NOT_FOUND" } });
   });
 });
 
-describe("API-Client: 401", () => {
-  it("ruft bei 401 den Hook zur Anmeldung auf, auch ohne Fehlerkörper", async () => {
-    const zurAnmeldung = vi.fn();
-    setzeBeiNichtAngemeldet(zurAnmeldung);
-    fetchMock.mockResolvedValue(antwort(401));
-    const ergebnis = await anfrage("get", "/vorrat");
-    expect(zurAnmeldung).toHaveBeenCalledOnce();
-    expect(ergebnis).toMatchObject({
+describe("API client: 401", () => {
+  it("calls the login hook on 401, even without body", async () => {
+    const toLogin = vi.fn();
+    onUnauthenticated(toLogin);
+    fetchMock.mockResolvedValue(reply(401));
+    const result = await request("get", "/pantry");
+    expect(toLogin).toHaveBeenCalledOnce();
+    expect(result).toMatchObject({
       ok: false,
-      art: "fehler",
+      kind: "error",
       status: 401,
-      fehler: { code: "NICHT_ANGEMELDET" },
+      error: { code: "UNAUTHENTICATED" },
     });
   });
 
-  it("leitet bei falschen Zugangsdaten nicht um, damit die Anmeldeseite den Fehler zeigt", async () => {
-    const zurAnmeldung = vi.fn();
-    setzeBeiNichtAngemeldet(zurAnmeldung);
+  it("does not redirect on wrong credentials so the login page shows the error", async () => {
+    const toLogin = vi.fn();
+    onUnauthenticated(toLogin);
     fetchMock.mockResolvedValue(
-      antwort(401, {
-        fehler: {
-          code: "ANMELDUNG_FEHLGESCHLAGEN",
-          meldung: "E-Mail oder Passwort falsch.",
-        },
-      }),
+      reply(401, { error: { code: "LOGIN_FAILED" } }),
     );
-    const ergebnis = await anfrage("post", "/sitzung", {
-      body: { email: "lena@example.org", passwort: "falsch123" },
+    const result = await request("post", "/session", {
+      body: { email: "lena@example.org", password: "wrong123" },
     });
-    expect(zurAnmeldung).not.toHaveBeenCalled();
-    expect(ergebnis).toMatchObject({
-      fehler: { code: "ANMELDUNG_FEHLGESCHLAGEN" },
-    });
+    expect(toLogin).not.toHaveBeenCalled();
+    expect(result).toMatchObject({ error: { code: "LOGIN_FAILED" } });
   });
 });
 
-describe("API-Client: keine Verbindung", () => {
-  it("meldet „Keine Internetverbindung“, wenn der Server nicht erreichbar ist", async () => {
+describe("API client: no connection", () => {
+  it("reports offline when the server is unreachable", async () => {
     fetchMock.mockRejectedValue(new TypeError("Failed to fetch"));
-    const ergebnis = await anfrage("get", "/vorrat");
-    expect(ergebnis).toEqual({
-      ok: false,
-      art: "offline",
-      meldung: "Keine Internetverbindung",
-    });
-    expect(offline.value).toBe(true);
+    const result = await request("get", "/pantry");
+    expect(result).toEqual({ ok: false, kind: "offline" });
+    expect(isOffline.value).toBe(true);
   });
 
-  it("hebt den Offline-Zustand nach der nächsten erfolgreichen Antwort auf", async () => {
-    offline.value = true;
-    fetchMock.mockResolvedValue(antwort(200, []));
-    await anfrage("get", "/vorrat");
-    expect(offline.value).toBe(false);
+  it("clears the offline state after the next successful response", async () => {
+    isOffline.value = true;
+    fetchMock.mockResolvedValue(reply(200, []));
+    await request("get", "/pantry");
+    expect(isOffline.value).toBe(false);
   });
 });

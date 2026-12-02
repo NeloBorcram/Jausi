@@ -1,41 +1,44 @@
 import { describe, expect, it } from "vitest";
 import { createMemoryHistory } from "vue-router";
-import { erstelleRouter } from "./router";
+import { createAppRouter } from "./router";
 
-describe("Router", () => {
-  const router = erstelleRouter(createMemoryHistory());
+describe("router", () => {
+  const router = createAppRouter(createMemoryHistory());
 
   it.each([
-    ["anmelden", "/anmelden"],
-    ["registrieren", "/registrieren"],
-    ["vorrat", "/vorrat"],
-    ["archiv", "/archiv"],
-    ["rezept-anlegen", "/rezepte/neu"],
-    ["rezept-anzeigen", "/rezepte/7"],
-    ["rezept-bearbeiten", "/rezepte/7/bearbeiten"],
-    ["konto", "/konto"],
-    ["datenschutz", "/datenschutz"],
-    ["impressum", "/impressum"],
-  ])("enthält die MVP-Route %s unter %s", (name, pfad) => {
-    expect(router.resolve(pfad).name).toBe(name);
+    ["login", "/login"],
+    ["register", "/register"],
+    ["pantry", "/pantry"],
+    ["archive", "/recipes"],
+    ["recipe-create", "/recipes/new"],
+    ["recipe", "/recipes/7"],
+    ["recipe-edit", "/recipes/7/edit"],
+    ["account", "/account"],
+    ["privacy", "/privacy"],
+    ["imprint", "/imprint"],
+  ])("contains the MVP route %s at %s", (name, path) => {
+    expect(router.resolve(path).name).toBe(name);
   });
 
-  it("öffnet ohne Pfad den Vorrat", async () => {
+  it("opens the pantry without a path", async () => {
     await router.push("/");
-    expect(router.currentRoute.value.name).toBe("vorrat");
+    expect(router.currentRoute.value.name).toBe("pantry");
   });
 
-  it("macht nur Anmelden, Registrieren und die rechtlichen Seiten öffentlich", () => {
-    const oeffentlich = router
+  it("makes only login, registration and the legal pages public", () => {
+    const publicRoutes = router
       .getRoutes()
-      .filter((route) => route.meta.oeffentlich)
+      .filter((route) => route.meta.public)
       .map((route) => route.name)
       .sort();
-    expect(oeffentlich).toEqual([
-      "anmelden",
-      "datenschutz",
-      "impressum",
-      "registrieren",
-    ]);
+    expect(publicRoutes).toEqual(["imprint", "login", "privacy", "register"]);
+  });
+
+  it("gives every page a title key", () => {
+    const pages = router.getRoutes().filter((route) => !route.redirect);
+    expect(pages).toHaveLength(10);
+    for (const route of pages) {
+      expect(route.meta.titleKey, String(route.name)).toMatch(/^pages\./);
+    }
   });
 });
