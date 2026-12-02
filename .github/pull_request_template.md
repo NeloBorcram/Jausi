@@ -1,11 +1,17 @@
 ## Was ändert sich und warum?
 
-<!-- Bei Bedarf Issue, User Story oder ADR verlinken. -->
+<!-- Issue mit „Closes #…“ verlinken; bei Bedarf User Story oder ADR. -->
 
-## Wie wurde die Änderung geprüft?
+## Definition of Done
 
-- [ ] Betroffene Projektdokumente geprüft und bei Bedarf aktualisiert.
-- [ ] `python3 scripts/check-docs.py` ist grün; neue Dokumente oder höhere Wortbudgets sind im PR begründet.
-- [ ] AI-generierte Doku hat ein Mensch gelesen und gekürzt, nicht nur die AI.
+- [ ] Akzeptanzkriterien im Issue erfüllt und abgehakt; Tests leiten sich aus ihnen ab.
+- [ ] Tests und Code entstanden nicht im selben AI-Durchgang; kein Test gelöscht, abgeschwächt oder übersprungen.
+- [ ] Kontobezogene Endpunkte: Test mit einem zweiten Konto liefert 404 (NFR-06).
+- [ ] Neue Abhängigkeiten geprüft und hier begründet (oder keine).
+- [ ] `scripts/build.ps1` bzw. `scripts/build.sh` und `scripts/check-docs.py` laufen lokal grün.
+- [ ] Betroffene Dokumente aktualisiert; neue Dokumente oder höhere Wortbudgets begründet.
+- [ ] AI-Beitrag im [AI-Protokoll](../docs/team/ai-protokoll.md) eingetragen; AI-Code und AI-Doku hat ein Mensch gelesen und versteht sie.
 
-<!-- Prüfschritte oder offene Punkte angeben. -->
+## Wie wurde geprüft?
+
+<!-- Prüfschritte, Screenshots oder offene Punkte. Nicht Zutreffendes streichen. -->
