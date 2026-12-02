@@ -6,7 +6,7 @@ Zusammenfassung der Aufgabenstellungen aus dem Moodle-Kurs, damit Team und AI-We
 | --- | --- | --- | --- |
 | [1 – Project Definition & Requirements](#phase-1--project-definition--requirements) | 14.10.2026 | ✅ am 13.11.2026 | abgeschlossen, vom Team bestätigt |
 | [2 – Architecture & Design](#phase-2--architecture--design) | 09.11.2026 | ✅ am 13.11.2026 | freigegeben am 13.11.2026, in Arbeit; alle Deliverables als Entwurf, Teamprüfung offen |
-| [3 – AI-assisted/driven Implementation](#phase-3--ai-assisteddriven-implementation) | 23.11.2026 | ⏳ noch nicht veröffentlicht | – |
+| [3 – AI-assisted/driven Implementation](#phase-3--ai-assisteddriven-implementation) | 23.11.2026 | ✅ am 23.11.2026, am 02.12.2026 mit Moodle abgeglichen | begonnen am 23.11.2026: Grundgerüst steht, Must-Stories offen |
 | [4 – Quality Assurance & Testing](#phase-4--quality-assurance--testing) | 09.12.2026 | ⏳ noch nicht veröffentlicht | – |
 | [5 – Evaluation & Reflection](#phase-5--evaluation--reflection) | 21.12.2026 | ⏳ noch nicht veröffentlicht | – |
 
@@ -111,7 +111,9 @@ Vom Nutzer am 23.11.2026 bereitgestellt; maßgeblich bleibt Moodle. Die Veröffe
 
 **Qualität und Bewertung:** Reproduzierbarer Start, demonstrierbare Must-Funktionen, verständliche Struktur, Eingabevalidierung und Fehlerbehandlung sowie keine bekannten kritischen Sicherheitsprobleme. Bewertet werden Funktionalität, Codequalität, kontrollierter AI-Einsatz, Problemlösung und Nachvollziehbarkeit. Tests werden laut Kurs spätestens in Phase 4 systematisch ergänzt und ausgewertet; die strengeren projektinternen Regeln in AGENTS.md bleiben bestehen.
 
-**Definition of Done:** Funktionsfähiges MVP mit wesentlichen Must-Anforderungen, dokumentiert startbar, versionierter und verständlicher Code, konkrete AI-Nachweise; das Team kann zentrale Implementierungsteile erklären. Keine vollständige App mit einem einzigen Prompt erzeugen, ungeprüften Code übernehmen oder zusätzliche Features vor den Kernfunktionen bauen.
+**Definition of Done:** Funktionsfähiges MVP mit wesentlichen Must-Anforderungen, dokumentiert startbar, versionierter und verständlicher Code, konkrete AI-Nachweise; das Team kann zentrale Implementierungsteile erklären. Keine vollständige App mit einem einzigen Prompt erzeugen, ungeprüften Code übernehmen, AI-Fehler durch weitere Prompts überdecken statt die Ursache zu analysieren, ohne nachvollziehbare Commits arbeiten oder zusätzliche Features vor den Kernfunktionen bauen.
+
+**Kernaussage des Kurses:** AI schreibt Code schneller als je zuvor, aber Verstehen, Prüfen und Warten bleiben Aufgabe der Engineers. Es zählt nicht, wie viel Code AI erzeugt, sondern wie zuverlässig, verständlich und wartbar das System ist.
 
 ## Phase 4 – Quality Assurance & Testing
 
