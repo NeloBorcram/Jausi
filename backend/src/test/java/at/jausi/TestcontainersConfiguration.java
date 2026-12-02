@@ -6,7 +6,7 @@ import org.springframework.context.annotation.Bean;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.utility.DockerImageName;
 
-/** Gemeinsame Testbasis: PostgreSQL wie in compose.yml, per Testcontainers gestartet. */
+/** Shared test base: PostgreSQL as in compose.yml, started via Testcontainers. */
 @TestConfiguration(proxyBeanMethods = false)
 public class TestcontainersConfiguration {
     @Bean

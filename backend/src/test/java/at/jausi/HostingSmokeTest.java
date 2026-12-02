@@ -32,6 +32,6 @@ class HostingSmokeTest {
 
     @Test
     void businessApiRequiresAuthentication() throws Exception {
-        assertThat(get("/api/vorrat").statusCode()).isEqualTo(401);
+        assertThat(get("/api/pantry").statusCode()).isEqualTo(401);
     }
 }

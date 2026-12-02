@@ -1,4 +1,4 @@
-package at.jausi.konto;
+package at.jausi.account;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -7,10 +7,10 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
-/** Konto mit normalisierter E-Mail-Adresse und Passwort-Hash (datenmodell.md). */
+/** Account with a normalized email address and a password hash (docs/datenmodell.md). */
 @Entity
-@Table(name = "konto")
-public class Konto {
+@Table(name = "account")
+public class Account {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -18,16 +18,16 @@ public class Konto {
     @Column(nullable = false, unique = true)
     private String email;
 
-    @Column(name = "passwort_hash", nullable = false)
-    private String passwortHash;
+    @Column(name = "password_hash", nullable = false)
+    private String passwordHash;
 
-    protected Konto() {
+    protected Account() {
     }
 
-    /** Die E-Mail-Adresse muss bereits normalisiert sein; das Passwort nur als Hash übergeben. */
-    public Konto(String email, String passwortHash) {
+    /** The email must already be normalized; pass the password only as a hash. */
+    public Account(String email, String passwordHash) {
         this.email = email;
-        this.passwortHash = passwortHash;
+        this.passwordHash = passwordHash;
     }
 
     public Long getId() {
@@ -38,7 +38,7 @@ public class Konto {
         return email;
     }
 
-    public String getPasswortHash() {
-        return passwortHash;
+    public String getPasswordHash() {
+        return passwordHash;
     }
 }

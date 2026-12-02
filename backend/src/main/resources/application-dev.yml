@@ -1,9 +1,9 @@
-# Lokale Entwicklung mit PostgreSQL aus compose.yml; Passwort aus der Umgebungsvariable POSTGRES_PASSWORD.
+# Local development with PostgreSQL from compose.yml; password from the environment variable POSTGRES_PASSWORD.
 spring:
   datasource:
     url: jdbc:postgresql://localhost:5432/jausi
     username: jausi
     password: ${POSTGRES_PASSWORD:}
 jausi:
-  testdaten:
-    pfad: ../data/testdaten
+  test-data:
+    path: ../data/test
