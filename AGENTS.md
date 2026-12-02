@@ -13,7 +13,7 @@
   - Keine Historie im Fließtext („bis … galt, dann …“); die steht in Git, im ADR und im AI-Protokoll.
   - Lieber eine Liste oder Tabelle als ein langer Absatz; keine Füllwörter, keine Wiederholung der Überschrift.
   - Jedes Dokument hat ein Wortbudget in `scripts/check-docs.py`; wird es knapp, kürzen statt das Budget zu erhöhen.
-- Ordner: Was der Kurs vorgibt, liegt direkt in `docs/` (siehe `docs/team/kursvorgaben.md`); Team-interne Arbeitsdokumente liegen in `docs/team/`.
+- Ordner: Was der Kurs vorgibt, liegt direkt in `docs/` (siehe `docs/team/kursvorgaben.md`); Team-interne Arbeitsdokumente liegen in `docs/team/`. Neue Markdown-Dateien und neue Ordner in `docs/` lehnt die Prüfung ab, bis sie in `scripts/check-docs.py` eingetragen sind; vorher prüfen, ob der Inhalt in ein bestehendes Dokument passt, und die neue Datei im PR begründen.
 - Status steht nur an je einer Stelle: Phasenstand und Abgaben in `docs/team/kursvorgaben.md`, ADR-Status in `docs/adr/README.md` (und im Frontmatter des ADR), Teamentscheidungen in `docs/team/teamfragen.md`. Andere Dokumente verlinken dorthin, ohne Status, „Stand“-Datum oder Zähler wie Anzahl von Endpunkten oder Einträgen zu wiederholen.
 - Fragen, die das Team gemeinsam entscheiden muss, stehen nur in `docs/team/teamfragen.md` mit Nummer, Zuständigen und Frist; andere Dokumente verweisen auf die Nummer.
 - Das Team besteht aus vier Personen. Plane einen kleinen, realistischen Semesterprojekt-MVP.
