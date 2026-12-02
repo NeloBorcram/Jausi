@@ -3,7 +3,7 @@
 Die technische Dummy-Basis stellt zusätzlich `GET /actuator/health` ohne Anmeldung bereit; das ist kein Fachendpunkt des OpenAPI-Vertrags. Alle Fachpfade bleiben bis zur Implementierung geschützt.
 
 > [!NOTE]
-> **Entwurf (Phase 2), Stand 13.11.2026**, mit AI erarbeitet, vom Team noch nicht geprüft. Grundregeln und Begründungen zur [Spezifikation](../api/openapi.yaml); Namen wie im [Datenmodell](datenmodell.md); unabhängig vom Stack ([ADR-0003](adr/0003-technologie-stack.md)).
+> **Phase 2, Stand 02.12.2026**, mit AI erarbeitet; Matching seit [ADR-0005](adr/0005-offline-lesen-und-matching-im-client.md) in der Web-App. Grundregeln und Begründungen zur [Spezifikation](../api/openapi.yaml); Namen wie im [Datenmodell](datenmodell.md); unabhängig vom Stack ([ADR-0003](adr/0003-technologie-stack.md)).
 
 ## Grundregeln
 
@@ -16,18 +16,18 @@ Die technische Dummy-Basis stellt zusätzlich `GET /actuator/health` ohne Anmeld
 
 ## Endpunkte und Datenformate
 
-Maßgeblich ist der Vertrag [api/openapi.yaml](../api/openapi.yaml) (OpenAPI 3.1): 15 Endpunkte, alle Anfrage- und Antwortformate sowie das einheitliche Fehlerformat. Daraus lassen sich ein Mock-Server für die Oberfläche, eine Dokumentation und Code erzeugen. Gültige Rezepte nach den [fachlichen Regeln](requirements.md#fachliche-regeln). Die Archivansicht kommt mit `GET /api/matching` allein aus, weil die Antwort den Namen enthält (US-09 AK 3).
+Maßgeblich ist der Vertrag [api/openapi.yaml](../api/openapi.yaml) (OpenAPI 3.1): 14 Endpunkte, alle Anfrage- und Antwortformate sowie das einheitliche Fehlerformat. Daraus lassen sich ein Mock-Server für die Oberfläche, eine Dokumentation und Code erzeugen. Gültige Rezepte nach den [fachlichen Regeln](requirements.md#fachliche-regeln). `GET /api/rezepte` liefert alle Rezepte des Kontos vollständig, damit die Web-App mit zwei Anfragen (Vorrat, Rezepte) Archiv, Matching und lokale Kopie füllt ([ADR-0005](adr/0005-offline-lesen-und-matching-im-client.md)).
 
 ## Matching
 
-Matching bekommt seine Daten **über die Schnittstellen der Module Vorrat und Rezepte** und liest deren Tabellen nicht selbst. `GET /api/matching` holt so Vorrat und Rezepte des angemeldeten Kontos und übergibt sie an eine **reine Funktion** ohne Zugriff auf Datenbank, Netz oder Oberfläche. `GET /api/rezepte/{id}` ruft dieselbe Funktion für ein einzelnes Rezept auf und liefert `fehlendeZutaten` in den Rezeptdetails (US-09 AK 1 und 2):
+Das Matching ist eine **reine Funktion in der Web-App** ohne Zugriff auf Netz, Speicher oder Oberfläche ([ADR-0005](adr/0005-offline-lesen-und-matching-im-client.md)). Die Web-App übergibt ihr Vorrat und Rezepte aus `GET /api/vorrat` und `GET /api/rezepte` oder, ohne Verbindung, aus der lokalen Kopie (US-30). Dieselbe Funktion liefert die Anzahl im Archiv und die fehlenden Zutaten in den Rezeptdetails (US-09 AK 1 bis 3); die API kennt kein Matching:
 
 ```text
 berechneMatching(rezepte: Liste von {rezeptId, name, zutatIds}, vorrat: Menge von zutatId)
   → Liste von {rezeptId, name, anzahlFehlend, fehlendeZutatIds}
 ```
 
-Fehlend ist jede Zutat des Rezepts, die nicht im Vorrat steht; Mengen spielen keine Rolle. Die Funktion ist damit ohne Server testbar, für vollständige, teilweise und fehlende Übereinstimmung sowie leeren Vorrat (NFR-05); die Testfälle stehen in [matching-testfaelle.csv](../data/testdaten/matching-testfaelle.csv). Gespeichert wird nichts; jede Abfrage nutzt den aktuellen Vorrat.
+Fehlend ist jede Zutat des Rezepts, die nicht im Vorrat steht; Mengen spielen keine Rolle. Die Funktion ist damit ohne Server und Oberfläche testbar, für vollständige, teilweise und fehlende Übereinstimmung sowie leeren Vorrat (NFR-05); die Testfälle stehen in [matching-testfaelle.csv](../data/testdaten/matching-testfaelle.csv). Gespeichert wird nichts; jede Abfrage nutzt den aktuellen Vorrat.
 
 ## Fehler
 
@@ -36,7 +36,7 @@ Format und Codes stehen in der Spezifikation. Bewusste Entscheidungen dazu:
 - **Fremde Daten ergeben `404`, nicht `403`**, damit sie weder lesbar noch erkennbar sind; `403` bedeutet nur „CSRF-Prüfung fehlgeschlagen“.
 - **Anmeldung verrät nichts:** `401` sagt nicht, ob E-Mail oder Passwort falsch war (US-24 AK 2).
 - **Bewusst hingenommen:** `409` bei der Registrierung verrät, dass eine E-Mail-Adresse bereits ein Konto hat, weil US-23 AK 2 genau diesen Hinweis verlangt.
-- Der Hinweis „Keine Internetverbindung“ (NFR-04) entsteht in der Web-App, wenn der Server nicht erreichbar ist; die API liefert dafür nichts.
+- Der Hinweis „Keine Internetverbindung“ (NFR-04) und „Offline – Stand vom …“ (US-30) entstehen in der Web-App, wenn der Server nicht erreichbar ist; die API liefert dafür nichts. Beim Abmelden und bei `401` löscht die Web-App die lokale Kopie (US-30 AK 3).
 
 ## Rückverfolgbarkeit
 
@@ -48,15 +48,15 @@ Format und Codes stehen in der Spezifikation. Bewusste Entscheidungen dazu:
 | US-04 | `POST /api/rezepte` | Rezept, Rezeptzutat |
 | US-05 | `GET /api/rezepte`, `GET /api/rezepte/{id}` | Rezept, Rezeptzutat, Zutat |
 | US-06 | `PUT /api/rezepte/{id}` | Rezept, Rezeptzutat |
-| US-08 | `GET /api/matching?nurVollstaendig=true` | berechnet, nicht gespeichert |
-| US-09 | `GET /api/matching` (Anzahl im Archiv, AK 3), `GET /api/rezepte/{id}` (fehlende Zutaten in den Details, AK 1 und 2) | berechnet, nicht gespeichert |
+| US-08, US-09 | kein eigener Endpunkt: Web-App rechnet auf `GET /api/vorrat` und `GET /api/rezepte` | berechnet, nicht gespeichert |
 | US-13 | `GET /api/zutaten?suche=` | Zutat |
 | US-19 | `DELETE /api/rezepte/{id}` | Rezept, Rezeptzutat |
 | US-23 | `POST /api/konto` | Konto |
 | US-24 | `POST`, `GET`, `DELETE /api/sitzung` | Konto, Sitzung des Frameworks |
 | US-26 | `DELETE /api/konto` | Konto mit allen abhängigen Daten und Sitzungen |
+| US-30 | kein eigener Endpunkt: lokale Kopie aus `GET /api/vorrat` und `GET /api/rezepte` | lokal im Browser |
 | US-31 | kein Endpunkt: statische Seiten der Web-App | – |
 
 ## Offene Punkte
 
-Entscheidungen für das Team stehen in [teamfragen.md](teamfragen.md) (T13, T14). Technisch offen und abhängig vom Stack ([ADR-0003](adr/0003-technologie-stack.md)): Beenden aller Sitzungen eines Kontos, Sperre nach Fehlversuchen (nur wenn Zeit bleibt), Sortierung mit Umlauten, Einspielen des Zutatenkatalogs.
+Offene Detailfragen liegen bei den Story-Issues: Längengrenzen und Reihenfolge der Zutaten bei US-04, Angaben zur Datenschutzerklärung bei US-31 ([teamfragen.md](teamfragen.md#entschieden), T13, T14). Technisch offen und abhängig vom Stack ([ADR-0003](adr/0003-technologie-stack.md)): Beenden aller Sitzungen eines Kontos, Sperre nach Fehlversuchen (nur wenn Zeit bleibt), Sortierung mit Umlauten, Einspielen des Zutatenkatalogs.

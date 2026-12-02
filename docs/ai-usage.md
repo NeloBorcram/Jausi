@@ -82,7 +82,7 @@ Befunde aus den AI-Prüfungen vom 14.10., 07.11. und 09.11.2026 und wie das Team
 Jeder AI-Einsatz mit Datum, Werkzeug, Aufgabe und menschlicher Entscheidung.
 
 <details>
-<summary><strong>Protokoll anzeigen (42 Einträge)</strong></summary>
+<summary><strong>Protokoll anzeigen (43 Einträge)</strong></summary>
 
 | Datum | Werkzeug | Aufgabe | Ergebnis / menschliche Entscheidung |
 | --- | --- | --- | --- |
@@ -128,6 +128,7 @@ Jeder AI-Einsatz mit Datum, Werkzeug, Aufgabe und menschlicher Entscheidung.
 | 23.11.2026 | Codex im Chat | Manuels Rückmeldungen dokumentieren | Selbsteinschätzung einschließlich Azure/DevOps und Manuels aktualisierten Vorschlag einer PWA mit begrenztem Offline-Modus sowie manueller Produktionsfreigabe dokumentiert; parallele Frontend-/Backend-Arbeit und Doppelimplementierung wurden diskutiert. Scope, Stack und Hosting bleiben Teamentscheidungen. |
 | 23.11.2026 | Codex im Chat | Stack-Präferenz und Phase-3-Vorgaben dokumentieren | Java/Spring Boot mit Vue als von Manuel berichtete Teampräferenz in Architektur und ADR aufgenommen; Phase-3-Aufgabe zusammengefasst. Explizite Stack- und Umsetzungsfreigabe bleiben offen. |
 | 23.11.2026 | Codex im Chat | Ausführbares Spring-/Vue-Grundgerüst und Azure-Dummy | Auf Manuels ausdrücklichen Auftrag Basis, vorab formulierte Prüfungen, reproduzierbare Builds und Azure-Release-Vorbereitung erstellt; TypeScript wegen vue-tsc-Inkompatibilität korrigiert. Auf Wunsch ergänzte Codex die nvm-Team-Anleitung, gemeinsame Versionsdateien und Windows-taugliche Startbefehle; Fachfunktionen und Teamfreigaben werden nicht als umgesetzt angenommen. |
+| 02.12.2026 | Claude (Opus 5.5) in Claude Code | Teamfragen schließen, Manuels Offline-Vorschlag einarbeiten | AI fasste den Projektstand zusammen, riet zunächst, Offline erst nach dem MVP umzusetzen, und schlug dann ADR-0005 mit Matching nur in der Web-App statt doppelt in Java und TypeScript vor; API-Vertrag, Anforderungen und Architektur angepasst, ADR-0001 als durch ADR-0004 ersetzt erkannt. Roger entschied T1 bis T15, übernahm Manuels Vorschlag ohne Installation und ließ das Matching auf den Client verlegen. |
 </details>
 
 Bewährte Prompts für wiederkehrende Aufgaben liegen als Skills unter [`.agents/skills/`](../.agents/skills/): [Anforderungen prüfen](../.agents/skills/anforderungen-pruefen/SKILL.md), [Dokumentation auf Konsistenz prüfen](../.agents/skills/doku-konsistenz/SKILL.md) und [ADR anlegen](../.agents/skills/adr-anlegen/SKILL.md). Sie sind Vorschläge und werden wie Code über Änderungen im Repository verbessert.

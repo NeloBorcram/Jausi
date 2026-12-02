@@ -94,7 +94,7 @@ Ein Rezept hat **mindestens eine** Rezeptzutat (US-04 AK 2). Diese Regel prüft 
 
 Der zusammengesetzte Schlüssel stellt sicher, dass jede Zutat höchstens einmal in einem Rezept steht (US-04 AK 4).
 
-**Matching** (FR-05, US-08, US-09) speichert nichts. Es berechnet die fehlenden Zutaten bei jeder Abfrage aus Rezeptzutaten und Vorratseinträgen desselben Kontos (siehe [api.md](api.md#matching)).
+**Matching** (FR-05, US-08, US-09) speichert nichts. Die Web-App berechnet die fehlenden Zutaten aus Rezeptzutaten und Vorratseinträgen des angemeldeten Kontos, online wie offline auf der lokalen Kopie (siehe [api.md](api.md#matching), [ADR-0005](adr/0005-offline-lesen-und-matching-im-client.md)).
 
 ## Nach dem MVP (Should/Could)
 

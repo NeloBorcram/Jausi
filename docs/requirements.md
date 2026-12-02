@@ -3,7 +3,7 @@
 > [!NOTE]
 > Stand Phase 1, am 13.11.2026 vom Team bestätigt. Die offenen Punkte vom 09.11.2026 sind geklärt; Entscheidungen und Abweichungen stehen in [mvp.md](mvp.md#entscheidungen-der-teamprüfung).
 >
-> **Scope-Änderung vorgeschlagen am 13.11.2026:** Web-App mit Konto und Daten auf dem Server, Offline-Nutzung erst nach dem MVP ([ADR-0002](adr/0002-architekturstil-client-server.md)). Ohne Einwand des Teams gilt sie ab 15.11.2026; dieses Dokument enthält sie bereits.
+> **Scope-Änderungen:** Web-App mit Konto und Daten auf dem Server ([ADR-0002](adr/0002-architekturstil-client-server.md), gilt seit 15.11.2026). Seit 02.12.2026 sind Vorrat und Rezepte zusätzlich ohne Verbindung lesbar, und das Matching läuft in der Web-App ([ADR-0005](adr/0005-offline-lesen-und-matching-im-client.md)). Dieses Dokument enthält beide Änderungen.
 
 **Inhalt:** [Kontext](#kontext) · [Anwendungsfälle](#wichtigste-anwendungsfälle) · [Begriffe](#begriffe) · [Fachliche Regeln](#fachliche-regeln) · [User Stories](#user-stories-mit-akzeptanzkriterien) · [Funktionale Anforderungen](#funktionale-anforderungen) · [Nichtfunktionale Anforderungen](#nichtfunktionale-anforderungen) · [Einschränkungen und Risiken](#bekannte-einschränkungen-und-risiken)
 
@@ -11,8 +11,8 @@
 
 - **Produkt:** Jausi verbindet Lebensmittelvorrat und persönliches Rezeptarchiv und zeigt, was mit vorhandenen Zutaten kochbar ist. Problem und Zahlen stehen im [README](../README.md).
 - **Zielgruppe:** Menschen, die mit vorhandenen Zutaten kochen möchten, primär Studierende. Die Personas Lena (primär), Andrea und Jonas stehen in [personas.md](personas.md). „Nutzer“ in den Stories meint alle Personas.
-- **Nutzung:** hauptsächlich auf dem Smartphone, in der Küche (Was kann ich kochen? Rezept lesen) und beim Einkaufen (Was fehlt? Vorrat ergänzen). Im MVP ist Jausi eine Web-App für den Browser des Smartphones; sie braucht eine Internetverbindung. Mit einem Konto sind die Daten auf jedem Gerät verfügbar. Eine eigene App und Offline-Funktionen folgen nach dem MVP.
-- **Rahmen:** Semesterprojekt eines vierköpfigen Teams mit kleinem MVP. Architekturstil: Web-App mit Server und Konten ([ADR-0002](adr/0002-architekturstil-client-server.md), vorgeschlagen).
+- **Nutzung:** hauptsächlich auf dem Smartphone, in der Küche (Was kann ich kochen? Rezept lesen) und beim Einkaufen (Was fehlt? Vorrat ergänzen). Im MVP ist Jausi eine Web-App für den Browser des Smartphones. Mit einem Konto sind die Daten auf jedem Gerät verfügbar; ohne Verbindung sind Vorrat und Rezepte lesbar, Änderungen brauchen eine Verbindung (US-30). Eine eigene App und weitere Offline-Funktionen folgen nach dem MVP.
+- **Rahmen:** Semesterprojekt eines vierköpfigen Teams mit kleinem MVP. Architekturstil: Web-App mit Server und Konten ([ADR-0002](adr/0002-architekturstil-client-server.md)), lesbar ohne Verbindung ([ADR-0005](adr/0005-offline-lesen-und-matching-im-client.md)).
 
 ## Wichtigste Anwendungsfälle
 
@@ -24,7 +24,7 @@ Jeder Anwendungsfall beschreibt, wer wann warum handelt und was danach gilt. Jed
 | AF-2 | Rezepte sammeln | Jonas | ein neues Gericht gekocht oder entdeckt | Das Rezept ist im Archiv und wiederauffindbar. | US-04–07, US-11, US-13, US-17–19, US-22, US-32 | Teilweise (nur Must-Stories) |
 | AF-3 | Was kann ich kochen? | Lena | Hunger, Blick in den Kühlschrank | Ein Rezept ist gewählt, dessen Zutaten alle vorhanden sind. | US-08, US-09 | Ja, vollständig (Hauptanwendungsfall) |
 | AF-4 | Einkauf planen | Andrea | vor dem Wocheneinkauf | Sie weiß, welche Zutaten sie für welche Rezepte nachkaufen muss. | US-09, US-10, US-12, US-20, US-28 | Teilweise (nur Must-Story US-09) |
-| AF-5 | Nach Rezept kochen | alle | am Herd, Smartphone in der Hand | Das Gericht ist zubereitet, ohne lange im Rezept zu suchen. | US-05, US-16 | Teilweise (nur Must-Story US-05) |
+| AF-5 | Nach Rezept kochen | alle | am Herd, Smartphone in der Hand | Das Gericht ist zubereitet, ohne lange im Rezept zu suchen. | US-05, US-16, US-30 | Teilweise (nur Must-Stories US-05, US-30) |
 | AF-6 | Konto nutzen | alle | erster Start, neues Gerät oder keine Verbindung | Die Person kommt an ihre eigenen Daten und kann sie mitnehmen. | US-23–26, US-29–31 | Teilweise (nur Must-Stories) |
 | AF-7 | Verbrauch nachvollziehen | Andrea | Rückblick auf die letzten Wochen | Sie weiß, welche Zutaten sie oft kauft und verbraucht. | US-27 | Nein |
 
@@ -120,14 +120,14 @@ Die Stories sind nach Anwendungsfall gruppiert. Ein Klick klappt eine Story mit 
 
 ### Story Map
 
-**Must** ist nötig für den Kernablauf: anmelden, Zutaten erfassen, Rezepte verwalten, passende Rezepte und fehlende Zutaten sehen, alles dauerhaft im Konto gespeichert und im Browser des Smartphones bedienbar. Die Must-Zeile ist der MVP. **Should** verbessert die Nutzung, **Could** ist Komfort; beide sind im Kurs möglich, wenn Zeit bleibt. **Später** sind legitime Funktionen, die bewusst erst nach dem Kurs in Frage kommen.
+**Must** ist nötig für den Kernablauf: anmelden, Zutaten erfassen, Rezepte verwalten, passende Rezepte und fehlende Zutaten sehen, alles dauerhaft im Konto gespeichert, im Browser des Smartphones bedienbar und ohne Verbindung lesbar. Die Must-Zeile ist der MVP. **Should** verbessert die Nutzung, **Could** ist Komfort; beide sind im Kurs möglich, wenn Zeit bleibt. **Später** sind legitime Funktionen, die bewusst erst nach dem Kurs in Frage kommen.
 
 | | 🥕 AF-1<br>Vorrat pflegen | 📖 AF-2<br>Rezepte sammeln | 🍳 AF-3<br>Was kann ich kochen? | 🛒 AF-4<br>Einkauf planen | 👩‍🍳 AF-5<br>Nach Rezept kochen | 🔐 AF-6<br>Konto nutzen | 📊 AF-7<br>Verbrauch nachvollziehen |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **Must** | [US-01](#us-01)<br>[US-02](#us-02)<br>[US-03](#us-03)<br>[US-13](#us-13) | [US-04](#us-04)<br>[US-05](#us-05)<br>[US-06](#us-06)<br>[US-19](#us-19) | [US-08](#us-08)<br>[US-09](#us-09) | – | – | [US-23](#us-23)<br>[US-24](#us-24)<br>[US-26](#us-26)<br>[US-31](#us-31) | – |
+| **Must** | [US-01](#us-01)<br>[US-02](#us-02)<br>[US-03](#us-03)<br>[US-13](#us-13) | [US-04](#us-04)<br>[US-05](#us-05)<br>[US-06](#us-06)<br>[US-19](#us-19) | [US-08](#us-08)<br>[US-09](#us-09) | – | – | [US-23](#us-23)<br>[US-24](#us-24)<br>[US-26](#us-26)<br>[US-30](#us-30)<br>[US-31](#us-31) | – |
 | **Should** | [US-17](#us-17)<br>[US-18](#us-18)<br>[US-14](#us-14)<br>[US-33](#us-33) | [US-07](#us-07)<br>[US-32](#us-32) | – | [US-10](#us-10) | – | [US-25](#us-25) | – |
 | **Could** | [US-15](#us-15)<br>[US-21](#us-21) | [US-11](#us-11)<br>[US-22](#us-22) | – | [US-12](#us-12)<br>[US-20](#us-20) | [US-16](#us-16) | – | – |
-| **Später** | – | – | – | [US-28](#us-28) | – | [US-29](#us-29)<br>[US-30](#us-30) | [US-27](#us-27) |
+| **Später** | – | – | – | [US-28](#us-28) | – | [US-29](#us-29) | [US-27](#us-27) |
 
 ### 🥕 AF-1 · Vorrat pflegen
 
@@ -847,7 +847,7 @@ Die Stories sind nach Anwendungsfall gruppiert. Ein Klick klappt eine Story mit 
 
 <a id="us-30"></a>
 <details>
-<summary><strong>US-30 · Daten ohne Verbindung lesen</strong> · Später</summary>
+<summary><strong>US-30 · Daten ohne Verbindung lesen</strong> · Must</summary>
 
 > Als Nutzer möchte ich Vorrat und Rezepte auch lesen können, wenn ich keine Internetverbindung habe oder der Server ausfällt, damit ich trotzdem nach meinen Rezepten kochen kann.
 
@@ -856,7 +856,7 @@ Die Stories sind nach Anwendungsfall gruppiert. Ein Klick klappt eine Story mit 
 **AK 1**
 - **Gegeben** die Person hat Jausi auf diesem Gerät zuletzt mit Verbindung genutzt
 - **Wenn** keine Verbindung besteht oder der Server nicht erreichbar ist
-- **Dann** kann sie Vorrat, Archiv und Rezeptdetails mit dem Stand der letzten Verbindung lesen, und der Hinweis „Offline – Stand vom …“ erscheint.
+- **Dann** kann sie Vorrat, Archiv und Rezeptdetails mit dem Stand der letzten Verbindung lesen, Archiv und Rezeptdetails zeigen das Matching mit diesem Vorrat, und der Hinweis „Offline – Stand vom …“ erscheint.
 
 **AK 2**
 - **Gegeben** keine Verbindung
@@ -865,7 +865,7 @@ Die Stories sind nach Anwendungsfall gruppiert. Ein Klick klappt eine Story mit 
 
 **AK 3**
 - **Gegeben** auf dem Gerät liegt eine lokale Kopie
-- **Wenn** die Person sich abmeldet
+- **Wenn** die Person sich abmeldet oder ihre Anmeldung abläuft
 - **Dann** wird die lokale Kopie auf diesem Gerät gelöscht.
 
 </details>
@@ -941,7 +941,7 @@ Die Stories sind nach Anwendungsfall gruppiert. Ein Klick klappt eine Story mit 
 | FR-18 | Das System zählt, wie oft Zutaten zum Vorrat hinzugefügt und entfernt wurden, und zeigt das für einen gewählten Zeitraum an. Gespeichert werden nur Zählungen je Zutat und Woche (Datensparsamkeit). | Später | US-27 |
 | FR-19 | Das System hält die Einkaufsliste ohne Internetverbindung lesbar und abhakbar und überträgt die Änderungen, sobald wieder eine Verbindung besteht. | Später | US-28 |
 | FR-20 | Das System erlaubt, alle Daten des eigenen Kontos als Datei in einem gängigen, maschinenlesbaren Format herunterzuladen. | Später | US-29 |
-| FR-21 | Das System hält eine lokale Kopie von Vorrat und Rezepten auf dem Gerät, die ohne Verbindung lesbar ist und beim Abmelden gelöscht wird. | Später | US-30 |
+| FR-21 | Das System hält eine lokale Kopie von Vorrat und Rezepten auf dem Gerät, die ohne Verbindung lesbar ist und beim Abmelden gelöscht wird. | Must | US-30 |
 | FR-22 | Das System zeigt eine Datenschutzerklärung und ein Impressum, die ohne Anmeldung erreichbar sind; die Datenschutzerklärung ist bei der Registrierung verlinkt. | Must | US-31 |
 | FR-23 | Das System erlaubt, zu jeder Zutat im Vorrat eine optionale Notiz als Freitext zu speichern und zu ändern. | Should | US-33 |
 
@@ -957,7 +957,7 @@ Die Stories sind nach Anwendungsfall gruppiert. Ein Klick klappt eine Story mit 
 | NFR-06 | Als personenbezogene Daten werden nur E-Mail-Adresse und Passwort erfasst. Passwörter werden nie im Klartext gespeichert, alle Daten werden verschlüsselt übertragen, und eine Person kann nur die Daten ihres eigenen Kontos lesen und ändern. Server und Datenbank stehen in der EU. Jausi setzt nur technisch notwendige Cookies (Anmeldung) und verwendet kein Tracking und keine Werbung; ein Cookie-Banner ist damit nicht nötig. Vorrats- und Rezeptdaten gehen an keinen AI-Dienst. Prüfung der Eingabefelder, der Datenflüsse, der gesetzten Cookies und eines Zugriffsversuchs auf ein fremdes Konto. | Must |
 | NFR-07 | Zutatenvorschläge (US-13): Mit dem Referenzdatensatz erscheinen die Zutatenvorschläge innerhalb einer Sekunde nach jeder Eingabe auf dem dokumentierten Testgerät. | Should |
 | NFR-08 | Suche (US-07): Mit dem Referenzdatensatz erscheinen die Suchergebnisse innerhalb einer Sekunde auf dem dokumentierten Testgerät. Gilt nur, wenn die Suche umgesetzt wird. | Should |
-| NFR-09 | Ohne Internetverbindung oder bei Serverausfall sind Vorrat und Rezepte lesbar (US-30); die Einkaufsliste ist zusätzlich abhakbar, und Haken werden übertragen, sobald wieder eine Verbindung besteht (US-28). Gilt jeweils, sobald die Story umgesetzt ist. Prüfung im Flugmodus und bei abgeschaltetem Server. Bis 13.11.2026 galt Offline-Nutzung aller Funktionen als Must; geändert mit ADR-0002. | Später |
+| NFR-09 | Ohne Internetverbindung oder bei Serverausfall sind Vorrat, Archiv mit Matching und Rezeptdetails lesbar (US-30, Must). Nach dem MVP ist zusätzlich die Einkaufsliste abhakbar, und Haken werden übertragen, sobald wieder eine Verbindung besteht (US-28). Prüfung im Flugmodus und bei abgeschaltetem Server. Bis 13.11.2026 galt Offline-Nutzung aller Funktionen als Must; mit ADR-0002 später, mit ADR-0005 das Lesen wieder Must. | Must |
 | NFR-10 | Rezepte sind beim Kochen gut lesbar: Fließtext in der Rezeptansicht mindestens 16 Pixel groß, Kontrast zwischen Text und Hintergrund mindestens 4,5:1 (WCAG 2.1, Stufe AA). Prüfung auf dem dokumentierten Testgerät mit einem Kontrast-Prüfwerkzeug. | Should |
 
 **Referenzdatensatz für NFR-02, NFR-07 und NFR-08:** der vollständige Zutatenkatalog, 200 Zutaten im Vorrat und 100 Rezepte mit je bis zu 20 Zutaten. Die Datenmengen sind ein Referenzwert für die Messung, keine Obergrenze. Testgerät und Messmethode werden nach Festlegung der Plattform dokumentiert. Gemessen wird nur, wenn im Kurs Zeit bleibt; dann genügen die Demo-Daten, falls der Referenzdatensatz zu aufwendig ist.
@@ -974,10 +974,10 @@ Die Stories sind nach Anwendungsfall gruppiert. Ein Klick klappt eine Story mit 
 - **Pluralformen:** Ab US-17 gelten „Tomate“ und „Tomaten“ als verschiedene Zutaten. Die Zutatenvorschläge sollen solche Duplikate vermeiden.
 - **Leeres Archiv (AF-3):** Jausi nützt erst, wenn Rezepte erfasst sind; beim ersten Start findet das Matching nichts.
 - **Einzelerfassung (AF-1, Risiko):** Nach einem großen Einkauf müssen Zutaten einzeln eingetragen werden. Ist das zu mühsam, veraltet der Vorrat. Das Abhaken auf der Einkaufsliste (US-20, Could) mildert das nach dem MVP; mehrere Zutaten auf einmal hinzuzufügen wäre eine weitere mögliche Erweiterung.
-- **Ohne Internet (AF-4, Risiko):** Im MVP ist Jausi ohne Internetverbindung nicht nutzbar, auch nicht beim Einkaufen; fehlende Zutaten lassen sich im Supermarkt ohne Netz nicht nachsehen. Die lokale Kopie zum Lesen (US-30, später) und die Einkaufsliste ohne Internet (US-28, später) mildern das nach dem MVP.
-- **Datenverlust:** Die Daten liegen auf dem Server und sind an das Konto gebunden; ein verlorenes Gerät kostet keine Daten mehr. Ein Ausfall oder Datenverlust des Servers trifft dagegen alle Konten. Wie der Server gesichert wird, klärt Phase 2. Nach dem MVP mildern der Export (US-29) und die lokale Kopie (US-30) das Risiko und verhindern, dass Daten nur bei uns liegen.
+- **Ohne Internet (AF-4, Risiko):** Ohne Verbindung sind Vorrat und Rezepte nur lesbar (US-30); Zutaten lassen sich im Supermarkt ohne Netz nicht abhaken oder ergänzen. Das mildert die Einkaufsliste ohne Internet (US-28, später). Ohne Installation auf dem Startbildschirm kann Safari auf dem iPhone die lokale Kopie nach sieben Tagen ohne Nutzung löschen ([ADR-0005](adr/0005-offline-lesen-und-matching-im-client.md)).
+- **Datenverlust:** Die Daten liegen auf dem Server und sind an das Konto gebunden; ein verlorenes Gerät kostet keine Daten mehr. Ein Ausfall oder Datenverlust des Servers trifft dagegen alle Konten. Wie der Server gesichert wird, klärt Phase 2. Die lokale Kopie (US-30) hält Lesen bei einem Serverausfall möglich; nach dem MVP mildert der Export (US-29) das Risiko und verhindern, dass Daten nur bei uns liegen.
 - **Konten und Sicherheit:** Mit Konten speichert Jausi personenbezogene Daten (E-Mail-Adresse) und muss Zugriffe auf fremde Konten verhindern (NFR-06). Ein vergessenes Passwort lässt sich im MVP nicht zurücksetzen; das kommt mit US-25 (Should). Rechtlicher Rahmen in der EU und in Österreich: DSGVO (Datensparsamkeit, Sicherheit, Auskunft, Löschung, Datenübertragbarkeit), Impressumspflicht (§ 5 ECG, § 25 MedienG) und Cookie-Regeln (§ 165 TKG 2021). Mit dem Hosting-Anbieter ist ein Vertrag zur Auftragsverarbeitung nötig (DSGVO Art. 28). Diese Einordnung hat AI erstellt; sie ist keine Rechtsberatung.
 - **Externe Dienste:** Der MVP braucht einen Server mit Datenbank; das Hosting kann laut [ADR-0001](adr/0001-infrastruktur-und-release.md) kostenpflichtig sein. Für das Zurücksetzen von Passwörtern (US-25, Should) wäre zusätzlich ein E-Mail-Dienst nötig. Eine externe Quelle für den Zutatenkatalog würde nur einmalig als Datengrundlage verwendet. Werden später welche gewählt, sind Verfügbarkeit, Kosten und Abhängigkeiten zu dokumentieren.
-- **Offen für Phase 2:** Technologien für Client und Server, Datenbank, Art der Anmeldung und Hosting. Architekturstil: [ADR-0002](adr/0002-architekturstil-client-server.md) (vorgeschlagen); Hosting und Releases: [ADR-0001](adr/0001-infrastruktur-und-release.md) (vorgeschlagen).
+- **Architektur (Phase 2):** Technologien, Datenbank und Anmeldung in [ADR-0003](adr/0003-technologie-stack.md); Architekturstil in [ADR-0002](adr/0002-architekturstil-client-server.md) und [ADR-0005](adr/0005-offline-lesen-und-matching-im-client.md); Hosting und Releases in [ADR-0004](adr/0004-ausfuehrbare-basis.md), das [ADR-0001](adr/0001-infrastruktur-und-release.md) ersetzt.
 
 Die Befunde der AI-Prüfungen, die zu diesem Stand geführt haben, stehen in [ai-usage.md](ai-usage.md#befunde-der-ai-prüfungen).

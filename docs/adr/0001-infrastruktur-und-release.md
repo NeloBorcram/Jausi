@@ -1,12 +1,15 @@
 ---
-status: "vorgeschlagen"
-datum: "2026-11-09"
-entscheidende: []
+status: "ersetzt"
+datum: "2026-12-02"
+entscheidende: ["Roger"]
 einbezogen: ["Manuel"]
 informiert: []
 ---
 
 # ADR-0001: Infrastruktur als Code und kontrollierte Releases
+
+> [!NOTE]
+> **Ersetzt durch [ADR-0004](0004-ausfuehrbare-basis.md) (02.12.2026, T6).** Die Grundsätze gelten weiter: Infrastruktur als Code, ein Artefakt für Staging und Produktion, manuelle Freigabe vor Produktion, keine Zugangsdaten im Repository. Umgesetzt wird mit Bicep und zwei getrennten Apps statt Terraform und Slot-Tausch. Offline-Fragen regelt [ADR-0005](0005-offline-lesen-und-matching-im-client.md).
 
 ## Kontext und Fragestellung
 
