@@ -68,11 +68,13 @@ Texte der Oberfläche stehen in `frontend/src/i18n/locales/`, Deutsch in `de.jso
 | Teil | Inhalt |
 | --- | --- |
 | `frontend/` | Vue 3.5.46, TypeScript 5.9.3, Vite, vue-router, vue-i18n; Typen aus dem API-Vertrag mit openapi-typescript, Mock mit Prism. TypeScript 7 war mit vue-tsc nicht kompatibel. |
-| `backend/` | Java-21-Ziel, Spring Boot 4.2.0, Starter aus dem Initializr: MVC (später JSON-API), Security (sperrt Fachpfade), Actuator (nur Health), Validation; Data JPA, Flyway, Session JDBC mit PostgreSQL; Testcontainers. |
+| `backend/` | Java-21-Ziel, Spring Boot 4.2.0, Starter: MVC, Security (Sitzung, CSRF), Actuator (nur Health), Validation; Data JPA, Flyway, Session JDBC mit PostgreSQL; Testcontainers. |
 | Prüfwerkzeuge | Prettier; Vitest und Spring-Test-Starter prüfen Erreichbarkeit und sichere Standardgrenzen. Tests entstehen vor dem Code. |
 | `compose.yml` | PostgreSQL-Container für die Entwicklung (`dev`). Vor `docker compose --profile database up -d` ein lokales `POSTGRES_PASSWORD` setzen. |
 
 Das JAR braucht PostgreSQL (Verbindung über `SPRING_DATASOURCE_*`); es gibt keine Demo-Anmeldung.
+
+CSRF nach SPA-Muster von Spring Security; das Konto liefert `CurrentAccount`.
 
 ## Datenbank
 
@@ -105,7 +107,7 @@ Schritte 1 und 2 erledigt nach dem Hosting-Deployment `scripts/configure-release
 
 ## Prüfung
 
-- Backend: 11 Tests erfolgreich (2 HTTP, 9 gegen PostgreSQL per Testcontainers).
+- Backend: 48 Tests erfolgreich, alle gegen PostgreSQL per Testcontainers.
 - Frontend: 52 Tests (Matching, API-Client, Router, Sprachdateien, Health), TypeScript-Prüfung und Produktionsbuild erfolgreich.
 - Lokaler JAR-Smoke-Test: Vue-Seite, Maskottchen und Healthcheck erfolgreich, ohne Fachfunktion.
 - Azure: B1 in Germany West Central hat Quote 0; auch F1 hat in allen fünf erlaubten Regionen keine Quote. Es existieren nur `rg-jausi-app` und zwei Managed Identities.
