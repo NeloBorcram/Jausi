@@ -17,7 +17,7 @@ Ein Nutzer erfasst vorhandene Zutaten und eigene Rezepte. Jausi zeigt, welche Re
 - Ohne Verbindung: Vorrat, Archiv mit Matching und Rezeptdetails mit dem Stand der letzten Verbindung lesen; Änderungen nur online.
 - Bedienung im Browser des Smartphones, auf Android und iPhone.
 
-Der MVP umfasst aus [requirements.md](requirements.md) die User Stories US-01 bis US-06, US-08, US-09, US-13, US-19, US-23, US-24, US-26, US-30 und US-31, die funktionalen Anforderungen FR-01 bis FR-03, FR-05, FR-06, FR-16, FR-21 und FR-22 sowie die nichtfunktionalen Anforderungen NFR-01, NFR-03 bis NFR-06 und NFR-09. Begriffe wie Zutatenkatalog und Matching sind dort im Abschnitt „Begriffe“ definiert. Das Team hat die Spezifikation am 13.11.2026 geprüft und bestätigt. Dieser Umfang enthält zwei spätere Scope-Änderungen: Konten und Server ([ADR-0002](adr/0002-architekturstil-client-server.md), seit 15.11.2026) sowie Offline-Lesen mit Matching in der Web-App ([ADR-0005](adr/0005-offline-lesen-und-matching-im-client.md), seit 02.12.2026).
+Der MVP umfasst aus [requirements.md](requirements.md) die User Stories US-01 bis US-06, US-08, US-09, US-13, US-19, US-23, US-24, US-26, US-30 und US-31, die funktionalen Anforderungen FR-01 bis FR-03, FR-05, FR-06, FR-16, FR-21 und FR-22 sowie die nichtfunktionalen Anforderungen NFR-01, NFR-03 bis NFR-06 und NFR-09. Begriffe wie Zutatenkatalog und Matching sind dort im Abschnitt „Begriffe“ definiert. Spätere Scope-Änderungen sind enthalten (siehe [Entscheidungen der Teamprüfung](#entscheidungen-der-teamprüfung)).
 
 ## ❌ Außerhalb des MVP
 
@@ -72,10 +72,7 @@ Abgehakt sind nur Punkte, die sich anhand der Dokumente nachprüfen lassen. Die 
 - [x] Zwei unterschiedliche AI-Anwendungen sind mit Eingaben, Ergebnissen und kritischer Bewertung dokumentiert: Anforderungsgenerierung und Prüfung auf Widersprüche, Lücken und Unklarheiten.
 - [x] Die fünf gepflegten Dokumente (README, Anforderungen, MVP-Scope, AI-Einsatz, Personas) sind konsistent; das Team hat die noch offenen fachlichen Punkte geprüft und seine Entscheidungen dokumentiert.
 
-> [!IMPORTANT]
-> **Status:** Phase 1 ist abgeschlossen; das Team hat die Dokumentation am 13.11.2026 geprüft und bestätigt. Phase 2 ist seit 13.11.2026 freigegeben. Die Scope-Änderungen aus ADR-0002 und ADR-0005 sind angenommen, ebenso ADR-0003 und ADR-0004; ADR-0001 ist durch ADR-0004 ersetzt ([teamfragen.md](teamfragen.md#entschieden)).
-
-Phase 3 wurde von Manuel am 23.11.2026 ausdrücklich für das technische Grundgerüst freigegeben. Implementierungsstand und Nachweise stehen in [implementation.md](implementation.md); die Dummy-Seite erfüllt noch keine Must-Story.
+Stand der Phasen: [kursvorgaben.md](kursvorgaben.md); Implementierungsstand: [implementation.md](implementation.md).
 
 ## Geplante spätere Produktabnahme
 

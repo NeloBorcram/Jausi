@@ -1,7 +1,7 @@
 # Hosting
 
 > [!NOTE]
-> **Entwurf (Phase 2), Stand 13.11.2026.** Mit AI und Websuche erarbeitet. Die Wahl für das Projekt ist ein Vorschlag von Roger, das Team hat sie noch nicht bestätigt. Preise ändern sich und sind vor einer Bestellung zu prüfen. Kursvorgabe: Hosting-Möglichkeiten vergleichen, unter anderem nach Kosten ([kursvorgaben.md](kursvorgaben.md#phase-2--architecture--design)).
+> Mit AI und Websuche erarbeitet; die Wahl hat das Team am 02.12.2026 bestätigt ([T6](teamfragen.md#entschieden)). Preise ändern sich und sind vor einer Bestellung zu prüfen. Kursvorgabe: Hosting-Möglichkeiten vergleichen, unter anderem nach Kosten ([kursvorgaben.md](kursvorgaben.md#phase-2--architecture--design)).
 
 **Kurz:** Für das Projekt hosten wir Jausi bei Azure und zahlen mit dem Studierenden-Guthaben eines Teammitglieds; das Team zahlt nichts und wartet keinen Server. Für einen Betrieb nach dem Semester ist ein eigener Server ab etwa 6 € pro Monat möglich, wenn jemand die Wartung übernimmt.
 
@@ -19,7 +19,7 @@ Laut [ADR-0002](adr/0002-architekturstil-client-server.md) wird Jausi eine Web-A
 
 | Option | Art | Kosten pro Monat | Bezahlung | Betrieb durch | Einschätzung |
 | --- | --- | --- | --- | --- | --- |
-| **Azure App Service** | Cloud-Plattform | 0 € in der Entwicklung, ca. 12 € live | Guthaben | Anbieter | ✅ Vorschlag |
+| **Azure App Service** | Cloud-Plattform | 0 € in der Entwicklung, ca. 12 € live | Guthaben | Anbieter | ✅ gewählt |
 | Azure Container Apps | Cloud-Plattform | ca. 0 € im Gratiskontingent | Guthaben | Anbieter | ⚠️ schläft ein, Region ungeprüft |
 | Render | Cloud-Plattform | ca. 13 USD (eine Person), ca. 38 USD (Team) | Kreditkarte | Anbieter | ⚠️ für ein Team teuer |
 | Railway | Cloud-Plattform | ab 5 USD, nach Verbrauch | Kreditkarte | Anbieter | ⚠️ Kosten schwer planbar |
@@ -31,7 +31,7 @@ Laut [ADR-0002](adr/0002-architekturstil-client-server.md) wird Jausi eine Web-A
 
 Stand 13.11.2026. Azure-Preise aus der [Azure-Preis-API](https://prices.azure.com/api/retail/prices) (West Europe, ohne USt.), Netcup und Webhosting inkl. USt., übrige von Anbieter- oder Vergleichsseiten. **Ausgeschieden** sind Gratis-Angebote von Render, Koyeb, Oracle und Google Cloud Run: Die Datenbanken laufen ab, sind nur stundenweise aktiv oder für Europa ungeklärt.
 
-## Vorschlag: Azure App Service mit Studierenden-Guthaben
+## Gewählt: Azure App Service mit Studierenden-Guthaben
 
 Azure for Students gibt 100 USD Guthaben pro Jahr, ohne Kreditkarte. Wir nutzen das Abonnement eines Teammitglieds.
 

@@ -2,10 +2,11 @@
 
 - Erstelle oder ändere Git-Commits nur auf ausdrücklichen Auftrag des Nutzers. Ein Auftrag gilt für die konkret angeforderte Aktion und ist keine dauerhafte Commit-Erlaubnis. Änderungen bleiben ansonsten uncommitted.
 - Halte `README.md`, `docs/requirements.md`, `docs/mvp.md`, `docs/ai-usage.md` und `docs/personas.md` dauerhaft vorhanden und aktuell.
-- Prüfe bei jeder Aufgabe alle fünf Dokumente. Aktualisiere betroffene Inhalte im selben Änderungssatz; vermeide inhaltslose Änderungen an unveränderten Dokumenten.
+- Aktualisiere betroffene Inhalte im selben Änderungssatz und führe vor dem Commit `python3 scripts/check-docs.py` aus (Links, Anker, MVP-Umfang, Story Map, Personas, Begriffe, ADR-Status); die CI prüft dasselbe. Vermeide inhaltslose Änderungen an unveränderten Dokumenten.
 - Lege zusätzliche Projektdokumentation immer in `docs/` ab. `README.md` und diese Projektanweisungen bleiben im Repository-Stamm.
 - Schreibe Projektdokumentation auf Deutsch.
 - Halte die Dokumentation kompakt und wiederhole nichts: Jedes Thema steht in genau einer Datei, andere Dateien verlinken dorthin. Ein ADR umfasst etwa eine Seite.
+- Status steht nur an je einer Stelle: Phasenstand und Abgaben in `docs/kursvorgaben.md`, ADR-Status in `docs/adr/README.md` (und im Frontmatter des ADR), Teamentscheidungen in `docs/teamfragen.md`. Andere Dokumente verlinken dorthin, ohne Status, „Stand“-Datum oder Zähler wie Anzahl von Endpunkten oder Einträgen zu wiederholen.
 - Fragen, die das Team gemeinsam entscheiden muss, stehen nur in `docs/teamfragen.md` mit Nummer, Zuständigen und Frist; andere Dokumente verweisen auf die Nummer.
 - Das Team besteht aus vier Personen. Plane einen kleinen, realistischen Semesterprojekt-MVP.
 - Team: Manuela, Alex, Manuel und Roger. Verwende ausschließlich Vornamen. Die zugehörigen E-Mail-Adressen stehen im README.

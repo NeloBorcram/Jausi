@@ -13,7 +13,7 @@
 > - **Was:** App, die einen persönlichen Lebensmittelvorrat mit einem Rezeptarchiv verbindet und zeigt, welche Gerichte mit vorhandenen Zutaten möglich sind.
 > - **Für wen:** Menschen, die unkompliziert mit dem kochen möchten, was sie daheim haben, allen voran Studierende.
 > - **Wo:** im Browser des Smartphones, in der Küche und beim Einkaufen; mit Konto auf jedem Gerät. Eine eigene App ist für die Zeit nach dem Kurs vorgemerkt.
-> - **Stand:** Phase 1 (Anforderungen) ist abgeschlossen und am 13.11.2026 vom Team bestätigt; Phase 2 (Architektur und Design) läuft. Das technische Grundgerüst ist in Arbeit; Fachfunktionen sind noch nicht implementiert.
+> - **Stand:** siehe [Projektstand](#projektstand).
 
 ## Problem
 
@@ -101,12 +101,4 @@ Die [Team-Setup-Anleitung](docs/implementation.md#einrichtung-für-das-team) bes
 
 ## Projektstand
 
-Phase 1 ist vom Team bestätigt; die Entscheidungen zu Phase 2 sind seit 02.12.2026 getroffen ([teamfragen.md](docs/teamfragen.md#entschieden)). Manuel hat am 23.11.2026 Phase 3 für das ausführbare Grundgerüst und die Azure-Dummy-Bereitstellung ausdrücklich beauftragt. Der konkrete Implementierungsstand und Setup-Befehle stehen in [implementation.md](docs/implementation.md). Die Termine stammen aus dem Kursplan und sind keine bestätigten Abgabefristen.
-
-| Phase laut Kursplan | Datum | Stand |
-| --- | --- | --- |
-| 1 – Project Definition & Requirements | 14.10.2026 | ✅ abgeschlossen, vom Team bestätigt am 13.11.2026 |
-| 2 – Architecture & Design | 09.11.2026 | ✅ Entscheidungen getroffen am 02.12.2026 (ADR-0002 bis ADR-0005) |
-| 3 – AI-assisted/driven Implementation | 23.11.2026 | ⏳ Grundgerüst steht, Must-Stories offen |
-| 4 – Quality Assurance & Testing | 09.12.2026 | – |
-| 5 – Evaluation & Reflection | 21.12.2026 | – |
+Stand je Phase und Abgaben: [kursvorgaben.md](docs/kursvorgaben.md). Implementierungsstand: [implementation.md](docs/implementation.md). Teamentscheidungen: [teamfragen.md](docs/teamfragen.md).

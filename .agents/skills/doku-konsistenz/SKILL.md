@@ -5,18 +5,19 @@ description: Prüft die gepflegten Projektdokumente (README, requirements, mvp, 
 
 # Dokumentation auf Konsistenz prüfen
 
-**Status:** Vorschlag vom 13.11.2026. Das Team kann den Skill anpassen. Fasst die Prüfungen zusammen, die bei den Änderungen im November 2026 jeweils von Hand gemacht wurden.
+**Status:** Vorschlag vom 13.11.2026, am 02.12.2026 auf das Prüfskript umgestellt. Das Team kann den Skill anpassen.
 
-## Prüfungen
+## Automatisch
 
-1. **MVP-Umfang:** Die Story-, FR- und NFR-IDs im Absatz „Der MVP umfasst …“ in `docs/mvp.md` stimmen genau mit den Must-Einträgen in `docs/requirements.md` überein. README („Geplanter Funktionsumfang“, „Bewusst nicht im MVP“) widerspricht dem nicht.
-2. **Story Map:** Jede Story aus `requirements.md` steht genau einmal in der Story Map, mit gleicher Priorität wie in ihrer Überschrift, und gehört zu mindestens einem Anwendungsfall.
-3. **Begriffe:** Die Wörter aus der Spalte „Nicht verwenden“ im Abschnitt „Begriffe“ kommen in den Dokumenten nicht vor (wörtliche Zitate in `ai-usage.md` ausgenommen).
-4. **Personas:** Die „wichtigsten User Stories“ in `docs/personas.md` existieren und passen zur Priorität.
-5. **Status und Phasen:** README-Projektstand, Status in `mvp.md`, Hinweis oben in `requirements.md` und `docs/kursvorgaben.md` nennen denselben Stand. ADRs stehen in `docs/adr/README.md` mit demselben Status wie im ADR selbst.
-6. **Links und Anker:** Alle relativen Links zeigen auf existierende Dateien; Anker (`#…`) passen zu einer Überschrift oder einem `<a id>`.
-7. **AI-Protokoll:** Die Zahl in „Protokoll anzeigen (N Einträge)“ stimmt mit der Anzahl der Tabellenzeilen überein.
-8. **Format:** `git diff --check` meldet nichts.
+`python3 scripts/check-docs.py` ausführen (läuft auch in der CI). Es prüft Pflichtdokumente, relative Links und Anker, den MVP-Umfang in `docs/mvp.md` gegen die Must-Einträge in `docs/requirements.md`, die Story Map, die Stories der Personas, die Wörter aus „Nicht verwenden“ im Abschnitt „Begriffe“ und den ADR-Status zwischen ADR und Übersicht. `git diff --check` und den API-Vertrag prüft die CI.
+
+## Von Hand
+
+Nur, was ein Skript nicht beurteilen kann:
+
+1. **Inhaltliche Widersprüche:** README („Geplanter Funktionsumfang“, „Bewusst nicht im MVP“), Personas („Erkannte Lücke“), Risiken in `requirements.md` und `architecture.md` passen zu den aktuellen Anforderungen und ADRs.
+2. **Anwendungsfälle:** Jede Story gehört zu mindestens einem Anwendungsfall.
+3. **Status an einer Stelle:** Phasenstand, ADR-Status und Teamentscheidungen stehen nur in `docs/kursvorgaben.md`, `docs/adr/README.md` und `docs/teamfragen.md` (Regel in `AGENTS.md`); neue Wiederholungen melden.
 
 ## Ausgabe
 

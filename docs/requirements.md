@@ -1,9 +1,7 @@
 # Anforderungen und User Stories
 
 > [!NOTE]
-> Stand Phase 1, am 13.11.2026 vom Team bestätigt. Die offenen Punkte vom 09.11.2026 sind geklärt; Entscheidungen und Abweichungen stehen in [mvp.md](mvp.md#entscheidungen-der-teamprüfung).
->
-> **Scope-Änderungen:** Web-App mit Konto und Daten auf dem Server ([ADR-0002](adr/0002-architekturstil-client-server.md), gilt seit 15.11.2026). Seit 02.12.2026 sind Vorrat und Rezepte zusätzlich ohne Verbindung lesbar, und das Matching läuft in der Web-App ([ADR-0005](adr/0005-offline-lesen-und-matching-im-client.md)). Dieses Dokument enthält beide Änderungen.
+> Phase 1, am 13.11.2026 vom Team bestätigt. Spätere Scope-Änderungen sind eingearbeitet; Liste in [mvp.md](mvp.md#entscheidungen-der-teamprüfung).
 
 **Inhalt:** [Kontext](#kontext) · [Anwendungsfälle](#wichtigste-anwendungsfälle) · [Begriffe](#begriffe) · [Fachliche Regeln](#fachliche-regeln) · [User Stories](#user-stories-mit-akzeptanzkriterien) · [Funktionale Anforderungen](#funktionale-anforderungen) · [Nichtfunktionale Anforderungen](#nichtfunktionale-anforderungen) · [Einschränkungen und Risiken](#bekannte-einschränkungen-und-risiken)
 

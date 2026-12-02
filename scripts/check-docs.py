@@ -1,0 +1,231 @@
+#!/usr/bin/env python3
+"""Prüft die Projektdokumentation auf Konsistenz (Skill doku-konsistenz, automatisiert).
+
+Aufruf im Repository-Stamm: python3 scripts/check-docs.py
+Nur Standardbibliothek. Exit-Code 1, wenn ein Befund vorliegt.
+"""
+
+import re
+import sys
+import unicodedata
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+REQUIRED = ["README.md", "AGENTS.md", "docs/requirements.md", "docs/mvp.md", "docs/ai-usage.md", "docs/personas.md"]
+SKIP_DIRS = {"node_modules", ".git", "target", "dist"}
+ID = r"(?:US|FR|NFR)-\d{2}"
+
+findings = []
+
+
+def report(path, line, message):
+    findings.append(f"{path}:{line}: {message}")
+
+
+def read(rel):
+    return (ROOT / rel).read_text(encoding="utf-8")
+
+
+def line_of(text, index):
+    return text.count("\n", 0, index) + 1
+
+
+def markdown_files():
+    for path in sorted(ROOT.rglob("*.md")):
+        if not SKIP_DIRS.intersection(path.relative_to(ROOT).parts):
+            yield path
+
+
+# --- Pflichtdokumente -------------------------------------------------------
+
+def check_required():
+    for rel in REQUIRED:
+        path = ROOT / rel
+        if not path.is_file() or not path.read_text(encoding="utf-8").strip():
+            report(rel, 0, "Pflichtdokument fehlt oder ist leer")
+
+
+# --- Links und Anker --------------------------------------------------------
+
+def slug(heading):
+    """Anker wie GitHub: Kleinbuchstaben, nur Buchstaben, Ziffern, Zeichen-Marken, _ - und Leerzeichen."""
+    heading = re.sub(r"<[^>]+>", "", heading)
+    heading = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", heading)
+    heading = heading.replace("`", "").strip().lower()
+    kept = [
+        ch for ch in heading
+        if ch in " -_" or unicodedata.category(ch)[0] in "LMN"
+    ]
+    return "".join(kept).replace(" ", "-")
+
+
+def anchors(text):
+    found, seen = set(), {}
+    in_code = False
+    for line in text.split("\n"):
+        if line.startswith("```"):
+            in_code = not in_code
+            continue
+        match = None if in_code else re.match(r"#{1,6} (.+)", line)
+        if match:
+            base = slug(match.group(1))
+            count = seen.get(base, 0)
+            found.add(base if count == 0 else f"{base}-{count}")
+            seen[base] = count + 1
+    found.update(re.findall(r'<a (?:id|name)="([^"]+)"', text))
+    return found
+
+
+def check_links():
+    cache = {}
+    for path in markdown_files():
+        text = path.read_text(encoding="utf-8")
+        rel = path.relative_to(ROOT).as_posix()
+        stripped = re.sub(r"```.*?```", lambda m: "\n" * m.group(0).count("\n"), text, flags=re.S)
+        for match in re.finditer(r"\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)", stripped):
+            target = match.group(1)
+            if re.match(r"[a-z]+:", target):
+                continue
+            file_part, _, anchor = target.partition("#")
+            dest = (path.parent / file_part).resolve() if file_part else path
+            line = line_of(stripped, match.start())
+            if not dest.exists():
+                report(rel, line, f"Link auf fehlende Datei: {target}")
+                continue
+            if anchor and dest.suffix == ".md":
+                if dest not in cache:
+                    cache[dest] = anchors(dest.read_text(encoding="utf-8"))
+                if anchor.lower() not in cache[dest]:
+                    report(rel, line, f"Anker nicht gefunden: {target}")
+
+
+# --- MVP-Umfang und Story Map ------------------------------------------------
+
+def expand(text):
+    """'US-01 bis US-06, US-08' -> {'US-01', ..., 'US-06', 'US-08'}; ebenso mit Gedankenstrich."""
+    ids = set()
+    for a, b in re.findall(rf"({ID})\s*(?:bis|–)\s*({ID})", text):
+        prefix = a.split("-")[0]
+        for n in range(int(a.split("-")[1]), int(b.split("-")[1]) + 1):
+            ids.add(f"{prefix}-{n:02d}")
+    ids.update(re.findall(ID, text))
+    return ids
+
+
+def requirement_priorities(req):
+    prio = {}
+    for sid, p in re.findall(r"<summary><strong>(US-\d{2}) · [^<]*</strong> · (\w+)</summary>", req):
+        prio[sid] = p
+    for rid, p in re.findall(r"^\| ((?:FR|NFR)-\d{2}) \|.*\| (Must|Should|Could|Später) \|", req, flags=re.M):
+        prio[rid] = p
+    return prio
+
+
+def check_mvp(req, prio):
+    mvp = read("docs/mvp.md")
+    match = re.search(r"Der MVP umfasst.*", mvp)
+    if not match:
+        report("docs/mvp.md", 0, "Absatz „Der MVP umfasst …“ nicht gefunden")
+        return
+    listed = expand(match.group(0))
+    must = {i for i, p in prio.items() if p == "Must"}
+    line = line_of(mvp, match.start())
+    for i in sorted(must - listed):
+        report("docs/mvp.md", line, f"{i} ist in requirements.md Must, fehlt aber im MVP-Umfang")
+    for i in sorted(listed - must):
+        report("docs/mvp.md", line, f"{i} steht im MVP-Umfang, ist in requirements.md aber {prio.get(i, 'nicht vorhanden')}")
+
+
+def check_story_map(req, prio):
+    start = req.find("### Story Map")
+    table = re.search(r"\n(\|.*\|\n)+", req[start:])
+    if start < 0 or not table:
+        report("docs/requirements.md", 0, "Story Map nicht gefunden")
+        return
+    line = line_of(req, start)
+    placed = {}
+    for row in table.group(0).strip().split("\n"):
+        label = re.match(r"\| \*\*(\w+)\*\*", row)
+        if not label:
+            continue
+        for sid in re.findall(r"\[(US-\d{2})\]", row):
+            placed.setdefault(sid, []).append(label.group(1))
+    stories = {i for i in prio if i.startswith("US-")}
+    for sid in sorted(stories | set(placed)):
+        rows = placed.get(sid, [])
+        if len(rows) != 1:
+            report("docs/requirements.md", line, f"{sid} steht {len(rows)}-mal in der Story Map")
+        elif sid not in prio:
+            report("docs/requirements.md", line, f"{sid} steht in der Story Map, hat aber keine Story")
+        elif rows[0] != prio[sid]:
+            report("docs/requirements.md", line, f"{sid} steht in Zeile {rows[0]}, ist aber {prio[sid]}")
+
+
+def check_personas(prio):
+    text = read("docs/personas.md")
+    for match in re.finditer(r"\*\*Wichtigste User Stories:\*\*(.*)", text):
+        for sid in re.findall(r"US-\d{2}", match.group(1)):
+            if sid not in prio:
+                report("docs/personas.md", line_of(text, match.start()), f"{sid} existiert nicht")
+
+
+# --- Begriffe ----------------------------------------------------------------
+
+# Wörter aus „Nicht verwenden“, die im Deutschen auch etwas anderes heißen (Tag = Kalendertag).
+AMBIGUOUS_TERMS = {"Tag"}
+
+
+def check_terms(req):
+    banned = set()
+    for row in re.findall(r"^\| \*\*.+?\*\*.*\| (.+?) \|$", req, flags=re.M):
+        banned.update(w.strip() for w in row.split(",") if w.strip() not in {"–", ""})
+    banned -= AMBIGUOUS_TERMS
+    glossary = req[req.find("## Begriffe"):req.find("## Fachliche Regeln")]
+    for path in markdown_files():
+        rel = path.relative_to(ROOT).as_posix()
+        if rel == "docs/ai-usage.md" or not (rel.startswith("docs/") or rel == "README.md"):
+            continue
+        text = path.read_text(encoding="utf-8")
+        if rel == "docs/requirements.md":
+            text = text.replace(glossary, "\n" * glossary.count("\n"))
+        for word in banned:
+            for match in re.finditer(rf"\b{re.escape(word)}\b", text):
+                report(rel, line_of(text, match.start()), f"Begriff „{word}“ laut Glossar nicht verwenden")
+
+
+# --- ADR-Status --------------------------------------------------------------
+
+def check_adrs():
+    index = read("docs/adr/README.md")
+    rows = dict(re.findall(r"^\| \[(\d{4})\]\([^)]*\) \|.*\| (\w+)", index, flags=re.M))
+    for path in sorted((ROOT / "docs/adr").glob("[0-9][0-9][0-9][0-9]-*.md")):
+        number = path.name[:4]
+        status = re.search(r'^status: "(\w+)"', path.read_text(encoding="utf-8"), flags=re.M)
+        rel = path.relative_to(ROOT).as_posix()
+        if not status:
+            report(rel, 1, "Status im Frontmatter fehlt")
+        elif number not in rows:
+            report("docs/adr/README.md", 0, f"ADR-{number} fehlt in der Übersicht")
+        elif rows[number].lower() != status.group(1).lower():
+            report("docs/adr/README.md", 0, f"ADR-{number}: Übersicht „{rows[number]}“, ADR „{status.group(1)}“")
+
+
+def main():
+    sys.stdout.reconfigure(encoding="utf-8")
+    check_required()
+    check_links()
+    req = read("docs/requirements.md")
+    prio = requirement_priorities(req)
+    check_mvp(req, prio)
+    check_story_map(req, prio)
+    check_personas(prio)
+    check_terms(req)
+    check_adrs()
+    for finding in findings:
+        print(finding)
+    print(f"{len(findings)} Befund(e)" if findings else "Keine Befunde")
+    return 1 if findings else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
