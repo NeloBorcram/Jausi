@@ -1,0 +1,6 @@
+# Production on Azure (HTTPS only): the session cookie is always Secure.
+server:
+  servlet:
+    session:
+      cookie:
+        secure: true
