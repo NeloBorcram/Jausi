@@ -193,6 +193,95 @@ def check_terms(req):
                 report(rel, line_of(text, match.start()), f"Begriff „{word}“ laut Glossar nicht verwenden")
 
 
+# --- Länge -------------------------------------------------------------------
+
+# Wortbudgets laut Schreibregeln in AGENTS.md; Codeblöcke zählen nicht.
+WORD_BUDGETS = {
+    "README.md": 700,
+    "docs/requirements.md": 6200,  # Akzeptanzkriterien aller Stories bleiben vollständig
+    "docs/mvp.md": 750,
+    "docs/ai-usage.md": 1300,
+    "docs/architecture.md": 1200,
+    "docs/hosting.md": 750,
+    "docs/implementation.md": 900,  # wächst mit Phase 3
+    "docs/api.md": 800,
+    "docs/datenmodell.md": 900,
+    "docs/personas.md": 500,
+    "docs/team/kursvorgaben.md": 600,
+}
+ADR_BUDGET = 1000
+MAX_SENTENCE_WORDS = 40
+
+
+def prose(text):
+    text = re.sub(r"```.*?```", lambda m: "\n" * m.group(0).count("\n"), text, flags=re.S)
+    text = re.sub(r"<!--.*?-->", lambda m: "\n" * m.group(0).count("\n"), text, flags=re.S)
+    return text
+
+
+def check_length():
+    budgets = dict(WORD_BUDGETS)
+    for path in (ROOT / "docs/adr").glob("[0-9][0-9][0-9][0-9]-*.md"):
+        budgets[path.relative_to(ROOT).as_posix()] = ADR_BUDGET
+    for rel, budget in sorted(budgets.items()):
+        words = len(re.findall(r"\w+", prose(read(rel))))
+        if words > budget:
+            report(rel, 0, f"{words} Wörter, Budget {budget}")
+    for rel in sorted(budgets):
+        text = prose(read(rel))
+        for number, line in enumerate(text.split("\n"), 1):
+            if line.lstrip().startswith("|"):
+                continue
+            clean = re.sub(r"\]\([^)]*\)", "]", line)
+            for sentence in re.split(r"(?<=[.!?])\s+(?=[A-ZÄÖÜ„])", clean):
+                count = len(re.findall(r"\w+", sentence))
+                if count > MAX_SENTENCE_WORDS:
+                    report(rel, number, f"Satz mit {count} Wörtern (höchstens {MAX_SENTENCE_WORDS})")
+
+
+# --- Ablage ------------------------------------------------------------------
+
+# Neue Dokumente sind eine bewusste Entscheidung: eintragen statt einfach anlegen (Regeln in AGENTS.md).
+ALLOWED_MARKDOWN = {
+    "README.md", "AGENTS.md", "CLAUDE.md",
+    "docs/branding.md",  # ohne Budget, besteht vor allem aus Bildern und Farbwerten
+    "docs/adr/README.md", "docs/adr/adr-template.md",
+    "docs/team/kursvorgaben.md", "docs/team/teamfragen.md",
+    "docs/team/github-workflow.md", "docs/team/ai-protokoll.md",
+    "content/datenschutz.md", "content/impressum.md",
+    ".github/pull_request_template.md",
+} | set(WORD_BUDGETS)
+ALLOWED_DOC_DIRS = {"adr", "team", "assets"}
+CODE_DIRS = {"frontend", "backend", "infra", "node_modules", "target", "dist", ".git"}
+
+
+def check_structure():
+    for path in (ROOT / "docs").iterdir():
+        if path.is_dir() and path.name not in ALLOWED_DOC_DIRS:
+            report(f"docs/{path.name}/", 0, "Neuer Ordner in docs/; nur adr/, team/ und assets/ vorgesehen")
+    for path in sorted(ROOT.rglob("*.md")):
+        rel = path.relative_to(ROOT).as_posix()
+        if CODE_DIRS.intersection(path.relative_to(ROOT).parts):
+            continue
+        if re.fullmatch(r"docs/adr/\d{4}-[a-z0-9-]+\.md", rel) or re.fullmatch(r"\.agents/skills/[a-z0-9-]+/SKILL\.md", rel):
+            continue
+        if rel not in ALLOWED_MARKDOWN:
+            report(rel, 0, "Neues Dokument: in ein bestehendes einarbeiten oder bewusst in scripts/check-docs.py eintragen "
+                           "(Kursabgaben mit Wortbudget in docs/, Team-Internes in docs/team/)")
+
+
+def check_protocol():
+    rel = "docs/team/ai-protokoll.md"
+    text = read(rel)
+    for number, line in enumerate(text.split("\n"), 1):
+        if not re.match(r"\| \d{2}\.\d{2}\.\d{4} \|", line):
+            continue
+        result = line.rstrip(" |").rsplit(" | ", 1)[-1]
+        sentences = [s for s in re.split(r"(?<=[.!?])\s+(?=[A-ZÄÖÜ„])", result) if s.strip()]
+        if len(sentences) > 2:
+            report(rel, number, f"Protokolleintrag mit {len(sentences)} Sätzen (höchstens 2 laut AGENTS.md)")
+
+
 # --- ADR-Status --------------------------------------------------------------
 
 def check_adrs():
@@ -221,6 +310,9 @@ def main():
     check_personas(prio)
     check_terms(req)
     check_adrs()
+    check_length()
+    check_structure()
+    check_protocol()
     for finding in findings:
         print(finding)
     print(f"{len(findings)} Befund(e)" if findings else "Keine Befunde")

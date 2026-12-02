@@ -13,7 +13,7 @@ Befunde liefern, keine Änderungen. Die Entscheidung über jeden Befund trifft d
 
 ## Vorgehen
 
-1. Lies `docs/requirements.md`, `docs/mvp.md`, `docs/personas.md` und die Vorgaben der aktuellen Phase in `docs/kursvorgaben.md`.
+1. Lies `docs/requirements.md`, `docs/mvp.md`, `docs/personas.md` und die Vorgaben der aktuellen Phase in `docs/team/kursvorgaben.md`.
 2. Prüfe aus Sicht eines **Senior Product Owners**:
    - Ist jede Story einem Anwendungsfall und einer Persona zugeordnet?
    - Ist Must wirklich unverzichtbar für den demonstrierbaren Kernablauf? Passt der MVP zu vier Personen und einem Semester?

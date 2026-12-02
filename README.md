@@ -53,36 +53,26 @@ flowchart LR
 
 Zutaten werden beim Tippen aus einem fest vorgegebenen Zutatenkatalog vorgeschlagen. Das Team pflegt ihn von Hand; eigene Zutaten anzulegen ist eine spätere Erweiterung. Das Matching prüft nur, **ob** eine Zutat vorhanden ist, nicht die Menge.
 
-## Geplanter Funktionsumfang (MVP)
+## Funktionsumfang (MVP)
 
-- Konto mit E-Mail-Adresse und Passwort, jederzeit löschbar; Vorrat und Rezepte sind auf jedem Gerät verfügbar. Datenschutz nach DSGVO, Server in der EU.
-- Zutaten aus dem festen Zutatenkatalog im Vorrat erfassen und entfernen; passende Zutaten werden beim Tippen vorgeschlagen.
-- Eigene Rezepte mit Zutaten, optionalen Mengenangaben und Zubereitung verwalten.
-- Passende Rezepte finden und fehlende Zutaten anzeigen.
-- Im Browser des Smartphones nutzbar, auf Android und iPhone; ohne Verbindung sind Vorrat und Rezepte lesbar, Ändern geht nur online.
+Der MVP umfasst Konto, Vorrat, Rezeptarchiv und Matching mit fehlenden Zutaten. Er läuft im Smartphone-Browser, ist offline lesbar und speichert Daten DSGVO-konform auf einem EU-Server. Mengenvergleich, eigene Zutaten, Einkaufsliste und eine eigene App kommen später. AI unterstützt die Projektarbeit; eine AI-Funktion in der App ist nicht vorgesehen. Details: [MVP-Scope](docs/mvp.md).
 
-**Bewusst nicht im MVP:** Mengenvergleich, eigene Zutaten anlegen und Suche nach Rezeptnamen (Should), Favoriten, Einkaufsliste und Kategorien (Could). Für die Zeit nach dem Kurs vorgemerkt: eigene App, Installation auf dem Startbildschirm, Einkaufsliste ohne Internet, Export und Verbrauchsstatistik. AI unterstützt die Projektarbeit; eine AI-Funktion in der App ist nicht vorgesehen. Details stehen im [MVP-Scope](docs/mvp.md).
+## Wegweiser
 
-## Projektdokumentation
-
-| Dokument | Inhalt |
+| Kursvorgabe | Dokument |
 | --- | --- |
-| [Anforderungen](docs/requirements.md) | Anwendungsfälle, Begriffe, User Stories, funktionale und nichtfunktionale Anforderungen |
-| [MVP-Scope](docs/mvp.md) | Was im MVP ist und was nicht, Demo-Ablauf, Definition of Done, Entscheidungen der Teamprüfung |
-| [Personas](docs/personas.md) | Lena, Andrea und Jonas im Detail |
-| [AI-Einsatz](docs/ai-usage.md) | Wo und wie AI eingesetzt wurde, Prompts und kritische Bewertung |
-| [Branding](docs/branding.md) | Logo- und Maskottchen-Ideen (nicht Teil des MVP) |
-| [Architektur](docs/architecture.md) | Entwurf Phase 2: Vergleich der Architekturvarianten, Komponenten, Qualitätsanforderungen, Risiken |
-| [Datenmodell](docs/datenmodell.md) | Entwurf Phase 2: Entitäten, Beziehungen und Regeln für den MVP |
-| [API-Design](docs/api.md) | Entwurf Phase 2: Grundregeln und Begründungen; Vertrag in [api/openapi.yaml](api/openapi.yaml) |
-| [Hosting](docs/hosting.md) | Entwurf Phase 2: Kostenvergleich, Vorschlag Azure-Guthaben für das Projekt, Eigenhosting als spätere Option |
-| [Datenschutzerklärung](content/datenschutz.md) und [Impressum](content/impressum.md) | Texte für die Website (US-31), Entwürfe mit Platzhaltern |
-| [Offene Teamfragen](docs/teamfragen.md) | Was das Team gemeinsam entscheiden muss, mit Frist und Zuständigen |
-| [Architekturentscheidungen](docs/adr/README.md) | Verbindliche ADR-Vorlage und erste Entscheidungsvorschläge |
-| [Kursvorgaben](docs/kursvorgaben.md) | Aufgabenstellungen der fünf Phasen aus Moodle, zusammengefasst, mit Abgleich zum Projektstand |
-| [Feste Prompts (Skills)](.agents/skills/) | Vorschläge für wiederkehrende AI-Aufgaben: Anforderungen prüfen, Dokumentation auf Konsistenz prüfen, ADR anlegen |
-| [Issues](https://github.com/NeloBorcram/Jausi/issues) | MVP-Stories als Issues (Milestone „Phase 3 – MVP“) und offene Teamentscheidungen |
-| [Zusammenarbeit auf GitHub](docs/github-workflow.md) | Pull Requests, Issues als Backlog, CI-Prüfung und Schutz für main |
+| Phase 1: Idee, Problem, Zielgruppe, Ziel | dieses README |
+| Phase 1: User Stories, Anforderungen, Prioritäten | [requirements.md](docs/requirements.md) |
+| Phase 1: MVP-Scope, Demo-Ablauf, Definition of Done | [mvp.md](docs/mvp.md) |
+| Alle Phasen: AI-Einsatz und Bewertung | [ai-usage.md](docs/ai-usage.md) |
+| Phase 2: Architektur, Varianten, Diagramm | [architecture.md](docs/architecture.md) |
+| Phase 2: Hosting und Kosten | [hosting.md](docs/hosting.md) |
+| Phase 2: Architekturentscheidungen | [adr/](docs/adr/README.md) |
+| Phase 2: Datenmodell | [datenmodell.md](docs/datenmodell.md) |
+| Phase 2: API-Design | [api.md](docs/api.md), [openapi.yaml](api/openapi.yaml) |
+| Phase 3: Implementierung, Einrichtung, Azure | [implementation.md](docs/implementation.md) |
+
+Ergänzend: [Personas](docs/personas.md), [Branding](docs/branding.md), [Datenschutzerklärung](content/datenschutz.md) und [Impressum](content/impressum.md). Team-interne Dokumente liegen in [docs/team/](docs/team/), feste Prompts in [.agents/skills/](.agents/skills/). Der Backlog steht in den [Issues](https://github.com/NeloBorcram/Jausi/issues).
 
 ## Team
 
@@ -97,8 +87,27 @@ In der Projektdokumentation verwenden wir ausschließlich Vornamen. Die Verantwo
 
 ## Lokal starten
 
-Die [Team-Setup-Anleitung](docs/implementation.md#einrichtung-für-das-team) beschreibt Node und npm über nvm, Java, den vollständigen Build und typische Windows-Probleme. Es ist keine globale Maven-Installation nötig.
+Voraussetzungen: Git, JDK (Java 21 empfohlen) und nvm; Maven kommt über den Wrapper. Im Repository unter macOS/Linux:
+
+```bash
+nvm install
+nvm use
+bash scripts/build.sh
+java -jar backend/target/jausi-0.0.1-SNAPSHOT.jar
+```
+
+Unter Windows (PowerShell, mit nvm-windows):
+
+```powershell
+$nodeVersion = (Get-Content .nvmrc -Raw).Trim()
+nvm install $nodeVersion
+nvm use $nodeVersion
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\build.ps1
+java -jar .\backend\target\jausi-0.0.1-SNAPSHOT.jar
+```
+
+Danach [localhost:8080](http://localhost:8080) öffnen. Details, Konfiguration und Fehlerbehebung: [Einrichtung für das Team](docs/implementation.md#einrichtung-für-das-team).
 
 ## Projektstand
 
-Stand je Phase und Abgaben: [kursvorgaben.md](docs/kursvorgaben.md). Implementierungsstand: [implementation.md](docs/implementation.md). Teamentscheidungen: [teamfragen.md](docs/teamfragen.md).
+Stand je Phase und Abgaben: [kursvorgaben.md](docs/team/kursvorgaben.md). Teamentscheidungen: [teamfragen.md](docs/team/teamfragen.md).

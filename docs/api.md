@@ -59,4 +59,4 @@ Format und Codes stehen in der Spezifikation. Bewusste Entscheidungen dazu:
 
 ## Offene Punkte
 
-Offene Detailfragen liegen bei den Story-Issues: Längengrenzen und Reihenfolge der Zutaten bei US-04, Angaben zur Datenschutzerklärung bei US-31 ([teamfragen.md](teamfragen.md#entschieden), T13, T14). Technisch offen und abhängig vom Stack ([ADR-0003](adr/0003-technologie-stack.md)): Beenden aller Sitzungen eines Kontos, Sperre nach Fehlversuchen (nur wenn Zeit bleibt), Sortierung mit Umlauten, Einspielen des Zutatenkatalogs.
+Offene Detailfragen liegen bei den Story-Issues: Längengrenzen und Reihenfolge der Zutaten bei US-04, Angaben zur Datenschutzerklärung bei US-31 ([teamfragen.md](team/teamfragen.md#entschieden), T13, T14). Technisch offen und abhängig vom Stack ([ADR-0003](adr/0003-technologie-stack.md)): Beenden aller Sitzungen eines Kontos, Sperre nach Fehlversuchen (nur wenn Zeit bleibt), Sortierung mit Umlauten, Einspielen des Zutatenkatalogs.

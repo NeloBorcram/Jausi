@@ -44,7 +44,7 @@ Allen gemeinsam: **PostgreSQL** (im Hosting-Vorschlag in der EU verfügbar, loka
 | **B · Java / Spring Boot** mit Spring Security und Spring Data JPA | Roger nennt Java und Spring Boot; Hashing, Sitzung und CSRF vom Framework; Konto bleibt eine eigene Tabelle | Für eine JSON-API braucht Spring Security eigene Konfiguration; JVM braucht mehr Speicher; zwei Toolchains (Java und npm)                |
 | **C · TypeScript / Node** mit einer Anmeldebibliothek              | Eine Sprache für alles; Roger nennt TypeScript                                                              | Kein Anmeldebaustein im Framework: Bibliothek selbst wählen und zusammensetzen, größtes NFR-06-Risiko, widerspricht der Leitlinie        |
 
-**Oberfläche:** Angular wird von Manuela und Manuel genannt und ist bei der Teamentscheidung ebenfalls zu berücksichtigen. **Vue mit TypeScript** (Roger nennt Vue, gilt als leichter zu lernen) oder **React** (verbreiteter, aber von niemandem genannt; Verbreitung allein ist laut Kurs kein Grund).
+**Oberfläche:** Angular wird von Manuela und Manuel genannt und ist bei der Teamentscheidung ebenfalls zu berücksichtigen. Alternativen: **Vue mit TypeScript** (von Roger genannt, gilt als leichter zu lernen) oder **React**. React ist verbreiteter, aber von niemandem genannt; Verbreitung allein ist laut Kurs kein Grund.
 
 ## Entscheidung und Begründung
 
@@ -79,7 +79,7 @@ Allen gemeinsam: **PostgreSQL** (im Hosting-Vorschlag in der EU verfügbar, loka
 
 ## Offene Fragen
 
-Offen sind T3 und T4 in [teamfragen.md](../teamfragen.md). Neu bewerten, sobald die Kenntnisse vorliegen oder das Hosting nicht Azure App Service wird.
+Offen sind T3 und T4 in [teamfragen.md](../team/teamfragen.md). Neu bewerten, sobald die Kenntnisse vorliegen oder das Hosting nicht Azure App Service wird.
 
 ## Referenzen
 

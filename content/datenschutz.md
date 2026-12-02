@@ -1,7 +1,7 @@
 # Datenschutzerklärung (Entwurf)
 
 > [!NOTE]
-> **Entwurf (Phase 2), Stand 13.11.2026**, mit AI erarbeitet, vom Team noch nicht geprüft und **keine Rechtsberatung**. Grundlage: US-31, FR-22 und NFR-06 in [requirements.md](../docs/requirements.md), [datenmodell.md](../docs/datenmodell.md), [api.md](../docs/api.md#grundregeln) und [hosting.md](../docs/hosting.md). Alle Angaben in eckigen Klammern vor der Veröffentlichung ausfüllen; offene Punkte stehen in [teamfragen.md](../docs/teamfragen.md) unter T13.
+> **Entwurf (Phase 2), Stand 13.11.2026**, mit AI erarbeitet, vom Team noch nicht geprüft und **keine Rechtsberatung**. Grundlage: US-31, FR-22 und NFR-06 in [requirements.md](../docs/requirements.md), [datenmodell.md](../docs/datenmodell.md), [api.md](../docs/api.md#grundregeln) und [hosting.md](../docs/hosting.md). Alle Angaben in eckigen Klammern vor der Veröffentlichung ausfüllen; offene Punkte stehen in [teamfragen.md](../docs/team/teamfragen.md) unter T13.
 
 ---
 

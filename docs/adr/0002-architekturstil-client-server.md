@@ -41,7 +41,7 @@ Offen und gemeinsam in ADR-0003 „Technologie-Stack“ zu entscheiden: Technolo
 
 ## Folgen
 
-- Anforderungen geändert: Konto-Stories US-23 bis US-26 (Konto löschen als Must wegen DSGVO), Datenschutzerklärung und Impressum US-31, Verbrauchsstatistik US-27, Offline-Einkaufsliste US-28, Export US-29 und lokale Kopie zum Lesen US-30; NFR-06 um Datenschutz und Zugriffsschutz erweitert; NFR-09 von Must zu Should, beschränkt auf Lesen und die Einkaufsliste. Details in [requirements.md](../requirements.md) und [mvp.md](../mvp.md).
+- Anforderungen geändert: neue Konto-Stories US-23 bis US-26, Konto löschen als Must wegen DSGVO. Neu sind außerdem US-27 bis US-31 (Statistik, Offline-Einkaufsliste, Export, lokale Kopie, Datenschutz). NFR-06 deckt jetzt Datenschutz und Zugriffsschutz ab; NFR-09 ist nicht mehr Must. Details in [requirements.md](../requirements.md) und [mvp.md](../mvp.md).
 - Neue Risiken: Ohne Internet keine Nutzung, auch beim Einkaufen (AF-4); Verfügbarkeit und Kosten des Servers; Sicherheit der Konten.
 - Kleineres Risiko: Datenverlust bei Geräteverlust entfällt weitgehend.
 - ADR-0001 setzt eine Web-App voraus und passt zu dieser Entscheidung; er bleibt ein eigener Vorschlag.
