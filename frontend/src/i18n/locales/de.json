@@ -30,6 +30,10 @@
     "privacy": { "title": "Datenschutzerklärung" },
     "imprint": { "title": "Impressum" }
   },
+  "ingredients": {
+    "label": "Zutat",
+    "notInCatalog": "Zutat nicht im Katalog"
+  },
   "errors": {
     "code": {
       "VALIDATION": "Bitte prüfe deine Eingaben.",

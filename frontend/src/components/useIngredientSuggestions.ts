@@ -1,5 +1,5 @@
-import type { Ref } from "vue";
-import type { ApiError } from "../api/client";
+import { ref, type Ref } from "vue";
+import { request, type ApiError } from "../api/client";
 import type { components } from "../api/schema";
 
 /**
@@ -37,6 +37,55 @@ export type IngredientSuggestions = {
 export function useIngredientSuggestions(
   options: IngredientSuggestionsOptions,
 ): IngredientSuggestions {
-  void options;
-  throw new Error("not implemented");
+  const query = ref("");
+  const suggestions = ref<Ingredient[]>([]);
+  const notInCatalog = ref(false);
+  const failure = ref<SuggestionFailure | null>(null);
+  // Only the answer to the latest search counts; older ones arrive too late.
+  let latestSearch = 0;
+
+  function show(found: Ingredient[], missing: boolean): void {
+    suggestions.value = found;
+    notInCatalog.value = missing;
+  }
+
+  async function update(text: string): Promise<void> {
+    query.value = text;
+    const search = text.trim();
+    const current = ++latestSearch;
+    failure.value = null;
+    if (!search) {
+      show([], false);
+      return;
+    }
+    const result = await request("get", "/ingredients", { query: { search } });
+    if (current !== latestSearch) return;
+    if (result.ok) {
+      show(result.data, result.data.length === 0);
+    } else {
+      show([], false);
+      failure.value =
+        result.kind === "offline"
+          ? { kind: "offline" }
+          : { kind: "error", error: result.error };
+    }
+  }
+
+  function select(ingredient: Ingredient): void {
+    latestSearch++;
+    query.value = ingredient.name;
+    failure.value = null;
+    show([], false);
+    options.onSelect(ingredient);
+  }
+
+  function confirm(): void {
+    const name = query.value.trim().toLocaleLowerCase();
+    const match = suggestions.value.find(
+      (ingredient) => ingredient.name.toLocaleLowerCase() === name,
+    );
+    if (match) select(match);
+  }
+
+  return { query, suggestions, notInCatalog, failure, update, select, confirm };
 }

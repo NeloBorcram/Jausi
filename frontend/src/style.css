@@ -96,3 +96,36 @@ a {
 .app-footer a {
   color: var(--text-muted);
 }
+.ingredient-input {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.ingredient-input input {
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  font: inherit;
+}
+.ingredient-suggestions {
+  margin: 0;
+  padding: 0.25rem 0;
+  list-style: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+}
+.ingredient-suggestions li {
+  min-height: 44px;
+  padding: 0.7rem 0.75rem;
+  cursor: pointer;
+}
+.ingredient-suggestions li:hover,
+.ingredient-suggestions li.active {
+  background: var(--violet);
+  color: #fff;
+}
+.ingredient-hint:empty {
+  display: none;
+}
