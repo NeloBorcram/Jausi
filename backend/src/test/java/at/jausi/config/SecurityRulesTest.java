@@ -1,0 +1,99 @@
+package at.jausi.config;
+
+import at.jausi.support.ApiClient;
+import at.jausi.support.ApiResponse;
+import at.jausi.support.ApiTest;
+import at.jausi.support.TestAccount;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.jdbc.core.JdbcTemplate;
+
+import static at.jausi.support.TestAccount.credentials;
+import static org.assertj.core.api.Assertions.assertThat;
+
+/**
+ * Final access rules of SecurityConfiguration (issue #26): only /api/** needs a session,
+ * except registration and login; every other path is static content or a route of the web app.
+ */
+@ApiTest
+class SecurityRulesTest {
+    private static final String INDEX_MARKER = "jausi-spa-index";
+
+    @LocalServerPort int port;
+    @Autowired JdbcTemplate jdbc;
+
+    @Test
+    void healthIsPublic() {
+        assertThat(new ApiClient(port).get("/actuator/health").status()).isEqualTo(200);
+    }
+
+    @Test
+    void apiWithoutSessionAnswersUnauthenticatedWithErrorBody() {
+        ApiResponse response = new ApiClient(port).get("/api/pantry");
+
+        assertThat(response.status()).isEqualTo(401);
+        assertThat(response.errorCode()).isEqualTo("UNAUTHENTICATED");
+        assertThat(response.headers().firstValue("location")).as("no redirect to a login page").isEmpty();
+    }
+
+    @Test
+    void unknownApiPathWithoutSessionIsUnauthenticatedNotTheWebApp() {
+        ApiResponse response = new ApiClient(port).get("/api/does-not-exist");
+
+        assertThat(response.status()).isEqualTo(401);
+        assertThat(response.body()).doesNotContain(INDEX_MARKER);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"/", "/pantry", "/recipes/5", "/recipes/5/edit", "/privacy", "/imprint", "/login"})
+    void routesOfTheWebAppAreServedAsIndexWithoutLogin(String path) {
+        ApiResponse response = new ApiClient(port).send("GET", path, null, false);
+
+        assertThat(response.status()).as(path).isEqualTo(200);
+        assertThat(response.body()).as(path).contains(INDEX_MARKER);
+    }
+
+    @Test
+    void registrationWithoutCsrfTokenIsForbidden() {
+        String email = TestAccount.uniqueEmail();
+
+        ApiResponse response = new ApiClient(port).send("POST", "/api/account",
+            credentials(email, "secret123"), false);
+
+        assertThat(response.status()).isEqualTo(403);
+        assertThat(response.errorCode()).isEqualTo("FORBIDDEN");
+        assertThat(jdbc.queryForObject("select count(*) from account where email = ?", Long.class, email)).isZero();
+    }
+
+    @Test
+    void loginWithoutCsrfTokenIsForbidden() {
+        TestAccount account = TestAccount.register(port);
+
+        ApiResponse response = new ApiClient(port).send("POST", "/api/session",
+            credentials(account.email(), account.password()), false);
+
+        assertThat(response.status()).isEqualTo(403);
+        assertThat(response.errorCode()).isEqualTo("FORBIDDEN");
+    }
+
+    @Test
+    void mutatingRequestOfLoggedInAccountWithoutCsrfTokenIsForbidden() {
+        TestAccount account = TestAccount.register(port);
+
+        ApiResponse response = account.client().send("DELETE", "/api/session", null, false);
+
+        assertThat(response.status()).isEqualTo(403);
+        assertThat(response.errorCode()).isEqualTo("FORBIDDEN");
+        assertThat(account.client().get("/api/session").status()).as("still logged in").isEqualTo(200);
+    }
+
+    @Test
+    void csrfTokenIsIssuedAsReadableCookie() {
+        ApiClient client = new ApiClient(port);
+
+        assertThat(client.csrfToken()).as("cookie " + ApiClient.CSRF_COOKIE).isNotBlank();
+    }
+}
