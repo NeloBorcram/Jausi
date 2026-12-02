@@ -7,10 +7,12 @@ import java.net.http.HttpResponse;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.context.annotation.Import;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@Import(TestcontainersConfiguration.class)
 class HostingSmokeTest {
     @LocalServerPort
     int port;
@@ -30,6 +32,6 @@ class HostingSmokeTest {
 
     @Test
     void businessApiRequiresAuthentication() throws Exception {
-        assertThat(get("/api/vorrat").statusCode()).isEqualTo(401);
+        assertThat(get("/api/pantry").statusCode()).isEqualTo(401);
     }
 }
