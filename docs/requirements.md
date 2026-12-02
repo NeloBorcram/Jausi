@@ -1,7 +1,6 @@
 # Anforderungen und User Stories
 
 **Kurzfassung:** Jausi verbindet Vorrat und Rezeptarchiv und zeigt, was mit vorhandenen Zutaten kochbar ist.
-Hier stehen Anwendungsfälle, Begriffe, fachliche Regeln, User Stories mit Akzeptanzkriterien sowie funktionale und nichtfunktionale Anforderungen.
 Die Must-Stories bilden den MVP. Spätere Scope-Änderungen sind eingearbeitet, Liste in [mvp.md](mvp.md#entscheidungen-der-teamprüfung).
 
 **Inhalt:** [Kontext](#kontext) · [Anwendungsfälle](#wichtigste-anwendungsfälle) · [Begriffe](#begriffe) · [Fachliche Regeln](#fachliche-regeln) · [User Stories](#user-stories-mit-akzeptanzkriterien) · [Funktionale Anforderungen](#funktionale-anforderungen) · [Nichtfunktionale Anforderungen](#nichtfunktionale-anforderungen) · [Einschränkungen und Risiken](#bekannte-einschränkungen-und-risiken)
@@ -43,22 +42,22 @@ flowchart LR
 
 ## Begriffe
 
-Verbindlich für alle Projektdokumente; wörtliche Zitate in [ai-usage.md](ai-usage.md) bleiben unverändert.
+Verbindlich für alle Projektdokumente außer Zitaten. „Nicht verwenden“ gilt für deutschen Text; im Code gelten die englischen Namen ([ADR-0006](adr/0006-sprache-im-code-und-mehrsprachigkeit.md)).
 
-| Begriff | Bedeutung | Nicht verwenden |
-| --- | --- | --- |
-| **Zutatenkatalog** | Vom Team gepflegte, für alle Konten gleiche Liste aller Zutaten, eine Schreibweise je Zutat. Vorrat und Rezepte verwenden nur Zutaten daraus. | Zutatenliste |
-| **Vorrat** | Zutaten aus dem Katalog, die gerade daheim sind, ohne Mengen. | Bestand, Vorratsliste, Inventur, Inventurliste |
-| **Rezept** | Name, mindestens eine Zutat, Zubereitung als Freitext; Mengen optional als Freitext. | – |
-| **Rezeptarchiv** (kurz: Archiv) | Alle gespeicherten Rezepte. | Rezeptliste, Rezeptsammlung |
-| **Zutatenvorschlag** | Zutat aus dem Katalog, die beim Eintippen erscheint. Nicht dasselbe wie Matching. | – |
-| **Matching** | Abgleich eines Rezepts mit dem Vorrat: Welche Zutaten sind da, welche fehlen? Ohne Mengen. | Rezeptvorschlag |
-| **Vollständig passendes Rezept** | Alle Zutaten des Rezepts stehen im Vorrat. | – |
-| **Fehlende Zutat** | Zutat eines Rezepts, die nicht im Vorrat steht. | – |
-| **Favorit** | Vom Nutzer markiertes Rezept (Could). | Lieblingsrezept |
-| **Einkaufsliste** | Zutaten aus dem Katalog, die der Nutzer kaufen will; abgehakte wandern in den Vorrat (Could). | Shoppingliste |
-| **Konto** | Zugang mit E-Mail-Adresse und Passwort. Vorrat, Archiv und Einkaufsliste gehören zu genau einem Konto. | Account, Profil |
-| **Kategorie** | Selbst angelegte Gruppe für Zutaten oder Rezepte, etwa „Gemüse“ oder „Frühstück“ (Could). | Tag, Label |
+| Begriff | Im Code | Bedeutung | Nicht verwenden |
+| --- | --- | --- | --- |
+| **Zutatenkatalog** | `IngredientCatalog`, Eintrag `Ingredient` | Vom Team gepflegte, für alle Konten gleiche Liste aller Zutaten, eine Schreibweise je Zutat. Vorrat und Rezepte verwenden nur Zutaten daraus. | Zutatenliste |
+| **Vorrat** | `Pantry`, Eintrag `PantryItem` | Zutaten aus dem Katalog, die gerade daheim sind, ohne Mengen. | Bestand, Vorratsliste, Inventur, Inventurliste |
+| **Rezept** | `Recipe`; Zubereitung `instructions`, Menge `quantity` | Name, mindestens eine Zutat, Zubereitung als Freitext; Mengen optional als Freitext. | – |
+| **Rezeptarchiv** (kurz: Archiv) | `RecipeArchive` | Alle gespeicherten Rezepte. | Rezeptliste, Rezeptsammlung |
+| **Zutatenvorschlag** | `IngredientSuggestion` | Zutat aus dem Katalog, die beim Eintippen erscheint. Nicht dasselbe wie Matching. | – |
+| **Matching** | `Matching` | Abgleich eines Rezepts mit dem Vorrat: Welche Zutaten sind da, welche fehlen? Ohne Mengen. | Rezeptvorschlag |
+| **Vollständig passendes Rezept** | `fullyMatching` | Alle Zutaten des Rezepts stehen im Vorrat. | – |
+| **Fehlende Zutat** | `missingIngredient` | Zutat eines Rezepts, die nicht im Vorrat steht. | – |
+| **Favorit** | `Favorite` | Vom Nutzer markiertes Rezept (Could). | Lieblingsrezept |
+| **Einkaufsliste** | `ShoppingList` | Zutaten aus dem Katalog, die der Nutzer kaufen will; abgehakte wandern in den Vorrat (Could). | Shoppingliste |
+| **Konto** | `Account`; Sitzung `Session` | Zugang mit E-Mail-Adresse und Passwort. Vorrat, Archiv und Einkaufsliste gehören zu genau einem Konto. | Account, Profil |
+| **Kategorie** | `Category` | Selbst angelegte Gruppe für Zutaten oder Rezepte, etwa „Gemüse“ oder „Frühstück“ (Could). | Tag, Label |
 
 ```mermaid
 erDiagram

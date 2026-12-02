@@ -1,4 +1,4 @@
-id,kontoId,name,zubereitung
+id,accountId,name,instructions
 1,1,Nudeln mit Bolognese,"Zwiebel, Knoblauch und Karotte fein hacken und in Olivenöl anbraten. Faschiertes krümelig mitbraten, Tomatenmark und passierte Tomaten dazugeben und 30 Minuten köcheln. Würzen und mit den gekochten Nudeln servieren."
 2,1,Erdäpfelgulasch,"Zwiebeln in Öl goldbraun rösten, Paprikapulver und Tomatenmark kurz mitrösten. Gewürfelte Erdäpfel und Brühe dazugeben und weich kochen. Würstel in Scheiben dazugeben, mit Kümmel, Majoran und Salz abschmecken."
 3,1,Kaiserschmarrn,"Eier trennen. Dotter mit Mehl, Milch, Zucker und Salz verrühren, Eiklar steif schlagen und unterheben. In Butter anbacken, wenden, mit Rosinen in Stücke reißen und mit Staubzucker bestreuen."

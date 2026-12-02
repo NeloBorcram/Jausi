@@ -1,388 +1,394 @@
 openapi: 3.1.0
 info:
   title: Jausi API
-  version: 0.1.0
+  version: 0.2.0
   description: >-
-    Entwurf (Phase 2), mit AI erarbeitet, vom Team noch nicht geprüft. Maßgeblicher
-    Vertrag für die Schnittstellen des MVP. Grundregeln, Begründungen und Bezug zu den
-    Stories stehen in docs/api.md. Alle Endpunkte außer Registrierung und Anmeldung
-    verlangen eine gültige Sitzung; das Konto ergibt sich nur aus der Sitzung.
+    Contract for the MVP interfaces. Rules, rationale and story references are documented
+    in docs/api.md (German). All endpoints except registration and login require a valid
+    session; the account is always derived from the session. Responses are language-neutral:
+    errors carry codes, the web app translates them (ADR-0006).
 servers:
   - url: /api
 security:
-  - sitzung: []
+  - session: []
 tags:
-  - name: Konto
-  - name: Zutaten
-  - name: Vorrat
-  - name: Rezepte
+  - name: Account
+  - name: Ingredients
+  - name: Pantry
+  - name: Recipes
 
 paths:
-  /konto:
+  /account:
     post:
-      tags: [Konto]
-      summary: Konto anlegen und anmelden
+      tags: [Account]
+      summary: Create an account and log in
       security: []
       requestBody:
         required: true
         content:
           application/json:
-            schema: { $ref: '#/components/schemas/Zugangsdaten' }
-            example: { email: Lena@example.org, passwort: geheim123 }
+            schema: { $ref: '#/components/schemas/Credentials' }
+            example: { email: Lena@example.org, password: secret123 }
       responses:
         '201':
-          description: Konto angelegt, Sitzungscookie gesetzt; die E-Mail kommt normalisiert zurück.
+          description: Account created, session cookie set; the e-mail is returned normalized.
           headers:
-            Set-Cookie: { $ref: '#/components/headers/SitzungsCookie' }
+            Set-Cookie: { $ref: '#/components/headers/SessionCookie' }
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/Konto' }
-        '400': { $ref: '#/components/responses/Validierung' }
-        '409': { $ref: '#/components/responses/Konflikt' }
+              schema: { $ref: '#/components/schemas/Account' }
+        '400': { $ref: '#/components/responses/Validation' }
+        '409': { $ref: '#/components/responses/Conflict' }
     delete:
-      tags: [Konto]
-      summary: Konto mit allen Daten und Sitzungen löschen
-      description: Nur mit Passwort. Alle Sitzungen des Kontos enden; alte Sitzungen erhalten danach 401.
+      tags: [Account]
+      summary: Delete the account with all data and sessions
+      description: Requires the password. All sessions of the account end; old sessions get 401 afterwards.
       requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
-              required: [passwort]
+              required: [password]
               properties:
-                passwort: { type: string }
+                password: { type: string }
       responses:
         '204':
-          description: Gelöscht, Sitzungscookie entfernt.
-        '400': { $ref: '#/components/responses/Validierung' }
-        '401': { $ref: '#/components/responses/NichtAngemeldet' }
-        '403': { $ref: '#/components/responses/Verboten' }
+          description: Deleted, session cookie removed.
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
 
-  /sitzung:
+  /session:
     post:
-      tags: [Konto]
-      summary: Anmelden
+      tags: [Account]
+      summary: Log in
       security: []
       requestBody:
         required: true
         content:
           application/json:
-            schema: { $ref: '#/components/schemas/Zugangsdaten' }
+            schema: { $ref: '#/components/schemas/Credentials' }
       responses:
         '200':
-          description: Angemeldet, Sitzungscookie gesetzt.
+          description: Logged in, session cookie set.
           headers:
-            Set-Cookie: { $ref: '#/components/headers/SitzungsCookie' }
+            Set-Cookie: { $ref: '#/components/headers/SessionCookie' }
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/Konto' }
+              schema: { $ref: '#/components/schemas/Account' }
         '401':
-          description: E-Mail oder Passwort falsch, ohne zu verraten, was falsch ist (Code ANMELDUNG_FEHLGESCHLAGEN).
+          description: E-mail or password wrong, without revealing which (code LOGIN_FAILED).
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/Fehler' }
+              schema: { $ref: '#/components/schemas/Error' }
     get:
-      tags: [Konto]
-      summary: Prüfen, ob angemeldet
+      tags: [Account]
+      summary: Check whether logged in
       responses:
         '200':
-          description: Angemeldet.
+          description: Logged in.
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/Konto' }
-        '401': { $ref: '#/components/responses/NichtAngemeldet' }
+              schema: { $ref: '#/components/schemas/Account' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
     delete:
-      tags: [Konto]
-      summary: Abmelden
+      tags: [Account]
+      summary: Log out
       responses:
         '204':
-          description: Abgemeldet, Sitzungscookie entfernt.
-        '401': { $ref: '#/components/responses/NichtAngemeldet' }
+          description: Logged out, session cookie removed.
+        '401': { $ref: '#/components/responses/Unauthenticated' }
 
-  /zutaten:
+  /ingredients:
     get:
-      tags: [Zutaten]
-      summary: Zutatenvorschläge aus dem Katalog
+      tags: [Ingredients]
+      summary: Ingredient suggestions from the catalog
       description: >-
-        Alle Zutaten, deren Name den Suchtext enthält, ohne Beachtung der Groß-/Kleinschreibung,
-        alphabetisch. Ohne oder mit leerem Suchtext kommt der ganze Katalog. Eine leere Liste
-        führt in der Oberfläche zum Hinweis „Zutat nicht im Katalog“.
+        All ingredients whose name contains the search text, case-insensitive, sorted
+        alphabetically. Without or with an empty search text the whole catalog is returned.
+        An empty list makes the web app show "ingredient not in catalog".
       parameters:
-        - name: suche
+        - name: search
           in: query
           required: false
           schema: { type: string }
           example: eis
       responses:
         '200':
-          description: Passende Zutaten.
+          description: Matching ingredients.
           content:
             application/json:
               schema:
                 type: array
-                items: { $ref: '#/components/schemas/Zutat' }
+                items: { $ref: '#/components/schemas/Ingredient' }
               example: [{ id: 7, name: Eis }, { id: 3, name: Reis }]
-        '401': { $ref: '#/components/responses/NichtAngemeldet' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
 
-  /vorrat:
+  /pantry:
     get:
-      tags: [Vorrat]
-      summary: Vorrat anzeigen
+      tags: [Pantry]
+      summary: Show the pantry
       responses:
         '200':
-          description: Vorrat, alphabetisch.
+          description: Pantry items, sorted alphabetically.
           content:
             application/json:
               schema:
                 type: array
-                items: { $ref: '#/components/schemas/Vorratseintrag' }
-        '401': { $ref: '#/components/responses/NichtAngemeldet' }
+                items: { $ref: '#/components/schemas/PantryItem' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
 
-  /vorrat/{zutatId}:
+  /pantry/{ingredientId}:
     parameters:
-      - $ref: '#/components/parameters/ZutatId'
+      - $ref: '#/components/parameters/IngredientId'
     put:
-      tags: [Vorrat]
-      summary: Zutat zum Vorrat hinzufügen
-      description: Idempotent; zweimal hinzufügen ergibt einen Eintrag.
+      tags: [Pantry]
+      summary: Add an ingredient to the pantry
+      description: Idempotent; adding twice results in one item.
       responses:
         '200':
-          description: Zutat steht im Vorrat.
+          description: The ingredient is in the pantry.
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/Vorratseintrag' }
-        '401': { $ref: '#/components/responses/NichtAngemeldet' }
-        '403': { $ref: '#/components/responses/Verboten' }
-        '404': { $ref: '#/components/responses/NichtGefunden' }
+              schema: { $ref: '#/components/schemas/PantryItem' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
     delete:
-      tags: [Vorrat]
-      summary: Zutat aus dem Vorrat entfernen
-      description: Ohne Sicherheitsabfrage; auch 204, wenn die Zutat nicht im Vorrat stand.
+      tags: [Pantry]
+      summary: Remove an ingredient from the pantry
+      description: No confirmation; also 204 if the ingredient was not in the pantry.
       responses:
         '204':
-          description: Zutat steht nicht (mehr) im Vorrat.
-        '401': { $ref: '#/components/responses/NichtAngemeldet' }
-        '403': { $ref: '#/components/responses/Verboten' }
+          description: The ingredient is not (or no longer) in the pantry.
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
 
-  /rezepte:
+  /recipes:
     get:
-      tags: [Rezepte]
-      summary: Rezeptarchiv
+      tags: [Recipes]
+      summary: Recipe archive
       responses:
         '200':
           description: >-
-            Alle Rezepte des Kontos mit Zutaten und Zubereitung, alphabetisch. Die Web-App
-            berechnet daraus das Matching und hält sie als lokale Kopie (ADR-0005, US-30).
+            All recipes of the account with ingredients and instructions, sorted alphabetically.
+            The web app computes the matching from them and keeps them as a local copy (ADR-0005, US-30).
           content:
             application/json:
               schema:
                 type: array
-                items: { $ref: '#/components/schemas/Rezept' }
-        '401': { $ref: '#/components/responses/NichtAngemeldet' }
+                items: { $ref: '#/components/schemas/Recipe' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
     post:
-      tags: [Rezepte]
-      summary: Rezept anlegen
+      tags: [Recipes]
+      summary: Create a recipe
       requestBody:
         required: true
         content:
           application/json:
-            schema: { $ref: '#/components/schemas/RezeptEingabe' }
+            schema: { $ref: '#/components/schemas/RecipeInput' }
             example:
               name: Tomatenreis
-              zutaten: [{ zutatId: 3, menge: 200 g }, { zutatId: 5 }]
-              zubereitung: Reis kochen, Tomaten unterheben.
+              ingredients: [{ ingredientId: 3, quantity: 200 g }, { ingredientId: 5 }]
+              instructions: Reis kochen, Tomaten unterheben.
       responses:
         '201':
-          description: Rezept angelegt.
+          description: Recipe created.
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/Rezept' }
-        '400': { $ref: '#/components/responses/Validierung' }
-        '401': { $ref: '#/components/responses/NichtAngemeldet' }
-        '403': { $ref: '#/components/responses/Verboten' }
-        '409': { $ref: '#/components/responses/Konflikt' }
+              schema: { $ref: '#/components/schemas/Recipe' }
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
 
-  /rezepte/{id}:
+  /recipes/{id}:
     parameters:
-      - $ref: '#/components/parameters/RezeptId'
+      - $ref: '#/components/parameters/RecipeId'
     get:
-      tags: [Rezepte]
-      summary: Rezept anzeigen
+      tags: [Recipes]
+      summary: Show a recipe
       responses:
         '200':
-          description: Rezept mit allen Angaben; fehlende Zutaten berechnet die Web-App (ADR-0005).
+          description: Recipe with all details; the web app computes missing ingredients (ADR-0005).
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/Rezept' }
-        '401': { $ref: '#/components/responses/NichtAngemeldet' }
-        '404': { $ref: '#/components/responses/NichtGefunden' }
+              schema: { $ref: '#/components/schemas/Recipe' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
     put:
-      tags: [Rezepte]
-      summary: Rezept bearbeiten
-      description: Ersetzt Name, Zutaten und Zubereitung vollständig.
+      tags: [Recipes]
+      summary: Edit a recipe
+      description: Replaces name, ingredients and instructions completely.
       requestBody:
         required: true
         content:
           application/json:
-            schema: { $ref: '#/components/schemas/RezeptEingabe' }
+            schema: { $ref: '#/components/schemas/RecipeInput' }
       responses:
         '200':
-          description: Rezept gespeichert.
+          description: Recipe saved.
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/Rezept' }
-        '400': { $ref: '#/components/responses/Validierung' }
-        '401': { $ref: '#/components/responses/NichtAngemeldet' }
-        '403': { $ref: '#/components/responses/Verboten' }
-        '404': { $ref: '#/components/responses/NichtGefunden' }
-        '409': { $ref: '#/components/responses/Konflikt' }
+              schema: { $ref: '#/components/schemas/Recipe' }
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
     delete:
-      tags: [Rezepte]
-      summary: Rezept löschen
-      description: Die Sicherheitsabfrage zeigt die Oberfläche vorher.
+      tags: [Recipes]
+      summary: Delete a recipe
+      description: The web app shows the confirmation beforehand.
       responses:
         '204':
-          description: Gelöscht.
-        '401': { $ref: '#/components/responses/NichtAngemeldet' }
-        '403': { $ref: '#/components/responses/Verboten' }
-        '404': { $ref: '#/components/responses/NichtGefunden' }
+          description: Deleted.
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
 
 components:
   securitySchemes:
-    sitzung:
+    session:
       type: apiKey
       in: cookie
-      name: SITZUNG
+      name: SESSION
       description: >-
-        Sitzungscookie des Anmeldebausteins (HttpOnly, Secure, SameSite=Lax), gültig 30 Minuten
-        nach der letzten Nutzung. Der tatsächliche Cookie-Name folgt dem Framework.
+        Session cookie of the framework's authentication (HttpOnly, Secure, SameSite=Lax), valid
+        for 30 minutes after last use. The actual cookie name follows the framework.
 
   headers:
-    SitzungsCookie:
-      description: Setzt das Sitzungscookie.
+    SessionCookie:
+      description: Sets the session cookie.
       schema: { type: string }
 
   parameters:
-    ZutatId:
-      name: zutatId
+    IngredientId:
+      name: ingredientId
       in: path
       required: true
       schema: { type: integer }
-    RezeptId:
+    RecipeId:
       name: id
       in: path
       required: true
       schema: { type: integer }
 
   schemas:
-    Zugangsdaten:
+    Credentials:
       type: object
-      required: [email, passwort]
+      required: [email, password]
       properties:
         email: { type: string, format: email }
-        passwort: { type: string, minLength: 8, writeOnly: true }
-    Konto:
+        password: { type: string, minLength: 8, writeOnly: true }
+    Account:
       type: object
       required: [email]
       properties:
-        email: { type: string, format: email, description: normalisiert }
-    Zutat:
+        email: { type: string, format: email, description: normalized }
+    Ingredient:
       type: object
       required: [id, name]
       properties:
         id: { type: integer }
-        name: { type: string }
-    Vorratseintrag:
+        name: { type: string, description: Catalog name in the catalog language (German in the MVP) }
+    PantryItem:
       type: object
-      required: [zutatId, name]
+      required: [ingredientId, name]
       properties:
-        zutatId: { type: integer }
+        ingredientId: { type: integer }
         name: { type: string }
-    Rezeptzutat:
+    RecipeIngredient:
       type: object
-      required: [zutatId, name, menge]
+      required: [ingredientId, name, quantity]
       properties:
-        zutatId: { type: integer }
+        ingredientId: { type: integer }
         name: { type: string }
-        menge: { type: [string, 'null'], description: Freitext für Menge und Hinweise }
-    RezeptzutatEingabe:
+        quantity: { type: [string, 'null'], description: Free text for quantity and notes }
+    RecipeIngredientInput:
       type: object
-      required: [zutatId]
+      required: [ingredientId]
       properties:
-        zutatId: { type: integer }
-        menge: { type: [string, 'null'] }
-    RezeptEingabe:
+        ingredientId: { type: integer }
+        quantity: { type: [string, 'null'] }
+    RecipeInput:
       type: object
-      required: [name, zutaten, zubereitung]
-      description: Gültig nach den fachlichen Regeln in docs/requirements.md.
+      required: [name, ingredients, instructions]
+      description: Valid according to the domain rules in docs/requirements.md.
       properties:
         name: { type: string, minLength: 1 }
-        zutaten:
+        ingredients:
           type: array
           minItems: 1
-          items: { $ref: '#/components/schemas/RezeptzutatEingabe' }
-        zubereitung: { type: string, minLength: 1 }
-    Rezept:
+          items: { $ref: '#/components/schemas/RecipeIngredientInput' }
+        instructions: { type: string, minLength: 1 }
+    Recipe:
       type: object
-      required: [id, name, zutaten, zubereitung]
+      required: [id, name, ingredients, instructions]
       properties:
         id: { type: integer }
         name: { type: string }
-        zutaten:
+        ingredients:
           type: array
-          items: { $ref: '#/components/schemas/Rezeptzutat' }
-        zubereitung: { type: string }
-    Fehler:
+          items: { $ref: '#/components/schemas/RecipeIngredient' }
+        instructions: { type: string }
+    Error:
       type: object
-      required: [fehler]
+      required: [error]
+      description: >-
+        Language-neutral error. The web app shows a translated message for `code` and, per field,
+        for `reason` (NFR-04, ADR-0006). `message` is an English hint for developers only and is
+        never shown to users.
       properties:
-        fehler:
+        error:
           type: object
-          required: [code, meldung]
+          required: [code]
           properties:
             code:
               type: string
-              enum: [VALIDIERUNG, NICHT_ANGEMELDET, ANMELDUNG_FEHLGESCHLAGEN, VERBOTEN, NICHT_GEFUNDEN, KONFLIKT]
-            meldung: { type: string }
-            felder:
+              enum: [VALIDATION, UNAUTHENTICATED, LOGIN_FAILED, FORBIDDEN, NOT_FOUND, CONFLICT]
+            message: { type: string }
+            fields:
               type: array
-              description: Betroffenes Feld und Grund bei Eingabefehlern (NFR-04).
+              description: Affected field and reason for input errors (NFR-04).
               items:
                 type: object
-                required: [feld, grund]
+                required: [field, reason]
                 properties:
-                  feld: { type: string }
-                  grund: { type: string }
+                  field: { type: string }
+                  reason:
+                    type: string
+                    enum: [REQUIRED, INVALID_EMAIL, TOO_SHORT, DUPLICATE, NOT_IN_CATALOG, WRONG_PASSWORD, ALREADY_EXISTS]
       example:
-        fehler:
-          code: VALIDIERUNG
-          meldung: Das Rezept konnte nicht gespeichert werden.
-          felder: [{ feld: zutaten, grund: Mindestens eine Zutat angeben. }]
+        error:
+          code: VALIDATION
+          message: Recipe could not be saved.
+          fields: [{ field: ingredients, reason: REQUIRED }]
 
   responses:
-    Validierung:
-      description: Eingabe ungültig, etwa Pflichtfeld leer, E-Mail ungültig, Passwort zu kurz, Zutat doppelt oder nicht im Katalog, falsches Passwort beim Löschen des Kontos (Code VALIDIERUNG).
+    Validation:
+      description: Invalid input, e.g. required field empty, invalid e-mail, password too short, duplicate ingredient or not in catalog, wrong password when deleting the account (code VALIDATION).
       content:
         application/json:
-          schema: { $ref: '#/components/schemas/Fehler' }
-    NichtAngemeldet:
-      description: Keine gültige Sitzung, auch die eines gelöschten Kontos (Code NICHT_ANGEMELDET).
+          schema: { $ref: '#/components/schemas/Error' }
+    Unauthenticated:
+      description: No valid session, including sessions of a deleted account (code UNAUTHENTICATED).
       content:
         application/json:
-          schema: { $ref: '#/components/schemas/Fehler' }
-    Verboten:
-      description: CSRF-Prüfung fehlgeschlagen (Code VERBOTEN).
+          schema: { $ref: '#/components/schemas/Error' }
+    Forbidden:
+      description: CSRF check failed (code FORBIDDEN).
       content:
         application/json:
-          schema: { $ref: '#/components/schemas/Fehler' }
-    NichtGefunden:
-      description: Gibt es nicht oder gehört zu einem anderen Konto (Code NICHT_GEFUNDEN).
+          schema: { $ref: '#/components/schemas/Error' }
+    NotFound:
+      description: Does not exist or belongs to another account (code NOT_FOUND).
       content:
         application/json:
-          schema: { $ref: '#/components/schemas/Fehler' }
-    Konflikt:
-      description: E-Mail-Adresse schon vergeben oder Rezeptname im Konto schon vorhanden (Code KONFLIKT).
+          schema: { $ref: '#/components/schemas/Error' }
+    Conflict:
+      description: E-mail address already registered or recipe name already exists in the account (code CONFLICT).
       content:
         application/json:
-          schema: { $ref: '#/components/schemas/Fehler' }
+          schema: { $ref: '#/components/schemas/Error' }

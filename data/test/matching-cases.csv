@@ -1,4 +1,4 @@
-id,beschreibung,rezepte,vorrat,erwartet,bezug
+id,description,recipes,pantry,expected,reference
 M01,"Demo Schritt 5: ein Rezept passt vollständig, eines teilweise","Tomatenreis: Reis, Tomate | Eierreis: Reis, Ei",Reis; Tomate,Tomatenreis: alles da | Eierreis: 1 fehlt (Ei),"US-09 AK 1 und 3, mvp.md Demo Schritt 5"
 M02,Demo Schritt 5 mit Filter nur vollständig passende: nur Tomatenreis bleibt,"Tomatenreis: Reis, Tomate | Eierreis: Reis, Ei",Reis; Tomate,Tomatenreis: alles da,"US-08 AK 1, mvp.md Demo Schritt 5"
 M03,Demo Schritt 6: Tomate aus dem Vorrat entfernt,"Tomatenreis: Reis, Tomate | Eierreis: Reis, Ei",Reis,Tomatenreis: 1 fehlt (Tomate) | Eierreis: 1 fehlt (Ei),"US-03 AK 1, mvp.md Demo Schritt 6"

@@ -63,6 +63,8 @@ Brauchbar wurden die Ergebnisse erst durch Prüfung gegen Kursvorgaben, Anforder
 | --- | --- | --- | --- |
 | Grundgerüst generieren: Spring Boot, Vue, reproduzierbare Builds, Azure-Release-Vorbereitung | Codex, auf Manuels ausdrücklichen Auftrag | Ausführbares Grundgerüst mit Dummy-Frontend und vorab formulierten Prüfungen | TypeScript-Konfiguration wegen vue-tsc-Inkompatibilität korrigiert; auf Wunsch nvm-Anleitung, Versionsdateien und Windows-taugliche Startbefehle ergänzt |
 | Werkzeug zur Konsistenzprüfung schreiben | Claude Code | `scripts/check-docs.py` ersetzt händische Prüfungen | Fehltreffer „Tag“ als Kalendertag ausgenommen; die erste Redocly-Version war am selben Tag veröffentlicht und wurde durch eine ältere ersetzt |
+| Bezeichner im Code: die AI übernahm die deutschen Fachbegriffe aus Doku und API-Vertrag (`berechneMatching`, `/api/vorrat`), ohne die Sprache im Code zu klären | Claude, Codex | Deutscher Vertrag, deutsche Pakete und Funktionen in den ersten Branches | **Roger fiel die Diskrepanz am 02.12.2026 auf.** Entscheidung: Code und Kommentare englisch, Oberfläche über Sprachdateien mehrsprachig vorbereitet ([ADR-0006](adr/0006-sprache-im-code-und-mehrsprachigkeit.md)); Vertrag und Pakete vor dem Merge umbenannt |
+
 Die Phase-3-Nachweise sind noch dünn: Fachfunktionen fehlen bisher; die Belege werden mit den Must-Stories ergänzt.
 Regeln für AI-Code (Tests aus Akzeptanzkriterien zuerst, Pakete prüfen, API nach Vertrag) stehen in AGENTS.md.
 
