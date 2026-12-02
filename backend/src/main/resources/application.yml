@@ -3,6 +3,16 @@ spring:
     name: jausi
   autoconfigure:
     exclude: org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration
+  # Connection only via environment variables: SPRING_DATASOURCE_URL, _USERNAME, _PASSWORD.
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    locations: classpath:db/migration
+  session:
+    jdbc:
+      initialize-schema: never
 server:
   port: ${PORT:8080}
   forward-headers-strategy: framework

@@ -62,11 +62,18 @@ CI nutzt `.nvmrc`; `.node-version` enthält denselben Wert. Versionsupdates mit 
 | Teil | Inhalt |
 | --- | --- |
 | `frontend/` | Vue 3.5.46, TypeScript 5.9.3, Vite. TypeScript 7 war mit vue-tsc nicht kompatibel. |
-| `backend/` | Java-21-Ziel, Spring Boot 4.2.0, Starter aus dem Initializr: MVC (später JSON-API), Security (sperrt Fachpfade), Actuator (nur Health), Validation. |
+| `backend/` | Java-21-Ziel, Spring Boot 4.2.0, Starter aus dem Initializr: MVC (später JSON-API), Security (sperrt Fachpfade), Actuator (nur Health), Validation; Data JPA, Flyway, Session JDBC mit PostgreSQL; Testcontainers. |
 | Prüfwerkzeuge | Prettier; Vitest und Spring-Test-Starter prüfen Erreichbarkeit und sichere Standardgrenzen. Tests entstehen vor dem Code. |
-| `compose.yml` | optionaler PostgreSQL-Container, noch nicht angebunden. Vor `docker compose --profile database up -d` ein lokales `POSTGRES_PASSWORD` setzen. |
+| `compose.yml` | PostgreSQL-Container für die Entwicklung (`dev`). Vor `docker compose --profile database up -d` ein lokales `POSTGRES_PASSWORD` setzen. |
 
-Das JAR braucht keine Datenbank; es gibt keine Demo-Anmeldung.
+Das JAR braucht PostgreSQL (Verbindung über `SPRING_DATASOURCE_*`); es gibt keine Demo-Anmeldung.
+
+## Datenbank
+
+- Lokal `POSTGRES_PASSWORD` setzen, `docker compose --profile database up -d`, dann das Backend mit `-Dspring-boot.run.profiles=dev` starten.
+- Die Testdaten aus `data/test/` lädt das Backend nur mit `dev` (Spring-Einstellung `spring.profiles.active`).
+- Flyway legt Schema und Zutatenkatalog an; `scripts/generate-ingredient-catalog.py` erzeugt die Katalog-Migration aus `data/seed/ingredients.csv`.
+- Backend-Tests starten PostgreSQL per Testcontainers und brauchen ein laufendes Docker.
 
 ## Azure und Releases
 
@@ -92,7 +99,7 @@ Schritte 1 und 2 erledigt nach dem Hosting-Deployment `scripts/configure-release
 
 ## Prüfung
 
-- Backend: zwei HTTP-Integrationstests erfolgreich.
+- Backend: 11 Tests erfolgreich (2 HTTP, 9 gegen PostgreSQL per Testcontainers).
 - Frontend: zwei Health-Tests, strenge TypeScript-Prüfung und Produktionsbuild erfolgreich.
 - Lokaler JAR-Smoke-Test: Vue-Seite, Maskottchen und Healthcheck erfolgreich, ohne Fachfunktion.
 - Azure: B1 in Germany West Central hat Quote 0; F1 hat auch in Sweden Central, Spain Central, Italy North und Switzerland North keine Quote. Es existieren nur `rg-jausi-app` und zwei Managed Identities.
