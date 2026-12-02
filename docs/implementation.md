@@ -57,11 +57,17 @@ Für schnelle Frontend-Arbeit zwei Terminals nutzen:
 
 CI nutzt `.nvmrc`; `.node-version` enthält denselben Wert. Versionsupdates mit `frontend/package.json`, Lockdatei und beiden Dateien prüfen. Lokal geprüft: Node 24.22.3 und JDK 25 mit Java-21-Bytecode; CI verwendet JDK 21.
 
+### Frontend mit Mock-Server
+
+Ohne Backend: in `frontend/` `npm run dev:mock` starten (Windows `npm.cmd`). Prism liefert Testdaten aus `api/openapi.yaml` auf Port 4010, Vite leitet `/api` dorthin. `Ctrl+C` beendet beide.
+
+Texte der Oberfläche stehen in `frontend/src/i18n/locales/`, Deutsch in `de.json`. Eine neue Sprache ist eine neue Datei; ein Test prüft, dass jeder verwendete Schlüssel und jeder Fehlercode der API eine deutsche Übersetzung hat.
+
 ## Struktur und Abhängigkeiten
 
 | Teil | Inhalt |
 | --- | --- |
-| `frontend/` | Vue 3.5.46, TypeScript 5.9.3, Vite. TypeScript 7 war mit vue-tsc nicht kompatibel. |
+| `frontend/` | Vue 3.5.46, TypeScript 5.9.3, Vite, vue-router, vue-i18n; Typen aus dem API-Vertrag mit openapi-typescript, Mock mit Prism. TypeScript 7 war mit vue-tsc nicht kompatibel. |
 | `backend/` | Java-21-Ziel, Spring Boot 4.2.0, Starter aus dem Initializr: MVC (später JSON-API), Security (sperrt Fachpfade), Actuator (nur Health), Validation. |
 | Prüfwerkzeuge | Prettier; Vitest und Spring-Test-Starter prüfen Erreichbarkeit und sichere Standardgrenzen. Tests entstehen vor dem Code. |
 | `compose.yml` | optionaler PostgreSQL-Container, noch nicht angebunden. Vor `docker compose --profile database up -d` ein lokales `POSTGRES_PASSWORD` setzen. |
