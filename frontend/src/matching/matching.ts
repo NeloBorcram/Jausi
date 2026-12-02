@@ -27,9 +27,18 @@ export function berechneMatching(
   rezepte: MatchingRezept[],
   vorrat: Set<number>,
 ): MatchingErgebnis[] {
-  void rezepte;
-  void vorrat;
-  throw new Error("nicht implementiert");
+  return rezepte.map((rezept) => {
+    // Set entfernt doppelte Zutat-IDs; die Reihenfolge des Rezepts bleibt erhalten.
+    const fehlend = [...new Set(rezept.zutatIds)].filter(
+      (zutatId) => !vorrat.has(zutatId),
+    );
+    return {
+      rezeptId: rezept.rezeptId,
+      name: rezept.name,
+      anzahlFehlend: fehlend.length,
+      fehlendeZutatIds: fehlend,
+    };
+  });
 }
 
 /**
@@ -40,6 +49,5 @@ export function berechneMatching(
 export function filtereVollstaendigPassende(
   ergebnisse: MatchingErgebnis[],
 ): MatchingErgebnis[] {
-  void ergebnisse;
-  throw new Error("nicht implementiert");
+  return ergebnisse.filter((ergebnis) => ergebnis.anzahlFehlend === 0);
 }
