@@ -1,7 +1,7 @@
 ---
-status: "vorgeschlagen"
-datum: "2026-11-23"
-entscheidende: []
+status: "angenommen"
+datum: "2026-12-02"
+entscheidende: ["Roger"]
 einbezogen: ["Manuel"]
 informiert: []
 ---
@@ -26,7 +26,7 @@ Ein Programm, wenig Betrieb, nachvollziehbare Builds, keine offenen Fach-APIs un
 
 ## Entscheidung und Begründung
 
-Vorbereitung eines Java-21-/Spring-Boot-JARs mit Vue/TypeScript. Bicep beschreibt einen kostenlosen F1-Plan oder optional B1 mit zwei getrennten Apps für Staging und Produktion; beide teilen Ressourcen. Releases bauen einmal, testen Staging und warten vor Produktion auf Freigabe. Dies konkretisiert Manuels Wunsch ohne Slot-Tausch; die Teamentscheidung zu Hosting bleibt T6/T7.
+Vorbereitung eines Java-21-/Spring-Boot-JARs mit Vue/TypeScript. Bicep beschreibt einen kostenlosen F1-Plan oder optional B1 mit zwei getrennten Apps für Staging und Produktion; beide teilen Ressourcen. Releases bauen einmal, testen Staging und warten vor Produktion auf Freigabe. Dies konkretisiert Manuels Wunsch ohne Slot-Tausch und ersetzt [ADR-0001](0001-infrastruktur-und-release.md) bei Werkzeug und Ablauf (T6); die Azure-Quote klärt [#16](https://github.com/NeloBorcram/Jausi/issues/16) (T7).
 
 ## Folgen
 
@@ -34,7 +34,7 @@ PostgreSQL wird lokal in Compose vorbereitet, für die Dummy-Seite aber nicht be
 
 ## Bestätigung
 
-Backend-, Frontend-Prüfungen und lokaler JAR-Smoke-Test bestanden; Azure-Plan kompiliert, die Bereitstellung ist durch App-Service-Quote 0 blockiert (T7). Bereitstellungsergebnisse stehen in der Implementierungsdokumentation; keine Teamfreigabe wird angenommen.
+Backend-, Frontend-Prüfungen und lokaler JAR-Smoke-Test bestanden; Azure-Plan kompiliert, die Bereitstellung ist durch App-Service-Quote 0 blockiert (T7). Bereitstellungsergebnisse stehen in der Implementierungsdokumentation.
 
 ## Erneute Prüfung und Referenzen
 

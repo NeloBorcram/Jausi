@@ -1,40 +1,29 @@
 # Offene Teamfragen
 
-Alle Fragen, die das Team gemeinsam entscheiden muss, stehen nur hier; die anderen Dokumente verlinken auf die Nummer. Nach der Teamsitzung die Entscheidung eintragen, das betroffene Dokument anpassen und die Zeile nach unten zu „Entschieden“ verschieben. Stand: 23.11.2026.
+Alle Fragen, die das Team gemeinsam entscheiden muss, stehen nur hier; die anderen Dokumente verlinken auf die Nummer. Nach der Teamsitzung die Entscheidung eintragen, das betroffene Dokument anpassen und die Zeile nach unten zu „Entschieden“ verschieben. Stand: 02.12.2026.
 
-## Bis 15.11.2026
+## Offen
 
-| # | Frage | Wer | Hintergrund |
-| --- | --- | --- | --- |
-| T1 | Gibt es einen Einwand gegen Client-Server mit Konten und die damit verbundene Scope-Änderung? Ohne Einwand gilt ADR-0002 ab 15.11.2026. | alle | [ADR-0002](adr/0002-architekturstil-client-server.md) |
-
-## Vor dem Start der Umsetzung (23.11.2026)
-
-| # | Frage | Wer | Hintergrund |
-| --- | --- | --- | --- |
-| T2 | Manuels aktualisierter Vorschlag (23.11.2026): installierbare PWA mit begrenztem Offline-Modus (bereits geladene Rezepte und Vorrat lesen, Matching lokal); volle Funktionen online. Umfang, Kontentrennung und lokale Datenhaltung muss das Team vor einer MVP-Änderung bestätigen. ADR-0001 und ADR-0002 konkurrieren: ADR-0001 setzt noch Daten auf dem Gerät und Offline-Nutzung voraus. Mit welchem gehen wir? | Team | [ADR-0001](adr/0001-infrastruktur-und-release.md) |
-| T3 | Kenntnisse in Java/Spring Boot, TypeScript/Node, Vue, React und C# (jede Person schätzt sich selbst ein) | Alex (Angaben von Manuela und Manuel liegen vor) | [ADR-0003](adr/0003-technologie-stack.md#kenntnisse-im-team) |
-| T4 | Manuel berichtet am 23.11.2026 eine Teampräferenz für Java/Spring Boot und Vue; PostgreSQL und Spring Security bleiben Teil des Vorschlags. Explizite Teamfreigabe bestätigen; nur ein Backend vorsehen. | Team | [ADR-0003](adr/0003-technologie-stack.md) |
-| T6 | Hosting-Vorschlag (Azure mit Studierenden-Guthaben) bestätigen. Manuel genügt Staging-Prüfung mit manueller Produktionsfreigabe ohne Slot-Tausch (23.11.2026); Teamentscheidung zum Hosting offen. | Team, Manuel | [hosting.md](hosting.md) |
-| T7 | Prüfung vom 23.11.2026: App Service B1 in Germany West Central und F1 in allen fünf erlaubten Regionen durch Quote 0 blockiert; Quotenerhöhung oder anderes Abonnement erforderlich. Weiter prüfen: PostgreSQL B1ms 12 Monate gratis? App Service in den erlaubten Regionen? Reicht der Gratistarif für den gewählten Stack? | offen | [hosting.md](hosting.md) |
-| T8 | Verantwortliche für die Risiken festlegen | Team | [architecture.md](architecture.md#risiken-und-schwachstellen-ai-review) |
-| T9 | Merksatz „Die Entwicklung der App wartet nicht auf die Infrastruktur“ gemeinsam bestätigen | Team | [architecture.md](architecture.md#leitlinie-bewusst-einfach) |
-
-## Zu Beginn der Umsetzung
-
-| # | Frage | Wer | Hintergrund |
-| --- | --- | --- | --- |
-| T13 | Platzhalter im Entwurf der Datenschutzerklärung füllen: Verantwortliche, Kontakt, Aufbewahrungsfrist der Sicherungen, Server-Protokolle, Vertrag mit dem Hoster; wer beantwortet Anfragen zu Auskunft und Berichtigung (US-31) | Team | [datenschutz.md](../content/datenschutz.md) |
-| T14 | Reihenfolge der Zutaten im Rezept und Längengrenzen für Name, Zubereitung und Menge | Team | [datenmodell.md](datenmodell.md#entitäten) |
-| T15 | AI-Entwurf des Zutatenkatalogs (218 Zutaten) durchsehen: fehlt etwas, stimmen die Bezeichnungen? Wer pflegt ihn? | Team | [architecture.md](architecture.md#risiken-und-schwachstellen-ai-review) |
+Derzeit keine. Neue Fragen mit der nächsten freien Nummer (T16) eintragen.
 
 ## Entschieden
 
 | # | Entscheidung | Von, Datum |
 | --- | --- | --- |
+| T1 | Kein Einwand gegen Client-Server mit Konten; [ADR-0002](adr/0002-architekturstil-client-server.md) gilt seit 15.11.2026. | Roger, 02.12.2026 |
+| T2 | Manuels Vorschlag gilt ohne Installation auf dem Startbildschirm: Vorrat und Rezepte sind ohne Verbindung lesbar (US-30 wird Must), das Matching läuft nur in der Web-App, Ändern nur online ([ADR-0005](adr/0005-offline-lesen-und-matching-im-client.md)). Infrastruktur und Releases regelt [ADR-0004](adr/0004-ausfuehrbare-basis.md). | Roger, 02.12.2026 |
+| T3 | Selbsteinschätzungen aller vier liegen vor ([ADR-0003](adr/0003-technologie-stack.md#kenntnisse-im-team)). | Roger, 02.12.2026 |
+| T4 | Stack: Spring Boot, Vue mit TypeScript, PostgreSQL und Spring Security; nur ein Backend ([ADR-0003](adr/0003-technologie-stack.md)). | Roger, 02.12.2026 |
 | T5 | Node 22 auf `develop` war keine Vorentscheidung für den Stack. | Roger, 13.11.2026 |
+| T6 | Hosting auf Azure mit Studierenden-Guthaben; Staging-Prüfung mit manueller Produktionsfreigabe, ohne Slot-Tausch ([ADR-0004](adr/0004-ausfuehrbare-basis.md) ersetzt damit [ADR-0001](adr/0001-infrastruktur-und-release.md); [hosting.md](hosting.md)). | Roger, 02.12.2026 |
+| T7 | Die Azure-Quote (App Service B1/F1 mit Quote 0) und der Gratistarif für PostgreSQL werden beim ersten Deployment in [#16](https://github.com/NeloBorcram/Jausi/issues/16) geklärt; bis dahin wird lokal entwickelt (T9). | Roger, 02.12.2026 |
+| T8 | Verantwortliche für die Risiken nach Rolle: Infrastruktur, Hosting und Offline Manuel; Sicherheit, Stack und Modulgrenzen Roger; Zutatenkatalog Manuela; E-Mail Alex ([architecture.md](architecture.md#risiken-und-schwachstellen-ai-review)). | Roger, 02.12.2026 |
+| T9 | Bestätigt: Die Entwicklung der App wartet nicht auf die Infrastruktur. | Roger, 02.12.2026 |
 | T10 | Eine Anmeldung bleibt 30 Minuten nach der letzten Nutzung gültig, auch wenn der Browser geschlossen wird (US-24 AK 4 angepasst). | Roger, 13.11.2026 |
 | T11 | Sperre nach fehlgeschlagenen Anmeldungen nur, wenn im Kurs Zeit bleibt. | Roger, 13.11.2026 |
 | T12 | Ein Konto lässt sich nur mit dem Passwort löschen (US-26 AK 1 und AK 3). | Roger, 13.11.2026 |
+| T13 | Platzhalter der [Datenschutzerklärung](../content/datenschutz.md) (Verantwortliche, Kontakt, Aufbewahrung der Sicherungen, Server-Protokolle, Vertrag mit dem Hoster, Ansprechperson für Anfragen) füllt, wer US-31 umsetzt ([#14](https://github.com/NeloBorcram/Jausi/issues/14)). | Roger, 02.12.2026 |
 | T13a | Das Impressum ist im MVP ein Platzhalter. | Roger, 13.11.2026 |
+| T14 | Reihenfolge der Zutaten im Rezept und Längengrenzen für Name, Zubereitung und Menge legt fest, wer US-04 umsetzt ([#5](https://github.com/NeloBorcram/Jausi/issues/5)); Ergebnis in [datenmodell.md](datenmodell.md#entitäten). | Roger, 02.12.2026 |
+| T15 | Der AI-Entwurf des Zutatenkatalogs (218 Zutaten) wird bei der Katalog-Migration in [#16](https://github.com/NeloBorcram/Jausi/issues/16) durchgesehen; Pflege durch Manuela (T8). | Roger, 02.12.2026 |
 | T15a | Zutatenkatalog: Bezeichnungen nach österreichischem Alltagsgebrauch, grob unterteilt ([datenmodell.md](datenmodell.md#entitäten)). | Roger, 13.11.2026 |

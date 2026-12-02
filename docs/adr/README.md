@@ -8,9 +8,10 @@ Ein ADR hält eine folgenreiche Entscheidung, ihre Alternativen und ihre Begrün
 
 | ADR | Entscheidung | Status |
 | --- | --- | --- |
-| [0001](0001-infrastruktur-und-release.md) | Infrastruktur als Code und kontrollierte Releases | Vorgeschlagen |
-| [0002](0002-architekturstil-client-server.md) | Client-Server-Web-App mit Konten statt rein lokaler App | Vorgeschlagen, gilt ohne Einwand ab 15.11.2026 |
-| [0003](0003-technologie-stack.md) | Technologie-Stack: Oberfläche, Backend, Datenbank und Anmeldung (Empfehlung Spring Boot mit Vue, Spring Security, PostgreSQL) | Vorgeschlagen; Teampräferenz laut Manuel vom 23.11.2026, ausdrückliche Freigabe offen (T4) |
-| [0004](0004-ausfuehrbare-basis.md) | Ausführbare Spring-/Vue-Basis und Azure-Dummy | Vorgeschlagen; Umsetzungsvorbereitung ausdrücklich von Manuel beauftragt |
+| [0001](0001-infrastruktur-und-release.md) | Infrastruktur als Code und kontrollierte Releases | Ersetzt durch 0004 (02.12.2026); Grundsätze gelten weiter |
+| [0002](0002-architekturstil-client-server.md) | Client-Server-Web-App mit Konten statt rein lokaler App | Angenommen (seit 15.11.2026, bestätigt 02.12.2026); ergänzt durch 0005 |
+| [0003](0003-technologie-stack.md) | Technologie-Stack: Spring Boot mit Vue, Spring Security, PostgreSQL | Angenommen (02.12.2026) |
+| [0004](0004-ausfuehrbare-basis.md) | Ausführbare Spring-/Vue-Basis und Azure-Dummy | Angenommen (02.12.2026) |
+| [0005](0005-offline-lesen-und-matching-im-client.md) | Offline lesen und Matching in der Web-App | Angenommen (02.12.2026) |
 
-ADR-0001 und ADR-0002 überschneiden sich; offene Teamfragen zu allen ADRs stehen in [teamfragen.md](../teamfragen.md).
+Die Entscheidungen dazu stehen in [teamfragen.md](../teamfragen.md#entschieden) (T1 bis T9).

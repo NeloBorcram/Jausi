@@ -1,18 +1,15 @@
 ---
-status: "vorgeschlagen"
-datum: "2026-11-13"
-entscheidende: []
+status: "angenommen"
+datum: "2026-12-02"
+entscheidende: ["Roger"]
 einbezogen: ["Roger"]
 informiert: ["Manuela", "Alex", "Manuel"]
 ---
 
 # ADR-0002: Client-Server-Web-App mit Konten statt rein lokaler App
 
-<!-- Stillschweigende Zustimmung: Vorschlag von Roger am 13.11.2026, das Team ist informiert.
-Ohne Einwand bis 15.11.2026 gilt der ADR als angenommen; dann Status, Datum und Entscheidende aktualisieren. -->
-
-> [!IMPORTANT]
-> **Vorschlag mit stillschweigender Zustimmung:** Roger hat diese Entscheidung am 13.11.2026 vorgeschlagen und das Team informiert. Kommt bis **15.11.2026** kein Einwand, gilt sie als angenommen.
+> [!NOTE]
+> **Angenommen:** ohne Einwand seit 15.11.2026, bestätigt am 02.12.2026 (T1). Offline-Lesen und die Lage des Matchings ändert [ADR-0005](0005-offline-lesen-und-matching-im-client.md).
 
 ## Kontext und Fragestellung
 
@@ -36,7 +33,7 @@ Wo liegen Daten und Logik von Jausi, auf dem Gerät oder auf einem Server? Der V
 
 ## Entscheidung und Begründung
 
-**Vorschlag: V3 · Client-Server mit Konten.** Jausi wird im MVP eine Web-App, die im Browser des Smartphones gut bedienbar ist. Daten und Matching liegen auf dem Server und sind einem Konto zugeordnet. Eine eigene App für Android und iPhone sowie Offline-Funktionen folgen nach dem MVP: eine lokale Kopie zum Lesen, auch bei Serverausfall (US-30, später), ein Export aller Daten (US-29, später) und die Einkaufsliste ohne Internet (US-28, später).
+**Entscheidung: V3 · Client-Server mit Konten.** Jausi wird im MVP eine Web-App, die im Browser des Smartphones gut bedienbar ist. Daten und Matching liegen auf dem Server und sind einem Konto zugeordnet. Eine eigene App für Android und iPhone sowie Offline-Funktionen folgen nach dem MVP: eine lokale Kopie zum Lesen, auch bei Serverausfall (US-30, später), ein Export aller Daten (US-29, später) und die Einkaufsliste ohne Internet (US-28, später).
 
 Begründung: V3 erfüllt das langfristige Ziel mit dem geringsten Umbau, nutzt die vorhandenen Kenntnisse und liefert das API-Design, das Phase 2 verlangt. Offline-Nutzung ist dafür im MVP kein Must mehr; das ist eine bewusste Scope-Änderung gegenüber dem Stand vom 13.11.2026.
 

@@ -16,7 +16,6 @@ tags:
   - name: Zutaten
   - name: Vorrat
   - name: Rezepte
-  - name: Matching
 
 paths:
   /konto:
@@ -172,12 +171,14 @@ paths:
       summary: Rezeptarchiv
       responses:
         '200':
-          description: Rezepte des Kontos, alphabetisch.
+          description: >-
+            Alle Rezepte des Kontos mit Zutaten und Zubereitung, alphabetisch. Die Web-App
+            berechnet daraus das Matching und hält sie als lokale Kopie (ADR-0005, US-30).
           content:
             application/json:
               schema:
                 type: array
-                items: { $ref: '#/components/schemas/RezeptKurz' }
+                items: { $ref: '#/components/schemas/Rezept' }
         '401': { $ref: '#/components/responses/NichtAngemeldet' }
     post:
       tags: [Rezepte]
@@ -207,10 +208,10 @@ paths:
       - $ref: '#/components/parameters/RezeptId'
     get:
       tags: [Rezepte]
-      summary: Rezept mit fehlenden Zutaten
+      summary: Rezept anzeigen
       responses:
         '200':
-          description: Rezept mit allen Angaben und den fehlenden Zutaten aus dem Matching.
+          description: Rezept mit allen Angaben; fehlende Zutaten berechnet die Web-App (ADR-0005).
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Rezept' }
@@ -246,27 +247,6 @@ paths:
         '401': { $ref: '#/components/responses/NichtAngemeldet' }
         '403': { $ref: '#/components/responses/Verboten' }
         '404': { $ref: '#/components/responses/NichtGefunden' }
-
-  /matching:
-    get:
-      tags: [Matching]
-      summary: Matching für das ganze Archiv
-      parameters:
-        - name: nurVollstaendig
-          in: query
-          required: false
-          description: Nur Rezepte, bei denen keine Zutat fehlt.
-          schema: { type: boolean, default: false }
-      responses:
-        '200':
-          description: Ergebnis je Rezept, alphabetisch nach Name.
-          content:
-            application/json:
-              schema:
-                type: array
-                items: { $ref: '#/components/schemas/MatchingErgebnis' }
-              example: [{ rezeptId: 11, name: Tomatenreis, anzahlFehlend: 0, fehlendeZutaten: [] }]
-        '401': { $ref: '#/components/responses/NichtAngemeldet' }
 
 components:
   securitySchemes:
@@ -319,12 +299,6 @@ components:
       properties:
         zutatId: { type: integer }
         name: { type: string }
-    ZutatKurz:
-      type: object
-      required: [zutatId, name]
-      properties:
-        zutatId: { type: integer }
-        name: { type: string }
     Rezeptzutat:
       type: object
       required: [zutatId, name, menge]
@@ -338,12 +312,6 @@ components:
       properties:
         zutatId: { type: integer }
         menge: { type: [string, 'null'] }
-    RezeptKurz:
-      type: object
-      required: [id, name]
-      properties:
-        id: { type: integer }
-        name: { type: string }
     RezeptEingabe:
       type: object
       required: [name, zutaten, zubereitung]
@@ -357,7 +325,7 @@ components:
         zubereitung: { type: string, minLength: 1 }
     Rezept:
       type: object
-      required: [id, name, zutaten, zubereitung, fehlendeZutaten]
+      required: [id, name, zutaten, zubereitung]
       properties:
         id: { type: integer }
         name: { type: string }
@@ -365,19 +333,6 @@ components:
           type: array
           items: { $ref: '#/components/schemas/Rezeptzutat' }
         zubereitung: { type: string }
-        fehlendeZutaten:
-          type: array
-          items: { $ref: '#/components/schemas/ZutatKurz' }
-    MatchingErgebnis:
-      type: object
-      required: [rezeptId, name, anzahlFehlend, fehlendeZutaten]
-      properties:
-        rezeptId: { type: integer }
-        name: { type: string }
-        anzahlFehlend: { type: integer, minimum: 0 }
-        fehlendeZutaten:
-          type: array
-          items: { $ref: '#/components/schemas/ZutatKurz' }
     Fehler:
       type: object
       required: [fehler]

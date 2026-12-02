@@ -1,15 +1,15 @@
 ---
-status: "vorgeschlagen"
-datum: "2026-11-23"
-entscheidende: []
+status: "angenommen"
+datum: "2026-12-02"
+entscheidende: ["Roger"]
 einbezogen: ["Roger", "Manuela", "Manuel"]
 informiert: []
 ---
 
 # ADR-0003: Technologie-Stack für Oberfläche, Backend, Datenbank und Anmeldung
 
-> [!IMPORTANT]
-> **Vorschlag, mit AI (Claude, Opus 5.5) erarbeitet, keine Teamfreigabe.** Selbsteinschätzungen von Roger, Manuela und Manuel liegen vor; Alex fehlt noch (T3). Manuel berichtet am 23.11.2026 die Teampräferenz Java/Spring Boot mit Vue; die ausdrückliche Freigabe steht noch aus (T4).
+> [!NOTE]
+> **Angenommen am 02.12.2026 (T3, T4)**, mit AI (Claude, Opus 5.5) erarbeitet. Selbsteinschätzungen aller vier liegen vor; Manuel hatte am 23.11.2026 die Teampräferenz Java/Spring Boot mit Vue berichtet.
 
 ## Kontext und Fragestellung
 

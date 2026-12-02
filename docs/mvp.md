@@ -14,9 +14,10 @@ Ein Nutzer erfasst vorhandene Zutaten und eigene Rezepte. Jausi zeigt, welche Re
 - Matching mit dem Vorrat: Anzahl fehlender Zutaten je Rezept im Archiv, Filter für vollständig passende Rezepte, fehlende Zutaten in den Rezeptdetails.
 - Dauerhafte Speicherung je Konto auf dem Server.
 - Eingabevalidierung und verständliche Hinweise bei leerem Vorrat oder Archiv und ohne Internetverbindung.
-- Bedienung im Browser des Smartphones, auf Android und iPhone; eine Internetverbindung ist nötig.
+- Ohne Verbindung: Vorrat, Archiv mit Matching und Rezeptdetails mit dem Stand der letzten Verbindung lesen; Änderungen nur online.
+- Bedienung im Browser des Smartphones, auf Android und iPhone.
 
-Der MVP umfasst aus [requirements.md](requirements.md) die User Stories US-01 bis US-06, US-08, US-09, US-13, US-19, US-23, US-24, US-26 und US-31, die funktionalen Anforderungen FR-01 bis FR-03, FR-05, FR-06, FR-16 und FR-22 sowie die nichtfunktionalen Anforderungen NFR-01 und NFR-03 bis NFR-06. Begriffe wie Zutatenkatalog und Matching sind dort im Abschnitt „Begriffe“ definiert. Das Team hat die Spezifikation am 13.11.2026 geprüft und bestätigt. Danach wurde ebenfalls am 13.11.2026 eine Scope-Änderung zu Konten und Server vorgeschlagen ([ADR-0002](adr/0002-architekturstil-client-server.md)); dieser Umfang enthält sie bereits. Ohne Einwand des Teams gilt sie ab 15.11.2026.
+Der MVP umfasst aus [requirements.md](requirements.md) die User Stories US-01 bis US-06, US-08, US-09, US-13, US-19, US-23, US-24, US-26, US-30 und US-31, die funktionalen Anforderungen FR-01 bis FR-03, FR-05, FR-06, FR-16, FR-21 und FR-22 sowie die nichtfunktionalen Anforderungen NFR-01, NFR-03 bis NFR-06 und NFR-09. Begriffe wie Zutatenkatalog und Matching sind dort im Abschnitt „Begriffe“ definiert. Das Team hat die Spezifikation am 13.11.2026 geprüft und bestätigt. Dieser Umfang enthält zwei spätere Scope-Änderungen: Konten und Server ([ADR-0002](adr/0002-architekturstil-client-server.md), seit 15.11.2026) sowie Offline-Lesen mit Matching in der Web-App ([ADR-0005](adr/0005-offline-lesen-und-matching-im-client.md), seit 02.12.2026).
 
 ## ❌ Außerhalb des MVP
 
@@ -37,7 +38,7 @@ Legitime Funktionen für Jausi, die bewusst nicht im Rahmen des Kurses umgesetzt
 | Funktion | Bezug | Warum später |
 | --- | --- | --- |
 | Eigene App für Android und iPhone | [architecture.md](architecture.md) | Die Web-App deckt beide Plattformen ab; eine App nutzt später dieselbe Server-API. |
-| Daten ohne Verbindung lesen, auch bei Serverausfall | US-30, NFR-09 | Braucht eine lokale Kopie im Browser oder in einer App. |
+| Jausi auf dem Startbildschirm installieren (Manifest, Icon) | [ADR-0005](adr/0005-offline-lesen-und-matching-im-client.md) | Offline-Lesen funktioniert auch im Browser-Tab; die Installation schützt die lokale Kopie auf dem iPhone besser. |
 | Daten exportieren | US-29 | Recht auf Datenübertragbarkeit; bis dahin erfüllt das Team Anfragen von Hand. |
 | Einkaufsliste ohne Internet | US-28 | Setzt die Einkaufsliste (US-12, Could) und Offline-Fähigkeit voraus. |
 | Verbrauchsstatistik | US-27 | Braucht über längere Zeit gesammelte Daten. |
@@ -58,6 +59,7 @@ Dieser Ablauf beschreibt die spätere Produktabnahme und deckt die Anwendungsfä
 5. Das Archiv zeigt bei Tomatenreis „alles da“ und bei Eierreis „1 fehlt“. Der Filter für vollständig passende Rezepte zeigt nur Tomatenreis. In den Details von Eierreis wird Ei als fehlende Zutat angezeigt.
 6. Tomate aus dem Vorrat entfernen: Das Archiv zeigt bei Tomatenreis jetzt „1 fehlt“, und in den Details steht Tomate als fehlende Zutat.
 7. Abmelden und auf dem zweiten Gerät mit demselben Konto anmelden: Rezepte und aktualisierter Vorrat sind dort vorhanden.
+8. Auf dem zweiten Gerät die Verbindung trennen: Archiv mit „1 fehlt“ und die Details von Eierreis bleiben lesbar, der Hinweis „Offline – Stand vom …“ erscheint, und eine Zutat hinzuzufügen ist gesperrt (US-30).
 
 ## ☑️ Definition of Done für Phase 1
 
@@ -71,7 +73,7 @@ Abgehakt sind nur Punkte, die sich anhand der Dokumente nachprüfen lassen. Die 
 - [x] Die fünf gepflegten Dokumente (README, Anforderungen, MVP-Scope, AI-Einsatz, Personas) sind konsistent; das Team hat die noch offenen fachlichen Punkte geprüft und seine Entscheidungen dokumentiert.
 
 > [!IMPORTANT]
-> **Status:** Phase 1 ist abgeschlossen; das Team hat die Dokumentation am 13.11.2026 geprüft und bestätigt. Phase 2 ist seit 13.11.2026 freigegeben. Die danach vorgeschlagene Scope-Änderung (ADR-0002) gilt ohne Einwand ab 15.11.2026; ADR-0001 und ADR-0002 bleiben bis zur Annahme vorgeschlagen.
+> **Status:** Phase 1 ist abgeschlossen; das Team hat die Dokumentation am 13.11.2026 geprüft und bestätigt. Phase 2 ist seit 13.11.2026 freigegeben. Die Scope-Änderungen aus ADR-0002 und ADR-0005 sind angenommen, ebenso ADR-0003 und ADR-0004; ADR-0001 ist durch ADR-0004 ersetzt ([teamfragen.md](teamfragen.md#entschieden)).
 
 Phase 3 wurde von Manuel am 23.11.2026 ausdrücklich für das technische Grundgerüst freigegeben. Implementierungsstand und Nachweise stehen in [implementation.md](implementation.md); die Dummy-Seite erfüllt noch keine Must-Story.
 
@@ -86,4 +88,4 @@ Phase 3 wurde von Manuel am 23.11.2026 ausdrücklich für das technische Grundge
 
 ## Entscheidungen der Teamprüfung
 
-Das Team hat die offenen Punkte vom 09.11.2026 geprüft und Phase 1 am 13.11.2026 bestätigt; die Entscheidungen sind in [requirements.md](requirements.md) eingearbeitet. Danach wurden Nutzungskontext und Konten mit [ADR-0002](adr/0002-architekturstil-client-server.md) geändert (vorgeschlagen, Einwand bis 15.11.2026). Zwischenstände stehen im [AI-Protokoll](ai-usage.md#protokoll) und in der Git-Historie.
+Das Team hat die offenen Punkte vom 09.11.2026 geprüft und Phase 1 am 13.11.2026 bestätigt; die Entscheidungen sind in [requirements.md](requirements.md) eingearbeitet. Danach wurden Nutzungskontext und Konten mit [ADR-0002](adr/0002-architekturstil-client-server.md) geändert und am 02.12.2026 Offline-Lesen mit [ADR-0005](adr/0005-offline-lesen-und-matching-im-client.md) ins MVP aufgenommen (Manuels Vorschlag, T2). Zwischenstände stehen im [AI-Protokoll](ai-usage.md#protokoll) und in der Git-Historie.

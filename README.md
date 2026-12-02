@@ -59,9 +59,9 @@ Zutaten werden beim Tippen aus einem fest vorgegebenen Zutatenkatalog vorgeschla
 - Zutaten aus dem festen Zutatenkatalog im Vorrat erfassen und entfernen; passende Zutaten werden beim Tippen vorgeschlagen.
 - Eigene Rezepte mit Zutaten, optionalen Mengenangaben und Zubereitung verwalten.
 - Passende Rezepte finden und fehlende Zutaten anzeigen.
-- Im Browser des Smartphones nutzbar, auf Android und iPhone; eine Internetverbindung ist nötig.
+- Im Browser des Smartphones nutzbar, auf Android und iPhone; ohne Verbindung sind Vorrat und Rezepte lesbar, Ändern geht nur online.
 
-**Bewusst nicht im MVP:** Mengenvergleich, eigene Zutaten anlegen und Suche nach Rezeptnamen (Should), Favoriten, Einkaufsliste und Kategorien (Could). Für die Zeit nach dem Kurs vorgemerkt: eigene App, Offline-Nutzung, Export und Verbrauchsstatistik. AI unterstützt die Projektarbeit; eine AI-Funktion in der App ist nicht vorgesehen. Details stehen im [MVP-Scope](docs/mvp.md).
+**Bewusst nicht im MVP:** Mengenvergleich, eigene Zutaten anlegen und Suche nach Rezeptnamen (Should), Favoriten, Einkaufsliste und Kategorien (Could). Für die Zeit nach dem Kurs vorgemerkt: eigene App, Installation auf dem Startbildschirm, Einkaufsliste ohne Internet, Export und Verbrauchsstatistik. AI unterstützt die Projektarbeit; eine AI-Funktion in der App ist nicht vorgesehen. Details stehen im [MVP-Scope](docs/mvp.md).
 
 ## Projektdokumentation
 
@@ -101,12 +101,12 @@ Die [Team-Setup-Anleitung](docs/implementation.md#einrichtung-für-das-team) bes
 
 ## Projektstand
 
-Phase 1 ist vom Team bestätigt; Phase 2 liefert die Architekturgrundlage. Manuel hat am 23.11.2026 Phase 3 für das ausführbare Grundgerüst und die Azure-Dummy-Bereitstellung ausdrücklich beauftragt. Der konkrete Implementierungsstand und Setup-Befehle stehen in [implementation.md](docs/implementation.md). Die Termine stammen aus dem Kursplan und sind keine bestätigten Abgabefristen.
+Phase 1 ist vom Team bestätigt; die Entscheidungen zu Phase 2 sind seit 02.12.2026 getroffen ([teamfragen.md](docs/teamfragen.md#entschieden)). Manuel hat am 23.11.2026 Phase 3 für das ausführbare Grundgerüst und die Azure-Dummy-Bereitstellung ausdrücklich beauftragt. Der konkrete Implementierungsstand und Setup-Befehle stehen in [implementation.md](docs/implementation.md). Die Termine stammen aus dem Kursplan und sind keine bestätigten Abgabefristen.
 
 | Phase laut Kursplan | Datum | Stand |
 | --- | --- | --- |
 | 1 – Project Definition & Requirements | 14.10.2026 | ✅ abgeschlossen, vom Team bestätigt am 13.11.2026 |
-| 2 – Architecture & Design | 09.11.2026 | ⏳ in Arbeit, freigegeben am 13.11.2026 |
-| 3 – AI-assisted/driven Implementation | 23.11.2026 | Grundgerüst in Arbeit, ausdrücklich beauftragt |
+| 2 – Architecture & Design | 09.11.2026 | ✅ Entscheidungen getroffen am 02.12.2026 (ADR-0002 bis ADR-0005) |
+| 3 – AI-assisted/driven Implementation | 23.11.2026 | ⏳ Grundgerüst steht, Must-Stories offen |
 | 4 – Quality Assurance & Testing | 09.12.2026 | – |
 | 5 – Evaluation & Reflection | 21.12.2026 | – |
