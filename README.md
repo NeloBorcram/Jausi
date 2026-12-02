@@ -72,7 +72,7 @@ Der MVP umfasst Konto, Vorrat, Rezeptarchiv und Matching mit fehlenden Zutaten. 
 | Phase 2: API-Design | [api.md](docs/api.md), [openapi.yaml](api/openapi.yaml) |
 | Phase 3: Implementierung, Einrichtung, Azure | [implementation.md](docs/implementation.md) |
 
-Ergänzend: [Personas](docs/personas.md), [Branding](docs/branding.md), [Datenschutzerklärung](content/datenschutz.md) und [Impressum](content/impressum.md). Team-interne Dokumente liegen in [docs/team/](docs/team/), feste Prompts in [.agents/skills/](.agents/skills/). Der Backlog steht in den [Issues](https://github.com/NeloBorcram/Jausi/issues).
+Ergänzend: [Personas](docs/personas.md), [Branding](docs/branding.md), [Datenschutzerklärung und Impressum](frontend/src/legal/). Team-interne Dokumente liegen in [docs/team/](docs/team/), feste Prompts in [.agents/skills/](.agents/skills/). Der Backlog steht in den [Issues](https://github.com/NeloBorcram/Jausi/issues).
 
 ## Team
 

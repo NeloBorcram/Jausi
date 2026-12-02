@@ -20,7 +20,10 @@
   },
   "pages": {
     "login": { "title": "Anmelden" },
-    "register": { "title": "Konto anlegen" },
+    "register": {
+      "title": "Konto anlegen",
+      "privacyLink": "Welche Daten speichert Jausi? Zur Datenschutzerklärung"
+    },
     "account": { "title": "Konto" },
     "pantry": { "title": "Vorrat" },
     "archive": { "title": "Rezeptarchiv" },

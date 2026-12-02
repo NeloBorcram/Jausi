@@ -251,7 +251,6 @@ ALLOWED_MARKDOWN = {
     "docs/adr/README.md", "docs/adr/adr-template.md",
     "docs/team/kursvorgaben.md", "docs/team/teamfragen.md",
     "docs/team/github-workflow.md", "docs/team/ai-protokoll.md",
-    "content/datenschutz.md", "content/impressum.md",
     ".github/pull_request_template.md",
 } | set(WORD_BUDGETS)
 ALLOWED_DOC_DIRS = {"adr", "team", "assets"}
