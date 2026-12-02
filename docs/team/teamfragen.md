@@ -22,7 +22,7 @@ Derzeit keine. Neue Fragen mit der nächsten freien Nummer (T17) eintragen.
 | T10 | Eine Anmeldung bleibt 30 Minuten nach der letzten Nutzung gültig, auch wenn der Browser geschlossen wird (US-24 AK 4 angepasst). | Roger, 13.11.2026 |
 | T11 | Sperre nach fehlgeschlagenen Anmeldungen nur, wenn im Kurs Zeit bleibt. | Roger, 13.11.2026 |
 | T12 | Ein Konto lässt sich nur mit dem Passwort löschen (US-26 AK 1 und AK 3). | Roger, 13.11.2026 |
-| T13 | Platzhalter der [Datenschutzerklärung](../../content/datenschutz.md) (Verantwortliche, Kontakt, Aufbewahrung der Sicherungen, Server-Protokolle, Vertrag mit dem Hoster, Ansprechperson für Anfragen) füllt, wer US-31 umsetzt ([#14](https://github.com/NeloBorcram/Jausi/issues/14)). | Roger, 02.12.2026 |
+| T13 | Platzhalter der [Datenschutzerklärung](../../frontend/src/legal/privacy.de.md) und des [Impressums](../../frontend/src/legal/imprint.de.md) (Verantwortliche, Kontakt, Aufbewahrung der Sicherungen, Server-Protokolle, Vertrag mit dem Hoster, Ansprechperson für Anfragen) füllt, wer US-31 umsetzt ([#14](https://github.com/NeloBorcram/Jausi/issues/14)). | Roger, 02.12.2026 |
 | T13a | Das Impressum ist im MVP ein Platzhalter. | Roger, 13.11.2026 |
 | T14 | Reihenfolge der Zutaten im Rezept und Längengrenzen für Name, Zubereitung und Menge legt fest, wer US-04 umsetzt ([#5](https://github.com/NeloBorcram/Jausi/issues/5)); Ergebnis in [datenmodell.md](../datenmodell.md#entitäten). | Roger, 02.12.2026 |
 | T15 | Der AI-Entwurf des Zutatenkatalogs (218 Zutaten) wird bei der Katalog-Migration in [#16](https://github.com/NeloBorcram/Jausi/issues/16) durchgesehen; Pflege durch Manuela (T8). | Roger, 02.12.2026 |
