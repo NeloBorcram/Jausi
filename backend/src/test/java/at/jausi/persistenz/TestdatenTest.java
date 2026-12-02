@@ -11,7 +11,7 @@ import org.springframework.test.context.ActiveProfiles;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /** Testdaten aus data/testdaten werden im Profil dev eingespielt. */
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
+@SpringBootTest
 @ActiveProfiles("dev")
 @Import(TestcontainersConfiguration.class)
 class TestdatenTest {
@@ -34,7 +34,7 @@ class TestdatenTest {
             "insert into konto (email, passwort_hash) values ('neu@test.invalid', 'hash') returning id", Long.class);
         Long rezept = jdbc.queryForObject(
             "insert into rezept (konto_id, name, name_normalisiert, zubereitung) "
-                + "values (1, 'Neu', 'neu', 'Kochen') returning id", Long.class);
+                + "values (?, 'Neu', 'neu', 'Kochen') returning id", Long.class, konto);
         assertThat(konto).isGreaterThan(1L);
         assertThat(rezept).isGreaterThan(24L);
     }

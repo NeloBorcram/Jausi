@@ -27,7 +27,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /** Schema und Katalog nach datenmodell.md, geprüft gegen echtes PostgreSQL (Issue #16). */
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
+@SpringBootTest
 @Import(TestcontainersConfiguration.class)
 class PersistenzTest {
     private static final Path ZUTAT_CSV = Path.of("..", "data", "startdaten", "zutat.csv");
