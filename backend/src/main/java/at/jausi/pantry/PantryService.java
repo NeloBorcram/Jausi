@@ -46,6 +46,6 @@ class PantryService {
     /** Removes the ingredient; an absent one is not an error (US-03). */
     @Transactional
     void remove(long accountId, long ingredientId) {
-        items.deleteById(new PantryItemId(accountId, ingredientId));
+        items.deleteItem(accountId, ingredientId);
     }
 }

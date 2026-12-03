@@ -1,5 +1,6 @@
 package at.jausi.catalog;
 
+import at.jausi.web.Input;
 import java.util.Collection;
 import java.util.List;
 import org.springframework.stereotype.Service;
@@ -22,6 +23,10 @@ public class IngredientCatalog {
     public List<Ingredient> suggest(String text) {
         if (text == null || text.isBlank()) {
             return ingredients.findAllSortedByName();
+        }
+        if (Input.hasControlCharacters(text)) {
+            // No ingredient name contains control characters (and PostgreSQL rejects NUL in parameters).
+            return List.of();
         }
         return ingredients.findByNameContainingSortedByName(text);
     }

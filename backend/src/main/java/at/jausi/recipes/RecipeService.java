@@ -8,6 +8,7 @@ import at.jausi.recipes.RecipeController.RecipeInput;
 import at.jausi.recipes.RecipeController.RecipeResponse;
 import at.jausi.web.ApiError;
 import at.jausi.web.ApiException;
+import at.jausi.web.Input;
 import java.text.Collator;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -81,7 +82,9 @@ class RecipeService {
 
     @Transactional
     void delete(long accountId, long id) {
-        recipes.delete(find(accountId, id));
+        if (recipes.deleteByIdAndAccountId(id, accountId) == 0) {
+            throw ApiException.notFound("Recipe not found.");
+        }
     }
 
     private Recipe find(long accountId, long id) {
@@ -94,8 +97,7 @@ class RecipeService {
             recipes.saveAndFlush(recipe);
         } catch (DataIntegrityViolationException exception) {
             // Safety net for concurrent requests: only the unique key (account_id, normalized_name) means a taken name.
-            String cause = String.valueOf(exception.getMostSpecificCause().getMessage());
-            if (cause.contains("recipe_account_name_uk")) {
+            if (Input.violatesConstraint(exception, "recipe_account_name_uk")) {
                 throw nameExists();
             }
             throw exception;
@@ -110,11 +112,15 @@ class RecipeService {
             problems.add(new ApiError.FieldReason("name", "REQUIRED"));
         } else if (input.name().length() > MAX_NAME) {
             problems.add(new ApiError.FieldReason("name", "TOO_LONG"));
+        } else if (Input.hasControlCharacters(input.name())) {
+            problems.add(new ApiError.FieldReason("name", "INVALID_CHARACTERS"));
         }
         if (input.instructions() == null || input.instructions().isBlank()) {
             problems.add(new ApiError.FieldReason("instructions", "REQUIRED"));
         } else if (input.instructions().length() > MAX_INSTRUCTIONS) {
             problems.add(new ApiError.FieldReason("instructions", "TOO_LONG"));
+        } else if (Input.hasControlCharacters(input.instructions())) {
+            problems.add(new ApiError.FieldReason("instructions", "INVALID_CHARACTERS"));
         }
         List<IngredientInput> lines = input.ingredients();
         if (lines == null || lines.isEmpty()) {
@@ -137,6 +143,7 @@ class RecipeService {
         }
         Set<Long> ids = new HashSet<>();
         boolean tooLong = false;
+        boolean invalidCharacters = false;
         for (IngredientInput line : lines) {
             if (line == null || line.ingredientId() == null) {
                 return "REQUIRED";
@@ -145,9 +152,13 @@ class RecipeService {
                 return "DUPLICATE";
             }
             tooLong |= line.quantity() != null && line.quantity().length() > MAX_QUANTITY;
+            invalidCharacters |= Input.hasControlCharacters(line.quantity());
         }
         if (tooLong) {
             return "TOO_LONG";
+        }
+        if (invalidCharacters) {
+            return "INVALID_CHARACTERS";
         }
         if (catalog.findAll(ids).size() != ids.size()) {
             return "NOT_IN_CATALOG";
@@ -159,8 +170,7 @@ class RecipeService {
         String normalized = Recipe.normalize(name);
         boolean taken = ownId == null
             ? recipes.existsByAccountIdAndNormalizedName(accountId, normalized)
-            : recipes.findByAccountIdOrderByNormalizedNameAsc(accountId).stream()
-                .anyMatch(other -> !other.getId().equals(ownId) && other.getNormalizedName().equals(normalized));
+            : recipes.existsByAccountIdAndNormalizedNameAndIdNot(accountId, normalized, ownId);
         if (taken) {
             throw nameExists();
         }
