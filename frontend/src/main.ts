@@ -11,9 +11,13 @@ const router = createAppRouter();
 onUnauthenticated(() => {
   // The session expired or the account is gone: sign out locally as well.
   clearSession();
-  if (!router.currentRoute.value.meta.public) {
-    void router.push({ name: "login" });
-  }
+  // Wait for the first navigation: before it, the current route is the empty start location
+  // and a direct link to a public page (e.g. /register) would be sent to the login page.
+  void router.isReady().then(() => {
+    if (!router.currentRoute.value.meta.public) {
+      void router.push({ name: "login" });
+    }
+  });
 });
 
 // The local copy for offline reading goes when the user is signed out (US-30 AK 3).
