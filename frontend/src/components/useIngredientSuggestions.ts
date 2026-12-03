@@ -43,6 +43,8 @@ export type IngredientSuggestions = {
   move: (step: number) => void;
   /** Drops a pending (debounced) search; call on unmount. */
   cancel: () => void;
+  /** Escape key: closes the suggestion list and removes the highlight. */
+  close: () => void;
 };
 
 export function useIngredientSuggestions(
@@ -147,5 +149,6 @@ export function useIngredientSuggestions(
     select,
     confirm,
     cancel: cancelPending,
+    close: () => {},
   };
 }
