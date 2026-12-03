@@ -45,6 +45,10 @@ export function onSignOut(handler: () => void): void {
 /** Signs out locally and runs all cleanup handlers (logout and account deletion). */
 export function clearSession(): void {
   email.value = null;
+  runCleanup();
+}
+
+function runCleanup(): void {
   for (const handler of signOutHandlers) handler();
 }
 
@@ -78,6 +82,18 @@ async function signIn(
   return { ok: true };
 }
 
+/**
+ * Login and registration: data left on the device may belong to another person,
+ * so it is removed before the new session starts (US-30 AK 3).
+ */
+async function startNewSession(
+  result: ApiResult<{ email: string }>,
+  conflictField?: string,
+): Promise<AccountOutcome> {
+  if (result.ok) runCleanup();
+  return signIn(result, conflictField);
+}
+
 export function useSession(): Session {
   return {
     email,
@@ -92,14 +108,14 @@ export function useSession(): Session {
       return signIn(result as ApiResult<{ email: string }>);
     },
     register: async (address, password) =>
-      signIn(
+      startNewSession(
         (await request("post", "/account", {
           body: { email: address, password },
         })) as ApiResult<{ email: string }>,
         "email",
       ),
     login: async (address, password) =>
-      signIn(
+      startNewSession(
         (await request("post", "/session", {
           body: { email: address, password },
         })) as ApiResult<{ email: string }>,

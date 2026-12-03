@@ -1,11 +1,14 @@
 import { ref, type Ref } from "vue";
 import { request } from "../api/client";
+import { isUnreachable, readRecipes } from "../offline/offlineCache";
 import { toFailure, type Failure } from "./useRecipeArchive";
 import type { Recipe } from "./types";
 
 export type RecipeDetail = {
   recipe: Ref<Recipe | null>;
   failure: Ref<Failure | null>;
+  /** Time of the local copy shown while offline; null when the data is live. */
+  offlineSince: Ref<Date | null>;
   /** true while the delete confirmation is shown (US-19 AK 1). */
   confirmingDelete: Ref<boolean>;
   load: () => Promise<void>;
@@ -19,6 +22,7 @@ export type RecipeDetail = {
 export function useRecipeDetail(id: number): RecipeDetail {
   const recipe = ref<Recipe | null>(null);
   const failure = ref<Failure | null>(null);
+  const offlineSince = ref<Date | null>(null);
   const confirmingDelete = ref(false);
 
   async function load(): Promise<void> {
@@ -26,6 +30,16 @@ export function useRecipeDetail(id: number): RecipeDetail {
     if (result.ok) {
       recipe.value = result.data;
       failure.value = null;
+      offlineSince.value = null;
+      return;
+    }
+    // Unreachable server: take the recipe from the stored archive (US-30).
+    const copy = isUnreachable(result) ? readRecipes() : null;
+    const stored = copy?.data.find((r) => r.id === id);
+    if (copy && stored) {
+      recipe.value = stored;
+      failure.value = null;
+      offlineSince.value = copy.savedAt;
     } else {
       failure.value = toFailure(result);
     }
@@ -54,6 +68,7 @@ export function useRecipeDetail(id: number): RecipeDetail {
   return {
     recipe,
     failure,
+    offlineSince,
     confirmingDelete,
     load,
     askDelete,

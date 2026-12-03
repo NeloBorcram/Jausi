@@ -15,6 +15,10 @@
   "status": {
     "offline": "Keine Internetverbindung"
   },
+  "offline": {
+    "since": "Offline – Stand vom {time}",
+    "readOnly": "Ohne Internetverbindung kannst du nichts ändern. Verbinde dich wieder und versuche es erneut."
+  },
   "placeholder": {
     "comingWith": "Folgt mit {issues}."
   },

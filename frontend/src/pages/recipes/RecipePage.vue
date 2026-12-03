@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { onMounted } from "vue";
+import { computed, onMounted } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
 import { errorText } from "../../i18n";
 import { useRecipeMatching } from "../../matching/useMatching";
+import OfflineBanner from "../../offline/OfflineBanner.vue";
 import { useRecipeDetail } from "../../recipes/useRecipeDetail";
 
 const { t } = useI18n();
@@ -12,6 +13,7 @@ const id = Number(useRoute().params.id);
 const {
   recipe,
   failure,
+  offlineSince,
   confirmingDelete,
   load,
   askDelete,
@@ -19,6 +21,10 @@ const {
   confirmDelete,
 } = useRecipeDetail(id);
 const matching = useRecipeMatching(id);
+// Recipe or pantry comes from the local copy: show its time, allow no changes (US-30).
+const shownSince = computed(
+  () => offlineSince.value ?? matching.offlineSince.value,
+);
 onMounted(() => {
   void load();
   void matching.load();
@@ -30,6 +36,7 @@ async function remove(): Promise<void> {
 </script>
 
 <template>
+  <OfflineBanner :since="shownSince" />
   <p v-if="failure" role="alert">{{ errorText(failure) }}</p>
   <p v-if="matching.failure.value && !failure" role="alert">
     {{ errorText(matching.failure.value) }}
@@ -61,7 +68,7 @@ async function remove(): Promise<void> {
     </template>
     <h2>{{ t("recipes.detail.instructions") }}</h2>
     <p class="recipe-instructions">{{ recipe.instructions }}</p>
-    <p v-if="!confirmingDelete">
+    <p v-if="!shownSince && !confirmingDelete">
       <RouterLink :to="{ name: 'recipe-edit', params: { id } }">{{
         t("recipes.detail.edit")
       }}</RouterLink>
@@ -69,7 +76,11 @@ async function remove(): Promise<void> {
         {{ t("recipes.detail.delete") }}
       </button>
     </p>
-    <div v-else role="alertdialog" aria-labelledby="delete-question">
+    <div
+      v-else-if="!shownSince"
+      role="alertdialog"
+      aria-labelledby="delete-question"
+    >
       <p id="delete-question">{{ t("recipes.delete.confirm") }}</p>
       <button type="button" @click="remove()">
         {{ t("recipes.delete.yes") }}

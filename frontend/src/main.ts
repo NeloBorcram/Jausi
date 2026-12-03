@@ -3,6 +3,7 @@ import App from "./App.vue";
 import { clearSession, useSession } from "./account/useSession";
 import { onUnauthenticated } from "./api/client";
 import { i18n } from "./i18n";
+import { registerOfflineCleanup } from "./offline/offlineCache";
 import { createAppRouter } from "./router";
 import "./style.css";
 
@@ -15,6 +16,8 @@ onUnauthenticated(() => {
   }
 });
 
+// The local copy for offline reading goes when the user is signed out (US-30 AK 3).
+registerOfflineCleanup();
 // Restores the signed-in state after a reload (US-24 AK 4).
 void useSession().load();
 

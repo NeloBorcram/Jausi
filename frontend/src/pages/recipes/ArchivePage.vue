@@ -3,6 +3,7 @@ import { computed, onMounted } from "vue";
 import { useI18n } from "vue-i18n";
 import { errorText } from "../../i18n";
 import { useArchiveMatching } from "../../matching/useMatching";
+import OfflineBanner from "../../offline/OfflineBanner.vue";
 
 const { t } = useI18n();
 const {
@@ -13,6 +14,7 @@ const {
   fullyMatchingOnly,
   noFullMatch,
   failure,
+  offlineSince,
   load,
 } = useArchiveMatching();
 onMounted(load);
@@ -24,7 +26,8 @@ const pantryUnknown = computed(() => failure.value !== null);
 
 <template>
   <h1>{{ t("pages.archive.title") }}</h1>
-  <p>
+  <OfflineBanner :since="offlineSince" />
+  <p v-if="!offlineSince">
     <RouterLink :to="{ name: 'recipe-create' }">{{
       t("recipes.archive.create")
     }}</RouterLink>
@@ -33,7 +36,7 @@ const pantryUnknown = computed(() => failure.value !== null);
   <p v-if="loading" role="status">{{ t("recipes.archive.loading") }}</p>
   <template v-else-if="archiveEmpty">
     <p>{{ t("recipes.archive.empty") }}</p>
-    <p>{{ t("recipes.archive.createTip") }}</p>
+    <p v-if="!offlineSince">{{ t("recipes.archive.createTip") }}</p>
   </template>
   <template v-else-if="hasRecipes">
     <p>

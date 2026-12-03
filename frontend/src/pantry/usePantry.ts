@@ -1,6 +1,7 @@
 import { computed, ref, type Ref } from "vue";
 import { request, type ApiError, type ApiResult } from "../api/client";
 import type { components } from "../api/schema";
+import { isUnreachable, readPantry, savePantry } from "../offline/offlineCache";
 
 /** Pantry page logic (US-01 to US-03). */
 export type PantryItem = components["schemas"]["PantryItem"];
@@ -18,6 +19,8 @@ export type Pantry = {
   isEmpty: Ref<boolean>;
   /** Set when the last request failed; null otherwise. */
   failure: Ref<PantryFailure | null>;
+  /** Time of the local copy shown while offline; null when the data is live. */
+  offlineSince: Ref<Date | null>;
   load: () => Promise<void>;
   /** PUT /pantry/{ingredientId}; idempotent. */
   add: (ingredient: { id: number; name: string }) => Promise<void>;
@@ -34,6 +37,7 @@ export function usePantry(): Pantry {
   const loaded = ref(false);
   const isEmpty = computed(() => loaded.value && items.value.length === 0);
   const failure = ref<PantryFailure | null>(null);
+  const offlineSince = ref<Date | null>(null);
 
   function fail(result: Extract<ApiResult<unknown>, { ok: false }>): void {
     failure.value =
@@ -42,12 +46,28 @@ export function usePantry(): Pantry {
         : { kind: "error", error: result.error };
   }
 
+  /** After a successful change the live list is the newest state; a list based on the copy is not. */
+  function keepCopy(): void {
+    if (offlineSince.value === null) savePantry(items.value, new Date());
+  }
+
   async function load(): Promise<void> {
     const result = await request("get", "/pantry");
-    if (!result.ok) return fail(result);
+    if (!result.ok) {
+      // Unreachable server: show the copy of the last connection, read-only (US-30).
+      const copy = isUnreachable(result) ? readPantry() : null;
+      if (copy === null) return fail(result);
+      items.value = copy.data;
+      loaded.value = true;
+      failure.value = null;
+      offlineSince.value = copy.savedAt;
+      return;
+    }
     items.value = result.data;
     loaded.value = true;
     failure.value = null;
+    offlineSince.value = null;
+    savePantry(result.data, new Date());
   }
 
   async function add(ingredient: { id: number; name: string }): Promise<void> {
@@ -60,6 +80,7 @@ export function usePantry(): Pantry {
     );
     items.value = [...others, result.data].sort(byName);
     failure.value = null;
+    keepCopy();
   }
 
   async function remove(ingredientId: number): Promise<void> {
@@ -71,7 +92,8 @@ export function usePantry(): Pantry {
       (item) => item.ingredientId !== ingredientId,
     );
     failure.value = null;
+    keepCopy();
   }
 
-  return { items, loaded, isEmpty, failure, load, add, remove };
+  return { items, loaded, isEmpty, failure, offlineSince, load, add, remove };
 }
