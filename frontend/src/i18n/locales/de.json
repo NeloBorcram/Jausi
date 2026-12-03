@@ -54,7 +54,8 @@
   },
   "ingredients": {
     "label": "Zutat",
-    "notInCatalog": "Zutat nicht im Katalog"
+    "notInCatalog": "Zutat nicht im Katalog",
+    "added": "{name} hinzugefügt"
   },
   "account": {
     "email": "E-Mail-Adresse",
@@ -79,7 +80,8 @@
     "emptyAdd": "Füge oben deine erste Zutat hinzu.",
     "list": "Zutaten im Vorrat",
     "remove": "{name} entfernen",
-    "removeShort": "Entfernen"
+    "removeShort": "Entfernen",
+    "alreadyThere": "{name} ist schon im Vorrat"
   },
   "recipes": {
     "archive": {
@@ -100,7 +102,11 @@
       "saving": "Wird gespeichert …",
       "cancel": "Abbrechen",
       "duplicateIngredient": "{name} steht schon im Rezept.",
-      "ingredientLimit": "Ein Rezept kann höchstens {max} Zutaten haben."
+      "ingredientLimit": "Ein Rezept kann höchstens {max} Zutaten haben.",
+      "leaveTitle": "Ungespeicherte Änderungen",
+      "leaveText": "Wenn du die Seite verlässt, gehen deine Änderungen verloren.",
+      "leaveStay": "Weiter bearbeiten",
+      "leaveDiscard": "Verwerfen"
     },
     "detail": {
       "ingredients": "Zutaten",

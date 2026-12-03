@@ -1,11 +1,14 @@
 <script setup lang="ts">
-import { onMounted, ref } from "vue";
+import { nextTick, onMounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
 import IngredientInput from "../../components/IngredientInput.vue";
+import LeaveDialog from "../../components/LeaveDialog.vue";
 import { errorText } from "../../i18n";
 import { writesBlocked } from "../../offline/offlineStatus";
+import { useLeaveGuard } from "../../recipes/useLeaveGuard";
 import { MAX_INGREDIENTS, useRecipeForm } from "../../recipes/useRecipeForm";
+import type { Ingredient } from "../../components/useIngredientSuggestions";
 
 const { t } = useI18n();
 const router = useRouter();
@@ -19,9 +22,35 @@ onMounted(async () => {
   loaded.value = form.failure.value === null;
 });
 
+const leave = useLeaveGuard(form.dirty);
+const ingredientInput = ref<InstanceType<typeof IngredientInput> | null>(null);
+const FOCUS_IDS: Record<string, string> = {
+  name: "recipe-name",
+  instructions: "recipe-instructions",
+};
+
+/** Message shown instead of "added" when the ingredient cannot be added. */
+function refusal(ingredient: Ingredient): string | undefined {
+  if (form.lines.value.some((line) => line.ingredientId === ingredient.id)) {
+    return t("recipes.form.duplicateIngredient", { name: ingredient.name });
+  }
+  if (form.lines.value.length >= MAX_INGREDIENTS) {
+    return t("recipes.form.ingredientLimit", { max: MAX_INGREDIENTS });
+  }
+  return undefined;
+}
+
+async function focusFirstError(): Promise<void> {
+  const field = form.firstErrorField.value;
+  await nextTick();
+  if (field === "ingredients") ingredientInput.value?.focus();
+  else if (field) document.getElementById(FOCUS_IDS[field])?.focus();
+}
+
 async function submit(): Promise<void> {
   const saved = await form.save();
   if (saved) await router.push({ name: "recipe", params: { id: saved.id } });
+  else await focusFirstError();
 }
 </script>
 
@@ -53,17 +82,11 @@ async function submit(): Promise<void> {
 
     <fieldset>
       <legend>{{ t("recipes.form.ingredients") }}</legend>
-      <IngredientInput @select="form.addIngredient" />
-      <p v-if="form.duplicateHint.value" role="status">
-        {{
-          t("recipes.form.duplicateIngredient", {
-            name: form.duplicateName.value,
-          })
-        }}
-      </p>
-      <p v-if="form.limitHint.value" role="status">
-        {{ t("recipes.form.ingredientLimit", { max: MAX_INGREDIENTS }) }}
-      </p>
+      <IngredientInput
+        ref="ingredientInput"
+        :refusal="refusal"
+        @select="form.addIngredient"
+      />
       <p v-if="form.lines.value.length === 0">
         {{ t("recipes.form.noIngredients") }}
       </p>
@@ -108,9 +131,18 @@ async function submit(): Promise<void> {
         rows="8"
         maxlength="10000"
         :aria-invalid="form.errorFor('instructions') ? 'true' : undefined"
+        :aria-describedby="
+          form.errorFor('instructions')
+            ? 'recipe-instructions-error'
+            : undefined
+        "
       ></textarea>
     </p>
-    <p v-if="form.errorFor('instructions')" role="alert">
+    <p
+      v-if="form.errorFor('instructions')"
+      id="recipe-instructions-error"
+      role="alert"
+    >
       {{ form.errorFor("instructions") }}
     </p>
 
@@ -123,4 +155,9 @@ async function submit(): Promise<void> {
       <RouterLink :to="CANCEL">{{ t("recipes.form.cancel") }}</RouterLink>
     </p>
   </form>
+  <LeaveDialog
+    :open="leave.asking.value"
+    @stay="leave.stay"
+    @discard="leave.discard"
+  />
 </template>

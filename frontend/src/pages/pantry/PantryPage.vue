@@ -3,7 +3,7 @@ import { onMounted } from "vue";
 import { useI18n } from "vue-i18n";
 import IngredientInput from "../../components/IngredientInput.vue";
 import { errorText } from "../../i18n";
-import { useOfflineCopy } from "../../offline/offlineStatus";
+import { useOfflineCopy, writesBlocked } from "../../offline/offlineStatus";
 import { usePantry } from "../../pantry/usePantry";
 
 const { t } = useI18n();
@@ -22,11 +22,21 @@ const {
 useOfflineCopy(() => offlineSince.value);
 
 onMounted(load);
+
+function alreadyThere(ingredient: { id: number; name: string }) {
+  return items.value.some((item) => item.ingredientId === ingredient.id)
+    ? t("pantry.alreadyThere", { name: ingredient.name })
+    : undefined;
+}
 </script>
 
 <template>
   <h1>{{ t("pages.pantry.title") }}</h1>
-  <IngredientInput v-if="!offlineSince" @select="add" />
+  <IngredientInput
+    v-if="!writesBlocked"
+    :refusal="alreadyThere"
+    @select="add"
+  />
   <p v-if="loading" role="status">{{ t("status.loading") }}</p>
   <p v-if="failure" role="alert">{{ errorText(failure) }}</p>
   <p v-if="failure && !loaded && !loading">

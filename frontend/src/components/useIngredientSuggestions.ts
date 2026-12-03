@@ -14,6 +14,8 @@ export type SuggestionFailure =
 
 /** Pause after the last keystroke before a search is sent. */
 const DEBOUNCE_MS = 150;
+/** Most suggestions shown at once. */
+const MAX_SUGGESTIONS = 20;
 
 export type IngredientSuggestionsOptions = {
   /** Called with the chosen catalog ingredient. */
@@ -33,9 +35,9 @@ export type IngredientSuggestions = {
   update: (text: string) => Promise<void>;
   /** Takes over a suggestion. */
   select: (ingredient: Ingredient) => void;
-  /** Enter key: takes over the suggestion whose name equals the input, if any. */
+  /** Enter key: takes over the highlighted suggestion, if any. */
   confirm: () => void;
-  /** Index of the highlighted suggestion; 0 once suggestions arrive, -1 when there are none. */
+  /** Index of the highlighted suggestion; the exact name match or 0 once suggestions arrive, -1 when there are none. */
   active: Ref<number>;
   /** Arrow keys: moves the highlight by step, wrapping around. */
   move: (step: number) => void;
@@ -50,6 +52,7 @@ export function useIngredientSuggestions(
   const suggestions = ref<Ingredient[]>([]);
   const notInCatalog = ref(false);
   const failure = ref<SuggestionFailure | null>(null);
+  const active = ref(-1);
   // Only the answer to the latest search counts; older ones arrive too late.
   let latestSearch = 0;
   let pending: {
@@ -57,8 +60,14 @@ export function useIngredientSuggestions(
     done: () => void;
   } | null = null;
 
-  function show(found: Ingredient[], missing: boolean): void {
-    suggestions.value = found;
+  function show(found: Ingredient[], missing: boolean, text = ""): void {
+    suggestions.value = found.slice(0, MAX_SUGGESTIONS);
+    // The first suggestion is pre-selected, unless one is named exactly like the text.
+    const exact = suggestions.value.findIndex(
+      (ingredient) =>
+        ingredient.name.toLocaleLowerCase() === text.toLocaleLowerCase(),
+    );
+    active.value = suggestions.value.length > 0 ? Math.max(exact, 0) : -1;
     notInCatalog.value = missing;
   }
 
@@ -76,7 +85,7 @@ export function useIngredientSuggestions(
     });
     if (current !== latestSearch) return;
     if (result.ok) {
-      show(result.data, result.data.length === 0);
+      show(result.data, result.data.length === 0, text);
     } else {
       show([], false);
       failure.value =
@@ -109,23 +118,23 @@ export function useIngredientSuggestions(
   function select(ingredient: Ingredient): void {
     latestSearch++;
     cancelPending();
-    query.value = ingredient.name;
+    // Empty again, so the next ingredient can be typed right away.
+    query.value = "";
     failure.value = null;
     show([], false);
     options.onSelect(ingredient);
   }
 
   function confirm(): void {
-    const name = query.value.trim().toLocaleLowerCase();
-    const match = suggestions.value.find(
-      (ingredient) => ingredient.name.toLocaleLowerCase() === name,
-    );
-    if (match) select(match);
+    const chosen = suggestions.value[active.value];
+    if (chosen) select(chosen);
   }
 
-  // Red-phase stubs: not implemented yet.
-  const active = ref(-1);
-  function move(_step: number): void {}
+  function move(step: number): void {
+    const count = suggestions.value.length;
+    if (count === 0) return;
+    active.value = (active.value + step + count) % count;
+  }
 
   return {
     active,
