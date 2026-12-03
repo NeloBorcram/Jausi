@@ -1,0 +1,118 @@
+import { ref, type Ref } from "vue";
+import {
+  request,
+  type ApiResult,
+  type ErrorCode,
+  type FieldError,
+} from "../api/client";
+
+/**
+ * Signed-in state and the account actions of US-23 (register), US-24 (login, logout)
+ * and US-26 (delete account). The state is shared by the whole app.
+ */
+
+/** Outcome of an account action; the UI translates codes and reasons (ADR-0006). */
+export type AccountOutcome =
+  | { ok: true }
+  | { ok: false; kind: "offline" }
+  | {
+      ok: false;
+      kind: "error";
+      /** Contract error code, e.g. LOGIN_FAILED or CONFLICT. */
+      code: ErrorCode;
+      /** Reason per input field, e.g. { email: "INVALID_EMAIL" }. */
+      fields: Record<string, FieldError["reason"]>;
+    };
+
+export type Session = {
+  /** Normalized e-mail of the signed-in account; null when signed out or unknown. */
+  email: Ref<string | null>;
+  /** GET /session: restores the signed-in state after a page reload. */
+  load: () => Promise<AccountOutcome>;
+  register: (email: string, password: string) => Promise<AccountOutcome>;
+  login: (email: string, password: string) => Promise<AccountOutcome>;
+  logout: () => Promise<AccountOutcome>;
+};
+
+const email = ref<string | null>(null);
+let signOutHandlers: (() => void)[] = [];
+
+/** Registers cleanup of client-side data (pantry, recipes) run whenever the user is signed out. */
+export function onSignOut(handler: () => void): void {
+  signOutHandlers.push(handler);
+}
+
+/** Signs out locally and runs all cleanup handlers (logout and account deletion). */
+export function clearSession(): void {
+  email.value = null;
+  for (const handler of signOutHandlers) handler();
+}
+
+/** For tests: forgets state and registered cleanup handlers. */
+export function resetSession(): void {
+  email.value = null;
+  signOutHandlers = [];
+}
+
+/** Converts a failed API result into an outcome; the 409 on register means a duplicate e-mail. */
+export function toOutcome(
+  result: Extract<ApiResult<unknown>, { ok: false }>,
+  conflictField?: string,
+): AccountOutcome {
+  if (result.kind === "offline") return { ok: false, kind: "offline" };
+  const { code, fields } = result.error;
+  const byField: Record<string, FieldError["reason"]> = {};
+  for (const item of fields) byField[item.field] = item.reason;
+  if (code === "CONFLICT" && conflictField) {
+    byField[conflictField] = "DUPLICATE";
+  }
+  return { ok: false, kind: "error", code, fields: byField };
+}
+
+async function signIn(
+  result: ApiResult<{ email: string }>,
+  conflictField?: string,
+): Promise<AccountOutcome> {
+  if (!result.ok) return toOutcome(result, conflictField);
+  email.value = result.data.email;
+  return { ok: true };
+}
+
+export function useSession(): Session {
+  return {
+    email,
+    load: async () => {
+      const result = await request("get", "/session");
+      if (!result.ok) {
+        if (result.kind === "error" && result.status === 401) {
+          email.value = null;
+        }
+        return toOutcome(result);
+      }
+      return signIn(result as ApiResult<{ email: string }>);
+    },
+    register: async (address, password) =>
+      signIn(
+        (await request("post", "/account", {
+          body: { email: address, password },
+        })) as ApiResult<{ email: string }>,
+        "email",
+      ),
+    login: async (address, password) =>
+      signIn(
+        (await request("post", "/session", {
+          body: { email: address, password },
+        })) as ApiResult<{ email: string }>,
+      ),
+    logout: async () => {
+      const result = await request("delete", "/session");
+      if (!result.ok) {
+        if (result.kind === "offline") return toOutcome(result);
+        // 401: the session was already gone, so signing out locally is correct
+        if (result.status !== 401) return toOutcome(result);
+      }
+      clearSession();
+      return { ok: true };
+    },
+  };
+}
