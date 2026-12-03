@@ -16,7 +16,7 @@ Roger entschied am 03.12.2026, die Sperre zu behalten, weil sie ein OWASP-Sicher
 
 ## Entscheidungskriterien
 
-- OWASP ASVS 5.0, Stufe 1: 6.3.1 verlangt Schutz gegen Credential Stuffing und Brute Force; 6.1.1 verlangt, dass die Doku die Konfiguration beschreibt und böswilliges Aussperren verhindert.
+- OWASP ASVS 5.0, Stufe 1: 6.3.1 verlangt Schutz gegen Credential Stuffing und Brute Force; 6.1.1 verlangt eine beschriebene Konfiguration und Schutz vor böswilligem Aussperren. 6.1.1 erfüllt Jausi nur teilweise: Gezieltes Aussperren bleibt möglich.
 - NFR-06: Konten und Daten geschützt.
 - Leitlinie „bewusst einfach“ ([architecture.md](../architecture.md#leitlinie-bewusst-einfach)): kein zusätzlicher Dienst.
 
@@ -41,7 +41,7 @@ Die Sperre im Arbeitsspeicher bleibt als Sicherheitsmaßnahme im MVP:
 ## Folgen
 
 - [mvp.md](../mvp.md), [T11](../team/teamfragen.md#entschieden) und [architecture.md](../architecture.md#qualitätsanforderungen-in-der-architektur) führen die Sperre als Teil des MVP.
-- Mehrere Instanzen oder ein Neustart setzen die Zähler zurück.
+- Mehrere Instanzen zählen getrennt; ein Neustart setzt die Zähler zurück.
 
 ## Bestätigung
 

@@ -5,7 +5,7 @@
 ## ✅ Im MVP enthalten
 
 - Konto mit E-Mail und Passwort: anlegen, an- und abmelden, löschen.
-- Anmeldesperre
+- Anmeldesperre (offen: T17)
 - Datenschutzerklärung und Impressum, ohne Anmeldung erreichbar.
 - Fester Zutatenkatalog mit Vorschlägen beim Tippen.
 - Vorrat: Zutaten aus dem Katalog hinzufügen und entfernen.
@@ -27,8 +27,6 @@ Der MVP umfasst aus [requirements.md](requirements.md) die User Stories US-01 bi
 - **Sonstiges:** Ablaufdaten, Benachrichtigungen, Ernährungsfilter.
 - **Weitere Stories:** Suche, Favoriten, Einkaufsliste, Kategorien.
 - **Should-NFRs** messen, wenn Zeit bleibt.
-
-Prioritäten und IDs stehen in requirements.md.
 
 ## 🗂️ Für später vorgemerkt
 
