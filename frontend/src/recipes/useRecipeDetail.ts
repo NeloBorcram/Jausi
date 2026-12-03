@@ -6,6 +6,8 @@ import type { Recipe } from "./types";
 export type RecipeDetail = {
   recipe: Ref<Recipe | null>;
   failure: Ref<Failure | null>;
+  /** Time of the local copy shown while offline; null when the data is live. */
+  offlineSince: Ref<Date | null>;
   /** true while the delete confirmation is shown (US-19 AK 1). */
   confirmingDelete: Ref<boolean>;
   load: () => Promise<void>;
@@ -19,6 +21,7 @@ export type RecipeDetail = {
 export function useRecipeDetail(id: number): RecipeDetail {
   const recipe = ref<Recipe | null>(null);
   const failure = ref<Failure | null>(null);
+  const offlineSince = ref<Date | null>(null);
   const confirmingDelete = ref(false);
 
   async function load(): Promise<void> {
@@ -54,6 +57,7 @@ export function useRecipeDetail(id: number): RecipeDetail {
   return {
     recipe,
     failure,
+    offlineSince,
     confirmingDelete,
     load,
     askDelete,

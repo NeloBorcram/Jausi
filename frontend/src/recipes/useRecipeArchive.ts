@@ -22,6 +22,8 @@ export type RecipeArchive = {
   /** true when the archive was loaded and holds no recipe (US-05 AK 3). */
   isEmpty: Ref<boolean>;
   failure: Ref<Failure | null>;
+  /** Time of the local copy shown while offline; null when the data is live. */
+  offlineSince: Ref<Date | null>;
   load: () => Promise<void>;
 };
 
@@ -31,6 +33,7 @@ export function useRecipeArchive(): RecipeArchive {
   const loading = ref(true);
   const loaded = ref(false);
   const failure = ref<Failure | null>(null);
+  const offlineSince = ref<Date | null>(null);
   const isEmpty = computed(() => loaded.value && recipes.value.length === 0);
 
   async function load(): Promise<void> {
@@ -46,5 +49,5 @@ export function useRecipeArchive(): RecipeArchive {
     loading.value = false;
   }
 
-  return { recipes, loading, isEmpty, failure, load };
+  return { recipes, loading, isEmpty, failure, offlineSince, load };
 }

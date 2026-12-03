@@ -18,6 +18,8 @@ export type Pantry = {
   isEmpty: Ref<boolean>;
   /** Set when the last request failed; null otherwise. */
   failure: Ref<PantryFailure | null>;
+  /** Time of the local copy shown while offline; null when the data is live. */
+  offlineSince: Ref<Date | null>;
   load: () => Promise<void>;
   /** PUT /pantry/{ingredientId}; idempotent. */
   add: (ingredient: { id: number; name: string }) => Promise<void>;
@@ -34,6 +36,7 @@ export function usePantry(): Pantry {
   const loaded = ref(false);
   const isEmpty = computed(() => loaded.value && items.value.length === 0);
   const failure = ref<PantryFailure | null>(null);
+  const offlineSince = ref<Date | null>(null);
 
   function fail(result: Extract<ApiResult<unknown>, { ok: false }>): void {
     failure.value =
@@ -73,5 +76,5 @@ export function usePantry(): Pantry {
     failure.value = null;
   }
 
-  return { items, loaded, isEmpty, failure, load, add, remove };
+  return { items, loaded, isEmpty, failure, offlineSince, load, add, remove };
 }

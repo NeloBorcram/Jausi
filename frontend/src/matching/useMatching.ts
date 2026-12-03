@@ -27,6 +27,8 @@ export type ArchiveMatching = {
   archiveEmpty: Ref<boolean>;
   /** Failure of loading the archive or the pantry; null otherwise. */
   failure: Ref<Failure | null>;
+  /** Time of the local copy shown while offline; null when the data is live. */
+  offlineSince: Ref<Date | null>;
   load: () => Promise<void>;
 };
 
@@ -35,6 +37,8 @@ export type RecipeMatching = {
   /** true when the pantry is known and no ingredient is missing (US-09 AK 2). */
   allPresent: Ref<boolean>;
   failure: Ref<Failure | null>;
+  /** Time of the local copy shown while offline; null when the data is live. */
+  offlineSince: Ref<Date | null>;
   load: () => Promise<void>;
 };
 
@@ -86,6 +90,7 @@ export function useArchiveMatching(): ArchiveMatching {
   const loaded = ref(false);
   const fullyMatchingOnly = ref(false);
   const failure = ref<Failure | null>(null);
+  const offlineSince = ref<Date | null>(null);
 
   const pantryKnown = computed(() =>
     items.value.every((m) => m.missingCount !== null),
@@ -137,6 +142,7 @@ export function useArchiveMatching(): ArchiveMatching {
     noFullMatch,
     archiveEmpty,
     failure,
+    offlineSince,
     load,
   };
 }
@@ -145,6 +151,7 @@ export function useArchiveMatching(): ArchiveMatching {
 export function useRecipeMatching(id: number): RecipeMatching {
   const matched = ref<MatchedRecipe | null>(null);
   const failure = ref<Failure | null>(null);
+  const offlineSince = ref<Date | null>(null);
   const allPresent = computed(() => matched.value?.missingCount === 0);
 
   async function load(): Promise<void> {
@@ -160,5 +167,5 @@ export function useRecipeMatching(id: number): RecipeMatching {
     failure.value = pantry.failure;
   }
 
-  return { matched, allPresent, failure, load };
+  return { matched, allPresent, failure, offlineSince, load };
 }
