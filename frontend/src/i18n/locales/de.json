@@ -132,6 +132,7 @@
       "INVALID_EMAIL": "Keine gültige E-Mail-Adresse.",
       "TOO_SHORT": "Zu kurz.",
       "TOO_LONG": "Zu lang.",
+      "INVALID_CHARACTERS": "Enthält ungültige Zeichen.",
       "TOO_MANY": "Zu viele Einträge.",
       "DUPLICATE": "Doppelt angegeben.",
       "NOT_IN_CATALOG": "Zutat nicht im Katalog",
