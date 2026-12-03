@@ -15,8 +15,10 @@ const showAccount = computed(
     (session.state.value === "unknown" && session.email.value !== null),
 );
 const initial = computed(() =>
-  (session.email.value ?? "?").charAt(0).toLocaleUpperCase(),
+  (session.email.value || "?").charAt(0).toLocaleUpperCase(),
 );
+// The main destinations stay reachable in every state except "signed out".
+const showNav = computed(() => session.state.value !== "signedOut");
 const showLogin = computed(() => session.state.value === "signedOut");
 </script>
 
@@ -28,10 +30,10 @@ const showLogin = computed(() => session.state.value === "signedOut");
     </RouterLink>
     <nav
       class="main-nav"
-      :class="{ 'main-nav--bar': showAccount }"
+      :class="{ 'main-nav--bar': showNav }"
       :aria-label="t('nav.main')"
     >
-      <template v-if="showAccount">
+      <template v-if="showNav">
         <RouterLink :to="{ name: 'pantry' }">
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M4 10h16l-1.5 10h-13z" />
@@ -69,7 +71,7 @@ const showLogin = computed(() => session.state.value === "signedOut");
   <main class="content">
     <RouterView />
   </main>
-  <footer class="app-footer" :class="{ 'app-footer--above-bar': showAccount }">
+  <footer class="app-footer" :class="{ 'app-footer--above-bar': showNav }">
     <nav :aria-label="t('nav.legal')">
       <RouterLink :to="{ name: 'privacy' }">{{ t("nav.privacy") }}</RouterLink>
       <RouterLink :to="{ name: 'imprint' }">{{ t("nav.imprint") }}</RouterLink>
