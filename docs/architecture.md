@@ -65,7 +65,7 @@ Containersicht nach C4. **Modulregel:** Jedes Modul schreibt nur seine eigenen T
 
 | Baustein | Security (NFR-06) | Performance (NFR-02, NFR-07, NFR-08) | Maintainability (NFR-05) |
 | --- | --- | --- | --- |
-| **Konto** | Passwort-Hash über das Framework; Löschen nur mit Passwort; Sperre nach Fehlversuchen optional | – | eigenes Modul |
+| **Konto** | Passwort-Hash über das Framework; Löschen nur mit Passwort; Anmeldesperre (ADR-0007) | – | eigenes Modul |
 | **Backend-Module** | Konto nur aus der Sitzung ([api.md](api.md#grundregeln)) | – | Module nach den [Begriffen](requirements.md#begriffe); Backend prüft Regeln; Test aller kontobezogenen Endpunkte mit zweitem Konto |
 | **Web-App** | keine fremden Skripte, kein Tracking; lokale Kopie nur des eigenen Kontos, gelöscht bei Abmeldung | Matching im Browser ohne Serveranfrage; Archiv mit einer Anfrage | Matching als reine Funktion mit Unit-Tests ([api.md](api.md#matching)) |
 | **Zutatenkatalog** | – | klein; notfalls filtert die Web-App den einmal geladenen Katalog | – |

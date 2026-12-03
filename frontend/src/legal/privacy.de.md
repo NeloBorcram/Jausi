@@ -1,8 +1,10 @@
-[Stand: Datum]
+Stand: 03.12.2026
+
+**Hinweis: Alle Angaben zu Verantwortlichen, Anschrift und Kontakt sind fiktiv.** Jausi ist ein Studienprojekt, keine echte Firma, und derzeit nicht öffentlich in Betrieb. Vor einem öffentlichen Betrieb werden die Angaben durch echte ersetzt.
 
 ## Wer ist verantwortlich?
 
-[Name der Verantwortlichen], [Anschrift], E-Mail: [Kontakt-E-Mail]. An diese Adresse richtest du alle Fragen und Anträge zum Datenschutz.
+Jausi (fiktive Firma eines Studienprojekts), Musterstraße 1, 1234 Musterstadt, Österreich (Musteranschrift), E-Mail: [datenschutz@example.com](mailto:datenschutz@example.com) (Beispieladresse, nicht erreichbar). An diese Adresse richtest du alle Fragen und Anträge zum Datenschutz.
 
 ## Welche Daten speichern wir und wofür?
 
@@ -12,7 +14,9 @@ Jausi zeigt dir, welche Rezepte du mit deinem Vorrat kochen kannst. Dafür speic
 - **Passwort**, aber nie im Klartext, sondern nur als Hash, aus dem sich das Passwort nicht zurückrechnen lässt.
 - **Vorrat und Rezepte**: die Zutaten in deinem Vorrat und deine Rezepte mit Zutaten, Mengen und Zubereitung.
 
-Weitere Angaben wie Name, Adresse oder Standort fragen wir nicht ab. [Platzhalter: Hinweis auf technische Protokolle des Servers, etwa IP-Adressen, sobald geklärt ist, ob und wie lange der Hosting-Anbieter sie speichert.]
+Weitere Angaben wie Name, Adresse oder Standort fragen wir nicht ab.
+
+Zum Schutz vor dem Erraten von Passwörtern zählt Jausi fehlgeschlagene Anmeldeversuche je E-Mail-Adresse, auch zusammen mit der IP-Adresse. Diese Zähler liegen nur im Arbeitsspeicher des Servers und gelten 15 Minuten. Gezählt wird auch für Adressen ohne Konto. Ob ein Hosting-Anbieter zusätzlich technische Protokolle wie IP-Adressen speichert, ist offen, weil Jausi noch nicht gehostet wird.
 
 ## Rechtsgrundlage
 
@@ -28,7 +32,7 @@ Damit du Vorrat und Rezepte auch ohne Internetverbindung lesen kannst, speichert
 
 ## Wo liegen die Daten?
 
-Alle Daten werden verschlüsselt übertragen und bei [Hosting-Anbieter und Region] in der EU gespeichert. Der Hosting-Anbieter verarbeitet sie nur in unserem Auftrag.
+Jausi läuft derzeit nur lokal zur Entwicklung und ist nicht gehostet. Für den Betrieb ist Microsoft Azure in der Region Germany West Central in der EU vorgesehen. Im Betrieb werden die Daten nur verschlüsselt (HTTPS) übertragen.
 
 ## Weitergabe
 
@@ -36,19 +40,19 @@ Wir geben deine Daten an niemanden weiter, verkaufen sie nicht und schicken sie 
 
 ## Wie lange speichern wir?
 
-Bis du dein Konto löschst. Dabei löschen wir sofort das Konto, deinen Vorrat, deine Rezepte und alle Sitzungen. In den Sicherungen des Hosting-Anbieters bleiben die Daten noch bis zum Ablauf von [Aufbewahrungsfrist der Sicherungen] und werden dann automatisch überschrieben.
+Bis du dein Konto löschst. Dabei löschen wir sofort das Konto, deinen Vorrat, deine Rezepte und alle Sitzungen. Sicherungen gibt es derzeit keine, weil Jausi nicht gehostet wird.
 
 ## Deine Rechte
 
 Du hast das Recht auf
 
-- **Auskunft** über deine gespeicherten Daten: Vorrat und Rezepte siehst du jederzeit in der App, alles Weitere auf Anfrage an [Kontakt-E-Mail];
-- **Berichtigung**: Vorrat und Rezepte änderst du selbst in der App; [Platzhalter: Ändern der E-Mail-Adresse ist in der App derzeit nicht möglich, bitte per E-Mail anfragen];
+- **Auskunft** über deine gespeicherten Daten: Vorrat und Rezepte siehst du jederzeit in der App, alles Weitere auf Anfrage an die Adresse oben;
+- **Berichtigung**: Vorrat und Rezepte änderst du selbst in der App; die E-Mail-Adresse lässt sich in der App nicht ändern, dafür genügt eine Anfrage;
 - **Löschung**: jederzeit selbst über „Konto löschen“;
-- **Datenübertragbarkeit**: derzeit auf Anfrage an [Kontakt-E-Mail];
-- **Einschränkung der Verarbeitung** und **Widerspruch** auf Anfrage an [Kontakt-E-Mail];
+- **Datenübertragbarkeit**: derzeit auf Anfrage;
+- **Einschränkung der Verarbeitung** und **Widerspruch** auf Anfrage;
 - **Beschwerde** bei der österreichischen Datenschutzbehörde ([www.dsb.gv.at](https://www.dsb.gv.at)).
 
 ## E-Mails
 
-Jausi verschickt derzeit keine E-Mails, auch keinen Newsletter. [Platzhalter: Absatz ergänzen, falls „Passwort zurücksetzen“ (US-25) umgesetzt wird.]
+Jausi verschickt keine E-Mails, auch keinen Newsletter.

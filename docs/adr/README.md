@@ -14,5 +14,6 @@ Ein ADR hält eine folgenreiche Entscheidung, ihre Alternativen und ihre Begrün
 | [0004](0004-ausfuehrbare-basis.md) | Ausführbare Spring-/Vue-Basis und Azure-Dummy | Angenommen (02.12.2026) |
 | [0005](0005-offline-lesen-und-matching-im-client.md) | Offline lesen und Matching in der Web-App | Angenommen (02.12.2026) |
 | [0006](0006-sprache-im-code-und-mehrsprachigkeit.md) | Englisch im Code, Oberfläche mehrsprachig vorbereitet | Angenommen (03.12.2026) |
+| [0007](0007-login-sperre.md) | Login-Sperre gegen das Erraten von Passwörtern | Vorgeschlagen (03.12.2026), Bestätigung offen (T17) |
 
 Die Entscheidungen dazu stehen in [teamfragen.md](../team/teamfragen.md#entschieden) (T1 bis T9).

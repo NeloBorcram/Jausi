@@ -59,4 +59,4 @@ Format und Codes stehen in der Spezifikation. Die API liefert nur Codes (`code`,
 
 ## Offene Punkte
 
-Offene Detailfragen liegen bei den Story-Issues: Längengrenzen und Reihenfolge der Zutaten bei US-04, Angaben zur Datenschutzerklärung bei US-31 ([teamfragen.md](team/teamfragen.md#entschieden), T13, T14). Technisch offen und abhängig vom Stack ([ADR-0003](adr/0003-technologie-stack.md)): Sperre nach Fehlversuchen (nur wenn Zeit bleibt), Sortierung mit Umlauten.
+Offene Detailfragen liegen bei den Story-Issues: Längengrenzen und Reihenfolge der Zutaten bei US-04, Angaben zur Datenschutzerklärung bei US-31 ([teamfragen.md](team/teamfragen.md#entschieden), T13, T14). Technisch offen und abhängig vom Stack ([ADR-0003](adr/0003-technologie-stack.md)): Sortierung mit Umlauten.
