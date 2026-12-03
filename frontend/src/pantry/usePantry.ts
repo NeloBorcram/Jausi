@@ -85,6 +85,20 @@ export function usePantry(): Pantry {
     );
     items.value = [...others, result.data].sort(byName);
     failure.value = null;
+    if (!loaded.value) {
+      // The first load failed, so the list holds only this item: fetch the whole pantry now.
+      const reloaded = await request("get", "/pantry");
+      if (reloaded.ok) {
+        items.value = reloaded.data;
+        loaded.value = true;
+        offlineSince.value = null;
+        savePantry(reloaded.data, new Date());
+      } else {
+        // The item was added, but the list is still incomplete: say so instead of showing it as whole.
+        fail(reloaded);
+      }
+      return;
+    }
     keepCopy();
   }
 
