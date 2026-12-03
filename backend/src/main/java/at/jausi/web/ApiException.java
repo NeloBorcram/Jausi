@@ -33,6 +33,11 @@ public class ApiException extends RuntimeException {
     }
 
 
+    /** 429 TOO_MANY_ATTEMPTS for throttled logins; the Retry-After header is added by the caller. */
+    public static ApiException tooManyAttempts() {
+        return new ApiException(HttpStatus.TOO_MANY_REQUESTS, "TOO_MANY_ATTEMPTS", "Too many attempts.", List.of());
+    }
+
     private ApiError body() {
         return ApiError.of(code, getMessage(), fields);
     }
@@ -40,5 +45,10 @@ public class ApiException extends RuntimeException {
     /** The response in the contract's error format. */
     public ResponseEntity<ApiError> toResponse() {
         return ResponseEntity.status(status).body(body());
+    }
+
+    /** The response with a Retry-After header (seconds). */
+    public ResponseEntity<ApiError> toResponse(long retryAfterSeconds) {
+        return ResponseEntity.status(status).header("Retry-After", Long.toString(retryAfterSeconds)).body(body());
     }
 }

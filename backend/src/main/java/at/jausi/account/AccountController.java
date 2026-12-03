@@ -2,6 +2,7 @@ package at.jausi.account;
 
 import at.jausi.account.AccountService.EmailAlreadyRegisteredException;
 import at.jausi.account.AccountService.WrongPasswordException;
+import at.jausi.security.LoginAttempts;
 import at.jausi.security.SessionLogin;
 import at.jausi.web.ApiError;
 import at.jausi.web.ApiException;
@@ -12,9 +13,11 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.Size;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -29,11 +32,16 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api")
 class AccountController {
+    private static final int MAX_PASSWORD_BYTES = 72;
+
     private final AccountService accountService;
     private final CurrentAccount currentAccount;
     private final SessionLogin sessionLogin;
+    private final LoginAttempts loginAttempts;
 
-    AccountController(AccountService accountService, CurrentAccount currentAccount, SessionLogin sessionLogin) {
+    AccountController(AccountService accountService, CurrentAccount currentAccount, SessionLogin sessionLogin,
+            LoginAttempts loginAttempts) {
+        this.loginAttempts = loginAttempts;
         this.accountService = accountService;
         this.currentAccount = currentAccount;
         this.sessionLogin = sessionLogin;
@@ -57,12 +65,25 @@ class AccountController {
     }
 
     @PostMapping("/session")
-    AccountResponse login(@RequestBody Credentials credentials, HttpServletRequest request,
+    ResponseEntity<?> login(@RequestBody Credentials credentials, HttpServletRequest request,
             HttpServletResponse response) {
+        String email = credentials.email();
+        String ip = request.getRemoteAddr();
+        long retryAfter = loginAttempts.retryAfterSeconds(email, ip);
+        if (retryAfter > 0) {
+            return ApiException.tooManyAttempts().toResponse(retryAfter);
+        }
         try {
-            return new AccountResponse(
-                sessionLogin.login(credentials.email(), credentials.password(), request, response).getName());
+            // BCrypt only accepts 72 bytes; longer passwords can never be correct (see Credentials).
+            if (credentials.password() == null || credentials.password().length() > MAX_PASSWORD_BYTES
+                    || credentials.password().getBytes(StandardCharsets.UTF_8).length > MAX_PASSWORD_BYTES) {
+                throw new BadCredentialsException("Password too long");
+            }
+            String name = sessionLogin.login(email, credentials.password(), request, response).getName();
+            loginAttempts.recordSuccess(email, ip);
+            return ResponseEntity.ok(new AccountResponse(name));
         } catch (AuthenticationException exception) {
+            loginAttempts.recordFailure(email, ip);
             throw new ApiException(HttpStatus.UNAUTHORIZED, "LOGIN_FAILED", "Login failed.", List.of());
         }
     }
@@ -91,8 +112,10 @@ class AccountController {
 
     /** Registration and login data; the e-mail is normalized on arrival. Validated only for registration. */
     record Credentials(
-        @NotBlank(message = "REQUIRED") @Email(message = "INVALID_EMAIL") String email,
-        @NotEmpty(message = "REQUIRED") @Size(min = 8, message = "TOO_SHORT") String password) {
+        @NotBlank(message = "REQUIRED") @Email(message = "INVALID_EMAIL")
+        @Size(max = 254, message = "TOO_LONG") String email,
+        @NotEmpty(message = "REQUIRED") @Size(min = 8, message = "TOO_SHORT")
+        @Size(max = 64, message = "TOO_LONG") @MaxUtf8Bytes(72) String password) {
         Credentials {
             email = Account.normalizeEmail(email);
         }
