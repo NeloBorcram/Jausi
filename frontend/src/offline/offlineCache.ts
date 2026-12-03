@@ -1,9 +1,11 @@
+import { onSignOut } from "../account/useSession";
 import type { PantryItem } from "../pantry/usePantry";
 import type { Recipe } from "../recipes/types";
 
 /**
  * Local copy of the last successful GET /recipes and GET /pantry (US-30, ADR-0005).
  * One copy per device; it is removed when the user signs out or the session expires.
+ * The copy is only read while the server is unreachable; it is never written offline.
  */
 
 /** The part of the Web Storage API the cache uses; tests inject an in-memory one. */
@@ -16,28 +18,93 @@ export type OfflineStorage = {
 /** Stored data with the time of the successful load it comes from. */
 export type CachedCopy<T> = { data: T; savedAt: Date };
 
+const RECIPES_KEY = "jausi.offline.recipes";
+const PANTRY_KEY = "jausi.offline.pantry";
+
+/** undefined: not chosen yet, use the default storage. */
+let chosen: OfflineStorage | null | undefined;
+
+function defaultStorage(): OfflineStorage | null {
+  try {
+    // Accessing localStorage can throw (blocked site data); it is missing outside browsers.
+    return (globalThis.localStorage as OfflineStorage | undefined) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+function storage(): OfflineStorage | null {
+  if (chosen === undefined) chosen = defaultStorage();
+  return chosen;
+}
+
 /** Replaces the storage (tests); null means "no storage available". */
-export function setOfflineStorage(_storage: OfflineStorage | null): void {}
+export function setOfflineStorage(next: OfflineStorage | null): void {
+  chosen = next;
+}
 
 /** For tests: back to the default storage (globalThis.localStorage when available). */
-export function resetOfflineStorage(): void {}
+export function resetOfflineStorage(): void {
+  chosen = undefined;
+}
 
-export function saveRecipes(_data: Recipe[], _now: Date): void {}
+function save(key: string, data: unknown, now: Date): void {
+  try {
+    storage()?.setItem(
+      key,
+      JSON.stringify({ savedAt: now.toISOString(), data }),
+    );
+  } catch {
+    // Full or blocked storage: offline reading is simply not available.
+  }
+}
 
-export function savePantry(_data: PantryItem[], _now: Date): void {}
+function read<T>(key: string): CachedCopy<T> | null {
+  try {
+    const raw = storage()?.getItem(key);
+    if (raw == null) return null;
+    const parsed: unknown = JSON.parse(raw);
+    if (typeof parsed !== "object" || parsed === null) return null;
+    const { savedAt, data } = parsed as { savedAt?: unknown; data?: unknown };
+    if (typeof savedAt !== "string" || !Array.isArray(data)) return null;
+    const time = new Date(savedAt);
+    if (Number.isNaN(time.getTime())) return null;
+    return { data: data as T, savedAt: time };
+  } catch {
+    return null;
+  }
+}
+
+export function saveRecipes(data: Recipe[], now: Date): void {
+  save(RECIPES_KEY, data, now);
+}
+
+export function savePantry(data: PantryItem[], now: Date): void {
+  save(PANTRY_KEY, data, now);
+}
 
 /** The stored archive, or null when there is none, it is unreadable or storage fails. */
 export function readRecipes(): CachedCopy<Recipe[]> | null {
-  return null;
+  return read<Recipe[]>(RECIPES_KEY);
 }
 
 /** The stored pantry, or null when there is none, it is unreadable or storage fails. */
 export function readPantry(): CachedCopy<PantryItem[]> | null {
-  return null;
+  return read<PantryItem[]>(PANTRY_KEY);
 }
 
 /** Removes the whole local copy; never throws. */
-export function clear(): void {}
+export function clear(): void {
+  for (const key of [RECIPES_KEY, PANTRY_KEY]) {
+    try {
+      storage()?.removeItem(key);
+    } catch {
+      // Nothing more can be done; a blocked storage holds no readable copy either.
+    }
+  }
+}
 
 /** Clears the copy whenever the user is signed out (logout, deleted account, expired session). */
-export function registerOfflineCleanup(): void {}
+export function registerOfflineCleanup(): void {
+  onSignOut(clear);
+}

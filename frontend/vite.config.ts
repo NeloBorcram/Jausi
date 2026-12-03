@@ -1,5 +1,6 @@
 import { defineConfig } from "vite";
 import vue from "@vitejs/plugin-vue";
+import { VitePWA } from "vite-plugin-pwa";
 
 // Mode "mock" (npm run dev:mock): /api goes to the Prism mock instead of the backend.
 // Prism knows the paths without /api and requires the session cookie from the contract.
@@ -10,7 +11,26 @@ const mockProxy = {
 };
 
 export default defineConfig(({ mode }) => ({
-  plugins: [vue()],
+  plugins: [
+    vue(),
+    // App shell service worker for offline reading (US-30, ADR-0005): it caches only the
+    // built files; data comes from the local copy in the browser, never from this cache.
+    // Source: https://vite-pwa-org.netlify.app/guide/
+    // Source: https://vite-pwa-org.netlify.app/guide/register-service-worker.html
+    // Source: https://vite-pwa-org.netlify.app/workbox/generate-sw.html
+    VitePWA({
+      registerType: "autoUpdate",
+      // External registerSW.js instead of an inline script (strict CSP).
+      injectRegister: "script",
+      // No web app manifest: Jausi is not meant to be installed.
+      manifest: false,
+      workbox: {
+        navigateFallback: "/index.html",
+        navigateFallbackDenylist: [/^\/api\//],
+        globPatterns: ["**/*.{js,css,html,svg,woff2}"],
+      },
+    }),
+  ],
   define: {
     // vue-i18n feature flags: Composition API only, no devtools in production.
     __VUE_I18N_FULL_INSTALL__: true,
