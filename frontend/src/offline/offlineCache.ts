@@ -136,3 +136,13 @@ export function clear(): void {
 export function registerOfflineCleanup(): void {
   onSignOut(clear);
 }
+
+/**
+ * Signs this tab out locally when another tab clears the copy or signs out
+ * (a `storage` event for the removed copy or a cleared storage).
+ */
+export function listenForSignOutInOtherTabs(
+  target: Pick<EventTarget, "addEventListener">,
+): void {
+  void target; // Not implemented yet.
+}
