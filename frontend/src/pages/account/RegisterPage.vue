@@ -55,7 +55,11 @@ async function submit(): Promise<void> {
         "
       />
       <span v-if="fieldErrors.email" id="register-email-error" role="alert">
-        {{ t(`errors.reason.${fieldErrors.email}`) }}
+        {{
+          fieldErrors.email === "DUPLICATE"
+            ? t("account.emailTaken")
+            : t(`errors.reason.${fieldErrors.email}`)
+        }}
       </span>
     </p>
     <p>

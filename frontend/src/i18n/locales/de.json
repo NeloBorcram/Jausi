@@ -48,6 +48,7 @@
     "email": "E-Mail-Adresse",
     "password": "Passwort",
     "passwordHint": "Mindestens 8 Zeichen",
+    "emailTaken": "Für diese E-Mail-Adresse gibt es schon ein Konto.",
     "register": "Konto anlegen",
     "login": "Anmelden",
     "logout": "Abmelden",

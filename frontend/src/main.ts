@@ -1,6 +1,6 @@
 import { createApp } from "vue";
 import App from "./App.vue";
-import { useSession } from "./account/useSession";
+import { clearSession, useSession } from "./account/useSession";
 import { onUnauthenticated } from "./api/client";
 import { i18n } from "./i18n";
 import { createAppRouter } from "./router";
@@ -8,6 +8,8 @@ import "./style.css";
 
 const router = createAppRouter();
 onUnauthenticated(() => {
+  // The session expired or the account is gone: sign out locally as well.
+  clearSession();
   if (!router.currentRoute.value.meta.public) {
     void router.push({ name: "login" });
   }
