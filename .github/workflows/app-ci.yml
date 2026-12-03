@@ -30,7 +30,7 @@ jobs:
         run: |
           npm ci
           npm run format:check
-          npm test
+          npm run test:coverage
           npm run build
       - name: Backend and packaged frontend
         run: |

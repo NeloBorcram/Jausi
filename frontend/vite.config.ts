@@ -17,6 +17,15 @@ export default defineConfig(({ mode }) => ({
     __VUE_I18N_LEGACY_API__: false,
     __INTLIFY_PROD_DEVTOOLS__: false,
   },
+  test: {
+    coverage: {
+      provider: "v8",
+      include: ["src/**/*.{ts,vue}"],
+      exclude: ["src/**/*.test.ts", "src/api/schema.d.ts", "src/main.ts"],
+      // Floor, not target: measured 91.6 % on 03.12.2026.
+      thresholds: { lines: 80 },
+    },
+  },
   server: {
     proxy: {
       "/api": mode === "mock" ? mockProxy : "http://localhost:8080",
