@@ -146,6 +146,17 @@ export interface paths {
             "application/json": components["schemas"]["Error"];
           };
         };
+        /** @description Five failed logins for this e-mail address from this client within 15 minutes; further attempts are refused for 15 minutes, even with the right password (code TOO_MANY_ATTEMPTS). */
+        429: {
+          headers: {
+            /** @description Seconds until the next attempt is allowed. */
+            "Retry-After"?: number;
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
       };
     };
     /** Log out */
@@ -525,6 +536,7 @@ export interface components {
     Credentials: {
       /** Format: email */
       email: string;
+      /** @description At most 64 characters and 72 bytes in UTF-8 (limit of the password hash); longer is TOO_LONG. */
       password: string;
     };
     Account: {
@@ -587,6 +599,7 @@ export interface components {
           | "VALIDATION"
           | "UNAUTHENTICATED"
           | "LOGIN_FAILED"
+          | "TOO_MANY_ATTEMPTS"
           | "FORBIDDEN"
           | "NOT_FOUND"
           | "CONFLICT";
@@ -599,6 +612,7 @@ export interface components {
             | "REQUIRED"
             | "INVALID_EMAIL"
             | "TOO_SHORT"
+            | "TOO_LONG"
             | "DUPLICATE"
             | "NOT_IN_CATALOG"
             | "WRONG_PASSWORD"

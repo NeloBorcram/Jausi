@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Jausi API
-  version: 0.2.0
+  version: 0.3.0
   description: >-
     Contract for the MVP interfaces. Rules, rationale and story references are documented
     in docs/api.md (German). All endpoints except registration and login require a valid
@@ -79,6 +79,17 @@ paths:
               schema: { $ref: '#/components/schemas/Account' }
         '401':
           description: E-mail or password wrong, without revealing which (code LOGIN_FAILED).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '429':
+          description: >-
+            Five failed logins for this e-mail address from this client within 15 minutes; further
+            attempts are refused for 15 minutes, even with the right password (code TOO_MANY_ATTEMPTS).
+          headers:
+            Retry-After:
+              description: Seconds until the next attempt is allowed.
+              schema: { type: integer }
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -280,8 +291,13 @@ components:
       type: object
       required: [email, password]
       properties:
-        email: { type: string, format: email }
-        password: { type: string, minLength: 8, writeOnly: true }
+        email: { type: string, format: email, maxLength: 254 }
+        password:
+          type: string
+          minLength: 8
+          maxLength: 64
+          writeOnly: true
+          description: At most 64 characters and 72 bytes in UTF-8 (limit of the password hash); longer is TOO_LONG.
     Account:
       type: object
       required: [email]
@@ -347,7 +363,7 @@ components:
           properties:
             code:
               type: string
-              enum: [VALIDATION, UNAUTHENTICATED, LOGIN_FAILED, FORBIDDEN, NOT_FOUND, CONFLICT]
+              enum: [VALIDATION, UNAUTHENTICATED, LOGIN_FAILED, TOO_MANY_ATTEMPTS, FORBIDDEN, NOT_FOUND, CONFLICT]
             message: { type: string }
             fields:
               type: array
@@ -359,7 +375,7 @@ components:
                   field: { type: string }
                   reason:
                     type: string
-                    enum: [REQUIRED, INVALID_EMAIL, TOO_SHORT, DUPLICATE, NOT_IN_CATALOG, WRONG_PASSWORD, ALREADY_EXISTS]
+                    enum: [REQUIRED, INVALID_EMAIL, TOO_SHORT, TOO_LONG, DUPLICATE, NOT_IN_CATALOG, WRONG_PASSWORD, ALREADY_EXISTS]
       example:
         error:
           code: VALIDATION
