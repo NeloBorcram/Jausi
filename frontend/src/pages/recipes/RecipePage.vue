@@ -1,10 +1,14 @@
 <script setup lang="ts">
-import { computed, onMounted } from "vue";
+import { computed, onMounted, onUnmounted } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
 import { errorText } from "../../i18n";
 import { useRecipeMatching } from "../../matching/useMatching";
-import { useOfflineCopy, writesBlocked } from "../../offline/offlineStatus";
+import {
+  onReconnect,
+  useOfflineCopy,
+  writesBlocked,
+} from "../../offline/offlineStatus";
 import { useRecipeDetail } from "../../recipes/useRecipeDetail";
 
 const { t } = useI18n();
@@ -36,6 +40,12 @@ onMounted(() => {
   void load();
   void matching.load();
 });
+// Back online: reload, so the banner and the recipe follow the connection (US-30).
+onUnmounted(
+  onReconnect(async () => {
+    await Promise.all([load(), matching.load()]);
+  }),
+);
 
 function lineText(line: { name: string; quantity?: string | null }): string {
   if (!line.quantity) return line.name;
