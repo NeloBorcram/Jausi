@@ -2,6 +2,7 @@ import {
   clearSession,
   onLocalSignOut,
   onSignOut,
+  setKnownEmailStore,
   setPendingLogoutStore,
   useSession,
 } from "../account/useSession";
@@ -149,6 +150,56 @@ export function readPantry(): CachedCopy<PantryItem[]> | null {
   return read<PantryItem[]>(PANTRY_KEY);
 }
 
+/**
+ * Owner of the local copy: the account last signed in on this device; the copy goes on every
+ * sign-out. Null when there is no readable copy.
+ */
+export function lastOwner(): string | null {
+  for (const key of [PANTRY_KEY, RECIPES_KEY]) {
+    try {
+      const raw = storage()?.getItem(key);
+      if (raw == null) continue;
+      const { owner } = JSON.parse(raw) as { owner?: unknown };
+      if (typeof owner === "string") return owner;
+    } catch {
+      // Unreadable copy or blocked storage: try the next one.
+    }
+  }
+  return null;
+}
+
+/** Key of the signed-in e-mail in the session storage of the tab. */
+const TAB_EMAIL_KEY = "jausi.session.email";
+
+/**
+ * The e-mail is also kept in the session storage of the tab: right after login the local copy
+ * may not be written yet, and the device storage must hold nothing but the copy (US-30 AK 3).
+ */
+function tabStorage(): OfflineStorage | null {
+  try {
+    return (globalThis.sessionStorage as OfflineStorage | undefined) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+function readTabEmail(): string | null {
+  try {
+    return tabStorage()?.getItem(TAB_EMAIL_KEY) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+function writeTabEmail(email: string | null): void {
+  try {
+    if (email === null) tabStorage()?.removeItem(TAB_EMAIL_KEY);
+    else tabStorage()?.setItem(TAB_EMAIL_KEY, email);
+  } catch {
+    // Blocked storage: after a reload the navigation relies on the copy or GET /session.
+  }
+}
+
 /** Removes the whole local copy; never throws. */
 export function clear(): void {
   for (const key of [RECIPES_KEY, PANTRY_KEY]) {
@@ -188,6 +239,10 @@ export function registerOfflineCleanup(): void {
         // Blocked storage: the server session simply expires on its own.
       }
     },
+  });
+  setKnownEmailStore({
+    read: () => readTabEmail() ?? lastOwner(),
+    write: writeTabEmail,
   });
   if (typeof window !== "undefined") listenForSignOutInOtherTabs(window);
 }

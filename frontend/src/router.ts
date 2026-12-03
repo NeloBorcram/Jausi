@@ -78,7 +78,13 @@ export const routes: RouteRecordRaw[] = [
     component: () => import("./pages/legal/ImprintPage.vue"),
     meta: { titleKey: "pages.imprint.title", public: true },
   },
-  { path: "/:path(.*)*", redirect: { name: "pantry" } },
+  {
+    // Unknown URLs keep their address and say so instead of silently opening the pantry.
+    path: "/:path(.*)*",
+    name: "not-found",
+    component: () => import("./pages/NotFoundPage.vue"),
+    meta: { titleKey: "pages.notFound.title" },
+  },
 ];
 
 export function createAppRouter(history: RouterHistory = createWebHistory()) {

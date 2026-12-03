@@ -4,6 +4,7 @@ import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
 import IngredientInput from "../../components/IngredientInput.vue";
 import { errorText } from "../../i18n";
+import { writesBlocked } from "../../offline/offlineStatus";
 import { MAX_INGREDIENTS, useRecipeForm } from "../../recipes/useRecipeForm";
 
 const { t } = useI18n();
@@ -114,7 +115,7 @@ async function submit(): Promise<void> {
     </p>
 
     <p>
-      <button type="submit" :disabled="form.saving.value">
+      <button type="submit" :disabled="form.saving.value || writesBlocked">
         {{
           form.saving.value ? t("recipes.form.saving") : t("recipes.form.save")
         }}

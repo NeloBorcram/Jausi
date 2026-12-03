@@ -44,8 +44,7 @@ export type Session = {
 };
 
 const email = ref<string | null>(null);
-// Stub: not maintained yet.
-const state = ref<SessionState>("signedOut");
+const state = ref<SessionState>("unknown");
 let signOutHandlers: (() => void)[] = [];
 let localSignOutHandlers: (() => void)[] = [];
 
@@ -55,6 +54,21 @@ export type PendingLogoutStore = {
   set: (pending: boolean) => void;
 };
 let pendingLogout: PendingLogoutStore | null = null;
+
+/**
+ * The last known e-mail on this device, so a reload while offline or while GET /session is
+ * pending still shows the account navigation. Set by the offline module; emptied on every sign-out.
+ */
+export type KnownEmailStore = {
+  read: () => string | null;
+  write: (email: string | null) => void;
+};
+let knownEmail: KnownEmailStore | null = null;
+
+/** Registers the storage of the last known e-mail (kept out of this module to avoid an import cycle). */
+export function setKnownEmailStore(store: KnownEmailStore | null): void {
+  knownEmail = store;
+}
 
 /** Registers the storage of the pending-logout marker (kept out of this module to avoid an import cycle). */
 export function setPendingLogoutStore(store: PendingLogoutStore | null): void {
@@ -73,11 +87,17 @@ export function onSignOut(handler: () => void): void {
 
 /** Signs out locally and runs all cleanup handlers (logout and account deletion). */
 export function clearSession(options: { signal?: boolean } = {}): void {
-  email.value = null;
+  signOutLocally();
   runCleanup();
   if (options.signal !== false) {
     for (const handler of localSignOutHandlers) handler();
   }
+}
+
+function signOutLocally(): void {
+  email.value = null;
+  state.value = "signedOut";
+  knownEmail?.write(null);
 }
 
 function runCleanup(): void {
@@ -87,9 +107,11 @@ function runCleanup(): void {
 /** For tests: forgets state and registered cleanup handlers. */
 export function resetSession(): void {
   email.value = null;
+  state.value = "unknown";
   signOutHandlers = [];
   localSignOutHandlers = [];
   pendingLogout = null;
+  knownEmail = null;
 }
 
 /** Converts a failed API result into an outcome; the 409 on register means a duplicate e-mail. */
@@ -113,6 +135,8 @@ async function signIn(
 ): Promise<AccountOutcome> {
   if (!result.ok) return toOutcome(result, conflictField);
   email.value = result.data?.email ?? null;
+  state.value = "signedIn";
+  knownEmail?.write(email.value);
   return { ok: true };
 }
 
@@ -152,7 +176,8 @@ async function finishPendingLogout(): Promise<AccountOutcome | null> {
     pendingLogout.set(false);
     return null;
   }
-  email.value = null;
+  // The local sign-out stands, even though the server does not know yet.
+  signOutLocally();
   return toOutcome(result);
 }
 
@@ -161,12 +186,17 @@ export function useSession(): Session {
     state,
     email,
     load: async () => {
+      // Until the server answers, the last known account stays visible (state "unknown").
+      if (email.value === null) email.value = knownEmail?.read() ?? null;
       const pending = await finishPendingLogout();
       if (pending) return pending;
       const result = await request("get", "/session");
       if (!result.ok) {
         if (result.kind === "error" && result.status === 401) {
-          email.value = null;
+          signOutLocally();
+        } else {
+          // Offline or a server error says nothing about the session.
+          state.value = "unknown";
         }
         return toOutcome(result);
       }

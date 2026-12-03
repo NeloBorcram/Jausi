@@ -1,5 +1,6 @@
 import { createApp } from "vue";
 import App from "./App.vue";
+import { loginRedirect } from "./account/returnTo";
 import { clearSession, useSession } from "./account/useSession";
 import { onUnauthenticated } from "./api/client";
 import { i18n } from "./i18n";
@@ -8,22 +9,37 @@ import { createAppRouter } from "./router";
 import "./style.css";
 
 const router = createAppRouter();
+const session = useSession();
+let redirecting = false;
 onUnauthenticated(() => {
+  // A known account means the session expired; a first visit is simply not signed in.
+  const expired = session.email.value !== null;
   // The session expired or the account is gone: sign out locally as well.
   clearSession();
+  // Several requests can answer 401 at once; only the first one redirects.
+  if (redirecting) return;
+  redirecting = true;
   // Wait for the first navigation: before it, the current route is the empty start location
   // and a direct link to a public page (e.g. /register) would be sent to the login page.
-  void router.isReady().then(() => {
-    if (!router.currentRoute.value.meta.public) {
-      void router.push({ name: "login" });
-    }
-  });
+  void router
+    .isReady()
+    .then(async () => {
+      const current = router.currentRoute.value;
+      // The not-found view helps signed-out visitors as well.
+      if (current.meta.public || current.name === "not-found") return;
+      await router.push(
+        expired ? loginRedirect(current.fullPath) : { name: "login" },
+      );
+    })
+    .finally(() => {
+      redirecting = false;
+    });
 });
 
 // The local copy for offline reading goes when the user is signed out (US-30 AK 3).
 registerOfflineCleanup();
 // Restores the signed-in state after a reload (US-24 AK 4).
-void useSession().load();
+void session.load();
 
 document.documentElement.lang = i18n.global.locale.value;
 createApp(App).use(i18n).use(router).mount("#app");

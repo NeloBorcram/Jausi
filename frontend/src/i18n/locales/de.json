@@ -13,7 +13,9 @@
     "imprint": "Impressum"
   },
   "status": {
-    "offline": "Keine Internetverbindung"
+    "offline": "Keine Internetverbindung",
+    "loading": "Wird geladen …",
+    "retry": "Erneut versuchen"
   },
   "offline": {
     "since": "Offline – Stand vom {time}",
@@ -25,7 +27,8 @@
   "pages": {
     "login": {
       "title": "Anmelden",
-      "noAccount": "Noch kein Konto? Jetzt anlegen"
+      "noAccount": "Noch kein Konto? Jetzt anlegen",
+      "expired": "Du wurdest abgemeldet, bitte melde dich neu an."
     },
     "register": {
       "title": "Konto anlegen",
@@ -42,7 +45,12 @@
     "recipeCreate": { "title": "Rezept anlegen" },
     "recipeEdit": { "title": "Rezept bearbeiten" },
     "privacy": { "title": "Datenschutzerklärung" },
-    "imprint": { "title": "Impressum" }
+    "imprint": { "title": "Impressum" },
+    "notFound": {
+      "title": "Seite nicht gefunden",
+      "text": "Diese Adresse gibt es in Jausi nicht.",
+      "toPantry": "Zum Vorrat"
+    }
   },
   "ingredients": {
     "label": "Zutat",
@@ -100,7 +108,10 @@
       "edit": "Bearbeiten",
       "delete": "Löschen",
       "quantityLine": ": {quantity}",
-      "back": "Zurück zum Archiv"
+      "back": "Zurück zum Archiv",
+      "notFound": "Rezept nicht gefunden",
+      "notFoundText": "Dieses Rezept gibt es nicht (mehr).",
+      "toArchive": "Zum Archiv"
     },
     "delete": {
       "confirm": "Rezept wirklich löschen?",

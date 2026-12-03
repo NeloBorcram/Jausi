@@ -3,7 +3,7 @@ import { computed, onMounted } from "vue";
 import { useI18n } from "vue-i18n";
 import { errorText } from "../../i18n";
 import { useArchiveMatching } from "../../matching/useMatching";
-import OfflineBanner from "../../offline/OfflineBanner.vue";
+import { useOfflineCopy } from "../../offline/offlineStatus";
 
 const { t } = useI18n();
 const {
@@ -17,6 +17,7 @@ const {
   offlineSince,
   load,
 } = useArchiveMatching();
+useOfflineCopy(() => offlineSince.value);
 onMounted(load);
 // Without recipes (e.g. the archive could not be loaded) there is nothing to list or filter.
 const hasRecipes = computed(() => items.value.length !== 0);
@@ -26,7 +27,6 @@ const pantryUnknown = computed(() => failure.value !== null);
 
 <template>
   <h1>{{ t("pages.archive.title") }}</h1>
-  <OfflineBanner :since="offlineSince" />
   <p v-if="!offlineSince">
     <RouterLink :to="{ name: 'recipe-create' }">{{
       t("recipes.archive.create")

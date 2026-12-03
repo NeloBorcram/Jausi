@@ -9,6 +9,7 @@ import {
   type AccountOutcome,
 } from "../../account/useSession";
 import { errorText } from "../../i18n";
+import { writesBlocked } from "../../offline/offlineStatus";
 
 const { t } = useI18n();
 const router = useRouter();
@@ -96,6 +97,7 @@ async function confirmDeletion(): Promise<void> {
     <button
       v-if="deletion.step.value === 'idle'"
       type="button"
+      :disabled="writesBlocked"
       @click="startDeletion"
     >
       {{ t("account.deleteAccount") }}
@@ -126,7 +128,9 @@ async function confirmDeletion(): Promise<void> {
           {{ passwordError }}
         </span>
       </p>
-      <button type="submit">{{ t("account.deleteContinue") }}</button>
+      <button type="submit" :disabled="writesBlocked">
+        {{ t("account.deleteContinue") }}
+      </button>
       <button type="button" @click="cancelDeletion">
         {{ t("account.cancel") }}
       </button>
@@ -135,7 +139,11 @@ async function confirmDeletion(): Promise<void> {
     <div v-else role="alertdialog" aria-labelledby="confirm-title">
       <h3 id="confirm-title">{{ t("account.deleteConfirmTitle") }}</h3>
       <p>{{ t("account.deleteConfirmText") }}</p>
-      <button type="button" :disabled="busy" @click="confirmDeletion">
+      <button
+        type="button"
+        :disabled="busy || writesBlocked"
+        @click="confirmDeletion"
+      >
         {{ t("account.deleteConfirm") }}
       </button>
       <button type="button" :disabled="busy" @click="cancelDeletion">
