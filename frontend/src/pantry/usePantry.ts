@@ -179,11 +179,11 @@ export function usePantry(options: PantryOptions = {}): Pantry {
   /** Loading again is all a retry needs: GET /pantry is safe to repeat. */
   const retry = load;
 
-  async function undoNow(_item?: PantryItem): Promise<void> {
-    const removed = lastRemoved.value;
+  async function undoNow(item?: PantryItem): Promise<void> {
+    const removed = item ?? lastRemoved.value;
     if (removed === null) return;
-    // The offer closes either way: a failed undo is not retried silently.
-    closeUndo();
+    // Only the offer for this item closes; a later removal keeps its own offer.
+    if (lastRemoved.value?.ingredientId === removed.ingredientId) closeUndo();
     await addNow({ id: removed.ingredientId, name: removed.name });
   }
 

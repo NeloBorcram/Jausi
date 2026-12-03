@@ -4,7 +4,7 @@ import { useI18n } from "vue-i18n";
 import IngredientInput from "../../components/IngredientInput.vue";
 import { errorText } from "../../i18n";
 import { useOfflineCopy, writesBlocked } from "../../offline/offlineStatus";
-import { usePantry } from "../../pantry/usePantry";
+import { usePantry, type PantryItem } from "../../pantry/usePantry";
 
 const { t } = useI18n();
 const {
@@ -57,11 +57,11 @@ function alreadyThere(ingredient: { id: number; name: string }) {
     : undefined;
 }
 
-async function undoAndFocus(): Promise<void> {
-  const id = lastRemoved.value?.ingredientId;
-  await undoRemove();
+async function undoAndFocus(item: PantryItem): Promise<void> {
+  await undoRemove(item);
   await nextTick();
-  if (id !== undefined) chipButton(id)?.focus();
+  const button = chipButton(item.ingredientId);
+  (button ?? addField.value?.$el.querySelector("input"))?.focus();
 }
 </script>
 
@@ -107,7 +107,7 @@ async function undoAndFocus(): Promise<void> {
   >
     <template v-if="lastRemoved">
       <span>{{ t("pantry.removed", { name: lastRemoved.name }) }}</span>
-      <button type="button" @click="undoAndFocus">
+      <button type="button" @click="undoAndFocus(lastRemoved)">
         {{ t("pantry.undo") }}
       </button>
     </template>
