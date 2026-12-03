@@ -2,7 +2,7 @@
 
 **Kurzfassung:** Jausi wird auf drei Ebenen getestet: Unit-Tests im Frontend, API-Integrationstests im Backend, E2E-Tests im Browser.
 Die Tests entstanden aus den Akzeptanzkriterien, getrennt vom Code erzeugt. Die CI führt alle Ebenen bei jedem Pull Request aus und
-erzwingt Coverage-Untergrenzen. Offen: Offline-Lesen, Lasttests, Mutation Testing, Lint.
+erzwingt Coverage-Untergrenzen. Offen: Lasttests, Mutation Testing, Lint.
 
 ## Teststrategie und Testpyramide
 
@@ -53,13 +53,13 @@ Die 80 % sind Untergrenzen, keine Ziele: Stories im Bau sollen das Gate nicht br
 | US-05 Archiv, Rezept öffnen | 1–3 | BE `RecipeArchiveTest`; FE `useRecipeArchive.test.ts`, `useRecipeDetail.test.ts`; E2E `acceptance.spec` › US-05 AK 3 | ✅ |
 | US-06 Rezept bearbeiten | 1–3 | BE `RecipeEditTest`; FE `useRecipeForm.test.ts`; E2E `recipes.spec` | ✅ |
 | US-19 Rezept löschen | 1–3 | BE `RecipeDeleteTest`; FE `useRecipeDetail.test.ts`; E2E `acceptance.spec` › US-19 AK 1 | ✅ |
-| US-08 Passende Rezepte | 1–3 | FE `matching/matching.test.ts` (13 CSV-Fälle), `useMatching.test.ts`; keine Oberflächenprüfung im E2E | 🟡 |
-| US-09 Fehlende Zutaten | 1–3 | FE `matching.test.ts`, `useMatching.test.ts`; keine Oberflächenprüfung im E2E | 🟡 |
+| US-08 Passende Rezepte | 1–3 | FE `matching/matching.test.ts` (13 CSV-Fälle), `useMatching.test.ts`; der Filter selbst fehlt im E2E | 🟡 |
+| US-09 Fehlende Zutaten | 1–3 | FE `matching.test.ts`, `useMatching.test.ts`; E2E `offline.spec` › AK 1 prüft „alles da“ und „1 fehlt“ im Archiv | ✅ |
 | US-23 Konto anlegen | 1–3 | BE `AccountRegistrationTest`; FE `account/useSession.test.ts`; E2E `pantry.spec` | ✅ |
 | US-24 Anmelden, abmelden | 1–4 | BE `SessionTest` (inkl. 30 Minuten Inaktivität), `AccountIsolationTest`; FE `useSession.test.ts`; E2E `account.spec`, `acceptance.spec` › US-24 AK 1 (zweiter Browserkontext) | ✅ |
 | US-26 Konto löschen | 1–3 | BE `AccountDeletionTest`; FE `account/useAccountDeletion.test.ts`; E2E `account.spec` › account deletion | ✅ |
 | US-31 Datenschutz, Impressum | 1–3 | FE `legal/legal.test.ts`, `pages/legal/legalPages.test.ts` (Inhalt der Platzhalter nicht geprüft) | ✅ |
-| US-30 Offline lesen | 1–3 | in Arbeit (PR #49) | ⏳ |
+| US-30 Offline lesen | 1–3 | FE `offline/offlineFallback.test.ts`, `offlineCache.test.ts`, `offlineRules.test.ts` (Kopie, Hinweis, nur lesen, Löschen beim Abmelden, 7 Tage Höchstalter); E2E `offline.spec` (AK 1–3 im Flugmodus) | ✅ |
 
 | NFR | Prüfung | Status |
 | --- | --- | --- |
@@ -71,43 +71,48 @@ Die 80 % sind Untergrenzen, keine Ziele: Stories im Bau sollen das Gate nicht br
 | NFR-06 Datenschutz | BE `passwordIsStoredOnlyAsHash`, `sessionCookieIsHttpOnlyAndSameSiteLax`, `*IsolationTest`, `SecurityRulesTest`; EU-Hosting und Verschlüsselung nicht testbar in der CI | 🟡 |
 | NFR-07 Vorschläge ≤ 1 s | nicht gemessen | ⏳ |
 | NFR-08 Suche ≤ 1 s | Suche (US-07) nicht umgesetzt | ⏳ |
-| NFR-09 Offline lesbar | in Arbeit (PR #49) | ⏳ |
+| NFR-09 Offline lesbar | wie US-30; Serverausfall (502–504) in `offlineRules.test.ts`; E2E nur mit getrennter Verbindung | ✅ |
 | NFR-10 Kontrast, Schrift | E2E `accessibility.spec` (axe, WCAG 2 A und AA); Schriftgröße nicht geprüft | 🟡 |
 
-Schutz vor Fremdzugriff, CSRF und fehlender Anmeldung prüfen `SecurityRulesTest`, `*IsolationTest` und je Schreibzugriff ein Test ohne Token.
-Zusätzlich in Arbeit: Login-Sperre und Längengrenzen (#34, PR #46).
+Zusätzliche Tests, die keiner Story gehören:
+
+| Thema | Tests |
+| --- | --- |
+| Fremdzugriff, CSRF, fehlende Anmeldung | BE `SecurityRulesTest`, `*IsolationTest`, je Schreibzugriff ein Test ohne Token |
+| Login-Sperre (OWASP ASVS 6.3.1, #34): 5 Fehlversuche, 15 Minuten, je E-Mail und IP sowie je E-Mail | BE `LoginThrottlingTest`, `LoginLimitsTest` (inkl. 30 gleichzeitige Versuche), `LoginAttemptsAccountingTest`, `LoginAttemptsStoreTest`, `LoginAttemptsFloodTest`, `LoginInfrastructureErrorTest`; FE `account/loginThrottle.test.ts` |
+| Längengrenzen E-Mail und Passwort (#34) | BE `AccountLimitsTest`, `AccountDeletionLimitsTest`, `LegacyPasswordDeletionTest` |
+| Längengrenzen Rezept (T14) | BE `RecipeLimitsTest`; FE `recipes/recipeLimits.test.ts` |
+| Fehlerformat, ungültige Pfadvariablen | BE `UnexpectedErrorTest`, `PathVariableErrorTest` |
+| Gleichzeitiges Hinzufügen zum Vorrat | BE `PantryConcurrencyTest` |
 
 ## Messwerte
 
-Lokal am 03.12.2026, Windows, Docker Desktop.
+Backend und Frontend lokal am 03.12.2026 (Windows, Docker Desktop), E2E aus der CI.
 
 | Suite | Tests | Ergebnis | Zeilenabdeckung |
 | --- | --- | --- | --- |
-| Backend (`./mvnw verify`) | 112 in 15 Klassen | alle grün | 96 % (Branches 77 %) |
-| Frontend (`vitest run --coverage`) | 194 in 15 Dateien | alle grün | 86,6 % |
-| E2E (CI-Lauf von PR #48) | 13 | 12 grün, 1 übersprungen, 10,0 s | nicht gemessen |
-
-Übersprungen ist `a direct link to /register shows the registration page`: Ein direkter Aufruf von `/register` leitet auf `/login` um, weil
-die Sitzungsprüfung gegen die erste Navigation läuft und die Route noch nicht als öffentlich gilt. Der Test ist mit `test.fixme` markiert,
-der Fehler ist offen.
+| Backend (`./mvnw verify`) | 160 in 28 Klassen | alle grün | 93 % (Branches 77 %) |
+| Frontend (`vitest run --coverage`) | 286 in 20 Dateien | alle grün | 87,4 % |
+| E2E (CI-Lauf auf `main`, Stand #51) | 16 | alle grün, 13,3 s | nicht gemessen |
 
 ## Gefundene Fehler
 
 | Befund | Gefunden durch | Status |
 | --- | --- | --- |
-| Direktaufruf von `/register` leitet auf `/login` | E2E-Test | offen, `test.fixme` |
-| Zu lange E-Mail-Adresse scheitert beim Speichern der Sitzung (500 statt 400) | Review (#34) | in Arbeit, PR #46 |
-| Fehlende Längengrenzen für Rezeptfelder (T14) | Review | offen |
+| Direktaufruf von `/register`, `/privacy`, `/imprint` leitet auf `/login` | E2E-Test (zuerst als `test.fixme`) | behoben (#50), Test aktiv |
+| Zu lange E-Mail-Adresse scheitert beim Speichern der Sitzung (500 statt 400) | Review | behoben (#46), `AccountLimitsTest` |
+| Login-Sperre umgehbar: Zähler nur je E-Mail und IP, Speicher füllbar | Review | behoben (#46, #51), `LoginLimitsTest`, `LoginAttemptsFloodTest` |
+| Fehlende Längengrenzen für Rezeptfelder (T14) | Review | behoben (#51), `RecipeLimitsTest` |
+| Gleichzeitiges Hinzufügen derselben Zutat zum Vorrat | Review | behoben (#51), `PantryConcurrencyTest` |
+| Ungültige Pfadvariablen gaben nach dem Catch-all 500 statt 400 | Review | Regressionstest `PathVariableErrorTest`, behoben (#51) |
 | Archiv zeigte bei Ladefehlern eine leere Liste; Filter ohne Vorrat | Review | behoben |
 | Rezept anlegen: Namenskonflikt bei gleichzeitigen Anfragen, zu weiter Fang des Unique-Fehlers | Review | behoben |
 | Abgelaufene Sitzung (401) meldete nicht lokal ab | Review | behoben |
 
 ## Offene Punkte
 
-- Offline-Lesen (US-30, NFR-09) abschließen und testen: PR #49.
-- Login-Sperre und Längengrenzen (#34) mergen, Länge der Rezeptfelder festlegen (T14).
-- Fixme zu `/register` beheben und den Test aktivieren.
 - Messung von NFR-02 und NFR-07 mit dem Referenzdatensatz.
 - Manueller Gerätetest für NFR-01 und NFR-10, einmal Android, einmal iPhone.
+- E2E für den Filter „nur vollständig passende“ (US-08).
 - ESLint und Mutation Testing einführen; Komponententests für die Matching-Anzeige.
 - Aufgabenstellung von Phase 4 abgleichen, sobald sie veröffentlicht ist.
