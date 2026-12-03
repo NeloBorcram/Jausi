@@ -86,6 +86,68 @@ a {
   background: var(--violet);
   color: white;
 }
+.main-nav svg {
+  width: 1.5rem;
+  height: 1.5rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.account-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--violet);
+  color: white;
+  font-weight: 700;
+  text-decoration: none;
+}
+.account-link:hover {
+  background: var(--violet-dark);
+}
+/* Phones: the main navigation is a bottom bar. */
+@media (max-width: 1023.98px) {
+  .main-nav--bar {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 10;
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: space-around;
+    padding-bottom: env(safe-area-inset-bottom);
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+  }
+  .main-nav--bar a {
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 56px;
+    gap: 0.1rem;
+    padding: 0.25rem;
+    font-size: 0.8rem;
+    border-radius: 0;
+  }
+  .app-footer.app-footer--above-bar {
+    padding-bottom: calc(1rem + 56px + env(safe-area-inset-bottom));
+  }
+}
+/* Desktop: icons stay next to the label in the header. */
+@media (min-width: 1024px) {
+  .main-nav--bar a {
+    gap: 0.4rem;
+  }
+  .main-nav--bar svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+}
 .offline {
   margin: 0;
   padding: 0.6rem 1rem;
