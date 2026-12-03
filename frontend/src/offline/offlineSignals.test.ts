@@ -198,3 +198,89 @@ describe("US-30 legacy copies", () => {
     expect(readRecipes()?.data).toEqual([TOMATENREIS]);
   });
 });
+
+describe("US-30 pending server logout: login and error handling", () => {
+  const PENDING_KEY = "jausi.logout.pending";
+
+  function calls(): string[] {
+    return requestMock.mock.calls.map(([method, path]) => `${method} ${path}`);
+  }
+
+  function httpError(status: number): never {
+    return {
+      ok: false,
+      kind: "error",
+      status,
+      error: { code: "UNKNOWN", fields: [] },
+    } as never;
+  }
+
+  async function logoutOffline() {
+    const session = useSession();
+    session.email.value = ANNA;
+    requestMock.mockResolvedValueOnce({ ok: false, kind: "offline" } as never);
+    await session.logout();
+    requestMock.mockReset();
+    return session;
+  }
+
+  it.each([
+    ["login", (s: ReturnType<typeof useSession>) => s.login(ANNA, "secret123")],
+    [
+      "register",
+      (s: ReturnType<typeof useSession>) => s.register(ANNA, "secret123"),
+    ],
+  ])(
+    "a successful %s clears the marker, so load sends no DELETE",
+    async (_n, act) => {
+      const session = await logoutOffline();
+      requestMock.mockResolvedValueOnce({
+        ok: true,
+        data: { email: ANNA },
+      } as never);
+      await act(session);
+      expect(storage.data.has(PENDING_KEY)).toBe(false);
+      requestMock.mockReset();
+      requestMock.mockResolvedValue({
+        ok: true,
+        data: { email: ANNA },
+      } as never);
+
+      await session.load();
+
+      expect(calls()).toEqual(["get /session"]);
+      expect(session.email.value).toBe(ANNA);
+    },
+  );
+
+  it.each([400, 403, 404, 500])(
+    "a pending DELETE failing with %i clears the marker and load continues with GET",
+    async (status) => {
+      const session = await logoutOffline();
+      requestMock.mockResolvedValueOnce(httpError(status));
+      requestMock.mockResolvedValueOnce({
+        ok: true,
+        data: { email: ANNA },
+      } as never);
+
+      await session.load();
+
+      expect(calls()).toEqual(["delete /session", "get /session"]);
+      expect(storage.data.has(PENDING_KEY)).toBe(false);
+    },
+  );
+
+  it.each([502, 503, 504])(
+    "a pending DELETE answered with proxy status %i keeps the marker",
+    async (status) => {
+      const session = await logoutOffline();
+      requestMock.mockResolvedValueOnce(httpError(status));
+
+      await session.load();
+
+      expect(calls()).toEqual(["delete /session"]);
+      expect(storage.data.has(PENDING_KEY)).toBe(true);
+      expect(session.email.value).toBeNull();
+    },
+  );
+});
