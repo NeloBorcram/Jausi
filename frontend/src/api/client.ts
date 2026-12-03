@@ -146,6 +146,8 @@ async function readError(response: Response): Promise<ApiError> {
 export async function request<P extends PathWith<M>, M extends Method>(
   method: M,
   path: P,
+  // `{}` is intentional: the conditional type tests whether all options are optional.
+  // eslint-disable-next-line @typescript-eslint/no-empty-object-type
   ...[options]: {} extends RequestOptions<P, M>
     ? [options?: RequestOptions<P, M>]
     : [options: RequestOptions<P, M>]
