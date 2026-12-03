@@ -122,3 +122,59 @@ describe("connection events", () => {
     expect(isOffline.value).toBe(false);
   });
 });
+
+describe("overlapping reconnect attempts: only the latest decides", () => {
+  /** The first request waits for the test; every later one gets `later`. */
+  function firstRequestPending(later: "reachable" | "unreachable") {
+    let settleFirst!: (ok: boolean) => void;
+    const first = new Promise<Response>((resolve, reject) => {
+      settleFirst = (ok) =>
+        ok
+          ? resolve(Response.json([], { status: 200 }))
+          : reject(new TypeError("Failed to fetch"));
+    });
+    fetchMock.mockImplementationOnce(() => first);
+    fetchMock.mockImplementation(async () => {
+      if (later === "unreachable") throw new TypeError("Failed to fetch");
+      return Response.json([], { status: 200 });
+    });
+    return settleFirst;
+  }
+
+  /** online → attempt A hangs; offline; online → attempt B. */
+  async function twoAttempts(): Promise<void> {
+    stops.push(
+      onReconnect(async () => {
+        await request("get", "/pantry");
+      }),
+    );
+    target.dispatchEvent(new Event("offline"));
+    target.dispatchEvent(new Event("online"));
+    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    target.dispatchEvent(new Event("offline"));
+    target.dispatchEvent(new Event("online"));
+    await settle();
+  }
+
+  it("an older attempt that fails late does not bring the banner back", async () => {
+    const settleA = firstRequestPending("reachable");
+    await twoAttempts();
+
+    settleA(false);
+    await settle();
+
+    await vi.waitFor(() => expect(isOffline.value).toBe(false));
+    expect(writesBlocked.value).toBe(false);
+  });
+
+  it("an older attempt that succeeds late does not hide the banner when the latest failed", async () => {
+    const settleA = firstRequestPending("unreachable");
+    await twoAttempts();
+
+    settleA(true);
+    await settle();
+
+    expect(isOffline.value).toBe(true);
+    expect(writesBlocked.value).toBe(true);
+  });
+});
