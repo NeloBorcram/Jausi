@@ -6,7 +6,7 @@ Alle Fragen, die das Team gemeinsam entscheiden muss, stehen nur hier; die ander
 
 | # | Frage | Zuständig | Frist |
 | --- | --- | --- | --- |
-| T17 | Bestätigt das Team, dass die Login-Sperre zum MVP gehört ([ADR-0007](../adr/0007-login-sperre.md))? | alle | 09.12.2026 |
+| T17 | Bestätigt das Team, dass die Login-Sperre zum MVP gehört ([ADR-0007](../adr/0007-login-sperre.md))? | alle | 07.12.2026 |
 
 Neue Fragen mit der nächsten freien Nummer (T18) eintragen.
 
