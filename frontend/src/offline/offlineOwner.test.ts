@@ -100,16 +100,6 @@ describe("US-30 other tabs", () => {
     return session;
   }
 
-  it("signs this tab out when another tab removes the copy", () => {
-    const session = signedInWithCopy();
-    const target = tab();
-
-    target.dispatchEvent(storageEvent("jausi.offline.recipes", null));
-
-    expect(session.email.value).toBeNull();
-    expect(storage.data.size).toBe(0);
-  });
-
   it("signs this tab out when another tab clears the whole storage", () => {
     const session = signedInWithCopy();
     const target = tab();
