@@ -46,6 +46,11 @@ async function removeAndFocus(ingredientId: number): Promise<void> {
   (button ?? addField.value?.$el.querySelector("input"))?.focus();
 }
 
+async function save(ingredient: { id: number; name: string }) {
+  await add(ingredient);
+  return failure.value === null;
+}
+
 function alreadyThere(ingredient: { id: number; name: string }) {
   return items.value.some((item) => item.ingredientId === ingredient.id)
     ? t("pantry.alreadyThere", { name: ingredient.name })
@@ -68,7 +73,7 @@ async function undoAndFocus(): Promise<void> {
     class="pantry-add"
     :placeholder="t('pantry.add')"
     :refusal="alreadyThere"
-    @select="add"
+    :save="save"
   />
   <p v-if="loading" role="status">{{ t("status.loading") }}</p>
   <p v-if="failure" role="alert">{{ errorText(failure) }}</p>
