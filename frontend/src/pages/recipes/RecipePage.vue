@@ -3,6 +3,7 @@ import { onMounted } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
 import { errorText } from "../../i18n";
+import { useRecipeMatching } from "../../matching/useMatching";
 import { useRecipeDetail } from "../../recipes/useRecipeDetail";
 
 const { t } = useI18n();
@@ -17,7 +18,11 @@ const {
   cancelDelete,
   confirmDelete,
 } = useRecipeDetail(id);
-onMounted(load);
+const matching = useRecipeMatching(id);
+onMounted(() => {
+  void load();
+  void matching.load();
+});
 
 async function remove(): Promise<void> {
   if (await confirmDelete()) await router.push({ name: "archive" });
@@ -26,6 +31,9 @@ async function remove(): Promise<void> {
 
 <template>
   <p v-if="failure" role="alert">{{ errorText(failure) }}</p>
+  <p v-if="matching.failure.value && !failure" role="alert">
+    {{ errorText(matching.failure.value) }}
+  </p>
   <template v-if="recipe">
     <h1>{{ recipe.name }}</h1>
     <h2>{{ t("recipes.detail.ingredients") }}</h2>
@@ -37,6 +45,20 @@ async function remove(): Promise<void> {
         }}</template>
       </li>
     </ul>
+    <template v-if="matching.matched.value?.missingCount != null">
+      <p v-if="matching.allPresent.value">{{ t("matching.allPresent") }}</p>
+      <template v-else>
+        <h2>{{ t("matching.missingIngredients") }}</h2>
+        <ul>
+          <li
+            v-for="item in matching.matched.value.missingIngredients"
+            :key="item.ingredientId"
+          >
+            {{ item.name }}
+          </li>
+        </ul>
+      </template>
+    </template>
     <h2>{{ t("recipes.detail.instructions") }}</h2>
     <p class="recipe-instructions">{{ recipe.instructions }}</p>
     <p v-if="!confirmingDelete">
