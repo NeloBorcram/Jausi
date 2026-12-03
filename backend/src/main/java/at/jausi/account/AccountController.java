@@ -2,6 +2,7 @@ package at.jausi.account;
 
 import at.jausi.account.AccountService.EmailAlreadyRegisteredException;
 import at.jausi.account.AccountService.WrongPasswordException;
+import at.jausi.security.LoginAttempts;
 import at.jausi.security.SessionLogin;
 import at.jausi.web.ApiError;
 import at.jausi.web.ApiException;
@@ -12,9 +13,14 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.Size;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataAccessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.AuthenticationServiceException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -29,11 +35,18 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api")
 class AccountController {
+    private static final Logger LOG = LoggerFactory.getLogger(AccountController.class);
+    private static final int MAX_PASSWORD_BYTES = 72;
+    private static final int MAX_EMAIL_LENGTH = 254;
+
     private final AccountService accountService;
     private final CurrentAccount currentAccount;
     private final SessionLogin sessionLogin;
+    private final LoginAttempts loginAttempts;
 
-    AccountController(AccountService accountService, CurrentAccount currentAccount, SessionLogin sessionLogin) {
+    AccountController(AccountService accountService, CurrentAccount currentAccount, SessionLogin sessionLogin,
+            LoginAttempts loginAttempts) {
+        this.loginAttempts = loginAttempts;
         this.accountService = accountService;
         this.currentAccount = currentAccount;
         this.sessionLogin = sessionLogin;
@@ -57,14 +70,43 @@ class AccountController {
     }
 
     @PostMapping("/session")
-    AccountResponse login(@RequestBody Credentials credentials, HttpServletRequest request,
+    ResponseEntity<?> login(@RequestBody Credentials credentials, HttpServletRequest request,
             HttpServletResponse response) {
-        try {
-            return new AccountResponse(
-                sessionLogin.login(credentials.email(), credentials.password(), request, response).getName());
-        } catch (AuthenticationException exception) {
-            throw new ApiException(HttpStatus.UNAUTHORIZED, "LOGIN_FAILED", "Login failed.", List.of());
+        String email = credentials.email();
+        String password = credentials.password();
+        if (email == null || email.length() > MAX_EMAIL_LENGTH) {
+            // Never an account; do not keep state for it and do not call the authentication manager.
+            throw loginFailed();
         }
+        String ip = request.getRemoteAddr();
+        long retryAfter = loginAttempts.tryAcquire(email, ip);
+        if (retryAfter > 0) {
+            return ApiException.tooManyAttempts().toResponse(retryAfter);
+        }
+        // BCrypt only accepts 72 bytes; longer passwords can never be correct (see Credentials).
+        // The reservation made above stays counted as a failure.
+        if (password == null || password.length() > MAX_PASSWORD_BYTES
+                || password.getBytes(StandardCharsets.UTF_8).length > MAX_PASSWORD_BYTES) {
+            throw loginFailed();
+        }
+        try {
+            String name = sessionLogin.login(email, password, request, response).getName();
+            loginAttempts.release(email, ip);
+            return ResponseEntity.ok(new AccountResponse(name));
+        } catch (AuthenticationServiceException | DataAccessException exception) {
+            // Not a wrong password (e.g. the database is down): do not count it, answer 500.
+            loginAttempts.cancel(email, ip);
+            // No cause attached: Spring Security would find the AuthenticationException in the cause
+            // chain and answer 401 instead.
+            LOG.error("Authentication unavailable", exception);
+            throw new IllegalStateException("Authentication is unavailable");
+        } catch (AuthenticationException exception) {
+            throw loginFailed();
+        }
+    }
+
+    private static ApiException loginFailed() {
+        return new ApiException(HttpStatus.UNAUTHORIZED, "LOGIN_FAILED", "Login failed.", List.of());
     }
 
     @GetMapping("/session")
@@ -91,14 +133,17 @@ class AccountController {
 
     /** Registration and login data; the e-mail is normalized on arrival. Validated only for registration. */
     record Credentials(
-        @NotBlank(message = "REQUIRED") @Email(message = "INVALID_EMAIL") String email,
-        @NotEmpty(message = "REQUIRED") @Size(min = 8, message = "TOO_SHORT") String password) {
+        @NotBlank(message = "REQUIRED") @Email(message = "INVALID_EMAIL")
+        @Size(max = 254, message = "TOO_LONG") String email,
+        @NotEmpty(message = "REQUIRED") @Size(min = 8, message = "TOO_SHORT")
+        @Size(max = 64, message = "TOO_LONG") @MaxUtf8Bytes(72) String password) {
         Credentials {
             email = Account.normalizeEmail(email);
         }
     }
 
-    record PasswordConfirmation(@NotEmpty(message = "REQUIRED") String password) {
+    record PasswordConfirmation(
+        @NotEmpty(message = "REQUIRED") @MaxUtf8Bytes(72) String password) {
     }
 
     record AccountResponse(String email) {
