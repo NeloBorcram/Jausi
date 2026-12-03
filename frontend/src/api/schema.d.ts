@@ -117,7 +117,7 @@ export interface paths {
     put?: never;
     /**
      * Log in
-     * @description E-mail and password are not validated here. Values that cannot belong to an account (e-mail longer than 254 characters, password longer than 72 bytes in UTF-8) answer 401 like wrong credentials.
+     * @description E-mail and password are not validated here. Values that cannot belong to an account (e-mail longer than 254 characters, password longer than 72 bytes in UTF-8) answer 401 like wrong credentials. 400 only for a body that is not valid JSON.
      */
     post: {
       parameters: {
