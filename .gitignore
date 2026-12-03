@@ -35,3 +35,7 @@ target/
 *.tfstate.*
 *.tfvars
 !*.tfvars.example
+
+# Playwright
+frontend/test-results/
+frontend/playwright-report/
