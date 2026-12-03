@@ -106,3 +106,69 @@ test("a second removal replaces the undo bar; undo restores only the last one", 
 
   await expect(chips(page)).toHaveText([/Reis/, /Tomate/]);
 });
+
+const removeButton = (page: Page, name: string) =>
+  page.getByRole("button", { name: `${name} entfernen` });
+
+test("after removing a chip the focus moves to the next chip's remove button", async ({
+  page,
+}) => {
+  await pantryWith(page, ["Butter", "Reis", "Tomate"]);
+
+  await removeButton(page, "Reis").click();
+
+  await expect(removeButton(page, "Tomate")).toBeFocused();
+});
+
+test("after removing the last chip the focus moves to the previous chip's remove button", async ({
+  page,
+}) => {
+  await pantryWith(page, ["Butter", "Reis", "Tomate"]);
+
+  await removeButton(page, "Tomate").click();
+
+  await expect(removeButton(page, "Reis")).toBeFocused();
+});
+
+test("after removing the only chip the focus moves to the ingredient input", async ({
+  page,
+}) => {
+  await pantryWith(page, ["Reis"]);
+
+  await removeButton(page, "Reis").click();
+
+  await expect(page.getByRole("combobox", { name: "Zutat" })).toBeFocused();
+});
+
+test("after undo the focus moves to the restored chip's remove button", async ({
+  page,
+}) => {
+  await pantryWith(page, ["Butter", "Reis", "Tomate"]);
+  await removeButton(page, "Reis").click();
+
+  await undoBar(page).getByRole("button", { name: "Rückgängig" }).click();
+
+  await expect(removeButton(page, "Reis")).toBeFocused();
+});
+
+test("a live region for the undo message exists before any removal and only its text changes", async ({
+  page,
+}) => {
+  await pantryWith(page, ["Karotte", "Reis"]);
+  const regions = page.locator('[role="status"]');
+  await expect(regions.filter({ hasText: "entfernt" })).toHaveCount(0);
+  // Mark every live region present before the removal; a region inserted later carries no mark.
+  const marked = await regions.evaluateAll((els) => {
+    els.forEach((el) => el.setAttribute("data-before-removal", ""));
+    return els.length;
+  });
+  expect(marked).toBeGreaterThanOrEqual(1);
+
+  await removeButton(page, "Karotte").click();
+
+  await expect(
+    page
+      .locator('[role="status"][data-before-removal]')
+      .filter({ hasText: "Karotte entfernt" }),
+  ).toHaveCount(1);
+});
