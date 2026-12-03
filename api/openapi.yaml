@@ -84,8 +84,10 @@ paths:
               schema: { $ref: '#/components/schemas/Error' }
         '429':
           description: >-
-            Five failed logins for this e-mail address from this client within 15 minutes; further
-            attempts are refused for 15 minutes, even with the right password (code TOO_MANY_ATTEMPTS).
+            Five failed logins for this e-mail address from this client, or twenty from all clients,
+            within 15 minutes; further attempts are refused for 15 minutes, even with the right
+            password (code TOO_MANY_ATTEMPTS). Client addresses can be forged, so the per-address
+            limit alone is not relied on.
           headers:
             Retry-After:
               description: Seconds until the next attempt is allowed.
