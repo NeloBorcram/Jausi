@@ -1,4 +1,4 @@
-package at.jausi.config;
+package at.jausi.web;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import java.util.List;

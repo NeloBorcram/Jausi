@@ -1,4 +1,4 @@
-package at.jausi.config;
+package at.jausi.web;
 
 import java.util.List;
 import org.springframework.http.HttpStatus;
@@ -18,7 +18,7 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 class ApiExceptionHandler {
     @ExceptionHandler
     ResponseEntity<ApiError> handle(ApiException exception) {
-        return ResponseEntity.status(exception.status()).body(exception.body());
+        return exception.toResponse();
     }
 
     @ExceptionHandler

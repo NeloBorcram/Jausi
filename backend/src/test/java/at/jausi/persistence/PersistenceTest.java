@@ -58,7 +58,7 @@ class PersistenceTest {
 
         assertThat(ingredients.count()).isEqualTo(expected);
         assertThat(ingredients.findById(1L)).map(Ingredient::getName).contains("Tomate");
-        assertThat(ingredients.findAllByOrderByNameAsc()).hasSize((int) expected);
+        assertThat(ingredients.findAllSortedByName()).hasSize((int) expected);
     }
 
     @Test

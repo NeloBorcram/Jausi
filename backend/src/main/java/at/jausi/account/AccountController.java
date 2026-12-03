@@ -1,7 +1,10 @@
 package at.jausi.account;
 
-import at.jausi.config.ApiException;
-import at.jausi.config.SessionLogin;
+import at.jausi.account.AccountService.EmailAlreadyRegisteredException;
+import at.jausi.account.AccountService.WrongPasswordException;
+import at.jausi.security.SessionLogin;
+import at.jausi.web.ApiError;
+import at.jausi.web.ApiException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
@@ -11,8 +14,10 @@ import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.Size;
 import java.util.List;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -71,6 +76,17 @@ class AccountController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void logout(HttpServletRequest request, HttpServletResponse response) {
         sessionLogin.logout(request, response);
+    }
+
+    /** Translates the service's domain errors into the contract's error codes. */
+    @ExceptionHandler
+    ResponseEntity<ApiError> handle(EmailAlreadyRegisteredException exception) {
+        return ApiException.conflict(exception.getMessage()).toResponse();
+    }
+
+    @ExceptionHandler
+    ResponseEntity<ApiError> handle(WrongPasswordException exception) {
+        return ApiException.validation("password", "WRONG_PASSWORD").toResponse();
     }
 
     /** Registration and login data; the e-mail is normalized on arrival. Validated only for registration. */
