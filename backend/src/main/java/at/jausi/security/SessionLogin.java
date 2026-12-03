@@ -42,7 +42,10 @@ public class SessionLogin {
         this.sessionStrategy = new CompositeSessionAuthenticationStrategy(List.of(
             new ChangeSessionIdAuthenticationStrategy(), new CsrfAuthenticationStrategy(csrfTokens)));
         // A new token instead of none: the web app stays on the page and may log in again right
-        // away, without a request that would fetch a token first.
+        // away, without a request that would fetch a token first. Spring's SPA guidance clears the
+        // token on logout and loads a new one with the next request; issuing it right away is the
+        // same token rotation, only earlier.
+        // Source: https://docs.spring.io/spring-security/reference/servlet/exploits/csrf.html#csrf-integration-javascript-spa
         LogoutHandler renewCsrfToken = (request, response, authentication) ->
             csrfTokens.saveToken(csrfTokens.generateToken(request), request, response);
         this.logoutHandler = new CompositeLogoutHandler(renewCsrfToken, new SecurityContextLogoutHandler());
