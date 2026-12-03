@@ -8,7 +8,7 @@ Termine laut Kursplan, keine bestätigten Fristen.
 | --- | --- | --- | --- |
 | [1 – Project Definition & Requirements](#phase-1--project-definition--requirements) | 14.10.2026 | ✅ am 13.11.2026 | abgeschlossen, vom Team bestätigt |
 | [2 – Architecture & Design](#phase-2--architecture--design) | 09.11.2026 | ✅ am 13.11.2026 | Deliverables vorhanden; Teamentscheidungen am 02.12.2026 getroffen (ADR-0002 bis ADR-0005) |
-| [3 – AI-assisted/driven Implementation](#phase-3--ai-assisteddriven-implementation) | 23.11.2026 | ✅ am 23.11.2026, am 02.12.2026 mit Moodle abgeglichen | Fundament, US-13, US-31 gemergt ([#17](https://github.com/NeloBorcram/Jausi/issues/17)) |
+| [3 – AI-assisted/driven Implementation](#phase-3--ai-assisteddriven-implementation) | 23.11.2026 | ✅ am 23.11.2026, am 02.12.2026 mit Moodle abgeglichen | alle Must-Stories gemergt; offen: Platzhalter der Rechtstexte ([#36](https://github.com/NeloBorcram/Jausi/issues/36)), Azure-Deployment ([#27](https://github.com/NeloBorcram/Jausi/issues/27)) |
 | [4 – Quality Assurance & Testing](#phase-4--quality-assurance--testing) | 09.12.2026 | ⏳ noch nicht veröffentlicht | – |
 | [5 – Evaluation & Reflection](#phase-5--evaluation--reflection) | 21.12.2026 | ⏳ noch nicht veröffentlicht | – |
 
@@ -63,9 +63,9 @@ Jede Phase wird in Moodle eigens abgegeben. AI-Einsatz im Team protokolliert [ai
 
 | Datei/Abgabe | verlangt | wo im Repo / Stand |
 | --- | --- | --- |
-| Quellcode | im Repository, ausführbares MVP | Grundgerüst vorhanden, Must-Stories offen |
+| Quellcode | im Repository, ausführbares MVP | MVP mit allen Must-Stories, lokal lauffähig |
 | `README.md` | Installation, Konfiguration, Start | [README](../../README.md) |
-| `docs/implementation.md` | Überblick, technische Entscheidungen | Entwurf in [implementation.md](../implementation.md) |
+| `docs/implementation.md` | Überblick, technische Entscheidungen | [implementation.md](../implementation.md) |
 | `docs/ai-usage.md` | ausgewählte AI-Beiträge | [ai-usage.md](../ai-usage.md) |
 
 - Zentrale Must-Funktionen umgesetzt und demonstrierbar.

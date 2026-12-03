@@ -71,6 +71,7 @@ Der MVP umfasst Konto, Vorrat, Rezeptarchiv und Matching mit fehlenden Zutaten. 
 | Phase 2: Datenmodell | [datenmodell.md](docs/datenmodell.md) |
 | Phase 2: API-Design | [api.md](docs/api.md), [openapi.yaml](api/openapi.yaml) |
 | Phase 3: Implementierung, Einrichtung, Azure | [implementation.md](docs/implementation.md) |
+| Tests und Quality Gates | [testing.md](docs/testing.md) |
 
 Ergänzend: [Personas](docs/personas.md), [Branding](docs/branding.md), [Datenschutzerklärung und Impressum](frontend/src/legal/). Team-interne Dokumente liegen in [docs/team/](docs/team/), feste Prompts in [.agents/skills/](.agents/skills/). Der Backlog steht in den [Issues](https://github.com/NeloBorcram/Jausi/issues).
 
@@ -106,7 +107,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\build.ps1
 java -jar .\backend\target\jausi-0.0.1-SNAPSHOT.jar
 ```
 
-Danach [localhost:8080](http://localhost:8080) öffnen. Details, Konfiguration und Fehlerbehebung: [Einrichtung für das Team](docs/implementation.md#einrichtung-für-das-team).
+Danach [localhost:8080](http://localhost:8080) öffnen. Details, Konfiguration und Fehlerbehebung: [Einrichtung](docs/implementation.md#einrichtung-für-das-team).
 
 ## Projektstand
 

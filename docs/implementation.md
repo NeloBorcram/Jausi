@@ -1,6 +1,6 @@
 # Implementierung
 
-> **Kurzfassung:** Spring Boot und Vue, ausgeliefert als ein JAR. Persistenz, Matching und Frontend-Gerüst stehen; die Must-Stories folgen. Grundlage sind [architecture.md](architecture.md) und der API-Vertrag.
+> **Kurzfassung:** Spring Boot und Vue, ausgeliefert als ein JAR. Einrichtung, Aufbau, Datenbank, Azure. Grundlage sind [architecture.md](architecture.md) und der API-Vertrag; Stand in [kursvorgaben.md](team/kursvorgaben.md).
 
 ## Einrichtung für das Team
 
@@ -69,7 +69,7 @@ Texte der Oberfläche stehen in `frontend/src/i18n/locales/`, Deutsch in `de.jso
 | --- | --- |
 | `frontend/` | Vue 3.5.46, TypeScript 5.9.3, Vite, vue-router, vue-i18n; Typen aus dem API-Vertrag mit openapi-typescript, Mock mit Prism. TypeScript 7 war mit vue-tsc nicht kompatibel. |
 | `backend/` | Java-21-Ziel, Spring Boot 4.2.0, Starter: MVC, Security (Sitzung, CSRF), Actuator (nur Health), Validation; Data JPA, Flyway, Session JDBC mit PostgreSQL; Testcontainers. |
-| Prüfwerkzeuge | Prettier; Vitest und Spring-Test-Starter prüfen Erreichbarkeit und sichere Standardgrenzen. Tests entstehen vor dem Code. |
+| Prüfwerkzeuge | Prettier, ESLint, Vitest, JUnit mit JaCoCo, Playwright mit axe-core; siehe [testing.md](testing.md). |
 | `compose.yml` | PostgreSQL-Container für die Entwicklung (`dev`). Vor `docker compose --profile database up -d` ein lokales `POSTGRES_PASSWORD` setzen. |
 
 Das JAR braucht PostgreSQL (Verbindung über `SPRING_DATASOURCE_*`); es gibt keine Demo-Anmeldung.
@@ -82,6 +82,7 @@ CSRF nach SPA-Muster von Spring Security; das Konto liefert `CurrentAccount`.
 - Die Testdaten aus `data/test/` lädt das Backend nur mit `dev`.
 - Flyway legt Schema und Zutatenkatalog an; `scripts/generate-ingredient-catalog.py` erzeugt die Katalog-Migration aus `data/seed/ingredients.csv`.
 - Backend-Tests starten PostgreSQL per Testcontainers und brauchen ein laufendes Docker.
+- Quelle der Sitzungstabellen in `V1__schema.sql` (Migration wegen Prüfsumme unverändert): [Spring Session](https://github.com/spring-projects/spring-session/blob/main/spring-session-jdbc/src/main/resources/org/springframework/session/jdbc/schema-postgresql.sql).
 
 ## Azure und Releases
 
@@ -105,11 +106,4 @@ Schritte 1 und 2 erledigt nach dem Hosting-Deployment `scripts/configure-release
 
 **Rollback:** ein geprüftes JAR aus den CI-Artefakten erneut deployen; Nutzerdaten bleiben unverändert. `jausi.at` bleibt bis zu einem DNS-/TLS-Plan bei GitHub Pages.
 
-## Prüfung
-
-- Backend: 48 Tests erfolgreich, alle gegen PostgreSQL per Testcontainers.
-- Frontend: 52 Tests (Matching, API-Client, Router, Sprachdateien, Health), TypeScript-Prüfung und Produktionsbuild erfolgreich.
-- Lokaler JAR-Smoke-Test: Vue-Seite, Maskottchen und Healthcheck erfolgreich, ohne Fachfunktion.
-- Azure: B1 in Germany West Central hat Quote 0; auch F1 hat in allen fünf erlaubten Regionen keine Quote. Es existieren nur `rg-jausi-app` und zwei Managed Identities.
-
-Nächster Schritt: Quotenerhöhung oder anderes Abonnement (T7). F1 kann keine eigene Domain und schläft ein.
+**Stand in Azure:** B1 in Germany West Central hat Quote 0; auch F1 hat in allen fünf erlaubten Regionen keine Quote. Es existieren nur `rg-jausi-app` und zwei Managed Identities. Nächster Schritt: Quotenerhöhung oder anderes Abonnement (T7). F1 kann keine eigene Domain und schläft ein.
