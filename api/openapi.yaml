@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Jausi API
-  version: 0.3.0
+  version: 0.4.0
   description: >-
     Contract for the MVP interfaces. Rules, rationale and story references are documented
     in docs/api.md (German). All endpoints except registration and login require a valid
@@ -330,18 +330,20 @@ components:
       required: [ingredientId]
       properties:
         ingredientId: { type: integer }
-        quantity: { type: [string, 'null'] }
+        quantity: { type: [string, 'null'], maxLength: 50 }
     RecipeInput:
       type: object
       required: [name, ingredients, instructions]
       description: Valid according to the domain rules in docs/requirements.md.
       properties:
-        name: { type: string, minLength: 1 }
+        name: { type: string, minLength: 1, maxLength: 100 }
         ingredients:
           type: array
           minItems: 1
+          maxItems: 50
+          description: More than 50 is TOO_MANY on field ingredients.
           items: { $ref: '#/components/schemas/RecipeIngredientInput' }
-        instructions: { type: string, minLength: 1 }
+        instructions: { type: string, minLength: 1, maxLength: 10000 }
     Recipe:
       type: object
       required: [id, name, ingredients, instructions]
@@ -358,7 +360,8 @@ components:
       description: >-
         Language-neutral error. The web app shows a translated message for `code` and, per field,
         for `reason` (NFR-04, ADR-0006). `message` is an English hint for developers only and is
-        never shown to users.
+        never shown to users. Unexpected server errors answer 500 in this format with code INTERNAL
+        and no details.
       properties:
         error:
           type: object
@@ -366,7 +369,7 @@ components:
           properties:
             code:
               type: string
-              enum: [VALIDATION, UNAUTHENTICATED, LOGIN_FAILED, TOO_MANY_ATTEMPTS, FORBIDDEN, NOT_FOUND, CONFLICT]
+              enum: [VALIDATION, UNAUTHENTICATED, LOGIN_FAILED, TOO_MANY_ATTEMPTS, FORBIDDEN, NOT_FOUND, CONFLICT, INTERNAL]
             message: { type: string }
             fields:
               type: array
@@ -378,7 +381,7 @@ components:
                   field: { type: string }
                   reason:
                     type: string
-                    enum: [REQUIRED, INVALID_EMAIL, TOO_SHORT, TOO_LONG, DUPLICATE, NOT_IN_CATALOG, WRONG_PASSWORD, ALREADY_EXISTS]
+                    enum: [REQUIRED, INVALID_EMAIL, TOO_SHORT, TOO_LONG, TOO_MANY, DUPLICATE, NOT_IN_CATALOG, WRONG_PASSWORD, ALREADY_EXISTS]
       example:
         error:
           code: VALIDATION

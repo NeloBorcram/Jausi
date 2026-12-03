@@ -146,7 +146,7 @@ export interface paths {
             "application/json": components["schemas"]["Error"];
           };
         };
-        /** @description Five failed logins for this e-mail address from this client within 15 minutes; further attempts are refused for 15 minutes, even with the right password (code TOO_MANY_ATTEMPTS). */
+        /** @description Five failed logins for this e-mail address from this client, or twenty from all clients, within 15 minutes; further attempts are refused for 15 minutes, even with the right password (code TOO_MANY_ATTEMPTS). Client addresses can be forged, so the per-address limit alone is not relied on. If the server cannot track more e-mail addresses (flooding), new login attempts are refused the same way until entries expire. */
         429: {
           headers: {
             /** @description Seconds until the next attempt is allowed. */
@@ -568,6 +568,7 @@ export interface components {
     /** @description Valid according to the domain rules in docs/requirements.md. */
     RecipeInput: {
       name: string;
+      /** @description More than 50 is TOO_MANY on field ingredients. */
       ingredients: components["schemas"]["RecipeIngredientInput"][];
       instructions: string;
     };
@@ -578,7 +579,7 @@ export interface components {
       instructions: string;
     };
     /**
-     * @description Language-neutral error. The web app shows a translated message for `code` and, per field, for `reason` (NFR-04, ADR-0006). `message` is an English hint for developers only and is never shown to users.
+     * @description Language-neutral error. The web app shows a translated message for `code` and, per field, for `reason` (NFR-04, ADR-0006). `message` is an English hint for developers only and is never shown to users. Unexpected server errors answer 500 in this format with code INTERNAL and no details.
      * @example {
      *       "error": {
      *         "code": "VALIDATION",
@@ -602,7 +603,8 @@ export interface components {
           | "TOO_MANY_ATTEMPTS"
           | "FORBIDDEN"
           | "NOT_FOUND"
-          | "CONFLICT";
+          | "CONFLICT"
+          | "INTERNAL";
         message?: string;
         /** @description Affected field and reason for input errors (NFR-04). */
         fields?: {
@@ -613,6 +615,7 @@ export interface components {
             | "INVALID_EMAIL"
             | "TOO_SHORT"
             | "TOO_LONG"
+            | "TOO_MANY"
             | "DUPLICATE"
             | "NOT_IN_CATALOG"
             | "WRONG_PASSWORD"
