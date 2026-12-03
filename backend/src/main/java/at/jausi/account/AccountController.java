@@ -15,8 +15,12 @@ import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.Size;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataAccessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.AuthenticationServiceException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -31,6 +35,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api")
 class AccountController {
+    private static final Logger LOG = LoggerFactory.getLogger(AccountController.class);
     private static final int MAX_PASSWORD_BYTES = 72;
     private static final int MAX_EMAIL_LENGTH = 254;
 
@@ -88,6 +93,13 @@ class AccountController {
             String name = sessionLogin.login(email, password, request, response).getName();
             loginAttempts.release(email, ip);
             return ResponseEntity.ok(new AccountResponse(name));
+        } catch (AuthenticationServiceException | DataAccessException exception) {
+            // Not a wrong password (e.g. the database is down): do not count it, answer 500.
+            loginAttempts.cancel(email, ip);
+            // No cause attached: Spring Security would find the AuthenticationException in the cause
+            // chain and answer 401 instead.
+            LOG.error("Authentication unavailable", exception);
+            throw new IllegalStateException("Authentication is unavailable");
         } catch (AuthenticationException exception) {
             throw loginFailed();
         }
@@ -131,7 +143,7 @@ class AccountController {
     }
 
     record PasswordConfirmation(
-        @NotEmpty(message = "REQUIRED") @Size(max = 64, message = "TOO_LONG") @MaxUtf8Bytes(72) String password) {
+        @NotEmpty(message = "REQUIRED") @MaxUtf8Bytes(72) String password) {
     }
 
     record AccountResponse(String email) {

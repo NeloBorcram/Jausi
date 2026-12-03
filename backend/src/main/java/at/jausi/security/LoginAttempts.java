@@ -7,6 +7,8 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicReference;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 /**
@@ -19,15 +21,17 @@ import org.springframework.stereotype.Component;
  * {@link ConcurrentHashMap#compute}, so concurrent requests cannot exceed a limit. A successful
  * login gives the reservation back ({@link #release}); a failed one simply stays counted.
  *
- * <p>State is in memory (single instance). Each map holds at most {@value #MAX_ENTRIES} entries;
- * when the per-client map is full, only the per-e-mail counter applies to new clients.
+ * <p>State is in memory (single instance). Each map holds at most {@code jausi.login-attempts.max-entries} entries
+ * (default {@value #DEFAULT_MAX_ENTRIES}). When the per-client map is full, only the per-e-mail
+ * counter applies to new clients. When the per-e-mail map is full, logins for e-mails that are
+ * not tracked yet are refused (fail closed) until entries expire.
  * Callers must pass e-mails of at most 254 characters, which bounds the key size.
  */
 @Component
 public class LoginAttempts {
     static final int MAX_PER_CLIENT = 5;
     static final int MAX_PER_EMAIL = 20;
-    static final int MAX_ENTRIES = 10_000;
+    static final int DEFAULT_MAX_ENTRIES = 100_000;
     static final Duration WINDOW = Duration.ofMinutes(15);
     private static final Duration SWEEP_INTERVAL = Duration.ofMinutes(1);
 
@@ -35,9 +39,16 @@ public class LoginAttempts {
     private final ConcurrentHashMap<String, Entry> perClient = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<String, Entry> perEmail = new ConcurrentHashMap<>();
     private final AtomicReference<Instant> lastSweep;
+    private final int maxEntries;
 
     LoginAttempts(Clock clock) {
+        this(clock, DEFAULT_MAX_ENTRIES);
+    }
+
+    @Autowired
+    LoginAttempts(Clock clock, @Value("${jausi.login-attempts.max-entries:100000}") int maxEntries) {
         this.clock = clock;
+        this.maxEntries = maxEntries;
         this.lastSweep = new AtomicReference<>(clock.instant());
     }
 
@@ -57,17 +68,30 @@ public class LoginAttempts {
             return Math.max(clientRetry, remaining(perEmail.get(email), now));
         }
         long emailRetry = reserve(perEmail, email, MAX_PER_EMAIL, now);
+        if (emailRetry == FULL) {
+            sweep(perEmail, now);
+            emailRetry = reserve(perEmail, email, MAX_PER_EMAIL, now);
+            if (emailRetry == FULL) {
+                emailRetry = untilFirstExpiry(now);
+            }
+        }
         if (emailRetry > 0) {
-            giveBack(perClient, clientKey, true);
+            popLast(perClient, clientKey, MAX_PER_CLIENT);
             return emailRetry;
         }
         return 0;
     }
 
-    /** Gives the reservation back after a successful login. */
+    /** Gives the reservation back after a successful login: the client's failures are forgotten. */
     public void release(String email, String clientIp) {
-        giveBack(perClient, email + '\n' + clientIp, true);
-        giveBack(perEmail, email, false);
+        perClient.remove(email + '\n' + clientIp);
+        popLast(perEmail, email, MAX_PER_EMAIL);
+    }
+
+    /** Gives back exactly one reservation (the attempt was not a wrong password, e.g. an outage). */
+    public void cancel(String email, String clientIp) {
+        popLast(perClient, email + '\n' + clientIp, MAX_PER_CLIENT);
+        popLast(perEmail, email, MAX_PER_EMAIL);
     }
 
     /** Number of stored throttle entries (for tests). */
@@ -81,13 +105,17 @@ public class LoginAttempts {
         perEmail.clear();
     }
 
-    private static long reserve(ConcurrentHashMap<String, Entry> map, String key, int limit, Instant now) {
+    private static final long FULL = -1;
+
+    /** Reserves in one map; returns 0, the retry seconds, or {@link #FULL} for an untracked key. */
+    private long reserve(ConcurrentHashMap<String, Entry> map, String key, int limit, Instant now) {
         long[] retry = {0};
         map.compute(key, (k, existing) -> {
             Entry entry = existing;
             if (entry == null) {
-                if (map.size() >= MAX_ENTRIES) {
-                    return null; // map full: this key is not tracked
+                if (map.size() >= maxEntries) {
+                    retry[0] = map == perEmail ? FULL : 0; // per-client: simply not tracked
+                    return null;
                 }
                 entry = new Entry();
             }
@@ -108,17 +136,30 @@ public class LoginAttempts {
         return retry[0];
     }
 
-    private static void giveBack(ConcurrentHashMap<String, Entry> map, String key, boolean forget) {
+    /** Removes only the latest reservation of the key, never earlier failures. */
+    private static void popLast(ConcurrentHashMap<String, Entry> map, String key, int limit) {
         map.computeIfPresent(key, (k, entry) -> {
-            if (forget) {
-                return null;
-            }
             entry.failures.pollLast();
-            if (entry.blockedUntil != null && entry.failures.size() < MAX_PER_EMAIL) {
+            if (entry.blockedUntil != null && entry.failures.size() < limit) {
                 entry.blockedUntil = null;
             }
             return entry.failures.isEmpty() ? null : entry;
         });
+    }
+
+    /** Seconds until the entry that expires first leaves the per-e-mail store (at least 1). */
+    private long untilFirstExpiry(Instant now) {
+        Instant first = null;
+        for (Entry entry : perEmail.values()) {
+            Instant expiry = entry.expiry();
+            if (expiry != null && (first == null || expiry.isBefore(first))) {
+                first = expiry;
+            }
+        }
+        if (first == null) {
+            return 1;
+        }
+        return Math.max(1, (Duration.between(now, first).toMillis() + 999) / 1000);
     }
 
     private static long remaining(Entry entry, Instant now) {
@@ -153,6 +194,16 @@ public class LoginAttempts {
     private static final class Entry {
         final Deque<Instant> failures = new ArrayDeque<>();
         Instant blockedUntil;
+
+        /** When this entry has no effect any more, or null for an empty one. */
+        Instant expiry() {
+            Instant last = failures.peekLast();
+            if (last == null) {
+                return null;
+            }
+            Instant byWindow = last.plus(WINDOW);
+            return blockedUntil != null && blockedUntil.isAfter(byWindow) ? blockedUntil : byWindow;
+        }
 
         void dropOlderThan(Instant cutoff) {
             while (!failures.isEmpty() && failures.peekFirst().isBefore(cutoff)) {
