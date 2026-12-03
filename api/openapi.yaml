@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Jausi API
-  version: 0.4.2
+  version: 0.4.3
   description: >-
     Contract for the MVP interfaces. Rules, rationale and story references are documented
     in docs/api.md (German). All endpoints except registration and login require a valid
@@ -130,8 +130,10 @@ paths:
       tags: [Ingredients]
       summary: Ingredient suggestions from the catalog
       description: >-
-        All ingredients whose name contains the search text, case-insensitive, sorted
-        alphabetically. Without or with an empty search text the whole catalog is returned.
+        Ingredients whose name contains the search text, case-insensitive. Names that start
+        with the text, or with a word starting with it, come first; within each group
+        alphabetical. At most 20 results. Without or with an empty search text the whole
+        catalog is returned, sorted alphabetically.
         An empty list makes the web app show "ingredient not in catalog".
       parameters:
         - name: search
