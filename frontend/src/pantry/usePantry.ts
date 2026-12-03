@@ -22,6 +22,10 @@ export type Pantry = {
   /** Time of the local copy shown while offline; null when the data is live. */
   offlineSince: Ref<Date | null>;
   load: () => Promise<void>;
+  /** true while a GET /pantry is running. */
+  loading: Ref<boolean>;
+  /** Repeats the failed load ("Erneut versuchen"). */
+  retry: () => Promise<void>;
   /** PUT /pantry/{ingredientId}; idempotent. */
   add: (ingredient: { id: number; name: string }) => Promise<void>;
   /** DELETE /pantry/{ingredientId} without confirmation. */
@@ -56,7 +60,18 @@ export function usePantry(): Pantry {
     }
   }
 
+  const loading = ref(false);
+
   async function load(): Promise<void> {
+    loading.value = true;
+    try {
+      await fetchList();
+    } finally {
+      loading.value = false;
+    }
+  }
+
+  async function fetchList(): Promise<void> {
     const result = await request("get", "/pantry");
     if (!result.ok) {
       // Unreachable server: show the copy of the last connection, read-only (US-30).
@@ -114,5 +129,19 @@ export function usePantry(): Pantry {
     keepCopy();
   }
 
-  return { items, loaded, isEmpty, failure, offlineSince, load, add, remove };
+  /** Loading again is all a retry needs: GET /pantry is safe to repeat. */
+  const retry = load;
+
+  return {
+    items,
+    loaded,
+    isEmpty,
+    failure,
+    offlineSince,
+    load,
+    loading,
+    retry,
+    add,
+    remove,
+  };
 }

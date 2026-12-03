@@ -36,7 +36,8 @@ describe("router", () => {
 
   it("gives every page a title key", () => {
     const pages = router.getRoutes().filter((route) => !route.redirect);
-    expect(pages).toHaveLength(10);
+    expect(pages).toHaveLength(11);
+    expect(pages.map((route) => route.name)).toContain("not-found");
     for (const route of pages) {
       expect(route.meta.titleKey, String(route.name)).toMatch(/^pages\./);
     }

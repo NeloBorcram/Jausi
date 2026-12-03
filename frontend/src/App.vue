@@ -1,11 +1,20 @@
 <script setup lang="ts">
 import { RouterLink, RouterView } from "vue-router";
 import { useI18n } from "vue-i18n";
+import { computed } from "vue";
 import { useSession } from "./account/useSession";
-import { isOffline } from "./api/client";
+import OfflineBanner from "./offline/OfflineBanner.vue";
 
 const { t } = useI18n();
 const session = useSession();
+// Login and register only when the server said there is no session; while the state is
+// unknown (loading, offline, server error) the last known account stays in the navigation.
+const showAccount = computed(
+  () =>
+    session.state.value === "signedIn" ||
+    (session.state.value === "unknown" && session.email.value !== null),
+);
+const showLogin = computed(() => session.state.value === "signedOut");
 </script>
 
 <template>
@@ -17,10 +26,10 @@ const session = useSession();
     <nav class="main-nav" :aria-label="t('nav.main')">
       <RouterLink :to="{ name: 'pantry' }">{{ t("nav.pantry") }}</RouterLink>
       <RouterLink :to="{ name: 'archive' }">{{ t("nav.archive") }}</RouterLink>
-      <RouterLink v-if="session.email.value" :to="{ name: 'account' }">
+      <RouterLink v-if="showAccount" :to="{ name: 'account' }">
         {{ t("nav.account") }}
       </RouterLink>
-      <template v-else>
+      <template v-else-if="showLogin">
         <RouterLink :to="{ name: 'login' }">{{
           t("account.login")
         }}</RouterLink>
@@ -30,9 +39,7 @@ const session = useSession();
       </template>
     </nav>
   </header>
-  <p v-if="isOffline" class="offline" role="status">
-    {{ t("status.offline") }}
-  </p>
+  <OfflineBanner />
   <main class="content">
     <RouterView />
   </main>

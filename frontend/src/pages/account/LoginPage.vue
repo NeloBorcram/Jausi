@@ -1,12 +1,16 @@
 <script setup lang="ts">
 import { ref } from "vue";
-import { RouterLink, useRouter } from "vue-router";
+import { RouterLink, useRoute, useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
+import { afterLoginTarget } from "../../account/returnTo";
 import { useSession } from "../../account/useSession";
 import { errorText } from "../../i18n";
 
 const { t } = useI18n();
 const router = useRouter();
+const route = useRoute();
+// Set when a request answered 401 after the session had expired (see main.ts).
+const expired = route.query.expired === "1";
 const session = useSession();
 
 const email = ref("");
@@ -20,7 +24,7 @@ async function submit(): Promise<void> {
   const outcome = await session.login(email.value, password.value);
   busy.value = false;
   if (outcome.ok) {
-    await router.push({ name: "pantry" });
+    await router.push(afterLoginTarget(route.query));
   } else if (outcome.kind === "offline") {
     formError.value = errorText(outcome);
   } else {
@@ -35,6 +39,7 @@ async function submit(): Promise<void> {
 
 <template>
   <h1>{{ t("pages.login.title") }}</h1>
+  <p v-if="expired" role="status">{{ t("pages.login.expired") }}</p>
   <form novalidate @submit.prevent="submit">
     <p v-if="formError" role="alert">{{ formError }}</p>
     <p>

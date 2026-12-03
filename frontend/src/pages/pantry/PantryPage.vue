@@ -3,21 +3,35 @@ import { onMounted } from "vue";
 import { useI18n } from "vue-i18n";
 import IngredientInput from "../../components/IngredientInput.vue";
 import { errorText } from "../../i18n";
-import OfflineBanner from "../../offline/OfflineBanner.vue";
+import { useOfflineCopy } from "../../offline/offlineStatus";
 import { usePantry } from "../../pantry/usePantry";
 
 const { t } = useI18n();
-const { items, isEmpty, failure, offlineSince, load, add, remove } =
-  usePantry();
+const {
+  items,
+  loaded,
+  isEmpty,
+  failure,
+  offlineSince,
+  loading,
+  load,
+  retry,
+  add,
+  remove,
+} = usePantry();
+useOfflineCopy(() => offlineSince.value);
 
 onMounted(load);
 </script>
 
 <template>
   <h1>{{ t("pages.pantry.title") }}</h1>
-  <OfflineBanner :since="offlineSince" />
   <IngredientInput v-if="!offlineSince" @select="add" />
+  <p v-if="loading" role="status">{{ t("status.loading") }}</p>
   <p v-if="failure" role="alert">{{ errorText(failure) }}</p>
+  <p v-if="failure && !loaded && !loading">
+    <button type="button" @click="retry">{{ t("status.retry") }}</button>
+  </p>
   <template v-if="isEmpty">
     <p>{{ t("pantry.empty") }}</p>
     <p v-if="!offlineSince">{{ t("pantry.emptyAdd") }}</p>
