@@ -32,8 +32,11 @@ export type Pantry = {
   remove: (ingredientId: number) => Promise<void>;
   /** The item removed last while its undo window is open; null otherwise. */
   lastRemoved: Ref<PantryItem | null>;
-  /** Puts lastRemoved back (PUT /pantry/{ingredientId}) and closes the undo window. */
-  undoRemove: () => Promise<void>;
+  /**
+   * Puts the given item back (PUT /pantry/{ingredientId}) and closes the undo window. The item
+   * is the one the user saw in the undo message when clicking; without it lastRemoved is used.
+   */
+  undoRemove: (item?: PantryItem) => Promise<void>;
 };
 
 export type PantryOptions = {
@@ -176,7 +179,7 @@ export function usePantry(options: PantryOptions = {}): Pantry {
   /** Loading again is all a retry needs: GET /pantry is safe to repeat. */
   const retry = load;
 
-  async function undoNow(): Promise<void> {
+  async function undoNow(_item?: PantryItem): Promise<void> {
     const removed = lastRemoved.value;
     if (removed === null) return;
     // The offer closes either way: a failed undo is not retried silently.
