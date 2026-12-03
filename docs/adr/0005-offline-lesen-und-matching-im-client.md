@@ -42,7 +42,7 @@ Begründung: Die Daten für das Offline-Lesen müssen ohnehin im Browser liegen;
 - Anforderungen: US-30, FR-21 und der US-30-Teil von NFR-09 werden Must; die Offline-Einkaufsliste (US-28) bleibt später ([requirements.md](../requirements.md)).
 - Architektur: Das Modul Matching und die lokale Kopie liegen in der Web-App; das Backend enthält Konto, Zutatenkatalog, Vorrat und Rezepte ([architecture.md](../architecture.md)). ADR-0002 gilt weiter, nur die Lage des Matchings und der Offline-Umfang ändern sich.
 - API: 14 statt 15 Endpunkte ([api.md](../api.md)).
-- Risiko: Auf einem geteilten Gerät liegen Daten im Browser, bis sich die Person abmeldet oder die Sitzung abläuft. Gegenmaßnahmen: Die Kopie gehört zu einer E-Mail-Adresse, wird beim Abmelden (auch ohne Netz), bei einer neuen Anmeldung und bei einer abgelaufenen Sitzung gelöscht und ist höchstens sieben Tage alt.
+- Risiko: Auf einem geteilten Gerät liegen Daten im Browser, bis sich die Person abmeldet oder die Sitzung abläuft. Gegenmaßnahmen: Die Kopie gehört zu einer E-Mail-Adresse und ist höchstens sieben Tage alt. Gelöscht wird sie beim Abmelden, auch ohne Netz (die Server-Abmeldung folgt beim nächsten Start), bei einer neuen Anmeldung, bei abgelaufener Sitzung und beim Abmelden in einem anderen Tab.
 - Restrisiko (Roger, 03.12.2026): Schließt jemand den Tab ohne Abmelden und ist das Gerät danach offline, bemerkt es den Ablauf der Sitzung nicht. Bis zur nächsten Verbindung, höchstens sieben Tage, kann dann jemand anderes an diesem Gerät die Kopie lesen. Auf geteilten Geräten deshalb abmelden.
 - Phase 3: Das Matching-Modul aus [#16](https://github.com/NeloBorcram/Jausi/issues/16) entsteht im Frontend mit den Testfällen aus `data/test/matching-cases.csv`.
 
