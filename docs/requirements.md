@@ -809,7 +809,7 @@ Ein Klick öffnet eine Story mit ihren Akzeptanzkriterien (AK) im Format Gegeben
 **AK 1**
 - **Gegeben** die Person ist angemeldet
 - **Wenn** sie „Konto löschen“ wählt, ihr Passwort eingibt und die Sicherheitsabfrage bestätigt
-- **Dann** sind Konto, Vorrat, Rezepte, Einkaufsliste und Statistik gelöscht, und eine Anmeldung mit diesen Daten ist nicht mehr möglich.
+- **Dann** sind Konto, Vorrat, Rezepte und Sitzungen gelöscht, später auch Einkaufsliste und Statistik, und eine Anmeldung mit diesen Daten ist nicht mehr möglich.
 
 **AK 2**
 - **Gegeben** die Sicherheitsabfrage
