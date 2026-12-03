@@ -1,5 +1,6 @@
 import { ref, type Ref } from "vue";
-import type { AccountOutcome } from "./useSession";
+import { request } from "../api/client";
+import { clearSession, toOutcome, type AccountOutcome } from "./useSession";
 
 /**
  * Account deletion (US-26) in two steps: password, then a separate confirmation.
@@ -20,17 +21,54 @@ export type AccountDeletion = {
 };
 
 export function useAccountDeletion(): AccountDeletion {
+  const step = ref<DeletionStep>("idle");
+  let password = "";
+
+  function reset(): void {
+    password = "";
+    step.value = "idle";
+  }
+
   return {
-    step: ref<DeletionStep>("idle"),
+    step,
     start: () => {
-      throw new Error("not implemented");
+      step.value = "password";
     },
-    submitPassword: () => {
-      throw new Error("not implemented");
+    submitPassword: (value) => {
+      if (value === "") {
+        return {
+          ok: false,
+          kind: "error",
+          code: "VALIDATION",
+          fields: { password: "REQUIRED" },
+        };
+      }
+      password = value;
+      step.value = "confirm";
+      return { ok: true };
     },
-    cancel: () => {
-      throw new Error("not implemented");
+    cancel: reset,
+    confirm: async () => {
+      if (step.value !== "confirm") {
+        return { ok: false, kind: "error", code: "UNKNOWN", fields: {} };
+      }
+      const result = await request("delete", "/account", {
+        body: { password },
+      });
+      if (!result.ok) {
+        const outcome = toOutcome(result);
+        if (
+          outcome.ok === false &&
+          outcome.kind === "error" &&
+          outcome.fields.password
+        ) {
+          step.value = "password";
+        }
+        return outcome;
+      }
+      reset();
+      clearSession();
+      return { ok: true };
     },
-    confirm: () => Promise.reject(new Error("not implemented")),
   };
 }

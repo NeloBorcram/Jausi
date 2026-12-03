@@ -1,5 +1,10 @@
 import { ref, type Ref } from "vue";
-import type { ErrorCode, FieldError } from "../api/client";
+import {
+  request,
+  type ApiResult,
+  type ErrorCode,
+  type FieldError,
+} from "../api/client";
 
 /**
  * Signed-in state and the account actions of US-23 (register), US-24 (login, logout)
@@ -30,29 +35,84 @@ export type Session = {
 };
 
 const email = ref<string | null>(null);
+let signOutHandlers: (() => void)[] = [];
 
 /** Registers cleanup of client-side data (pantry, recipes) run whenever the user is signed out. */
 export function onSignOut(handler: () => void): void {
-  void handler;
-  throw new Error("not implemented");
+  signOutHandlers.push(handler);
 }
 
 /** Signs out locally and runs all cleanup handlers (logout and account deletion). */
 export function clearSession(): void {
-  throw new Error("not implemented");
+  email.value = null;
+  for (const handler of signOutHandlers) handler();
 }
 
 /** For tests: forgets state and registered cleanup handlers. */
 export function resetSession(): void {
   email.value = null;
+  signOutHandlers = [];
+}
+
+/** Converts a failed API result into an outcome; the 409 on register means a duplicate e-mail. */
+export function toOutcome(
+  result: Extract<ApiResult<unknown>, { ok: false }>,
+  conflictField?: string,
+): AccountOutcome {
+  if (result.kind === "offline") return { ok: false, kind: "offline" };
+  const { code, fields } = result.error;
+  const byField: Record<string, FieldError["reason"]> = {};
+  for (const item of fields) byField[item.field] = item.reason;
+  if (code === "CONFLICT" && conflictField) {
+    byField[conflictField] = "DUPLICATE";
+  }
+  return { ok: false, kind: "error", code, fields: byField };
+}
+
+async function signIn(
+  result: ApiResult<{ email: string }>,
+  conflictField?: string,
+): Promise<AccountOutcome> {
+  if (!result.ok) return toOutcome(result, conflictField);
+  email.value = result.data.email;
+  return { ok: true };
 }
 
 export function useSession(): Session {
   return {
     email,
-    load: () => Promise.reject(new Error("not implemented")),
-    register: () => Promise.reject(new Error("not implemented")),
-    login: () => Promise.reject(new Error("not implemented")),
-    logout: () => Promise.reject(new Error("not implemented")),
+    load: async () => {
+      const result = await request("get", "/session");
+      if (!result.ok) {
+        if (result.kind === "error" && result.status === 401) {
+          email.value = null;
+        }
+        return toOutcome(result);
+      }
+      return signIn(result as ApiResult<{ email: string }>);
+    },
+    register: async (address, password) =>
+      signIn(
+        (await request("post", "/account", {
+          body: { email: address, password },
+        })) as ApiResult<{ email: string }>,
+        "email",
+      ),
+    login: async (address, password) =>
+      signIn(
+        (await request("post", "/session", {
+          body: { email: address, password },
+        })) as ApiResult<{ email: string }>,
+      ),
+    logout: async () => {
+      const result = await request("delete", "/session");
+      if (!result.ok) {
+        if (result.kind === "offline") return toOutcome(result);
+        // 401: the session was already gone, so signing out locally is correct
+        if (result.status !== 401) return toOutcome(result);
+      }
+      clearSession();
+      return { ok: true };
+    },
   };
 }

@@ -1,12 +1,138 @@
 <script setup lang="ts">
+import { ref } from "vue";
+import { useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
+import { useAccountDeletion } from "../../account/useAccountDeletion";
+import { useSession, type AccountOutcome } from "../../account/useSession";
+import { errorText } from "../../i18n";
 
 const { t } = useI18n();
+const router = useRouter();
+const session = useSession();
+const deletion = useAccountDeletion();
+
+const password = ref("");
+const passwordError = ref("");
+const formError = ref("");
+const busy = ref(false);
+
+/** Shows a failed outcome next to the password field or as a general message. */
+function show(outcome: AccountOutcome): void {
+  passwordError.value = "";
+  formError.value = "";
+  if (outcome.ok) return;
+  if (outcome.kind === "offline") {
+    formError.value = errorText(outcome);
+  } else if (outcome.fields.password) {
+    passwordError.value = t(`errors.reason.${outcome.fields.password}`);
+  } else {
+    formError.value = errorText({
+      kind: "error",
+      error: { code: outcome.code, fields: [] },
+    });
+  }
+}
+
+async function logout(): Promise<void> {
+  busy.value = true;
+  const outcome = await session.logout();
+  busy.value = false;
+  show(outcome);
+  if (outcome.ok) await router.push({ name: "login" });
+}
+
+function startDeletion(): void {
+  password.value = "";
+  show({ ok: true });
+  deletion.start();
+}
+
+function submitPassword(): void {
+  const outcome = deletion.submitPassword(password.value);
+  show(outcome);
+}
+
+function cancelDeletion(): void {
+  password.value = "";
+  show({ ok: true });
+  deletion.cancel();
+}
+
+async function confirmDeletion(): Promise<void> {
+  busy.value = true;
+  const outcome = await deletion.confirm();
+  busy.value = false;
+  password.value = "";
+  show(outcome);
+  if (outcome.ok) await router.push({ name: "login" });
+}
 </script>
 
 <template>
   <h1>{{ t("pages.account.title") }}</h1>
-  <p class="placeholder">
-    {{ t("placeholder.comingWith", { issues: "#13" }) }}
+  <p v-if="session.email.value">
+    {{ t("pages.account.signedInAs", { email: session.email.value }) }}
   </p>
+  <p v-if="formError" role="alert">{{ formError }}</p>
+
+  <p>
+    <button type="button" :disabled="busy" @click="logout">
+      {{ t("account.logout") }}
+    </button>
+  </p>
+
+  <section aria-labelledby="delete-heading">
+    <h2 id="delete-heading">{{ t("account.deleteAccount") }}</h2>
+    <p>{{ t("account.deleteIntro") }}</p>
+
+    <button
+      v-if="deletion.step.value === 'idle'"
+      type="button"
+      @click="startDeletion"
+    >
+      {{ t("account.deleteAccount") }}
+    </button>
+
+    <form
+      v-else-if="deletion.step.value === 'password'"
+      novalidate
+      @submit.prevent="submitPassword"
+    >
+      <p>
+        <label for="delete-password">
+          {{ t("account.deletePasswordLabel") }}
+        </label>
+        <input
+          id="delete-password"
+          v-model="password"
+          type="password"
+          name="password"
+          autocomplete="current-password"
+          required
+          :aria-invalid="passwordError ? 'true' : undefined"
+          :aria-describedby="
+            passwordError ? 'delete-password-error' : undefined
+          "
+        />
+        <span v-if="passwordError" id="delete-password-error" role="alert">
+          {{ passwordError }}
+        </span>
+      </p>
+      <button type="submit">{{ t("account.deleteContinue") }}</button>
+      <button type="button" @click="cancelDeletion">
+        {{ t("account.cancel") }}
+      </button>
+    </form>
+
+    <div v-else role="alertdialog" aria-labelledby="confirm-title">
+      <h3 id="confirm-title">{{ t("account.deleteConfirmTitle") }}</h3>
+      <p>{{ t("account.deleteConfirmText") }}</p>
+      <button type="button" :disabled="busy" @click="confirmDeletion">
+        {{ t("account.deleteConfirm") }}
+      </button>
+      <button type="button" :disabled="busy" @click="cancelDeletion">
+        {{ t("account.cancel") }}
+      </button>
+    </div>
+  </section>
 </template>

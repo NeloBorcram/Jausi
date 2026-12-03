@@ -1,5 +1,6 @@
 import { createApp } from "vue";
 import App from "./App.vue";
+import { useSession } from "./account/useSession";
 import { onUnauthenticated } from "./api/client";
 import { i18n } from "./i18n";
 import { createAppRouter } from "./router";
@@ -11,6 +12,9 @@ onUnauthenticated(() => {
     void router.push({ name: "login" });
   }
 });
+
+// Restores the signed-in state after a reload (US-24 AK 4).
+void useSession().load();
 
 document.documentElement.lang = i18n.global.locale.value;
 createApp(App).use(i18n).use(router).mount("#app");

@@ -19,12 +19,19 @@
     "comingWith": "Folgt mit {issues}."
   },
   "pages": {
-    "login": { "title": "Anmelden" },
+    "login": {
+      "title": "Anmelden",
+      "noAccount": "Noch kein Konto? Jetzt anlegen"
+    },
     "register": {
       "title": "Konto anlegen",
-      "privacyLink": "Welche Daten speichert Jausi? Zur Datenschutzerklärung"
+      "privacyLink": "Welche Daten speichert Jausi? Zur Datenschutzerklärung",
+      "hasAccount": "Schon ein Konto? Jetzt anmelden"
     },
-    "account": { "title": "Konto" },
+    "account": {
+      "title": "Konto",
+      "signedInAs": "Angemeldet als {email}"
+    },
     "pantry": { "title": "Vorrat" },
     "archive": { "title": "Rezeptarchiv" },
     "recipe": { "title": "Rezept" },
@@ -36,6 +43,22 @@
   "ingredients": {
     "label": "Zutat",
     "notInCatalog": "Zutat nicht im Katalog"
+  },
+  "account": {
+    "email": "E-Mail-Adresse",
+    "password": "Passwort",
+    "passwordHint": "Mindestens 8 Zeichen",
+    "register": "Konto anlegen",
+    "login": "Anmelden",
+    "logout": "Abmelden",
+    "deleteAccount": "Konto löschen",
+    "deleteIntro": "Beim Löschen werden dein Konto, dein Vorrat und alle deine Rezepte unwiderruflich entfernt.",
+    "deletePasswordLabel": "Zur Bestätigung dein Passwort eingeben",
+    "deleteContinue": "Weiter",
+    "deleteConfirmTitle": "Konto wirklich löschen?",
+    "deleteConfirmText": "Das kann nicht rückgängig gemacht werden. Alle Daten werden gelöscht.",
+    "deleteConfirm": "Ja, Konto endgültig löschen",
+    "cancel": "Abbrechen"
   },
   "errors": {
     "code": {
