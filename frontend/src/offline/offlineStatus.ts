@@ -1,5 +1,5 @@
 import { computed, onUnmounted, ref, watch, watchEffect } from "vue";
-import { isOffline } from "../api/client";
+import { connectionChanged, isOffline, request } from "../api/client";
 
 /**
  * The one offline banner of the app (US-30): shown while the server is unreachable or the
@@ -41,4 +41,53 @@ export function useOfflineCopy(since: () => Date | null): void {
     owner = null;
     pageSince.value = null;
   });
+}
+
+/** Reloads of the mounted pages, run when the browser is back online. */
+const reloads = new Set<() => void | Promise<void>>();
+
+/**
+ * Back online: the pages reload their data, which also tells whether the server answers.
+ * Without a page reload one light request does that, so the banner goes only when the server
+ * is reachable again (isOffline is set by every request).
+ */
+async function reconnect(): Promise<void> {
+  if (reloads.size === 0) {
+    await request("get", "/session");
+    return;
+  }
+  await Promise.allSettled([...reloads].map(async (reload) => reload()));
+}
+
+/**
+ * Follows the browser's `offline`/`online` events on the target (the window in the app):
+ * the banner follows the connection without a page change. Returns a function that stops it.
+ */
+export function listenForConnectionChanges(
+  target: Pick<EventTarget, "addEventListener" | "removeEventListener">,
+): () => void {
+  const offline = () => {
+    connectionChanged();
+    isOffline.value = true;
+  };
+  const online = () => {
+    // Older reconnect attempts still pending no longer decide the banner; this one does.
+    connectionChanged();
+    void reconnect();
+  };
+  target.addEventListener("offline", offline);
+  target.addEventListener("online", online);
+  return () => {
+    target.removeEventListener("offline", offline);
+    target.removeEventListener("online", online);
+  };
+}
+
+/** Registers a reload for the current page, run when the browser is back online. */
+export function onReconnect(reload: () => void | Promise<void>): () => void {
+  const entry = () => reload();
+  reloads.add(entry);
+  return () => {
+    reloads.delete(entry);
+  };
 }

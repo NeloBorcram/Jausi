@@ -1,9 +1,13 @@
 <script setup lang="ts">
-import { nextTick, onMounted, ref } from "vue";
+import { nextTick, onMounted, onUnmounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import IngredientInput from "../../components/IngredientInput.vue";
 import { errorText } from "../../i18n";
-import { useOfflineCopy, writesBlocked } from "../../offline/offlineStatus";
+import {
+  onReconnect,
+  useOfflineCopy,
+  writesBlocked,
+} from "../../offline/offlineStatus";
 import { usePantry, type PantryItem } from "../../pantry/usePantry";
 
 const { t } = useI18n();
@@ -24,6 +28,8 @@ const {
 useOfflineCopy(() => offlineSince.value);
 
 onMounted(load);
+// Back online: reload, so the banner and the list follow the connection (US-30).
+onUnmounted(onReconnect(load));
 
 const addField = ref<{ $el: HTMLElement } | null>(null);
 const chipList = ref<HTMLElement | null>(null);

@@ -1,9 +1,13 @@
 <script setup lang="ts">
-import { computed, onMounted } from "vue";
+import { computed, onMounted, onUnmounted } from "vue";
 import { useI18n } from "vue-i18n";
 import { errorText } from "../../i18n";
 import { useArchiveMatching } from "../../matching/useMatching";
-import { useOfflineCopy, writesBlocked } from "../../offline/offlineStatus";
+import {
+  onReconnect,
+  useOfflineCopy,
+  writesBlocked,
+} from "../../offline/offlineStatus";
 
 const { t } = useI18n();
 const {
@@ -19,6 +23,8 @@ const {
 } = useArchiveMatching();
 useOfflineCopy(() => offlineSince.value);
 onMounted(load);
+// Back online: reload, so the banner and the list follow the connection (US-30).
+onUnmounted(onReconnect(load));
 // Without recipes (e.g. the archive could not be loaded) there is nothing to list or filter.
 const hasRecipes = computed(() => items.value.length !== 0);
 // Without the pantry the filter cannot work, so it is disabled.

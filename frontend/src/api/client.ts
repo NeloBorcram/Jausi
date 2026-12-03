@@ -71,6 +71,17 @@ export type ApiResult<T> =
 /** true while the server was unreachable on the last request (NFR-04). */
 export const isOffline = ref(false);
 
+/** Counts the browser's connection changes; see connectionChanged(). */
+let connectionGeneration = 0;
+
+/**
+ * Called on every `offline`/`online` event: a request started before the latest change says
+ * nothing about the connection now, so only requests started after it may set isOffline.
+ */
+export function connectionChanged(): void {
+  connectionGeneration++;
+}
+
 let unauthenticatedHandler: () => void = () => {};
 
 /** Called on 401 except for failed logins; main.ts redirects to the login page. */
@@ -164,6 +175,8 @@ export async function request<P extends PathWith<M>, M extends Method>(
     if (token) headers.set("X-XSRF-TOKEN", token);
   }
 
+  const generation = connectionGeneration;
+  const current = () => generation === connectionGeneration;
   let response: Response;
   try {
     response = await fetch(buildUrl(path, params, query), {
@@ -174,10 +187,10 @@ export async function request<P extends PathWith<M>, M extends Method>(
       signal: AbortSignal.timeout(15000),
     });
   } catch {
-    isOffline.value = true;
+    if (current()) isOffline.value = true;
     return { ok: false, kind: "offline" };
   }
-  isOffline.value = false;
+  if (current()) isOffline.value = false;
 
   if (!response.ok) {
     const error = await readError(response);
