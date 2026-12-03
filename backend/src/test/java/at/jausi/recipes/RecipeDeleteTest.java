@@ -33,7 +33,7 @@ class RecipeDeleteTest {
         ApiResponse response = client.delete("/api/recipes/" + id);
 
         assertThat(response.status()).as(response.toString()).isEqualTo(204);
-        assertThat(client.get("/api/recipes").json().findValuesAsString("name")).containsExactly("Eierreis");
+        assertThat(RecipeApi.recipeNames(client.get("/api/recipes").json())).containsExactly("Eierreis");
         assertThat(client.get("/api/recipes/" + id).status()).isEqualTo(404);
         assertThat(client.get("/api/recipes/" + keep).status()).isEqualTo(200);
         assertThat(jdbc.queryForObject("select count(*) from recipe_ingredient where recipe_id = ?",

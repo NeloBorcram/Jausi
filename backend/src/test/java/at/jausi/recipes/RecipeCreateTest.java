@@ -44,7 +44,7 @@ class RecipeCreateTest {
 
         ApiResponse archive = client.get("/api/recipes");
         assertThat(archive.status()).as(archive.toString()).isEqualTo(200);
-        assertThat(archive.json().findValuesAsString("name")).contains(name);
+        assertThat(RecipeApi.recipeNames(archive.json())).contains(name);
     }
 
     @Test

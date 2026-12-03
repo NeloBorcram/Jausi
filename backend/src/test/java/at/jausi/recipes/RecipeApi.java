@@ -51,6 +51,15 @@ final class RecipeApi {
         return body;
     }
 
+    /** Top-level recipe names of an archive response, in order (ingredient names excluded). */
+    static List<String> recipeNames(JsonNode archive) {
+        List<String> names = new ArrayList<>();
+        for (JsonNode recipe : archive) {
+            names.add(recipe.path("name").asString());
+        }
+        return names;
+    }
+
     /** Creates a recipe and returns its id; fails if the API does not answer 201. */
     static long create(ApiClient client, Map<String, Object> body) {
         ApiResponse response = client.post("/api/recipes", body);

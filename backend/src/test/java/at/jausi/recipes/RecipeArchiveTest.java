@@ -30,7 +30,7 @@ class RecipeArchiveTest {
         ApiResponse response = client.get("/api/recipes");
 
         assertThat(response.status()).as(response.toString()).isEqualTo(200);
-        assertThat(response.json().findValuesAsString("name")).containsExactly("Eierreis", "Tomatenreis");
+        assertThat(RecipeApi.recipeNames(response.json())).containsExactly("Eierreis", "Tomatenreis");
     }
 
     @Test
@@ -43,7 +43,7 @@ class RecipeArchiveTest {
 
         ApiResponse response = client.get("/api/recipes");
 
-        assertThat(response.json().findValuesAsString("name"))
+        assertThat(RecipeApi.recipeNames(response.json()))
             .containsExactly("apfelreis", "Bohnenreis", "Zimtreis");
     }
 
