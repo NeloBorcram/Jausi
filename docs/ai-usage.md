@@ -33,10 +33,10 @@ Die Zahlen im README stammen aus einer AI-Websuche ohne geöffnete Seiten; der N
 
 ## Phase 2 · Architektur und Design
 
-**Einsatz:** Alternativen vorschlagen (Architekturvarianten, drei Stacks, Hosting-Optionen), Entwürfe erstellen ([Datenmodell](datenmodell.md), [API](api.md), Komponenten) und Schwachstellen suchen (Risiko-Review, Audit auf Over-Engineering, Gegen-Audit über Kreuz zwischen drei parallelen Sitzungen).
+**Einsatz:** Alternativen vorschlagen (Architekturvarianten, drei Stacks, Hosting-Optionen), Entwürfe erstellen ([Datenmodell](datenmodell.md), [API](api.md), Komponenten) und Schwachstellen suchen (Risiko-Review, Audit auf Over-Engineering, Gegen-Audit über Kreuz).
 
 **Ausgewählte Prompts**
-- „Schau dir vor allem die Kursvorgaben an – und was noch für Phase 2 aussteht“, dazu mehrere Agents, die sich nicht in die Quere kommen.
+- „Schau dir vor allem die Kursvorgaben an – und was noch für Phase 2 aussteht“
 - „Gerne in den verschachtelten Chats einen AUDIT starten oder an sich irgendwie eine Überprüfung.“
 
 **Kritisch hinterfragte AI-Empfehlungen**
@@ -63,10 +63,10 @@ Brauchbar wurden die Ergebnisse erst durch Prüfung gegen Kursvorgaben, Anforder
 | --- | --- | --- | --- |
 | Grundgerüst generieren: Spring Boot, Vue, reproduzierbare Builds, Azure-Release-Vorbereitung | Codex, auf Manuels ausdrücklichen Auftrag | Ausführbares Grundgerüst mit Dummy-Frontend und vorab formulierten Prüfungen | TypeScript-Konfiguration wegen vue-tsc-Inkompatibilität korrigiert; auf Wunsch nvm-Anleitung, Versionsdateien und Windows-taugliche Startbefehle ergänzt |
 | Werkzeug zur Konsistenzprüfung schreiben | Claude Code | `scripts/check-docs.py` ersetzt händische Prüfungen | Fehltreffer „Tag“ als Kalendertag ausgenommen; die erste Redocly-Version war am selben Tag veröffentlicht und wurde durch eine ältere ersetzt |
-| Matching-Funktion generieren (#25), Tests und Code in zwei getrennten Durchgängen | Claude Code, zwei unabhängige Agenten | 15 Tests aus `matching-testfaelle.csv` (rote Phase), danach die reine Funktion (grüne Phase) | Das Lesen der CSV mit Node `fs` scheiterte an der Typprüfung und wurde durch einen Vite-Import ersetzt; die Funktion bestand alle Tests im ersten Anlauf |
+| Matching-Funktion generieren (#25), Tests und Code in zwei getrennten Durchgängen | Claude Code, zwei getrennte Durchgänge | 15 Tests aus `matching-testfaelle.csv` (rote Phase), danach die reine Funktion (grüne Phase) | Das Lesen der CSV mit Node `fs` scheiterte an der Typprüfung und wurde durch einen Vite-Import ersetzt; die Funktion bestand alle Tests im ersten Anlauf |
 | Refactoring auf englische Namen (ADR-0006) | Claude Code | Matching-Modul mit englischen Bezeichnern, gleiches Verhalten | Die 15 Tests sicherten das Refactoring ab; der einzige Fehler war der verschobene CSV-Pfad, keine Assertion schlug fehl |
 | Bezeichner im Code: die AI übernahm die deutschen Fachbegriffe aus Doku und API-Vertrag (`berechneMatching`, `/api/vorrat`), ohne die Sprache im Code zu klären | Claude, Codex | Deutscher Vertrag, deutsche Pakete und Funktionen in den ersten Branches | **Roger fiel die Diskrepanz am 02.12.2026 auf.** Entscheidung: Code und Kommentare englisch, Oberfläche über Sprachdateien mehrsprachig vorbereitet ([ADR-0006](adr/0006-sprache-im-code-und-mehrsprachigkeit.md)); Vertrag und Pakete vor dem Merge umbenannt |
-| Fundament und erste Stories parallel umsetzen (#16, #24, #26, #4, #14) | Claude Code, je Paket Test- und Umsetzungs-Agent in eigenen Worktrees | Persistenz, Frontend-Gerüst mit Sprachdateien, Anmeldung, Zutatenvorschläge, Datenschutzseiten | Vor dem Push geprüft: `v-show` verstieß gegen die CSP und wurde ersetzt, eine zu kurze Sitzungsspalte für E-Mails wurde als Fehler #34 erfasst, erfundene Angaben in den Rechtstexten wurden ausgeschlossen (#36) |
+| Fundament und erste Stories umsetzen (#16, #24, #26, #4, #14) | Claude Code, Tests und Umsetzung je Story getrennt | Persistenz, Frontend-Gerüst mit Sprachdateien, Anmeldung, Zutatenvorschläge, Datenschutzseiten | Vor dem Push geprüft: `v-show` verstieß gegen die CSP und wurde ersetzt, eine zu kurze Sitzungsspalte für E-Mails wurde als Fehler #34 erfasst, erfundene Angaben in den Rechtstexten wurden ausgeschlossen (#36) |
 
 Weitere Belege folgen mit den Must-Stories.
 Regeln für AI-Code (Tests aus Akzeptanzkriterien zuerst, Pakete prüfen, API nach Vertrag) stehen in AGENTS.md.
