@@ -5,6 +5,9 @@ import type { Ingredient } from "../components/useIngredientSuggestions";
 import { toFailure, type Failure } from "./useRecipeArchive";
 import type { Recipe, RecipeInput } from "./types";
 
+/** Most ingredients one recipe may have (api/openapi.yaml, maxItems). */
+export const MAX_INGREDIENTS = 50;
+
 export type FormLine = {
   ingredientId: number;
   name: string;
@@ -20,6 +23,8 @@ export type RecipeForm = {
   duplicateHint: Ref<boolean>;
   /** Name of the ingredient that was added twice, for the hint text. */
   duplicateName: Ref<string>;
+  /** true after adding an ingredient was refused because the recipe has MAX_INGREDIENTS already. */
+  limitHint: Ref<boolean>;
   /** Field errors of the last failed save, as sent by the API. */
   fieldErrors: Ref<FieldError[]>;
   failure: Ref<Failure | null>;
@@ -42,6 +47,7 @@ export function useRecipeForm(id?: number): RecipeForm {
   const lines = ref<FormLine[]>([]);
   const duplicateHint = ref(false);
   const duplicateName = ref("");
+  const limitHint = ref(false);
   const fieldErrors = ref<FieldError[]>([]);
   const failure = ref<Failure | null>(null);
   const saving = ref(false);
@@ -70,6 +76,11 @@ export function useRecipeForm(id?: number): RecipeForm {
       return;
     }
     duplicateHint.value = false;
+    if (lines.value.length >= MAX_INGREDIENTS) {
+      limitHint.value = true;
+      return;
+    }
+    limitHint.value = false;
     lines.value.push({
       ingredientId: ingredient.id,
       name: ingredient.name,
@@ -78,6 +89,7 @@ export function useRecipeForm(id?: number): RecipeForm {
   }
 
   function removeIngredient(ingredientId: number): void {
+    limitHint.value = false;
     lines.value = lines.value.filter(
       (line) => line.ingredientId !== ingredientId,
     );
@@ -132,6 +144,7 @@ export function useRecipeForm(id?: number): RecipeForm {
     lines,
     duplicateHint,
     duplicateName,
+    limitHint,
     fieldErrors,
     failure,
     saving,

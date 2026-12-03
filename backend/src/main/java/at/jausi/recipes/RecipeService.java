@@ -28,6 +28,11 @@ class RecipeService {
     /** Alphabetical order for German names, independent of the database or server locale. */
     private static final Collator GERMAN = Collator.getInstance(Locale.GERMAN);
 
+    static final int MAX_NAME = 100;
+    static final int MAX_INSTRUCTIONS = 10_000;
+    static final int MAX_QUANTITY = 50;
+    static final int MAX_INGREDIENTS = 50;
+
     private final RecipeRepository recipes;
     private final IngredientCatalog catalog;
 
@@ -103,9 +108,13 @@ class RecipeService {
         List<ApiError.FieldReason> problems = new ArrayList<>();
         if (input.name() == null || input.name().isBlank()) {
             problems.add(new ApiError.FieldReason("name", "REQUIRED"));
+        } else if (input.name().length() > MAX_NAME) {
+            problems.add(new ApiError.FieldReason("name", "TOO_LONG"));
         }
         if (input.instructions() == null || input.instructions().isBlank()) {
             problems.add(new ApiError.FieldReason("instructions", "REQUIRED"));
+        } else if (input.instructions().length() > MAX_INSTRUCTIONS) {
+            problems.add(new ApiError.FieldReason("instructions", "TOO_LONG"));
         }
         List<IngredientInput> lines = input.ingredients();
         if (lines == null || lines.isEmpty()) {
@@ -122,7 +131,12 @@ class RecipeService {
     }
 
     private String ingredientProblem(List<IngredientInput> lines) {
+        // Checked first, so that a huge list never reaches the catalog query.
+        if (lines.size() > MAX_INGREDIENTS) {
+            return "TOO_MANY";
+        }
         Set<Long> ids = new HashSet<>();
+        boolean tooLong = false;
         for (IngredientInput line : lines) {
             if (line == null || line.ingredientId() == null) {
                 return "REQUIRED";
@@ -130,6 +144,10 @@ class RecipeService {
             if (!ids.add(line.ingredientId())) {
                 return "DUPLICATE";
             }
+            tooLong |= line.quantity() != null && line.quantity().length() > MAX_QUANTITY;
+        }
+        if (tooLong) {
+            return "TOO_LONG";
         }
         if (catalog.findAll(ids).size() != ids.size()) {
             return "NOT_IN_CATALOG";

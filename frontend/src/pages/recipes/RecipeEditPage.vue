@@ -4,7 +4,7 @@ import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
 import IngredientInput from "../../components/IngredientInput.vue";
 import { errorText } from "../../i18n";
-import { useRecipeForm } from "../../recipes/useRecipeForm";
+import { MAX_INGREDIENTS, useRecipeForm } from "../../recipes/useRecipeForm";
 
 const { t } = useI18n();
 const router = useRouter();
@@ -39,6 +39,7 @@ async function submit(): Promise<void> {
         id="recipe-name"
         v-model="form.name.value"
         type="text"
+        maxlength="100"
         :aria-invalid="form.errorFor('name') ? 'true' : undefined"
         :aria-describedby="
           form.errorFor('name') ? 'recipe-name-error' : undefined
@@ -59,6 +60,9 @@ async function submit(): Promise<void> {
           })
         }}
       </p>
+      <p v-if="form.limitHint.value" role="status">
+        {{ t("recipes.form.ingredientLimit", { max: MAX_INGREDIENTS }) }}
+      </p>
       <p v-if="form.lines.value.length === 0">
         {{ t("recipes.form.noIngredients") }}
       </p>
@@ -71,6 +75,7 @@ async function submit(): Promise<void> {
           <input
             :id="`quantity-${line.ingredientId}`"
             type="text"
+            maxlength="50"
             :value="line.quantity"
             @input="
               form.setQuantity(
@@ -100,6 +105,7 @@ async function submit(): Promise<void> {
         id="recipe-instructions"
         v-model="form.instructions.value"
         rows="8"
+        maxlength="10000"
         :aria-invalid="form.errorFor('instructions') ? 'true' : undefined"
       ></textarea>
     </p>
