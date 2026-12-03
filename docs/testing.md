@@ -67,7 +67,7 @@ Die 80 % sind Untergrenzen, keine Ziele: Stories im Bau sollen das Gate nicht br
 | US-23 Konto anlegen | 1–3 | BE `AccountRegistrationTest`; FE `account/useSession.test.ts`; E2E `pantry.spec` | ✅ |
 | US-24 Anmelden, abmelden | 1–4 | BE `SessionTest` (inkl. 30 Minuten Inaktivität), `AccountIsolationTest`; FE `useSession.test.ts`; E2E `account.spec`, `acceptance.spec` › US-24 AK 1 (zweiter Browserkontext) | ✅ |
 | US-26 Konto löschen | 1–3 | BE `AccountDeletionTest`; FE `account/useAccountDeletion.test.ts`; E2E `account.spec` › account deletion | ✅ |
-| US-31 Datenschutz, Impressum | 1–3 | FE `legal/legal.test.ts`, `pages/legal/legalPages.test.ts`; AK 3 nur teilweise: Kontaktadresse und Speicherort sind noch Platzhalter ([#36](https://github.com/NeloBorcram/Jausi/issues/36)) | 🟡 |
+| US-31 Datenschutz, Impressum | 1–3 | FE `legal/legal.test.ts`, `pages/legal/legalPages.test.ts`; AK 3 nur teilweise: Kontaktangaben sind fiktiv, die App ist nicht gehostet ([#36](https://github.com/NeloBorcram/Jausi/issues/36)) | 🟡 |
 | US-30 Offline lesen | 1–3 | FE `offline/offlineFallback.test.ts`, `offlineCache.test.ts`, `offlineRules.test.ts` (Kopie, Hinweis, nur lesen, Löschen beim Abmelden, 7 Tage Höchstalter); E2E `offline.spec` (AK 1–3 im Flugmodus) | ✅ |
 
 | NFR | Prüfung | Status |

@@ -1,10 +1,14 @@
 # Offene Teamfragen
 
-Alle Fragen, die das Team gemeinsam entscheiden muss, stehen nur hier; die anderen Dokumente verlinken auf die Nummer. Nach der Teamsitzung die Entscheidung eintragen, das betroffene Dokument anpassen und die Zeile nach unten zu „Entschieden“ verschieben. Stand: 02.12.2026.
+Alle Fragen, die das Team gemeinsam entscheiden muss, stehen nur hier; die anderen Dokumente verlinken auf die Nummer. Nach der Teamsitzung die Entscheidung eintragen, das betroffene Dokument anpassen und die Zeile nach unten zu „Entschieden“ verschieben. Stand: 03.12.2026.
 
 ## Offen
 
-Derzeit keine. Neue Fragen mit der nächsten freien Nummer (T17) eintragen.
+| # | Frage | Zuständig | Frist |
+| --- | --- | --- | --- |
+| T17 | Bestätigt das Team, dass die Login-Sperre zum MVP gehört ([ADR-0007](../adr/0007-login-sperre.md))? | alle | 09.12.2026 |
+
+Neue Fragen mit der nächsten freien Nummer (T18) eintragen.
 
 ## Entschieden
 
@@ -20,10 +24,10 @@ Derzeit keine. Neue Fragen mit der nächsten freien Nummer (T17) eintragen.
 | T8 | Verantwortliche für die Risiken nach Rolle: Infrastruktur, Hosting und Offline Manuel; Sicherheit, Stack und Modulgrenzen Roger; Zutatenkatalog Manuela; E-Mail Alex ([architecture.md](../architecture.md#risiken-und-schwachstellen-ai-review)). | Roger, 02.12.2026 |
 | T9 | Bestätigt: Die Entwicklung der App wartet nicht auf die Infrastruktur. | Roger, 02.12.2026 |
 | T10 | Eine Anmeldung bleibt 30 Minuten nach der letzten Nutzung gültig, auch wenn der Browser geschlossen wird (US-24 AK 4 angepasst). | Roger, 13.11.2026 |
-| T11 | Sperre nach fehlgeschlagenen Anmeldungen nur, wenn im Kurs Zeit bleibt. | Roger, 13.11.2026 |
+| T11 | Die Sperre nach fehlgeschlagenen Anmeldungen bleibt als Sicherheitsmaßnahme (OWASP) im MVP ([ADR-0007](../adr/0007-login-sperre.md)); das Team bestätigt noch (T17). | Roger, 03.12.2026 |
 | T12 | Ein Konto lässt sich nur mit dem Passwort löschen (US-26 AK 1 und AK 3). | Roger, 13.11.2026 |
-| T13 | Platzhalter der [Datenschutzerklärung](../../frontend/src/legal/privacy.de.md) und des [Impressums](../../frontend/src/legal/imprint.de.md) (Verantwortliche, Kontakt, Aufbewahrung der Sicherungen, Server-Protokolle, Vertrag mit dem Hoster, Ansprechperson für Anfragen) füllt das Team vor dem Go-Live ([#36](https://github.com/NeloBorcram/Jausi/issues/36), blockiert das Deployment #27); für die Entwicklung reichen die Platzhalter. | Roger, 03.12.2026 |
-| T13a | Das Impressum ist im MVP ein Platzhalter. | Roger, 13.11.2026 |
+| T13 | [Datenschutzerklärung](../../frontend/src/legal/privacy.de.md) und [Impressum](../../frontend/src/legal/imprint.de.md) nennen eine erfundene Firma „Jausi“, klar als fiktiv gekennzeichnet. Vor einem öffentlichen Betrieb stehen dort echte Angaben samt Sicherungen, Server-Protokollen und Hoster-Vertrag ([#36](https://github.com/NeloBorcram/Jausi/issues/36), blockiert #27). | Roger, 03.12.2026 |
+| T13a | Das Impressum enthält im MVP nur fiktive Angaben. | Roger, 03.12.2026 |
 | T14 | Reihenfolge der Zutaten im Rezept und Längengrenzen für Name, Zubereitung und Menge legt fest, wer US-04 umsetzt ([#5](https://github.com/NeloBorcram/Jausi/issues/5)); Ergebnis in [datenmodell.md](../datenmodell.md#entitäten). | Roger, 02.12.2026 |
 | T15 | Der AI-Entwurf des Zutatenkatalogs (218 Zutaten) wird bei der Katalog-Migration in [#16](https://github.com/NeloBorcram/Jausi/issues/16) durchgesehen; Pflege durch Manuela (T8). | Roger, 02.12.2026 |
 | T15a | Zutatenkatalog: Bezeichnungen nach österreichischem Alltagsgebrauch, grob unterteilt ([datenmodell.md](../datenmodell.md#entitäten)). | Roger, 13.11.2026 |

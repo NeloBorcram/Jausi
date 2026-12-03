@@ -53,6 +53,7 @@ Die Zahlen im README stammen aus einer AI-Websuche ohne geöffnete Seiten; der N
 
 **Weitere Befunde:** Das Gegen-Audit fand fünf mittlere Befunde, darunter Sitzungen nach der Kontolöschung; alle korrigiert.
 Ein Impressum mit erfundener Firma lehnte die AI selbst ab; stattdessen entstand ein Entwurf mit Platzhaltern.
+Später ließ Roger fiktive Angaben einsetzen (T13).
 
 **Bewertung:** AI schlägt Architektur bereitwillig vor, kennt aber weder die Kenntnisse des Teams noch verlässliche Preise.
 Brauchbar wurden die Ergebnisse erst durch Prüfung gegen Kursvorgaben, Anforderungen und Anbieterseiten und durch eine zweite, gegenprüfende Sitzung.
@@ -69,7 +70,7 @@ Brauchbar wurden die Ergebnisse erst durch Prüfung gegen Kursvorgaben, Anforder
 | Fundament und erste Stories umsetzen (#16, #24, #26, #4, #14) | Claude Code, Tests und Umsetzung je Story getrennt | Persistenz, Frontend-Gerüst mit Sprachdateien, Anmeldung, Zutatenvorschläge, Datenschutzseiten | Vor dem Push geprüft: `v-show` verstieß gegen die CSP und wurde ersetzt, eine zu kurze Sitzungsspalte für E-Mails wurde als Fehler #34 erfasst, erfundene Angaben in den Rechtstexten wurden ausgeschlossen (#36) |
 | Fachfunktionen (#41–#51) | Claude Code, Tests und Code getrennt | Must-Stories | Reviews fanden etwa eine umgehbare Login-Sperre, siehe [gefundene Fehler](testing.md#gefundene-fehler) |
 
-Regeln für AI-Code (Tests aus Akzeptanzkriterien zuerst, Pakete prüfen, API nach Vertrag) stehen in AGENTS.md.
+Regeln für AI-Code stehen in AGENTS.md.
 
 ## Befunde der AI-Prüfungen
 
