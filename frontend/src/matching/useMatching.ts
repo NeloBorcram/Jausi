@@ -1,5 +1,7 @@
-import type { Ref } from "vue";
-import type { Failure } from "../recipes/useRecipeArchive";
+import { computed, ref, type Ref } from "vue";
+import { request } from "../api/client";
+import { toFailure, type Failure } from "../recipes/useRecipeArchive";
+import { computeMatching, filterFullyMatching } from "./matching";
 import type { Recipe } from "../recipes/types";
 
 /** A recipe together with its matching result against the pantry (US-08, US-09). */
@@ -36,13 +38,127 @@ export type RecipeMatching = {
   load: () => Promise<void>;
 };
 
+/** Loads the pantry as a set of ingredient IDs; null plus a failure when unavailable. */
+async function loadPantry(): Promise<
+  { ids: Set<number>; failure: null } | { ids: null; failure: Failure }
+> {
+  const result = await request("get", "/pantry");
+  if (!result.ok) return { ids: null, failure: toFailure(result) };
+  return {
+    ids: new Set(result.data.map((item) => item.ingredientId)),
+    failure: null,
+  };
+}
+
+/** Combines recipes with the pantry; without a known pantry nothing is claimed. */
+function match(recipes: Recipe[], pantry: Set<number> | null): MatchedRecipe[] {
+  if (pantry === null) {
+    return recipes.map((recipe) => ({
+      recipe,
+      missingCount: null,
+      missingIngredients: [],
+    }));
+  }
+  const results = computeMatching(
+    recipes.map((recipe) => ({
+      recipeId: recipe.id,
+      name: recipe.name,
+      ingredientIds: recipe.ingredients.map((line) => line.ingredientId),
+    })),
+    pantry,
+  );
+  return recipes.map((recipe, index) => {
+    const missing = new Set(results[index].missingIngredientIds);
+    return {
+      recipe,
+      missingCount: results[index].missingCount,
+      missingIngredients: recipe.ingredients
+        .filter((line) => missing.delete(line.ingredientId))
+        .map((line) => ({ ingredientId: line.ingredientId, name: line.name })),
+    };
+  });
+}
+
 /** US-08, US-09: archive combined with the pantry. */
 export function useArchiveMatching(): ArchiveMatching {
-  throw new Error("not implemented");
+  const items = ref<MatchedRecipe[]>([]);
+  const loading = ref(true);
+  const loaded = ref(false);
+  const fullyMatchingOnly = ref(false);
+  const failure = ref<Failure | null>(null);
+
+  const pantryKnown = computed(() =>
+    items.value.every((m) => m.missingCount !== null),
+  );
+  const visible = computed(() => {
+    if (!fullyMatchingOnly.value || !pantryKnown.value) return items.value;
+    const fully = new Set(
+      filterFullyMatching(
+        items.value.map((m) => ({
+          recipeId: m.recipe.id,
+          name: m.recipe.name,
+          missingCount: m.missingCount ?? 0,
+          missingIngredientIds: [],
+        })),
+      ).map((r) => r.recipeId),
+    );
+    return items.value.filter((m) => fully.has(m.recipe.id));
+  });
+  const noFullMatch = computed(
+    () =>
+      fullyMatchingOnly.value &&
+      items.value.length > 0 &&
+      pantryKnown.value &&
+      visible.value.length === 0,
+  );
+  const archiveEmpty = computed(() => loaded.value && items.value.length === 0);
+
+  async function load(): Promise<void> {
+    loading.value = true;
+    const [recipes, pantry] = await Promise.all([
+      request("get", "/recipes"),
+      loadPantry(),
+    ]);
+    if (!recipes.ok) {
+      failure.value = toFailure(recipes);
+    } else {
+      items.value = match(recipes.data, pantry.ids);
+      loaded.value = true;
+      failure.value = pantry.failure;
+    }
+    loading.value = false;
+  }
+
+  return {
+    items,
+    loading,
+    fullyMatchingOnly,
+    visible,
+    noFullMatch,
+    archiveEmpty,
+    failure,
+    load,
+  };
 }
 
 /** US-09: one recipe combined with the pantry. */
 export function useRecipeMatching(id: number): RecipeMatching {
-  void id;
-  throw new Error("not implemented");
+  const matched = ref<MatchedRecipe | null>(null);
+  const failure = ref<Failure | null>(null);
+  const allPresent = computed(() => matched.value?.missingCount === 0);
+
+  async function load(): Promise<void> {
+    const [recipe, pantry] = await Promise.all([
+      request("get", "/recipes/{id}", { params: { id } }),
+      loadPantry(),
+    ]);
+    if (!recipe.ok) {
+      failure.value = toFailure(recipe);
+      return;
+    }
+    matched.value = match([recipe.data], pantry.ids)[0];
+    failure.value = pantry.failure;
+  }
+
+  return { matched, allPresent, failure, load };
 }
