@@ -34,6 +34,7 @@ Fehlend ist jede Zutat des Rezepts, die nicht im Vorrat steht; Mengen spielen ke
 Format und Codes stehen in der Spezifikation. Die API liefert nur Codes (`code`, je Feld `field` und `reason`), keine Texte für Nutzer; die Web-App übersetzt sie ([ADR-0006](adr/0006-sprache-im-code-und-mehrsprachigkeit.md)). Bewusste Entscheidungen dazu:
 
 - **Fremde Daten ergeben `404`, nicht `403`**, damit sie weder lesbar noch erkennbar sind; `403` bedeutet nur „CSRF-Prüfung fehlgeschlagen“.
+- **`INVALID_CHARACTERS`** meldet Steuerzeichen; Zeilenumbrüche nur in den Zubereitungsschritten erlaubt.
 - **Anmeldung verrät nichts:** `401` sagt nicht, ob E-Mail oder Passwort falsch war (US-24 AK 2).
 - **Bewusst hingenommen:** `409` bei der Registrierung verrät, dass eine E-Mail-Adresse bereits ein Konto hat, weil US-23 AK 2 genau diesen Hinweis verlangt.
 - Der Hinweis „Keine Internetverbindung“ (NFR-04) und „Offline – Stand vom …“ (US-30) entstehen in der Web-App, wenn der Server nicht erreichbar ist; die API liefert dafür nichts. Beim Abmelden und bei `401` löscht die Web-App die lokale Kopie (US-30 AK 3).

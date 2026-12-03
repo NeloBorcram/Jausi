@@ -112,7 +112,7 @@ class RecipeService {
             problems.add(new ApiError.FieldReason("name", "REQUIRED"));
         } else if (input.name().length() > MAX_NAME) {
             problems.add(new ApiError.FieldReason("name", "TOO_LONG"));
-        } else if (Input.hasControlCharacters(input.name())) {
+        } else if (Input.hasControlOrLineBreak(input.name())) {
             problems.add(new ApiError.FieldReason("name", "INVALID_CHARACTERS"));
         }
         if (input.instructions() == null || input.instructions().isBlank()) {
@@ -152,7 +152,7 @@ class RecipeService {
                 return "DUPLICATE";
             }
             tooLong |= line.quantity() != null && line.quantity().length() > MAX_QUANTITY;
-            invalidCharacters |= Input.hasControlCharacters(line.quantity());
+            invalidCharacters |= Input.hasControlOrLineBreak(line.quantity());
         }
         if (tooLong) {
             return "TOO_LONG";

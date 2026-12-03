@@ -68,7 +68,12 @@ class AccountController {
             HttpServletResponse response) {
         Account account = currentAccount.get();
         accountService.delete(account, confirmation.password());
-        accountService.endSessions(account.getEmail());
+        try {
+            accountService.endSessions(account.getEmail());
+        } catch (RuntimeException exception) {
+            // The account is gone; sessions bound to its id are useless, so the request still succeeds.
+            LOG.warn("Ending the sessions of a deleted account failed", exception);
+        }
         sessionLogin.logout(request, response);
     }
 

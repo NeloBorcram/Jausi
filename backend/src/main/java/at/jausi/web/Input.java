@@ -24,6 +24,11 @@ public final class Input {
         return false;
     }
 
+    /** Whether the text contains a control character at all, including tab, line feed and carriage return. */
+    public static boolean hasControlOrLineBreak(String text) {
+        return text != null && text.chars().anyMatch(c -> c < 0x20);
+    }
+
     /** Whether a violated database constraint with this name is found in the cause chain. */
     public static boolean violatesConstraint(Throwable error, String constraintName) {
         for (Throwable t = error; t != null; t = t.getCause() == t ? null : t.getCause()) {
