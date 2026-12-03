@@ -39,9 +39,7 @@ class PantryService {
     Ingredient add(long accountId, long ingredientId) {
         Ingredient ingredient = catalog.findAll(List.of(ingredientId)).stream().findFirst()
             .orElseThrow(() -> ApiException.notFound("Ingredient not in catalog."));
-        if (!items.existsByAccountIdAndIngredientId(accountId, ingredientId)) {
-            items.save(new PantryItem(accountId, ingredientId));
-        }
+        items.insertIfAbsent(accountId, ingredientId);
         return ingredient;
     }
 

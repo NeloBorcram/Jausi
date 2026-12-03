@@ -90,7 +90,8 @@
       "save": "Speichern",
       "saving": "Wird gespeichert …",
       "cancel": "Abbrechen",
-      "duplicateIngredient": "{name} steht schon im Rezept."
+      "duplicateIngredient": "{name} steht schon im Rezept.",
+      "ingredientLimit": "Ein Rezept kann höchstens {max} Zutaten haben."
     },
     "detail": {
       "ingredients": "Zutaten",

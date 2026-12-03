@@ -34,12 +34,18 @@ public class LoginAttempts {
     static final int DEFAULT_MAX_ENTRIES = 100_000;
     static final Duration WINDOW = Duration.ofMinutes(15);
     private static final Duration SWEEP_INTERVAL = Duration.ofMinutes(1);
+    /** While the per-e-mail store is full, it is swept at most this often. */
+    private static final Duration FULL_SWEEP_INTERVAL = Duration.ofSeconds(1);
 
     private final Clock clock;
     private final ConcurrentHashMap<String, Entry> perClient = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<String, Entry> perEmail = new ConcurrentHashMap<>();
     private final AtomicReference<Instant> lastSweep;
     private final int maxEntries;
+    private final Object fullSweepLock = new Object();
+    private Instant lastFullSweep;
+    /** Earliest expiry in the per-e-mail store as of the last full sweep; guarded by fullSweepLock. */
+    private Instant earliestExpiry;
 
     LoginAttempts(Clock clock) {
         this(clock, DEFAULT_MAX_ENTRIES);
@@ -69,8 +75,9 @@ public class LoginAttempts {
         }
         long emailRetry = reserve(perEmail, email, MAX_PER_EMAIL, now);
         if (emailRetry == FULL) {
-            sweep(perEmail, now);
-            emailRetry = reserve(perEmail, email, MAX_PER_EMAIL, now);
+            if (sweepFullStore(now)) {
+                emailRetry = reserve(perEmail, email, MAX_PER_EMAIL, now);
+            }
             if (emailRetry == FULL) {
                 emailRetry = untilFirstExpiry(now);
             }
@@ -101,6 +108,10 @@ public class LoginAttempts {
 
     /** Forgets all state (for tests). */
     void reset() {
+        synchronized (fullSweepLock) {
+            lastFullSweep = null;
+            earliestExpiry = null;
+        }
         perClient.clear();
         perEmail.clear();
     }
@@ -147,14 +158,36 @@ public class LoginAttempts {
         });
     }
 
+    /**
+     * Sweeps the full per-e-mail store, at most once per {@link #FULL_SWEEP_INTERVAL}, and remembers the
+     * earliest expiry for the Retry-After value.
+     *
+     * @return true if it swept now (so that free space may exist), false if a recent sweep is reused
+     */
+    private boolean sweepFullStore(Instant now) {
+        synchronized (fullSweepLock) {
+            if (lastFullSweep != null && now.isBefore(lastFullSweep.plus(FULL_SWEEP_INTERVAL))) {
+                return false;
+            }
+            sweep(perEmail, now);
+            Instant first = null;
+            for (Entry entry : perEmail.values()) {
+                Instant expiry = entry.expiry();
+                if (expiry != null && (first == null || expiry.isBefore(first))) {
+                    first = expiry;
+                }
+            }
+            earliestExpiry = first;
+            lastFullSweep = now;
+            return true;
+        }
+    }
+
     /** Seconds until the entry that expires first leaves the per-e-mail store (at least 1). */
     private long untilFirstExpiry(Instant now) {
-        Instant first = null;
-        for (Entry entry : perEmail.values()) {
-            Instant expiry = entry.expiry();
-            if (expiry != null && (first == null || expiry.isBefore(first))) {
-                first = expiry;
-            }
+        Instant first;
+        synchronized (fullSweepLock) {
+            first = earliestExpiry;
         }
         if (first == null) {
             return 1;

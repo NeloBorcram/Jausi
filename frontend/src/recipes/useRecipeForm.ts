@@ -76,6 +76,11 @@ export function useRecipeForm(id?: number): RecipeForm {
       return;
     }
     duplicateHint.value = false;
+    if (lines.value.length >= MAX_INGREDIENTS) {
+      limitHint.value = true;
+      return;
+    }
+    limitHint.value = false;
     lines.value.push({
       ingredientId: ingredient.id,
       name: ingredient.name,
@@ -84,6 +89,7 @@ export function useRecipeForm(id?: number): RecipeForm {
   }
 
   function removeIngredient(ingredientId: number): void {
+    limitHint.value = false;
     lines.value = lines.value.filter(
       (line) => line.ingredientId !== ingredientId,
     );
