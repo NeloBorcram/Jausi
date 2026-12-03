@@ -22,8 +22,9 @@ public class IngredientCatalog {
 
     /**
      * Ingredient suggestions (US-13): all ingredients whose name contains the text, ignoring case,
-     * matches at the start of the name or of a word first, then the rest, each group in German
-     * alphabetical order, at most 20. A missing or blank text returns the whole catalog.
+     * ranked as exact name, name starting with the text, a later word starting with it, any other
+     * match; each tier in German alphabetical order, at most 20 after ranking. A missing or blank
+     * text returns the whole catalog.
      */
     @Transactional(readOnly = true)
     public List<Ingredient> suggest(String text) {
@@ -37,24 +38,34 @@ public class IngredientCatalog {
         Collator german = Collator.getInstance(Locale.GERMAN);
         Comparator<Ingredient> byName = Comparator.comparing(Ingredient::getName, german);
         String needle = text.toLowerCase(Locale.ROOT);
+        // The query returns every match unlimited, so the limit below applies only after ranking.
         List<Ingredient> matches = ingredients.findByNameContainingSortedByName(text);
         return matches.stream()
-            .sorted(Comparator.comparing((Ingredient i) -> !startsAWord(i.getName(), needle)).thenComparing(byName))
+            .sorted(Comparator.comparingInt((Ingredient i) -> rank(i.getName(), needle)).thenComparing(byName))
             .limit(MAX_SUGGESTIONS)
             .toList();
     }
 
-    /** Whether the name or one of its words (after a space or hyphen) starts with the lower-case text. */
-    private static boolean startsAWord(String name, String needle) {
+    /**
+     * Rank of a matching name for the lower-case text: 0 exact name, 1 name starts with it,
+     * 2 a later word (after a space or hyphen) starts with it, 3 any other match.
+     */
+    private static int rank(String name, String needle) {
         String lower = name.toLowerCase(Locale.ROOT);
-        int from = 0;
+        if (lower.equals(needle)) {
+            return 0;
+        }
+        if (lower.startsWith(needle)) {
+            return 1;
+        }
+        int from = 1;
         while (true) {
             int at = lower.indexOf(needle, from);
             if (at < 0) {
-                return false;
+                return 3;
             }
-            if (at == 0 || lower.charAt(at - 1) == ' ' || lower.charAt(at - 1) == '-') {
-                return true;
+            if (lower.charAt(at - 1) == ' ' || lower.charAt(at - 1) == '-') {
+                return 2;
             }
             from = at + 1;
         }

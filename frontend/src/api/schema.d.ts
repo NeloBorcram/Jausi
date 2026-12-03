@@ -201,7 +201,7 @@ export interface paths {
     };
     /**
      * Ingredient suggestions from the catalog
-     * @description Ingredients whose name contains the search text, case-insensitive. Names that start with the text, or with a word starting with it, come first; within each group alphabetical. At most 20 results. Without or with an empty search text the whole catalog is returned, sorted alphabetically. An empty list makes the web app show "ingredient not in catalog".
+     * @description Ingredients whose name contains the search text, case-insensitive, ranked: the exact name first, then names starting with the text, then names with a later word starting with it, then all other matches; within each group alphabetical. At most 20 results, taken after ranking. Without or with an empty search text the whole catalog is returned, sorted alphabetically. An empty list makes the web app show "ingredient not in catalog".
      */
     get: {
       parameters: {

@@ -11,7 +11,11 @@ import tools.jackson.databind.JsonNode;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** GET /api/ingredients?search=: matches at the start of the name or of a word first, then alphabetical; max. 20 for a non-empty search. */
+/**
+ * GET /api/ingredients?search=: exact name first, then names starting with the text, then names with a
+ * later word starting with it, then other names containing it; German alphabetical order within each
+ * group; max. 20 for a non-empty search.
+ */
 @ApiTest
 class IngredientSuggestionOrderTest {
     @LocalServerPort int port;
@@ -28,11 +32,12 @@ class IngredientSuggestionOrderTest {
     }
 
     @Test
-    void startOfNameOrWordComesBeforeMereContainsEachGroupAlphabetical() {
+    void startOfNameComesBeforeStartOfLaterWordBeforeMereContainsEachGroupAlphabetical() {
         assertThat(names("to")).containsExactly(
-            // name or a word starts with "to", German alphabetical order
-            "Getrocknete Tomaten", "Passierte Tomaten", "Toastbrot", "Tofu", "Tomate",
-            "Tomatenmark", "Topfen", "Tortilla",
+            // name starts with "to", German alphabetical order
+            "Toastbrot", "Tofu", "Tomate", "Tomatenmark", "Topfen", "Tortilla",
+            // a later word starts with "to", alphabetical
+            "Getrocknete Tomaten", "Passierte Tomaten",
             // only contain "to", alphabetical
             "Dosentomaten", "Pesto", "Risottoreis", "Süßkartoffel");
     }

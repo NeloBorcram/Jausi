@@ -65,6 +65,37 @@ class IngredientSuggestionTest {
         }
     }
 
+    /**
+     * Ranking: exact name, then names starting with the text, then names with a later word
+     * starting with it, then other names containing it; German order within each tier.
+     */
+    @Test
+    void ranksNameStartsBeforeLaterWordStartsBeforeOtherMatches() throws Exception {
+        search("tom").andExpect(status().isOk())
+            .andExpect(jsonPath("$[*].name", contains(
+                "Tomate", "Tomatenmark",
+                "Getrocknete Tomaten", "Passierte Tomaten",
+                "Dosentomaten")))
+            .andExpect(jsonPath("$[0].id").value(1));
+    }
+
+    @Test
+    void ranksTheExactNameFirstIgnoringCase() throws Exception {
+        search("TOMATE").andExpect(status().isOk())
+            .andExpect(jsonPath("$[*].name", contains(
+                "Tomate", "Tomatenmark",
+                "Getrocknete Tomaten", "Passierte Tomaten",
+                "Dosentomaten")))
+            .andExpect(jsonPath("$[0].id").value(1));
+    }
+
+    @Test
+    void ranksANameStartBeforeLaterWordStartsOfTheSameText() throws Exception {
+        search("tomaten").andExpect(status().isOk())
+            .andExpect(jsonPath("$[*].name", contains(
+                "Tomatenmark", "Getrocknete Tomaten", "Passierte Tomaten", "Dosentomaten")));
+    }
+
     @Test
     void returnsIdAndNameOfEachIngredient() throws Exception {
         search("Paprikapulver").andExpect(status().isOk())
