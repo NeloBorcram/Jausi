@@ -42,3 +42,20 @@ export function useOfflineCopy(since: () => Date | null): void {
     pageSince.value = null;
   });
 }
+
+/**
+ * Follows the browser's `offline`/`online` events on the target (the window in the app):
+ * the banner follows the connection without a page change. Returns a function that stops it.
+ */
+export function listenForConnectionChanges(
+  target: Pick<EventTarget, "addEventListener" | "removeEventListener">,
+): () => void {
+  void target;
+  return () => {};
+}
+
+/** Registers a reload for the current page, run when the browser is back online. */
+export function onReconnect(reload: () => void | Promise<void>): () => void {
+  void reload;
+  return () => {};
+}

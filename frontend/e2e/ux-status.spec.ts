@@ -249,6 +249,41 @@ test.describe("finding 15: offline", () => {
   });
 });
 
+test.describe("finding 15: the banner follows the connection", () => {
+  /** The offline banner: the status region with the read-only hint. */
+  function offlineBanner(page: Page): Locator {
+    return page
+      .getByRole("status")
+      .filter({ hasText: "Ohne Internetverbindung kannst du nichts ändern" });
+  }
+
+  test("going offline and back online on the pantry updates the banner without navigation", async ({
+    page,
+    context,
+  }) => {
+    await register(page, uniqueEmail());
+    await addIngredient(page, "Reis");
+    const remove = page.getByRole("button", { name: "Reis entfernen" });
+    await expect(remove).toBeVisible();
+    await expect(offlineBanner(page)).toHaveCount(0);
+    const url = page.url();
+
+    await context.setOffline(true);
+    await expect(offlineBanner(page)).toBeVisible({ timeout: 1500 });
+    await expect(page.getByRole("status")).toHaveCount(1);
+    await expectNotUsable(remove);
+    await expectNotUsable(page.getByRole("combobox", { name: "Zutat" }));
+    expect(page.url()).toBe(url);
+
+    await context.setOffline(false);
+    await expect(offlineBanner(page)).toHaveCount(0);
+    await expect(remove).toBeEnabled();
+    await expect(page.getByRole("combobox", { name: "Zutat" })).toBeEnabled();
+    await expect(page.getByText("Reis", { exact: true })).toBeVisible();
+    expect(page.url()).toBe(url);
+  });
+});
+
 test.describe("finding 20: not found", () => {
   test("an unknown URL shows a not-found view with a way back, signed out too", async ({
     page,
