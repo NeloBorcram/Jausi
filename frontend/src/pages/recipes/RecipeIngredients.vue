@@ -1,0 +1,159 @@
+<script setup lang="ts">
+import { ref } from "vue";
+import { useI18n } from "vue-i18n";
+import IngredientInput from "../../components/IngredientInput.vue";
+import type { Ingredient } from "../../components/useIngredientSuggestions";
+import { MAX_INGREDIENTS, type RecipeForm } from "../../recipes/useRecipeForm";
+
+/**
+ * Ingredient group of the recipe form (create and edit): search field plus one compact row
+ * per ingredient with name, quantity and a remove button.
+ */
+const props = defineProps<{ form: RecipeForm }>();
+const { t } = useI18n();
+
+const ingredientInput = ref<InstanceType<typeof IngredientInput> | null>(null);
+defineExpose({ focus: () => ingredientInput.value?.focus() });
+
+/** Message shown instead of "added" when the ingredient cannot be added. */
+function refusal(ingredient: Ingredient): string | undefined {
+  const lines = props.form.lines.value;
+  if (lines.some((line) => line.ingredientId === ingredient.id)) {
+    return t("recipes.form.duplicateIngredient", { name: ingredient.name });
+  }
+  if (lines.length >= MAX_INGREDIENTS) {
+    return t("recipes.form.ingredientLimit", { max: MAX_INGREDIENTS });
+  }
+  return undefined;
+}
+
+function onQuantity(ingredientId: number, event: Event): void {
+  props.form.setQuantity(
+    ingredientId,
+    (event.target as HTMLInputElement).value,
+  );
+}
+</script>
+
+<template>
+  <fieldset class="recipe-ingredients">
+    <legend>{{ t("recipes.form.ingredients") }}</legend>
+    <IngredientInput
+      ref="ingredientInput"
+      class="recipe-ingredients-search"
+      :placeholder="t('recipes.form.searchPlaceholder')"
+      :refusal="refusal"
+      @select="form.addIngredient"
+    />
+    <p v-if="form.lines.value.length === 0" class="recipe-ingredients-empty">
+      {{ t("recipes.form.noIngredients") }}
+    </p>
+    <ul v-else class="recipe-ingredient-lines">
+      <li
+        v-for="line in form.lines.value"
+        :key="line.ingredientId"
+        class="recipe-ingredient-line"
+      >
+        <span class="recipe-ingredient-name">{{ line.name }}</span>
+        <label :for="`quantity-${line.ingredientId}`" class="visually-hidden">{{
+          t("recipes.form.quantityFor", { name: line.name })
+        }}</label>
+        <input
+          :id="`quantity-${line.ingredientId}`"
+          type="text"
+          maxlength="50"
+          class="recipe-ingredient-quantity"
+          :placeholder="t('recipes.form.quantityPlaceholder')"
+          :value="line.quantity"
+          @input="onQuantity(line.ingredientId, $event)"
+        />
+        <button
+          type="button"
+          class="recipe-ingredient-remove"
+          :aria-label="t('recipes.form.remove', { name: line.name })"
+          @click="form.removeIngredient(line.ingredientId)"
+        >
+          <span aria-hidden="true">{{ t("recipes.form.removeSymbol") }}</span>
+        </button>
+      </li>
+    </ul>
+    <p v-if="form.errorFor('ingredients')" role="alert">
+      {{ form.errorFor("ingredients") }}
+    </p>
+  </fieldset>
+</template>
+
+<style scoped>
+/* A light group: the legend reads like the other field labels, no frame around it. */
+.recipe-ingredients {
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+}
+.recipe-ingredients legend {
+  margin-bottom: var(--space-1);
+  padding: 0;
+  font-weight: 600;
+}
+/* The search field is named by its label for screen readers; sighted users see the legend
+   and the placeholder. */
+.recipe-ingredients-search :deep(label),
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.recipe-ingredients-empty {
+  color: var(--text-muted);
+}
+.recipe-ingredient-lines {
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+.recipe-ingredient-line {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) 0;
+  border-bottom: 1px solid var(--border);
+  list-style: none;
+}
+/* The hidden quantity label sits at the top edge of its row, above the field. */
+.recipe-ingredient-line .visually-hidden {
+  top: 0;
+  left: 0;
+}
+.recipe-ingredient-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.recipe-ingredient-line .recipe-ingredient-quantity {
+  flex: 0 0 8rem;
+  width: 8rem;
+  margin: 0;
+}
+.recipe-ingredient-remove {
+  display: inline-flex;
+  flex: 0 0 44px;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 1.4rem;
+  line-height: 1;
+}
+</style>
