@@ -261,3 +261,57 @@ test("recipe: back link, 'Bearbeiten' as action, separated destructive 'Löschen
   await page.getByRole("link", { name: "‹ Rezepte" }).click();
   await expect(page).toHaveURL(/\/recipes$/);
 });
+
+/** Answers every GET whose path matches with a 500 server error; other methods pass. */
+async function failGet(page: Page, path: RegExp): Promise<void> {
+  await page.route(
+    (url) => path.test(url.pathname),
+    (route) =>
+      route.request().method() === "GET"
+        ? route.fulfill({
+            status: 500,
+            contentType: "application/json",
+            body: JSON.stringify({ code: "INTERNAL_ERROR" }),
+          })
+        : route.fallback(),
+  );
+}
+
+test("recipe: the back link stays when the recipe cannot be loaded", async ({
+  page,
+}) => {
+  await register(page, uniqueEmail());
+  await createRecipe(page, "Tomatenreis", ["Reis", "Tomate"]);
+  await failGet(page, /^\/api\/recipes\/\d+$/);
+  await page.reload();
+
+  await expect(page.getByRole("alert").first()).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Tomatenreis", level: 1 }),
+  ).toHaveCount(0);
+  const back = page.getByRole("link", { name: "‹ Rezepte" });
+  await expect(back).toBeVisible();
+  await back.click();
+  await expect(page).toHaveURL(/\/recipes$/);
+});
+
+test("archive: without the pantry the disabled filter shows no count", async ({
+  page,
+}) => {
+  await register(page, uniqueEmail());
+  await createRecipe(page, "Eierreis", ["Reis", "Ei"]);
+  await failGet(page, /^\/api\/pantry$/);
+  await page.goto("/recipes");
+
+  await expect(page.getByRole("alert").first()).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Eierreis", exact: true }),
+  ).toBeVisible();
+  await expect(page.getByRole("button", { name: "Alle (1)" })).toBeVisible();
+  const fully = page.getByRole("button", { name: "Alles da", exact: true });
+  await expect(fully).toBeVisible();
+  await expect(fully).toBeDisabled();
+  await expect(page.getByRole("button", { name: /Alles da \(/ })).toHaveCount(
+    0,
+  );
+});
