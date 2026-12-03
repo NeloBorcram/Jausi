@@ -87,7 +87,13 @@
     "archive": {
       "empty": "Noch keine Rezepte",
       "createTip": "Tippe auf „Rezept anlegen“, um dein erstes Rezept zu speichern.",
-      "create": "Rezept anlegen",
+      "create": "+ Rezept anlegen",
+      "ingredientCount": "{count} Zutat | {count} Zutaten",
+      "missingList": "fehlt: {names}",
+      "filterLabel": "Rezepte filtern",
+      "filterAll": "Alle ({count})",
+      "filterFull": "Alles da ({count})",
+      "clearFilter": "Filter aufheben",
       "loading": "Wird geladen …"
     },
     "form": {
@@ -114,7 +120,9 @@
       "edit": "Bearbeiten",
       "delete": "Löschen",
       "quantityLine": ": {quantity}",
-      "back": "Zurück zum Archiv",
+      "back": "‹ Rezepte",
+      "ingredientPresent": "✓ da",
+      "ingredientMissing": "fehlt",
       "notFound": "Rezept nicht gefunden",
       "notFoundText": "Dieses Rezept gibt es nicht (mehr).",
       "toArchive": "Zum Archiv"
@@ -129,7 +137,10 @@
     "filterFullyMatching": "Nur Rezepte mit allen Zutaten",
     "noFullMatch": "Keine Rezepte mit allen Zutaten vorhanden",
     "allPresent": "Alle Zutaten vorhanden – Mengen nicht geprüft",
+    "allPresentSummary": "Alles da – Mengen nicht geprüft",
+    "missingSummary": "{count} Zutat fehlt | {count} Zutaten fehlen",
     "allThere": "alles da",
+    "allThereBadge": "✓ alles da",
     "missingCount": "{count} fehlt | {count} fehlen",
     "missingIngredients": "Fehlende Zutaten"
   },

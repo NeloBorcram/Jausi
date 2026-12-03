@@ -4,7 +4,7 @@ import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
 import { errorText } from "../../i18n";
 import { useRecipeMatching } from "../../matching/useMatching";
-import { useOfflineCopy } from "../../offline/offlineStatus";
+import { useOfflineCopy, writesBlocked } from "../../offline/offlineStatus";
 import { useRecipeDetail } from "../../recipes/useRecipeDetail";
 
 const { t } = useI18n();
@@ -21,6 +21,7 @@ const {
   confirmDelete,
 } = useRecipeDetail(id);
 const matching = useRecipeMatching(id);
+const toEdit = { name: "recipe-edit", params: { id } };
 // Recipe or pantry comes from the local copy: show its time, allow no changes (US-30).
 const shownSince = computed(
   () => offlineSince.value ?? matching.offlineSince.value,
@@ -35,6 +36,33 @@ onMounted(() => {
   void load();
   void matching.load();
 });
+
+function lineText(line: { name: string; quantity?: string | null }): string {
+  if (!line.quantity) return line.name;
+  return (
+    line.name + t("recipes.detail.quantityLine", { quantity: line.quantity })
+  );
+}
+
+function markClass(ingredientId: number): string[] {
+  return ["mark", isMissing(ingredientId) ? "mark-missing" : "mark-ok"];
+}
+
+function markText(ingredientId: number): string {
+  return t(
+    isMissing(ingredientId)
+      ? "recipes.detail.ingredientMissing"
+      : "recipes.detail.ingredientPresent",
+  );
+}
+
+function isMissing(ingredientId: number): boolean {
+  return (
+    matching.matched.value?.missingIngredients.some(
+      (item) => item.ingredientId === ingredientId,
+    ) ?? false
+  );
+}
 
 async function remove(): Promise<void> {
   if (await confirmDelete()) await router.push({ name: "archive" });
@@ -57,47 +85,52 @@ async function remove(): Promise<void> {
       {{ errorText(matching.failure.value) }}
     </p>
     <template v-if="recipe">
+      <p>
+        <RouterLink :to="{ name: 'archive' }">{{
+          t("recipes.detail.back")
+        }}</RouterLink>
+      </p>
       <h1>{{ recipe.name }}</h1>
+      <template v-if="matching.matched.value?.missingCount != null">
+        <p v-if="matching.allPresent.value" class="summary summary-ok">
+          {{ t("matching.allPresentSummary") }}
+        </p>
+        <p v-else class="summary summary-missing">
+          {{
+            t("matching.missingSummary", {
+              count: matching.matched.value.missingCount,
+            })
+          }}
+        </p>
+      </template>
       <h2>{{ t("recipes.detail.ingredients") }}</h2>
-      <ul>
+      <ul class="ingredients">
         <li v-for="line in recipe.ingredients" :key="line.ingredientId">
-          {{ line.name
-          }}<template v-if="line.quantity">{{
-            t("recipes.detail.quantityLine", { quantity: line.quantity })
-          }}</template>
+          <span>{{ lineText(line) }}</span>
+          <template v-if="matching.matched.value?.missingCount != null">
+            <span :class="markClass(line.ingredientId)">{{
+              markText(line.ingredientId)
+            }}</span>
+          </template>
         </li>
       </ul>
-      <template v-if="matching.matched.value?.missingCount != null">
-        <p v-if="matching.allPresent.value">{{ t("matching.allPresent") }}</p>
-        <template v-else>
-          <h2>{{ t("matching.missingIngredients") }}</h2>
-          <ul>
-            <li
-              v-for="item in matching.matched.value.missingIngredients"
-              :key="item.ingredientId"
-            >
-              {{ item.name }}
-            </li>
-          </ul>
-        </template>
-      </template>
       <h2>{{ t("recipes.detail.instructions") }}</h2>
       <p class="recipe-instructions">{{ recipe.instructions }}</p>
-      <p v-if="!shownSince && !confirmingDelete">
-        <RouterLink :to="{ name: 'recipe-edit', params: { id } }">{{
+      <div v-if="!writesBlocked && !confirmingDelete" class="actions">
+        <RouterLink class="action-primary" :to="toEdit">{{
           t("recipes.detail.edit")
         }}</RouterLink>
-        <button type="button" @click="askDelete()">
+        <button type="button" class="destructive" @click="askDelete()">
           {{ t("recipes.detail.delete") }}
         </button>
-      </p>
+      </div>
       <div
-        v-else-if="!shownSince"
+        v-else-if="!writesBlocked"
         role="alertdialog"
         aria-labelledby="delete-question"
       >
         <p id="delete-question">{{ t("recipes.delete.confirm") }}</p>
-        <button type="button" @click="remove()">
+        <button type="button" class="destructive" @click="remove()">
           {{ t("recipes.delete.yes") }}
         </button>
         <button type="button" @click="cancelDelete()">
@@ -105,11 +138,6 @@ async function remove(): Promise<void> {
         </button>
       </div>
     </template>
-    <p>
-      <RouterLink :to="{ name: 'archive' }">{{
-        t("recipes.detail.back")
-      }}</RouterLink>
-    </p>
   </template>
 </template>
 
@@ -117,5 +145,62 @@ async function remove(): Promise<void> {
 /* Keep the line breaks of the instructions (US-05 AK 2). */
 .recipe-instructions {
   white-space: pre-wrap;
+}
+.summary {
+  display: inline-block;
+  padding: 0.2rem 0.8rem;
+  border-radius: 1rem;
+  font-weight: 700;
+}
+.summary-ok {
+  background: #e3f1cc;
+  color: #2f5a0a;
+}
+.summary-missing {
+  background: #fbe3c7;
+  color: #5a3300;
+}
+.ingredients {
+  padding: 0;
+  list-style: none;
+}
+.ingredients li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--border);
+}
+.mark {
+  font-weight: 700;
+}
+.mark-ok {
+  color: #2f5a0a;
+}
+.mark-missing {
+  color: var(--danger);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  margin: var(--space-3) 0;
+}
+.action-primary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius);
+  background: var(--violet);
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+.destructive {
+  margin: 0;
+  border-color: var(--danger);
+  color: var(--danger);
 }
 </style>
