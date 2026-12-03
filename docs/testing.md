@@ -1,7 +1,7 @@
 # Qualitätssicherung und Tests
 
 **Kurzfassung:** Jausi wird auf drei Ebenen getestet: Unit-Tests im Frontend, API-Integrationstests im Backend, E2E-Tests im Browser.
-Die Tests entstanden aus den Akzeptanzkriterien, getrennt vom Code erzeugt. Die CI führt alle Ebenen bei jedem Pull Request aus und
+Die Tests entstanden aus den Akzeptanzkriterien, jeweils in eigenen Commits vor dem Code. Die CI führt alle Ebenen bei jedem Pull Request aus und
 erzwingt Coverage-Untergrenzen. Offen: Lasttests, Mutation Testing, Lint.
 
 ## Teststrategie und Testpyramide
@@ -12,17 +12,17 @@ erzwingt Coverage-Untergrenzen. Offen: Lasttests, Mutation Testing, Lint.
 | Integration | JUnit 5, Spring Boot Test, Testcontainers | Ganze Anwendung auf Zufallsport, echte HTTP-Aufrufe, PostgreSQL 17.7 im Container | `backend/src/test/java` |
 | E2E | Playwright, axe-core | Gepackte App mit Datenbank, Chromium mit 360 px Breite | `frontend/e2e` |
 
-Die Tests leiten sich aus den Akzeptanzkriterien (AK) in [requirements.md](requirements.md) ab. Testnamen nennen Story und AK.
+Die Tests leiten sich aus den Akzeptanzkriterien (AK) in [requirements.md](requirements.md) ab. Testnamen nennen meist Story und AK; Sicherheits- und Infrastrukturtests sind nach ihrem Thema benannt.
 Testdaten stammen aus `data/test/`, das Matching nutzt `matching-cases.csv`.
 
-**Warum das Backend keine isolierten Unit-Tests hat:** Es enthält kaum Fachlogik, vor allem Validierung, Eindeutigkeit und Kontotrennung.
+**Warum das Backend kaum isolierte Unit-Tests hat:** Es enthält kaum Fachlogik, vor allem Validierung, Eindeutigkeit und Kontotrennung.
 Das Matching liegt bewusst im Frontend ([ADR-0005](adr/0005-offline-lesen-und-matching-im-client.md)). Die Regeln stecken in
 Datenbank-Constraints und Sicherheitskonfiguration, die ein gemockter Unit-Test gar nicht berührt. Tests über HTTP prüfen das
 beobachtbare Verhalten und überstehen interne Umbauten. Der Preis ist ein nötiger Docker-Dienst und eine längere Laufzeit.
 
 ## Qualitäts-Gates in der CI
 
-Workflow [app-ci.yml](../.github/workflows/app-ci.yml), bei jedem Pull Request nach `main` und bei jedem Push auf `main`.
+Workflow [app-ci.yml](../.github/workflows/app-ci.yml), bei jedem Pull Request und bei jedem Push auf `main`.
 
 | Gate | Wo | Schwelle | Status |
 | --- | --- | --- | --- |
@@ -78,8 +78,8 @@ Zusätzliche Tests, die keiner Story gehören:
 
 | Thema | Tests |
 | --- | --- |
-| Fremdzugriff, CSRF, fehlende Anmeldung | BE `SecurityRulesTest`, `*IsolationTest`, je Schreibzugriff ein Test ohne Token |
-| Login-Sperre (OWASP ASVS 6.3.1, #34): 5 Fehlversuche, 15 Minuten, je E-Mail und IP sowie je E-Mail | BE `LoginThrottlingTest`, `LoginLimitsTest` (inkl. 30 gleichzeitige Versuche), `LoginAttemptsAccountingTest`, `LoginAttemptsStoreTest`, `LoginAttemptsFloodTest`, `LoginInfrastructureErrorTest`; FE `account/loginThrottle.test.ts` |
+| Fremdzugriff, CSRF, fehlende Anmeldung | BE `SecurityRulesTest`, `*IsolationTest`, Vorrat und Konto mit eigenem Test ohne CSRF-Token |
+| Login-Sperre (OWASP ASVS 6.3.1, #46): 5 Fehlversuche, 15 Minuten, je E-Mail und IP sowie je E-Mail | BE `LoginThrottlingTest`, `LoginLimitsTest` (inkl. 30 gleichzeitige Versuche), `LoginAttemptsAccountingTest`, `LoginAttemptsStoreTest`, `LoginAttemptsFloodTest`, `LoginInfrastructureErrorTest`; FE `account/loginThrottle.test.ts` |
 | Längengrenzen E-Mail und Passwort (#34) | BE `AccountLimitsTest`, `AccountDeletionLimitsTest`, `LegacyPasswordDeletionTest` |
 | Längengrenzen Rezept (T14) | BE `RecipeLimitsTest`; FE `recipes/recipeLimits.test.ts` |
 | Fehlerformat, ungültige Pfadvariablen | BE `UnexpectedErrorTest`, `PathVariableErrorTest` |
@@ -99,7 +99,7 @@ Backend und Frontend lokal am 03.12.2026 (Windows, Docker Desktop), E2E aus der 
 
 | Befund | Gefunden durch | Status |
 | --- | --- | --- |
-| Direktaufruf von `/register`, `/privacy`, `/imprint` leitet auf `/login` | E2E-Test (zuerst als `test.fixme`) | behoben (#50), Test aktiv |
+| Direktaufruf öffentlicher Seiten (geprüft: `/register`) leitete auf `/login` | E2E-Test (zuerst als `test.fixme`) | behoben (#50), Test aktiv |
 | Zu lange E-Mail-Adresse scheitert beim Speichern der Sitzung (500 statt 400) | Review | behoben (#46), `AccountLimitsTest` |
 | Login-Sperre umgehbar: Zähler nur je E-Mail und IP, Speicher füllbar | Review | behoben (#46, #51), `LoginLimitsTest`, `LoginAttemptsFloodTest` |
 | Fehlende Längengrenzen für Rezeptfelder (T14) | Review | behoben (#51), `RecipeLimitsTest` |
