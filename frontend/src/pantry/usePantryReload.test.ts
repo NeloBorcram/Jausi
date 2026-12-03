@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { request } from "../api/client";
 import {
   readPantry,
+  savePantry,
   resetOfflineStorage,
   setOfflineStorage,
 } from "../offline/offlineCache";
@@ -27,7 +28,7 @@ beforeEach(() => {
   getCalls = 0;
   setOfflineStorage(memoryStorage());
   requestMock.mockReset();
-  requestMock.mockImplementation((async (method: string, path: string) => {
+  requestMock.mockImplementation(async (method: string, path: string) => {
     if (method === "get" && path === "/pantry") {
       getCalls += 1;
       if (getCalls === 1) {
@@ -44,7 +45,7 @@ beforeEach(() => {
       return { ok: true, data: PAPRIKA };
     }
     throw new Error(`unexpected request ${method} ${path}`);
-  }) as never);
+  });
 });
 afterEach(() => resetOfflineStorage());
 
@@ -77,5 +78,46 @@ describe("pantry: reload after a failed first load", () => {
       "Reis",
       "Tomate",
     ]);
+  });
+});
+
+describe("pantry: the reload after adding fails", () => {
+  beforeEach(() => {
+    savePantry([REIS, TOMATE], new Date());
+    // GET /pantry fails on every call; the add itself succeeds.
+    requestMock.mockReset();
+    requestMock.mockImplementation(async (method: string, path: string) => {
+      if (method === "get" && path === "/pantry") {
+        return {
+          ok: false,
+          kind: "error",
+          status: 500,
+          error: { code: "UNKNOWN", fields: [] },
+        };
+      }
+      if (method === "put" && path === "/pantry/{ingredientId}") {
+        return { ok: true, data: PAPRIKA };
+      }
+      throw new Error(`unexpected request ${method} ${path}`);
+    });
+  });
+
+  it("reports an error instead of showing the single item as the whole pantry", async () => {
+    const pantry = usePantry();
+    await pantry.load();
+
+    await pantry.add({ id: PAPRIKA.ingredientId, name: PAPRIKA.name });
+
+    expect(pantry.loaded.value).toBe(false);
+    expect(pantry.failure.value).not.toBeNull();
+  });
+
+  it("does not overwrite the local copy with the single added item", async () => {
+    const pantry = usePantry();
+    await pantry.load();
+
+    await pantry.add({ id: PAPRIKA.ingredientId, name: PAPRIKA.name });
+
+    expect(readPantry()?.data.map((i) => i.name)).toEqual(["Reis", "Tomate"]);
   });
 });
