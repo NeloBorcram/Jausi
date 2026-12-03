@@ -1,10 +1,72 @@
 <script setup lang="ts">
+import { onMounted } from "vue";
 import { useI18n } from "vue-i18n";
+import { useRoute, useRouter } from "vue-router";
+import { errorText } from "../../i18n";
+import { useRecipeDetail } from "../../recipes/useRecipeDetail";
 
 const { t } = useI18n();
+const router = useRouter();
+const id = Number(useRoute().params.id);
+const {
+  recipe,
+  failure,
+  confirmingDelete,
+  load,
+  askDelete,
+  cancelDelete,
+  confirmDelete,
+} = useRecipeDetail(id);
+onMounted(load);
+
+async function remove(): Promise<void> {
+  if (await confirmDelete()) await router.push({ name: "archive" });
+}
 </script>
 
 <template>
-  <h1>{{ t("pages.recipe.title") }}</h1>
-  <p class="placeholder">{{ t("placeholder.comingWith", { issues: "#6" }) }}</p>
+  <p v-if="failure" role="alert">{{ errorText(failure) }}</p>
+  <template v-if="recipe">
+    <h1>{{ recipe.name }}</h1>
+    <h2>{{ t("recipes.detail.ingredients") }}</h2>
+    <ul>
+      <li v-for="line in recipe.ingredients" :key="line.ingredientId">
+        {{ line.name
+        }}<template v-if="line.quantity">{{
+          t("recipes.detail.quantityLine", { quantity: line.quantity })
+        }}</template>
+      </li>
+    </ul>
+    <h2>{{ t("recipes.detail.instructions") }}</h2>
+    <p class="recipe-instructions">{{ recipe.instructions }}</p>
+    <p v-if="!confirmingDelete">
+      <RouterLink :to="{ name: 'recipe-edit', params: { id } }">{{
+        t("recipes.detail.edit")
+      }}</RouterLink>
+      <button type="button" @click="askDelete()">
+        {{ t("recipes.detail.delete") }}
+      </button>
+    </p>
+    <div v-else role="alertdialog" aria-labelledby="delete-question">
+      <p id="delete-question">{{ t("recipes.delete.confirm") }}</p>
+      <button type="button" @click="remove()">
+        {{ t("recipes.delete.yes") }}
+      </button>
+      <button type="button" @click="cancelDelete()">
+        {{ t("recipes.delete.no") }}
+      </button>
+    </div>
+  </template>
+  <p>
+    <RouterLink :to="{ name: 'archive' }">{{
+      t("recipes.detail.back")
+    }}</RouterLink>
+  </p>
 </template>
+
+<style scoped>
+/* Keep the line breaks of the instructions (US-05 AK 2). */
+.recipe-instructions {
+  white-space: pre-wrap;
+}
+</style>

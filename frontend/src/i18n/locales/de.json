@@ -68,6 +68,40 @@
     "remove": "{name} entfernen",
     "removeShort": "Entfernen"
   },
+  "recipes": {
+    "archive": {
+      "empty": "Noch keine Rezepte",
+      "createTip": "Tippe auf „Rezept anlegen“, um dein erstes Rezept zu speichern.",
+      "create": "Rezept anlegen",
+      "loading": "Wird geladen …"
+    },
+    "form": {
+      "name": "Name",
+      "ingredients": "Zutaten",
+      "noIngredients": "Noch keine Zutaten ausgewählt.",
+      "quantity": "Menge (optional)",
+      "quantityFor": "Menge für {name} (optional)",
+      "remove": "{name} entfernen",
+      "instructions": "Zubereitung",
+      "save": "Speichern",
+      "saving": "Wird gespeichert …",
+      "cancel": "Abbrechen",
+      "duplicateIngredient": "{name} steht schon im Rezept."
+    },
+    "detail": {
+      "ingredients": "Zutaten",
+      "instructions": "Zubereitung",
+      "edit": "Bearbeiten",
+      "delete": "Löschen",
+      "quantityLine": ": {quantity}",
+      "back": "Zurück zum Archiv"
+    },
+    "delete": {
+      "confirm": "Rezept wirklich löschen?",
+      "yes": "Ja, löschen",
+      "no": "Abbrechen"
+    }
+  },
   "errors": {
     "code": {
       "VALIDATION": "Bitte prüfe deine Eingaben.",
