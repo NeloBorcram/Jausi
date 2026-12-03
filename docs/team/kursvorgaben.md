@@ -12,6 +12,18 @@ Termine laut Kursplan, keine bestätigten Fristen.
 | [4 – Quality Assurance & Testing](#phase-4--quality-assurance--testing) | 09.12.2026 | ⏳ noch nicht veröffentlicht | – |
 | [5 – Evaluation & Reflection](#phase-5--evaluation--reflection) | 21.12.2026 | ⏳ noch nicht veröffentlicht | – |
 
+## Beurteilung
+
+Laut LV-Info in CIS, eingetragen am 03.12.2026; gilt für alle Abgaben:
+
+- Abgabe vollständig und richtig nach Aufgabenstellung, Dokumentationsvorgaben erfüllt.
+- Onlinequellen sind erlaubt, übernommener Code nennt aber die exakte URL als Kommentar ([AGENTS.md](../../AGENTS.md)).
+- Die Abgabe zeigt Verständnis des Entwicklungsprozesses.
+- Pünktlich laut Moodle-Termin; verspätete Abgabe ergibt 0 %.
+- Teilnahme am Code-Interview: Code verstehen, neuralgische Punkte finden und erklären. Ohne Präsentation 0 %.
+- Plagiat ergibt 0 % für alle Gruppenmitglieder.
+- Jedes Teammitglied trägt gleich viel bei.
+
 Jede Phase wird in Moodle eigens abgegeben. AI-Einsatz im Team protokolliert [ai-protokoll.md](ai-protokoll.md).
 
 ## Phase 1 – Project Definition & Requirements

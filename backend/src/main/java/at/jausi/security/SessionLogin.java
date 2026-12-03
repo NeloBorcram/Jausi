@@ -26,6 +26,7 @@ import org.springframework.stereotype.Component;
  * Login and logout for the JSON endpoints, built from Spring Security parts as described in
  * "Storing the Authentication manually": the AuthenticationManager checks the password, the
  * session id and CSRF token are renewed, and the security context is stored in the session.
+ * Source: https://docs.spring.io/spring-security/reference/servlet/authentication/session-management.html#store-authentication-manually
  */
 @Component
 public class SessionLogin {

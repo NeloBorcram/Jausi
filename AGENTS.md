@@ -31,6 +31,7 @@
 - Regeln für App-Code (gelten ab Phase 3):
   - Setze die API genau nach `api/openapi.yaml` um. Ändert sich eine Schnittstelle, passe zuerst die Spezifikation an, im selben PR.
   - Füge nur Pakete hinzu, die es im offiziellen Paketverzeichnis gibt und die gepflegt werden; prüfe Name und Version, statt einem AI-Vorschlag zu vertrauen, und begründe neue Abhängigkeiten im PR.
+  - Übernimmst du Code aus einer Onlinequelle (Doku, Beispiel, Forum), schreibe die exakte URL als Kommentar dazu. Fehlt sie, gilt das als Plagiat der ganzen Gruppe.
   - Leite zuerst Tests aus den Akzeptanzkriterien ab. Erzeuge Code und Tests einer Story nicht im selben AI-Durchgang. Lösche, schwäche oder überspringe Tests nie ohne Begründung im PR.
   - Bestimme das Konto immer aus der Sitzung, nie aus Anfragedaten; halte die Modulregel aus `docs/architecture.md` ein.
   - Gib keine Zugangsdaten, Tokens oder echten Personendaten in Code, Prompts oder Testdaten; Testdaten stammen aus `data/test/`.

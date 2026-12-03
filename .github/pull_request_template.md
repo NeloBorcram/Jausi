@@ -7,6 +7,7 @@
 - [ ] Akzeptanzkriterien im Issue erfüllt und abgehakt; Tests leiten sich aus ihnen ab.
 - [ ] Tests und Code entstanden nicht im selben AI-Durchgang; kein Test gelöscht, abgeschwächt oder übersprungen.
 - [ ] Kontobezogene Endpunkte: Test mit einem zweiten Konto liefert 404 (NFR-06).
+- [ ] Aus Onlinequellen übernommener Code nennt die exakte URL im Kommentar.
 - [ ] Neue Abhängigkeiten geprüft und hier begründet (oder keine).
 - [ ] `scripts/build.ps1` bzw. `scripts/build.sh` und `scripts/check-docs.py` laufen lokal grün.
 - [ ] Betroffene Dokumente aktualisiert; neue Dokumente oder höhere Wortbudgets begründet.
