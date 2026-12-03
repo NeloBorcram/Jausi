@@ -260,3 +260,42 @@ test.describe("desktop 1280 x 800", () => {
     await expect(account(page)).toHaveCount(0);
   });
 });
+
+// Session state unknown and no e-mail remembered (fresh browser, GET /session answers 503):
+// the main destinations stay reachable; login and register links stay hidden.
+const UNAVAILABLE = { error: { code: "UNKNOWN", fields: [] } };
+
+async function openWithUnknownSession(page: Page): Promise<void> {
+  await page.route("**/api/session", (route) =>
+    route.request().method() === "GET"
+      ? route.fulfill({ status: 503, json: UNAVAILABLE })
+      : route.continue(),
+  );
+  await Promise.all([page.waitForResponse("**/api/session"), page.goto("/")]);
+}
+
+for (const [label, viewport] of [
+  ["desktop 1280 x 800", DESKTOP],
+  ["phone 390 x 844", { width: 390, height: 844 }],
+] as const) {
+  test.describe(`session unknown, ${label}`, () => {
+    test.use({ viewport });
+
+    test("navigation shows Vorrat and Rezepte while the session is unknown", async ({
+      page,
+    }) => {
+      await openWithUnknownSession(page);
+      const nav = page.getByRole("navigation", { name: "Hauptnavigation" });
+      await expect(
+        nav.getByRole("link", { name: "Vorrat", exact: true }),
+      ).toBeVisible();
+      await expect(
+        nav.getByRole("link", { name: "Rezepte", exact: true }),
+      ).toBeVisible();
+      await expect(nav.getByRole("link", { name: "Anmelden" })).toHaveCount(0);
+      await expect(
+        nav.getByRole("link", { name: "Konto anlegen" }),
+      ).toHaveCount(0);
+    });
+  });
+}
