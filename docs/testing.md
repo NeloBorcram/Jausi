@@ -100,23 +100,22 @@ Stand von `main` nach #54: Backend und Frontend lokal am 03.12.2026 (Linux, Dock
 
 | Suite | Tests | Ergebnis | Zeilenabdeckung |
 | --- | --- | --- | --- |
-| Backend (`./mvnw verify`) | 163 in 31 Klassen | alle grün | 93 % (Branches 77 %) |
-| Frontend (`vitest run --coverage`) | 289 in 21 Dateien | alle grün | 87,4 % |
-| E2E (Playwright) | 19 | alle grün, 14,7 s (CI nach #56) | nicht gemessen |
+| Backend (`./mvnw verify`) | 180 in 38 Klassen | alle grün | 93 % (Branches 77 %) |
+| Frontend (`vitest run --coverage`) | 323 in 25 Dateien | alle grün | 88,4 % |
+| E2E (Playwright) | 19 | alle grün, 22,2 s (CI nach #61) | nicht gemessen |
 
 ## Gefundene Fehler
 
 | Befund | Gefunden durch | Status |
 | --- | --- | --- |
+| Zehn Befunde, u. a. Offline-Kopie zwischen Konten, N+1 | Audit, zweites Modell | behoben (#59, #61), Restrisiko in ADR-0005 |
 | Direktaufruf öffentlicher Seiten (geprüft: `/register`) leitete auf `/login` | E2E-Test (zuerst als `test.fixme`) | behoben (#50), Test aktiv |
 | Zu lange E-Mail-Adresse scheitert beim Speichern der Sitzung (500 statt 400) | Review | behoben (#46), `AccountLimitsTest` |
 | Login-Sperre umgehbar: Zähler nur je E-Mail und IP, Speicher füllbar | Review | behoben (#46, #51), `LoginLimitsTest`, `LoginAttemptsFloodTest` |
 | Fehlende Längengrenzen für Rezeptfelder (T14) | Review | behoben (#51), `RecipeLimitsTest` |
 | Gleichzeitiges Hinzufügen derselben Zutat zum Vorrat | Review | behoben (#51), `PantryConcurrencyTest` |
 | Ungültige Pfadvariablen gaben nach dem Catch-all 500 statt 400 | Review | Regressionstest `PathVariableErrorTest`, behoben (#51) |
-| Archiv zeigte bei Ladefehlern eine leere Liste; Filter ohne Vorrat | Review | behoben |
-| Rezept anlegen: Namenskonflikt bei gleichzeitigen Anfragen, zu weiter Fang des Unique-Fehlers | Review | behoben |
-| Abgelaufene Sitzung (401) meldete nicht lokal ab | Review | behoben |
+| Leere Archivliste bei Ladefehlern, Namenskonflikt bei gleichzeitigen Anfragen, 401 ohne lokales Abmelden | Review | behoben |
 | Nach dem Abmelden lehnte die Anmeldung im selben Tab mit 403 ab (CSRF-Cookie gelöscht) | Review | behoben, `SessionTest`, E2E `account.spec` |
 | Gleichzeitige Registrierung derselben E-Mail ergab 500 statt 409 | Review | behoben, `AccountRegistrationConcurrencyTest` |
 | Erfolgsantwort ohne JSON warf eine Ausnahme im API-Client | Review | behoben, `api/client.test.ts` |
