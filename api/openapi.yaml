@@ -87,7 +87,8 @@ paths:
             Five failed logins for this e-mail address from this client, or twenty from all clients,
             within 15 minutes; further attempts are refused for 15 minutes, even with the right
             password (code TOO_MANY_ATTEMPTS). Client addresses can be forged, so the per-address
-            limit alone is not relied on.
+            limit alone is not relied on. If the server cannot track more e-mail addresses (flooding),
+            new login attempts are refused the same way until entries expire.
           headers:
             Retry-After:
               description: Seconds until the next attempt is allowed.
