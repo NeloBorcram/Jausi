@@ -232,4 +232,22 @@ test.describe("ingredient input feedback (findings 8, 9)", () => {
     await expect(list.getByRole("listitem")).toHaveCount(1);
     await expect(list.getByRole("listitem").first()).toContainText(first);
   });
+
+  test("pantry: Enter after a partial name takes the name start, not a later word", async ({
+    page,
+  }) => {
+    await register(page, uniqueEmail());
+    const input = page.getByRole("combobox", { name: "Zutat" });
+
+    await input.fill("tom");
+    await page.getByRole("option", { name: "Tomate", exact: true }).waitFor();
+    await input.press("Enter");
+
+    const list = page.getByRole("list", { name: "Zutaten im Vorrat" });
+    await expect(list.getByRole("listitem")).toHaveCount(1);
+    await expect(list.getByRole("listitem").first()).toContainText("Tomate");
+    await expect(list.getByRole("listitem").first()).not.toContainText(
+      "Getrocknete",
+    );
+  });
 });
