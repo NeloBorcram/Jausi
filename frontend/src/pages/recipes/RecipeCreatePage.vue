@@ -2,13 +2,12 @@
 import { nextTick, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
-import IngredientInput from "../../components/IngredientInput.vue";
 import LeaveDialog from "../../components/LeaveDialog.vue";
 import { errorText } from "../../i18n";
 import { writesBlocked } from "../../offline/offlineStatus";
+import RecipeIngredients from "./RecipeIngredients.vue";
 import { useLeaveGuard } from "../../recipes/useLeaveGuard";
-import { MAX_INGREDIENTS, useRecipeForm } from "../../recipes/useRecipeForm";
-import type { Ingredient } from "../../components/useIngredientSuggestions";
+import { useRecipeForm } from "../../recipes/useRecipeForm";
 
 const { t } = useI18n();
 const router = useRouter();
@@ -16,27 +15,16 @@ const form = useRecipeForm();
 const CANCEL = { name: "archive" };
 
 const leave = useLeaveGuard(form.dirty);
-const ingredientInput = ref<InstanceType<typeof IngredientInput> | null>(null);
+const ingredients = ref<InstanceType<typeof RecipeIngredients> | null>(null);
 const FOCUS_IDS: Record<string, string> = {
   name: "recipe-name",
   instructions: "recipe-instructions",
 };
 
-/** Message shown instead of "added" when the ingredient cannot be added. */
-function refusal(ingredient: Ingredient): string | undefined {
-  if (form.lines.value.some((line) => line.ingredientId === ingredient.id)) {
-    return t("recipes.form.duplicateIngredient", { name: ingredient.name });
-  }
-  if (form.lines.value.length >= MAX_INGREDIENTS) {
-    return t("recipes.form.ingredientLimit", { max: MAX_INGREDIENTS });
-  }
-  return undefined;
-}
-
 async function focusFirstError(): Promise<void> {
   const field = form.firstErrorField.value;
   await nextTick();
-  if (field === "ingredients") ingredientInput.value?.focus();
+  if (field === "ingredients") ingredients.value?.focus();
   else if (field) document.getElementById(FOCUS_IDS[field])?.focus();
 }
 
@@ -70,46 +58,7 @@ async function submit(): Promise<void> {
       {{ form.errorFor("name") }}
     </p>
 
-    <fieldset>
-      <legend>{{ t("recipes.form.ingredients") }}</legend>
-      <IngredientInput
-        ref="ingredientInput"
-        :refusal="refusal"
-        @select="form.addIngredient"
-      />
-      <p v-if="form.lines.value.length === 0">
-        {{ t("recipes.form.noIngredients") }}
-      </p>
-      <ul v-else>
-        <li v-for="line in form.lines.value" :key="line.ingredientId">
-          <span>{{ line.name }}</span>
-          <label :for="`quantity-${line.ingredientId}`">{{
-            t("recipes.form.quantityFor", { name: line.name })
-          }}</label>
-          <input
-            :id="`quantity-${line.ingredientId}`"
-            type="text"
-            maxlength="50"
-            :value="line.quantity"
-            @input="
-              form.setQuantity(
-                line.ingredientId,
-                ($event.target as HTMLInputElement).value,
-              )
-            "
-          />
-          <button
-            type="button"
-            @click="form.removeIngredient(line.ingredientId)"
-          >
-            {{ t("recipes.form.remove", { name: line.name }) }}
-          </button>
-        </li>
-      </ul>
-      <p v-if="form.errorFor('ingredients')" role="alert">
-        {{ form.errorFor("ingredients") }}
-      </p>
-    </fieldset>
+    <RecipeIngredients ref="ingredients" :form="form" />
 
     <p>
       <label for="recipe-instructions">{{
