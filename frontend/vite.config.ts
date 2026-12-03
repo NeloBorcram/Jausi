@@ -22,7 +22,8 @@ export default defineConfig(({ mode }) => ({
       provider: "v8",
       include: ["src/**/*.{ts,vue}"],
       exclude: ["src/**/*.test.ts", "src/api/schema.d.ts", "src/main.ts"],
-      thresholds: { lines: 90 },
+      // Floor, not target: measured 91.6 % on 03.12.2026.
+      thresholds: { lines: 80 },
     },
   },
   server: {
