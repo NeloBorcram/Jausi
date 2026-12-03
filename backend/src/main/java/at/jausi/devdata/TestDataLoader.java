@@ -87,6 +87,14 @@ class TestDataLoader implements ApplicationRunner {
         return records;
     }
 
+    /**
+     * Directory of the test data: the configured file-system path if it exists, else data/test, else ../data/test
+     * (relative to the working directory); fails with a message naming all tried paths if none exists.
+     */
+    static Path resolveDirectory(String configured, Path workingDirectory) {
+        throw new UnsupportedOperationException("not implemented yet");
+    }
+
     /** CSV per RFC 4180: quoted fields, doubled quotes, line breaks inside a field. */
     static List<List<String>> parseCsv(String text) {
         List<List<String>> rows = new ArrayList<>();
