@@ -44,6 +44,7 @@ class SecurityConfiguration {
                 .requestMatchers("/api/**").authenticated()
                 .anyRequest().permitAll())
             // SPA pattern: cookie XSRF-TOKEN readable by the web app, sent back in X-XSRF-TOKEN.
+            // Source: https://docs.spring.io/spring-security/reference/servlet/exploits/csrf.html#csrf-integration-javascript-spa
             .csrf(csrf -> csrf.spa().csrfTokenRepository(csrfTokens))
             .addFilterAfter(new CsrfCookieFilter(), BasicAuthenticationFilter.class)
             .securityContext(context -> context.securityContextRepository(contextRepository))
