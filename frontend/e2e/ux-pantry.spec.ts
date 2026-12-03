@@ -201,3 +201,77 @@ test("'hinzugefügt' is announced only after the pantry saved the ingredient", a
     page.getByRole("status").filter({ hasText: "Tomate hinzugefügt" }),
   ).toHaveCount(0);
 });
+
+// While writes are blocked (offline, local copy) the chips have no remove button.
+// Without it the name sits in the middle of the chip, with equal space on both sides.
+
+const MIN_SIDE_GAP_PX = 12;
+const OFFLINE_ITEMS = ["Butter", "Reis", "Tomate"];
+
+const mainNav = (page: Page) =>
+  page.getByRole("navigation", { name: "Hauptnavigation" });
+
+/** Left and right space between the chip border and its text, in px. */
+async function sideGaps(
+  page: Page,
+  name: string,
+): Promise<{ left: number; right: number }> {
+  const chip = chips(page).filter({ hasText: name });
+  const chipBox = (await chip.boundingBox())!;
+  const textBox = (await chip
+    .locator("span")
+    .filter({ hasText: name })
+    .boundingBox())!;
+  return {
+    left: textBox.x - chipBox.x,
+    right: chipBox.x + chipBox.width - (textBox.x + textBox.width),
+  };
+}
+
+test.describe("chips at 360 x 800", () => {
+  test.use({ viewport: { width: 360, height: 800 } });
+
+  test("online, each chip still has its remove button", async ({ page }) => {
+    await pantryWith(page, OFFLINE_ITEMS);
+
+    await expect(chips(page)).toHaveCount(OFFLINE_ITEMS.length);
+    for (const name of OFFLINE_ITEMS) {
+      await expect(
+        chips(page)
+          .filter({ hasText: name })
+          .getByRole("button", { name: `${name} entfernen` }),
+      ).toBeVisible();
+    }
+  });
+
+  test("offline with the local copy, chips have no remove button and their text is centred", async ({
+    page,
+    context,
+  }) => {
+    await pantryWith(page, OFFLINE_ITEMS);
+    await expect(chips(page)).toHaveCount(OFFLINE_ITEMS.length);
+    // Visit another page and come back so the local copy exists for both.
+    await mainNav(page).getByRole("link", { name: "Rezepte" }).click();
+    await mainNav(page).getByRole("link", { name: "Vorrat" }).click();
+    await expect(chips(page)).toHaveCount(OFFLINE_ITEMS.length);
+
+    await context.setOffline(true);
+    await mainNav(page).getByRole("link", { name: "Rezepte" }).click();
+    await mainNav(page).getByRole("link", { name: "Vorrat" }).click();
+    await expect(page.getByText(/^Offline – Stand vom/)).toBeVisible();
+    await expect(chips(page)).toHaveCount(OFFLINE_ITEMS.length);
+
+    for (const name of OFFLINE_ITEMS) {
+      const chip = chips(page).filter({ hasText: name });
+      await expect(chip.getByRole("button")).toHaveCount(0);
+
+      const { left, right } = await sideGaps(page, name);
+      expect(
+        Math.abs(left - right),
+        `${name}: left gap ${left}px, right gap ${right}px`,
+      ).toBeLessThanOrEqual(1);
+      expect(left).toBeGreaterThanOrEqual(MIN_SIDE_GAP_PX);
+      expect(right).toBeGreaterThanOrEqual(MIN_SIDE_GAP_PX);
+    }
+  });
+});

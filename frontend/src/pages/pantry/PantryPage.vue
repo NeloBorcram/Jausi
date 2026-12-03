@@ -148,6 +148,10 @@ async function undoAndFocus(item: PantryItem): Promise<void> {
   border-radius: 999px;
   background: var(--surface);
 }
+/* Without a remove button (offline) the name needs the same space on the right as on the left. */
+.pantry-chip span:last-child {
+  margin-right: var(--space-3);
+}
 .pantry-chip button {
   display: inline-flex;
   align-items: center;
