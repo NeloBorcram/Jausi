@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { resetSession, useSession } from "../account/useSession";
 import { request, type ApiResult } from "../api/client";
 import { errorText, i18n } from "../i18n";
 import {
@@ -340,7 +341,11 @@ describe("pantry: removing (US-03)", () => {
 });
 
 describe("pantry: local copy after a failed load (US-30)", () => {
-  beforeEach(() => setOfflineStorage(memoryStorage()));
+  beforeEach(() => {
+    resetSession();
+    useSession().email.value = "a@example.org";
+    setOfflineStorage(memoryStorage());
+  });
   afterEach(() => resetOfflineStorage());
 
   it("adding after a failed GET /pantry does not store the single item as the whole pantry", async () => {

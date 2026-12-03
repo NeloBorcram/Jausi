@@ -190,13 +190,13 @@ describe("US-30 AK 3 the copy is removed when the person is signed out", () => {
     expect(readPantry()).toBeNull();
   });
 
-  it("a logout that fails because the server is unreachable keeps the copy", async () => {
+  it("a logout that fails because the server is unreachable still removes the copy", async () => {
     requestMock.mockResolvedValueOnce({ ok: false, kind: "offline" } as never);
 
     await useSession().logout();
 
-    expect(readRecipes()?.data).toEqual([TOMATENREIS]);
-    expect(readPantry()?.data).toEqual(PANTRY);
+    expect(readRecipes()).toBeNull();
+    expect(readPantry()).toBeNull();
   });
 
   it("a broken storage does not stop the other sign-out handlers", () => {
