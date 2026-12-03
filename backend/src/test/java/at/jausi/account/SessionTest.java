@@ -100,6 +100,22 @@ class SessionTest {
     }
 
     @Test
+    void afterLogoutTheSameTabCanLogInAgainWithoutAnExtraRequest() {
+        TestAccount account = TestAccount.register(port);
+        ApiClient tab = account.client();
+        String oldToken = tab.csrfToken();
+
+        ApiResponse logout = tab.delete("/api/session");
+
+        assertThat(logout.status()).as(logout.toString()).isEqualTo(204);
+        // The web app sends only what the cookie holds; it does not fetch a token first.
+        assertThat(tab.cookies()).as("CSRF cookie after logout").containsKey(ApiClient.CSRF_COOKIE);
+        assertThat(tab.cookies().get(ApiClient.CSRF_COOKIE)).as("token is renewed").isNotEqualTo(oldToken);
+        ApiResponse login = tab.post("/api/session", credentials(account.email(), account.password()));
+        assertThat(login.status()).as(login.toString()).isEqualTo(200);
+    }
+
+    @Test
     void logoutWithoutSessionIsUnauthenticated() {
         ApiResponse response = new ApiClient(port).delete("/api/session");
 

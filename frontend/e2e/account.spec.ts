@@ -23,6 +23,22 @@ test("logout returns to login and protected pages redirect (US-24)", async ({
   }
 });
 
+test("logging in again in the same tab after logout works (US-24)", async ({
+  page,
+}) => {
+  const email = uniqueEmail();
+  await register(page, email);
+  await page.getByRole("link", { name: "Konto" }).click();
+  await page.getByRole("button", { name: "Abmelden" }).click();
+  await expect(page).toHaveURL(/\/login$/);
+
+  // No page.goto here: a reload would fetch a fresh CSRF cookie and hide the problem.
+  await page.getByLabel("E-Mail-Adresse").fill(email);
+  await page.getByLabel("Passwort").fill(PASSWORD);
+  await page.getByRole("button", { name: "Anmelden" }).click();
+  await expect(page.getByRole("heading", { name: "Vorrat" })).toBeVisible();
+});
+
 test("account deletion removes the credentials (US-26)", async ({ page }) => {
   const email = uniqueEmail();
   await register(page, email);

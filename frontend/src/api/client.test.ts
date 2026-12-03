@@ -127,6 +127,22 @@ describe("API client: error format", () => {
     });
   });
 
+  it("reports an error instead of throwing when a success response is not JSON", async () => {
+    fetchMock.mockResolvedValue(
+      new Response("<html>Proxy page</html>", {
+        status: 200,
+        headers: { "Content-Type": "text/html" },
+      }),
+    );
+    const result = await request("get", "/pantry");
+    expect(result).toEqual({
+      ok: false,
+      kind: "error",
+      status: 200,
+      error: { code: "UNKNOWN", fields: [] },
+    });
+  });
+
   it("derives the code from the status for 403 and 404 without body", async () => {
     fetchMock.mockResolvedValue(reply(403));
     const forbidden = await request("delete", "/recipes/{id}", {
