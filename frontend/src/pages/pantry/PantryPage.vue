@@ -1,29 +1,48 @@
 <script setup lang="ts">
-import { onMounted, ref } from "vue";
+import { onMounted } from "vue";
 import { useI18n } from "vue-i18n";
-import { request } from "../../api/client";
-import type { components } from "../../api/schema";
+import IngredientInput from "../../components/IngredientInput.vue";
 import { errorText } from "../../i18n";
+import { usePantry } from "../../pantry/usePantry";
 
 const { t } = useI18n();
+const { items, isEmpty, failure, load, add, remove } = usePantry();
 
-// Placeholder: only shows that data arrives through the API client.
-const items = ref<components["schemas"]["PantryItem"][]>([]);
-const error = ref("");
-onMounted(async () => {
-  const result = await request("get", "/pantry");
-  if (result.ok) items.value = result.data;
-  else error.value = errorText(result);
-});
+onMounted(load);
 </script>
 
 <template>
   <h1>{{ t("pages.pantry.title") }}</h1>
-  <p class="placeholder">
-    {{ t("placeholder.comingWith", { issues: "#2, #1, #3" }) }}
-  </p>
-  <p v-if="error" role="alert">{{ error }}</p>
-  <ul>
-    <li v-for="item in items" :key="item.ingredientId">{{ item.name }}</li>
+  <IngredientInput @select="add" />
+  <p v-if="failure" role="alert">{{ errorText(failure) }}</p>
+  <template v-if="isEmpty">
+    <p>{{ t("pantry.empty") }}</p>
+    <p>{{ t("pantry.emptyAdd") }}</p>
+  </template>
+  <ul v-else-if="items.length" :aria-label="t('pantry.list')">
+    <li v-for="item in items" :key="item.ingredientId" class="pantry-item">
+      <span>{{ item.name }}</span>
+      <button
+        type="button"
+        :aria-label="t('pantry.remove', { name: item.name })"
+        @click="remove(item.ingredientId)"
+      >
+        {{ t("pantry.removeShort") }}
+      </button>
+    </li>
   </ul>
 </template>
+
+<style scoped>
+.pantry-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 44px;
+}
+.pantry-item button {
+  min-height: 44px;
+  min-width: 44px;
+}
+</style>

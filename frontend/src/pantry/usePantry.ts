@@ -1,0 +1,77 @@
+import { computed, ref, type Ref } from "vue";
+import { request, type ApiError, type ApiResult } from "../api/client";
+import type { components } from "../api/schema";
+
+/** Pantry page logic (US-01 to US-03). */
+export type PantryItem = components["schemas"]["PantryItem"];
+
+/** Failed request, translated with errorText() from ../i18n. */
+export type PantryFailure =
+  { kind: "offline" } | { kind: "error"; error: ApiError };
+
+export type Pantry = {
+  /** Items in the order shown: alphabetical by name, as GET /pantry returns them. */
+  items: Ref<PantryItem[]>;
+  /** true once the list has been loaded successfully at least once. */
+  loaded: Ref<boolean>;
+  /** true when the list is loaded and has no items (shows the empty-state hint). */
+  isEmpty: Ref<boolean>;
+  /** Set when the last request failed; null otherwise. */
+  failure: Ref<PantryFailure | null>;
+  load: () => Promise<void>;
+  /** PUT /pantry/{ingredientId}; idempotent. */
+  add: (ingredient: { id: number; name: string }) => Promise<void>;
+  /** DELETE /pantry/{ingredientId} without confirmation. */
+  remove: (ingredientId: number) => Promise<void>;
+};
+
+function byName(a: PantryItem, b: PantryItem): number {
+  return a.name.localeCompare(b.name, "de");
+}
+
+export function usePantry(): Pantry {
+  const items = ref<PantryItem[]>([]);
+  const loaded = ref(false);
+  const isEmpty = computed(() => loaded.value && items.value.length === 0);
+  const failure = ref<PantryFailure | null>(null);
+
+  function fail(result: Extract<ApiResult<unknown>, { ok: false }>): void {
+    failure.value =
+      result.kind === "offline"
+        ? { kind: "offline" }
+        : { kind: "error", error: result.error };
+  }
+
+  async function load(): Promise<void> {
+    const result = await request("get", "/pantry");
+    if (!result.ok) return fail(result);
+    items.value = result.data;
+    loaded.value = true;
+    failure.value = null;
+  }
+
+  async function add(ingredient: { id: number; name: string }): Promise<void> {
+    const result = await request("put", "/pantry/{ingredientId}", {
+      params: { ingredientId: ingredient.id },
+    });
+    if (!result.ok) return fail(result);
+    const others = items.value.filter(
+      (item) => item.ingredientId !== result.data.ingredientId,
+    );
+    items.value = [...others, result.data].sort(byName);
+    failure.value = null;
+  }
+
+  async function remove(ingredientId: number): Promise<void> {
+    const result = await request("delete", "/pantry/{ingredientId}", {
+      params: { ingredientId },
+    });
+    if (!result.ok) return fail(result);
+    items.value = items.value.filter(
+      (item) => item.ingredientId !== ingredientId,
+    );
+    failure.value = null;
+  }
+
+  return { items, loaded, isEmpty, failure, load, add, remove };
+}
