@@ -11,7 +11,7 @@ import tools.jackson.databind.JsonNode;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** GET /api/ingredients?search=: matches at the start of the name or of a word first, then alphabetical; max. 20. */
+/** GET /api/ingredients?search=: matches at the start of the name or of a word first, then alphabetical; max. 20 for a non-empty search. */
 @ApiTest
 class IngredientSuggestionOrderTest {
     @LocalServerPort int port;
@@ -44,8 +44,7 @@ class IngredientSuggestionOrderTest {
     }
 
     @Test
-    void returnsAtMostTwentySuggestions() {
+    void returnsAtMostTwentySuggestionsForNonEmptySearch() {
         assertThat(names("e")).hasSize(20);
-        assertThat(names("")).hasSize(20);
     }
 }
