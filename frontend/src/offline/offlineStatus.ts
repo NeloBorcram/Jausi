@@ -1,5 +1,5 @@
 import { computed, onUnmounted, ref, watch, watchEffect } from "vue";
-import { isOffline, request } from "../api/client";
+import { connectionChanged, isOffline, request } from "../api/client";
 
 /**
  * The one offline banner of the app (US-30): shown while the server is unreachable or the
@@ -67,9 +67,12 @@ export function listenForConnectionChanges(
   target: Pick<EventTarget, "addEventListener" | "removeEventListener">,
 ): () => void {
   const offline = () => {
+    connectionChanged();
     isOffline.value = true;
   };
   const online = () => {
+    // Older reconnect attempts still pending no longer decide the banner; this one does.
+    connectionChanged();
     void reconnect();
   };
   target.addEventListener("offline", offline);
