@@ -137,6 +137,8 @@ describe("US-30 logout without network", () => {
 
     expect(outcome).toEqual({ ok: false, kind: "offline" });
     expect(session.email.value).toBeNull();
-    expect(storage.data.size).toBe(0);
+    expect(storage.data.has("jausi.offline.recipes")).toBe(false);
+    expect(storage.data.has("jausi.offline.pantry")).toBe(false);
+    expect(storage.data.has("jausi.logout.pending")).toBe(true);
   });
 });

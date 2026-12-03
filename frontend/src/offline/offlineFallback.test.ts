@@ -572,6 +572,7 @@ describe("US-30 AK 3 offline after signing out shows nothing", () => {
     expect(detail.failure.value).toEqual({ kind: "offline" });
     expect(matching.items.value).toEqual([]);
     expect(matching.failure.value).toEqual({ kind: "offline" });
-    expect(storage.data.size).toBe(0);
+    expect(storage.data.has("jausi.offline.recipes")).toBe(false);
+    expect(storage.data.has("jausi.offline.pantry")).toBe(false);
   });
 });
