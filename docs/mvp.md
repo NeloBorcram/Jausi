@@ -28,6 +28,8 @@ Der MVP umfasst aus [requirements.md](requirements.md) die User Stories US-01 bi
 - **Weitere Stories:** Suche, Favoriten, Einkaufsliste, Kategorien.
 - **Should-NFRs** messen, wenn Zeit bleibt.
 
+Prioritäten und IDs: requirements.md.
+
 ## 🗂️ Für später vorgemerkt
 
 Nur per ausdrücklicher Teamentscheidung im Kurs.

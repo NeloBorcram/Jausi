@@ -100,9 +100,9 @@ Stand von `main` nach #54: Backend und Frontend lokal am 03.12.2026 (Linux, Dock
 
 | Suite | Tests | Ergebnis | Zeilenabdeckung |
 | --- | --- | --- | --- |
-| Backend (`./mvnw verify`) | 161 in 29 Klassen | alle grün | 93 % (Branches 77 %) |
-| Frontend (`vitest run --coverage`) | 287 in 21 Dateien | alle grün | 87,4 % |
-| E2E (Playwright) | 18 | alle grün, 18,1 s | nicht gemessen |
+| Backend (`./mvnw verify`) | 163 in 31 Klassen | alle grün | 93 % (Branches 77 %) |
+| Frontend (`vitest run --coverage`) | 289 in 21 Dateien | alle grün | 87,4 % |
+| E2E (Playwright) | 19 | alle grün, 14,7 s (CI nach #56) | nicht gemessen |
 
 ## Gefundene Fehler
 
