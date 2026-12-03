@@ -1,6 +1,6 @@
 import { ref, type Ref } from "vue";
 import { request } from "../api/client";
-import { readRecipes } from "../offline/offlineCache";
+import { isUnreachable, readRecipes } from "../offline/offlineCache";
 import { toFailure, type Failure } from "./useRecipeArchive";
 import type { Recipe } from "./types";
 
@@ -34,7 +34,7 @@ export function useRecipeDetail(id: number): RecipeDetail {
       return;
     }
     // Unreachable server: take the recipe from the stored archive (US-30).
-    const copy = result.kind === "offline" ? readRecipes() : null;
+    const copy = isUnreachable(result) ? readRecipes() : null;
     const stored = copy?.data.find((r) => r.id === id);
     if (copy && stored) {
       recipe.value = stored;

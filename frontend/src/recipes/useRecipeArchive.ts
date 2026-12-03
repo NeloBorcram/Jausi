@@ -1,6 +1,10 @@
 import { computed, ref, type Ref } from "vue";
 import { request, type ApiError } from "../api/client";
-import { readRecipes, saveRecipes } from "../offline/offlineCache";
+import {
+  isUnreachable,
+  readRecipes,
+  saveRecipes,
+} from "../offline/offlineCache";
 import type { Recipe } from "./types";
 
 /** Failed request, translated with errorText() from ../i18n. */
@@ -41,7 +45,7 @@ export function useRecipeArchive(): RecipeArchive {
     loading.value = true;
     const result = await request("get", "/recipes");
     // Unreachable server: show the copy of the last connection, read-only (US-30).
-    const copy = !result.ok && result.kind === "offline" ? readRecipes() : null;
+    const copy = isUnreachable(result) ? readRecipes() : null;
     if (result.ok) {
       recipes.value = result.data;
       loaded.value = true;

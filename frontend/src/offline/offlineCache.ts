@@ -1,4 +1,5 @@
 import { onSignOut } from "../account/useSession";
+import type { ApiResult } from "../api/client";
 import type { PantryItem } from "../pantry/usePantry";
 import type { Recipe } from "../recipes/types";
 
@@ -47,7 +48,24 @@ export function setOfflineStorage(next: OfflineStorage | null): void {
 export const MAX_COPY_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 
 /** Replaces the clock used for the age check (tests); null restores `new Date()`. */
-export function setOfflineClock(_clock: (() => Date) | null): void {}
+export function setOfflineClock(next: (() => Date) | null): void {
+  clock = next;
+}
+
+let clock: (() => Date) | null = null;
+
+function now(): Date {
+  return clock ? clock() : new Date();
+}
+
+/** Proxy answers when the backend is down or restarting; like no connection at all. */
+const UNREACHABLE_STATUS = new Set([502, 503, 504]);
+
+/** true when the server could not be reached, so the local copy may be shown. */
+export function isUnreachable(result: ApiResult<unknown>): boolean {
+  if (result.ok) return false;
+  return result.kind === "offline" || UNREACHABLE_STATUS.has(result.status);
+}
 
 /** For tests: back to the default storage (globalThis.localStorage when available). */
 export function resetOfflineStorage(): void {
@@ -75,6 +93,10 @@ function read<T>(key: string): CachedCopy<T> | null {
     if (typeof savedAt !== "string" || !Array.isArray(data)) return null;
     const time = new Date(savedAt);
     if (Number.isNaN(time.getTime())) return null;
+    if (now().getTime() - time.getTime() > MAX_COPY_AGE_MS) {
+      storage()?.removeItem(key);
+      return null;
+    }
     return { data: data as T, savedAt: time };
   } catch {
     return null;

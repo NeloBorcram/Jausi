@@ -1,7 +1,7 @@
 import { computed, ref, type Ref } from "vue";
 import { request, type ApiError, type ApiResult } from "../api/client";
 import type { components } from "../api/schema";
-import { readPantry, savePantry } from "../offline/offlineCache";
+import { isUnreachable, readPantry, savePantry } from "../offline/offlineCache";
 
 /** Pantry page logic (US-01 to US-03). */
 export type PantryItem = components["schemas"]["PantryItem"];
@@ -55,7 +55,7 @@ export function usePantry(): Pantry {
     const result = await request("get", "/pantry");
     if (!result.ok) {
       // Unreachable server: show the copy of the last connection, read-only (US-30).
-      const copy = result.kind === "offline" ? readPantry() : null;
+      const copy = isUnreachable(result) ? readPantry() : null;
       if (copy === null) return fail(result);
       items.value = copy.data;
       loaded.value = true;

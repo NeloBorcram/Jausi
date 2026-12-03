@@ -1,6 +1,7 @@
 import { computed, ref, type Ref } from "vue";
 import { request } from "../api/client";
 import {
+  isUnreachable,
   readPantry,
   readRecipes,
   savePantry,
@@ -64,7 +65,7 @@ async function loadPantry(): Promise<Loaded<Set<number>>> {
     savePantry(result.data, new Date());
     return { data: ids(result.data), savedAt: null, failure: null };
   }
-  const copy = result.kind === "offline" ? readPantry() : null;
+  const copy = isUnreachable(result) ? readPantry() : null;
   if (copy === null) return failed(result);
   return { data: ids(copy.data), savedAt: copy.savedAt, failure: null };
 }
@@ -80,7 +81,7 @@ async function loadRecipes(): Promise<Loaded<Recipe[]>> {
     saveRecipes(result.data, new Date());
     return { data: result.data, savedAt: null, failure: null };
   }
-  const copy = result.kind === "offline" ? readRecipes() : null;
+  const copy = isUnreachable(result) ? readRecipes() : null;
   if (copy === null) return failed(result);
   return { data: copy.data, savedAt: copy.savedAt, failure: null };
 }
@@ -89,7 +90,7 @@ async function loadRecipes(): Promise<Loaded<Recipe[]>> {
 async function loadRecipe(id: number): Promise<Loaded<Recipe>> {
   const result = await request("get", "/recipes/{id}", { params: { id } });
   if (result.ok) return { data: result.data, savedAt: null, failure: null };
-  const copy = result.kind === "offline" ? readRecipes() : null;
+  const copy = isUnreachable(result) ? readRecipes() : null;
   const stored = copy?.data.find((recipe) => recipe.id === id);
   if (!copy || !stored) return failed(result);
   return { data: stored, savedAt: copy.savedAt, failure: null };
