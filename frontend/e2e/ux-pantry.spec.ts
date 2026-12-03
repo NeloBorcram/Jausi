@@ -100,8 +100,11 @@ test("a second removal replaces the undo bar; undo restores only the last one", 
   await page.getByRole("button", { name: "Karotte entfernen" }).click();
   await page.getByRole("button", { name: "Tomate entfernen" }).click();
 
-  await expect(page.getByRole("status")).toHaveCount(1);
+  // Exactly one undo message and one undo button, and they name the second ingredient.
+  await expect(undoBar(page)).toHaveCount(1);
   await expect(undoBar(page)).toContainText("Tomate entfernt");
+  await expect(undoBar(page)).not.toContainText("Karotte");
+  await expect(page.getByRole("button", { name: "Rückgängig" })).toHaveCount(1);
   await undoBar(page).getByRole("button", { name: "Rückgängig" }).click();
 
   await expect(chips(page)).toHaveText([/Reis/, /Tomate/]);
@@ -171,4 +174,30 @@ test("a live region for the undo message exists before any removal and only its 
       .locator('[role="status"][data-before-removal]')
       .filter({ hasText: "Karotte entfernt" }),
   ).toHaveCount(1);
+});
+
+test("'hinzugefügt' is announced only after the pantry saved the ingredient", async ({
+  page,
+}) => {
+  await register(page, uniqueEmail());
+  await page.route("**/api/pantry/*", (route) =>
+    route.request().method() === "PUT"
+      ? route.fulfill({
+          status: 503,
+          contentType: "application/json",
+          body: "{}",
+        })
+      : route.continue(),
+  );
+  const input = page.getByRole("combobox", { name: "Zutat" });
+
+  await input.fill("Tomate");
+  await page.getByRole("option", { name: "Tomate", exact: true }).waitFor();
+  await input.press("Enter");
+
+  await expect(page.getByRole("alert")).toBeVisible();
+  await expect(chips(page)).toHaveCount(0);
+  await expect(
+    page.getByRole("status").filter({ hasText: "Tomate hinzugefügt" }),
+  ).toHaveCount(0);
 });
