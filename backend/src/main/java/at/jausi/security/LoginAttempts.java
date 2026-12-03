@@ -69,6 +69,11 @@ public class LoginAttempts {
         entries.remove(key(email, clientIp));
     }
 
+    /** Number of stored throttle entries (for tests). */
+    int size() {
+        return entries.size();
+    }
+
     /** Forgets all state (for tests). */
     void reset() {
         entries.clear();
