@@ -189,6 +189,8 @@ test.describe("finding 14: pantry loading and retry", () => {
     page,
   }) => {
     await register(page, uniqueEmail());
+    // The first pantry load writes a local copy; clear it only after that load has finished.
+    await expect(page.getByText("Noch keine Zutaten im Vorrat")).toBeVisible();
     await page.evaluate(() => localStorage.clear());
     await page.route("**/api/pantry", (route) => route.abort("failed"));
     await page.goto("/pantry");
