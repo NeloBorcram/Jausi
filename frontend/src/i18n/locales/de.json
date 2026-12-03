@@ -62,7 +62,11 @@
     "cancel": "Abbrechen"
   },
   "pantry": {
-    "empty": "Noch keine Zutaten im Vorrat"
+    "empty": "Noch keine Zutaten im Vorrat",
+    "emptyAdd": "Füge oben deine erste Zutat hinzu.",
+    "list": "Zutaten im Vorrat",
+    "remove": "{name} entfernen",
+    "removeShort": "Entfernen"
   },
   "errors": {
     "code": {
