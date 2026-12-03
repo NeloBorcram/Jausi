@@ -19,7 +19,7 @@ onMounted(load);
     <p>{{ t("pantry.empty") }}</p>
     <p>{{ t("pantry.emptyAdd") }}</p>
   </template>
-  <ul v-else-if="items.length > 0" :aria-label="t('pantry.list')">
+  <ul v-else-if="items.length" :aria-label="t('pantry.list')">
     <li v-for="item in items" :key="item.ingredientId" class="pantry-item">
       <span>{{ item.name }}</span>
       <button
