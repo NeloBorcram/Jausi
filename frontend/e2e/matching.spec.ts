@@ -2,7 +2,6 @@ import { expect, test, type Page } from "@playwright/test";
 import { addIngredient, register, uniqueEmail } from "./helpers";
 import de from "../src/i18n/locales/de.json" with { type: "json" };
 
-const FILTER_LABEL = de.matching.filterFullyMatching;
 const NO_FULL_MATCH = de.matching.noFullMatch;
 
 async function createRecipe(
@@ -37,12 +36,11 @@ test("US-08 AK 1: filter shows only fully matching recipes", async ({
   await expect(page.getByRole("link", { name: "Tomatenreis" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Eierreis" })).toBeVisible();
 
-  const filter = page.getByLabel(FILTER_LABEL);
-  await filter.check();
+  await page.getByRole("button", { name: "Alles da (1)" }).click();
   await expect(page.getByRole("link", { name: "Tomatenreis" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Eierreis" })).toHaveCount(0);
 
-  await filter.uncheck();
+  await page.getByRole("button", { name: "Alle (2)" }).click();
   await expect(page.getByRole("link", { name: "Tomatenreis" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Eierreis" })).toBeVisible();
 });
@@ -54,7 +52,7 @@ test("US-08 AK 3: no fully matching recipe shows a hint", async ({ page }) => {
 
   await page.goto("/recipes");
   await expect(page.getByRole("link", { name: "Eierreis" })).toBeVisible();
-  await page.getByLabel(FILTER_LABEL).check();
+  await page.getByRole("button", { name: "Alles da (0)" }).click();
   await expect(page.getByText(NO_FULL_MATCH)).toBeVisible();
   await expect(page.getByRole("link", { name: "Eierreis" })).toHaveCount(0);
 });

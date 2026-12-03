@@ -33,7 +33,7 @@ test("create, view, edit and delete a recipe (US-04, US-05, US-06, US-19)", asyn
   // The line break is rendered, not collapsed (US-05 AK 2).
   await expect(instructions).toHaveCSS("white-space", "pre-wrap");
 
-  await page.getByRole("link", { name: "Zurück zum Archiv" }).click();
+  await page.getByRole("link", { name: "‹ Rezepte" }).click();
   await expect(page.getByRole("link", { name: "Tomatenreis" })).toBeVisible();
 
   await page.getByRole("link", { name: "Tomatenreis" }).click();
