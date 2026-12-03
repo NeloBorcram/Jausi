@@ -1,18 +1,31 @@
 // Runs the end-to-end tests locally against the packaged app.
 // Needs Docker, Java 21 and a built frontend (npm run build). Usage: node scripts/e2e-local.mjs
+// Each run uses its own database container and free ports, so runs can happen in parallel.
 // The database password is generated per run and never stored.
 import { spawn, spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { cpSync, mkdirSync } from "node:fs";
+import { createServer } from "node:net";
 import { resolve } from "node:path";
 
 const frontend = resolve(import.meta.dirname, "..");
 const backend = resolve(frontend, "../backend");
 const password = randomBytes(12).toString("hex");
-const dbPort = process.env.E2E_DB_PORT ?? "5433";
-const appPort = process.env.E2E_APP_PORT ?? "8080";
-const container = "jausi-e2e-db";
+const container = `jausi-e2e-db-${randomBytes(4).toString("hex")}`;
 const win = process.platform === "win32";
+
+// Asks the OS for a free TCP port by listening on port 0, then releases it.
+function freePort() {
+  return new Promise((resolvePort, reject) => {
+    const server = createServer();
+    server.unref();
+    server.on("error", reject);
+    server.listen(0, "127.0.0.1", () => {
+      const { port } = server.address();
+      server.close(() => resolvePort(String(port)));
+    });
+  });
+}
 
 function run(cmd, args, options = {}) {
   const r = spawnSync(cmd, args, { stdio: "inherit", shell: win, ...options });
@@ -21,16 +34,26 @@ function run(cmd, args, options = {}) {
 
 let app;
 let appExited = false;
+let containerStarted = false;
 function cleanup() {
   if (app && !app.killed) {
     if (win) spawnSync("taskkill", ["/pid", String(app.pid), "/T", "/F"]);
     else app.kill();
   }
-  spawnSync("docker", ["rm", "-f", container], { stdio: "ignore" });
+  // Only removes the container this run created (unique name).
+  if (containerStarted)
+    spawnSync("docker", ["rm", "-f", container], { stdio: "ignore" });
 }
 process.on("exit", cleanup);
+// Ctrl+C and kill signals exit normally so the "exit" handler above runs.
+for (const signal of ["SIGINT", "SIGTERM"]) {
+  process.on(signal, () => process.exit(130));
+}
 
-spawnSync("docker", ["rm", "-f", container], { stdio: "ignore" });
+const dbPort = process.env.E2E_DB_PORT ?? (await freePort());
+const appPort = process.env.E2E_APP_PORT ?? (await freePort());
+
+containerStarted = true;
 run("docker", [
   "run",
   "-d",
@@ -55,7 +78,7 @@ const env = {
   SPRING_DATASOURCE_URL: `jdbc:postgresql://localhost:${dbPort}/jausi`,
   SPRING_DATASOURCE_USERNAME: "postgres",
   SPRING_DATASOURCE_PASSWORD: password,
-  PORT: appPort,
+  SERVER_PORT: appPort,
   JAVA_TOOL_OPTIONS:
     "-Djdk.net.unixdomain.tmpdir=" + (win ? "C:\\tmp\\jdk-uds" : "/tmp"),
 };
