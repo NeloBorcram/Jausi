@@ -8,10 +8,12 @@ import at.jausi.recipes.RecipeController.RecipeInput;
 import at.jausi.recipes.RecipeController.RecipeResponse;
 import at.jausi.web.ApiError;
 import at.jausi.web.ApiException;
+import java.text.Collator;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -23,6 +25,9 @@ import org.springframework.transaction.annotation.Transactional;
 /** Recipe use cases of one account: validation, persistence and the response with catalog names. */
 @Service
 class RecipeService {
+    /** Alphabetical order for German names, independent of the database or server locale. */
+    private static final Collator GERMAN = Collator.getInstance(Locale.GERMAN);
+
     private final RecipeRepository recipes;
     private final IngredientCatalog catalog;
 
@@ -37,7 +42,9 @@ class RecipeService {
         Set<Long> ids = archive.stream().flatMap(recipe -> recipe.getIngredients().stream())
             .map(RecipeIngredient::getIngredientId).collect(Collectors.toSet());
         Map<Long, String> names = namesOf(ids);
-        return archive.stream().map(recipe -> toResponse(recipe, names)).toList();
+        return archive.stream().map(recipe -> toResponse(recipe, names))
+            .sorted(Comparator.comparing(RecipeResponse::name, GERMAN))
+            .toList();
     }
 
     @Transactional(readOnly = true)
@@ -81,8 +88,12 @@ class RecipeService {
         try {
             recipes.saveAndFlush(recipe);
         } catch (DataIntegrityViolationException exception) {
-            // Safety net for concurrent requests: the unique key (account_id, normalized_name) fired.
-            throw nameExists();
+            // Safety net for concurrent requests: only the unique key (account_id, normalized_name) means a taken name.
+            String cause = String.valueOf(exception.getMostSpecificCause().getMessage());
+            if (cause.contains("recipe_account_name_uk")) {
+                throw nameExists();
+            }
+            throw exception;
         }
         return toResponse(recipe, namesOf(idsOf(recipe)));
     }
@@ -164,7 +175,7 @@ class RecipeService {
         List<IngredientResponse> lines = recipe.getIngredients().stream()
             .map(line -> new IngredientResponse(line.getIngredientId(), names.get(line.getIngredientId()),
                 line.getQuantity()))
-            .sorted(Comparator.comparing(IngredientResponse::name, String.CASE_INSENSITIVE_ORDER))
+            .sorted(Comparator.comparing(IngredientResponse::name, GERMAN))
             .toList();
         return new RecipeResponse(recipe.getId(), recipe.getName(), lines, recipe.getInstructions());
     }

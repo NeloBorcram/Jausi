@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted } from "vue";
+import { onMounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
 import IngredientInput from "../../components/IngredientInput.vue";
@@ -11,7 +11,12 @@ const router = useRouter();
 const id = Number(useRoute().params.id);
 const form = useRecipeForm(id);
 const CANCEL = { name: "recipe", params: { id } };
-onMounted(form.load);
+// Show the form only with the stored recipe, so saving never overwrites unseen data.
+const loaded = ref(false);
+onMounted(async () => {
+  await form.load();
+  loaded.value = form.failure.value === null;
+});
 
 async function submit(): Promise<void> {
   const saved = await form.save();
@@ -21,7 +26,10 @@ async function submit(): Promise<void> {
 
 <template>
   <h1>{{ t("pages.recipeEdit.title") }}</h1>
-  <form novalidate @submit.prevent="submit()">
+  <p v-if="!loaded && form.failure.value" role="alert">
+    {{ errorText(form.failure.value) }}
+  </p>
+  <form v-if="loaded" novalidate @submit.prevent="submit()">
     <p v-if="form.failure.value" role="alert">
       {{ errorText(form.failure.value) }}
     </p>

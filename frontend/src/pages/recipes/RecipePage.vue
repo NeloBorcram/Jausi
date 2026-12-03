@@ -63,3 +63,10 @@ async function remove(): Promise<void> {
     }}</RouterLink>
   </p>
 </template>
+
+<style scoped>
+/* Keep the line breaks of the instructions (US-05 AK 2). */
+.recipe-instructions {
+  white-space: pre-wrap;
+}
+</style>
