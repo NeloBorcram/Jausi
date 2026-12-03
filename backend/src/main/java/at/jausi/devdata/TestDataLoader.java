@@ -34,9 +34,9 @@ class TestDataLoader implements ApplicationRunner {
     private final JdbcTemplate jdbc;
     private final Path directory;
 
-    TestDataLoader(JdbcTemplate jdbc, @Value("${jausi.test-data.path:../data/test}") Path directory) {
+    TestDataLoader(JdbcTemplate jdbc, @Value("${jausi.test-data.path:../data/test}") String configured) {
         this.jdbc = jdbc;
-        this.directory = directory;
+        this.directory = resolveDirectory(configured, Path.of("").toAbsolutePath());
     }
 
     @Override
@@ -92,7 +92,17 @@ class TestDataLoader implements ApplicationRunner {
      * (relative to the working directory); fails with a message naming all tried paths if none exists.
      */
     static Path resolveDirectory(String configured, Path workingDirectory) {
-        throw new UnsupportedOperationException("not implemented yet");
+        List<Path> candidates = List.of(
+            workingDirectory.resolve(configured),
+            workingDirectory.resolve("data/test"),
+            workingDirectory.resolve("../data/test"));
+        for (Path candidate : candidates) {
+            if (Files.isDirectory(candidate)) {
+                return candidate.normalize();
+            }
+        }
+        throw new IllegalStateException("Test data directory not found (working directory " + workingDirectory
+            + "); tried: " + candidates);
     }
 
     /** CSV per RFC 4180: quoted fields, doubled quotes, line breaks inside a field. */

@@ -23,11 +23,10 @@ $env:POSTGRES_PASSWORD = '<selbst gewählt>'
 docker compose --profile database up -d
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\build.ps1
 $env:SPRING_PROFILES_ACTIVE = 'dev'
-$env:JAUSI_TEST_DATA_PATH = 'file:data/test'
 java -jar .\backend\target\jausi-0.0.1-SNAPSHOT.jar
 ```
 
-Ohne Testdaten beide `dev`-Variablen weglassen und `SPRING_DATASOURCE_URL` (`jdbc:postgresql://localhost:5432/jausi`), `_USERNAME` (`jausi`) und `_PASSWORD` setzen.
+Ohne Testdaten `SPRING_PROFILES_ACTIVE` weglassen und `SPRING_DATASOURCE_URL` (`jdbc:postgresql://localhost:5432/jausi`), `_USERNAME` (`jausi`) und `_PASSWORD` setzen.
 
 `npm.cmd` umgeht die Blockade des unsignierten `npm.ps1`; die Ausnahme für `build.ps1` gilt nur für diesen Prozess.
 
@@ -46,7 +45,6 @@ export POSTGRES_PASSWORD='<selbst gewählt>'
 docker compose --profile database up -d
 bash scripts/build.sh
 export SPRING_PROFILES_ACTIVE=dev
-export JAUSI_TEST_DATA_PATH=file:data/test
 java -jar backend/target/jausi-0.0.1-SNAPSHOT.jar
 ```
 
@@ -91,7 +89,7 @@ CSRF nach SPA-Muster von Spring Security; das Konto liefert `CurrentAccount`.
 ## Datenbank
 
 - Das JAR braucht PostgreSQL. Der Modus `dev` (`application-dev.yml`) verbindet mit der Compose-Datenbank, sonst gilt `SPRING_DATASOURCE_*`.
-- `TestDataLoader` lädt `data/test/` nur mit `dev`, einmalig beim Start; das Testkonto ist gesperrt. Der Standardpfad scheitert beim JAR-Start, daher `JAUSI_TEST_DATA_PATH=file:data/test` im Repository-Stamm.
+- `TestDataLoader` lädt `data/test/` nur mit `dev`, einmalig beim Start; das Testkonto ist gesperrt. Der Pfad wird im Repository-Stamm und in `backend/` gefunden.
 - Flyway legt Schema und Zutatenkatalog an; `scripts/generate-ingredient-catalog.py` erzeugt die Katalog-Migration aus `data/seed/ingredients.csv`.
 - Backend-Tests starten PostgreSQL per Testcontainers und brauchen ein laufendes Docker.
 - Quelle der Sitzungstabellen in `V1__schema.sql` (Migration wegen Prüfsumme unverändert): [Spring Session](https://github.com/spring-projects/spring-session/blob/main/spring-session-jdbc/src/main/resources/org/springframework/session/jdbc/schema-postgresql.sql).

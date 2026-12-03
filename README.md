@@ -100,7 +100,6 @@ $env:POSTGRES_PASSWORD = '<selbst gewählt>'
 docker compose --profile database up -d
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\build.ps1
 $env:SPRING_PROFILES_ACTIVE = 'dev'
-$env:JAUSI_TEST_DATA_PATH = 'file:data/test'
 java -jar .\backend\target\jausi-0.0.1-SNAPSHOT.jar
 ```
 
@@ -113,7 +112,6 @@ export POSTGRES_PASSWORD='<selbst gewählt>'
 docker compose --profile database up -d
 bash scripts/build.sh
 export SPRING_PROFILES_ACTIVE=dev
-export JAUSI_TEST_DATA_PATH=file:data/test
 java -jar backend/target/jausi-0.0.1-SNAPSHOT.jar
 ```
 
