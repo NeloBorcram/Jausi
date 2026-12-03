@@ -18,11 +18,15 @@ test("create, view, edit and delete a recipe (US-04, US-05, US-06, US-19)", asyn
   await expect(
     page.getByRole("heading", { name: "Tomatenreis", level: 1 }),
   ).toBeVisible();
+  // The ingredient list directly follows its heading; the matching section has its own list.
+  const ingredients = page
+    .getByRole("heading", { name: "Zutaten", exact: true })
+    .locator("xpath=following-sibling::ul[1]");
   await expect(
-    page.getByRole("listitem").filter({ hasText: "Reis" }),
+    ingredients.getByRole("listitem").filter({ hasText: "Reis" }),
   ).toBeVisible();
   await expect(
-    page.getByRole("listitem").filter({ hasText: "Tomate" }),
+    ingredients.getByRole("listitem").filter({ hasText: "Tomate" }),
   ).toBeVisible();
   const instructions = page.locator(".recipe-instructions");
   await expect(instructions).toHaveText("Reis kochen.\nTomaten dazugeben.");
