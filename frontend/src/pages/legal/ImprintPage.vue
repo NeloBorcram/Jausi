@@ -9,5 +9,7 @@ const html = computed(() => renderLegal(legalText("imprint", locale.value)));
 
 <template>
   <h1>{{ t("pages.imprint.title") }}</h1>
+  <!-- html comes from the escaping renderer in src/legal; verified by legalPages.test.ts -->
+  <!-- eslint-disable-next-line vue/no-v-html -->
   <div class="legal" v-html="html" />
 </template>
