@@ -46,7 +46,7 @@ test("account deletion removes the credentials (US-26)", async ({ page }) => {
 
 // Bug: the 401 of the session check races the first navigation; while the router is still at the
 // start location the route does not count as public, so a logged-out visitor is sent to /login.
-test.fixme("a direct link to /register shows the registration page (US-01)", async ({
+test("a direct link to /register shows the registration page (US-23)", async ({
   page,
 }) => {
   await page.goto("/register");
