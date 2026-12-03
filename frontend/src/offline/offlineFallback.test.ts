@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { request, type ApiResult } from "../api/client";
-import { clearSession, resetSession } from "../account/useSession";
+import { clearSession, resetSession, useSession } from "../account/useSession";
 import { errorText, i18n } from "../i18n";
 import { useArchiveMatching, useRecipeMatching } from "../matching/useMatching";
 import { usePantry } from "../pantry/usePantry";
@@ -49,6 +49,7 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(LOAD_TIME);
   resetSession();
+  useSession().email.value = "a@example.org";
   registerOfflineCleanup();
   storage = memoryStorage();
   setOfflineStorage(storage);

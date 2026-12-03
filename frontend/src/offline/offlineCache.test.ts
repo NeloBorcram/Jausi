@@ -39,6 +39,7 @@ let storage: ReturnType<typeof memoryStorage>;
 
 beforeEach(() => {
   resetSession();
+  useSession().email.value = "a@example.org";
   requestMock.mockReset();
   storage = memoryStorage();
   setOfflineStorage(storage);

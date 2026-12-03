@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { request, type ApiResult } from "../api/client";
 import { errorText, i18n } from "../i18n";
 import {
@@ -32,16 +32,34 @@ function setup() {
   return { onSelect, input: useIngredientSuggestions({ onSelect }) };
 }
 
+/** Pause after the last keystroke before a search is sent. */
+const DEBOUNCE_MS = 150;
+
 beforeEach(() => {
+  vi.useFakeTimers();
   requestMock.mockReset();
 });
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+/** Types the text and lets the debounce pass, so the search has been sent and answered. */
+async function type(
+  input: ReturnType<typeof useIngredientSuggestions>,
+  text: string,
+): Promise<void> {
+  const done = input.update(text);
+  await vi.advanceTimersByTimeAsync(DEBOUNCE_MS);
+  await done;
+}
 
 describe("ingredient suggestions: typing", () => {
   it("AK 1: asks the catalog for the typed text and shows its suggestions", async () => {
     const { input, onSelect } = setup();
     found(REIS, RISOTTOREIS);
 
-    await input.update("RE");
+    await type(input, "RE");
 
     expect(requestMock).toHaveBeenCalledWith("get", "/ingredients", {
       query: { search: "RE" },
@@ -57,7 +75,7 @@ describe("ingredient suggestions: typing", () => {
     const { input } = setup();
     found(EIS, REIS);
 
-    await input.update("eis");
+    await type(input, "eis");
 
     expect(input.suggestions.value.map((i) => i.name)).toEqual(["Eis", "Reis"]);
   });
@@ -65,9 +83,9 @@ describe("ingredient suggestions: typing", () => {
   it("shows no suggestions and asks nothing for an empty input", async () => {
     const { input } = setup();
     found(REIS);
-    await input.update("re");
+    await type(input, "re");
 
-    await input.update("  ");
+    await type(input, "  ");
 
     expect(requestMock).toHaveBeenCalledTimes(1);
     expect(input.suggestions.value).toEqual([]);
@@ -83,9 +101,11 @@ describe("ingredient suggestions: typing", () => {
           answerOld = resolve as never;
         }),
     );
+    // The first search is sent after the debounce and stays unanswered.
     const older = input.update("r");
+    await vi.advanceTimersByTimeAsync(DEBOUNCE_MS);
     found(REIS);
-    await input.update("reis");
+    await type(input, "reis");
 
     answerOld({ ok: true, data: [RISOTTOREIS] });
     await older;
@@ -99,7 +119,7 @@ describe("ingredient suggestions: choosing", () => {
   it("AK 2: takes over the chosen catalog ingredient without creating one", async () => {
     const { input, onSelect } = setup();
     found(REIS, RISOTTOREIS);
-    await input.update("RE");
+    await type(input, "RE");
 
     input.select(REIS);
 
@@ -116,7 +136,7 @@ describe("ingredient suggestions: choosing", () => {
   it("AK 2: Enter takes over the suggestion whose name equals the input", async () => {
     const { input, onSelect } = setup();
     found(REIS, RISOTTOREIS);
-    await input.update("reis");
+    await type(input, "reis");
 
     input.confirm();
 
@@ -127,7 +147,7 @@ describe("ingredient suggestions: choosing", () => {
   it("Enter takes over nothing while the input only partly matches", async () => {
     const { input, onSelect } = setup();
     found(REIS, RISOTTOREIS);
-    await input.update("RE");
+    await type(input, "RE");
 
     input.confirm();
 
@@ -140,7 +160,7 @@ describe("ingredient suggestions: no match", () => {
     const { input, onSelect } = setup();
     found();
 
-    await input.update("Xyz");
+    await type(input, "Xyz");
     input.confirm();
 
     expect(input.suggestions.value).toEqual([]);
@@ -160,10 +180,10 @@ describe("ingredient suggestions: no match", () => {
   it("hides the hint again once the input matches", async () => {
     const { input } = setup();
     found();
-    await input.update("Xyz");
+    await type(input, "Xyz");
     found(REIS);
 
-    await input.update("Reis");
+    await type(input, "Reis");
 
     expect(input.notInCatalog.value).toBe(false);
     expect(input.suggestions.value).toEqual([REIS]);
@@ -175,7 +195,7 @@ describe("ingredient suggestions: failures", () => {
     const { input, onSelect } = setup();
     answer({ ok: false, kind: "offline" });
 
-    await input.update("Reis");
+    await type(input, "Reis");
 
     expect(input.failure.value).toEqual({ kind: "offline" });
     expect(errorText(input.failure.value!)).toBe("Keine Internetverbindung");
@@ -193,7 +213,7 @@ describe("ingredient suggestions: failures", () => {
       error: { code: "UNKNOWN", fields: [] },
     });
 
-    await input.update("Reis");
+    await type(input, "Reis");
 
     expect(input.failure.value).toMatchObject({
       kind: "error",
@@ -208,10 +228,10 @@ describe("ingredient suggestions: failures", () => {
   it("clears the failure after the next successful search", async () => {
     const { input } = setup();
     answer({ ok: false, kind: "offline" });
-    await input.update("Reis");
+    await type(input, "Reis");
     found(REIS);
 
-    await input.update("Reis");
+    await type(input, "Reis");
 
     expect(input.failure.value).toBeNull();
     expect(input.suggestions.value).toEqual([REIS]);
