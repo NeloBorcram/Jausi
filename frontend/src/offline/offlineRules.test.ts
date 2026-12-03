@@ -46,6 +46,7 @@ function setNow(time: Date): void {
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] });
   resetSession();
+  useSession().email.value = "a@example.org";
   registerOfflineCleanup();
   storage = memoryStorage();
   setOfflineStorage(storage);

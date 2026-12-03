@@ -56,6 +56,7 @@
     "register": "Konto anlegen",
     "login": "Anmelden",
     "logout": "Abmelden",
+    "logoutLocalOnly": "Auf diesem Gerät abgemeldet. Die Abmeldung beim Server folgt, sobald wieder eine Verbindung besteht.",
     "deleteAccount": "Konto löschen",
     "deleteIntro": "Beim Löschen werden dein Konto, dein Vorrat und alle deine Rezepte unwiderruflich entfernt.",
     "deletePasswordLabel": "Zur Bestätigung dein Passwort eingeben",

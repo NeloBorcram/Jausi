@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { request } from "../api/client";
+import { resetSession, useSession } from "../account/useSession";
 import {
   readPantry,
   savePantry,
@@ -26,6 +27,8 @@ let getCalls: number;
 
 beforeEach(() => {
   getCalls = 0;
+  resetSession();
+  useSession().email.value = "a@example.org";
   setOfflineStorage(memoryStorage());
   requestMock.mockReset();
   requestMock.mockImplementation(async (method: string, path: string) => {

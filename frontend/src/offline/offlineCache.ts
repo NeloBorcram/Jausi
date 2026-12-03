@@ -1,4 +1,10 @@
-import { onSignOut } from "../account/useSession";
+import {
+  clearSession,
+  onLocalSignOut,
+  onSignOut,
+  setPendingLogoutStore,
+  useSession,
+} from "../account/useSession";
 import type { ApiResult } from "../api/client";
 import type { PantryItem } from "../pantry/usePantry";
 import type { Recipe } from "../recipes/types";
@@ -21,6 +27,10 @@ export type CachedCopy<T> = { data: T; savedAt: Date };
 
 const RECIPES_KEY = "jausi.offline.recipes";
 const PANTRY_KEY = "jausi.offline.pantry";
+/** Written with a timestamp on every sign-out so other tabs sign out as well. */
+const SIGNOUT_KEY = "jausi.signout";
+/** Present while an offline logout still has to be sent to the server. */
+const PENDING_LOGOUT_KEY = "jausi.logout.pending";
 
 /** undefined: not chosen yet, use the default storage. */
 let chosen: OfflineStorage | null | undefined;
@@ -73,10 +83,13 @@ export function resetOfflineStorage(): void {
 }
 
 function save(key: string, data: unknown, now: Date): void {
+  // Nobody signed in (e.g. a late response after logout): nothing may be stored.
+  const owner = useSession().email.value;
+  if (owner === null) return;
   try {
     storage()?.setItem(
       key,
-      JSON.stringify({ savedAt: now.toISOString(), data }),
+      JSON.stringify({ savedAt: now.toISOString(), owner, data }),
     );
   } catch {
     // Full or blocked storage: offline reading is simply not available.
@@ -89,8 +102,23 @@ function read<T>(key: string): CachedCopy<T> | null {
     if (raw == null) return null;
     const parsed: unknown = JSON.parse(raw);
     if (typeof parsed !== "object" || parsed === null) return null;
-    const { savedAt, data } = parsed as { savedAt?: unknown; data?: unknown };
+    const { savedAt, owner, data } = parsed as {
+      savedAt?: unknown;
+      owner?: unknown;
+      data?: unknown;
+    };
     if (typeof savedAt !== "string" || !Array.isArray(data)) return null;
+    if (typeof owner !== "string") {
+      // Copy from before owner binding: its owner is unknown, so it is dropped.
+      storage()?.removeItem(key);
+      return null;
+    }
+    // While the e-mail is unknown (offline reload before GET /session) the copy stays readable.
+    const current = useSession().email.value;
+    if (current !== null && current !== owner) {
+      storage()?.removeItem(key);
+      return null;
+    }
     const time = new Date(savedAt);
     if (Number.isNaN(time.getTime())) return null;
     if (now().getTime() - time.getTime() > MAX_COPY_AGE_MS) {
@@ -132,7 +160,48 @@ export function clear(): void {
   }
 }
 
+function signalSignOut(): void {
+  try {
+    storage()?.setItem(SIGNOUT_KEY, String(Date.now()));
+  } catch {
+    // Other tabs then keep their state until they notice the missing session.
+  }
+}
+
 /** Clears the copy whenever the user is signed out (logout, deleted account, expired session). */
 export function registerOfflineCleanup(): void {
   onSignOut(clear);
+  onLocalSignOut(signalSignOut);
+  setPendingLogoutStore({
+    isPending: () => {
+      try {
+        return storage()?.getItem(PENDING_LOGOUT_KEY) != null;
+      } catch {
+        return false;
+      }
+    },
+    set: (pending) => {
+      try {
+        if (pending) storage()?.setItem(PENDING_LOGOUT_KEY, "1");
+        else storage()?.removeItem(PENDING_LOGOUT_KEY);
+      } catch {
+        // Blocked storage: the server session simply expires on its own.
+      }
+    },
+  });
+  if (typeof window !== "undefined") listenForSignOutInOtherTabs(window);
+}
+
+/**
+ * Signs this tab out locally when another tab clears the copy or signs out
+ * (a `storage` event for the removed copy or a cleared storage).
+ */
+export function listenForSignOutInOtherTabs(
+  target: Pick<EventTarget, "addEventListener">,
+): void {
+  target.addEventListener("storage", (event) => {
+    const { key } = event as unknown as StorageEvent;
+    // No signal back: the tab that signed out has already informed all others.
+    if (key === null || key === SIGNOUT_KEY) clearSession({ signal: false });
+  });
 }

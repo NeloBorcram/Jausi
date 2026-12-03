@@ -5,6 +5,7 @@ import {
   type ErrorCode,
   type FieldError,
 } from "../api/client";
+import { isUnreachable } from "../offline/offlineCache";
 
 /**
  * Signed-in state and the account actions of US-23 (register), US-24 (login, logout)
@@ -36,6 +37,24 @@ export type Session = {
 
 const email = ref<string | null>(null);
 let signOutHandlers: (() => void)[] = [];
+let localSignOutHandlers: (() => void)[] = [];
+
+/** Where the "server logout still pending" marker lives; set by the offline module. */
+export type PendingLogoutStore = {
+  isPending: () => boolean;
+  set: (pending: boolean) => void;
+};
+let pendingLogout: PendingLogoutStore | null = null;
+
+/** Registers the storage of the pending-logout marker (kept out of this module to avoid an import cycle). */
+export function setPendingLogoutStore(store: PendingLogoutStore | null): void {
+  pendingLogout = store;
+}
+
+/** Registers a handler run only when this tab signs out itself (not on login or when another tab signed out). */
+export function onLocalSignOut(handler: () => void): void {
+  localSignOutHandlers.push(handler);
+}
 
 /** Registers cleanup of client-side data (pantry, recipes) run whenever the user is signed out. */
 export function onSignOut(handler: () => void): void {
@@ -43,9 +62,12 @@ export function onSignOut(handler: () => void): void {
 }
 
 /** Signs out locally and runs all cleanup handlers (logout and account deletion). */
-export function clearSession(): void {
+export function clearSession(options: { signal?: boolean } = {}): void {
   email.value = null;
   runCleanup();
+  if (options.signal !== false) {
+    for (const handler of localSignOutHandlers) handler();
+  }
 }
 
 function runCleanup(): void {
@@ -56,6 +78,8 @@ function runCleanup(): void {
 export function resetSession(): void {
   email.value = null;
   signOutHandlers = [];
+  localSignOutHandlers = [];
+  pendingLogout = null;
 }
 
 /** Converts a failed API result into an outcome; the 409 on register means a duplicate e-mail. */
@@ -78,7 +102,7 @@ async function signIn(
   conflictField?: string,
 ): Promise<AccountOutcome> {
   if (!result.ok) return toOutcome(result, conflictField);
-  email.value = result.data.email;
+  email.value = result.data?.email ?? null;
   return { ok: true };
 }
 
@@ -90,14 +114,44 @@ async function startNewSession(
   result: ApiResult<{ email: string }>,
   conflictField?: string,
 ): Promise<AccountOutcome> {
-  if (result.ok) runCleanup();
+  if (result.ok) {
+    runCleanup();
+    pendingLogout?.set(false);
+  }
   return signIn(result, conflictField);
+}
+
+/** What the account page does after a logout attempt. */
+export type LogoutFollowUp = { leave: boolean; localOnlyHint: boolean };
+
+export function describeLogout(outcome: AccountOutcome): LogoutFollowUp {
+  if (outcome.ok) return { leave: true, localOnlyHint: false };
+  if (outcome.kind === "offline") return { leave: true, localOnlyHint: true };
+  return { leave: false, localOnlyHint: false };
+}
+
+/**
+ * Sends the DELETE /session that an offline logout could not send.
+ * Returns a failed outcome while it still cannot be sent; null when nothing is pending or it is done.
+ */
+async function finishPendingLogout(): Promise<AccountOutcome | null> {
+  if (!pendingLogout?.isPending()) return null;
+  const result = await request("delete", "/session");
+  // Any answer from the server settles it (success, 401, other HTTP errors).
+  if (result.ok || !isUnreachable(result)) {
+    pendingLogout.set(false);
+    return null;
+  }
+  email.value = null;
+  return toOutcome(result);
 }
 
 export function useSession(): Session {
   return {
     email,
     load: async () => {
+      const pending = await finishPendingLogout();
+      if (pending) return pending;
       const result = await request("get", "/session");
       if (!result.ok) {
         if (result.kind === "error" && result.status === 401) {
@@ -123,7 +177,12 @@ export function useSession(): Session {
     logout: async () => {
       const result = await request("delete", "/session");
       if (!result.ok) {
-        if (result.kind === "offline") return toOutcome(result);
+        if (result.kind === "offline") {
+          // No network: the device still must not keep the data of a signed-out user.
+          pendingLogout?.set(true);
+          clearSession();
+          return toOutcome(result);
+        }
         // 401: the session was already gone, so signing out locally is correct
         if (result.status !== 401) return toOutcome(result);
       }

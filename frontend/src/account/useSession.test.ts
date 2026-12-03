@@ -241,7 +241,7 @@ describe("logout (US-24 AK 3)", () => {
     expect(cleanup).toHaveBeenCalledTimes(1);
   });
 
-  it("offline: the logout is not confirmed, so the state stays and the failure is reported", async () => {
+  it("offline: the local state and copy are cleared anyway and the offline outcome is reported", async () => {
     const session = await signInAsLena();
     const cleanup = vi.fn();
     onSignOut(cleanup);
@@ -250,8 +250,8 @@ describe("logout (US-24 AK 3)", () => {
     const outcome = await session.logout();
 
     expect(outcome).toEqual({ ok: false, kind: "offline" });
-    expect(session.email.value).toBe("lena@example.org");
-    expect(cleanup).not.toHaveBeenCalled();
+    expect(session.email.value).toBeNull();
+    expect(cleanup).toHaveBeenCalledTimes(1);
   });
 
   it("a failed login does not run the cleanup", async () => {
