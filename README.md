@@ -88,26 +88,36 @@ In der Projektdokumentation verwenden wir ausschließlich Vornamen. Die Verantwo
 
 ## Lokal starten
 
-Voraussetzungen: Git, JDK (Java 21 empfohlen) und nvm; Maven kommt über den Wrapper. Im Repository unter macOS/Linux:
+Nötig: Java 21, Node 24, Docker; `POSTGRES_PASSWORD` frei wählen.
 
-```bash
-nvm install
-nvm use
-bash scripts/build.sh
-java -jar backend/target/jausi-0.0.1-SNAPSHOT.jar
-```
-
-Unter Windows (PowerShell, mit nvm-windows):
+Windows (PowerShell, mit nvm-windows):
 
 ```powershell
 $nodeVersion = (Get-Content .nvmrc -Raw).Trim()
 nvm install $nodeVersion
 nvm use $nodeVersion
+$env:POSTGRES_PASSWORD = '<selbst gewählt>'
+docker compose --profile database up -d
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\build.ps1
+$env:SPRING_PROFILES_ACTIVE = 'dev'
+$env:JAUSI_TEST_DATA_PATH = 'file:data/test'
 java -jar .\backend\target\jausi-0.0.1-SNAPSHOT.jar
 ```
 
-Danach [localhost:8080](http://localhost:8080) öffnen. Details, Konfiguration und Fehlerbehebung: [Einrichtung](docs/implementation.md#einrichtung-für-das-team).
+macOS/Linux (bash):
+
+```bash
+nvm install
+nvm use
+export POSTGRES_PASSWORD='<selbst gewählt>'
+docker compose --profile database up -d
+bash scripts/build.sh
+export SPRING_PROFILES_ACTIVE=dev
+export JAUSI_TEST_DATA_PATH=file:data/test
+java -jar backend/target/jausi-0.0.1-SNAPSHOT.jar
+```
+
+`dev` lädt Testdaten. Dann [localhost:8080](http://localhost:8080) öffnen. Stop: `Ctrl+C`, `docker compose --profile database down`. [Einrichtung](docs/implementation.md#einrichtung-für-das-team).
 
 ## Projektstand
 
