@@ -203,7 +203,7 @@ WORD_BUDGETS = {
     "README.md": 700,
     "docs/requirements.md": 6200,  # Akzeptanzkriterien aller Stories bleiben vollständig
     "docs/mvp.md": 750,
-    "docs/ai-usage.md": 1300,
+    "docs/ai-usage.md": 1400,  # kritische Reflexion der AI-Grenzen verlangt Phase 3/5
     "docs/architecture.md": 1200,
     "docs/hosting.md": 750,
     "docs/implementation.md": 900,  # wächst mit Phase 3
