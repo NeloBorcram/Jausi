@@ -5,6 +5,7 @@ import {
   type ErrorCode,
   type FieldError,
 } from "../api/client";
+import { isUnreachable } from "../offline/offlineCache";
 
 /**
  * Signed-in state and the account actions of US-23 (register), US-24 (login, logout)
@@ -113,7 +114,10 @@ async function startNewSession(
   result: ApiResult<{ email: string }>,
   conflictField?: string,
 ): Promise<AccountOutcome> {
-  if (result.ok) runCleanup();
+  if (result.ok) {
+    runCleanup();
+    pendingLogout?.set(false);
+  }
   return signIn(result, conflictField);
 }
 
@@ -133,7 +137,8 @@ export function describeLogout(outcome: AccountOutcome): LogoutFollowUp {
 async function finishPendingLogout(): Promise<AccountOutcome | null> {
   if (!pendingLogout?.isPending()) return null;
   const result = await request("delete", "/session");
-  if (result.ok || (result.kind === "error" && result.status === 401)) {
+  // Any answer from the server settles it (success, 401, other HTTP errors).
+  if (result.ok || !isUnreachable(result)) {
     pendingLogout.set(false);
     return null;
   }
