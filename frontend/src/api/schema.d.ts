@@ -44,6 +44,7 @@ export interface paths {
           };
         };
         400: components["responses"]["Validation"];
+        403: components["responses"]["Forbidden"];
         409: components["responses"]["Conflict"];
       };
     };
@@ -61,6 +62,7 @@ export interface paths {
       requestBody: {
         content: {
           "application/json": {
+            /** @description At most 72 bytes in UTF-8 (limit of the password hash); longer is TOO_LONG. */
             password: string;
           };
         };
@@ -113,7 +115,10 @@ export interface paths {
       };
     };
     put?: never;
-    /** Log in */
+    /**
+     * Log in
+     * @description E-mail and password are not validated here. Values that cannot belong to an account (e-mail longer than 254 characters, password longer than 72 bytes in UTF-8) answer 401 like wrong credentials.
+     */
     post: {
       parameters: {
         query?: never;
@@ -137,6 +142,7 @@ export interface paths {
             "application/json": components["schemas"]["Account"];
           };
         };
+        400: components["responses"]["Validation"];
         /** @description E-mail or password wrong, without revealing which (code LOGIN_FAILED). */
         401: {
           headers: {
@@ -146,6 +152,7 @@ export interface paths {
             "application/json": components["schemas"]["Error"];
           };
         };
+        403: components["responses"]["Forbidden"];
         /** @description Five failed logins for this e-mail address from this client, or twenty from all clients, within 15 minutes; further attempts are refused for 15 minutes, even with the right password (code TOO_MANY_ATTEMPTS). Client addresses can be forged, so the per-address limit alone is not relied on. If the server cannot track more e-mail addresses (flooding), new login attempts are refused the same way until entries expire. */
         429: {
           headers: {
@@ -169,7 +176,7 @@ export interface paths {
       };
       requestBody?: never;
       responses: {
-        /** @description Logged out, session cookie removed. */
+        /** @description Logged out, session cookie removed; the CSRF cookie gets a new token. */
         204: {
           headers: {
             [name: string]: unknown;
@@ -177,6 +184,7 @@ export interface paths {
           content?: never;
         };
         401: components["responses"]["Unauthenticated"];
+        403: components["responses"]["Forbidden"];
       };
     };
     options?: never;
@@ -310,6 +318,7 @@ export interface paths {
             "application/json": components["schemas"]["PantryItem"];
           };
         };
+        400: components["responses"]["Validation"];
         401: components["responses"]["Unauthenticated"];
         403: components["responses"]["Forbidden"];
         404: components["responses"]["NotFound"];
@@ -338,6 +347,7 @@ export interface paths {
           };
           content?: never;
         };
+        400: components["responses"]["Validation"];
         401: components["responses"]["Unauthenticated"];
         403: components["responses"]["Forbidden"];
       };
@@ -457,6 +467,7 @@ export interface paths {
             "application/json": components["schemas"]["Recipe"];
           };
         };
+        400: components["responses"]["Validation"];
         401: components["responses"]["Unauthenticated"];
         404: components["responses"]["NotFound"];
       };
@@ -519,6 +530,7 @@ export interface paths {
           };
           content?: never;
         };
+        400: components["responses"]["Validation"];
         401: components["responses"]["Unauthenticated"];
         403: components["responses"]["Forbidden"];
         404: components["responses"]["NotFound"];
@@ -625,7 +637,7 @@ export interface components {
     };
   };
   responses: {
-    /** @description Invalid input, e.g. required field empty, invalid e-mail, password too short, duplicate ingredient or not in catalog, wrong password when deleting the account (code VALIDATION). */
+    /** @description Invalid input, e.g. required field empty, invalid e-mail, password too short or too long, duplicate ingredient or not in catalog, wrong password when deleting the account, a body that is not valid JSON or a path id that is not a number (code VALIDATION). */
     Validation: {
       headers: {
         [name: string]: unknown;
@@ -643,7 +655,7 @@ export interface components {
         "application/json": components["schemas"]["Error"];
       };
     };
-    /** @description CSRF check failed (code FORBIDDEN). */
+    /** @description CSRF check failed (code FORBIDDEN): every POST, PUT and DELETE must send the token from cookie XSRF-TOKEN in header X-XSRF-TOKEN, also for registration, login and logout. */
     Forbidden: {
       headers: {
         [name: string]: unknown;
