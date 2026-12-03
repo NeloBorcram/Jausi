@@ -261,15 +261,14 @@ test.describe("desktop 1280 x 800", () => {
   });
 });
 
-// Session state unknown and no e-mail remembered (fresh browser, GET /session answers 503):
+// Session state unknown and no e-mail remembered (fresh browser, server unavailable: /api/** answers 503):
 // the main destinations stay reachable; login and register links stay hidden.
 const UNAVAILABLE = { error: { code: "UNKNOWN", fields: [] } };
 
 async function openWithUnknownSession(page: Page): Promise<void> {
-  await page.route("**/api/session", (route) =>
-    route.request().method() === "GET"
-      ? route.fulfill({ status: 503, json: UNAVAILABLE })
-      : route.continue(),
+  // The whole server is unavailable: every API request answers 503.
+  await page.route("**/api/**", (route) =>
+    route.fulfill({ status: 503, json: UNAVAILABLE }),
   );
   await Promise.all([page.waitForResponse("**/api/session"), page.goto("/")]);
 }
