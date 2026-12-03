@@ -93,6 +93,9 @@ export function usePantry(): Pantry {
         loaded.value = true;
         offlineSince.value = null;
         savePantry(reloaded.data, new Date());
+      } else {
+        // The item was added, but the list is still incomplete: say so instead of showing it as whole.
+        fail(reloaded);
       }
       return;
     }
