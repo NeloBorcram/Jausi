@@ -198,12 +198,12 @@ test("recipe: missing ingredients are marked inline, not listed twice", async ({
   await expect(
     page.getByRole("heading", { name: "Fehlende Zutaten" }),
   ).toHaveCount(0);
-  await expect(
-    page.getByRole("listitem").filter({ hasText: "Ei" }),
-  ).toHaveCount(1);
-
+  // Exact name match: a plain substring "Ei" would also match the "Reis" row.
   const row = (name: string) =>
-    page.getByRole("listitem").filter({ hasText: name });
+    page
+      .getByRole("listitem")
+      .filter({ has: page.getByText(name, { exact: true }) });
+  await expect(row("Ei")).toHaveCount(1);
   await expect(row("Ei").getByText("fehlt", { exact: true })).toBeVisible();
   await expect(
     row("Paprika").getByText("fehlt", { exact: true }),
