@@ -52,9 +52,7 @@ class ControlCharacterTest {
 
         ApiResponse response = client.post("/api/recipes", body("Tomatenreis", List.of(line(reis, "200" + NUL + " g")), "Kochen."));
 
-        assertThat(response.status()).as(response.toString()).isEqualTo(400);
-        assertThat(response.errorCode()).isEqualTo("VALIDATION");
-        assertThat(response.json().path("error").path("fields").toString()).contains("quantity").contains("INVALID_CHARACTERS");
+        assertInvalidCharacters(response, "ingredients");
     }
 
     @Test
