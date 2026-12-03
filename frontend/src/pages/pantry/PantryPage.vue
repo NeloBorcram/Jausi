@@ -46,6 +46,12 @@ async function removeAndFocus(ingredientId: number): Promise<void> {
   (button ?? addField.value?.$el.querySelector("input"))?.focus();
 }
 
+function alreadyThere(ingredient: { id: number; name: string }) {
+  return items.value.some((item) => item.ingredientId === ingredient.id)
+    ? t("pantry.alreadyThere", { name: ingredient.name })
+    : undefined;
+}
+
 async function undoAndFocus(): Promise<void> {
   const id = lastRemoved.value?.ingredientId;
   await undoRemove();
@@ -61,6 +67,7 @@ async function undoAndFocus(): Promise<void> {
     ref="addField"
     class="pantry-add"
     :placeholder="t('pantry.add')"
+    :refusal="alreadyThere"
     @select="add"
   />
   <p v-if="loading" role="status">{{ t("status.loading") }}</p>
@@ -89,10 +96,11 @@ async function undoAndFocus(): Promise<void> {
   </template>
   <!-- Permanent live region: only its text changes, so screen readers announce the removal. -->
   <div
+    v-if="!writesBlocked"
     role="status"
-    :class="lastRemoved && !writesBlocked ? 'undo-bar' : 'undo-idle'"
+    :class="lastRemoved ? 'undo-bar' : 'undo-idle'"
   >
-    <template v-if="lastRemoved && !writesBlocked">
+    <template v-if="lastRemoved">
       <span>{{ t("pantry.removed", { name: lastRemoved.name }) }}</span>
       <button type="button" @click="undoAndFocus">
         {{ t("pantry.undo") }}
@@ -151,6 +159,12 @@ async function undoAndFocus(): Promise<void> {
 }
 .pantry-chip button::before {
   content: "\d7";
+}
+/* Phones: keep the bar above the fixed navigation. */
+@media (max-width: 1023.98px) {
+  .undo-bar {
+    bottom: calc(56px + var(--space-3) + env(safe-area-inset-bottom));
+  }
 }
 .undo-idle {
   position: absolute;

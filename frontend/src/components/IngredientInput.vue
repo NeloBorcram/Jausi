@@ -13,6 +13,7 @@ import {
  * Source: https://www.w3.org/WAI/ARIA/apg/patterns/combobox/
  */
 const props = defineProps<{
+  placeholder?: string;
   /**
    * Returns the (translated) reason when the ingredient cannot be added, e.g. "already there".
    * It is announced instead of "added"; the chosen ingredient is emitted either way.
@@ -20,7 +21,6 @@ const props = defineProps<{
   refusal?: (ingredient: Ingredient) => string | undefined;
 }>();
 const emit = defineEmits<{ select: [ingredient: Ingredient] }>();
-defineProps<{ placeholder?: string }>();
 const { t } = useI18n();
 /** Announcement after choosing, read out by screen readers (role=status). */
 const message = ref("");
@@ -78,7 +78,7 @@ function onInput(event: Event): void {
       type="text"
       role="combobox"
       autocomplete="off"
-      :placeholder="placeholder"
+      :placeholder="props.placeholder"
       aria-autocomplete="list"
       :aria-expanded="expanded"
       :aria-controls="expanded ? listId : undefined"
