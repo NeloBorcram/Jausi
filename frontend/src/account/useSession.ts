@@ -136,3 +136,16 @@ export function useSession(): Session {
     },
   };
 }
+
+/** What the account page does with the outcome of a logout. */
+export type LogoutFollowUp = {
+  /** Go to the login page. */
+  leave: boolean;
+  /** Show the hint that only this device is signed out so far. */
+  localOnlyHint: boolean;
+};
+
+export function describeLogout(outcome: AccountOutcome): LogoutFollowUp {
+  void outcome;
+  return { leave: false, localOnlyHint: false };
+}

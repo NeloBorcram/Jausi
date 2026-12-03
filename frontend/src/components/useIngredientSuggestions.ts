@@ -35,6 +35,8 @@ export type IngredientSuggestions = {
   select: (ingredient: Ingredient) => void;
   /** Enter key: takes over the suggestion whose name equals the input, if any. */
   confirm: () => void;
+  /** Drops a pending (debounced) search; call on unmount. */
+  cancel: () => void;
 };
 
 export function useIngredientSuggestions(
@@ -117,5 +119,18 @@ export function useIngredientSuggestions(
     if (match) select(match);
   }
 
-  return { query, suggestions, notInCatalog, failure, update, select, confirm };
+  function cancel(): void {
+    // Not implemented yet.
+  }
+
+  return {
+    query,
+    suggestions,
+    notInCatalog,
+    failure,
+    update,
+    select,
+    confirm,
+    cancel,
+  };
 }

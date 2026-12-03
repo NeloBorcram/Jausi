@@ -64,3 +64,16 @@ describe("ingredient suggestions: debounce (150 ms)", () => {
     expect(requestMock).not.toHaveBeenCalled();
   });
 });
+
+describe("ingredient suggestions: cancel", () => {
+  it("after cancel() a pending debounced search sends nothing", async () => {
+    const input = setup();
+
+    void input.update("re");
+    await vi.advanceTimersByTimeAsync(50);
+    input.cancel();
+    await vi.advanceTimersByTimeAsync(500);
+
+    expect(requestMock).not.toHaveBeenCalled();
+  });
+});
