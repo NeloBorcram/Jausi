@@ -1,0 +1,60 @@
+import { expect, test, type Page } from "@playwright/test";
+import { addIngredient, register, uniqueEmail } from "./helpers";
+import de from "../src/i18n/locales/de.json" with { type: "json" };
+
+const FILTER_LABEL = de.matching.filterFullyMatching;
+const NO_FULL_MATCH = de.matching.noFullMatch;
+
+async function createRecipe(
+  page: Page,
+  name: string,
+  ingredients: string[],
+): Promise<void> {
+  await page.goto("/recipes/new");
+  await page.getByLabel("Name", { exact: true }).fill(name);
+  for (const ingredient of ingredients) await addIngredient(page, ingredient);
+  await page.getByLabel("Zubereitung").fill("Kochen.");
+  await page.getByRole("button", { name: "Speichern" }).click();
+  await expect(page.getByRole("heading", { name, level: 1 })).toBeVisible();
+}
+
+async function fillPantry(page: Page, ingredients: string[]): Promise<void> {
+  for (const ingredient of ingredients) await addIngredient(page, ingredient);
+  await expect(
+    page.getByRole("list", { name: "Zutaten im Vorrat" }).getByRole("listitem"),
+  ).toHaveCount(ingredients.length);
+}
+
+test("US-08 AK 1: filter shows only fully matching recipes", async ({
+  page,
+}) => {
+  await register(page, uniqueEmail());
+  await fillPantry(page, ["Reis", "Tomate"]);
+  await createRecipe(page, "Tomatenreis", ["Reis", "Tomate"]);
+  await createRecipe(page, "Eierreis", ["Reis", "Ei"]);
+
+  await page.goto("/recipes");
+  await expect(page.getByRole("link", { name: "Tomatenreis" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Eierreis" })).toBeVisible();
+
+  const filter = page.getByLabel(FILTER_LABEL);
+  await filter.check();
+  await expect(page.getByRole("link", { name: "Tomatenreis" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Eierreis" })).toHaveCount(0);
+
+  await filter.uncheck();
+  await expect(page.getByRole("link", { name: "Tomatenreis" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Eierreis" })).toBeVisible();
+});
+
+test("US-08 AK 3: no fully matching recipe shows a hint", async ({ page }) => {
+  await register(page, uniqueEmail());
+  await fillPantry(page, ["Reis"]);
+  await createRecipe(page, "Eierreis", ["Reis", "Ei"]);
+
+  await page.goto("/recipes");
+  await expect(page.getByRole("link", { name: "Eierreis" })).toBeVisible();
+  await page.getByLabel(FILTER_LABEL).check();
+  await expect(page.getByText(NO_FULL_MATCH)).toBeVisible();
+  await expect(page.getByRole("link", { name: "Eierreis" })).toHaveCount(0);
+});

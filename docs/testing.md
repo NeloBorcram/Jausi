@@ -2,7 +2,7 @@
 
 **Kurzfassung:** Jausi wird auf drei Ebenen getestet: Unit-Tests im Frontend, API-Integrationstests im Backend, E2E-Tests im Browser.
 Die Tests entstanden aus den Akzeptanzkriterien, jeweils in eigenen Commits vor dem Code. Die CI führt alle Ebenen bei jedem Pull Request aus und
-erzwingt Coverage-Untergrenzen. Offen: Lasttests, Mutation Testing, Lint.
+erzwingt Coverage-Untergrenzen. Offen: Zeitmessung auf dem Testgerät, Mutation Testing, Lint.
 
 ## Teststrategie und Testpyramide
 
@@ -35,7 +35,7 @@ Workflow [app-ci.yml](../.github/workflows/app-ci.yml), bei jedem Pull Request u
 | Dokumentationsprüfung | eigener Workflow | Links, Budgets, Begriffe | aktiv |
 | ESLint | – | – | geplant |
 | Mutation Testing | – | – | geplant |
-| Lasttest für NFR-02, NFR-07 | – | höchstens 1 s | geplant |
+| Zeitmessung NFR-02, NFR-07 | Vitest- und JUnit-Test | höchstens 1 s je Lauf bzw. Anfrage | aktiv |
 
 Die 80 % sind Untergrenzen, keine Ziele: Stories im Bau sollen das Gate nicht brechen. Gemessen liegt das Backend deutlich darüber (siehe Messwerte).
 
@@ -53,7 +53,7 @@ Die 80 % sind Untergrenzen, keine Ziele: Stories im Bau sollen das Gate nicht br
 | US-05 Archiv, Rezept öffnen | 1–3 | BE `RecipeArchiveTest`; FE `useRecipeArchive.test.ts`, `useRecipeDetail.test.ts`; E2E `acceptance.spec` › US-05 AK 3 | ✅ |
 | US-06 Rezept bearbeiten | 1–3 | BE `RecipeEditTest`; FE `useRecipeForm.test.ts`; E2E `recipes.spec` | ✅ |
 | US-19 Rezept löschen | 1–3 | BE `RecipeDeleteTest`; FE `useRecipeDetail.test.ts`; E2E `acceptance.spec` › US-19 AK 1 | ✅ |
-| US-08 Passende Rezepte | 1–3 | FE `matching/matching.test.ts` (13 CSV-Fälle), `useMatching.test.ts`; der Filter selbst fehlt im E2E | 🟡 |
+| US-08 Passende Rezepte | 1–3 | FE `matching/matching.test.ts` (13 CSV-Fälle), `useMatching.test.ts`; E2E `matching.spec` › „US-08 AK 1: filter shows only fully matching recipes“, „US-08 AK 3: no fully matching recipe shows a hint“ | ✅ |
 | US-09 Fehlende Zutaten | 1–3 | FE `matching.test.ts`, `useMatching.test.ts`; E2E `offline.spec` › AK 1 prüft „alles da“ und „1 fehlt“ im Archiv | ✅ |
 | US-23 Konto anlegen | 1–3 | BE `AccountRegistrationTest`; FE `account/useSession.test.ts`; E2E `pantry.spec` | ✅ |
 | US-24 Anmelden, abmelden | 1–4 | BE `SessionTest` (inkl. 30 Minuten Inaktivität), `AccountIsolationTest`; FE `useSession.test.ts`; E2E `account.spec`, `acceptance.spec` › US-24 AK 1 (zweiter Browserkontext) | ✅ |
@@ -64,12 +64,12 @@ Die 80 % sind Untergrenzen, keine Ziele: Stories im Bau sollen das Gate nicht br
 | NFR | Prüfung | Status |
 | --- | --- | --- |
 | NFR-01 360 px | E2E läuft mit 360 px Breite; kein Test auf horizontales Scrollen, kein Test auf echten Geräten | 🟡 |
-| NFR-02 Matching ≤ 1 s | nicht gemessen | ⏳ |
+| NFR-02 Matching ≤ 1 s | FE `matching/matching.performance.test.ts`: Referenzdatensatz, 50 Läufe, Median 0,23 ms, Maximum 1,1 ms (03.12.2026). Messung im Unit-Test auf dem Entwicklungsrechner, nicht auf dem Testgerät | 🟡 |
 | NFR-03 Daten bleiben erhalten | BE `PersistenceTest`, `PantryTest.us01Ak3…`; E2E Zweitkontext und Neuladen; kein Neustart-Test | 🟡 |
 | NFR-04 Fehlermeldungen | BE `…ak2_*` (Feld im Fehler); FE Offline-Tests je Composable, `api/client.test.ts`; E2E Löschabfrage | 🟡 |
 | NFR-05 Matching ohne Oberfläche | FE `matching.test.ts`: vollständig, teilweise, fehlend, leerer Vorrat | ✅ |
 | NFR-06 Datenschutz | BE `passwordIsStoredOnlyAsHash`, `sessionCookieIsHttpOnlyAndSameSiteLax`, `*IsolationTest`, `SecurityRulesTest`; EU-Hosting und Verschlüsselung nicht testbar in der CI | 🟡 |
-| NFR-07 Vorschläge ≤ 1 s | nicht gemessen | ⏳ |
+| NFR-07 Vorschläge ≤ 1 s | BE `IngredientSuggestionPerformanceTest`: ganzer Katalog, 20 Präfixe, Median 10 ms, Maximum 22 ms (03.12.2026). Messung im API-Test auf dem Entwicklungsrechner, nur Serverseite, nicht auf dem Testgerät | 🟡 |
 | NFR-08 Suche ≤ 1 s | Suche (US-07) nicht umgesetzt | ⏳ |
 | NFR-09 Offline lesbar | wie US-30; Serverausfall (502–504) in `offlineRules.test.ts`; E2E nur mit getrennter Verbindung | ✅ |
 | NFR-10 Kontrast, Schrift | E2E `accessibility.spec` (axe, WCAG 2 A und AA); Schriftgröße nicht geprüft | 🟡 |
@@ -111,8 +111,7 @@ Backend und Frontend lokal am 03.12.2026 (Windows, Docker Desktop), E2E aus der 
 
 ## Offene Punkte
 
-- Messung von NFR-02 und NFR-07 mit dem Referenzdatensatz.
+- Messung von NFR-02 und NFR-07 auf dem Testgerät (bisher nur auf dem Entwicklungsrechner).
 - Manueller Gerätetest für NFR-01 und NFR-10, einmal Android, einmal iPhone.
-- E2E für den Filter „nur vollständig passende“ (US-08).
 - ESLint und Mutation Testing einführen; Komponententests für die Matching-Anzeige.
 - Aufgabenstellung von Phase 4 abgleichen, sobald sie veröffentlicht ist.
