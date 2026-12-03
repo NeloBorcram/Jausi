@@ -1,4 +1,4 @@
-import { ref, type Ref } from "vue";
+import { ref, type ComputedRef, type Ref } from "vue";
 import { request, type FieldError } from "../api/client";
 import { fieldErrorText } from "../i18n";
 import type { Ingredient } from "../components/useIngredientSuggestions";
@@ -38,6 +38,10 @@ export type RecipeForm = {
   errorFor: (field: string) => string | undefined;
   /** POST (create) or PUT (edit); the saved recipe, or null when not saved. */
   save: () => Promise<Recipe | null>;
+  /** true while the form differs from its last loaded or saved state. */
+  dirty: ComputedRef<boolean>;
+  /** Field to focus after a failed save: first of name, ingredients, instructions with an error. */
+  firstErrorField: ComputedRef<string | undefined>;
 };
 
 /** US-04 create and US-06 edit. Without an id the form creates. */
@@ -138,7 +142,15 @@ export function useRecipeForm(id?: number): RecipeForm {
     return null;
   }
 
+  // Red-phase stubs: not implemented yet.
+  const dirty = { value: false } as ComputedRef<boolean>;
+  const firstErrorField = { value: undefined } as ComputedRef<
+    string | undefined
+  >;
+
   return {
+    dirty,
+    firstErrorField,
     name,
     instructions,
     lines,

@@ -35,6 +35,10 @@ export type IngredientSuggestions = {
   select: (ingredient: Ingredient) => void;
   /** Enter key: takes over the suggestion whose name equals the input, if any. */
   confirm: () => void;
+  /** Index of the highlighted suggestion; 0 once suggestions arrive, -1 when there are none. */
+  active: Ref<number>;
+  /** Arrow keys: moves the highlight by step, wrapping around. */
+  move: (step: number) => void;
   /** Drops a pending (debounced) search; call on unmount. */
   cancel: () => void;
 };
@@ -119,7 +123,13 @@ export function useIngredientSuggestions(
     if (match) select(match);
   }
 
+  // Red-phase stubs: not implemented yet.
+  const active = ref(-1);
+  function move(_step: number): void {}
+
   return {
+    active,
+    move,
     query,
     suggestions,
     notInCatalog,
