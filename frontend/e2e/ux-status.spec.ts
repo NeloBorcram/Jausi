@@ -11,6 +11,11 @@ function nav(page: Page): Locator {
   return page.getByRole("navigation", { name: "Hauptnavigation" });
 }
 
+/** The account icon lives in the page header, outside the main navigation. */
+function header(page: Page): Locator {
+  return page.getByRole("banner");
+}
+
 /** Passes when the control is gone or disabled (write actions must not be usable). */
 async function expectNotUsable(control: Locator): Promise<void> {
   if ((await control.count()) > 0) await expect(control.first()).toBeDisabled();
@@ -28,7 +33,7 @@ async function openInApp(page: Page, path: string): Promise<void> {
 async function expectKnownSignedInNav(page: Page): Promise<void> {
   const links = nav(page);
   await expect(
-    links.getByRole("link", { name: "Konto", exact: true }),
+    header(page).getByRole("link", { name: "Konto", exact: true }),
   ).toBeVisible();
   expect(await links.getByRole("link", { name: "Anmelden" }).count()).toBe(0);
   expect(await links.getByRole("link", { name: "Konto anlegen" }).count()).toBe(
@@ -104,7 +109,7 @@ test.describe("finding 1: session state", () => {
       nav(page).getByRole("link", { name: "Konto anlegen" }),
     ).toBeVisible();
     await expect(
-      nav(page).getByRole("link", { name: "Konto", exact: true }),
+      header(page).getByRole("link", { name: "Konto", exact: true }),
     ).toHaveCount(0);
   });
 });
@@ -210,19 +215,19 @@ test.describe("finding 15: offline", () => {
       page.getByRole("heading", { name: "Reisgericht", level: 1 }),
     ).toBeVisible();
     const recipePath = new URL(page.url()).pathname;
-    await nav(page).getByRole("link", { name: "Archiv" }).click();
+    await nav(page).getByRole("link", { name: "Rezepte" }).click();
     await expect(page.getByRole("link", { name: "Reisgericht" })).toBeVisible();
     await nav(page).getByRole("link", { name: "Vorrat" }).click();
     await expect(page.getByText("Reis", { exact: true })).toBeVisible();
 
     await context.setOffline(true);
-    await nav(page).getByRole("link", { name: "Archiv" }).click();
+    await nav(page).getByRole("link", { name: "Rezepte" }).click();
     await nav(page).getByRole("link", { name: "Vorrat" }).click();
     await expect(page.getByText(/^Offline – Stand vom/)).toBeVisible();
     await expect(page.getByRole("status")).toHaveCount(1);
     await expect(page.getByText("Keine Internetverbindung")).toHaveCount(0);
 
-    await nav(page).getByRole("link", { name: "Archiv" }).click();
+    await nav(page).getByRole("link", { name: "Rezepte" }).click();
     await expect(page.getByRole("status")).toHaveCount(1);
 
     await openInApp(page, "/recipes/new");
@@ -233,7 +238,9 @@ test.describe("finding 15: offline", () => {
     await expect(page.getByRole("status")).toHaveCount(1);
     await expectNotUsable(page.getByRole("button", { name: "Speichern" }));
 
-    await nav(page).getByRole("link", { name: "Konto", exact: true }).click();
+    await header(page)
+      .getByRole("link", { name: "Konto", exact: true })
+      .click();
     await expect(
       page.getByRole("heading", { name: "Konto", exact: true }),
     ).toBeVisible();

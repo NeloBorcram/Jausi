@@ -16,7 +16,10 @@ function mainNav(page: Page): Locator {
 }
 
 function account(page: Page): Locator {
-  return page.getByRole("link", { name: "Konto", exact: true });
+  // Single link, in the header and outside the main navigation.
+  return page
+    .getByRole("banner")
+    .getByRole("link", { name: "Konto", exact: true });
 }
 
 async function box(locator: Locator) {
@@ -46,10 +49,7 @@ test.describe("phone 360 x 740", () => {
     await register(page, uniqueEmail());
     const nav = mainNav(page);
     await expect(nav).toHaveCount(1);
-    expect(
-      await nav.getAttribute("aria-label"),
-      "the bar is a named landmark",
-    ).toBeTruthy();
+    await expect(nav).toHaveAccessibleName("Hauptnavigation");
     const pantry = nav.getByRole("link", { name: "Vorrat", exact: true });
     const recipes = nav.getByRole("link", { name: "Rezepte", exact: true });
     await expect(pantry).toBeVisible();
@@ -225,7 +225,7 @@ test.describe("desktop 1280 x 800", () => {
     await register(page, uniqueEmail());
     const nav = mainNav(page);
     await expect(nav).toHaveCount(1);
-    expect(await nav.getAttribute("aria-label")).toBeTruthy();
+    await expect(nav).toHaveAccessibleName("Hauptnavigation");
     const pantry = nav.getByRole("link", { name: "Vorrat", exact: true });
     const recipes = nav.getByRole("link", { name: "Rezepte", exact: true });
     await expect(pantry).toBeVisible();
