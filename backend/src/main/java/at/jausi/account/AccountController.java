@@ -17,7 +17,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -33,6 +32,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api")
 class AccountController {
     private static final int MAX_PASSWORD_BYTES = 72;
+    private static final int MAX_EMAIL_LENGTH = 254;
 
     private final AccountService accountService;
     private final CurrentAccount currentAccount;
@@ -68,24 +68,33 @@ class AccountController {
     ResponseEntity<?> login(@RequestBody Credentials credentials, HttpServletRequest request,
             HttpServletResponse response) {
         String email = credentials.email();
+        String password = credentials.password();
+        if (email == null || email.length() > MAX_EMAIL_LENGTH) {
+            // Never an account; do not keep state for it and do not call the authentication manager.
+            throw loginFailed();
+        }
         String ip = request.getRemoteAddr();
-        long retryAfter = loginAttempts.retryAfterSeconds(email, ip);
+        long retryAfter = loginAttempts.tryAcquire(email, ip);
         if (retryAfter > 0) {
             return ApiException.tooManyAttempts().toResponse(retryAfter);
         }
+        // BCrypt only accepts 72 bytes; longer passwords can never be correct (see Credentials).
+        // The reservation made above stays counted as a failure.
+        if (password == null || password.length() > MAX_PASSWORD_BYTES
+                || password.getBytes(StandardCharsets.UTF_8).length > MAX_PASSWORD_BYTES) {
+            throw loginFailed();
+        }
         try {
-            // BCrypt only accepts 72 bytes; longer passwords can never be correct (see Credentials).
-            if (credentials.password() == null || credentials.password().length() > MAX_PASSWORD_BYTES
-                    || credentials.password().getBytes(StandardCharsets.UTF_8).length > MAX_PASSWORD_BYTES) {
-                throw new BadCredentialsException("Password too long");
-            }
-            String name = sessionLogin.login(email, credentials.password(), request, response).getName();
-            loginAttempts.recordSuccess(email, ip);
+            String name = sessionLogin.login(email, password, request, response).getName();
+            loginAttempts.release(email, ip);
             return ResponseEntity.ok(new AccountResponse(name));
         } catch (AuthenticationException exception) {
-            loginAttempts.recordFailure(email, ip);
-            throw new ApiException(HttpStatus.UNAUTHORIZED, "LOGIN_FAILED", "Login failed.", List.of());
+            throw loginFailed();
         }
+    }
+
+    private static ApiException loginFailed() {
+        return new ApiException(HttpStatus.UNAUTHORIZED, "LOGIN_FAILED", "Login failed.", List.of());
     }
 
     @GetMapping("/session")
@@ -121,7 +130,8 @@ class AccountController {
         }
     }
 
-    record PasswordConfirmation(@NotEmpty(message = "REQUIRED") String password) {
+    record PasswordConfirmation(
+        @NotEmpty(message = "REQUIRED") @Size(max = 64, message = "TOO_LONG") @MaxUtf8Bytes(72) String password) {
     }
 
     record AccountResponse(String email) {

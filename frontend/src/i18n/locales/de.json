@@ -119,7 +119,7 @@
       "VALIDATION": "Bitte prüfe deine Eingaben.",
       "UNAUTHENTICATED": "Bitte melde dich an.",
       "LOGIN_FAILED": "E-Mail oder Passwort falsch",
-      "TOO_MANY_ATTEMPTS": "Zu viele Anmeldeversuche. Bitte in 15 Minuten erneut versuchen.",
+      "TOO_MANY_ATTEMPTS": "Zu viele Anmeldeversuche. Bitte später erneut versuchen.",
       "FORBIDDEN": "Die Anfrage wurde abgelehnt. Bitte lade die Seite neu.",
       "NOT_FOUND": "Das gibt es nicht (mehr).",
       "CONFLICT": "Das gibt es bereits.",
