@@ -1,8 +1,9 @@
 import { ref, type Ref } from "vue";
-import type { FieldError } from "../api/client";
+import { request, type FieldError } from "../api/client";
+import { fieldErrorText } from "../i18n";
 import type { Ingredient } from "../components/useIngredientSuggestions";
-import type { Failure } from "./useRecipeArchive";
-import type { Recipe } from "./types";
+import { toFailure, type Failure } from "./useRecipeArchive";
+import type { Recipe, RecipeInput } from "./types";
 
 export type FormLine = {
   ingredientId: number;
@@ -17,6 +18,8 @@ export type RecipeForm = {
   lines: Ref<FormLine[]>;
   /** true after the same ingredient was added again (US-04 AK 4). */
   duplicateHint: Ref<boolean>;
+  /** Name of the ingredient that was added twice, for the hint text. */
+  duplicateName: Ref<string>;
   /** Field errors of the last failed save, as sent by the API. */
   fieldErrors: Ref<FieldError[]>;
   failure: Ref<Failure | null>;
@@ -32,25 +35,111 @@ export type RecipeForm = {
   save: () => Promise<Recipe | null>;
 };
 
-/** Stub (red phase): US-04 create and US-06 edit. Without an id the form creates. */
+/** US-04 create and US-06 edit. Without an id the form creates. */
 export function useRecipeForm(id?: number): RecipeForm {
-  void id;
-  const fail = () => {
-    throw new Error("not implemented");
-  };
+  const name = ref("");
+  const instructions = ref("");
+  const lines = ref<FormLine[]>([]);
+  const duplicateHint = ref(false);
+  const duplicateName = ref("");
+  const fieldErrors = ref<FieldError[]>([]);
+  const failure = ref<Failure | null>(null);
+  const saving = ref(false);
+
+  async function load(): Promise<void> {
+    if (id === undefined) return;
+    const result = await request("get", "/recipes/{id}", { params: { id } });
+    if (!result.ok) {
+      failure.value = toFailure(result);
+      return;
+    }
+    failure.value = null;
+    name.value = result.data.name;
+    instructions.value = result.data.instructions;
+    lines.value = result.data.ingredients.map((line) => ({
+      ingredientId: line.ingredientId,
+      name: line.name,
+      quantity: line.quantity ?? "",
+    }));
+  }
+
+  function addIngredient(ingredient: Ingredient): void {
+    if (lines.value.some((line) => line.ingredientId === ingredient.id)) {
+      duplicateHint.value = true;
+      duplicateName.value = ingredient.name;
+      return;
+    }
+    duplicateHint.value = false;
+    lines.value.push({
+      ingredientId: ingredient.id,
+      name: ingredient.name,
+      quantity: "",
+    });
+  }
+
+  function removeIngredient(ingredientId: number): void {
+    lines.value = lines.value.filter(
+      (line) => line.ingredientId !== ingredientId,
+    );
+  }
+
+  function setQuantity(ingredientId: number, quantity: string): void {
+    const line = lines.value.find((l) => l.ingredientId === ingredientId);
+    if (line) line.quantity = quantity;
+  }
+
+  function errorFor(field: string): string | undefined {
+    const error = fieldErrors.value.find((e) => e.field === field);
+    return error ? fieldErrorText(error) : undefined;
+  }
+
+  function body(): RecipeInput {
+    return {
+      name: name.value,
+      ingredients: lines.value.map((line) =>
+        line.quantity.trim() === ""
+          ? { ingredientId: line.ingredientId }
+          : { ingredientId: line.ingredientId, quantity: line.quantity },
+      ),
+      instructions: instructions.value,
+    };
+  }
+
+  async function save(): Promise<Recipe | null> {
+    saving.value = true;
+    fieldErrors.value = [];
+    failure.value = null;
+    const result =
+      id === undefined
+        ? await request("post", "/recipes", { body: body() })
+        : await request("put", "/recipes/{id}", {
+            params: { id },
+            body: body(),
+          });
+    saving.value = false;
+    if (result.ok) return result.data;
+    if (result.kind === "error" && result.error.fields.length > 0) {
+      fieldErrors.value = result.error.fields;
+      return null;
+    }
+    failure.value = toFailure(result);
+    return null;
+  }
+
   return {
-    name: ref(""),
-    instructions: ref(""),
-    lines: ref([]),
-    duplicateHint: ref(false),
-    fieldErrors: ref([]),
-    failure: ref(null),
-    saving: ref(false),
-    load: () => Promise.reject(new Error("not implemented")),
-    addIngredient: fail,
-    removeIngredient: fail,
-    setQuantity: fail,
-    errorFor: fail,
-    save: () => Promise.reject(new Error("not implemented")),
+    name,
+    instructions,
+    lines,
+    duplicateHint,
+    duplicateName,
+    fieldErrors,
+    failure,
+    saving,
+    load,
+    addIngredient,
+    removeIngredient,
+    setQuantity,
+    errorFor,
+    save,
   };
 }

@@ -1,9 +1,18 @@
-import { ref, type Ref } from "vue";
-import type { ApiError } from "../api/client";
+import { computed, ref, type Ref } from "vue";
+import { request, type ApiError } from "../api/client";
 import type { Recipe } from "./types";
 
 /** Failed request, translated with errorText() from ../i18n. */
 export type Failure = { kind: "offline" } | { kind: "error"; error: ApiError };
+
+/** Converts a failed request result into a Failure. */
+export function toFailure(
+  result: { kind: "offline" } | { kind: "error"; error: ApiError },
+): Failure {
+  return result.kind === "offline"
+    ? { kind: "offline" }
+    : { kind: "error", error: result.error };
+}
 
 export type RecipeArchive = {
   /** Recipes in the order of GET /recipes (alphabetical). */
@@ -16,13 +25,26 @@ export type RecipeArchive = {
   load: () => Promise<void>;
 };
 
-/** Stub (red phase): US-05 archive loading. */
+/** US-05: archive loading. */
 export function useRecipeArchive(): RecipeArchive {
-  return {
-    recipes: ref([]),
-    loading: ref(true),
-    isEmpty: ref(false),
-    failure: ref(null),
-    load: () => Promise.reject(new Error("not implemented")),
-  };
+  const recipes = ref<Recipe[]>([]);
+  const loading = ref(true);
+  const loaded = ref(false);
+  const failure = ref<Failure | null>(null);
+  const isEmpty = computed(() => loaded.value && recipes.value.length === 0);
+
+  async function load(): Promise<void> {
+    loading.value = true;
+    const result = await request("get", "/recipes");
+    if (result.ok) {
+      recipes.value = result.data;
+      loaded.value = true;
+      failure.value = null;
+    } else {
+      failure.value = toFailure(result);
+    }
+    loading.value = false;
+  }
+
+  return { recipes, loading, isEmpty, failure, load };
 }

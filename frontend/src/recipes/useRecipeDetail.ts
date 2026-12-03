@@ -1,5 +1,6 @@
 import { ref, type Ref } from "vue";
-import type { Failure } from "./useRecipeArchive";
+import { request } from "../api/client";
+import { toFailure, type Failure } from "./useRecipeArchive";
 import type { Recipe } from "./types";
 
 export type RecipeDetail = {
@@ -14,19 +15,49 @@ export type RecipeDetail = {
   confirmDelete: () => Promise<boolean>;
 };
 
-/** Stub (red phase): US-05 recipe details and US-19 delete. */
+/** US-05 recipe details and US-19 delete. */
 export function useRecipeDetail(id: number): RecipeDetail {
-  void id;
-  const fail = () => {
-    throw new Error("not implemented");
-  };
+  const recipe = ref<Recipe | null>(null);
+  const failure = ref<Failure | null>(null);
+  const confirmingDelete = ref(false);
+
+  async function load(): Promise<void> {
+    const result = await request("get", "/recipes/{id}", { params: { id } });
+    if (result.ok) {
+      recipe.value = result.data;
+      failure.value = null;
+    } else {
+      failure.value = toFailure(result);
+    }
+  }
+
+  function askDelete(): void {
+    confirmingDelete.value = true;
+  }
+
+  function cancelDelete(): void {
+    confirmingDelete.value = false;
+  }
+
+  async function confirmDelete(): Promise<boolean> {
+    if (!confirmingDelete.value) return false;
+    const result = await request("delete", "/recipes/{id}", { params: { id } });
+    confirmingDelete.value = false;
+    if (result.ok) {
+      failure.value = null;
+      return true;
+    }
+    failure.value = toFailure(result);
+    return false;
+  }
+
   return {
-    recipe: ref(null),
-    failure: ref(null),
-    confirmingDelete: ref(false),
-    load: () => Promise.reject(new Error("not implemented")),
-    askDelete: fail,
-    cancelDelete: fail,
-    confirmDelete: () => Promise.reject(new Error("not implemented")),
+    recipe,
+    failure,
+    confirmingDelete,
+    load,
+    askDelete,
+    cancelDelete,
+    confirmDelete,
   };
 }
