@@ -1,6 +1,8 @@
 package at.jausi.web;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.TypeMismatchException;
@@ -35,9 +37,19 @@ class ApiExceptionHandler {
     ResponseEntity<ApiError> handle(MethodArgumentNotValidException exception) {
         List<ApiError.FieldReason> fields = exception.getBindingResult().getFieldErrors().stream()
             .map(error -> new ApiError.FieldReason(error.getField(), error.getDefaultMessage()))
-            .distinct()
-            .toList();
+            .collect(Collectors.toMap(ApiError.FieldReason::field, f -> f,
+                (a, b) -> priority(b.reason()) < priority(a.reason()) ? b : a, LinkedHashMap::new))
+            .values().stream().toList();
         return ResponseEntity.badRequest().body(ApiError.of("VALIDATION", "Invalid input.", fields));
+    }
+
+    /** Reasons per field, most important first: only the first one that applies is reported. */
+    private static final List<String> REASON_PRIORITY =
+        List.of("REQUIRED", "INVALID_EMAIL", "TOO_SHORT", "TOO_LONG", "INVALID_CHARACTERS");
+
+    private static int priority(String reason) {
+        int index = REASON_PRIORITY.indexOf(reason);
+        return index < 0 ? REASON_PRIORITY.size() : index;
     }
 
     @ExceptionHandler
