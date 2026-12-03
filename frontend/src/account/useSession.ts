@@ -123,7 +123,11 @@ export function useSession(): Session {
     logout: async () => {
       const result = await request("delete", "/session");
       if (!result.ok) {
-        if (result.kind === "offline") return toOutcome(result);
+        if (result.kind === "offline") {
+          // No network: the device still must not keep the data of a signed-out user.
+          clearSession();
+          return toOutcome(result);
+        }
         // 401: the session was already gone, so signing out locally is correct
         if (result.status !== 401) return toOutcome(result);
       }

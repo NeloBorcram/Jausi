@@ -1,4 +1,4 @@
-import { onSignOut } from "../account/useSession";
+import { clearSession, onSignOut, useSession } from "../account/useSession";
 import type { ApiResult } from "../api/client";
 import type { PantryItem } from "../pantry/usePantry";
 import type { Recipe } from "../recipes/types";
@@ -73,10 +73,13 @@ export function resetOfflineStorage(): void {
 }
 
 function save(key: string, data: unknown, now: Date): void {
+  // Nobody signed in (e.g. a late response after logout): nothing may be stored.
+  const owner = useSession().email.value;
+  if (owner === null) return;
   try {
     storage()?.setItem(
       key,
-      JSON.stringify({ savedAt: now.toISOString(), data }),
+      JSON.stringify({ savedAt: now.toISOString(), owner, data }),
     );
   } catch {
     // Full or blocked storage: offline reading is simply not available.
@@ -89,8 +92,19 @@ function read<T>(key: string): CachedCopy<T> | null {
     if (raw == null) return null;
     const parsed: unknown = JSON.parse(raw);
     if (typeof parsed !== "object" || parsed === null) return null;
-    const { savedAt, data } = parsed as { savedAt?: unknown; data?: unknown };
+    const { savedAt, owner, data } = parsed as {
+      savedAt?: unknown;
+      owner?: unknown;
+      data?: unknown;
+    };
     if (typeof savedAt !== "string" || !Array.isArray(data)) return null;
+    if (typeof owner !== "string") return null;
+    // While the e-mail is unknown (offline reload before GET /session) the copy stays readable.
+    const current = useSession().email.value;
+    if (current !== null && current !== owner) {
+      storage()?.removeItem(key);
+      return null;
+    }
     const time = new Date(savedAt);
     if (Number.isNaN(time.getTime())) return null;
     if (now().getTime() - time.getTime() > MAX_COPY_AGE_MS) {
@@ -135,6 +149,7 @@ export function clear(): void {
 /** Clears the copy whenever the user is signed out (logout, deleted account, expired session). */
 export function registerOfflineCleanup(): void {
   onSignOut(clear);
+  if (typeof window !== "undefined") listenForSignOutInOtherTabs(window);
 }
 
 /**
@@ -144,5 +159,13 @@ export function registerOfflineCleanup(): void {
 export function listenForSignOutInOtherTabs(
   target: Pick<EventTarget, "addEventListener">,
 ): void {
-  void target; // Not implemented yet.
+  target.addEventListener("storage", (event) => {
+    const { key, newValue } = event as unknown as StorageEvent;
+    if (
+      key === null ||
+      ((key === RECIPES_KEY || key === PANTRY_KEY) && newValue === null)
+    ) {
+      clearSession();
+    }
+  });
 }
