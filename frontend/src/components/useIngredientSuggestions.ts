@@ -119,10 +119,6 @@ export function useIngredientSuggestions(
     if (match) select(match);
   }
 
-  function cancel(): void {
-    // Not implemented yet.
-  }
-
   return {
     query,
     suggestions,
@@ -131,6 +127,6 @@ export function useIngredientSuggestions(
     update,
     select,
     confirm,
-    cancel,
+    cancel: cancelPending,
   };
 }

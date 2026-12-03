@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, useId, watch } from "vue";
+import { computed, onBeforeUnmount, ref, useId, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { errorText } from "../i18n";
 import {
@@ -14,10 +14,19 @@ import {
  */
 const emit = defineEmits<{ select: [ingredient: Ingredient] }>();
 const { t } = useI18n();
-const { query, suggestions, notInCatalog, failure, update, select, confirm } =
-  useIngredientSuggestions({
-    onSelect: (ingredient) => emit("select", ingredient),
-  });
+const {
+  query,
+  suggestions,
+  notInCatalog,
+  failure,
+  update,
+  cancel,
+  select,
+  confirm,
+} = useIngredientSuggestions({
+  onSelect: (ingredient) => emit("select", ingredient),
+});
+onBeforeUnmount(cancel);
 
 const id = useId();
 const listId = `${id}-suggestions`;

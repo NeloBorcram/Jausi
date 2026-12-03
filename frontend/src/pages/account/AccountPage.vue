@@ -3,7 +3,11 @@ import { ref } from "vue";
 import { useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { useAccountDeletion } from "../../account/useAccountDeletion";
-import { useSession, type AccountOutcome } from "../../account/useSession";
+import {
+  describeLogout,
+  useSession,
+  type AccountOutcome,
+} from "../../account/useSession";
 import { errorText } from "../../i18n";
 
 const { t } = useI18n();
@@ -15,6 +19,7 @@ const password = ref("");
 const passwordError = ref("");
 const formError = ref("");
 const busy = ref(false);
+const localOnlyHint = ref(false);
 
 /** Shows a failed outcome next to the password field or as a general message. */
 function show(outcome: AccountOutcome): void {
@@ -37,8 +42,10 @@ async function logout(): Promise<void> {
   busy.value = true;
   const outcome = await session.logout();
   busy.value = false;
-  show(outcome);
-  if (outcome.ok) await router.push({ name: "login" });
+  const followUp = describeLogout(outcome);
+  show(followUp.leave ? { ok: true } : outcome);
+  localOnlyHint.value = followUp.localOnlyHint;
+  if (followUp.leave) await router.push({ name: "login" });
 }
 
 function startDeletion(): void {
@@ -74,6 +81,7 @@ async function confirmDeletion(): Promise<void> {
     {{ t("pages.account.signedInAs", { email: session.email.value }) }}
   </p>
   <p v-if="formError" role="alert">{{ formError }}</p>
+  <p v-if="localOnlyHint" role="status">{{ t("account.logoutLocalOnly") }}</p>
 
   <p>
     <button type="button" :disabled="busy" @click="logout">
