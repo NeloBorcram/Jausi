@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { onMounted } from "vue";
+import { computed, onMounted } from "vue";
 import { useI18n } from "vue-i18n";
 import { errorText } from "../../i18n";
 import { useArchiveMatching } from "../../matching/useMatching";
 
 const { t } = useI18n();
 const {
+  items,
   visible,
   loading,
   archiveEmpty,
@@ -15,6 +16,10 @@ const {
   load,
 } = useArchiveMatching();
 onMounted(load);
+// Without recipes (e.g. the archive could not be loaded) there is nothing to list or filter.
+const hasRecipes = computed(() => items.value.length !== 0);
+// Without the pantry the filter cannot work, so it is disabled.
+const pantryUnknown = computed(() => failure.value !== null);
 </script>
 
 <template>
@@ -30,10 +35,14 @@ onMounted(load);
     <p>{{ t("recipes.archive.empty") }}</p>
     <p>{{ t("recipes.archive.createTip") }}</p>
   </template>
-  <template v-else>
+  <template v-else-if="hasRecipes">
     <p>
       <label>
-        <input v-model="fullyMatchingOnly" type="checkbox" />
+        <input
+          v-model="fullyMatchingOnly"
+          type="checkbox"
+          :disabled="pantryUnknown"
+        />
         {{ t("matching.filterFullyMatching") }}
       </label>
     </p>
