@@ -49,7 +49,7 @@ flowchart LR
     class E optional
 ```
 
-Containersicht nach C4. **Modulregel:** Jedes Modul schreibt nur seine eigenen Tabellen; den Zutatenkatalog dürfen alle lesen. Einzige Ausnahme ist die Kaskade beim Löschen eines Kontos ([datenmodell.md](datenmodell.md#entitäten)). Endpunkte je Modul: [api.md](api.md).
+Containersicht nach C4. **Modulregel:** Jedes Modul schreibt nur seine eigenen Tabellen; den Zutatenkatalog dürfen alle lesen. Einzige Ausnahme ist die Kaskade beim Löschen eines Kontos ([datenmodell.md](datenmodell.md#entitäten)). Prüfung: `ArchitectureRulesTest`. Endpunkte je Modul: [api.md](api.md).
 
 | Baustein | Verantwortung | Daten | Bezug |
 | --- | --- | --- | --- |

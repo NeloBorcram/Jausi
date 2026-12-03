@@ -93,6 +93,7 @@ Zusätzliche Tests, die keiner Story gehören:
 | Längengrenzen Rezept (T14) | BE `RecipeLimitsTest`; FE `recipes/recipeLimits.test.ts` |
 | Fehlerformat, ungültige Pfadvariablen | BE `UnexpectedErrorTest`, `PathVariableErrorTest` |
 | Gleichzeitiges Hinzufügen zum Vorrat | BE `PantryConcurrencyTest` |
+| Modulregel | BE `ArchitectureRulesTest` |
 
 ## Messwerte
 
@@ -123,7 +124,6 @@ Stand von `main` nach #54: Backend und Frontend lokal am 03.12.2026 (Linux, Dock
 
 ## Offene Punkte
 
-- Messung von NFR-02 und NFR-07 auf dem Testgerät (bisher nur auf dem Entwicklungsrechner).
-- Manueller Gerätetest für NFR-01 und NFR-10, einmal Android, einmal iPhone.
+- Gerätetest und Messung von NFR-01, NFR-02, NFR-07, NFR-10, je Android und iPhone: [Vorlage](team/geraetetest.md).
 - Mutation Testing einführen; Komponententests für die Matching-Anzeige.
 - Aufgabenstellung von Phase 4 abgleichen, sobald sie veröffentlicht ist.

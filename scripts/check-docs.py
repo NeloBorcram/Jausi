@@ -212,6 +212,7 @@ WORD_BUDGETS = {
     "docs/personas.md": 500,
     "docs/testing.md": 1400,  # Rückverfolgbarkeitstabellen zählen mit
     "docs/team/kursvorgaben.md": 700,  # Beurteilungskriterien aus CIS sind verbindlich
+    "docs/team/geraetetest.md": 450,  # Vorlage mit leerer Protokolltabelle
 }
 ADR_BUDGET = 1000
 MAX_SENTENCE_WORDS = 40
