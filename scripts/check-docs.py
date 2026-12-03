@@ -210,6 +210,7 @@ WORD_BUDGETS = {
     "docs/api.md": 800,
     "docs/datenmodell.md": 900,
     "docs/personas.md": 500,
+    "docs/testing.md": 1400,  # Rückverfolgbarkeitstabellen zählen mit
     "docs/team/kursvorgaben.md": 700,  # Beurteilungskriterien aus CIS sind verbindlich
 }
 ADR_BUDGET = 1000

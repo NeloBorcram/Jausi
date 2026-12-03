@@ -80,7 +80,7 @@ Systematische Tests verlangt der Kurs erst in Phase 4; AGENTS.md gilt trotzdem.
 
 ## Phase 4 – Quality Assurance & Testing
 
-Noch nicht veröffentlicht; wird nach Moodle ergänzt.
+Noch nicht veröffentlicht; wird nach Moodle ergänzt. Vorarbeit: [Teststrategie und Rückverfolgbarkeit](../testing.md).
 
 ## Phase 5 – Evaluation & Reflection
 
