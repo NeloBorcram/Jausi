@@ -25,8 +25,16 @@ export type AccountOutcome =
       fields: Record<string, FieldError["reason"]>;
     };
 
+/**
+ * What is known about the session: "unknown" while GET /session is pending or could not be
+ * answered (offline, server error); only "signedOut" may show the login and register links.
+ */
+export type SessionState = "signedIn" | "signedOut" | "unknown";
+
 export type Session = {
-  /** Normalized e-mail of the signed-in account; null when signed out or unknown. */
+  /** Three-valued session state; starts as "unknown". */
+  state: Ref<SessionState>;
+  /** Normalized e-mail of the signed-in account; the last known one while the state is unknown. */
   email: Ref<string | null>;
   /** GET /session: restores the signed-in state after a page reload. */
   load: () => Promise<AccountOutcome>;
@@ -36,6 +44,8 @@ export type Session = {
 };
 
 const email = ref<string | null>(null);
+// Stub: not maintained yet.
+const state = ref<SessionState>("signedOut");
 let signOutHandlers: (() => void)[] = [];
 let localSignOutHandlers: (() => void)[] = [];
 
@@ -148,6 +158,7 @@ async function finishPendingLogout(): Promise<AccountOutcome | null> {
 
 export function useSession(): Session {
   return {
+    state,
     email,
     load: async () => {
       const pending = await finishPendingLogout();
