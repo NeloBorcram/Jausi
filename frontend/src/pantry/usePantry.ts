@@ -1,4 +1,4 @@
-import { computed, ref, type Ref } from "vue";
+import { computed, onScopeDispose, ref, type Ref } from "vue";
 import { request, type ApiError, type ApiResult } from "../api/client";
 import type { components } from "../api/schema";
 import { isUnreachable, readPantry, savePantry } from "../offline/offlineCache";
@@ -30,13 +30,25 @@ export type Pantry = {
   add: (ingredient: { id: number; name: string }) => Promise<void>;
   /** DELETE /pantry/{ingredientId} without confirmation. */
   remove: (ingredientId: number) => Promise<void>;
+  /** The item removed last while its undo window is open; null otherwise. */
+  lastRemoved: Ref<PantryItem | null>;
+  /**
+   * Puts the given item back (PUT /pantry/{ingredientId}) and closes the undo window. The item
+   * is the one the user saw in the undo message when clicking; without it lastRemoved is used.
+   */
+  undoRemove: (item?: PantryItem) => Promise<void>;
+};
+
+export type PantryOptions = {
+  /** How long the undo window stays open after a removal; default 5000 ms. */
+  undoTimeoutMs?: number;
 };
 
 function byName(a: PantryItem, b: PantryItem): number {
   return a.name.localeCompare(b.name, "de");
 }
 
-export function usePantry(): Pantry {
+export function usePantry(options: PantryOptions = {}): Pantry {
   const items = ref<PantryItem[]>([]);
   const loaded = ref(false);
   const isEmpty = computed(() => loaded.value && items.value.length === 0);
@@ -90,7 +102,22 @@ export function usePantry(): Pantry {
     savePantry(result.data, new Date());
   }
 
-  async function add(ingredient: { id: number; name: string }): Promise<void> {
+  /** Changes run one after another, so a removal never overtakes an add that is still in flight. */
+  let queue: Promise<unknown> = Promise.resolve();
+  function inOrder<A extends unknown[]>(
+    action: (...args: A) => Promise<void>,
+  ): (...args: A) => Promise<void> {
+    return (...args) => {
+      const run = queue.then(() => action(...args));
+      queue = run.catch(() => undefined);
+      return run;
+    };
+  }
+
+  async function addNow(ingredient: {
+    id: number;
+    name: string;
+  }): Promise<void> {
     const result = await request("put", "/pantry/{ingredientId}", {
       params: { ingredientId: ingredient.id },
     });
@@ -117,11 +144,31 @@ export function usePantry(): Pantry {
     keepCopy();
   }
 
-  async function remove(ingredientId: number): Promise<void> {
+  const undoTimeoutMs = options.undoTimeoutMs ?? 5000;
+  const lastRemoved = ref<PantryItem | null>(null);
+  let undoTimer: ReturnType<typeof setTimeout> | null = null;
+
+  function closeUndo(): void {
+    if (undoTimer !== null) clearTimeout(undoTimer);
+    undoTimer = null;
+    lastRemoved.value = null;
+  }
+  onScopeDispose(closeUndo);
+
+  async function removeNow(ingredientId: number): Promise<void> {
+    const removed = items.value.find(
+      (item) => item.ingredientId === ingredientId,
+    );
     const result = await request("delete", "/pantry/{ingredientId}", {
       params: { ingredientId },
     });
     if (!result.ok) return fail(result);
+    if (removed) {
+      // A new removal replaces the offer and restarts the window.
+      closeUndo();
+      lastRemoved.value = removed;
+      undoTimer = setTimeout(closeUndo, undoTimeoutMs);
+    }
     items.value = items.value.filter(
       (item) => item.ingredientId !== ingredientId,
     );
@@ -131,6 +178,18 @@ export function usePantry(): Pantry {
 
   /** Loading again is all a retry needs: GET /pantry is safe to repeat. */
   const retry = load;
+
+  async function undoNow(item?: PantryItem): Promise<void> {
+    const removed = item ?? lastRemoved.value;
+    if (removed === null) return;
+    // Only the offer for this item closes; a later removal keeps its own offer.
+    if (lastRemoved.value?.ingredientId === removed.ingredientId) closeUndo();
+    await addNow({ id: removed.ingredientId, name: removed.name });
+  }
+
+  const add = inOrder(addNow);
+  const remove = inOrder(removeNow);
+  const undoRemove = inOrder(undoNow);
 
   return {
     items,
@@ -143,5 +202,7 @@ export function usePantry(): Pantry {
     retry,
     add,
     remove,
+    lastRemoved,
+    undoRemove,
   };
 }

@@ -13,11 +13,17 @@ import {
  * Source: https://www.w3.org/WAI/ARIA/apg/patterns/combobox/
  */
 const props = defineProps<{
+  placeholder?: string;
   /**
    * Returns the (translated) reason when the ingredient cannot be added, e.g. "already there".
    * It is announced instead of "added"; the chosen ingredient is emitted either way.
    */
   refusal?: (ingredient: Ingredient) => string | undefined;
+  /**
+   * Saves the chosen ingredient and resolves to true when that worked. Without it, choosing is
+   * local and counts as done at once; with it, "added" is announced only after a successful save.
+   */
+  save?: (ingredient: Ingredient) => Promise<boolean>;
 }>();
 const emit = defineEmits<{ select: [ingredient: Ingredient] }>();
 const { t } = useI18n();
@@ -36,11 +42,17 @@ const {
   select,
   confirm,
 } = useIngredientSuggestions({
-  onSelect: (ingredient) => {
-    message.value =
-      props.refusal?.(ingredient) ??
-      t("ingredients.added", { name: ingredient.name });
-    emit("select", ingredient);
+  onSelect: async (ingredient) => {
+    const refused = props.refusal?.(ingredient);
+    const added = t("ingredients.added", { name: ingredient.name });
+    if (props.save === undefined) {
+      message.value = refused ?? added;
+      emit("select", ingredient);
+      return;
+    }
+    message.value = refused ?? "";
+    const saved = await props.save(ingredient);
+    if (saved && refused === undefined) message.value = added;
   },
 });
 onBeforeUnmount(cancel);
@@ -77,6 +89,7 @@ function onInput(event: Event): void {
       type="text"
       role="combobox"
       autocomplete="off"
+      :placeholder="props.placeholder"
       aria-autocomplete="list"
       :aria-expanded="expanded"
       :aria-controls="expanded ? listId : undefined"
