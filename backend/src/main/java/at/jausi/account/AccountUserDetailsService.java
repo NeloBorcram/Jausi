@@ -1,6 +1,6 @@
 package at.jausi.account;
 
-import org.springframework.security.core.userdetails.User;
+import java.util.List;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -19,6 +19,6 @@ class AccountUserDetailsService implements UserDetailsService {
     public UserDetails loadUserByUsername(String email) {
         Account account = accounts.findByEmail(Account.normalizeEmail(email))
             .orElseThrow(() -> new UsernameNotFoundException("Unknown account"));
-        return User.withUsername(account.getEmail()).password(account.getPasswordHash()).build();
+        return new AccountPrincipal(account.getId(), account.getEmail(), account.getPasswordHash(), List.of());
     }
 }

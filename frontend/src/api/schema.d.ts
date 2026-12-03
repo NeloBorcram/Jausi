@@ -625,6 +625,7 @@ export interface components {
           reason:
             | "REQUIRED"
             | "INVALID_EMAIL"
+            | "INVALID_CHARACTERS"
             | "TOO_SHORT"
             | "TOO_LONG"
             | "TOO_MANY"

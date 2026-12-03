@@ -1,5 +1,6 @@
 package at.jausi.account;
 
+import at.jausi.web.Input;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.session.FindByIndexNameSessionRepository;
@@ -31,8 +32,7 @@ class AccountService {
             return accounts.saveAndFlush(new Account(email, passwordEncoder.encode(password)));
         } catch (DataIntegrityViolationException exception) {
             // Concurrent registration of the same e-mail: only the unique key means "already registered".
-            String cause = String.valueOf(exception.getMostSpecificCause().getMessage());
-            if (cause.contains("account_email_uk")) {
+            if (Input.violatesConstraint(exception, "account_email_uk")) {
                 throw new EmailAlreadyRegisteredException();
             }
             throw exception;
@@ -41,7 +41,8 @@ class AccountService {
 
     /**
      * Deletes the account after checking the password. Pantry items and recipes go by database
-     * cascade (docs/datenmodell.md); all sessions of the account are removed by principal name.
+     * cascade (docs/datenmodell.md). The sessions are removed separately by {@link #endSessions}, after
+     * this transaction has committed, so that no second connection is needed while it is open.
      */
     @Transactional
     void delete(Account account, String password) {
@@ -50,7 +51,11 @@ class AccountService {
         }
         accounts.delete(account);
         accounts.flush();
-        sessions.findByPrincipalName(account.getEmail()).keySet().forEach(sessions::deleteById);
+    }
+
+    /** Removes all sessions of the principal (the account's e-mail). */
+    void endSessions(String email) {
+        sessions.findByPrincipalName(email).keySet().forEach(sessions::deleteById);
     }
 
     /** The e-mail address belongs to an existing account. */

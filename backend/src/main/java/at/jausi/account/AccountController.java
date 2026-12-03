@@ -6,6 +6,7 @@ import at.jausi.security.LoginAttempts;
 import at.jausi.security.SessionLogin;
 import at.jausi.web.ApiError;
 import at.jausi.web.ApiException;
+import at.jausi.web.Input;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
@@ -65,7 +66,14 @@ class AccountController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void delete(@Valid @RequestBody PasswordConfirmation confirmation, HttpServletRequest request,
             HttpServletResponse response) {
-        accountService.delete(currentAccount.get(), confirmation.password());
+        Account account = currentAccount.get();
+        accountService.delete(account, confirmation.password());
+        try {
+            accountService.endSessions(account.getEmail());
+        } catch (RuntimeException exception) {
+            // The account is gone; sessions bound to its id are useless, so the request still succeeds.
+            LOG.warn("Ending the sessions of a deleted account failed", exception);
+        }
         sessionLogin.logout(request, response);
     }
 
@@ -74,7 +82,7 @@ class AccountController {
             HttpServletResponse response) {
         String email = credentials.email();
         String password = credentials.password();
-        if (email == null || email.length() > MAX_EMAIL_LENGTH) {
+        if (email == null || email.length() > MAX_EMAIL_LENGTH || Input.hasControlCharacters(email)) {
             // Never an account; do not keep state for it and do not call the authentication manager.
             throw loginFailed();
         }

@@ -25,8 +25,17 @@ public class CurrentAccount {
                 || authentication instanceof AnonymousAuthenticationToken) {
             throw new AuthenticationCredentialsNotFoundException("No session");
         }
-        return accounts.findByEmail(authentication.getName())
+        // The session is bound to the account id: a session of a deleted account stays useless even if
+        // someone registers the same e-mail address again.
+        if (!(authentication.getPrincipal() instanceof AccountPrincipal principal)) {
+            throw new AuthenticationCredentialsNotFoundException("Session without account id");
+        }
+        Account account = accounts.findByEmail(authentication.getName())
             .orElseThrow(() -> new AuthenticationCredentialsNotFoundException("Account no longer exists"));
+        if (!account.getId().equals(principal.accountId())) {
+            throw new AuthenticationCredentialsNotFoundException("Session belongs to a deleted account");
+        }
+        return account;
     }
 
     public long id() {

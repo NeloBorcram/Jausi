@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Jausi API
-  version: 0.4.1
+  version: 0.4.2
   description: >-
     Contract for the MVP interfaces. Rules, rationale and story references are documented
     in docs/api.md (German). All endpoints except registration and login require a valid
@@ -396,7 +396,7 @@ components:
                   field: { type: string }
                   reason:
                     type: string
-                    enum: [REQUIRED, INVALID_EMAIL, TOO_SHORT, TOO_LONG, TOO_MANY, DUPLICATE, NOT_IN_CATALOG, WRONG_PASSWORD, ALREADY_EXISTS]
+                    enum: [REQUIRED, INVALID_EMAIL, INVALID_CHARACTERS, TOO_SHORT, TOO_LONG, TOO_MANY, DUPLICATE, NOT_IN_CATALOG, WRONG_PASSWORD, ALREADY_EXISTS]
       example:
         error:
           code: VALIDATION
