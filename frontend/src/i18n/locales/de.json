@@ -80,8 +80,11 @@
     "emptyAdd": "Füge oben deine erste Zutat hinzu.",
     "list": "Zutaten im Vorrat",
     "remove": "{name} entfernen",
-    "removeShort": "Entfernen",
-    "alreadyThere": "{name} ist schon im Vorrat"
+    "alreadyThere": "{name} ist schon im Vorrat",
+    "add": "+ Zutat hinzufügen …",
+    "count": "{count} Zutat | {count} Zutaten",
+    "removed": "{name} entfernt",
+    "undo": "Rückgängig"
   },
   "recipes": {
     "archive": {

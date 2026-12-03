@@ -20,6 +20,7 @@ const props = defineProps<{
   refusal?: (ingredient: Ingredient) => string | undefined;
 }>();
 const emit = defineEmits<{ select: [ingredient: Ingredient] }>();
+defineProps<{ placeholder?: string }>();
 const { t } = useI18n();
 /** Announcement after choosing, read out by screen readers (role=status). */
 const message = ref("");
@@ -77,6 +78,7 @@ function onInput(event: Event): void {
       type="text"
       role="combobox"
       autocomplete="off"
+      :placeholder="placeholder"
       aria-autocomplete="list"
       :aria-expanded="expanded"
       :aria-controls="expanded ? listId : undefined"

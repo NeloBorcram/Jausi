@@ -1,4 +1,4 @@
-import { computed, ref, type Ref } from "vue";
+import { computed, onScopeDispose, ref, type Ref } from "vue";
 import { request, type ApiError, type ApiResult } from "../api/client";
 import type { components } from "../api/schema";
 import { isUnreachable, readPantry, savePantry } from "../offline/offlineCache";
@@ -30,13 +30,22 @@ export type Pantry = {
   add: (ingredient: { id: number; name: string }) => Promise<void>;
   /** DELETE /pantry/{ingredientId} without confirmation. */
   remove: (ingredientId: number) => Promise<void>;
+  /** The item removed last while its undo window is open; null otherwise. */
+  lastRemoved: Ref<PantryItem | null>;
+  /** Puts lastRemoved back (PUT /pantry/{ingredientId}) and closes the undo window. */
+  undoRemove: () => Promise<void>;
+};
+
+export type PantryOptions = {
+  /** How long the undo window stays open after a removal; default 5000 ms. */
+  undoTimeoutMs?: number;
 };
 
 function byName(a: PantryItem, b: PantryItem): number {
   return a.name.localeCompare(b.name, "de");
 }
 
-export function usePantry(): Pantry {
+export function usePantry(options: PantryOptions = {}): Pantry {
   const items = ref<PantryItem[]>([]);
   const loaded = ref(false);
   const isEmpty = computed(() => loaded.value && items.value.length === 0);
@@ -117,11 +126,31 @@ export function usePantry(): Pantry {
     keepCopy();
   }
 
+  const undoTimeoutMs = options.undoTimeoutMs ?? 5000;
+  const lastRemoved = ref<PantryItem | null>(null);
+  let undoTimer: ReturnType<typeof setTimeout> | null = null;
+
+  function closeUndo(): void {
+    if (undoTimer !== null) clearTimeout(undoTimer);
+    undoTimer = null;
+    lastRemoved.value = null;
+  }
+  onScopeDispose(closeUndo);
+
   async function remove(ingredientId: number): Promise<void> {
+    const removed = items.value.find(
+      (item) => item.ingredientId === ingredientId,
+    );
     const result = await request("delete", "/pantry/{ingredientId}", {
       params: { ingredientId },
     });
     if (!result.ok) return fail(result);
+    if (removed) {
+      // A new removal replaces the offer and restarts the window.
+      closeUndo();
+      lastRemoved.value = removed;
+      undoTimer = setTimeout(closeUndo, undoTimeoutMs);
+    }
     items.value = items.value.filter(
       (item) => item.ingredientId !== ingredientId,
     );
@@ -131,6 +160,14 @@ export function usePantry(): Pantry {
 
   /** Loading again is all a retry needs: GET /pantry is safe to repeat. */
   const retry = load;
+
+  async function undoRemove(): Promise<void> {
+    const removed = lastRemoved.value;
+    if (removed === null) return;
+    // The offer closes either way: a failed undo is not retried silently.
+    closeUndo();
+    await add({ id: removed.ingredientId, name: removed.name });
+  }
 
   return {
     items,
@@ -143,5 +180,7 @@ export function usePantry(): Pantry {
     retry,
     add,
     remove,
+    lastRemoved,
+    undoRemove,
   };
 }
