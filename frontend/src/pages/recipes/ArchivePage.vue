@@ -3,7 +3,7 @@ import { computed, onMounted } from "vue";
 import { useI18n } from "vue-i18n";
 import { errorText } from "../../i18n";
 import { useArchiveMatching } from "../../matching/useMatching";
-import { useOfflineCopy } from "../../offline/offlineStatus";
+import { useOfflineCopy, writesBlocked } from "../../offline/offlineStatus";
 
 const { t } = useI18n();
 const {
@@ -23,46 +23,180 @@ onMounted(load);
 const hasRecipes = computed(() => items.value.length !== 0);
 // Without the pantry the filter cannot work, so it is disabled.
 const pantryUnknown = computed(() => failure.value !== null);
+const fullCount = computed(
+  () => items.value.filter((item) => item.missingCount === 0).length,
+);
+
+// Without the pantry nothing is known about full matches, so no count is claimed.
+const fullLabel = computed(() =>
+  pantryUnknown.value
+    ? t("recipes.archive.filterFullNoCount")
+    : t("recipes.archive.filterFull", { count: fullCount.value }),
+);
+
+type Item = (typeof items.value)[number];
+
+function toRecipe(id: number) {
+  return { name: "recipe", params: { id } };
+}
+
+function badgeClass(item: Item): string[] {
+  return ["badge", item.missingCount === 0 ? "badge-ok" : "badge-missing"];
+}
+
+function badgeText(item: Item): string {
+  return item.missingCount === 0
+    ? t("matching.allThereBadge")
+    : t("matching.missingCount", { count: item.missingCount ?? 0 });
+}
+
+function secondaryText(item: Item): string {
+  if (item.missingCount) {
+    const names = item.missingIngredients.map((i) => i.name).join(", ");
+    return t("recipes.archive.missingList", { names });
+  }
+  const count = item.recipe.ingredients.length;
+  return t("recipes.archive.ingredientCount", { count });
+}
 </script>
 
 <template>
   <h1>{{ t("pages.archive.title") }}</h1>
-  <p v-if="!offlineSince">
-    <RouterLink :to="{ name: 'recipe-create' }">{{
+  <p v-if="!writesBlocked">
+    <RouterLink class="cta" :to="{ name: 'recipe-create' }">{{
       t("recipes.archive.create")
     }}</RouterLink>
   </p>
   <p v-if="failure" role="alert">{{ errorText(failure) }}</p>
   <p v-if="loading" role="status">{{ t("recipes.archive.loading") }}</p>
-  <template v-else-if="archiveEmpty">
-    <p>{{ t("recipes.archive.empty") }}</p>
-    <p v-if="!offlineSince">{{ t("recipes.archive.createTip") }}</p>
-  </template>
+  <p v-else-if="archiveEmpty">{{ t("recipes.archive.empty") }}</p>
   <template v-else-if="hasRecipes">
-    <p>
-      <label>
-        <input
-          v-model="fullyMatchingOnly"
-          type="checkbox"
-          :disabled="pantryUnknown"
-        />
-        {{ t("matching.filterFullyMatching") }}
-      </label>
-    </p>
-    <p v-if="noFullMatch" role="status">{{ t("matching.noFullMatch") }}</p>
-    <ul>
-      <li v-for="item in visible" :key="item.recipe.id">
-        <RouterLink :to="{ name: 'recipe', params: { id: item.recipe.id } }">
-          {{ item.recipe.name }}
-        </RouterLink>
-        <span v-if="item.missingCount !== null">
-          {{
-            item.missingCount === 0
-              ? t("matching.allThere")
-              : t("matching.missingCount", { count: item.missingCount })
-          }}
-        </span>
+    <div
+      class="toggle"
+      role="group"
+      :aria-label="t('recipes.archive.filterLabel')"
+    >
+      <button
+        type="button"
+        :aria-pressed="!fullyMatchingOnly"
+        @click="fullyMatchingOnly = false"
+      >
+        {{ t("recipes.archive.filterAll", { count: items.length }) }}
+      </button>
+      <button
+        type="button"
+        :aria-pressed="fullyMatchingOnly"
+        :disabled="pantryUnknown"
+        @click="fullyMatchingOnly = true"
+      >
+        {{ fullLabel }}
+      </button>
+    </div>
+    <div v-if="noFullMatch" role="status">
+      <p>{{ t("matching.noFullMatch") }}</p>
+      <button type="button" @click="fullyMatchingOnly = false">
+        {{ t("recipes.archive.clearFilter") }}
+      </button>
+    </div>
+    <ul class="cards">
+      <li v-for="item in visible" :key="item.recipe.id" class="card">
+        <RouterLink class="card-link" :to="toRecipe(item.recipe.id)">{{
+          item.recipe.name
+        }}</RouterLink>
+        <span v-if="item.missingCount !== null" :class="badgeClass(item)">{{
+          badgeText(item)
+        }}</span>
+        <span class="secondary">{{ secondaryText(item) }}</span>
       </li>
     </ul>
   </template>
 </template>
+
+<style scoped>
+.cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius);
+  background: var(--violet);
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+.cta:hover {
+  background: var(--violet-dark);
+}
+.toggle {
+  display: flex;
+  margin-bottom: var(--space-3);
+}
+.toggle button {
+  flex: 1;
+  margin: 0;
+  border-radius: 0;
+}
+.toggle button:first-child {
+  border-radius: var(--radius) 0 0 var(--radius);
+}
+.toggle button:last-child {
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+.toggle button[aria-pressed="true"] {
+  background: var(--violet);
+  color: #fff;
+}
+.cards {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.card {
+  position: relative;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.card-link {
+  display: block;
+  min-height: 44px;
+  padding: 0.6rem 8rem 0 var(--space-3);
+  color: var(--text);
+  font-weight: 700;
+  text-decoration: none;
+}
+/* The whole card is the click target of the one link. */
+.card-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.badge {
+  position: absolute;
+  top: 0.7rem;
+  right: var(--space-3);
+  padding: 0.1rem 0.6rem;
+  border-radius: 1rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  pointer-events: none;
+}
+.badge-ok {
+  background: #e3f1cc;
+  color: #2f5a0a;
+}
+.badge-missing {
+  background: #fbe3c7;
+  color: #5a3300;
+}
+.secondary {
+  display: block;
+  padding: 0 var(--space-3) var(--space-2);
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  pointer-events: none;
+}
+</style>
