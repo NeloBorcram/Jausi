@@ -68,6 +68,18 @@
     "remove": "{name} entfernen",
     "removeShort": "Entfernen"
   },
+  "recipes": {
+    "archive": {
+      "empty": "Noch keine Rezepte",
+      "createTip": "Tippe auf „Rezept anlegen“, um dein erstes Rezept zu speichern."
+    },
+    "form": {
+      "duplicateIngredient": "Diese Zutat steht schon im Rezept."
+    },
+    "delete": {
+      "confirm": "Rezept wirklich löschen?"
+    }
+  },
   "errors": {
     "code": {
       "VALIDATION": "Bitte prüfe deine Eingaben.",
