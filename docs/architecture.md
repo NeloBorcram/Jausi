@@ -78,7 +78,7 @@ AI hat die Architektur kritisch geprüft; Verantwortliche nach Rolle ([T8](team/
 | Risiko | Auswirkung | Gegenmaßnahme | Verantwortlich |
 | --- | --- | --- | --- |
 | **Nur lesend offline**, auch im Supermarkt | Ohne Netz kein Ändern des Vorrats (AF-4) | Lokale Kopie zum Lesen; Offline-Hinweis, Eingabe bleibt im Formular (US-30, NFR-04) | Manuel |
-| **Lokale Kopie auf geteilten Geräten** oder vom Browser gelöscht | Andere lesen mit; iPhone löscht sie ohne Installation nach sieben Tagen | Löschen bei Abmeldung und Ablauf der Anmeldung; Installation später (ADR-0005) | Manuel |
+| **Lokale Kopie auf geteilten Geräten** oder vom Browser gelöscht | Andere lesen mit; iPhone löscht sie ohne Installation nach sieben Tagen | Löschen bei Abmeldung, neuer Anmeldung, Ablauf; höchstens 7 Tage; Restrisiko in ADR-0005 | Manuel |
 | **Zugriff auf fremde Konten** durch vergessene Konto-Prüfung | Fremde Daten offen; Verstoß gegen NFR-06 und DSGVO | Konto nur aus der Sitzung; Test mit zweitem Konto; Punkt im Review | Roger |
 | **Ein Server, eine Datenbank, ein Abonnement** | Ausfall trifft alle Konten; endet das Guthaben, steht Jausi | Sicherung, Wiederherstellen üben; zweite Person mit Zugriff | Manuel |
 | **Infrastruktur-Aufwand** (Bicep, zwei Umgebungen, Freigabe) | Bindet Zeit für Must-Stories; Azure-Quote blockiert | Zuerst lokal entwickeln (T7, T9) | Manuel |

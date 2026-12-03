@@ -28,7 +28,7 @@ Jausi setzt nur technisch notwendige Cookies: ein Sitzungscookie, das dich angem
 
 ## Lokale Kopie in deinem Browser
 
-Damit du Vorrat und Rezepte auch ohne Internetverbindung lesen kannst, speichert Jausi eine lokale Kopie davon in deinem Browser auf deinem Gerät. Die Kopie enthält nur deine eigenen Daten. Beim Abmelden und beim Ablauf der Sitzung löscht Jausi sie. Der Browser kann sie auch selbst löschen; deine Daten auf dem Server bleiben davon unberührt.
+Damit du Vorrat und Rezepte auch ohne Internetverbindung lesen kannst, speichert Jausi eine lokale Kopie davon in deinem Browser auf deinem Gerät. Die Kopie enthält nur deine eigenen Daten. Beim Abmelden und bei abgelaufener Sitzung löscht Jausi sie; sie ist höchstens sieben Tage alt. Bist du offline, bemerkt Jausi den Ablauf der Sitzung erst bei der nächsten Verbindung. Melde dich auf geteilten Geräten deshalb immer ab. Der Browser kann sie auch selbst löschen; deine Daten auf dem Server bleiben davon unberührt.
 
 ## Wo liegen die Daten?
 
