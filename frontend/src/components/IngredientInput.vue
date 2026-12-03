@@ -10,6 +10,7 @@ import {
 /**
  * Input with ingredient suggestions (US-13), following the WAI-ARIA combobox pattern:
  * arrow keys move through the suggestions, Enter takes one over, Escape closes the list.
+ * Source: https://www.w3.org/WAI/ARIA/apg/patterns/combobox/
  */
 const emit = defineEmits<{ select: [ingredient: Ingredient] }>();
 const { t } = useI18n();

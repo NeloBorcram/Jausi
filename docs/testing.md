@@ -2,7 +2,7 @@
 
 **Kurzfassung:** Jausi wird auf drei Ebenen getestet: Unit-Tests im Frontend, API-Integrationstests im Backend, E2E-Tests im Browser.
 Die Tests entstanden aus den Akzeptanzkriterien, jeweils in eigenen Commits vor dem Code. Die CI führt alle Ebenen bei jedem Pull Request aus und
-erzwingt Coverage-Untergrenzen. Offen: Zeitmessung auf dem Testgerät, Mutation Testing, Lint.
+erzwingt Coverage-Untergrenzen. Offen: Zeitmessung auf dem Testgerät, Mutation Testing.
 
 ## Teststrategie und Testpyramide
 
@@ -20,6 +20,15 @@ Das Matching liegt bewusst im Frontend ([ADR-0005](adr/0005-offline-lesen-und-ma
 Datenbank-Constraints und Sicherheitskonfiguration, die ein gemockter Unit-Test gar nicht berührt. Tests über HTTP prüfen das
 beobachtbare Verhalten und überstehen interne Umbauten. Der Preis ist ein nötiger Docker-Dienst und eine längere Laufzeit.
 
+### Tests ausführen
+
+```bash
+cd frontend && npm ci && npm run lint && npm run test:coverage
+cd ../backend && bash mvnw verify   # braucht Docker; Windows: .\mvnw.cmd verify
+```
+
+E2E: die App mit Datenbank starten ([implementation.md](implementation.md#datenbank)), dann in `frontend/` einmalig `npx playwright install chromium` und `npm run test:e2e`. Eine andere Adresse als Port 8080 setzt `E2E_BASE_URL`.
+
 ## Qualitäts-Gates in der CI
 
 Workflow [app-ci.yml](../.github/workflows/app-ci.yml), bei jedem Pull Request und bei jedem Push auf `main`.
@@ -27,13 +36,13 @@ Workflow [app-ci.yml](../.github/workflows/app-ci.yml), bei jedem Pull Request u
 | Gate | Wo | Schwelle | Status |
 | --- | --- | --- | --- |
 | Formatierung (Prettier) | Job „Build and verify“ | keine Abweichung | aktiv |
+| ESLint (Vue, TypeScript) | Job „Build and verify“ | keine Fehler | aktiv |
 | Typprüfung (`vue-tsc`) | Frontend-Build | keine Fehler | aktiv |
 | Vitest mit Coverage | Job „Build and verify“ | alle Tests grün, mindestens 80 % Zeilen | aktiv |
 | JUnit-Tests, JaCoCo | `./mvnw verify` | alle Tests grün, mindestens 80 % Zeilen | aktiv |
 | E2E mit Playwright | Job „End-to-end tests“ | alle Tests grün, bei Fehler ein Wiederholungslauf | aktiv |
 | Barrierefreiheit (axe) | Teil der E2E-Tests | keine Verstöße der Stufe serious oder critical | aktiv |
 | Dokumentationsprüfung | eigener Workflow | Links, Budgets, Begriffe | aktiv |
-| ESLint | – | – | geplant |
 | Mutation Testing | – | – | geplant |
 | Zeitmessung NFR-02, NFR-07 | Vitest- und JUnit-Test | höchstens 1 s je Lauf bzw. Anfrage | aktiv |
 
@@ -58,7 +67,7 @@ Die 80 % sind Untergrenzen, keine Ziele: Stories im Bau sollen das Gate nicht br
 | US-23 Konto anlegen | 1–3 | BE `AccountRegistrationTest`; FE `account/useSession.test.ts`; E2E `pantry.spec` | ✅ |
 | US-24 Anmelden, abmelden | 1–4 | BE `SessionTest` (inkl. 30 Minuten Inaktivität), `AccountIsolationTest`; FE `useSession.test.ts`; E2E `account.spec`, `acceptance.spec` › US-24 AK 1 (zweiter Browserkontext) | ✅ |
 | US-26 Konto löschen | 1–3 | BE `AccountDeletionTest`; FE `account/useAccountDeletion.test.ts`; E2E `account.spec` › account deletion | ✅ |
-| US-31 Datenschutz, Impressum | 1–3 | FE `legal/legal.test.ts`, `pages/legal/legalPages.test.ts` (Inhalt der Platzhalter nicht geprüft) | ✅ |
+| US-31 Datenschutz, Impressum | 1–3 | FE `legal/legal.test.ts`, `pages/legal/legalPages.test.ts`; AK 3 nur teilweise: Kontaktadresse und Speicherort sind noch Platzhalter ([#36](https://github.com/NeloBorcram/Jausi/issues/36)) | 🟡 |
 | US-30 Offline lesen | 1–3 | FE `offline/offlineFallback.test.ts`, `offlineCache.test.ts`, `offlineRules.test.ts` (Kopie, Hinweis, nur lesen, Löschen beim Abmelden, 7 Tage Höchstalter); E2E `offline.spec` (AK 1–3 im Flugmodus) | ✅ |
 
 | NFR | Prüfung | Status |
@@ -87,13 +96,13 @@ Zusätzliche Tests, die keiner Story gehören:
 
 ## Messwerte
 
-Backend und Frontend lokal am 03.12.2026 (Windows, Docker Desktop), E2E aus der CI.
+Stand von `main` nach #54: Backend und Frontend lokal am 03.12.2026 (Linux, Docker), E2E aus der CI.
 
 | Suite | Tests | Ergebnis | Zeilenabdeckung |
 | --- | --- | --- | --- |
-| Backend (`./mvnw verify`) | 160 in 28 Klassen | alle grün | 93 % (Branches 77 %) |
-| Frontend (`vitest run --coverage`) | 286 in 20 Dateien | alle grün | 87,4 % |
-| E2E (CI-Lauf auf `main`, Stand #51) | 16 | alle grün, 13,3 s | nicht gemessen |
+| Backend (`./mvnw verify`) | 161 in 29 Klassen | alle grün | 93 % (Branches 77 %) |
+| Frontend (`vitest run --coverage`) | 287 in 21 Dateien | alle grün | 87,4 % |
+| E2E (Playwright) | 18 | alle grün, 18,1 s | nicht gemessen |
 
 ## Gefundene Fehler
 
@@ -113,5 +122,5 @@ Backend und Frontend lokal am 03.12.2026 (Windows, Docker Desktop), E2E aus der 
 
 - Messung von NFR-02 und NFR-07 auf dem Testgerät (bisher nur auf dem Entwicklungsrechner).
 - Manueller Gerätetest für NFR-01 und NFR-10, einmal Android, einmal iPhone.
-- ESLint und Mutation Testing einführen; Komponententests für die Matching-Anzeige.
+- Mutation Testing einführen; Komponententests für die Matching-Anzeige.
 - Aufgabenstellung von Phase 4 abgleichen, sobald sie veröffentlicht ist.
