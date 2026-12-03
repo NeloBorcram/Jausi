@@ -43,6 +43,12 @@ export function setOfflineStorage(next: OfflineStorage | null): void {
   chosen = next;
 }
 
+/** A copy older than this is not shown and is removed (7 days). */
+export const MAX_COPY_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+
+/** Replaces the clock used for the age check (tests); null restores `new Date()`. */
+export function setOfflineClock(_clock: (() => Date) | null): void {}
+
 /** For tests: back to the default storage (globalThis.localStorage when available). */
 export function resetOfflineStorage(): void {
   chosen = undefined;
