@@ -84,12 +84,12 @@ async function remove(): Promise<void> {
     <p v-if="matching.failure.value && !failure" role="alert">
       {{ errorText(matching.failure.value) }}
     </p>
+    <p>
+      <RouterLink :to="{ name: 'archive' }">{{
+        t("recipes.detail.back")
+      }}</RouterLink>
+    </p>
     <template v-if="recipe">
-      <p>
-        <RouterLink :to="{ name: 'archive' }">{{
-          t("recipes.detail.back")
-        }}</RouterLink>
-      </p>
       <h1>{{ recipe.name }}</h1>
       <template v-if="matching.matched.value?.missingCount != null">
         <p v-if="matching.allPresent.value" class="summary summary-ok">

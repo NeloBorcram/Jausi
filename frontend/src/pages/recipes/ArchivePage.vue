@@ -27,6 +27,13 @@ const fullCount = computed(
   () => items.value.filter((item) => item.missingCount === 0).length,
 );
 
+// Without the pantry nothing is known about full matches, so no count is claimed.
+const fullLabel = computed(() =>
+  pantryUnknown.value
+    ? t("recipes.archive.filterFullNoCount")
+    : t("recipes.archive.filterFull", { count: fullCount.value }),
+);
+
 type Item = (typeof items.value)[number];
 
 function toRecipe(id: number) {
@@ -82,7 +89,7 @@ function secondaryText(item: Item): string {
         :disabled="pantryUnknown"
         @click="fullyMatchingOnly = true"
       >
-        {{ t("recipes.archive.filterFull", { count: fullCount }) }}
+        {{ fullLabel }}
       </button>
     </div>
     <div v-if="noFullMatch" role="status">

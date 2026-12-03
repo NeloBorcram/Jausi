@@ -93,6 +93,7 @@
       "filterLabel": "Rezepte filtern",
       "filterAll": "Alle ({count})",
       "filterFull": "Alles da ({count})",
+      "filterFullNoCount": "Alles da",
       "clearFilter": "Filter aufheben",
       "loading": "Wird geladen …"
     },
