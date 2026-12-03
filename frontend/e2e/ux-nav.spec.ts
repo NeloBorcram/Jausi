@@ -1,0 +1,300 @@
+import { expect, test, type Locator, type Page } from "@playwright/test";
+import { register, uniqueEmail } from "./helpers";
+
+// UX package H: on phones the main navigation is a bottom bar (Vorrat, Rezepte) and the
+// account is an icon at the top right; on desktop the navigation stays at the top.
+
+const MIN_TARGET_PX = 44;
+const PHONE = { width: 360, height: 740 };
+const DESKTOP = { width: 1280, height: 800 };
+
+/** The navigation landmark that holds the two main destinations. */
+function mainNav(page: Page): Locator {
+  return page
+    .getByRole("navigation")
+    .filter({ has: page.getByRole("link", { name: "Rezepte", exact: true }) });
+}
+
+function account(page: Page): Locator {
+  // Single link, in the header and outside the main navigation.
+  return page
+    .getByRole("banner")
+    .getByRole("link", { name: "Konto", exact: true });
+}
+
+async function box(locator: Locator) {
+  const b = await locator.boundingBox();
+  expect(b, "element has a layout box").not.toBeNull();
+  return b!;
+}
+
+/** True when the element is the topmost one at its centre (nothing covers it). */
+async function isUncovered(locator: Locator): Promise<boolean> {
+  return locator.evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    const hit = document.elementFromPoint(
+      r.left + r.width / 2,
+      r.top + r.height / 2,
+    );
+    return hit !== null && el.contains(hit);
+  });
+}
+
+test.describe("phone 360 x 740", () => {
+  test.use({ viewport: PHONE });
+
+  test("signed in: bottom bar with Vorrat and Rezepte, icon plus text, named landmark", async ({
+    page,
+  }) => {
+    await register(page, uniqueEmail());
+    const nav = mainNav(page);
+    await expect(nav).toHaveCount(1);
+    await expect(nav).toHaveAccessibleName("Hauptnavigation");
+    const pantry = nav.getByRole("link", { name: "Vorrat", exact: true });
+    const recipes = nav.getByRole("link", { name: "Rezepte", exact: true });
+    await expect(pantry).toBeVisible();
+    await expect(recipes).toBeVisible();
+    // Each item has an icon next to the text.
+    await expect(pantry.locator("svg, img")).toHaveCount(1);
+    await expect(recipes.locator("svg, img")).toHaveCount(1);
+    // The old label is gone.
+    await expect(page.getByRole("link", { name: "Archiv" })).toHaveCount(0);
+
+    // The bar sits at the bottom edge of the viewport, below the page content.
+    const bar = await box(nav);
+    expect(bar.y + bar.height).toBeGreaterThan(PHONE.height - 2);
+    expect(bar.y).toBeGreaterThan(PHONE.height / 2);
+  });
+
+  test("bottom bar items are at least 44 px high and wide", async ({
+    page,
+  }) => {
+    await register(page, uniqueEmail());
+    for (const name of ["Vorrat", "Rezepte"]) {
+      const b = await box(
+        mainNav(page).getByRole("link", { name, exact: true }),
+      );
+      expect(b.height, `${name} height`).toBeGreaterThanOrEqual(MIN_TARGET_PX);
+      expect(b.width, `${name} width`).toBeGreaterThanOrEqual(MIN_TARGET_PX);
+    }
+  });
+
+  test("the current page is marked with aria-current=page and navigation works", async ({
+    page,
+  }) => {
+    await register(page, uniqueEmail());
+    const nav = mainNav(page);
+    const pantry = nav.getByRole("link", { name: "Vorrat", exact: true });
+    const recipes = nav.getByRole("link", { name: "Rezepte", exact: true });
+    await expect(pantry).toHaveAttribute("aria-current", "page");
+    await expect(recipes).not.toHaveAttribute("aria-current", "page");
+
+    await recipes.click();
+    await expect(page).toHaveURL(/\/recipes$/);
+    await expect(recipes).toHaveAttribute("aria-current", "page");
+    await expect(pantry).not.toHaveAttribute("aria-current", "page");
+
+    await pantry.click();
+    await expect(page.getByRole("heading", { name: "Vorrat" })).toBeVisible();
+    await expect(pantry).toHaveAttribute("aria-current", "page");
+  });
+
+  test("account is an icon at the top right named Konto with the first letter of the e-mail", async ({
+    page,
+  }) => {
+    const email = `Emil-${Date.now()}@example.org`;
+    await register(page, email);
+    const icon = account(page);
+    await expect(icon).toHaveCount(1);
+    await expect(icon).toBeVisible();
+    await expect(icon).toHaveText("E");
+    const b = await box(icon);
+    expect(b.y, "in the header, not in the bottom bar").toBeLessThan(100);
+    expect(b.x + b.width, "right-aligned").toBeGreaterThan(PHONE.width - 40);
+    expect(b.width).toBeGreaterThanOrEqual(MIN_TARGET_PX);
+    expect(b.height).toBeGreaterThanOrEqual(MIN_TARGET_PX);
+    // Not part of the bottom bar.
+    await expect(
+      mainNav(page).getByRole("link", { name: "Konto" }),
+    ).toHaveCount(0);
+
+    await icon.click();
+    await expect(page).toHaveURL(/\/account$/);
+    await expect(
+      page.getByRole("heading", { name: "Konto", exact: true }),
+    ).toBeVisible();
+  });
+
+  test("signed out: no bottom bar, login and register links as before", async ({
+    page,
+  }) => {
+    await page.goto("/login");
+    const nav = page.getByRole("navigation", { name: "Hauptnavigation" });
+    await expect(nav.getByRole("link", { name: "Anmelden" })).toBeVisible();
+    await expect(
+      nav.getByRole("link", { name: "Konto anlegen" }),
+    ).toBeVisible();
+    await expect(mainNav(page)).toHaveCount(0);
+    await expect(account(page)).toHaveCount(0);
+    // Nothing is fixed at the bottom edge.
+    const bottomBars = await page.evaluate(
+      (height) =>
+        [...document.querySelectorAll("nav")].filter((n) => {
+          const r = n.getBoundingClientRect();
+          return (
+            getComputedStyle(n).position === "fixed" && r.bottom >= height - 2
+          );
+        }).length,
+      PHONE.height,
+    );
+    expect(bottomBars).toBe(0);
+  });
+
+  test("signed in: no login or register links", async ({ page }) => {
+    await register(page, uniqueEmail());
+    await expect(page.getByRole("link", { name: "Anmelden" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Konto anlegen" })).toHaveCount(
+      0,
+    );
+  });
+
+  test("the bar does not cover content: the last element of a long page stays reachable", async ({
+    page,
+  }) => {
+    await register(page, uniqueEmail());
+    await page.goto("/recipes/new");
+    const save = page.getByRole("button", { name: "Speichern" });
+    await save.scrollIntoViewIfNeeded();
+    await page.evaluate(() =>
+      window.scrollTo(0, document.documentElement.scrollHeight),
+    );
+    await expect(save).toBeVisible();
+    expect(await isUncovered(save), "Speichern is not under the bar").toBe(
+      true,
+    );
+    const bar = await box(mainNav(page));
+    const b = await box(save);
+    expect(b.y + b.height).toBeLessThanOrEqual(bar.y + 0.5);
+  });
+
+  test("legal links stay reachable above the bar after scrolling down", async ({
+    page,
+  }) => {
+    await register(page, uniqueEmail());
+    await page.evaluate(() =>
+      window.scrollTo(0, document.documentElement.scrollHeight),
+    );
+    for (const name of ["Datenschutz", "Impressum"]) {
+      const link = page.getByRole("link", { name, exact: true });
+      await expect(link).toBeVisible();
+      expect(await isUncovered(link), `${name} not covered`).toBe(true);
+    }
+    // Not hidden behind the bar either: the bar ends the page, the footer sits above it.
+    const bar = await box(mainNav(page));
+    const legal = await box(page.getByRole("link", { name: "Impressum" }));
+    expect(legal.y + legal.height).toBeLessThanOrEqual(bar.y + 0.5);
+  });
+
+  test("the bar respects the safe area at the bottom", async ({ page }) => {
+    await register(page, uniqueEmail());
+    // env(safe-area-inset-bottom) is 0 in the test browser, so check the shipped CSS.
+    const css = await page.evaluate(async () => {
+      const hrefs = [
+        ...document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]'),
+      ].map((l) => l.href);
+      const texts = await Promise.all(
+        hrefs.map((h) => fetch(h).then((r) => r.text())),
+      );
+      return texts.join("\n");
+    });
+    expect(css).toContain("safe-area-inset-bottom");
+    // The viewport meta lets the page extend under the system bar.
+    const viewport = await page
+      .locator('meta[name="viewport"]')
+      .getAttribute("content");
+    expect(viewport).toContain("viewport-fit=cover");
+  });
+});
+
+test.describe("desktop 1280 x 800", () => {
+  test.use({ viewport: DESKTOP });
+
+  test("navigation stays at the top with Vorrat and Rezepte, account icon at the right", async ({
+    page,
+  }) => {
+    await register(page, uniqueEmail());
+    const nav = mainNav(page);
+    await expect(nav).toHaveCount(1);
+    await expect(nav).toHaveAccessibleName("Hauptnavigation");
+    const pantry = nav.getByRole("link", { name: "Vorrat", exact: true });
+    const recipes = nav.getByRole("link", { name: "Rezepte", exact: true });
+    await expect(pantry).toBeVisible();
+    await expect(recipes).toBeVisible();
+    await expect(pantry).toHaveAttribute("aria-current", "page");
+    await expect(page.getByRole("link", { name: "Archiv" })).toHaveCount(0);
+
+    const bar = await box(nav);
+    expect(bar.y + bar.height, "navigation is in the header").toBeLessThan(150);
+    const icon = account(page);
+    await expect(icon).toHaveCount(1);
+    const b = await box(icon);
+    expect(b.y).toBeLessThan(150);
+    expect(b.x + b.width).toBeGreaterThan(DESKTOP.width - 120);
+    expect(b.width).toBeGreaterThanOrEqual(MIN_TARGET_PX);
+
+    await recipes.click();
+    await expect(page).toHaveURL(/\/recipes$/);
+    await expect(recipes).toHaveAttribute("aria-current", "page");
+  });
+
+  test("signed out: login and register links, no main navigation", async ({
+    page,
+  }) => {
+    await page.goto("/login");
+    await expect(
+      page.getByRole("link", { name: "Anmelden" }).first(),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Konto anlegen" }).first(),
+    ).toBeVisible();
+    await expect(account(page)).toHaveCount(0);
+  });
+});
+
+// Session state unknown and no e-mail remembered (fresh browser, server unavailable: /api/** answers 503):
+// the main destinations stay reachable; login and register links stay hidden.
+const UNAVAILABLE = { error: { code: "UNKNOWN", fields: [] } };
+
+async function openWithUnknownSession(page: Page): Promise<void> {
+  // The whole server is unavailable: every API request answers 503.
+  await page.route("**/api/**", (route) =>
+    route.fulfill({ status: 503, json: UNAVAILABLE }),
+  );
+  await Promise.all([page.waitForResponse("**/api/session"), page.goto("/")]);
+}
+
+for (const [label, viewport] of [
+  ["desktop 1280 x 800", DESKTOP],
+  ["phone 390 x 844", { width: 390, height: 844 }],
+] as const) {
+  test.describe(`session unknown, ${label}`, () => {
+    test.use({ viewport });
+
+    test("navigation shows Vorrat and Rezepte while the session is unknown", async ({
+      page,
+    }) => {
+      await openWithUnknownSession(page);
+      const nav = page.getByRole("navigation", { name: "Hauptnavigation" });
+      await expect(
+        nav.getByRole("link", { name: "Vorrat", exact: true }),
+      ).toBeVisible();
+      await expect(
+        nav.getByRole("link", { name: "Rezepte", exact: true }),
+      ).toBeVisible();
+      await expect(nav.getByRole("link", { name: "Anmelden" })).toHaveCount(0);
+      await expect(
+        nav.getByRole("link", { name: "Konto anlegen" }),
+      ).toHaveCount(0);
+    });
+  });
+}

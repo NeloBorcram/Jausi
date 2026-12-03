@@ -14,6 +14,11 @@ const showAccount = computed(
     session.state.value === "signedIn" ||
     (session.state.value === "unknown" && session.email.value !== null),
 );
+const initial = computed(() =>
+  (session.email.value || "?").charAt(0).toLocaleUpperCase(),
+);
+// The main destinations stay reachable in every state except "signed out".
+const showNav = computed(() => session.state.value !== "signedOut");
 const showLogin = computed(() => session.state.value === "signedOut");
 </script>
 
@@ -23,12 +28,27 @@ const showLogin = computed(() => session.state.value === "signedOut");
       <img src="/favicon.svg" alt="" width="32" height="32" />
       {{ t("app.name") }}
     </RouterLink>
-    <nav class="main-nav" :aria-label="t('nav.main')">
-      <RouterLink :to="{ name: 'pantry' }">{{ t("nav.pantry") }}</RouterLink>
-      <RouterLink :to="{ name: 'archive' }">{{ t("nav.archive") }}</RouterLink>
-      <RouterLink v-if="showAccount" :to="{ name: 'account' }">
-        {{ t("nav.account") }}
-      </RouterLink>
+    <nav
+      class="main-nav"
+      :class="{ 'main-nav--bar': showNav }"
+      :aria-label="t('nav.main')"
+    >
+      <template v-if="showNav">
+        <RouterLink :to="{ name: 'pantry' }">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M4 10h16l-1.5 10h-13z" />
+            <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+          </svg>
+          <span>{{ t("nav.pantry") }}</span>
+        </RouterLink>
+        <RouterLink :to="{ name: 'archive' }">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z" />
+            <path d="M9 9h6M9 13h6" />
+          </svg>
+          <span>{{ t("nav.recipes") }}</span>
+        </RouterLink>
+      </template>
       <template v-else-if="showLogin">
         <RouterLink :to="{ name: 'login' }">{{
           t("account.login")
@@ -38,12 +58,20 @@ const showLogin = computed(() => session.state.value === "signedOut");
         }}</RouterLink>
       </template>
     </nav>
+    <RouterLink
+      v-if="showAccount"
+      :to="{ name: 'account' }"
+      class="account-link"
+      :aria-label="t('nav.account')"
+    >
+      <span aria-hidden="true">{{ initial }}</span>
+    </RouterLink>
   </header>
   <OfflineBanner />
   <main class="content">
     <RouterView />
   </main>
-  <footer class="app-footer">
+  <footer class="app-footer" :class="{ 'app-footer--above-bar': showNav }">
     <nav :aria-label="t('nav.legal')">
       <RouterLink :to="{ name: 'privacy' }">{{ t("nav.privacy") }}</RouterLink>
       <RouterLink :to="{ name: 'imprint' }">{{ t("nav.imprint") }}</RouterLink>
