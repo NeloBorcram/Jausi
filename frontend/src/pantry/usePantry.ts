@@ -99,7 +99,22 @@ export function usePantry(options: PantryOptions = {}): Pantry {
     savePantry(result.data, new Date());
   }
 
-  async function add(ingredient: { id: number; name: string }): Promise<void> {
+  /** Changes run one after another, so a removal never overtakes an add that is still in flight. */
+  let queue: Promise<unknown> = Promise.resolve();
+  function inOrder<A extends unknown[]>(
+    action: (...args: A) => Promise<void>,
+  ): (...args: A) => Promise<void> {
+    return (...args) => {
+      const run = queue.then(() => action(...args));
+      queue = run.catch(() => undefined);
+      return run;
+    };
+  }
+
+  async function addNow(ingredient: {
+    id: number;
+    name: string;
+  }): Promise<void> {
     const result = await request("put", "/pantry/{ingredientId}", {
       params: { ingredientId: ingredient.id },
     });
@@ -137,7 +152,7 @@ export function usePantry(options: PantryOptions = {}): Pantry {
   }
   onScopeDispose(closeUndo);
 
-  async function remove(ingredientId: number): Promise<void> {
+  async function removeNow(ingredientId: number): Promise<void> {
     const removed = items.value.find(
       (item) => item.ingredientId === ingredientId,
     );
@@ -161,13 +176,17 @@ export function usePantry(options: PantryOptions = {}): Pantry {
   /** Loading again is all a retry needs: GET /pantry is safe to repeat. */
   const retry = load;
 
-  async function undoRemove(): Promise<void> {
+  async function undoNow(): Promise<void> {
     const removed = lastRemoved.value;
     if (removed === null) return;
     // The offer closes either way: a failed undo is not retried silently.
     closeUndo();
-    await add({ id: removed.ingredientId, name: removed.name });
+    await addNow({ id: removed.ingredientId, name: removed.name });
   }
+
+  const add = inOrder(addNow);
+  const remove = inOrder(removeNow);
+  const undoRemove = inOrder(undoNow);
 
   return {
     items,

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted } from "vue";
+import { nextTick, onMounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import IngredientInput from "../../components/IngredientInput.vue";
 import { errorText } from "../../i18n";
@@ -24,12 +24,41 @@ const {
 useOfflineCopy(() => offlineSince.value);
 
 onMounted(load);
+
+const addField = ref<{ $el: HTMLElement } | null>(null);
+const chipList = ref<HTMLElement | null>(null);
+
+function chipButton(ingredientId: number): HTMLElement | null | undefined {
+  return chipList.value?.querySelector(
+    `[data-ingredient-id="${ingredientId}"]`,
+  );
+}
+
+/** Keeps the keyboard position after a chip disappears or returns: the next chip, else the previous. */
+async function removeAndFocus(ingredientId: number): Promise<void> {
+  const index = items.value.findIndex((i) => i.ingredientId === ingredientId);
+  await remove(ingredientId);
+  if (items.value.some((i) => i.ingredientId === ingredientId)) return;
+  await nextTick();
+  // The next chip now sits at the removed one's index; after the last chip that is the previous one.
+  const target = items.value[Math.min(index, items.value.length - 1)];
+  const button = target ? chipButton(target.ingredientId) : null;
+  (button ?? addField.value?.$el.querySelector("input"))?.focus();
+}
+
+async function undoAndFocus(): Promise<void> {
+  const id = lastRemoved.value?.ingredientId;
+  await undoRemove();
+  await nextTick();
+  if (id !== undefined) chipButton(id)?.focus();
+}
 </script>
 
 <template>
   <h1>{{ t("pages.pantry.title") }}</h1>
   <IngredientInput
     v-if="!writesBlocked"
+    ref="addField"
     class="pantry-add"
     :placeholder="t('pantry.add')"
     @select="add"
@@ -45,21 +74,30 @@ onMounted(load);
   </template>
   <template v-else-if="items.length">
     <p class="pantry-count">{{ t("pantry.count", items.length) }}</p>
-    <ul :aria-label="t('pantry.list')" class="pantry-chips">
+    <ul ref="chipList" :aria-label="t('pantry.list')" class="pantry-chips">
       <li v-for="item in items" :key="item.ingredientId" class="pantry-chip">
         <span>{{ item.name }}</span>
         <button
           v-if="!writesBlocked"
           type="button"
+          :data-ingredient-id="item.ingredientId"
           :aria-label="t('pantry.remove', { name: item.name })"
-          @click="remove(item.ingredientId)"
+          @click="removeAndFocus(item.ingredientId)"
         ></button>
       </li>
     </ul>
   </template>
-  <div v-if="lastRemoved && !writesBlocked" role="status" class="undo-bar">
-    <span>{{ t("pantry.removed", { name: lastRemoved.name }) }}</span>
-    <button type="button" @click="undoRemove">{{ t("pantry.undo") }}</button>
+  <!-- Permanent live region: only its text changes, so screen readers announce the removal. -->
+  <div
+    role="status"
+    :class="lastRemoved && !writesBlocked ? 'undo-bar' : 'undo-idle'"
+  >
+    <template v-if="lastRemoved && !writesBlocked">
+      <span>{{ t("pantry.removed", { name: lastRemoved.name }) }}</span>
+      <button type="button" @click="undoAndFocus">
+        {{ t("pantry.undo") }}
+      </button>
+    </template>
   </div>
 </template>
 
@@ -113,6 +151,13 @@ onMounted(load);
 }
 .pantry-chip button::before {
   content: "\d7";
+}
+.undo-idle {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 .undo-bar {
   position: sticky;
