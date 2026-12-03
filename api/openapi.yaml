@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Jausi API
-  version: 0.4.0
+  version: 0.4.1
   description: >-
     Contract for the MVP interfaces. Rules, rationale and story references are documented
     in docs/api.md (German). All endpoints except registration and login require a valid
@@ -38,6 +38,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Account' }
         '400': { $ref: '#/components/responses/Validation' }
+        '403': { $ref: '#/components/responses/Forbidden' }
         '409': { $ref: '#/components/responses/Conflict' }
     delete:
       tags: [Account]
@@ -51,7 +52,10 @@ paths:
               type: object
               required: [password]
               properties:
-                password: { type: string }
+                password:
+                  type: string
+                  writeOnly: true
+                  description: At most 72 bytes in UTF-8 (limit of the password hash); longer is TOO_LONG.
       responses:
         '204':
           description: Deleted, session cookie removed.
@@ -63,6 +67,10 @@ paths:
     post:
       tags: [Account]
       summary: Log in
+      description: >-
+        E-mail and password are not validated here. Values that cannot belong to an account
+        (e-mail longer than 254 characters, password longer than 72 bytes in UTF-8) answer 401
+        like wrong credentials. 400 only for a body that is not valid JSON.
       security: []
       requestBody:
         required: true
@@ -77,6 +85,7 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Account' }
+        '400': { $ref: '#/components/responses/Validation' }
         '401':
           description: E-mail or password wrong, without revealing which (code LOGIN_FAILED).
           content:
@@ -96,6 +105,7 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
+        '403': { $ref: '#/components/responses/Forbidden' }
     get:
       tags: [Account]
       summary: Check whether logged in
@@ -111,8 +121,9 @@ paths:
       summary: Log out
       responses:
         '204':
-          description: Logged out, session cookie removed.
+          description: Logged out, session cookie removed; the CSRF cookie gets a new token.
         '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
 
   /ingredients:
     get:
@@ -166,6 +177,7 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/PantryItem' }
+        '400': { $ref: '#/components/responses/Validation' }
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
@@ -176,6 +188,7 @@ paths:
       responses:
         '204':
           description: The ingredient is not (or no longer) in the pantry.
+        '400': { $ref: '#/components/responses/Validation' }
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '403': { $ref: '#/components/responses/Forbidden' }
 
@@ -229,6 +242,7 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Recipe' }
+        '400': { $ref: '#/components/responses/Validation' }
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '404': { $ref: '#/components/responses/NotFound' }
     put:
@@ -258,6 +272,7 @@ paths:
       responses:
         '204':
           description: Deleted.
+        '400': { $ref: '#/components/responses/Validation' }
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
@@ -390,7 +405,10 @@ components:
 
   responses:
     Validation:
-      description: Invalid input, e.g. required field empty, invalid e-mail, password too short, duplicate ingredient or not in catalog, wrong password when deleting the account (code VALIDATION).
+      description: >-
+        Invalid input, e.g. required field empty, invalid e-mail, password too short or too long,
+        duplicate ingredient or not in catalog, wrong password when deleting the account, a body
+        that is not valid JSON or a path id that is not a number (code VALIDATION).
       content:
         application/json:
           schema: { $ref: '#/components/schemas/Error' }
@@ -400,7 +418,9 @@ components:
         application/json:
           schema: { $ref: '#/components/schemas/Error' }
     Forbidden:
-      description: CSRF check failed (code FORBIDDEN).
+      description: >-
+        CSRF check failed (code FORBIDDEN): every POST, PUT and DELETE must send the token from
+        cookie XSRF-TOKEN in header X-XSRF-TOKEN, also for registration, login and logout.
       content:
         application/json:
           schema: { $ref: '#/components/schemas/Error' }

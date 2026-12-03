@@ -1,6 +1,13 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { request, type ApiResult } from "../api/client";
 import { errorText, i18n } from "../i18n";
+import {
+  readPantry,
+  resetOfflineStorage,
+  savePantry,
+  setOfflineStorage,
+} from "../offline/offlineCache";
+import { memoryStorage } from "../offline/testStorage";
 import { usePantry, type PantryItem } from "./usePantry";
 
 // US-01, US-02, US-03 (issues #1, #2, #3): pantry page logic against a mocked API client.
@@ -328,6 +335,25 @@ describe("pantry: removing (US-03)", () => {
     const paths = requestMock.mock.calls.map((call) => call[1]);
     expect(paths.every((path) => String(path).startsWith("/pantry"))).toBe(
       true,
+    );
+  });
+});
+
+describe("pantry: local copy after a failed load (US-30)", () => {
+  beforeEach(() => setOfflineStorage(memoryStorage()));
+  afterEach(() => resetOfflineStorage());
+
+  it("adding after a failed GET /pantry does not store the single item as the whole pantry", async () => {
+    stored = [REIS, TOMATE];
+    savePantry([item(REIS), item(TOMATE)], new Date());
+    const pantry = usePantry();
+    failNext = serverError;
+    await pantry.load();
+
+    await pantry.add(PAPRIKA);
+
+    expect(readPantry()?.data.map((i) => i.name)).toEqual(
+      expect.arrayContaining(["Reis", "Tomate"]),
     );
   });
 });

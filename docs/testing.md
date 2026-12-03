@@ -117,6 +117,10 @@ Stand von `main` nach #54: Backend und Frontend lokal am 03.12.2026 (Linux, Dock
 | Archiv zeigte bei Ladefehlern eine leere Liste; Filter ohne Vorrat | Review | behoben |
 | Rezept anlegen: Namenskonflikt bei gleichzeitigen Anfragen, zu weiter Fang des Unique-Fehlers | Review | behoben |
 | Abgelaufene Sitzung (401) meldete nicht lokal ab | Review | behoben |
+| Nach dem Abmelden lehnte die Anmeldung im selben Tab mit 403 ab (CSRF-Cookie gelöscht) | Review | behoben, `SessionTest`, E2E `account.spec` |
+| Gleichzeitige Registrierung derselben E-Mail ergab 500 statt 409 | Review | behoben, `AccountRegistrationConcurrencyTest` |
+| Erfolgsantwort ohne JSON warf eine Ausnahme im API-Client | Review | behoben, `api/client.test.ts` |
+| Vorrat nach fehlgeschlagenem Laden: Hinzufügen überschrieb die lokale Kopie mit einer Zutat | Review | behoben, `usePantry.test.ts` |
 
 ## Offene Punkte
 

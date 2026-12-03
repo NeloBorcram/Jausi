@@ -186,7 +186,19 @@ export async function request<P extends PathWith<M>, M extends Method>(
     }
     return { ok: false, kind: "error", status: response.status, error };
   }
-  const data =
-    response.status === 204 ? undefined : ((await response.json()) as unknown);
-  return { ok: true, data: data as ResponseData<P, M> };
+  if (response.status === 204) {
+    return { ok: true, data: undefined as ResponseData<P, M> };
+  }
+  try {
+    const data = (await response.json()) as unknown;
+    return { ok: true, data: data as ResponseData<P, M> };
+  } catch {
+    // e.g. an HTML page from a proxy or a cut-off body: not the contract's success response
+    return {
+      ok: false,
+      kind: "error",
+      status: response.status,
+      error: { code: "UNKNOWN", fields: [] },
+    };
+  }
 }

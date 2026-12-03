@@ -18,7 +18,6 @@ import org.springframework.security.web.authentication.session.CompositeSessionA
 import org.springframework.security.web.authentication.session.SessionAuthenticationStrategy;
 import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.security.web.csrf.CsrfAuthenticationStrategy;
-import org.springframework.security.web.csrf.CsrfLogoutHandler;
 import org.springframework.security.web.csrf.CsrfTokenRepository;
 import org.springframework.stereotype.Component;
 
@@ -42,8 +41,14 @@ public class SessionLogin {
         this.contextRepository = contextRepository;
         this.sessionStrategy = new CompositeSessionAuthenticationStrategy(List.of(
             new ChangeSessionIdAuthenticationStrategy(), new CsrfAuthenticationStrategy(csrfTokens)));
-        this.logoutHandler = new CompositeLogoutHandler(
-            new CsrfLogoutHandler(csrfTokens), new SecurityContextLogoutHandler());
+        // A new token instead of none: the web app stays on the page and may log in again right
+        // away, without a request that would fetch a token first. Spring's SPA guidance clears the
+        // token on logout and loads a new one with the next request; issuing it right away is the
+        // same token rotation, only earlier.
+        // Source: https://docs.spring.io/spring-security/reference/servlet/exploits/csrf.html#csrf-integration-javascript-spa
+        LogoutHandler renewCsrfToken = (request, response, authentication) ->
+            csrfTokens.saveToken(csrfTokens.generateToken(request), request, response);
+        this.logoutHandler = new CompositeLogoutHandler(renewCsrfToken, new SecurityContextLogoutHandler());
     }
 
     /**
@@ -63,7 +68,7 @@ public class SessionLogin {
         return authentication;
     }
 
-    /** Ends the current session and clears the security context and CSRF token. */
+    /** Ends the current session, clears the security context and replaces the CSRF token. */
     public void logout(HttpServletRequest request, HttpServletResponse response) {
         logoutHandler.logout(request, response, contexts.getContext().getAuthentication());
     }
