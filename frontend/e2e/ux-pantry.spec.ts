@@ -29,7 +29,9 @@ test("pantry shows chips, a count line and the add field as '+ Zutat hinzufügen
   await expect(page.getByText("3 Zutaten", { exact: true })).toBeVisible();
   await expect(page.getByPlaceholder(/^\+ Zutat hinzufügen/)).toBeVisible();
   // The old text buttons are gone: the remove control is an icon with an accessible name.
-  await expect(page.getByRole("button", { name: "Entfernen" })).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "Entfernen", exact: true }),
+  ).toHaveCount(0);
 });
 
 test("each chip has a remove button named after the ingredient with a target of at least 44 px", async ({
