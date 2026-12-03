@@ -1,5 +1,6 @@
 package at.jausi.account;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.session.FindByIndexNameSessionRepository;
 import org.springframework.session.Session;
@@ -26,7 +27,16 @@ class AccountService {
         if (accounts.existsByEmail(email)) {
             throw new EmailAlreadyRegisteredException();
         }
-        return accounts.save(new Account(email, passwordEncoder.encode(password)));
+        try {
+            return accounts.saveAndFlush(new Account(email, passwordEncoder.encode(password)));
+        } catch (DataIntegrityViolationException exception) {
+            // Concurrent registration of the same e-mail: only the unique key means "already registered".
+            String cause = String.valueOf(exception.getMostSpecificCause().getMessage());
+            if (cause.contains("account_email_uk")) {
+                throw new EmailAlreadyRegisteredException();
+            }
+            throw exception;
+        }
     }
 
     /**

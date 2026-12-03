@@ -46,9 +46,14 @@ export function usePantry(): Pantry {
         : { kind: "error", error: result.error };
   }
 
-  /** After a successful change the live list is the newest state; a list based on the copy is not. */
+  /**
+   * After a successful change the live list is the newest state; a list based on the copy is not,
+   * and neither is a list that was never loaded (it holds only the changed item).
+   */
   function keepCopy(): void {
-    if (offlineSince.value === null) savePantry(items.value, new Date());
+    if (loaded.value && offlineSince.value === null) {
+      savePantry(items.value, new Date());
+    }
   }
 
   async function load(): Promise<void> {
