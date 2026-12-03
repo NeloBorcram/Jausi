@@ -53,8 +53,8 @@ class ApiExceptionHandler {
         int status = exception.getStatusCode().value();
         String code = switch (status) {
             case 404 -> "NOT_FOUND";
-            case 400 -> "VALIDATION";
-            default -> status >= 500 ? "INTERNAL" : "BAD_REQUEST";
+            // Other client errors (405, 415, ...) have no own code in the contract; VALIDATION is the closest.
+            default -> status >= 500 ? "INTERNAL" : "VALIDATION";
         };
         return ResponseEntity.status(status).contentType(MediaType.APPLICATION_JSON)
             .body(ApiError.of(code, null, null));
