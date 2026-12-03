@@ -1,4 +1,4 @@
-import { ref, type Ref } from "vue";
+import { computed, ref, watch, type ComputedRef, type Ref } from "vue";
 import { request, type FieldError } from "../api/client";
 import { fieldErrorText } from "../i18n";
 import type { Ingredient } from "../components/useIngredientSuggestions";
@@ -38,6 +38,10 @@ export type RecipeForm = {
   errorFor: (field: string) => string | undefined;
   /** POST (create) or PUT (edit); the saved recipe, or null when not saved. */
   save: () => Promise<Recipe | null>;
+  /** true while the form differs from its last loaded or saved state. */
+  dirty: ComputedRef<boolean>;
+  /** Field to focus after a failed save: first of name, ingredients, instructions with an error. */
+  firstErrorField: ComputedRef<string | undefined>;
 };
 
 /** US-04 create and US-06 edit. Without an id the form creates. */
@@ -51,6 +55,27 @@ export function useRecipeForm(id?: number): RecipeForm {
   const fieldErrors = ref<FieldError[]>([]);
   const failure = ref<Failure | null>(null);
   const saving = ref(false);
+
+  function snapshot(): string {
+    return JSON.stringify([
+      name.value,
+      instructions.value,
+      lines.value.map((line) => [line.ingredientId, line.quantity]),
+    ]);
+  }
+  // State the form is compared with: empty, then the loaded or last saved recipe.
+  const baseline = ref(snapshot());
+
+  function clearErrors(field: string): void {
+    if (fieldErrors.value.some((error) => error.field === field)) {
+      fieldErrors.value = fieldErrors.value.filter(
+        (error) => error.field !== field,
+      );
+    }
+  }
+  // An error is outdated as soon as its field is edited.
+  watch(name, () => clearErrors("name"));
+  watch(instructions, () => clearErrors("instructions"));
 
   async function load(): Promise<void> {
     if (id === undefined) return;
@@ -67,6 +92,7 @@ export function useRecipeForm(id?: number): RecipeForm {
       name: line.name,
       quantity: line.quantity ?? "",
     }));
+    baseline.value = snapshot();
   }
 
   function addIngredient(ingredient: Ingredient): void {
@@ -81,6 +107,7 @@ export function useRecipeForm(id?: number): RecipeForm {
       return;
     }
     limitHint.value = false;
+    clearErrors("ingredients");
     lines.value.push({
       ingredientId: ingredient.id,
       name: ingredient.name,
@@ -90,6 +117,7 @@ export function useRecipeForm(id?: number): RecipeForm {
 
   function removeIngredient(ingredientId: number): void {
     limitHint.value = false;
+    clearErrors("ingredients");
     lines.value = lines.value.filter(
       (line) => line.ingredientId !== ingredientId,
     );
@@ -129,7 +157,10 @@ export function useRecipeForm(id?: number): RecipeForm {
             body: body(),
           });
     saving.value = false;
-    if (result.ok) return result.data;
+    if (result.ok) {
+      baseline.value = snapshot();
+      return result.data;
+    }
     if (result.kind === "error" && result.error.fields.length > 0) {
       fieldErrors.value = result.error.fields;
       return null;
@@ -138,7 +169,19 @@ export function useRecipeForm(id?: number): RecipeForm {
     return null;
   }
 
+  const dirty = computed(() => snapshot() !== baseline.value);
+
+  /** Fields in page order; the first one with an error gets the focus. */
+  const FIELD_ORDER = ["name", "ingredients", "instructions"];
+  const firstErrorField = computed(() =>
+    FIELD_ORDER.find((field) =>
+      fieldErrors.value.some((error) => error.field === field),
+    ),
+  );
+
   return {
+    dirty,
+    firstErrorField,
     name,
     instructions,
     lines,

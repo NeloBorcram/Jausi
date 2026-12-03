@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, useId, watch } from "vue";
+import { computed, onBeforeUnmount, ref, useId } from "vue";
 import { useI18n } from "vue-i18n";
 import { errorText } from "../i18n";
 import {
@@ -12,30 +12,45 @@ import {
  * arrow keys move through the suggestions, Enter takes one over, Escape closes the list.
  * Source: https://www.w3.org/WAI/ARIA/apg/patterns/combobox/
  */
+const props = defineProps<{
+  /**
+   * Returns the (translated) reason when the ingredient cannot be added, e.g. "already there".
+   * It is announced instead of "added"; the chosen ingredient is emitted either way.
+   */
+  refusal?: (ingredient: Ingredient) => string | undefined;
+}>();
 const emit = defineEmits<{ select: [ingredient: Ingredient] }>();
 const { t } = useI18n();
+/** Announcement after choosing, read out by screen readers (role=status). */
+const message = ref("");
 const {
   query,
   suggestions,
+  active,
   notInCatalog,
   failure,
   update,
+  move,
+  close,
   cancel,
   select,
   confirm,
 } = useIngredientSuggestions({
-  onSelect: (ingredient) => emit("select", ingredient),
+  onSelect: (ingredient) => {
+    message.value =
+      props.refusal?.(ingredient) ??
+      t("ingredients.added", { name: ingredient.name });
+    emit("select", ingredient);
+  },
 });
 onBeforeUnmount(cancel);
 
+const field = ref<HTMLInputElement | null>(null);
+defineExpose({ focus: () => field.value?.focus() });
+
 const id = useId();
 const listId = `${id}-suggestions`;
-const active = ref(-1);
 const expanded = computed(() => suggestions.value.length > 0);
-
-watch(suggestions, () => {
-  active.value = -1;
-});
 
 function optionId(ingredient: Ingredient): string {
   return `${id}-option-${ingredient.id}`;
@@ -47,19 +62,8 @@ const activeOption = computed(() => {
 });
 
 function onInput(event: Event): void {
+  message.value = "";
   void update((event.target as HTMLInputElement).value);
-}
-
-function move(step: number): void {
-  const count = suggestions.value.length;
-  if (count === 0) return;
-  active.value = (active.value + step + count) % count;
-}
-
-function onEnter(): void {
-  const ingredient = suggestions.value[active.value];
-  if (ingredient) select(ingredient);
-  else confirm();
 }
 </script>
 
@@ -68,6 +72,7 @@ function onEnter(): void {
     <label :for="id">{{ t("ingredients.label") }}</label>
     <input
       :id="id"
+      ref="field"
       :value="query"
       type="text"
       role="combobox"
@@ -79,8 +84,8 @@ function onEnter(): void {
       @input="onInput"
       @keydown.down.prevent="move(1)"
       @keydown.up.prevent="move(-1)"
-      @keydown.enter.prevent="onEnter()"
-      @keydown.esc="active = -1"
+      @keydown.enter.prevent="confirm()"
+      @keydown.esc="close()"
     />
     <ul
       v-if="expanded"
@@ -106,6 +111,7 @@ function onEnter(): void {
       <template v-if="notInCatalog">{{
         t("ingredients.notInCatalog")
       }}</template>
+      <template v-else>{{ message }}</template>
     </p>
     <p v-if="failure" role="alert">{{ errorText(failure) }}</p>
   </div>

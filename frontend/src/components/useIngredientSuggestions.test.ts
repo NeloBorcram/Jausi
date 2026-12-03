@@ -124,7 +124,7 @@ describe("ingredient suggestions: choosing", () => {
     input.select(REIS);
 
     expect(onSelect).toHaveBeenCalledExactlyOnceWith({ id: 108, name: "Reis" });
-    expect(input.query.value).toBe("Reis");
+    expect(input.query.value).toBe("");
     expect(input.suggestions.value).toEqual([]);
     // Only the search request: no ingredient is created (catalog is fixed).
     expect(requestMock).toHaveBeenCalledTimes(1);
@@ -144,14 +144,15 @@ describe("ingredient suggestions: choosing", () => {
     expect(requestMock).toHaveBeenCalledTimes(1);
   });
 
-  it("Enter takes over nothing while the input only partly matches", async () => {
+  it("Enter takes over the pre-selected first suggestion while the input only partly matches", async () => {
     const { input, onSelect } = setup();
     found(REIS, RISOTTOREIS);
     await type(input, "RE");
 
     input.confirm();
 
-    expect(onSelect).not.toHaveBeenCalled();
+    expect(onSelect).toHaveBeenCalledExactlyOnceWith(REIS);
+    expect(requestMock).toHaveBeenCalledTimes(1);
   });
 });
 
