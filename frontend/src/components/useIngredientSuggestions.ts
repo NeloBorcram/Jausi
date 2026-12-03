@@ -99,6 +99,8 @@ export function useIngredientSuggestions(
 
   function update(text: string): Promise<void> {
     query.value = text;
+    // The shown list belongs to the old text: nothing is highlighted until the new list arrives.
+    active.value = -1;
     const trimmed = text.trim();
     const current = ++latestSearch;
     failure.value = null;
@@ -128,8 +130,20 @@ export function useIngredientSuggestions(
   }
 
   function confirm(): void {
-    const chosen = suggestions.value[active.value];
-    if (chosen) select(chosen);
+    const highlighted = suggestions.value[active.value];
+    if (highlighted) return select(highlighted);
+    // Outdated list: only a suggestion named exactly like the text counts.
+    const name = query.value.trim().toLocaleLowerCase();
+    const exact = suggestions.value.find(
+      (ingredient) => ingredient.name.toLocaleLowerCase() === name,
+    );
+    if (exact) select(exact);
+  }
+
+  function close(): void {
+    latestSearch++;
+    cancelPending();
+    show([], false);
   }
 
   function move(step: number): void {
@@ -149,6 +163,6 @@ export function useIngredientSuggestions(
     select,
     confirm,
     cancel: cancelPending,
-    close: () => {},
+    close,
   };
 }

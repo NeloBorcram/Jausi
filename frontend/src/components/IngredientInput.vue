@@ -31,6 +31,7 @@ const {
   failure,
   update,
   move,
+  close,
   cancel,
   select,
   confirm,
@@ -84,7 +85,7 @@ function onInput(event: Event): void {
       @keydown.down.prevent="move(1)"
       @keydown.up.prevent="move(-1)"
       @keydown.enter.prevent="confirm()"
-      @keydown.esc="active = -1"
+      @keydown.esc="close()"
     />
     <ul
       v-if="expanded"
