@@ -226,7 +226,7 @@ textarea {
   width: 100%;
   min-height: 44px;
   padding: var(--space-2) 0.75rem;
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--field-border, var(--border-strong));
   border-radius: var(--radius);
   background: #fff;
   color: var(--text);
@@ -235,6 +235,10 @@ textarea {
 }
 textarea {
   min-height: 8rem;
+}
+/* A variable, because the field rule above is more specific than this selector. */
+[aria-invalid="true"] {
+  --field-border: var(--danger);
 }
 input[type="checkbox"],
 input[type="radio"] {
