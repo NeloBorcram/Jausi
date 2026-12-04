@@ -373,3 +373,87 @@ for (const [label, failure] of [
     await expect(page.getByRole("alert")).toHaveCount(0);
   });
 }
+
+for (const from of ["the list", "the edit page"] as const) {
+  test(`the edit page opened from ${from}: a reconnect during the first load never overwrites typed input`, async ({
+    page,
+  }) => {
+    const path = await savedRecipe(page);
+    // Every load of the recipe waits until the test lets it through.
+    const held: Route[] = [];
+    await page.route(/\/api\/recipes\/\d+$/, (route) => {
+      held.push(route);
+    });
+    if (from === "the list") {
+      await mainNav(page).getByRole("link", { name: "Rezepte" }).click();
+      await page.evaluate((target) => {
+        history.pushState({}, "", target);
+        dispatchEvent(new PopStateEvent("popstate"));
+      }, `${path}/edit`);
+    } else await page.goto(`${path}/edit`);
+    await expect.poll(() => held.length).toBe(1);
+    await page.evaluate(() => dispatchEvent(new Event("online")));
+    // Time for a second load to start, if the page starts one.
+    await page.waitForTimeout(500);
+
+    await held.shift()!.continue();
+    const name = page.getByLabel("Name", { exact: true });
+    await expect(name).toHaveValue("Reisgericht");
+    await name.fill("Reispfanne");
+    for (const route of held.splice(0)) {
+      const answered = page.waitForResponse(/\/api\/recipes\/\d+$/);
+      await route.continue();
+      await answered;
+    }
+    await page.waitForTimeout(500);
+
+    await expect(name).toHaveValue("Reispfanne");
+  });
+}
+
+test("after a failed add, editing the text and picking another suggestion adds only that one", async ({
+  page,
+}) => {
+  await pantryWithReis(page);
+  const restore = await failWrites(page, "PUT", dropped);
+  await typeTomate(page);
+  await expectMessage(page, NOT_ADDED);
+  await restore();
+  await reconnected(page);
+
+  // The text is edited and ends up as before; then the next suggestion is chosen.
+  await field(page).fill("Toma");
+  await field(page).fill("Tomate");
+  const exact = page.getByRole("option", { name: "Tomate", exact: true });
+  await expect(exact).toHaveAttribute("aria-selected", "true");
+  await field(page).press("ArrowDown");
+  const selected = page.getByRole("option", { selected: true });
+  await expect(selected).not.toHaveText("Tomate");
+  const other = (await selected.innerText()).trim();
+  await field(page).press("Enter");
+
+  await expect(pantryRows(page)).toHaveCount(2);
+  await expect(pantryRows(page).filter({ hasText: other })).toHaveCount(1);
+  await expect(page.getByText("Tomate", { exact: true })).toHaveCount(0);
+});
+
+for (const step of ["opening", "cancelling"] as const) {
+  test(`${step} a new delete dialog clears the old 'Nicht gelöscht' message`, async ({
+    page,
+  }) => {
+    await savedRecipe(page);
+    const restore = await failWrites(page, "DELETE", dropped);
+    await askDeleteRecipe(page);
+    await expectMessage(page, NOT_DELETED);
+    await restore();
+    await reconnected(page);
+
+    await page.getByRole("button", { name: "Löschen", exact: true }).click();
+    if (step === "cancelling") {
+      await page.getByRole("button", { name: "Abbrechen" }).click();
+    }
+
+    await expect(page.getByText(NOT_DELETED)).toHaveCount(0);
+    await expect(recipeHeading(page)).toBeVisible();
+  });
+}
