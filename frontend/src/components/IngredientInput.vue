@@ -58,7 +58,11 @@ const {
 onBeforeUnmount(cancel);
 
 const field = ref<HTMLInputElement | null>(null);
-defineExpose({ focus: () => field.value?.focus() });
+defineExpose({
+  focus: () => field.value?.focus(),
+  /** Drops the last announcement once the page has changed what it was about. */
+  clearMessage: () => (message.value = ""),
+});
 
 const id = useId();
 const listId = `${id}-suggestions`;
