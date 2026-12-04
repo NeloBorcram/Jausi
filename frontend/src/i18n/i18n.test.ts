@@ -70,6 +70,9 @@ describe("offline texts (US-30)", () => {
     "Nicht hinzugefügt – keine Verbindung.",
     "Nicht gelöscht – keine Verbindung.",
     "Nicht wiederhergestellt – keine Verbindung.",
+    "Nicht angemeldet – keine Verbindung.",
+    "Konto nicht angelegt – keine Verbindung.",
+    "Keine Verbindung. Hier ist noch nichts gespeichert.",
   ])("the language file has '%s'", (text) => {
     expect(texts).toContain(text);
   });
