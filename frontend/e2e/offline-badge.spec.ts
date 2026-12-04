@@ -219,12 +219,20 @@ test("after reconnecting 'Wieder verbunden' shows for about 4 s without moving t
   await expect(message).toHaveCount(0, { timeout: 4000 });
 });
 
+const MESSAGES = {
+  add: "Nicht hinzugefügt – keine Verbindung.",
+  remove: "Nicht gelöscht – keine Verbindung.",
+  save: "Nicht gespeichert – keine Verbindung.",
+};
+
 for (const [label, fail] of [
   ["HTTP 502", { status: 502, body: "<html>Bad Gateway</html>" }],
   ["a dropped connection", null],
 ] as const) {
   for (const action of ["add", "remove", "save"] as const) {
-    test(`B7: ${label} on ${action} shows only the badge`, async ({ page }) => {
+    test(`B7: ${label} on ${action} shows the badge and one short message`, async ({
+      page,
+    }) => {
       await pantryWithReis(page);
       if (action === "save") {
         await page.goto("/recipes/new");
@@ -250,9 +258,12 @@ for (const [label, fail] of [
 
       await expect(offlineBadge(page)).toBeVisible();
       await expect(page.getByText(/Etwas ist schiefgelaufen/)).toHaveCount(0);
-      await expect(page.getByRole("alert")).toHaveCount(0);
+      await expect(page.getByRole("alert")).toHaveText([MESSAGES[action]]);
+      // The badge is the only place that says just "Keine Verbindung".
       await expect(
-        page.getByText("Keine Verbindung").filter({ visible: true }),
+        page
+          .getByText("Keine Verbindung", { exact: true })
+          .filter({ visible: true }),
       ).toHaveCount(1);
     });
   }

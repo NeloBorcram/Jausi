@@ -66,6 +66,10 @@ describe("offline texts (US-30)", () => {
     "Stand: {",
     "Ohne Verbindung nicht möglich.",
     "Wieder verbunden",
+    "Nicht gespeichert – keine Verbindung.",
+    "Nicht hinzugefügt – keine Verbindung.",
+    "Nicht gelöscht – keine Verbindung.",
+    "Nicht wiederhergestellt – keine Verbindung.",
   ])("the language file has '%s'", (text) => {
     expect(texts).toContain(text);
   });
