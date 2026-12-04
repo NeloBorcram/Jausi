@@ -65,8 +65,9 @@ export function usePantry(options: PantryOptions = {}): Pantry {
   const offlineSince = ref<Date | null>(null);
 
   function fail(result: Extract<ApiResult<unknown>, { ok: false }>): void {
+    // A proxy error counts as no connection (US-30).
     failure.value =
-      result.kind === "offline"
+      result.kind === "offline" || isUnreachable(result)
         ? { kind: "offline" }
         : { kind: "error", error: result.error };
   }

@@ -84,9 +84,7 @@ export function useRecipeForm(id?: number): RecipeForm {
     if (!result.ok) {
       // A proxy error counts as no connection too: the recheck then reloads the page.
       if (isUnreachable(result)) isOffline.value = true;
-      failure.value = isUnreachable(result)
-        ? { kind: "offline" }
-        : toFailure(result);
+      failure.value = toFailure(result);
       return;
     }
     failure.value = null;

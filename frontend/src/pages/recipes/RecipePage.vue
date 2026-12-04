@@ -42,16 +42,12 @@ const notFound = computed(
   () =>
     failure.value?.kind === "error" && failure.value.error.code === "NOT_FOUND",
 );
-onMounted(() => {
-  void load();
-  void matching.load();
-});
+async function loadAll(): Promise<void> {
+  await Promise.all([load(), matching.load()]);
+}
+onMounted(loadAll);
 // Back online: reload, so the banner and the recipe follow the connection (US-30).
-onUnmounted(
-  onReconnect(async () => {
-    await Promise.all([load(), matching.load()]);
-  }),
-);
+onUnmounted(onReconnect(loadAll));
 
 function lineText(line: { name: string; quantity?: string | null }): string {
   if (!line.quantity) return line.name;
@@ -102,9 +98,12 @@ async function remove(): Promise<void> {
         t("recipes.detail.back")
       }}</RouterLink>
     </p>
-    <p v-if="failure?.kind === 'offline' && !recipe">
-      {{ t("offline.nothingStored") }}
-    </p>
+    <template v-if="failure?.kind === 'offline' && !recipe">
+      <p>{{ t("offline.nothingStored") }}</p>
+      <p>
+        <button type="button" @click="loadAll">{{ t("status.retry") }}</button>
+      </p>
+    </template>
     <template v-if="recipe">
       <h1>{{ recipe.name }}</h1>
       <template v-if="matching.matched.value?.missingCount != null">

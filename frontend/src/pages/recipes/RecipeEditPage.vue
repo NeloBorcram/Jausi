@@ -5,6 +5,7 @@ import { useRoute, useRouter } from "vue-router";
 import LeaveDialog from "../../components/LeaveDialog.vue";
 import WriteAlert from "../../components/WriteAlert.vue";
 import { alertText } from "../../i18n";
+import { readRecipes } from "../../offline/offlineCache";
 import { onReconnect, writesBlocked } from "../../offline/offlineStatus";
 import RecipeIngredients from "./RecipeIngredients.vue";
 import { useLeaveGuard } from "../../recipes/useLeaveGuard";
@@ -17,6 +18,8 @@ const form = useRecipeForm(id);
 const CANCEL = { name: "recipe", params: { id } };
 // Show the form only with the stored recipe, so saving never overwrites unseen data.
 const loaded = ref(false);
+// The load failed without a connection and this device holds no copy of the recipe.
+const nothingStored = ref(false);
 let loading = false;
 async function load(): Promise<void> {
   // A second load answering later would overwrite what was typed into the first one's form.
@@ -25,6 +28,9 @@ async function load(): Promise<void> {
   await form.load();
   loading = false;
   loaded.value = form.failure.value === null;
+  nothingStored.value =
+    form.failure.value?.kind === "offline" &&
+    !readRecipes()?.data.some((recipe) => recipe.id === id);
   // Once the form is filled, a reconnect must not overwrite what was typed.
   if (loaded.value) stopReloading();
 }
@@ -62,6 +68,9 @@ async function submit(): Promise<void> {
   <h1>{{ t("pages.recipeEdit.title") }}</h1>
   <p v-if="!loaded && alertText(form.failure.value)" role="alert">
     {{ alertText(form.failure.value) }}
+  </p>
+  <p v-if="nothingStored">
+    {{ t("offline.nothingStored") }}
   </p>
   <form v-if="loaded" novalidate @submit.prevent="submit()">
     <p>
