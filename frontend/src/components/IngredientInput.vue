@@ -119,6 +119,7 @@ function onInput(event: Event): void {
         :aria-selected="index === active"
         :class="{ active: index === active }"
         @mousedown.prevent
+        @mousemove="active !== -1 && (active = index)"
         @click="select(ingredient)"
       >
         {{ ingredient.name }}
