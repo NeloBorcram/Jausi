@@ -42,7 +42,7 @@ onUnauthenticated(() => {
 
 // The local copy for offline reading goes when the user is signed out (US-30 AK 3).
 registerOfflineCleanup();
-// The offline banner follows the browser's connection events without a page change.
+// The offline badge follows the browser's connection events without a page change.
 listenForConnectionChanges(window);
 // It also goes away once the server is reachable again, e.g. after a restart.
 recheckWhileBlocked(document);

@@ -25,9 +25,8 @@ async function submit(): Promise<void> {
   busy.value = false;
   if (outcome.ok) {
     await router.push(afterLoginTarget(route.query));
-  } else if (outcome.kind === "offline") {
-    formError.value = errorText(outcome);
-  } else {
+  } else if (outcome.kind !== "offline") {
+    // A missing connection is already told by the offline badge.
     // One generic message for every failure; it never names a field (US-24 AK 2).
     formError.value = errorText({
       kind: "error",

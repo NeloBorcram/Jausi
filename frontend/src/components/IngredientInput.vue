@@ -130,6 +130,8 @@ function onInput(event: Event): void {
       }}</template>
       <template v-else>{{ message }}</template>
     </p>
-    <p v-if="failure" role="alert">{{ errorText(failure) }}</p>
+    <p v-if="failure && failure.kind !== 'offline'" role="alert">
+      {{ errorText(failure) }}
+    </p>
   </div>
 </template>

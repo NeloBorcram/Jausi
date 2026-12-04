@@ -44,11 +44,19 @@ async function submit(): Promise<void> {
 
 <template>
   <h1>{{ t("pages.recipeEdit.title") }}</h1>
-  <p v-if="!loaded && form.failure.value" role="alert">
+  <p
+    v-if="
+      !loaded && form.failure.value && form.failure.value.kind !== 'offline'
+    "
+    role="alert"
+  >
     {{ errorText(form.failure.value) }}
   </p>
   <form v-if="loaded" novalidate @submit.prevent="submit()">
-    <p v-if="form.failure.value" role="alert">
+    <p
+      v-if="form.failure.value && form.failure.value.kind !== 'offline'"
+      role="alert"
+    >
       {{ errorText(form.failure.value) }}
     </p>
     <p>
@@ -96,12 +104,19 @@ async function submit(): Promise<void> {
     </p>
 
     <p>
-      <button type="submit" :disabled="form.saving.value || writesBlocked">
+      <button
+        type="submit"
+        :disabled="form.saving.value || writesBlocked"
+        :aria-describedby="writesBlocked ? 'write-blocked' : undefined"
+      >
         {{
           form.saving.value ? t("recipes.form.saving") : t("recipes.form.save")
         }}
       </button>
       <RouterLink :to="CANCEL">{{ t("recipes.form.cancel") }}</RouterLink>
+    </p>
+    <p v-if="writesBlocked" id="write-blocked" class="write-blocked">
+      {{ t("offline.writeBlocked") }}
     </p>
   </form>
   <LeaveDialog

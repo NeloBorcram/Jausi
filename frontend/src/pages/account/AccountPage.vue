@@ -22,14 +22,15 @@ const formError = ref("");
 const busy = ref(false);
 const localOnlyHint = ref(false);
 
-/** Shows a failed outcome next to the password field or as a general message. */
+/**
+ * Shows a failed outcome next to the password field or as a general message.
+ * A missing connection is already told by the offline badge.
+ */
 function show(outcome: AccountOutcome): void {
   passwordError.value = "";
   formError.value = "";
-  if (outcome.ok) return;
-  if (outcome.kind === "offline") {
-    formError.value = errorText(outcome);
-  } else if (outcome.fields.password) {
+  if (outcome.ok || outcome.kind === "offline") return;
+  if (outcome.fields.password) {
     passwordError.value = t(`errors.reason.${outcome.fields.password}`);
   } else {
     formError.value = errorText({
@@ -98,6 +99,7 @@ async function confirmDeletion(): Promise<void> {
       v-if="deletion.step.value === 'idle'"
       type="button"
       :disabled="writesBlocked"
+      :aria-describedby="writesBlocked ? 'write-blocked' : undefined"
       @click="startDeletion"
     >
       {{ t("account.deleteAccount") }}
@@ -128,7 +130,11 @@ async function confirmDeletion(): Promise<void> {
           {{ passwordError }}
         </span>
       </p>
-      <button type="submit" :disabled="writesBlocked">
+      <button
+        type="submit"
+        :disabled="writesBlocked"
+        :aria-describedby="writesBlocked ? 'write-blocked' : undefined"
+      >
         {{ t("account.deleteContinue") }}
       </button>
       <button type="button" @click="cancelDeletion">
@@ -142,6 +148,7 @@ async function confirmDeletion(): Promise<void> {
       <button
         type="button"
         :disabled="busy || writesBlocked"
+        :aria-describedby="writesBlocked ? 'write-blocked' : undefined"
         @click="confirmDeletion"
       >
         {{ t("account.deleteConfirm") }}
@@ -150,5 +157,8 @@ async function confirmDeletion(): Promise<void> {
         {{ t("account.cancel") }}
       </button>
     </div>
+    <p v-if="writesBlocked" id="write-blocked" class="write-blocked">
+      {{ t("offline.writeBlocked") }}
+    </p>
   </section>
 </template>

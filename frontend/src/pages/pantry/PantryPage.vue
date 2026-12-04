@@ -87,7 +87,9 @@ async function undoAndFocus(item: PantryItem): Promise<void> {
     :save="save"
   />
   <p v-if="loading" role="status">{{ t("status.loading") }}</p>
-  <p v-if="failure" role="alert">{{ errorText(failure) }}</p>
+  <p v-if="failure && failure.kind !== 'offline'" role="alert">
+    {{ errorText(failure) }}
+  </p>
   <p v-if="failure && !loaded && !loading">
     <button type="button" @click="retry">{{ t("status.retry") }}</button>
   </p>

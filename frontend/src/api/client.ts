@@ -71,6 +71,12 @@ export type ApiResult<T> =
 /** true while the server was unreachable on the last request (NFR-04). */
 export const isOffline = ref(false);
 
+/** Proxy answers when the backend is down or restarting; like no connection at all. */
+export const UNREACHABLE_STATUS: ReadonlySet<number> = new Set([502, 503, 504]);
+
+/** true while the last answer came from such a proxy instead of the server. */
+export const proxyAnswered = ref(false);
+
 /** Counts the browser's connection changes; see connectionChanged(). */
 let connectionGeneration = 0;
 
@@ -187,6 +193,14 @@ export async function request<P extends PathWith<M>, M extends Method>(
       signal: AbortSignal.timeout(15000),
     });
   } catch {
+    if (current()) isOffline.value = true;
+    return { ok: false, kind: "offline" };
+  }
+  const fromProxy = UNREACHABLE_STATUS.has(response.status);
+  proxyAnswered.value = fromProxy;
+  // A change that only reached the proxy is the same as no connection (US-30). Loads keep the
+  // status, so the pages can decide whether to show the local copy.
+  if (fromProxy && method !== "get") {
     if (current()) isOffline.value = true;
     return { ok: false, kind: "offline" };
   }

@@ -3,8 +3,9 @@ import { connectionChanged, isOffline, request } from "../api/client";
 import { isUnreachable } from "./offlineCache";
 
 /**
- * The one offline banner of the app (US-30): shown while the server is unreachable or the
- * current page shows the local copy. Write actions are blocked as long as it is shown.
+ * The one offline notice of the app (US-30): the header badge, shown while the server is
+ * unreachable or the current page shows the local copy. Write actions are blocked as long as
+ * it is shown.
  */
 
 /** Time of the local copy the current page shows; null when the page shows live data. */
@@ -28,12 +29,12 @@ export const writesBlocked = computed(
   () => offlineShown.value || pageSince.value !== null,
 );
 
-/** Time shown in the banner; null shows the plain "no connection" text. */
-export const bannerSince = computed(
+/** Time of the local copy named by the badge's explanation; null when there is none. */
+export const copySince = computed(
   () => pageSince.value ?? (offlineShown.value ? lastSince.value : null),
 );
 
-/** For pages that may show the local copy: reports its time to the banner while mounted. */
+/** For pages that may show the local copy: reports its time to the badge while mounted. */
 export function useOfflineCopy(since: () => Date | null): void {
   const me = Symbol("page");
   owner = me;
@@ -55,7 +56,7 @@ const reloads = new Set<() => void | Promise<void>>();
 
 /**
  * Back online: the pages reload their data, which also tells whether the server answers.
- * Without a page reload one light request does that, so the banner goes only when the server
+ * Without a page reload one light request does that, so the badge goes only when the server
  * is reachable again (isOffline is set by every request).
  */
 async function reconnect(): Promise<void> {
@@ -72,7 +73,7 @@ async function runReloads(): Promise<void> {
 
 /**
  * Follows the browser's `offline`/`online` events on the target (the window in the app):
- * the banner follows the connection without a page change. Returns a function that stops it.
+ * the badge follows the connection without a page change. Returns a function that stops it.
  */
 export function listenForConnectionChanges(
   target: Pick<EventTarget, "addEventListener" | "removeEventListener">,
@@ -82,7 +83,7 @@ export function listenForConnectionChanges(
     isOffline.value = true;
   };
   const online = () => {
-    // Older reconnect attempts still pending no longer decide the banner; this one does.
+    // Older reconnect attempts still pending no longer decide the badge; this one does.
     connectionChanged();
     void reconnect();
   };
@@ -107,7 +108,7 @@ const FIRST_PROBE_MS = 5_000;
 const MAX_PROBE_MS = 30_000;
 
 /**
- * While writes are blocked and the page is visible, probes the server so the banner goes
+ * While writes are blocked and the page is visible, probes the server so the badge goes
  * away without a user action, e.g. after a server restart with the browser staying online.
  * The delay doubles up to a cap and counts from the end of the previous probe.
  * Returns a function that stops it.

@@ -148,16 +148,20 @@ a {
     height: 1.25rem;
   }
 }
-.offline {
-  margin: 0;
-  padding: 0.6rem 1rem;
-  background: #fbe3c7;
-  color: #5a3300;
-  font-weight: 600;
-  text-align: center;
+/* While offline the header stays in view, so the badge does; scrolling to the focused
+   element leaves room for it. */
+.app-header:has(.offline-badge) {
+  position: sticky;
+  top: 0;
+  z-index: 10;
 }
-.offline p {
-  margin: 0.2rem 0;
+html:has(.offline-badge) {
+  scroll-padding-top: 10rem;
+}
+/* Reason below a write button that is greyed out while offline. */
+.write-blocked {
+  color: var(--text-muted);
+  font-size: 0.9rem;
 }
 .content {
   flex: 1;

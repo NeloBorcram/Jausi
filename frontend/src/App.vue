@@ -3,7 +3,7 @@ import { RouterLink, RouterView } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { computed } from "vue";
 import { useSession } from "./account/useSession";
-import OfflineBanner from "./offline/OfflineBanner.vue";
+import OfflineBadge from "./offline/OfflineBadge.vue";
 
 const { t } = useI18n();
 const session = useSession();
@@ -58,6 +58,7 @@ const showLogin = computed(() => session.state.value === "signedOut");
         }}</RouterLink>
       </template>
     </nav>
+    <OfflineBadge />
     <RouterLink
       v-if="showAccount"
       :to="{ name: 'account' }"
@@ -67,7 +68,6 @@ const showLogin = computed(() => session.state.value === "signedOut");
       <span aria-hidden="true">{{ initial }}</span>
     </RouterLink>
   </header>
-  <OfflineBanner />
   <main class="content">
     <RouterView />
   </main>

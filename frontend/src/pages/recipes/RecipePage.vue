@@ -31,6 +31,11 @@ const shownSince = computed(
   () => offlineSince.value ?? matching.offlineSince.value,
 );
 useOfflineCopy(() => shownSince.value);
+// One message at most; a missing connection is already told by the offline badge.
+const alert = computed(() => {
+  const first = failure.value ?? matching.failure.value;
+  return first?.kind === "offline" ? null : first;
+});
 // A recipe that does not exist (or belongs to another account) gets its own view.
 const notFound = computed(
   () =>
@@ -90,10 +95,7 @@ async function remove(): Promise<void> {
     </p>
   </template>
   <template v-else>
-    <p v-if="failure" role="alert">{{ errorText(failure) }}</p>
-    <p v-if="matching.failure.value && !failure" role="alert">
-      {{ errorText(matching.failure.value) }}
-    </p>
+    <p v-if="alert" role="alert">{{ errorText(alert) }}</p>
     <p>
       <RouterLink :to="{ name: 'archive' }">{{
         t("recipes.detail.back")

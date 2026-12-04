@@ -24,7 +24,8 @@ async function submit(): Promise<void> {
   if (outcome.ok) {
     await router.push({ name: "pantry" });
   } else if (outcome.kind === "offline") {
-    formError.value = errorText(outcome);
+    // A missing connection is already told by the offline badge.
+    return;
   } else if (Object.keys(outcome.fields).length > 0) {
     fieldErrors.value = outcome.fields;
   } else {
