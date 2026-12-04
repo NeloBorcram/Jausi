@@ -8,7 +8,7 @@ import {
   useSession,
   type AccountOutcome,
 } from "../../account/useSession";
-import { errorText } from "../../i18n";
+import { alertText, errorText } from "../../i18n";
 import { writesBlocked } from "../../offline/offlineStatus";
 
 const { t } = useI18n();
@@ -19,12 +19,14 @@ const deletion = useAccountDeletion();
 const password = ref("");
 const passwordError = ref("");
 const formError = ref("");
+/** Message of a deletion that failed without a connection, shown at its button. */
+const deleteUnsent = ref("");
 const busy = ref(false);
 const localOnlyHint = ref(false);
 
 /**
  * Shows a failed outcome next to the password field or as a general message.
- * A missing connection is already told by the offline badge.
+ * A missing connection is left to the offline badge and, for the deletion, to deleteUnsent.
  */
 function show(outcome: AccountOutcome): void {
   passwordError.value = "";
@@ -53,6 +55,7 @@ async function logout(): Promise<void> {
 function startDeletion(): void {
   password.value = "";
   show({ ok: true });
+  deleteUnsent.value = "";
   deletion.start();
 }
 
@@ -64,13 +67,18 @@ function submitPassword(): void {
 function cancelDeletion(): void {
   password.value = "";
   show({ ok: true });
+  deleteUnsent.value = "";
   deletion.cancel();
 }
 
 async function confirmDeletion(): Promise<void> {
   busy.value = true;
+  deleteUnsent.value = "";
   const outcome = await deletion.confirm();
   busy.value = false;
+  if (!outcome.ok && outcome.kind === "offline") {
+    deleteUnsent.value = alertText(outcome, "delete") ?? "";
+  }
   password.value = "";
   show(outcome);
   if (outcome.ok) await router.push({ name: "login" });
@@ -157,6 +165,7 @@ async function confirmDeletion(): Promise<void> {
         {{ t("account.cancel") }}
       </button>
     </div>
+    <p v-if="deleteUnsent" role="alert">{{ deleteUnsent }}</p>
     <p v-if="writesBlocked" id="write-blocked" class="write-blocked">
       {{ t("offline.writeBlocked") }}
     </p>

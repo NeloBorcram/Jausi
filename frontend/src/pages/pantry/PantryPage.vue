@@ -2,7 +2,7 @@
 import { computed, nextTick, onMounted, onUnmounted, ref, useId } from "vue";
 import { useI18n } from "vue-i18n";
 import IngredientInput from "../../components/IngredientInput.vue";
-import { errorText } from "../../i18n";
+import { alertText } from "../../i18n";
 import {
   onReconnect,
   useOfflineCopy,
@@ -17,6 +17,7 @@ const {
   loaded,
   isEmpty,
   failure,
+  unsent,
   offlineSince,
   loading,
   load,
@@ -68,6 +69,19 @@ function alreadyThere(ingredient: { id: number; name: string }) {
     : undefined;
 }
 
+/** The message of a failed change; each is shown where the change was tried. */
+function unsentText(action: "add" | "delete" | "restore"): string | null {
+  if (unsent.value?.action !== action) return null;
+  return alertText({ kind: "offline" }, action);
+}
+
+function deleteFailed(ingredientId: number): boolean {
+  return (
+    unsent.value?.action === "delete" &&
+    unsent.value.ingredientId === ingredientId
+  );
+}
+
 async function undoAndFocus(item: PantryItem): Promise<void> {
   await undoRemove(item);
   await nextTick();
@@ -78,8 +92,9 @@ async function undoAndFocus(item: PantryItem): Promise<void> {
 
 <template>
   <h1>{{ t("pages.pantry.title") }}</h1>
+  <!-- Hidden, not removed, while offline: it keeps what was typed. -->
   <IngredientInput
-    v-if="!writesBlocked"
+    v-show="!writesBlocked"
     ref="addField"
     class="pantry-add"
     :placeholder="t('pantry.add')"
@@ -87,9 +102,8 @@ async function undoAndFocus(item: PantryItem): Promise<void> {
     :save="save"
   />
   <p v-if="loading" role="status">{{ t("status.loading") }}</p>
-  <p v-if="failure && failure.kind !== 'offline'" role="alert">
-    {{ errorText(failure) }}
-  </p>
+  <p v-if="unsentText('add')" role="alert">{{ unsentText("add") }}</p>
+  <p v-if="alertText(failure)" role="alert">{{ alertText(failure) }}</p>
   <p v-if="failure && !loaded && !loading">
     <button type="button" @click="retry">{{ t("status.retry") }}</button>
   </p>
@@ -121,23 +135,32 @@ async function undoAndFocus(item: PantryItem): Promise<void> {
               :aria-label="t('pantry.remove', { name: item.name })"
               @click="removeAndFocus(item.ingredientId)"
             ></button>
+            <p v-if="deleteFailed(item.ingredientId)" role="alert">
+              {{ unsentText("delete") }}
+            </p>
           </li>
         </ul>
       </template>
     </div>
   </template>
-  <!-- Permanent live region: only its text changes, so screen readers announce the removal. -->
-  <div
-    v-if="!writesBlocked"
-    role="status"
-    :class="lastRemoved ? 'undo-bar' : 'undo-idle'"
-  >
-    <template v-if="lastRemoved">
-      <span>{{ t("pantry.removed", { name: lastRemoved.name }) }}</span>
-      <button type="button" @click="undoAndFocus(lastRemoved)">
-        {{ t("pantry.undo") }}
-      </button>
-    </template>
+  <!-- Stays at the bottom of the screen: the undo bar and the message of a failed undo. -->
+  <div class="undo-dock">
+    <p v-if="unsentText('restore')" class="undo-failed" role="alert">
+      {{ unsentText("restore") }}
+    </p>
+    <!-- Permanent live region: only its text changes, so screen readers announce the removal. -->
+    <div
+      v-if="!writesBlocked"
+      role="status"
+      :class="lastRemoved ? 'undo-bar' : 'undo-idle'"
+    >
+      <template v-if="lastRemoved">
+        <span>{{ t("pantry.removed", { name: lastRemoved.name }) }}</span>
+        <button type="button" @click="undoAndFocus(lastRemoved)">
+          {{ t("pantry.undo") }}
+        </button>
+      </template>
+    </div>
   </div>
 </template>
 
@@ -187,6 +210,13 @@ async function undoAndFocus(item: PantryItem): Promise<void> {
 .pantry-row span {
   min-width: 0;
 }
+.pantry-row {
+  flex-wrap: wrap;
+}
+.pantry-row p {
+  flex-basis: 100%;
+  margin: 0 0 var(--space-2);
+}
 .pantry-row button {
   flex: none;
   width: 44px;
@@ -204,7 +234,7 @@ async function undoAndFocus(item: PantryItem): Promise<void> {
 }
 /* Phones: keep the bar above the fixed navigation. */
 @media (max-width: 1023.98px) {
-  .undo-bar {
+  .undo-dock {
     bottom: calc(56px + var(--space-3) + env(safe-area-inset-bottom));
   }
 }
@@ -215,9 +245,17 @@ async function undoAndFocus(item: PantryItem): Promise<void> {
   overflow: hidden;
   clip-path: inset(50%);
 }
-.undo-bar {
+.undo-dock {
   position: sticky;
   bottom: var(--space-3);
+}
+.undo-failed {
+  margin: var(--space-3) 0 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.undo-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;

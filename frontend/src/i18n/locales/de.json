@@ -23,7 +23,13 @@
     "explanation": "Änderungen sind möglich, sobald die Verbindung wieder besteht.",
     "copyDate": "Stand: {time}",
     "writeBlocked": "Ohne Verbindung nicht möglich.",
-    "reconnected": "Wieder verbunden"
+    "reconnected": "Wieder verbunden",
+    "notDone": {
+      "save": "Nicht gespeichert – keine Verbindung.",
+      "add": "Nicht hinzugefügt – keine Verbindung.",
+      "delete": "Nicht gelöscht – keine Verbindung.",
+      "restore": "Nicht wiederhergestellt – keine Verbindung."
+    }
   },
   "placeholder": {
     "comingWith": "Folgt mit {issues}."

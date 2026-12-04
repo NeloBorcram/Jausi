@@ -2,7 +2,7 @@
 import { computed, onMounted, onUnmounted } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
-import { errorText } from "../../i18n";
+import { alertText } from "../../i18n";
 import { useRecipeMatching } from "../../matching/useMatching";
 import {
   onReconnect,
@@ -19,6 +19,7 @@ const {
   failure,
   offlineSince,
   confirmingDelete,
+  deleteUnsent,
   load,
   askDelete,
   cancelDelete,
@@ -31,11 +32,10 @@ const shownSince = computed(
   () => offlineSince.value ?? matching.offlineSince.value,
 );
 useOfflineCopy(() => shownSince.value);
-// One message at most; a missing connection is already told by the offline badge.
-const alert = computed(() => {
-  const first = failure.value ?? matching.failure.value;
-  return first?.kind === "offline" ? null : first;
-});
+// One message at most for the loads.
+const alert = computed(() =>
+  alertText(failure.value ?? matching.failure.value),
+);
 // A recipe that does not exist (or belongs to another account) gets its own view.
 const notFound = computed(
   () =>
@@ -95,7 +95,7 @@ async function remove(): Promise<void> {
     </p>
   </template>
   <template v-else>
-    <p v-if="alert" role="alert">{{ errorText(alert) }}</p>
+    <p v-if="alert" role="alert">{{ alert }}</p>
     <p>
       <RouterLink :to="{ name: 'archive' }">{{
         t("recipes.detail.back")
@@ -149,6 +149,9 @@ async function remove(): Promise<void> {
           {{ t("recipes.delete.no") }}
         </button>
       </div>
+      <p v-if="deleteUnsent" role="alert">
+        {{ alertText({ kind: "offline" }, "delete") }}
+      </p>
     </template>
   </template>
 </template>

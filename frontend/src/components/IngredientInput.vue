@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, useId } from "vue";
 import { useI18n } from "vue-i18n";
-import { errorText } from "../i18n";
+import { alertText } from "../i18n";
 import {
   useIngredientSuggestions,
   type Ingredient,
@@ -27,6 +27,8 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{ select: [ingredient: Ingredient] }>();
 const { t } = useI18n();
+/** Chosen but not saved: it stays in the field, and Enter tries it again. */
+const unsaved = ref<Ingredient | null>(null);
 /** Announcement after choosing, read out by screen readers (role=status). */
 const message = ref("");
 const {
@@ -51,7 +53,12 @@ const {
       return;
     }
     message.value = refused ?? "";
+    unsaved.value = null;
     const saved = await props.save(ingredient);
+    if (!saved && query.value === "") {
+      query.value = ingredient.name;
+      unsaved.value = ingredient;
+    }
     if (saved && refused === undefined) message.value = added;
   },
 });
@@ -70,6 +77,12 @@ const expanded = computed(() => suggestions.value.length > 0);
 
 function optionId(ingredient: Ingredient): string {
   return `${id}-option-${ingredient.id}`;
+}
+
+function enter(): void {
+  const kept = unsaved.value;
+  if (kept && query.value === kept.name) select(kept);
+  else confirm();
 }
 
 const activeOption = computed(() => {
@@ -101,7 +114,7 @@ function onInput(event: Event): void {
       @input="onInput"
       @keydown.down.prevent="move(1)"
       @keydown.up.prevent="move(-1)"
-      @keydown.enter.prevent="confirm()"
+      @keydown.enter.prevent="enter()"
       @keydown.esc="close()"
     />
     <ul
@@ -130,8 +143,6 @@ function onInput(event: Event): void {
       }}</template>
       <template v-else>{{ message }}</template>
     </p>
-    <p v-if="failure && failure.kind !== 'offline'" role="alert">
-      {{ errorText(failure) }}
-    </p>
+    <p v-if="alertText(failure)" role="alert">{{ alertText(failure) }}</p>
   </div>
 </template>

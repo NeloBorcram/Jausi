@@ -3,7 +3,7 @@ import { nextTick, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
 import LeaveDialog from "../../components/LeaveDialog.vue";
-import { errorText } from "../../i18n";
+import { alertText } from "../../i18n";
 import { writesBlocked } from "../../offline/offlineStatus";
 import RecipeIngredients from "./RecipeIngredients.vue";
 import { useLeaveGuard } from "../../recipes/useLeaveGuard";
@@ -38,12 +38,6 @@ async function submit(): Promise<void> {
 <template>
   <h1>{{ t("pages.recipeCreate.title") }}</h1>
   <form novalidate @submit.prevent="submit()">
-    <p
-      v-if="form.failure.value && form.failure.value.kind !== 'offline'"
-      role="alert"
-    >
-      {{ errorText(form.failure.value) }}
-    </p>
     <p>
       <label for="recipe-name">{{ t("recipes.form.name") }}</label>
       <input
@@ -88,6 +82,9 @@ async function submit(): Promise<void> {
       {{ form.errorFor("instructions") }}
     </p>
 
+    <p v-if="alertText(form.failure.value, 'save')" role="alert">
+      {{ alertText(form.failure.value, "save") }}
+    </p>
     <p>
       <button
         type="submit"

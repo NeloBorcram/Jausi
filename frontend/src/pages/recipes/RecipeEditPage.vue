@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { nextTick, onMounted, ref } from "vue";
+import { nextTick, onMounted, onUnmounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
 import LeaveDialog from "../../components/LeaveDialog.vue";
-import { errorText } from "../../i18n";
-import { writesBlocked } from "../../offline/offlineStatus";
+import { alertText } from "../../i18n";
+import { onReconnect, writesBlocked } from "../../offline/offlineStatus";
 import RecipeIngredients from "./RecipeIngredients.vue";
 import { useLeaveGuard } from "../../recipes/useLeaveGuard";
 import { useRecipeForm } from "../../recipes/useRecipeForm";
@@ -16,10 +16,16 @@ const form = useRecipeForm(id);
 const CANCEL = { name: "recipe", params: { id } };
 // Show the form only with the stored recipe, so saving never overwrites unseen data.
 const loaded = ref(false);
-onMounted(async () => {
+async function load(): Promise<void> {
   await form.load();
   loaded.value = form.failure.value === null;
-});
+  // Once the form is filled, a reconnect must not overwrite what was typed.
+  if (loaded.value) stopReloading();
+}
+// Registered only until then, so the page does not stay blank after a failed load.
+const stopReloading = onReconnect(load);
+onUnmounted(stopReloading);
+onMounted(load);
 
 const leave = useLeaveGuard(form.dirty);
 const ingredients = ref<InstanceType<typeof RecipeIngredients> | null>(null);
@@ -44,21 +50,10 @@ async function submit(): Promise<void> {
 
 <template>
   <h1>{{ t("pages.recipeEdit.title") }}</h1>
-  <p
-    v-if="
-      !loaded && form.failure.value && form.failure.value.kind !== 'offline'
-    "
-    role="alert"
-  >
-    {{ errorText(form.failure.value) }}
+  <p v-if="!loaded && alertText(form.failure.value)" role="alert">
+    {{ alertText(form.failure.value) }}
   </p>
   <form v-if="loaded" novalidate @submit.prevent="submit()">
-    <p
-      v-if="form.failure.value && form.failure.value.kind !== 'offline'"
-      role="alert"
-    >
-      {{ errorText(form.failure.value) }}
-    </p>
     <p>
       <label for="recipe-name">{{ t("recipes.form.name") }}</label>
       <input
@@ -103,6 +98,9 @@ async function submit(): Promise<void> {
       {{ form.errorFor("instructions") }}
     </p>
 
+    <p v-if="alertText(form.failure.value, 'save')" role="alert">
+      {{ alertText(form.failure.value, "save") }}
+    </p>
     <p>
       <button
         type="submit"

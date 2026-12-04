@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted } from "vue";
 import { useI18n } from "vue-i18n";
-import { errorText } from "../../i18n";
+import { alertText } from "../../i18n";
 import { useArchiveMatching } from "../../matching/useMatching";
 import {
   onReconnect,
@@ -73,9 +73,7 @@ function secondaryText(item: Item): string {
       t("recipes.archive.create")
     }}</RouterLink>
   </p>
-  <p v-if="failure && failure.kind !== 'offline'" role="alert">
-    {{ errorText(failure) }}
-  </p>
+  <p v-if="alertText(failure)" role="alert">{{ alertText(failure) }}</p>
   <p v-if="loading" role="status">{{ t("recipes.archive.loading") }}</p>
   <p v-else-if="archiveEmpty">{{ t("recipes.archive.empty") }}</p>
   <template v-else-if="hasRecipes">
