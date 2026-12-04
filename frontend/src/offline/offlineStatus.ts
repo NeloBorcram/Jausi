@@ -43,7 +43,7 @@ export function useOfflineCopy(since: () => Date | null): void {
   });
 }
 
-/** Reloads of the mounted pages, run when the browser is back online. */
+/** Reloads of the mounted pages, run when the server may be reachable again. */
 const reloads = new Set<() => void | Promise<void>>();
 
 /**
@@ -56,6 +56,10 @@ async function reconnect(): Promise<void> {
     await request("get", "/session");
     return;
   }
+  await runReloads();
+}
+
+async function runReloads(): Promise<void> {
   await Promise.allSettled([...reloads].map(async (reload) => reload()));
 }
 
@@ -83,7 +87,7 @@ export function listenForConnectionChanges(
   };
 }
 
-/** Registers a reload for the current page, run when the browser is back online. */
+/** Registers a reload for the current page, run when the server may be reachable again. */
 export function onReconnect(reload: () => void | Promise<void>): () => void {
   const entry = () => reload();
   reloads.add(entry);
@@ -92,10 +96,14 @@ export function onReconnect(reload: () => void | Promise<void>): () => void {
   };
 }
 
+const FIRST_PROBE_MS = 5_000;
+const MAX_PROBE_MS = 30_000;
+
 /**
  * While writes are blocked and the page is visible, probes the server so the banner goes
- * away without a user action. Returns a function that stops it.
- * Stub: not implemented yet.
+ * away without a user action, e.g. after a server restart with the browser staying online.
+ * The delay doubles up to a cap and counts from the end of the previous probe.
+ * Returns a function that stops it.
  */
 export function recheckWhileBlocked(
   page: Pick<
@@ -103,6 +111,57 @@ export function recheckWhileBlocked(
     "visibilityState" | "addEventListener" | "removeEventListener"
   >,
 ): () => void {
-  void page;
-  return () => {};
+  let delay = FIRST_PROBE_MS;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let probing = false;
+  let stopped = false;
+
+  function cancel(): void {
+    clearTimeout(timer);
+    timer = undefined;
+  }
+
+  /** Plans or cancels the next probe; a running probe calls this again when it is done. */
+  function update(): void {
+    if (stopped || probing) return;
+    if (!writesBlocked.value) {
+      cancel();
+      delay = FIRST_PROBE_MS;
+    } else if (page.visibilityState !== "visible") {
+      cancel();
+    } else if (timer === undefined) {
+      timer = setTimeout(() => void probe(), delay);
+      delay = Math.min(delay * 2, MAX_PROBE_MS);
+    }
+  }
+
+  async function probe(): Promise<void> {
+    cancel();
+    probing = true;
+    try {
+      const result = await request("get", "/session");
+      // The pages reload only when the server answered.
+      const reached = result.ok || result.kind !== "offline";
+      if (!stopped && reached) await runReloads();
+    } finally {
+      probing = false;
+      update();
+    }
+  }
+
+  function visibilityChanged(): void {
+    const visibleAgain = page.visibilityState === "visible";
+    if (!visibleAgain || !writesBlocked.value) return update();
+    delay = FIRST_PROBE_MS;
+    if (!probing) void probe();
+  }
+
+  page.addEventListener("visibilitychange", visibilityChanged);
+  const unwatch = watch(writesBlocked, update, { immediate: true });
+  return () => {
+    stopped = true;
+    cancel();
+    unwatch();
+    page.removeEventListener("visibilitychange", visibilityChanged);
+  };
 }
