@@ -173,6 +173,10 @@ async function undoAndFocus(item: PantryItem): Promise<void> {
   min-height: 44px;
   padding-left: var(--space-3);
 }
+/* Rows without a remove button (offline) need the right inset the button would otherwise provide. */
+.pantry-row:not(:has(> button)) {
+  padding-right: var(--space-3);
+}
 .pantry-row + .pantry-row {
   border-top: 1px solid var(--border);
 }
