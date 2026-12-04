@@ -232,12 +232,6 @@ async function undoAndFocus(item: PantryItem): Promise<void> {
 .pantry-row button::before {
   content: "\d7";
 }
-/* Phones: keep the bar above the fixed navigation. */
-@media (max-width: 1023.98px) {
-  .undo-dock {
-    bottom: calc(56px + var(--space-3) + env(safe-area-inset-bottom));
-  }
-}
 .undo-idle {
   position: absolute;
   width: 1px;
@@ -265,6 +259,12 @@ async function undoAndFocus(item: PantryItem): Promise<void> {
   border-radius: var(--radius);
   background: var(--text);
   color: #fff;
+}
+/* Phones: keep the bar above the fixed navigation. */
+@media (max-width: 1023.98px) {
+  .undo-dock {
+    bottom: calc(56px + var(--space-3) + env(safe-area-inset-bottom));
+  }
 }
 .undo-bar button {
   margin: 0;

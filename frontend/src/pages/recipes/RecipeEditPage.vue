@@ -34,17 +34,21 @@ const FOCUS_IDS: Record<string, string> = {
   instructions: "recipe-instructions",
 };
 
-async function focusFirstError(): Promise<void> {
-  const field = form.firstErrorField.value;
+async function focusField(field: string | undefined): Promise<void> {
   await nextTick();
   if (field === "ingredients") ingredients.value?.focus();
   else if (field) document.getElementById(FOCUS_IDS[field])?.focus();
 }
 
 async function submit(): Promise<void> {
+  // Issue #95: never drop typed ingredient text silently. Errors of an earlier save stay.
+  if (ingredients.value?.flagUnchosen()) {
+    await focusField(form.errorFor("name") ? "name" : "ingredients");
+    return;
+  }
   const saved = await form.save();
   if (saved) await router.push({ name: "recipe", params: { id: saved.id } });
-  else await focusFirstError();
+  else await focusField(form.firstErrorField.value);
 }
 </script>
 

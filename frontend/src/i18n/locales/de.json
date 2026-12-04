@@ -65,7 +65,8 @@
   "ingredients": {
     "label": "Zutat",
     "notInCatalog": "Zutat nicht im Katalog",
-    "added": "{name} hinzugefügt"
+    "added": "{name} hinzugefügt",
+    "unchosen": "{text} ist noch nicht übernommen."
   },
   "account": {
     "email": "E-Mail-Adresse",
