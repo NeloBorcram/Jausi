@@ -13,7 +13,10 @@ const props = defineProps<{ form: RecipeForm }>();
 const { t } = useI18n();
 
 const ingredientInput = ref<InstanceType<typeof IngredientInput> | null>(null);
-defineExpose({ focus: () => ingredientInput.value?.focus() });
+defineExpose({
+  focus: () => ingredientInput.value?.focus(),
+  flagUnchosen: () => ingredientInput.value?.flagUnchosen() ?? false,
+});
 
 /** Message shown instead of "added" when the ingredient cannot be added. */
 function refusal(ingredient: Ingredient): string | undefined {
