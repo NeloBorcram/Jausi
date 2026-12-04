@@ -33,7 +33,9 @@ async function prepareOnline(page: Page): Promise<void> {
   await addIngredient(page, "Reis");
   await addIngredient(page, "Tomate");
   await expect(
-    page.getByRole("list", { name: "Zutaten im Vorrat" }).getByRole("listitem"),
+    page
+      .getByRole("group", { name: "Zutaten im Vorrat" })
+      .getByRole("listitem"),
   ).toHaveCount(2);
   await createRecipe(page, "Tomatenreis", ["Reis", "Tomate"]);
   await createRecipe(page, "Eierreis", ["Reis", "Ei"]);
@@ -57,7 +59,7 @@ test("US-30 AK 1: pantry, archive and recipe detail are readable offline after a
 
   await page.reload();
   await expect(page.getByText(/^Offline – Stand vom/)).toBeVisible();
-  const pantry = page.getByRole("list", { name: "Zutaten im Vorrat" });
+  const pantry = page.getByRole("group", { name: "Zutaten im Vorrat" });
   await expect(pantry.getByRole("listitem")).toHaveText([/Reis/, /Tomate/]);
 
   await page.goto("/recipes");

@@ -228,7 +228,7 @@ test.describe("ingredient input feedback (findings 8, 9)", () => {
     const first = (await options.first().innerText()).trim();
     await input.press("Enter");
 
-    const list = page.getByRole("list", { name: "Zutaten im Vorrat" });
+    const list = page.getByRole("group", { name: "Zutaten im Vorrat" });
     await expect(list.getByRole("listitem")).toHaveCount(1);
     await expect(list.getByRole("listitem").first()).toContainText(first);
   });
@@ -243,7 +243,7 @@ test.describe("ingredient input feedback (findings 8, 9)", () => {
     await page.getByRole("option", { name: "Tomate", exact: true }).waitFor();
     await input.press("Enter");
 
-    const list = page.getByRole("list", { name: "Zutaten im Vorrat" });
+    const list = page.getByRole("group", { name: "Zutaten im Vorrat" });
     await expect(list.getByRole("listitem")).toHaveCount(1);
     await expect(list.getByRole("listitem").first()).toContainText("Tomate");
     await expect(list.getByRole("listitem").first()).not.toContainText(
