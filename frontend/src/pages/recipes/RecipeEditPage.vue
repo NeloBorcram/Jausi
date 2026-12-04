@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { nextTick, onMounted, ref } from "vue";
+import { nextTick, onMounted, onUnmounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
 import LeaveDialog from "../../components/LeaveDialog.vue";
-import { errorText } from "../../i18n";
-import { writesBlocked } from "../../offline/offlineStatus";
+import WriteAlert from "../../components/WriteAlert.vue";
+import { alertText } from "../../i18n";
+import { onReconnect, writesBlocked } from "../../offline/offlineStatus";
 import RecipeIngredients from "./RecipeIngredients.vue";
 import { useLeaveGuard } from "../../recipes/useLeaveGuard";
 import { useRecipeForm } from "../../recipes/useRecipeForm";
@@ -16,10 +17,21 @@ const form = useRecipeForm(id);
 const CANCEL = { name: "recipe", params: { id } };
 // Show the form only with the stored recipe, so saving never overwrites unseen data.
 const loaded = ref(false);
-onMounted(async () => {
+let loading = false;
+async function load(): Promise<void> {
+  // A second load answering later would overwrite what was typed into the first one's form.
+  if (loading) return;
+  loading = true;
   await form.load();
+  loading = false;
   loaded.value = form.failure.value === null;
-});
+  // Once the form is filled, a reconnect must not overwrite what was typed.
+  if (loaded.value) stopReloading();
+}
+// Registered only until then, so the page does not stay blank after a failed load.
+const stopReloading = onReconnect(load);
+onUnmounted(stopReloading);
+onMounted(load);
 
 const leave = useLeaveGuard(form.dirty);
 const ingredients = ref<InstanceType<typeof RecipeIngredients> | null>(null);
@@ -48,13 +60,10 @@ async function submit(): Promise<void> {
 
 <template>
   <h1>{{ t("pages.recipeEdit.title") }}</h1>
-  <p v-if="!loaded && form.failure.value" role="alert">
-    {{ errorText(form.failure.value) }}
+  <p v-if="!loaded && alertText(form.failure.value)" role="alert">
+    {{ alertText(form.failure.value) }}
   </p>
   <form v-if="loaded" novalidate @submit.prevent="submit()">
-    <p v-if="form.failure.value" role="alert">
-      {{ errorText(form.failure.value) }}
-    </p>
     <p>
       <label for="recipe-name">{{ t("recipes.form.name") }}</label>
       <input
@@ -99,13 +108,23 @@ async function submit(): Promise<void> {
       {{ form.errorFor("instructions") }}
     </p>
 
+    <WriteAlert v-if="alertText(form.failure.value, 'save')">
+      {{ alertText(form.failure.value, "save") }}
+    </WriteAlert>
     <p>
-      <button type="submit" :disabled="form.saving.value || writesBlocked">
+      <button
+        type="submit"
+        :disabled="form.saving.value || writesBlocked"
+        :aria-describedby="writesBlocked ? 'write-blocked' : undefined"
+      >
         {{
           form.saving.value ? t("recipes.form.saving") : t("recipes.form.save")
         }}
       </button>
       <RouterLink :to="CANCEL">{{ t("recipes.form.cancel") }}</RouterLink>
+    </p>
+    <p v-if="writesBlocked" id="write-blocked" class="write-blocked">
+      {{ t("offline.writeBlocked") }}
     </p>
   </form>
   <LeaveDialog

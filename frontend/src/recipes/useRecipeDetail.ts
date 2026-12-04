@@ -11,6 +11,8 @@ export type RecipeDetail = {
   offlineSince: Ref<Date | null>;
   /** true while the delete confirmation is shown (US-19 AK 1). */
   confirmingDelete: Ref<boolean>;
+  /** A deletion failed without a connection; stays until the next attempt. */
+  deleteUnsent: Ref<boolean>;
   load: () => Promise<void>;
   askDelete: () => void;
   cancelDelete: () => void;
@@ -24,6 +26,8 @@ export function useRecipeDetail(id: number): RecipeDetail {
   const failure = ref<Failure | null>(null);
   const offlineSince = ref<Date | null>(null);
   const confirmingDelete = ref(false);
+
+  const deleteUnsent = ref(false);
 
   async function load(): Promise<void> {
     const result = await request("get", "/recipes/{id}", { params: { id } });
@@ -46,6 +50,7 @@ export function useRecipeDetail(id: number): RecipeDetail {
   }
 
   function askDelete(): void {
+    deleteUnsent.value = false;
     confirmingDelete.value = true;
   }
 
@@ -55,6 +60,7 @@ export function useRecipeDetail(id: number): RecipeDetail {
 
   async function confirmDelete(): Promise<boolean> {
     if (!confirmingDelete.value) return false;
+    deleteUnsent.value = false;
     const result = await request("delete", "/recipes/{id}", { params: { id } });
     confirmingDelete.value = false;
     if (result.ok) {
@@ -62,6 +68,7 @@ export function useRecipeDetail(id: number): RecipeDetail {
       return true;
     }
     failure.value = toFailure(result);
+    deleteUnsent.value = result.kind === "offline";
     return false;
   }
 
@@ -70,6 +77,7 @@ export function useRecipeDetail(id: number): RecipeDetail {
     failure,
     offlineSince,
     confirmingDelete,
+    deleteUnsent,
     load,
     askDelete,
     cancelDelete,

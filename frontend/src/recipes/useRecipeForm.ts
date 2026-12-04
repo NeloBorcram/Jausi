@@ -1,5 +1,6 @@
 import { computed, ref, watch, type ComputedRef, type Ref } from "vue";
-import { request, type FieldError } from "../api/client";
+import { isOffline, request, type FieldError } from "../api/client";
+import { isUnreachable } from "../offline/offlineCache";
 import { fieldErrorText } from "../i18n";
 import type { Ingredient } from "../components/useIngredientSuggestions";
 import { toFailure, type Failure } from "./useRecipeArchive";
@@ -81,7 +82,11 @@ export function useRecipeForm(id?: number): RecipeForm {
     if (id === undefined) return;
     const result = await request("get", "/recipes/{id}", { params: { id } });
     if (!result.ok) {
-      failure.value = toFailure(result);
+      // A proxy error counts as no connection too: the recheck then reloads the page.
+      if (isUnreachable(result)) isOffline.value = true;
+      failure.value = isUnreachable(result)
+        ? { kind: "offline" }
+        : toFailure(result);
       return;
     }
     failure.value = null;

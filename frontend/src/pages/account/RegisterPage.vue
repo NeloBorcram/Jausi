@@ -3,7 +3,9 @@ import { ref } from "vue";
 import { RouterLink, useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { useSession } from "../../account/useSession";
-import { errorText } from "../../i18n";
+import WriteAlert from "../../components/WriteAlert.vue";
+import { alertText, errorText } from "../../i18n";
+import { useFailedUntilReconnect } from "../../offline/offlineStatus";
 
 const { t } = useI18n();
 const router = useRouter();
@@ -14,17 +16,19 @@ const password = ref("");
 const fieldErrors = ref<Record<string, string>>({});
 const formError = ref("");
 const busy = ref(false);
+const unsent = useFailedUntilReconnect();
 
 async function submit(): Promise<void> {
   busy.value = true;
   fieldErrors.value = {};
   formError.value = "";
+  unsent.value = false;
   const outcome = await session.register(email.value, password.value);
   busy.value = false;
   if (outcome.ok) {
     await router.push({ name: "pantry" });
   } else if (outcome.kind === "offline") {
-    formError.value = errorText(outcome);
+    unsent.value = true;
   } else if (Object.keys(outcome.fields).length > 0) {
     fieldErrors.value = outcome.fields;
   } else {
@@ -90,6 +94,9 @@ async function submit(): Promise<void> {
       </RouterLink>
     </p>
     <button type="submit" :disabled="busy">{{ t("account.register") }}</button>
+    <WriteAlert v-if="unsent">
+      {{ alertText({ kind: "offline" }, "register") }}
+    </WriteAlert>
   </form>
   <p>
     <RouterLink :to="{ name: 'login' }">

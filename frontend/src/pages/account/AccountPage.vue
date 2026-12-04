@@ -3,12 +3,13 @@ import { ref } from "vue";
 import { useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { useAccountDeletion } from "../../account/useAccountDeletion";
+import WriteAlert from "../../components/WriteAlert.vue";
 import {
   describeLogout,
   useSession,
   type AccountOutcome,
 } from "../../account/useSession";
-import { errorText } from "../../i18n";
+import { alertText, errorText } from "../../i18n";
 import { writesBlocked } from "../../offline/offlineStatus";
 
 const { t } = useI18n();
@@ -19,17 +20,20 @@ const deletion = useAccountDeletion();
 const password = ref("");
 const passwordError = ref("");
 const formError = ref("");
+/** Message of a deletion that failed without a connection, shown at its button. */
+const deleteUnsent = ref("");
 const busy = ref(false);
 const localOnlyHint = ref(false);
 
-/** Shows a failed outcome next to the password field or as a general message. */
+/**
+ * Shows a failed outcome next to the password field or as a general message.
+ * A missing connection is left to the offline badge and, for the deletion, to deleteUnsent.
+ */
 function show(outcome: AccountOutcome): void {
   passwordError.value = "";
   formError.value = "";
-  if (outcome.ok) return;
-  if (outcome.kind === "offline") {
-    formError.value = errorText(outcome);
-  } else if (outcome.fields.password) {
+  if (outcome.ok || outcome.kind === "offline") return;
+  if (outcome.fields.password) {
     passwordError.value = t(`errors.reason.${outcome.fields.password}`);
   } else {
     formError.value = errorText({
@@ -52,6 +56,7 @@ async function logout(): Promise<void> {
 function startDeletion(): void {
   password.value = "";
   show({ ok: true });
+  deleteUnsent.value = "";
   deletion.start();
 }
 
@@ -63,13 +68,18 @@ function submitPassword(): void {
 function cancelDeletion(): void {
   password.value = "";
   show({ ok: true });
+  deleteUnsent.value = "";
   deletion.cancel();
 }
 
 async function confirmDeletion(): Promise<void> {
   busy.value = true;
+  deleteUnsent.value = "";
   const outcome = await deletion.confirm();
   busy.value = false;
+  if (!outcome.ok && outcome.kind === "offline") {
+    deleteUnsent.value = alertText(outcome, "delete") ?? "";
+  }
   password.value = "";
   show(outcome);
   if (outcome.ok) await router.push({ name: "login" });
@@ -98,6 +108,7 @@ async function confirmDeletion(): Promise<void> {
       v-if="deletion.step.value === 'idle'"
       type="button"
       :disabled="writesBlocked"
+      :aria-describedby="writesBlocked ? 'write-blocked' : undefined"
       @click="startDeletion"
     >
       {{ t("account.deleteAccount") }}
@@ -128,7 +139,11 @@ async function confirmDeletion(): Promise<void> {
           {{ passwordError }}
         </span>
       </p>
-      <button type="submit" :disabled="writesBlocked">
+      <button
+        type="submit"
+        :disabled="writesBlocked"
+        :aria-describedby="writesBlocked ? 'write-blocked' : undefined"
+      >
         {{ t("account.deleteContinue") }}
       </button>
       <button type="button" @click="cancelDeletion">
@@ -142,6 +157,7 @@ async function confirmDeletion(): Promise<void> {
       <button
         type="button"
         :disabled="busy || writesBlocked"
+        :aria-describedby="writesBlocked ? 'write-blocked' : undefined"
         @click="confirmDeletion"
       >
         {{ t("account.deleteConfirm") }}
@@ -150,5 +166,9 @@ async function confirmDeletion(): Promise<void> {
         {{ t("account.cancel") }}
       </button>
     </div>
+    <WriteAlert v-if="deleteUnsent">{{ deleteUnsent }}</WriteAlert>
+    <p v-if="writesBlocked" id="write-blocked" class="write-blocked">
+      {{ t("offline.writeBlocked") }}
+    </p>
   </section>
 </template>
