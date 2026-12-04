@@ -16,7 +16,7 @@ Jausi zeigt dir, welche Rezepte du mit deinem Vorrat kochen kannst. Dafür speic
 
 Weitere Angaben wie Name, Adresse oder Standort fragen wir nicht ab.
 
-Zum Schutz vor dem Erraten von Passwörtern zählt Jausi fehlgeschlagene Anmeldeversuche je E-Mail-Adresse, auch zusammen mit der IP-Adresse. Beim Konto-Löschen zählt Jausi falsche Passwörter je Konto. Diese Zähler liegen nur im Arbeitsspeicher des Servers und gelten 15 Minuten. Gezählt wird auch für Adressen ohne Konto. Ob ein Hosting-Anbieter zusätzlich technische Protokolle wie IP-Adressen speichert, ist offen, weil Jausi noch nicht gehostet wird.
+Zum Schutz vor dem Erraten von Passwörtern zählt Jausi fehlgeschlagene Anmeldeversuche je E-Mail-Adresse, auch zusammen mit der IP-Adresse. Diese Zähler liegen nur im Arbeitsspeicher des Servers und gelten 15 Minuten. Gezählt wird auch für Adressen ohne Konto. Beim Konto-Löschen zählt Jausi außerdem falsche Passwörter je Konto. Ob ein Hosting-Anbieter zusätzlich technische Protokolle wie IP-Adressen speichert, ist offen, weil Jausi noch nicht gehostet wird.
 
 ## Rechtsgrundlage
 
