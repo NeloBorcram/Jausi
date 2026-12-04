@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { addIngredient, register, uniqueEmail } from "./helpers";
+import { addIngredient, register, uniqueEmail, offlineBadge } from "./helpers";
 
 async function createRecipe(
   page: Page,
@@ -58,12 +58,12 @@ test("US-30 AK 1: pantry, archive and recipe detail are readable offline after a
   await context.setOffline(true);
 
   await page.reload();
-  await expect(page.getByText(/^Offline – Stand vom/)).toBeVisible();
+  await expect(offlineBadge(page)).toBeVisible();
   const pantry = page.getByRole("group", { name: "Zutaten im Vorrat" });
   await expect(pantry.getByRole("listitem")).toHaveText([/Reis/, /Tomate/]);
 
   await page.goto("/recipes");
-  await expect(page.getByText(/^Offline – Stand vom/)).toBeVisible();
+  await expect(offlineBadge(page)).toBeVisible();
   await expect(
     page.getByRole("listitem").filter({ hasText: "Tomatenreis" }),
   ).toContainText("alles da");
@@ -89,9 +89,12 @@ test("US-30 AK 2: changes are not possible offline", async ({
   await context.setOffline(true);
 
   await page.reload();
-  await expect(page.getByText(/^Offline – Stand vom/)).toBeVisible();
+  await expect(offlineBadge(page)).toBeVisible();
+  await offlineBadge(page).click();
   await expect(
-    page.getByText(/Ohne Internetverbindung kannst du nichts ändern/),
+    page.getByText(
+      "Änderungen sind möglich, sobald die Verbindung wieder besteht.",
+    ),
   ).toBeVisible();
   await expect(page.getByRole("combobox", { name: "Zutat" })).toHaveCount(0);
   await expect(

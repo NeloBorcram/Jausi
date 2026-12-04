@@ -441,13 +441,6 @@ describe("US-30 AK 2 nothing can be changed offline", () => {
     server.pantry = [REIS];
   });
 
-  it("the hint text explains the reason in German", () => {
-    expect(i18n.global.t("offline.readOnly")).not.toBe("offline.readOnly");
-    expect(i18n.global.t("offline.since", { time: "03.12.2026, 08:15" })).toBe(
-      "Offline – Stand vom 03.12.2026, 08:15",
-    );
-  });
-
   it("adding to the pantry fails as offline and leaves pantry and copy unchanged", async () => {
     const pantry = usePantry();
     await pantry.load();

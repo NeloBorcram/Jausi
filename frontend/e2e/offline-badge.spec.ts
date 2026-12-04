@@ -1,0 +1,275 @@
+import { expect, test, type Page } from "@playwright/test";
+import {
+  addIngredient,
+  offlineBadge,
+  PASSWORD,
+  register,
+  uniqueEmail,
+} from "./helpers";
+
+// US-30: the compact offline badge in the header (UX findings B6, B7, B9).
+
+const EXPLANATION =
+  "Änderungen sind möglich, sobald die Verbindung wieder besteht.";
+const REASON = "Ohne Verbindung nicht möglich.";
+/** The date format of the former headline, e.g. "Stand: 03.12.2026, 08:15". */
+const COPY_DATE = /Stand: \d{2}\.\d{2}\.\d{4}, \d{2}:\d{2}/;
+
+function mainNav(page: Page) {
+  return page.getByRole("navigation", { name: "Hauptnavigation" });
+}
+
+async function expectNoHorizontalScroll(page: Page): Promise<void> {
+  expect(
+    await page.evaluate(
+      () =>
+        document.documentElement.scrollWidth -
+        document.documentElement.clientWidth,
+    ),
+  ).toBeLessThanOrEqual(0);
+}
+
+/** Registers and leaves a pantry with one ingredient, loaded once so a local copy exists. */
+async function pantryWithReis(page: Page): Promise<void> {
+  await register(page, uniqueEmail());
+  await addIngredient(page, "Reis");
+  await expect(page.getByText("Reis", { exact: true })).toBeVisible();
+  await mainNav(page).getByRole("link", { name: "Rezepte" }).click();
+  await mainNav(page).getByRole("link", { name: "Vorrat" }).click();
+  await expect(page.getByText("Reis", { exact: true })).toBeVisible();
+}
+
+test("the header badge shows the words and a lock and is a large enough button", async ({
+  page,
+  context,
+}) => {
+  await pantryWithReis(page);
+  await expect(offlineBadge(page)).toHaveCount(0);
+
+  await context.setOffline(true);
+
+  const badge = offlineBadge(page);
+  await expect(badge).toHaveText("Keine Verbindung");
+  await expect(badge.locator("svg")).toBeVisible();
+  await expect(badge).toHaveAttribute("aria-expanded", "false");
+  const box = (await badge.boundingBox())!;
+  expect(box.height).toBeGreaterThanOrEqual(44);
+  expect(box.width).toBeGreaterThanOrEqual(44);
+  await expect(
+    page.getByRole("status").filter({ hasText: "Keine Verbindung" }),
+  ).toHaveCount(1);
+  await expect(page.getByText(EXPLANATION)).toBeHidden();
+});
+
+test("tapping the badge explains read-only and the date of the copy; Escape and a tap outside close", async ({
+  page,
+  context,
+}) => {
+  await pantryWithReis(page);
+  await context.setOffline(true);
+  await mainNav(page).getByRole("link", { name: "Rezepte" }).click();
+  await mainNav(page).getByRole("link", { name: "Vorrat" }).click();
+  const badge = offlineBadge(page);
+  const explanation = page.getByText(EXPLANATION);
+  await expect(page.getByText(COPY_DATE)).toBeHidden();
+
+  await badge.click();
+  await expect(badge).toHaveAttribute("aria-expanded", "true");
+  await expect(page.getByText("Nur lesen", { exact: true })).toBeVisible();
+  await expect(explanation).toBeVisible();
+  await expect(page.getByText(COPY_DATE)).toBeVisible();
+
+  await page.keyboard.press("Escape");
+  await expect(explanation).toBeHidden();
+  await expect(badge).toHaveAttribute("aria-expanded", "false");
+
+  await badge.click();
+  await expect(explanation).toBeVisible();
+  await page.getByRole("heading", { name: "Vorrat", level: 1 }).click();
+  await expect(explanation).toBeHidden();
+  await expect(badge).toHaveAttribute("aria-expanded", "false");
+});
+
+test("without a local copy the explanation names no date", async ({
+  page,
+  context,
+}) => {
+  await page.goto("/login");
+  await expect(page.getByRole("heading", { name: "Anmelden" })).toBeVisible();
+  await context.setOffline(true);
+
+  await offlineBadge(page).click();
+
+  await expect(page.getByText(EXPLANATION)).toBeVisible();
+  await expect(page.getByText(/Stand:/)).toHaveCount(0);
+});
+
+for (const signedIn of [true, false]) {
+  test(`at 320 px the badge keeps its words without horizontal scrolling, ${signedIn ? "signed in" : "signed out"}`, async ({
+    page,
+    context,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    if (signedIn) await pantryWithReis(page);
+    else {
+      await page.goto("/login");
+      await expect(
+        page.getByRole("heading", { name: "Anmelden" }),
+      ).toBeVisible();
+    }
+
+    await context.setOffline(true);
+
+    await expect(offlineBadge(page)).toHaveText("Keine Verbindung");
+    await expect(
+      offlineBadge(page).getByText("Keine Verbindung"),
+    ).toBeInViewport({ ratio: 1 });
+    await expectNoHorizontalScroll(page);
+    await offlineBadge(page).click();
+    await expect(page.getByText(EXPLANATION)).toBeInViewport({ ratio: 1 });
+    await expectNoHorizontalScroll(page);
+  });
+}
+
+test("B6: the badge stays visible when the page is scrolled", async ({
+  page,
+  context,
+}) => {
+  await pantryWithReis(page);
+  await page.setViewportSize({ width: 360, height: 300 });
+  await context.setOffline(true);
+  await expect(offlineBadge(page)).toBeVisible();
+
+  await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(80);
+
+  await expect(offlineBadge(page)).toBeInViewport({ ratio: 1 });
+});
+
+test("greyed-out save and delete buttons say why", async ({
+  page,
+  context,
+}) => {
+  await register(page, uniqueEmail());
+  await page.goto("/recipes/new");
+  await page.getByLabel("Name", { exact: true }).fill("Reisgericht");
+  await addIngredient(page, "Reis");
+  await page.getByLabel("Zubereitung").fill("Kochen.");
+  const save = page.getByRole("button", { name: "Speichern" });
+  await expect(page.getByText(REASON)).toHaveCount(0);
+
+  await context.setOffline(true);
+  await expect(save).toBeDisabled();
+  await expect(save).toHaveAccessibleDescription(REASON);
+  await expect(page.getByText(REASON)).toBeVisible();
+
+  await context.setOffline(false);
+  await expect(save).toBeEnabled();
+  await expect(page.getByText(REASON)).toHaveCount(0);
+  await save.click();
+  await expect(
+    page.getByRole("heading", { name: "Reisgericht", level: 1 }),
+  ).toBeVisible();
+
+  await page.getByRole("link", { name: "Bearbeiten" }).click();
+  await expect(save).toBeEnabled();
+  await context.setOffline(true);
+  await expect(save).toBeDisabled();
+  await expect(save).toHaveAccessibleDescription(REASON);
+  await context.setOffline(false);
+  await expect(save).toBeEnabled();
+
+  await page.getByRole("link", { name: "Abbrechen" }).click();
+  await page
+    .getByRole("banner")
+    .getByRole("link", { name: "Konto", exact: true })
+    .click();
+  const remove = page.getByRole("button", { name: "Konto löschen" });
+  await expect(remove).toBeEnabled();
+  await context.setOffline(true);
+  await expect(remove).toBeDisabled();
+  await expect(remove).toHaveAccessibleDescription(REASON);
+  await expect(page.getByText(REASON)).toBeVisible();
+});
+
+test("after reconnecting 'Wieder verbunden' shows for about 4 s without moving the focus", async ({
+  page,
+  context,
+}) => {
+  await pantryWithReis(page);
+  const message = page
+    .getByRole("status")
+    .filter({ hasText: "Wieder verbunden" });
+  await expect(message).toHaveCount(0);
+  await context.setOffline(true);
+  await expect(offlineBadge(page)).toBeVisible();
+  const account = page
+    .getByRole("banner")
+    .getByRole("link", { name: "Konto", exact: true });
+  await account.focus();
+
+  await context.setOffline(false);
+
+  await expect(message).toBeVisible();
+  await expect(offlineBadge(page)).toHaveCount(0);
+  await expect(account).toBeFocused();
+  // Still there well before the 4 s are over, gone shortly after them.
+  await page.waitForTimeout(2500);
+  await expect(message).toBeVisible();
+  await expect(message).toHaveCount(0, { timeout: 4000 });
+});
+
+for (const [label, fail] of [
+  ["HTTP 502", { status: 502, body: "<html>Bad Gateway</html>" }],
+  ["a dropped connection", null],
+] as const) {
+  for (const action of ["add", "remove", "save"] as const) {
+    test(`B7: ${label} on ${action} shows only the badge`, async ({ page }) => {
+      await pantryWithReis(page);
+      if (action === "save") {
+        await page.goto("/recipes/new");
+        await page.getByLabel("Name", { exact: true }).fill("Reisgericht");
+        await addIngredient(page, "Reis");
+        await page.getByLabel("Zubereitung").fill("Kochen.");
+      }
+      const input = page.getByRole("combobox", { name: "Zutat" });
+      if (action === "add") {
+        await input.fill("Tomate");
+        await page
+          .getByRole("option", { name: "Tomate", exact: true })
+          .waitFor();
+      }
+      await page.route("**/api/**", (route) =>
+        fail ? route.fulfill(fail) : route.abort("failed"),
+      );
+
+      if (action === "add") await input.press("Enter");
+      else if (action === "remove")
+        await page.getByRole("button", { name: "Reis entfernen" }).click();
+      else await page.getByRole("button", { name: "Speichern" }).click();
+
+      await expect(offlineBadge(page)).toBeVisible();
+      await expect(page.getByText(/Etwas ist schiefgelaufen/)).toHaveCount(0);
+      await expect(page.getByRole("alert")).toHaveCount(0);
+      await expect(
+        page.getByText("Keine Verbindung").filter({ visible: true }),
+      ).toHaveCount(1);
+    });
+  }
+}
+
+test("B9: the network error of the login form goes away on reconnect", async ({
+  page,
+}) => {
+  await page.goto("/login");
+  await page.getByLabel("E-Mail-Adresse").fill(uniqueEmail());
+  await page.getByLabel("Passwort").fill(PASSWORD);
+  await page.route("**/api/**", (route) => route.abort("failed"));
+  await page.getByRole("button", { name: "Anmelden" }).click();
+  await expect(offlineBadge(page)).toBeVisible();
+
+  await page.unroute("**/api/**");
+  await expect(offlineBadge(page)).toHaveCount(0, { timeout: 20_000 });
+
+  await expect(page.getByRole("alert")).toHaveCount(0);
+});

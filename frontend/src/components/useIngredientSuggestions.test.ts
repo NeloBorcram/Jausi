@@ -199,7 +199,7 @@ describe("ingredient suggestions: failures", () => {
     await type(input, "Reis");
 
     expect(input.failure.value).toEqual({ kind: "offline" });
-    expect(errorText(input.failure.value!)).toBe("Keine Internetverbindung");
+    expect(errorText(input.failure.value!)).toBe("Keine Verbindung");
     expect(input.notInCatalog.value).toBe(false);
     expect(input.suggestions.value).toEqual([]);
     expect(onSelect).not.toHaveBeenCalled();

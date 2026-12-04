@@ -50,6 +50,36 @@ function enumOf(property: string): string[] {
   return match![1]!.split(",").map((value) => value.trim());
 }
 
+describe("offline texts (US-30)", () => {
+  const texts = JSON.stringify(de);
+  const legal = import.meta.glob<string>("../legal/*.md", {
+    query: "?raw",
+    import: "default",
+    eager: true,
+  });
+
+  it.each([
+    "Keine Verbindung",
+    "Keine Verbindung, nur lesen. Erklärung anzeigen",
+    "Nur lesen",
+    "Änderungen sind möglich, sobald die Verbindung wieder besteht.",
+    "Stand: {",
+    "Ohne Verbindung nicht möglich.",
+    "Wieder verbunden",
+  ])("the language file has '%s'", (text) => {
+    expect(texts).toContain(text);
+  });
+
+  it("says 'Verbindung', never 'Internetverbindung', and has no 'Stand vom' headline", () => {
+    expect(texts).not.toContain("Internetverbindung");
+    expect(texts).not.toContain("Offline – Stand vom");
+    expect(Object.keys(legal).length).toBeGreaterThan(0);
+    for (const text of Object.values(legal)) {
+      expect(text).not.toContain("Internetverbindung");
+    }
+  });
+});
+
 describe("i18n", () => {
   it("uses German as default and fallback", () => {
     expect(defaultLocale).toBe("de");
@@ -98,7 +128,7 @@ describe("i18n", () => {
   });
 
   it("translates API error codes in the UI layer", () => {
-    expect(errorText({ kind: "offline" })).toBe("Keine Internetverbindung");
+    expect(errorText({ kind: "offline" })).toBe("Keine Verbindung");
     expect(
       errorText({ kind: "error", error: { code: "LOGIN_FAILED", fields: [] } }),
     ).toBe("E-Mail oder Passwort falsch");

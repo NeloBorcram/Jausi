@@ -1,5 +1,5 @@
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
-import { addIngredient, register, uniqueEmail } from "./helpers";
+import { addIngredient, register, uniqueEmail, offlineBadge } from "./helpers";
 
 // Pantry as a list A to Z with one row and a remove button per ingredient, and an undo bar
 // after removing (US-02, US-03).
@@ -360,7 +360,7 @@ async function goOffline(
   await context.setOffline(true);
   await mainNav(page).getByRole("link", { name: "Rezepte" }).click();
   await mainNav(page).getByRole("link", { name: "Vorrat" }).click();
-  await expect(page.getByText(/^Offline – Stand vom/)).toBeVisible();
+  await expect(offlineBadge(page)).toBeVisible();
   await expect(rows(page)).toHaveCount(count);
 }
 

@@ -1,5 +1,11 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { addIngredient, PASSWORD, register, uniqueEmail } from "./helpers";
+import {
+  addIngredient,
+  PASSWORD,
+  register,
+  uniqueEmail,
+  offlineBadge,
+} from "./helpers";
 
 // UX findings 1, 7, 14, 15, 20: session state, expired-session hint, loading and retry,
 // one offline banner with disabled write actions, dedicated not-found view.
@@ -19,6 +25,18 @@ function header(page: Page): Locator {
 /** Passes when the control is gone or disabled (write actions must not be usable). */
 async function expectNotUsable(control: Locator): Promise<void> {
   if ((await control.count()) > 0) await expect(control.first()).toBeDisabled();
+}
+
+/** The badge is the only offline notice: announced once, no second message with the same words. */
+async function expectOneNotice(page: Page): Promise<void> {
+  await expect(offlineBadge(page)).toBeVisible();
+  await expect(
+    page.getByRole("status").filter({ hasText: "Keine Verbindung" }),
+  ).toHaveCount(1);
+  await expect(
+    page.getByText("Keine Verbindung").filter({ visible: true }),
+  ).toHaveCount(1);
+  await expect(page.getByRole("alert")).toHaveCount(0);
 }
 
 /** In-app navigation without a request, usable while offline. */
@@ -201,7 +219,7 @@ test.describe("finding 14: pantry loading and retry", () => {
 });
 
 test.describe("finding 15: offline", () => {
-  test("shows exactly one banner with the time and no usable write actions", async ({
+  test("shows exactly one offline notice and no usable write actions", async ({
     page,
     context,
   }) => {
@@ -225,19 +243,18 @@ test.describe("finding 15: offline", () => {
     await context.setOffline(true);
     await nav(page).getByRole("link", { name: "Rezepte" }).click();
     await nav(page).getByRole("link", { name: "Vorrat" }).click();
-    await expect(page.getByText(/^Offline – Stand vom/)).toBeVisible();
-    await expect(page.getByRole("status")).toHaveCount(1);
-    await expect(page.getByText("Keine Internetverbindung")).toHaveCount(0);
+    await expect(offlineBadge(page)).toBeVisible();
+    await expectOneNotice(page);
 
     await nav(page).getByRole("link", { name: "Rezepte" }).click();
-    await expect(page.getByRole("status")).toHaveCount(1);
+    await expectOneNotice(page);
 
     await openInApp(page, "/recipes/new");
-    await expect(page.getByRole("status")).toHaveCount(1);
+    await expectOneNotice(page);
     await expectNotUsable(page.getByRole("button", { name: "Speichern" }));
 
     await openInApp(page, `${recipePath}/edit`);
-    await expect(page.getByRole("status")).toHaveCount(1);
+    await expectOneNotice(page);
     await expectNotUsable(page.getByRole("button", { name: "Speichern" }));
 
     await header(page)
@@ -246,19 +263,12 @@ test.describe("finding 15: offline", () => {
     await expect(
       page.getByRole("heading", { name: "Konto", exact: true }),
     ).toBeVisible();
-    await expect(page.getByRole("status")).toHaveCount(1);
+    await expectOneNotice(page);
     await expectNotUsable(page.getByRole("button", { name: "Konto löschen" }));
   });
 });
 
 test.describe("finding 15: the banner follows the connection", () => {
-  /** The offline banner: the status region with the read-only hint. */
-  function offlineBanner(page: Page): Locator {
-    return page
-      .getByRole("status")
-      .filter({ hasText: "Ohne Internetverbindung kannst du nichts ändern" });
-  }
-
   test("going offline and back online on the pantry updates the banner without navigation", async ({
     page,
     context,
@@ -267,18 +277,18 @@ test.describe("finding 15: the banner follows the connection", () => {
     await addIngredient(page, "Reis");
     const remove = page.getByRole("button", { name: "Reis entfernen" });
     await expect(remove).toBeVisible();
-    await expect(offlineBanner(page)).toHaveCount(0);
+    await expect(offlineBadge(page)).toHaveCount(0);
     const url = page.url();
 
     await context.setOffline(true);
-    await expect(offlineBanner(page)).toBeVisible({ timeout: 1500 });
-    await expect(page.getByRole("status")).toHaveCount(1);
+    await expect(offlineBadge(page)).toBeVisible({ timeout: 1500 });
+    await expectOneNotice(page);
     await expectNotUsable(remove);
     await expectNotUsable(page.getByRole("combobox", { name: "Zutat" }));
     expect(page.url()).toBe(url);
 
     await context.setOffline(false);
-    await expect(offlineBanner(page)).toHaveCount(0);
+    await expect(offlineBadge(page)).toHaveCount(0);
     await expect(remove).toBeEnabled();
     await expect(page.getByRole("combobox", { name: "Zutat" })).toBeEnabled();
     await expect(page.getByText("Reis", { exact: true })).toBeVisible();
@@ -299,13 +309,13 @@ test.describe("finding 15: the banner follows the connection", () => {
     await page.route("**/api/**", (route) => route.abort("failed"));
     await nav(page).getByRole("link", { name: "Rezepte" }).click();
     await nav(page).getByRole("link", { name: "Vorrat" }).click();
-    await expect(offlineBanner(page)).toBeVisible();
+    await expect(offlineBadge(page)).toBeVisible();
     await expectNotUsable(remove);
     const url = page.url();
 
     // The server is back; from here on the user does nothing.
     await page.unroute("**/api/**");
-    await expect(offlineBanner(page)).toHaveCount(0, { timeout: 45_000 });
+    await expect(offlineBadge(page)).toHaveCount(0, { timeout: 45_000 });
     await expect(remove).toBeEnabled();
     await expect(page.getByRole("combobox", { name: "Zutat" })).toBeEnabled();
     expect(page.url()).toBe(url);
