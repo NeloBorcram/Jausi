@@ -251,3 +251,62 @@ test.describe("ingredient input feedback (findings 8, 9)", () => {
     );
   });
 });
+
+// Small findings: password hint above its error, one selected look in the suggestion list.
+
+/** Texts of the suggestions that have the given background colour. */
+const optionsWithBackground = (page: Page, colour: string) =>
+  page
+    .getByRole("option")
+    .evaluateAll(
+      (options, wanted) =>
+        options
+          .filter((o) => getComputedStyle(o).backgroundColor === wanted)
+          .map((o) => o.textContent!.trim()),
+      colour,
+    );
+
+/** Opens the suggestions and returns them with the background of the selected row. */
+async function openSuggestions(page: Page) {
+  await register(page, uniqueEmail());
+  const input = page.getByRole("combobox", { name: "Zutat" });
+  await input.fill("reis");
+  const options = page.getByRole("option");
+  await options.nth(2).waitFor();
+  await expect(options.first()).toHaveAttribute("aria-selected", "true");
+  const selected = await options
+    .first()
+    .evaluate((o) => getComputedStyle(o).backgroundColor);
+  const names = (await options.allInnerTexts()).map((name) => name.trim());
+  return { input, options, selected, names };
+}
+
+test("suggestions: hovering a row selects it alone and Enter takes it", async ({
+  page,
+}) => {
+  const { input, options, selected, names } = await openSuggestions(page);
+
+  await options.nth(1).hover();
+
+  await expect(options.nth(1)).toHaveAttribute("aria-selected", "true");
+  await expect(options.first()).toHaveAttribute("aria-selected", "false");
+  expect(await optionsWithBackground(page, selected)).toEqual([names[1]]);
+
+  await input.press("Enter");
+  const rows = page
+    .getByRole("group", { name: "Zutaten im Vorrat" })
+    .getByRole("listitem");
+  await expect(rows).toHaveText([names[1]!]);
+});
+
+test("suggestions: arrow keys with the mouse resting on a row leave one selected row", async ({
+  page,
+}) => {
+  const { input, options, selected, names } = await openSuggestions(page);
+  await options.nth(1).hover();
+
+  await input.press("ArrowDown");
+
+  await expect(options.nth(2)).toHaveAttribute("aria-selected", "true");
+  expect(await optionsWithBackground(page, selected)).toEqual([names[2]]);
+});
