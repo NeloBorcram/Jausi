@@ -202,3 +202,52 @@ describe("API client: no connection", () => {
     expect(isOffline.value).toBe(false);
   });
 });
+
+describe("API client: CSRF cookie lost with the browser restart (#96)", () => {
+  const forbidden = () =>
+    reply(403, { error: { code: "FORBIDDEN", message: "Forbidden." } });
+  let page: { cookie: string };
+  /** The token header of each attempt, copied at the time it was sent. */
+  let sent: (string | null)[];
+
+  /** Answers in order; a 403 sets a new token cookie, as the server does. */
+  function server(...replies: Response[]): void {
+    fetchMock.mockImplementation(async (_url, init) => {
+      sent.push(new Headers(init?.headers).get("X-XSRF-TOKEN"));
+      const response = replies.shift() ?? forbidden();
+      if (response.status === 403) page.cookie = "XSRF-TOKEN=new";
+      return response;
+    });
+  }
+
+  beforeEach(() => {
+    page = { cookie: "" };
+    sent = [];
+    vi.stubGlobal("document", page);
+  });
+
+  it("sends a changing request once more with the new token", async () => {
+    server(forbidden(), reply(204));
+    const result = await request("delete", "/session");
+    expect(result).toEqual({ ok: true, data: undefined });
+    expect(sent).toEqual([null, "new"]);
+    const [first, second] = fetchMock.mock.calls;
+    expect(second![0]).toBe(first![0]);
+    expect(second![1]?.method).toBe("DELETE");
+  });
+
+  it("does not retry when a token was sent", async () => {
+    page.cookie = "XSRF-TOKEN=old";
+    server(forbidden(), reply(204));
+    const result = await request("delete", "/session");
+    expect(result).toMatchObject({ ok: false, status: 403 });
+    expect(sent).toEqual(["old"]);
+  });
+
+  it("does not retry a second time", async () => {
+    server(forbidden(), forbidden(), reply(204));
+    const result = await request("delete", "/session");
+    expect(result).toMatchObject({ ok: false, status: 403 });
+    expect(sent).toEqual([null, "new"]);
+  });
+});

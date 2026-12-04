@@ -5,6 +5,7 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -19,12 +20,15 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.intercept.AuthorizationFilter;
 import org.springframework.security.web.authentication.www.BasicAuthenticationFilter;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.security.web.csrf.CsrfTokenRepository;
+import org.springframework.session.web.http.CookieSerializer;
+import org.springframework.session.web.http.CookieSerializer.CookieValue;
 import org.springframework.web.filter.OncePerRequestFilter;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -37,7 +41,8 @@ import tools.jackson.databind.json.JsonMapper;
 class SecurityConfiguration {
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http, JsonMapper json,
-            CsrfTokenRepository csrfTokens, SecurityContextRepository contextRepository) throws Exception {
+            CsrfTokenRepository csrfTokens, SecurityContextRepository contextRepository,
+            CookieSerializer sessionCookie) throws Exception {
         return http
             .authorizeHttpRequests(authorize -> authorize
                 .requestMatchers(HttpMethod.POST, "/api/account", "/api/session").permitAll()
@@ -47,6 +52,7 @@ class SecurityConfiguration {
             // Source: https://docs.spring.io/spring-security/reference/servlet/exploits/csrf.html#csrf-integration-javascript-spa
             .csrf(csrf -> csrf.spa().csrfTokenRepository(csrfTokens))
             .addFilterAfter(new CsrfCookieFilter(), BasicAuthenticationFilter.class)
+            .addFilterAfter(new SessionCookieRefreshFilter(sessionCookie), AuthorizationFilter.class)
             .securityContext(context -> context.securityContextRepository(contextRepository))
             .requestCache(cache -> cache.disable())
             .logout(logout -> logout.disable())
@@ -99,6 +105,37 @@ class SecurityConfiguration {
             CsrfToken token = (CsrfToken) request.getAttribute(CsrfToken.class.getName());
             if (token != null) {
                 token.getToken();
+            }
+            chain.doFilter(request, response);
+        }
+    }
+
+    /**
+     * Spring Session sends the session cookie only when the session id is new. This sends it again
+     * with every authenticated API request, so that its Max-Age counts from the last use like the
+     * server timeout. It runs before the controller: a logout or login later in the same request
+     * adds its own cookie after this one, and the browser keeps the last one.
+     */
+    private static final class SessionCookieRefreshFilter extends OncePerRequestFilter {
+        private final CookieSerializer sessionCookie;
+
+        SessionCookieRefreshFilter(CookieSerializer sessionCookie) {
+            this.sessionCookie = sessionCookie;
+        }
+
+        @Override
+        protected boolean shouldNotFilter(HttpServletRequest request) {
+            // Static files must not extend the session.
+            return !request.getRequestURI().startsWith(request.getContextPath() + "/api/");
+        }
+
+        @Override
+        protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
+                FilterChain chain) throws ServletException, IOException {
+            // No session or no principal: expired and unknown ids get no cookie.
+            HttpSession session = request.getSession(false);
+            if (session != null && request.getUserPrincipal() != null) {
+                sessionCookie.writeCookieValue(new CookieValue(request, response, session.getId()));
             }
             chain.doFilter(request, response);
         }
