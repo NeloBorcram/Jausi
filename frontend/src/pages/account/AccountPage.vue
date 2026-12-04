@@ -3,6 +3,7 @@ import { ref } from "vue";
 import { useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { useAccountDeletion } from "../../account/useAccountDeletion";
+import WriteAlert from "../../components/WriteAlert.vue";
 import {
   describeLogout,
   useSession,
@@ -165,7 +166,7 @@ async function confirmDeletion(): Promise<void> {
         {{ t("account.cancel") }}
       </button>
     </div>
-    <p v-if="deleteUnsent" role="alert">{{ deleteUnsent }}</p>
+    <WriteAlert v-if="deleteUnsent">{{ deleteUnsent }}</WriteAlert>
     <p v-if="writesBlocked" id="write-blocked" class="write-blocked">
       {{ t("offline.writeBlocked") }}
     </p>

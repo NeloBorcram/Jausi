@@ -45,7 +45,8 @@ export function errorText(result: FailedResult): string {
 }
 
 /** A change that can fail without a connection. */
-export type WriteAction = "save" | "add" | "delete" | "restore";
+export type WriteAction =
+  "save" | "add" | "delete" | "restore" | "login" | "register";
 
 /**
  * Text for the alert of a failed request, or null for none. Without a connection only a

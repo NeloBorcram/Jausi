@@ -2,6 +2,7 @@
 import { computed, nextTick, onMounted, onUnmounted, ref, useId } from "vue";
 import { useI18n } from "vue-i18n";
 import IngredientInput from "../../components/IngredientInput.vue";
+import WriteAlert from "../../components/WriteAlert.vue";
 import { alertText } from "../../i18n";
 import {
   onReconnect,
@@ -101,8 +102,11 @@ async function undoAndFocus(item: PantryItem): Promise<void> {
     :refusal="alreadyThere"
     :save="save"
   />
+  <p v-if="failure?.kind === 'offline' && !loaded">
+    {{ t("offline.nothingStored") }}
+  </p>
   <p v-if="loading" role="status">{{ t("status.loading") }}</p>
-  <p v-if="unsentText('add')" role="alert">{{ unsentText("add") }}</p>
+  <WriteAlert v-if="unsentText('add')">{{ unsentText("add") }}</WriteAlert>
   <p v-if="alertText(failure)" role="alert">{{ alertText(failure) }}</p>
   <p v-if="failure && !loaded && !loading">
     <button type="button" @click="retry">{{ t("status.retry") }}</button>
@@ -135,9 +139,9 @@ async function undoAndFocus(item: PantryItem): Promise<void> {
               :aria-label="t('pantry.remove', { name: item.name })"
               @click="removeAndFocus(item.ingredientId)"
             ></button>
-            <p v-if="deleteFailed(item.ingredientId)" role="alert">
+            <WriteAlert v-if="deleteFailed(item.ingredientId)">
               {{ unsentText("delete") }}
-            </p>
+            </WriteAlert>
           </li>
         </ul>
       </template>
@@ -145,9 +149,9 @@ async function undoAndFocus(item: PantryItem): Promise<void> {
   </template>
   <!-- Stays at the bottom of the screen: the undo bar and the message of a failed undo. -->
   <div class="undo-dock">
-    <p v-if="unsentText('restore')" class="undo-failed" role="alert">
+    <WriteAlert v-if="unsentText('restore')" class="undo-failed">
       {{ unsentText("restore") }}
-    </p>
+    </WriteAlert>
     <!-- Permanent live region: only its text changes, so screen readers announce the removal. -->
     <div
       v-if="!writesBlocked"

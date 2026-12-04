@@ -74,6 +74,9 @@ function secondaryText(item: Item): string {
     }}</RouterLink>
   </p>
   <p v-if="alertText(failure)" role="alert">{{ alertText(failure) }}</p>
+  <p v-if="failure?.kind === 'offline' && !hasRecipes">
+    {{ t("offline.nothingStored") }}
+  </p>
   <p v-if="loading" role="status">{{ t("recipes.archive.loading") }}</p>
   <p v-else-if="archiveEmpty">{{ t("recipes.archive.empty") }}</p>
   <template v-else-if="hasRecipes">

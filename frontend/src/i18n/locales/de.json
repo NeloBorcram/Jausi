@@ -28,8 +28,11 @@
       "save": "Nicht gespeichert – keine Verbindung.",
       "add": "Nicht hinzugefügt – keine Verbindung.",
       "delete": "Nicht gelöscht – keine Verbindung.",
-      "restore": "Nicht wiederhergestellt – keine Verbindung."
-    }
+      "restore": "Nicht wiederhergestellt – keine Verbindung.",
+      "login": "Nicht angemeldet – keine Verbindung.",
+      "register": "Konto nicht angelegt – keine Verbindung."
+    },
+    "nothingStored": "Keine Verbindung. Hier ist noch nichts gespeichert."
   },
   "placeholder": {
     "comingWith": "Folgt mit {issues}."

@@ -3,6 +3,7 @@ import { nextTick, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
 import LeaveDialog from "../../components/LeaveDialog.vue";
+import WriteAlert from "../../components/WriteAlert.vue";
 import { alertText } from "../../i18n";
 import { writesBlocked } from "../../offline/offlineStatus";
 import RecipeIngredients from "./RecipeIngredients.vue";
@@ -86,9 +87,9 @@ async function submit(): Promise<void> {
       {{ form.errorFor("instructions") }}
     </p>
 
-    <p v-if="alertText(form.failure.value, 'save')" role="alert">
+    <WriteAlert v-if="alertText(form.failure.value, 'save')">
       {{ alertText(form.failure.value, "save") }}
-    </p>
+    </WriteAlert>
     <p>
       <button
         type="submit"

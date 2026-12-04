@@ -1,4 +1,4 @@
-import { computed, onUnmounted, ref, watch, watchEffect } from "vue";
+import { computed, onUnmounted, ref, watch, watchEffect, type Ref } from "vue";
 import { connectionChanged, isOffline, request } from "../api/client";
 import { isUnreachable } from "./offlineCache";
 
@@ -49,6 +49,18 @@ export function useOfflineCopy(since: () => Date | null): void {
     owner = null;
     pageSince.value = null;
   });
+}
+
+/**
+ * For a form without anything to reload: true after it failed without a connection, until
+ * the next attempt or the reconnect.
+ */
+export function useFailedUntilReconnect(): Ref<boolean> {
+  const failed = ref(false);
+  watch(writesBlocked, (blocked) => {
+    if (!blocked) failed.value = false;
+  });
+  return failed;
 }
 
 /** Reloads of the mounted pages, run when the server may be reachable again. */

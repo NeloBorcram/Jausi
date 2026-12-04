@@ -2,6 +2,7 @@
 import { computed, onMounted, onUnmounted } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
+import WriteAlert from "../../components/WriteAlert.vue";
 import { alertText } from "../../i18n";
 import { useRecipeMatching } from "../../matching/useMatching";
 import {
@@ -101,6 +102,9 @@ async function remove(): Promise<void> {
         t("recipes.detail.back")
       }}</RouterLink>
     </p>
+    <p v-if="failure?.kind === 'offline' && !recipe">
+      {{ t("offline.nothingStored") }}
+    </p>
     <template v-if="recipe">
       <h1>{{ recipe.name }}</h1>
       <template v-if="matching.matched.value?.missingCount != null">
@@ -149,9 +153,9 @@ async function remove(): Promise<void> {
           {{ t("recipes.delete.no") }}
         </button>
       </div>
-      <p v-if="deleteUnsent" role="alert">
+      <WriteAlert v-if="deleteUnsent">
         {{ alertText({ kind: "offline" }, "delete") }}
-      </p>
+      </WriteAlert>
     </template>
   </template>
 </template>
