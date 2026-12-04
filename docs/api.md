@@ -37,7 +37,7 @@ Format und Codes stehen in der Spezifikation. Die API liefert nur Codes (`code`,
 - **`INVALID_CHARACTERS`** meldet Steuerzeichen; Zeilenumbrüche nur in den Zubereitungsschritten erlaubt.
 - **Anmeldung verrät nichts:** `401` sagt nicht, ob E-Mail oder Passwort falsch war (US-24 AK 2).
 - **Bewusst hingenommen:** `409` bei der Registrierung verrät, dass eine E-Mail-Adresse bereits ein Konto hat, weil US-23 AK 2 genau diesen Hinweis verlangt.
-- Der Hinweis „Keine Verbindung“ (NFR-04, US-30) entsteht in der Web-App, wenn der Server nicht erreichbar ist; die API liefert dafür nichts. Auch `502`, `503` und `504` zählen als nicht erreichbar. Beim Abmelden und bei `401` löscht die Web-App die lokale Kopie (US-30 AK 3).
+- Der Hinweis „Keine Verbindung“ (NFR-04, US-30) entsteht in der Web-App bei nicht erreichbarem Server. `502` bis `504` gelten so bei Änderungen; beim Laden zeigen sie die Kopie. Beim Abmelden und bei `401` löscht die Web-App die lokale Kopie (US-30 AK 3).
 
 ## Rückverfolgbarkeit
 
