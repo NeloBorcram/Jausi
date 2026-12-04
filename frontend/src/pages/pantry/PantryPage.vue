@@ -32,7 +32,7 @@ onMounted(load);
 // Back online: reload, so the banner and the list follow the connection (US-30).
 onUnmounted(onReconnect(load));
 
-const addField = ref<{ $el: HTMLElement } | null>(null);
+const addField = ref<InstanceType<typeof IngredientInput> | null>(null);
 const list = ref<HTMLElement | null>(null);
 const headingId = useId();
 const groups = computed(() => groupByLetter(items.value));
@@ -48,6 +48,8 @@ async function removeAndFocus(ingredientId: number): Promise<void> {
   const index = shown.value.findIndex((i) => i.ingredientId === ingredientId);
   await remove(ingredientId);
   if (items.value.some((i) => i.ingredientId === ingredientId)) return;
+  // "Already there" may be about the removed ingredient.
+  addField.value?.clearMessage();
   await nextTick();
   // The next row now sits at the removed one's index; after the last row that is the previous one.
   const target = shown.value[Math.min(index, shown.value.length - 1)];

@@ -477,3 +477,17 @@ for (const viewport of [
     });
   });
 }
+
+test("'ist schon im Vorrat' disappears after removing an ingredient", async ({
+  page,
+}) => {
+  await pantryWith(page, ["Reis", "Tomate"]);
+  await addIngredient(page, "Reis");
+  const refused = page.getByText("Reis ist schon im Vorrat");
+  await expect(refused).toBeVisible();
+
+  await removeButton(page, "Tomate").click();
+
+  await expect(rows(page)).toHaveText([/Reis/]);
+  await expect(refused).toHaveCount(0);
+});
