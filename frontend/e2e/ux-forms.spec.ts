@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { addIngredient, register, uniqueEmail } from "./helpers";
+import { addIngredient, openRegister, register, uniqueEmail } from "./helpers";
 
 // UX findings 5, 6, 8, 9: recipe form errors, leave warning, ingredient input feedback.
 
@@ -250,4 +250,21 @@ test.describe("ingredient input feedback (findings 8, 9)", () => {
       "Getrocknete",
     );
   });
+});
+
+// Small findings: password hint above its error, one selected look in the suggestion list.
+
+test("register: the password error starts on its own line below the hint", async ({
+  page,
+}) => {
+  await openRegister(page);
+  await page.getByRole("button", { name: "Konto anlegen" }).click();
+  const hint = page.locator("#register-password-hint");
+  const error = page.locator("#register-password-error");
+  await expect(error).toBeVisible();
+
+  const hintBox = (await hint.boundingBox())!;
+  const errorBox = (await error.boundingBox())!;
+  // 1 px tolerance for sub-pixel rounding.
+  expect(errorBox.y).toBeGreaterThanOrEqual(hintBox.y + hintBox.height - 1);
 });
