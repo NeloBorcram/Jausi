@@ -693,7 +693,7 @@ Ein Klick öffnet eine Story mit ihren Akzeptanzkriterien (AK) im Format Gegeben
 **AK 3**
 - **Gegeben** keine Internetverbindung
 - **Wenn** die Person eine andere Funktion als die Einkaufsliste öffnet
-- **Dann** erscheint der Hinweis „Keine Internetverbindung“.
+- **Dann** erscheint der Hinweis „Keine Verbindung“.
 
 </details>
 
@@ -854,7 +854,7 @@ Ein Klick öffnet eine Story mit ihren Akzeptanzkriterien (AK) im Format Gegeben
 **AK 1**
 - **Gegeben** die Person hat Jausi auf diesem Gerät zuletzt mit Verbindung genutzt
 - **Wenn** keine Verbindung besteht oder der Server nicht erreichbar ist
-- **Dann** kann sie Vorrat, Archiv und Rezeptdetails mit dem Stand der letzten Verbindung lesen, Archiv und Rezeptdetails zeigen das Matching mit diesem Vorrat, und der Hinweis „Offline – Stand vom …“ erscheint.
+- **Dann** kann sie Vorrat, Archiv und Rezeptdetails mit dem Stand der letzten Verbindung lesen, Archiv und Rezeptdetails zeigen das Matching mit diesem Vorrat, und die Kopfzeile zeigt „Keine Verbindung“.
 
 **AK 2**
 - **Gegeben** keine Verbindung
@@ -951,7 +951,7 @@ Ein Klick öffnet eine Story mit ihren Akzeptanzkriterien (AK) im Format Gegeben
 | NFR-01 | Deutsche Oberfläche, im Smartphone-Browser mit 360 Pixel Breite ohne horizontales Scrollen bedienbar. Vorrat und Archiv sind von der Hauptnavigation mit einem Tipp erreichbar. Prüfung: alle Must-Stories manuell auf je einem dokumentierten Android- und iPhone-Testgerät. | Must |
 | NFR-02 | Matching (US-08, US-09): Mit dem Referenzdatensatz erscheinen passende Rezepte und fehlende Zutaten in höchstens einer Sekunde auf dem Testgerät. | Should |
 | NFR-03 | Nach Speichern, Neustart und erneuter Anmeldung, auch auf einem anderen Gerät, sind Zutatenkatalog, Vorrat und Rezepte unverändert. Prüfung mit gespeichertem Beispieldatensatz. | Must |
-| NFR-04 | Fehlermeldungen nennen Feld und Grund; eingegebene Daten bleiben erhalten. Löschen von Rezepten und Katalog-Zutaten braucht eine Sicherheitsabfrage, Entfernen aus dem Vorrat nicht. Ohne Verbindung erscheint „Keine Internetverbindung“. Prüfung mit ungültigen Eingaben, abgebrochener Löschung und getrennter Verbindung. | Must |
+| NFR-04 | Fehlermeldungen nennen Feld und Grund; eingegebene Daten bleiben erhalten. Löschen von Rezepten und Katalog-Zutaten braucht eine Sicherheitsabfrage, Entfernen aus dem Vorrat nicht. Ohne Verbindung erscheint „Keine Verbindung“. Prüfung mit ungültigen Eingaben, abgebrochener Löschung und getrennter Verbindung. | Must |
 | NFR-05 | Das Matching ist ohne Oberfläche testbar. Automatisierte Tests prüfen vollständige, teilweise und fehlende Übereinstimmung sowie leeren Vorrat. | Must |
 | NFR-06 | Personenbezogen sind nur E-Mail-Adresse und Passwort. Passwörter nie im Klartext, Übertragung verschlüsselt, Zugriff nur aufs eigene Konto. Server und Datenbank in der EU. Nur technisch notwendige Cookies (Anmeldung), kein Tracking, keine Werbung, daher kein Cookie-Banner. Vorrats- und Rezeptdaten gehen an keinen AI-Dienst. Prüfung: Eingabefelder, Datenflüsse, gesetzte Cookies, Zugriffsversuch auf fremdes Konto. | Must |
 | NFR-07 | Zutatenvorschläge (US-13): Mit dem Referenzdatensatz erscheinen sie in höchstens einer Sekunde nach jeder Eingabe auf dem Testgerät. | Should |

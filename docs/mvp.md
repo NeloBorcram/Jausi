@@ -56,7 +56,7 @@ Deckt AF-1 bis AF-3 und AF-6 ab.
 5. Das Archiv zeigt bei Tomatenreis „alles da“ und bei Eierreis „1 fehlt“. Der Filter für vollständig passende Rezepte zeigt nur Tomatenreis. In den Details von Eierreis wird Ei als fehlende Zutat angezeigt.
 6. Tomate aus dem Vorrat entfernen: Das Archiv zeigt bei Tomatenreis jetzt „1 fehlt“, und in den Details steht Tomate als fehlende Zutat.
 7. Abmelden und auf dem zweiten Gerät mit demselben Konto anmelden: Rezepte und aktualisierter Vorrat sind dort vorhanden.
-8. Auf dem zweiten Gerät die Verbindung trennen: Archiv mit „1 fehlt“ und die Details von Eierreis bleiben lesbar, der Hinweis „Offline – Stand vom …“ erscheint, und eine Zutat hinzuzufügen ist gesperrt (US-30).
+8. Auf dem zweiten Gerät die Verbindung trennen: Archiv mit „1 fehlt“ und die Details von Eierreis bleiben lesbar, die Kopfzeile zeigt „Keine Verbindung“, und eine Zutat hinzuzufügen ist gesperrt (US-30).
 
 ## ☑️ Definition of Done für Phase 1
 
