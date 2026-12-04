@@ -3,7 +3,13 @@ import { addIngredient, register, uniqueEmail } from "./helpers";
 
 // Issue #95 (US-04, US-06, WCAG 3.3.1): text typed into the ingredient field but not
 // taken over from the suggestions must not be dropped silently on save.
-const message = (text: string) => `${text} ist noch nicht übernommen.`;
+// It reads and looks like the other field errors of the form.
+const message = (text: string) =>
+  `Zutaten: Bitte „${text}“ aus den Vorschlägen wählen oder das Feld leeren.`;
+const alreadyListed = (text: string) =>
+  `Zutaten: ${text} steht schon im Rezept. Bitte das Feld leeren.`;
+// --danger in src/style.css
+const DANGER = "rgb(163, 38, 42)";
 
 const search = (page: Page) =>
   page.getByRole("combobox", { name: "Zutat", exact: true });
@@ -43,10 +49,18 @@ async function openEditForm(page: Page): Promise<void> {
   await expect(removeButton(page, "Reis")).toBeVisible();
 }
 
-async function expectBlocked(page: Page, text: string): Promise<void> {
+async function expectBlocked(
+  page: Page,
+  text: string,
+  expected = message(text),
+): Promise<void> {
   const field = search(page);
-  await expect(page.getByText(message(text), { exact: true })).toBeVisible();
-  await expect(field).toHaveAccessibleDescription(message(text));
+  const error = page.getByRole("alert").filter({ hasText: expected });
+  await expect(error).toHaveText(expected);
+  await expect(error).toHaveJSProperty("tagName", "P");
+  await expect(error).toHaveCSS("color", DANGER);
+  await expect(field).toHaveCSS("border-top-color", DANGER);
+  await expect(field).toHaveAccessibleDescription(expected);
   await expect(field).toHaveAttribute("aria-invalid", "true");
   await expect(field).toBeFocused();
   await expect(field).toHaveValue(text);
@@ -106,6 +120,26 @@ for (const [mode, open] of [
 
       await search(page).fill("");
       await expect(page.getByText(message("Xyzzy"))).toHaveCount(0);
+      await save(page);
+      await expectSaved(page, ["Reis"]);
+    });
+
+    test("text naming a listed ingredient asks to clear the field", async ({
+      page,
+    }) => {
+      await open(page);
+      const writes = recipeWrites(page);
+
+      await search(page).fill("Reis");
+      await save(page);
+
+      await expectBlocked(page, "Reis", alreadyListed("Reis"));
+      await expect(page.getByText(message("Reis"))).toHaveCount(0);
+      expect(writes).toEqual([]);
+
+      await search(page).fill("");
+      await expect(page.getByText(alreadyListed("Reis"))).toHaveCount(0);
+      await expect(search(page)).not.toHaveCSS("border-top-color", DANGER);
       await save(page);
       await expectSaved(page, ["Reis"]);
     });

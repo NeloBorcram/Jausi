@@ -68,8 +68,7 @@
   "ingredients": {
     "label": "Zutat",
     "notInCatalog": "Zutat nicht im Katalog",
-    "added": "{name} hinzugefügt",
-    "unchosen": "{text} ist noch nicht übernommen."
+    "added": "{name} hinzugefügt"
   },
   "account": {
     "email": "E-Mail-Adresse",
@@ -129,6 +128,8 @@
       "saving": "Wird gespeichert …",
       "cancel": "Abbrechen",
       "duplicateIngredient": "{name} steht schon im Rezept.",
+      "unchosen": "Bitte „{text}“ aus den Vorschlägen wählen oder das Feld leeren.",
+      "alreadyListed": "{name} steht schon im Rezept. Bitte das Feld leeren.",
       "ingredientLimit": "Ein Rezept kann höchstens {max} Zutaten haben.",
       "leaveTitle": "Ungespeicherte Änderungen",
       "leaveText": "Wenn du die Seite verlässt, gehen deine Änderungen verloren.",

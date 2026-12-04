@@ -24,6 +24,8 @@ const props = defineProps<{
    * local and counts as done at once; with it, "added" is announced only after a successful save.
    */
   save?: (ingredient: Ingredient) => Promise<boolean>;
+  /** Returns the (translated) error for text that was not taken over, see flagUnchosen. */
+  unchosenError?: (text: string) => string;
 }>();
 const emit = defineEmits<{ select: [ingredient: Ingredient] }>();
 const { t } = useI18n();
@@ -150,8 +152,8 @@ function onInput(event: Event): void {
         {{ ingredient.name }}
       </li>
     </ul>
-    <p v-if="unchosen" :id="errorId">
-      {{ t("ingredients.unchosen", { text: query.trim() }) }}
+    <p v-if="unchosen" :id="errorId" role="alert">
+      {{ props.unchosenError?.(query.trim()) }}
     </p>
     <p role="status" class="ingredient-hint">
       <template v-if="notInCatalog">{{
