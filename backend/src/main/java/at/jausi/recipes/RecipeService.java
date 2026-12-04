@@ -70,7 +70,9 @@ class RecipeService {
 
     @Transactional
     RecipeResponse update(long accountId, long id, RecipeInput input) {
-        Recipe recipe = find(accountId, id);
+        // Locked before anything is written, so that an overlapping delete cannot remove the row in between.
+        Recipe recipe = recipes.findForUpdateByIdAndAccountId(id, accountId)
+            .orElseThrow(RecipeService::notFound);
         validate(input);
         checkNameFree(accountId, input.name(), id);
         recipe.setName(input.name());
@@ -83,13 +85,17 @@ class RecipeService {
     @Transactional
     void delete(long accountId, long id) {
         if (recipes.deleteByIdAndAccountId(id, accountId) == 0) {
-            throw ApiException.notFound("Recipe not found.");
+            throw notFound();
         }
     }
 
     private Recipe find(long accountId, long id) {
         return recipes.findByIdAndAccountId(id, accountId)
-            .orElseThrow(() -> ApiException.notFound("Recipe not found."));
+            .orElseThrow(RecipeService::notFound);
+    }
+
+    private static ApiException notFound() {
+        return ApiException.notFound("Recipe not found.");
     }
 
     private RecipeResponse save(Recipe recipe) {
