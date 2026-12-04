@@ -30,6 +30,20 @@ function refusal(ingredient: Ingredient): string | undefined {
   return undefined;
 }
 
+/** Field error for typed text that was not taken over; a listed name in its catalog spelling. */
+function unchosenError(text: string): string {
+  const name = text.toLocaleLowerCase();
+  const listed = props.form.lines.value.find(
+    (line) => line.name.toLocaleLowerCase() === name,
+  );
+  return t("errors.fieldMessage", {
+    field: t("errors.field.ingredients"),
+    reason: listed
+      ? t("recipes.form.alreadyListed", { name: listed.name })
+      : t("recipes.form.unchosen", { text }),
+  });
+}
+
 function onQuantity(ingredientId: number, event: Event): void {
   props.form.setQuantity(
     ingredientId,
@@ -46,6 +60,7 @@ function onQuantity(ingredientId: number, event: Event): void {
       class="recipe-ingredients-search"
       :placeholder="t('recipes.form.searchPlaceholder')"
       :refusal="refusal"
+      :unchosen-error="unchosenError"
       @select="form.addIngredient"
     />
     <p v-if="form.lines.value.length === 0" class="recipe-ingredients-empty">
