@@ -16,8 +16,13 @@ const form = useRecipeForm(id);
 const CANCEL = { name: "recipe", params: { id } };
 // Show the form only with the stored recipe, so saving never overwrites unseen data.
 const loaded = ref(false);
+let loading = false;
 async function load(): Promise<void> {
+  // A second load answering later would overwrite what was typed into the first one's form.
+  if (loading) return;
+  loading = true;
   await form.load();
+  loading = false;
   loaded.value = form.failure.value === null;
   // Once the form is filled, a reconnect must not overwrite what was typed.
   if (loaded.value) stopReloading();

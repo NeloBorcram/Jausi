@@ -97,6 +97,8 @@ const activeOption = computed(() => {
 });
 
 function onInput(event: Event): void {
+  // Edited text is a new choice: Enter takes the highlighted suggestion again.
+  unsaved.value = null;
   message.value = "";
   const text = (event.target as HTMLInputElement).value;
   if (text.trim() === "") unchosen.value = false;

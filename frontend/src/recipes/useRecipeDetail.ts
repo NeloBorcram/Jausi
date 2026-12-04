@@ -50,6 +50,7 @@ export function useRecipeDetail(id: number): RecipeDetail {
   }
 
   function askDelete(): void {
+    deleteUnsent.value = false;
     confirmingDelete.value = true;
   }
 
