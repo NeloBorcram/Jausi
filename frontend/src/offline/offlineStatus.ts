@@ -1,5 +1,6 @@
 import { computed, onUnmounted, ref, watch, watchEffect } from "vue";
 import { connectionChanged, isOffline, request } from "../api/client";
+import { isUnreachable } from "./offlineCache";
 
 /**
  * The one offline banner of the app (US-30): shown while the server is unreachable or the
@@ -11,19 +12,25 @@ const pageSince = ref<Date | null>(null);
 /** Time of the last copy shown since the connection was lost; kept for pages without data. */
 const lastSince = ref<Date | null>(null);
 let owner: symbol | null = null;
+/**
+ * Keeps the offline state while a probe is pending: request() clears isOffline on any
+ * response, also on a proxy error that the probe then counts as unreachable.
+ */
+const heldOffline = ref(false);
+const offlineShown = computed(() => isOffline.value || heldOffline.value);
 
-watch(isOffline, (offline) => {
+watch(offlineShown, (offline) => {
   if (!offline) lastSince.value = null;
 });
 
 /** true while changes are not possible: no connection or the page shows the local copy. */
 export const writesBlocked = computed(
-  () => isOffline.value || pageSince.value !== null,
+  () => offlineShown.value || pageSince.value !== null,
 );
 
 /** Time shown in the banner; null shows the plain "no connection" text. */
 export const bannerSince = computed(
-  () => pageSince.value ?? (isOffline.value ? lastSince.value : null),
+  () => pageSince.value ?? (offlineShown.value ? lastSince.value : null),
 );
 
 /** For pages that may show the local copy: reports its time to the banner while mounted. */
@@ -139,11 +146,15 @@ export function recheckWhileBlocked(
     cancel();
     probing = true;
     try {
+      heldOffline.value = isOffline.value;
       const result = await request("get", "/session");
-      // The pages reload only when the server answered.
-      const reached = result.ok || result.kind !== "offline";
+      // The pages reload only when the server answered, not a proxy in its place.
+      const reached = !isUnreachable(result);
+      if (!reached) isOffline.value = true;
+      heldOffline.value = false;
       if (!stopped && reached) await runReloads();
     } finally {
+      heldOffline.value = false;
       probing = false;
       update();
     }
