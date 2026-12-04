@@ -20,6 +20,8 @@ server:
     session:
       timeout: 30m
       cookie:
+        # The cookie outlives the browser as long as the session (US-24 AK 4).
+        max-age: ${server.servlet.session.timeout}
         http-only: true
         same-site: lax
 management:
