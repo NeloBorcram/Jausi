@@ -273,7 +273,6 @@ button:disabled {
   padding: 0.7rem 0.75rem;
   cursor: pointer;
 }
-.ingredient-suggestions li:hover,
 .ingredient-suggestions li.active {
   background: var(--violet);
   color: #fff;
