@@ -90,7 +90,7 @@ for (const [mode, open] of [
 
       await chooseSuggestion(page, "Ei");
       await save(page);
-      await expectSaved(page, ["Reis", "Ei"]);
+      await expectSaved(page, ["Ei", "Reis"]);
     });
 
     test("blocks saving; clearing the field allows it", async ({ page }) => {
