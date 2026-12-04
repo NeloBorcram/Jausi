@@ -176,22 +176,33 @@ export async function request<P extends PathWith<M>, M extends Method>(
   };
   const headers = new Headers({ Accept: "application/json" });
   if (body !== undefined) headers.set("Content-Type", "application/json");
-  if (method !== "get") {
-    const token = csrfToken();
+  const send = () => {
+    const token = method === "get" ? undefined : csrfToken();
     if (token) headers.set("X-XSRF-TOKEN", token);
-  }
-
-  const generation = connectionGeneration;
-  const current = () => generation === connectionGeneration;
-  let response: Response;
-  try {
-    response = await fetch(buildUrl(path, params, query), {
+    return fetch(buildUrl(path, params, query), {
       method: method.toUpperCase(),
       credentials: "same-origin",
       headers,
       body: body === undefined ? undefined : JSON.stringify(body),
       signal: AbortSignal.timeout(15000),
     });
+  };
+
+  const generation = connectionGeneration;
+  const current = () => generation === connectionGeneration;
+  let response: Response;
+  try {
+    response = await send();
+    // After a browser restart the XSRF-TOKEN cookie is gone while the session may live on (#96).
+    // The 403 then delivers a new token, so the same request is sent once more.
+    if (
+      response.status === 403 &&
+      method !== "get" &&
+      !headers.has("X-XSRF-TOKEN") &&
+      csrfToken()
+    ) {
+      response = await send();
+    }
   } catch {
     if (current()) isOffline.value = true;
     return { ok: false, kind: "offline" };

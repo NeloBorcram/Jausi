@@ -24,7 +24,7 @@ Wir verarbeiten die Daten, um dir die Nutzung von Jausi mit deinem Konto zu erm�
 
 ## Cookies
 
-Jausi setzt nur technisch notwendige Cookies: ein Sitzungscookie, das dich angemeldet hält, und gegebenenfalls ein Cookie zum Schutz vor gefälschten Anfragen. Die Sitzung endet 30 Minuten nach der letzten Nutzung oder wenn du dich abmeldest. Wir verwenden kein Tracking, keine Analyse- oder Werbe-Cookies und laden keine Inhalte von fremden Servern.
+Jausi setzt nur technisch notwendige Cookies: ein Sitzungscookie, das dich angemeldet hält, und gegebenenfalls ein Cookie zum Schutz vor gefälschten Anfragen. Die Sitzung endet 30 Minuten nach der letzten Nutzung oder wenn du dich abmeldest. Das Sitzungscookie bleibt auch nach dem Schließen des Browsers bis zu 30 Minuten gespeichert; melde dich auf geteilten Geräten deshalb ab. Wir verwenden kein Tracking, keine Analyse- oder Werbe-Cookies und laden keine Inhalte von fremden Servern.
 
 ## Lokale Kopie in deinem Browser
 
