@@ -50,7 +50,7 @@ export interface paths {
     };
     /**
      * Delete the account with all data and sessions
-     * @description Requires the password. All sessions of the account end; old sessions get 401 afterwards.
+     * @description Requires the password. All sessions of the account end; old sessions get 401 afterwards. Wrong passwords are limited per account, independently of the login lock.
      */
     delete: {
       parameters: {
@@ -78,6 +78,17 @@ export interface paths {
         400: components["responses"]["Validation"];
         401: components["responses"]["Unauthenticated"];
         403: components["responses"]["Forbidden"];
+        /** @description Five wrong passwords for deleting this account within 15 minutes, from any client address; deletion is refused for 15 minutes, even with the right password (code TOO_MANY_ATTEMPTS). Failed logins do not count here, and these failures do not count for the login. */
+        429: {
+          headers: {
+            /** @description Seconds until the next attempt is allowed. */
+            "Retry-After"?: number;
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
       };
     };
     options?: never;

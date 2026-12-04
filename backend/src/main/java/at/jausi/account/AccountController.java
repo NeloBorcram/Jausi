@@ -63,11 +63,23 @@ class AccountController {
     }
 
     @DeleteMapping("/account")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    void delete(@Valid @RequestBody PasswordConfirmation confirmation, HttpServletRequest request,
+    ResponseEntity<?> delete(@Valid @RequestBody PasswordConfirmation confirmation, HttpServletRequest request,
             HttpServletResponse response) {
         Account account = currentAccount.get();
-        accountService.delete(account, confirmation.password());
+        long retryAfter = loginAttempts.tryAcquireDeletion(account.getId());
+        if (retryAfter > 0) {
+            return ApiException.tooManyAttempts().toResponse(retryAfter);
+        }
+        try {
+            accountService.delete(account, confirmation.password());
+        } catch (WrongPasswordException exception) {
+            throw exception; // stays counted
+        } catch (RuntimeException exception) {
+            // Not a wrong password (e.g. the database is down): do not count it.
+            loginAttempts.cancelDeletion(account.getId());
+            throw exception;
+        }
+        loginAttempts.releaseDeletion(account.getId());
         try {
             accountService.endSessions(account.getEmail());
         } catch (RuntimeException exception) {
@@ -75,6 +87,7 @@ class AccountController {
             LOG.warn("Ending the sessions of a deleted account failed", exception);
         }
         sessionLogin.logout(request, response);
+        return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/session")

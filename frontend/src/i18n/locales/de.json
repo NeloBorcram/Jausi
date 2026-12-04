@@ -170,7 +170,7 @@
       "VALIDATION": "Bitte prüfe deine Eingaben.",
       "UNAUTHENTICATED": "Bitte melde dich an.",
       "LOGIN_FAILED": "E-Mail oder Passwort falsch",
-      "TOO_MANY_ATTEMPTS": "Zu viele Anmeldeversuche. Bitte später erneut versuchen.",
+      "TOO_MANY_ATTEMPTS": "Zu viele Versuche. Bitte später erneut versuchen.",
       "INTERNAL": "Auf dem Server ist ein Fehler aufgetreten. Bitte später erneut versuchen.",
       "FORBIDDEN": "Die Anfrage wurde abgelehnt. Bitte lade die Seite neu.",
       "NOT_FOUND": "Das gibt es nicht (mehr).",
