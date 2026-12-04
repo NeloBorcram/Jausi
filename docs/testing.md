@@ -65,7 +65,7 @@ Die 80 % sind Untergrenzen, damit Stories im Bau das Gate nicht brechen.
 | US-08 Passende Rezepte | 1–3 | FE `matching/matching.test.ts` (13 CSV-Fälle), `useMatching.test.ts`; E2E `matching.spec` › US-08 AK 1 und AK 3, `ux-matching.spec` | ✅ |
 | US-09 Fehlende Zutaten | 1–3 | FE `matching.test.ts`, `useMatching.test.ts`; E2E `offline.spec` › AK 1 prüft „alles da“ und „1 fehlt“ im Archiv; `ux-matching.spec` (AK 1–3) | ✅ |
 | US-23 Konto anlegen | 1–3 | BE `AccountRegistrationTest`; FE `account/useSession.test.ts`; E2E `pantry.spec` | ✅ |
-| US-24 Anmelden, abmelden | 1–4 | BE `SessionTest` (inkl. 30 Minuten Inaktivität), `AccountIsolationTest`; FE `useSession.test.ts`; E2E `account.spec`, `acceptance.spec` › US-24 AK 1 (zweiter Browserkontext), `ux-nav.spec`, `ux-status.spec` | ✅ |
+| US-24 Anmelden, abmelden | 1–4 | BE `SessionTest` (30 Minuten Inaktivität), `SessionCookie*Test`, `AccountIsolationTest`; FE `useSession.test.ts`; E2E `account.spec`, `acceptance.spec` › US-24 AK 1 (zweiter Browserkontext), `ux-nav.spec`, `ux-status.spec` | ✅ |
 | US-26 Konto löschen | 1–3 | BE `AccountDeletionTest`; FE `account/useAccountDeletion.test.ts`; E2E `account.spec` › account deletion | ✅ |
 | US-31 Datenschutz, Impressum | 1–3 | FE `legal/legal.test.ts`, `pages/legal/legalPages.test.ts`; AK 3 nur teilweise: Kontaktangaben sind fiktiv, die App ist nicht gehostet ([#36](https://github.com/NeloBorcram/Jausi/issues/36)) | 🟡 |
 | US-30 Offline lesen | 1–3 | FE `offline/offline{Fallback,Cache,Rules,Recheck}.test.ts` (Kopie, Hinweis, nur lesen, Löschen beim Abmelden, 7 Tage Höchstalter, Serverprüfung); E2E `offline.spec` (AK 1–3 im Flugmodus), `ux-status.spec` (AK 1–2) | ✅ |
