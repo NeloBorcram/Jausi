@@ -141,7 +141,7 @@ describe("pantry: showing (US-02)", () => {
     await pantry.load();
 
     expect(pantry.failure.value).toEqual({ kind: "offline" });
-    expect(errorText(pantry.failure.value!)).toBe("Keine Internetverbindung");
+    expect(errorText(pantry.failure.value!)).toBe("Keine Verbindung");
     expect(pantry.items.value.map((i) => i.name)).toEqual(["Reis"]);
     expect(pantry.isEmpty.value).toBe(false);
   });

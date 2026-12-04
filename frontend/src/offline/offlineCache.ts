@@ -6,7 +6,7 @@ import {
   setPendingLogoutStore,
   useSession,
 } from "../account/useSession";
-import type { ApiResult } from "../api/client";
+import { UNREACHABLE_STATUS, type ApiResult } from "../api/client";
 import type { PantryItem } from "../pantry/usePantry";
 import type { Recipe } from "../recipes/types";
 
@@ -68,9 +68,6 @@ let clock: (() => Date) | null = null;
 function now(): Date {
   return clock ? clock() : new Date();
 }
-
-/** Proxy answers when the backend is down or restarting; like no connection at all. */
-const UNREACHABLE_STATUS = new Set([502, 503, 504]);
 
 /** true when the server could not be reached, so the local copy may be shown. */
 export function isUnreachable(result: ApiResult<unknown>): boolean {

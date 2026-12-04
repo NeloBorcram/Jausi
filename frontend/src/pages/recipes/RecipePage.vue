@@ -2,7 +2,8 @@
 import { computed, onMounted, onUnmounted } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
-import { errorText } from "../../i18n";
+import WriteAlert from "../../components/WriteAlert.vue";
+import { alertText } from "../../i18n";
 import { useRecipeMatching } from "../../matching/useMatching";
 import {
   onReconnect,
@@ -19,6 +20,7 @@ const {
   failure,
   offlineSince,
   confirmingDelete,
+  deleteUnsent,
   load,
   askDelete,
   cancelDelete,
@@ -31,6 +33,10 @@ const shownSince = computed(
   () => offlineSince.value ?? matching.offlineSince.value,
 );
 useOfflineCopy(() => shownSince.value);
+// One message at most for the loads.
+const alert = computed(() =>
+  alertText(failure.value ?? matching.failure.value),
+);
 // A recipe that does not exist (or belongs to another account) gets its own view.
 const notFound = computed(
   () =>
@@ -90,14 +96,14 @@ async function remove(): Promise<void> {
     </p>
   </template>
   <template v-else>
-    <p v-if="failure" role="alert">{{ errorText(failure) }}</p>
-    <p v-if="matching.failure.value && !failure" role="alert">
-      {{ errorText(matching.failure.value) }}
-    </p>
+    <p v-if="alert" role="alert">{{ alert }}</p>
     <p>
       <RouterLink :to="{ name: 'archive' }">{{
         t("recipes.detail.back")
       }}</RouterLink>
+    </p>
+    <p v-if="failure?.kind === 'offline' && !recipe">
+      {{ t("offline.nothingStored") }}
     </p>
     <template v-if="recipe">
       <h1>{{ recipe.name }}</h1>
@@ -147,6 +153,9 @@ async function remove(): Promise<void> {
           {{ t("recipes.delete.no") }}
         </button>
       </div>
+      <WriteAlert v-if="deleteUnsent">
+        {{ alertText({ kind: "offline" }, "delete") }}
+      </WriteAlert>
     </template>
   </template>
 </template>

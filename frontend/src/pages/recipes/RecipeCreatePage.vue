@@ -3,7 +3,8 @@ import { nextTick, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
 import LeaveDialog from "../../components/LeaveDialog.vue";
-import { errorText } from "../../i18n";
+import WriteAlert from "../../components/WriteAlert.vue";
+import { alertText } from "../../i18n";
 import { writesBlocked } from "../../offline/offlineStatus";
 import RecipeIngredients from "./RecipeIngredients.vue";
 import { useLeaveGuard } from "../../recipes/useLeaveGuard";
@@ -42,9 +43,6 @@ async function submit(): Promise<void> {
 <template>
   <h1>{{ t("pages.recipeCreate.title") }}</h1>
   <form novalidate @submit.prevent="submit()">
-    <p v-if="form.failure.value" role="alert">
-      {{ errorText(form.failure.value) }}
-    </p>
     <p>
       <label for="recipe-name">{{ t("recipes.form.name") }}</label>
       <input
@@ -89,13 +87,23 @@ async function submit(): Promise<void> {
       {{ form.errorFor("instructions") }}
     </p>
 
+    <WriteAlert v-if="alertText(form.failure.value, 'save')">
+      {{ alertText(form.failure.value, "save") }}
+    </WriteAlert>
     <p>
-      <button type="submit" :disabled="form.saving.value || writesBlocked">
+      <button
+        type="submit"
+        :disabled="form.saving.value || writesBlocked"
+        :aria-describedby="writesBlocked ? 'write-blocked' : undefined"
+      >
         {{
           form.saving.value ? t("recipes.form.saving") : t("recipes.form.save")
         }}
       </button>
       <RouterLink :to="CANCEL">{{ t("recipes.form.cancel") }}</RouterLink>
+    </p>
+    <p v-if="writesBlocked" id="write-blocked" class="write-blocked">
+      {{ t("offline.writeBlocked") }}
     </p>
   </form>
   <LeaveDialog

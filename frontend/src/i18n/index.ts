@@ -44,6 +44,23 @@ export function errorText(result: FailedResult): string {
   return te(key) ? t(key) : t("errors.code.UNKNOWN");
 }
 
+/** A change that can fail without a connection. */
+export type WriteAction =
+  "save" | "add" | "delete" | "restore" | "login" | "register";
+
+/**
+ * Text for the alert of a failed request, or null for none. Without a connection only a
+ * change gets one (name its action); loads are covered by the offline badge (US-30).
+ */
+export function alertText(
+  failure: FailedResult | null | undefined,
+  action?: WriteAction,
+): string | null {
+  if (!failure) return null;
+  if (failure.kind !== "offline") return errorText(failure);
+  return action ? i18n.global.t(`offline.notDone.${action}`) : null;
+}
+
 /** Translated "field: reason" for one input error (NFR-04). */
 export function fieldErrorText(error: FieldError): string {
   const { t, te } = i18n.global;

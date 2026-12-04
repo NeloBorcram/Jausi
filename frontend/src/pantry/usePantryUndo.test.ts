@@ -183,7 +183,7 @@ describe("pantry: undo after removal (US-03)", () => {
     expect(names(pantry)).toEqual(["Reis", "Tomate"]);
   });
 
-  it("undo while offline is not possible: the item stays removed and the offer closes", async () => {
+  it("undo while offline fails: the item stays removed and the offer stays", async () => {
     const pantry = usePantry();
     await pantry.load();
     await pantry.remove(5);
@@ -193,7 +193,10 @@ describe("pantry: undo after removal (US-03)", () => {
 
     expect(pantry.failure.value).toEqual({ kind: "offline" });
     expect(names(pantry)).toEqual(["Reis", "Tomate"]);
-    expect(pantry.lastRemoved.value).toBeNull();
+    expect(pantry.lastRemoved.value).toEqual({
+      ingredientId: 5,
+      name: "Karotte",
+    });
   });
 
   it("a failed removal offers no undo", async () => {

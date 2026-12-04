@@ -44,3 +44,10 @@ export async function addIngredient(page: Page, name: string): Promise<void> {
   await page.getByRole("option", { name, exact: true }).first().waitFor();
   await input.press("Enter");
 }
+
+/** The offline badge in the page header (US-30). */
+export function offlineBadge(page: Page) {
+  return page.getByRole("banner").getByRole("button", {
+    name: "Keine Verbindung, nur lesen. Erklärung anzeigen",
+  });
+}

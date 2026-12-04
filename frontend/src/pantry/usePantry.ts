@@ -1,7 +1,8 @@
-import { computed, onScopeDispose, ref, type Ref } from "vue";
+import { computed, onScopeDispose, ref, watch, type Ref } from "vue";
 import { request, type ApiError, type ApiResult } from "../api/client";
 import type { components } from "../api/schema";
 import { isUnreachable, readPantry, savePantry } from "../offline/offlineCache";
+import { writesBlocked } from "../offline/offlineStatus";
 
 /** Pantry page logic (US-01 to US-03). */
 export type PantryItem = components["schemas"]["PantryItem"];
@@ -9,6 +10,12 @@ export type PantryItem = components["schemas"]["PantryItem"];
 /** Failed request, translated with errorText() from ../i18n. */
 export type PantryFailure =
   { kind: "offline" } | { kind: "error"; error: ApiError };
+
+/** A change that failed without a connection; its message stays until the next attempt. */
+export type UnsentChange = {
+  action: "add" | "delete" | "restore";
+  ingredientId: number;
+};
 
 export type Pantry = {
   /** Items in the order shown: alphabetical by name, as GET /pantry returns them. */
@@ -19,6 +26,8 @@ export type Pantry = {
   isEmpty: Ref<boolean>;
   /** Set when the last request failed; null otherwise. */
   failure: Ref<PantryFailure | null>;
+  /** Cleared by the next change, or by a reload showing that it did take effect. */
+  unsent: Ref<UnsentChange | null>;
   /** Time of the local copy shown while offline; null when the data is live. */
   offlineSince: Ref<Date | null>;
   load: () => Promise<void>;
@@ -62,6 +71,27 @@ export function usePantry(options: PantryOptions = {}): Pantry {
         : { kind: "error", error: result.error };
   }
 
+  const unsent = ref<UnsentChange | null>(null);
+
+  function failChange(
+    result: Extract<ApiResult<unknown>, { ok: false }>,
+    change: UnsentChange,
+  ): void {
+    fail(result);
+    if (result.kind === "offline") unsent.value = change;
+  }
+
+  /** A lost answer: the live list shows that the server did carry out the change. */
+  function settleUnsent(): void {
+    const change = unsent.value;
+    if (change === null) return;
+    const { action, ingredientId } = change;
+    const there = items.value.some((i) => i.ingredientId === ingredientId);
+    if (there === (action === "delete")) return;
+    unsent.value = null;
+    if (lastRemoved.value?.ingredientId === ingredientId) closeUndo();
+  }
+
   /**
    * After a successful change the live list is the newest state; a list based on the copy is not,
    * and neither is a list that was never loaded (it holds only the changed item).
@@ -100,6 +130,7 @@ export function usePantry(options: PantryOptions = {}): Pantry {
     failure.value = null;
     offlineSince.value = null;
     savePantry(result.data, new Date());
+    settleUnsent();
   }
 
   /** Changes run one after another, so a removal never overtakes an add that is still in flight. */
@@ -114,19 +145,24 @@ export function usePantry(options: PantryOptions = {}): Pantry {
     };
   }
 
-  async function addNow(ingredient: {
-    id: number;
-    name: string;
-  }): Promise<void> {
+  async function addNow(
+    ingredient: { id: number; name: string },
+    action: "add" | "restore" = "add",
+  ): Promise<void> {
+    unsent.value = null;
     const result = await request("put", "/pantry/{ingredientId}", {
       params: { ingredientId: ingredient.id },
     });
-    if (!result.ok) return fail(result);
+    if (!result.ok) {
+      return failChange(result, { action, ingredientId: ingredient.id });
+    }
     const others = items.value.filter(
       (item) => item.ingredientId !== result.data.ingredientId,
     );
     items.value = [...others, result.data].sort(byName);
     failure.value = null;
+    // Back in the pantry, however it was added: there is nothing left to undo.
+    if (lastRemoved.value?.ingredientId === ingredient.id) closeUndo();
     if (!loaded.value) {
       // The first load failed, so the list holds only this item: fetch the whole pantry now.
       const reloaded = await request("get", "/pantry");
@@ -148,26 +184,42 @@ export function usePantry(options: PantryOptions = {}): Pantry {
   const lastRemoved = ref<PantryItem | null>(null);
   let undoTimer: ReturnType<typeof setTimeout> | null = null;
 
-  function closeUndo(): void {
+  function stopUndoTimer(): void {
     if (undoTimer !== null) clearTimeout(undoTimer);
     undoTimer = null;
+  }
+  function startUndoTimer(): void {
+    stopUndoTimer();
+    undoTimer = setTimeout(closeUndo, undoTimeoutMs);
+  }
+  function closeUndo(): void {
+    stopUndoTimer();
     lastRemoved.value = null;
   }
   onScopeDispose(closeUndo);
+  // Nobody can undo without a connection: the offer waits and then gets its full time again.
+  watch(writesBlocked, (blocked) => {
+    if (lastRemoved.value === null) return;
+    if (blocked) stopUndoTimer();
+    else startUndoTimer();
+  });
 
   async function removeNow(ingredientId: number): Promise<void> {
+    unsent.value = null;
     const removed = items.value.find(
       (item) => item.ingredientId === ingredientId,
     );
     const result = await request("delete", "/pantry/{ingredientId}", {
       params: { ingredientId },
     });
-    if (!result.ok) return fail(result);
+    if (!result.ok) {
+      return failChange(result, { action: "delete", ingredientId });
+    }
     if (removed) {
       // A new removal replaces the offer and restarts the window.
       closeUndo();
       lastRemoved.value = removed;
-      undoTimer = setTimeout(closeUndo, undoTimeoutMs);
+      startUndoTimer();
     }
     items.value = items.value.filter(
       (item) => item.ingredientId !== ingredientId,
@@ -182,12 +234,19 @@ export function usePantry(options: PantryOptions = {}): Pantry {
   async function undoNow(item?: PantryItem): Promise<void> {
     const removed = item ?? lastRemoved.value;
     if (removed === null) return;
-    // Only the offer for this item closes; a later removal keeps its own offer.
-    if (lastRemoved.value?.ingredientId === removed.ingredientId) closeUndo();
-    await addNow({ id: removed.ingredientId, name: removed.name });
+    // This item's offer does not run out while the request is on its way. A later removal's
+    // offer keeps its own timer.
+    const offered = () =>
+      lastRemoved.value?.ingredientId === removed.ingredientId;
+    if (offered()) stopUndoTimer();
+    await addNow({ id: removed.ingredientId, name: removed.name }, "restore");
+    // A success closed the offer already; after a server error it closes too.
+    if (unsent.value === null && offered()) closeUndo();
   }
 
-  const add = inOrder(addNow);
+  const add = inOrder((ingredient: { id: number; name: string }) =>
+    addNow(ingredient),
+  );
   const remove = inOrder(removeNow);
   const undoRemove = inOrder(undoNow);
 
@@ -196,6 +255,7 @@ export function usePantry(options: PantryOptions = {}): Pantry {
     loaded,
     isEmpty,
     failure,
+    unsent,
     offlineSince,
     load,
     loading,
