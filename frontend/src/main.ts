@@ -5,7 +5,10 @@ import { clearSession, useSession } from "./account/useSession";
 import { onUnauthenticated } from "./api/client";
 import { i18n } from "./i18n";
 import { registerOfflineCleanup } from "./offline/offlineCache";
-import { listenForConnectionChanges } from "./offline/offlineStatus";
+import {
+  listenForConnectionChanges,
+  recheckWhileBlocked,
+} from "./offline/offlineStatus";
 import { createAppRouter } from "./router";
 import "./style.css";
 
@@ -41,6 +44,8 @@ onUnauthenticated(() => {
 registerOfflineCleanup();
 // The offline banner follows the browser's connection events without a page change.
 listenForConnectionChanges(window);
+// It also goes away once the server is reachable again, e.g. after a restart.
+recheckWhileBlocked(document);
 // Restores the signed-in state after a reload (US-24 AK 4).
 void session.load();
 
