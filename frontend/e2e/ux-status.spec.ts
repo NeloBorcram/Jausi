@@ -284,6 +284,32 @@ test.describe("finding 15: the banner follows the connection", () => {
     await expect(page.getByText("Reis", { exact: true })).toBeVisible();
     expect(page.url()).toBe(url);
   });
+
+  test("after a server outage the banner goes away without a user action", async ({
+    page,
+  }) => {
+    // The probe delay grows up to 30 s.
+    test.setTimeout(90_000);
+    await register(page, uniqueEmail());
+    await addIngredient(page, "Reis");
+    const remove = page.getByRole("button", { name: "Reis entfernen" });
+    await expect(remove).toBeEnabled();
+
+    // The server is gone while the browser stays online.
+    await page.route("**/api/**", (route) => route.abort("failed"));
+    await nav(page).getByRole("link", { name: "Rezepte" }).click();
+    await nav(page).getByRole("link", { name: "Vorrat" }).click();
+    await expect(offlineBanner(page)).toBeVisible();
+    await expectNotUsable(remove);
+    const url = page.url();
+
+    // The server is back; from here on the user does nothing.
+    await page.unroute("**/api/**");
+    await expect(offlineBanner(page)).toHaveCount(0, { timeout: 45_000 });
+    await expect(remove).toBeEnabled();
+    await expect(page.getByRole("combobox", { name: "Zutat" })).toBeEnabled();
+    expect(page.url()).toBe(url);
+  });
 });
 
 test.describe("finding 20: not found", () => {

@@ -91,3 +91,18 @@ export function onReconnect(reload: () => void | Promise<void>): () => void {
     reloads.delete(entry);
   };
 }
+
+/**
+ * While writes are blocked and the page is visible, probes the server so the banner goes
+ * away without a user action. Returns a function that stops it.
+ * Stub: not implemented yet.
+ */
+export function recheckWhileBlocked(
+  page: Pick<
+    Document,
+    "visibilityState" | "addEventListener" | "removeEventListener"
+  >,
+): () => void {
+  void page;
+  return () => {};
+}
