@@ -11,22 +11,35 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
+import org.springframework.dao.QueryTimeoutException;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import tools.jackson.databind.json.JsonMapper;
 
 import static at.jausi.support.TestAccount.credentials;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 
 /**
- * ADR-0007 applied to the password check of DELETE /api/account: it uses the same lock, counters and
- * thresholds as the login, so wrong passwords at either endpoint count together.
+ * The password check of DELETE /api/account has its own limit: five wrong passwords per account within
+ * 15 minutes, whatever the client address. It is independent of the login lock (ADR-0007).
  */
 @ApiTest
 class AccountDeletionThrottlingTest {
@@ -45,6 +58,7 @@ class AccountDeletionThrottlingTest {
 
     @LocalServerPort int port;
     @Autowired LoginThrottlingTest.MutableClock clock;
+    @MockitoSpyBean PasswordEncoder passwordEncoder;
 
     private static ApiResponse delete(TestAccount account, String password) {
         return account.client().delete("/api/account", Map.of("password", password));
@@ -118,35 +132,41 @@ class AccountDeletionThrottlingTest {
     }
 
     @Test
-    void failedLoginsAlsoBlockDeletion() {
+    void failedLoginsDoNotBlockDeletion() {
         TestAccount account = TestAccount.register(port);
         failLogins(account, 5);
+        assertThat(login(account.email(), account.password()).status()).as("login is locked").isEqualTo(429);
 
-        assertBlocked(delete(account, account.password()));
-        assertAccountAndSessionKept(account);
+        ApiResponse response = delete(account, account.password());
+
+        assertThat(response.status()).as(response.toString()).isEqualTo(204);
     }
 
     @Test
-    void failedDeletionPasswordsAlsoBlockLogin() {
+    void failedDeletionPasswordsDoNotBlockLogin() {
         TestAccount account = TestAccount.register(port);
         failDeletions(account, 5);
-
-        assertBlocked(login(account.email(), account.password()));
-    }
-
-    @Test
-    void loginAndDeletionFailuresCountTogether() {
-        TestAccount account = TestAccount.register(port);
-        failLogins(account, 3);
-        failDeletions(account, 2);
-
         assertBlocked(delete(account, account.password()));
+
+        ApiResponse response = login(account.email(), account.password());
+
+        assertThat(response.status()).as(response.toString()).isEqualTo(200);
     }
 
     @Test
-    void twentyWrongPasswordsFromDifferentAddressesBlockDeletionForEveryAddress() {
+    void failedLoginsAndFailedDeletionsAreNotAddedUp() {
         TestAccount account = TestAccount.register(port);
-        for (int i = 1; i <= 20; i++) {
+        failLogins(account, 4);
+        failDeletions(account, 4);
+
+        assertThat(login(account.email(), account.password()).status()).as("login").isEqualTo(200);
+        assertThat(delete(account, account.password()).status()).as("deletion").isEqualTo(204);
+    }
+
+    @Test
+    void theLimitCountsPerAccountAcrossClientAddresses() {
+        TestAccount account = TestAccount.register(port);
+        for (int i = 1; i <= 5; i++) {
             assertWrongPassword(deleteFrom("203.0.113." + i, account, WRONG));
         }
 
@@ -155,17 +175,82 @@ class AccountDeletionThrottlingTest {
     }
 
     @Test
+    void wrongPasswordsOlderThanFifteenMinutesDoNotCount() {
+        TestAccount account = TestAccount.register(port);
+        failDeletions(account, 4);
+        clock.advance(WINDOW.plusSeconds(1));
+        failDeletions(account, 4);
+
+        ApiResponse response = delete(account, account.password());
+
+        assertThat(response.status()).as(response.toString()).isEqualTo(204);
+    }
+
+    @Test
+    void thirtyConcurrentWrongPasswordsLetAtMostFiveChecksThrough() throws Exception {
+        TestAccount account = TestAccount.register(port);
+        int requests = 30;
+        ExecutorService pool = Executors.newFixedThreadPool(requests);
+        CountDownLatch start = new CountDownLatch(1);
+        List<Future<ApiResponse>> results = new ArrayList<>();
+        try {
+            for (int i = 0; i < requests; i++) {
+                ApiClient client = account.client().copy();
+                Callable<ApiResponse> attempt = () -> {
+                    start.await();
+                    return client.delete("/api/account", Map.of("password", WRONG));
+                };
+                results.add(pool.submit(attempt));
+            }
+            start.countDown();
+            int checked = 0;
+            int blocked = 0;
+            for (Future<ApiResponse> result : results) {
+                ApiResponse response = result.get();
+                if (response.status() == 400) {
+                    checked++;
+                } else if (response.status() == 429) {
+                    blocked++;
+                }
+            }
+            assertThat(checked).as("password checks that got through").isBetween(1, 5);
+            assertThat(checked + blocked).as("every answer is 400 or 429").isEqualTo(requests);
+        } finally {
+            pool.shutdownNow();
+        }
+    }
+
+    @Test
+    void infrastructureErrorsDuringThePasswordCheckAreNotCounted() {
+        TestAccount account = TestAccount.register(port);
+        Mockito.doThrow(new QueryTimeoutException("database unavailable"))
+            .when(passwordEncoder).matches(any(), anyString());
+        try {
+            for (int i = 0; i < 6; i++) {
+                ApiResponse response = delete(account, account.password());
+                assertThat(response.status()).as("error %d: %s", i + 1, response).isEqualTo(500);
+            }
+        } finally {
+            Mockito.reset(passwordEncoder);
+        }
+
+        ApiResponse response = delete(account, account.password());
+
+        assertThat(response.status()).as(response.toString()).isEqualTo(204);
+    }
+
+    @Test
     void aSuccessfulDeletionIsNotCountedAsAFailure() {
         TestAccount account = TestAccount.register(port);
         failDeletions(account, 4);
         assertThat(delete(account, account.password()).status()).isEqualTo(204);
-        ApiResponse again = new ApiClient(port).post("/api/account",
-            credentials(account.email(), account.password()));
+        ApiClient client = new ApiClient(port);
+        ApiResponse again = client.post("/api/account", credentials(account.email(), account.password()));
         assertThat(again.status()).as(again.toString()).isEqualTo(201);
 
-        ApiResponse response = login(account.email(), account.password());
+        ApiResponse response = client.delete("/api/account", Map.of("password", account.password()));
 
-        assertThat(response.status()).as(response.toString()).isEqualTo(200);
+        assertThat(response.status()).as(response.toString()).isEqualTo(204);
     }
 
     @Test
