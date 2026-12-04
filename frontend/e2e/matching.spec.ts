@@ -20,7 +20,9 @@ async function createRecipe(
 async function fillPantry(page: Page, ingredients: string[]): Promise<void> {
   for (const ingredient of ingredients) await addIngredient(page, ingredient);
   await expect(
-    page.getByRole("list", { name: "Zutaten im Vorrat" }).getByRole("listitem"),
+    page
+      .getByRole("group", { name: "Zutaten im Vorrat" })
+      .getByRole("listitem"),
   ).toHaveCount(ingredients.length);
 }
 

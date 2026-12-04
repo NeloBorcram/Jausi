@@ -9,9 +9,9 @@ test("register, fill the pantry and find it sorted after reload (US-01, US-02)",
 
   await addIngredient(page, "Tomate");
   await addIngredient(page, "Reis");
-  const list = page.getByRole("list", { name: "Zutaten im Vorrat" });
-  await expect(list.getByRole("listitem")).toHaveText([/Reis/, /Tomate/]);
+  const pantry = page.getByRole("group", { name: "Zutaten im Vorrat" });
+  await expect(pantry.getByRole("listitem")).toHaveText([/Reis/, /Tomate/]);
 
   await page.reload();
-  await expect(list.getByRole("listitem")).toHaveText([/Reis/, /Tomate/]);
+  await expect(pantry.getByRole("listitem")).toHaveText([/Reis/, /Tomate/]);
 });

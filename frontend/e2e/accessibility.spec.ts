@@ -39,7 +39,7 @@ test("app pages have no serious accessibility violations (NFR-10)", async ({
   await register(page, uniqueEmail());
   await addIngredient(page, "Reis");
   await expect(
-    page.getByRole("list", { name: "Zutaten im Vorrat" }),
+    page.getByRole("group", { name: "Zutaten im Vorrat" }),
   ).toBeVisible();
   await scan(page, "pantry");
 

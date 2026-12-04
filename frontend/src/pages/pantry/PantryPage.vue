@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, onMounted, onUnmounted, ref } from "vue";
+import { computed, nextTick, onMounted, onUnmounted, ref, useId } from "vue";
 import { useI18n } from "vue-i18n";
 import IngredientInput from "../../components/IngredientInput.vue";
 import { errorText } from "../../i18n";
@@ -8,6 +8,7 @@ import {
   useOfflineCopy,
   writesBlocked,
 } from "../../offline/offlineStatus";
+import { groupByLetter } from "../../pantry/groupByLetter";
 import { usePantry, type PantryItem } from "../../pantry/usePantry";
 
 const { t } = useI18n();
@@ -32,23 +33,25 @@ onMounted(load);
 onUnmounted(onReconnect(load));
 
 const addField = ref<{ $el: HTMLElement } | null>(null);
-const chipList = ref<HTMLElement | null>(null);
+const list = ref<HTMLElement | null>(null);
+const headingId = useId();
+const groups = computed(() => groupByLetter(items.value));
+/** The items in the order they appear on screen, across all letter groups. */
+const shown = computed(() => groups.value.flatMap((group) => group.items));
 
-function chipButton(ingredientId: number): HTMLElement | null | undefined {
-  return chipList.value?.querySelector(
-    `[data-ingredient-id="${ingredientId}"]`,
-  );
+function removeButton(ingredientId: number): HTMLElement | null | undefined {
+  return list.value?.querySelector(`[data-ingredient-id="${ingredientId}"]`);
 }
 
-/** Keeps the keyboard position after a chip disappears or returns: the next chip, else the previous. */
+/** Keeps the keyboard position after a row disappears: the next row, else the previous. */
 async function removeAndFocus(ingredientId: number): Promise<void> {
-  const index = items.value.findIndex((i) => i.ingredientId === ingredientId);
+  const index = shown.value.findIndex((i) => i.ingredientId === ingredientId);
   await remove(ingredientId);
   if (items.value.some((i) => i.ingredientId === ingredientId)) return;
   await nextTick();
-  // The next chip now sits at the removed one's index; after the last chip that is the previous one.
-  const target = items.value[Math.min(index, items.value.length - 1)];
-  const button = target ? chipButton(target.ingredientId) : null;
+  // The next row now sits at the removed one's index; after the last row that is the previous one.
+  const target = shown.value[Math.min(index, shown.value.length - 1)];
+  const button = target ? removeButton(target.ingredientId) : null;
   (button ?? addField.value?.$el.querySelector("input"))?.focus();
 }
 
@@ -66,7 +69,7 @@ function alreadyThere(ingredient: { id: number; name: string }) {
 async function undoAndFocus(item: PantryItem): Promise<void> {
   await undoRemove(item);
   await nextTick();
-  const button = chipButton(item.ingredientId);
+  const button = removeButton(item.ingredientId);
   (button ?? addField.value?.$el.querySelector("input"))?.focus();
 }
 </script>
@@ -92,18 +95,32 @@ async function undoAndFocus(item: PantryItem): Promise<void> {
   </template>
   <template v-else-if="items.length">
     <p class="pantry-count">{{ t("pantry.count", items.length) }}</p>
-    <ul ref="chipList" :aria-label="t('pantry.list')" class="pantry-chips">
-      <li v-for="item in items" :key="item.ingredientId" class="pantry-chip">
-        <span>{{ item.name }}</span>
-        <button
-          v-if="!writesBlocked"
-          type="button"
-          :data-ingredient-id="item.ingredientId"
-          :aria-label="t('pantry.remove', { name: item.name })"
-          @click="removeAndFocus(item.ingredientId)"
-        ></button>
-      </li>
-    </ul>
+    <div ref="list" role="group" :aria-label="t('pantry.list')">
+      <template v-for="group in groups" :key="group.letter">
+        <h2 :id="`${headingId}-${group.letter}`" class="pantry-letter">
+          {{ group.letter }}
+        </h2>
+        <ul
+          :aria-labelledby="`${headingId}-${group.letter}`"
+          class="pantry-rows"
+        >
+          <li
+            v-for="item in group.items"
+            :key="item.ingredientId"
+            class="pantry-row"
+          >
+            <span>{{ item.name }}</span>
+            <button
+              v-if="!writesBlocked"
+              type="button"
+              :data-ingredient-id="item.ingredientId"
+              :aria-label="t('pantry.remove', { name: item.name })"
+              @click="removeAndFocus(item.ingredientId)"
+            ></button>
+          </li>
+        </ul>
+      </template>
+    </div>
   </template>
   <!-- Permanent live region: only its text changes, so screen readers announce the removal. -->
   <div
@@ -136,43 +153,49 @@ async function undoAndFocus(item: PantryItem): Promise<void> {
   color: var(--text-muted);
   font-size: 0.95rem;
 }
-.pantry-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
+.pantry-letter {
+  margin: var(--space-3) 0 var(--space-1);
+  color: var(--violet);
+  font-size: 0.85rem;
+}
+.pantry-rows {
   margin: 0;
   padding: 0;
   list-style: none;
-}
-.pantry-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  min-height: 44px;
-  padding-left: var(--space-3);
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: var(--radius);
   background: var(--surface);
 }
-/* Without a remove button (offline) the name needs the same space on the right as on the left. */
-.pantry-chip span:last-child {
-  margin-right: var(--space-3);
-}
-.pantry-chip button {
-  display: inline-flex;
+.pantry-row {
+  display: flex;
   align-items: center;
-  justify-content: center;
-  min-width: 44px;
+  justify-content: space-between;
+  min-height: 44px;
+  padding-left: var(--space-3);
+}
+/* Rows without a remove button (offline) need the right inset the button would otherwise provide. */
+.pantry-row:not(:has(> button)) {
+  padding-right: var(--space-3);
+}
+.pantry-row + .pantry-row {
+  border-top: 1px solid var(--border);
+}
+.pantry-row span {
+  min-width: 0;
+}
+.pantry-row button {
+  flex: none;
+  width: 44px;
+  height: 44px;
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: 999px;
   background: transparent;
   color: var(--text-muted);
   font-size: 1.4rem;
   line-height: 1;
 }
-.pantry-chip button::before {
+.pantry-row button::before {
   content: "\d7";
 }
 /* Phones: keep the bar above the fixed navigation. */
