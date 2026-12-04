@@ -247,7 +247,7 @@ test("'hinzugefügt' is announced only after the pantry saved the ingredient", a
   await page.route("**/api/pantry/*", (route) =>
     route.request().method() === "PUT"
       ? route.fulfill({
-          status: 503,
+          status: 500,
           contentType: "application/json",
           body: "{}",
         })
