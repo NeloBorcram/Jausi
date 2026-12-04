@@ -184,10 +184,13 @@ test("a failed undo keeps the offer so it can be tapped again", async ({
   await undo(page).click();
 
   await expectMessage(page, NOT_RESTORED);
+  // Stay offline, so the recheck fails too, for longer than the usual undo window of 5 s.
+  const down = (route: Route) => route.abort("failed");
+  await page.route("**/api/**", down);
+  await page.waitForTimeout(6000);
+  await page.unroute("**/api/**", down);
   await restore();
   await reconnected(page);
-  // Longer than the usual undo window of 5 s.
-  await page.waitForTimeout(6000);
   await expectMessage(page, NOT_RESTORED);
   await undo(page).click();
   await expect(pantryRows(page)).toHaveText([/Reis/]);
