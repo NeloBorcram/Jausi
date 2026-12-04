@@ -417,6 +417,67 @@ test.describe("rows at 360 x 800", () => {
   });
 });
 
+// Below 1024 px the main navigation is fixed at the bottom. In a list longer than the screen the
+// sticky undo bar must stay fully above it, otherwise a tap on "Rückgängig" hits the navigation.
+
+const LONG_LIST = [
+  "Tomate",
+  "Erdäpfel",
+  "Zwiebel",
+  "Knoblauch",
+  "Karotte",
+  "Paprika",
+  "Gurke",
+  "Zucchini",
+  "Melanzani",
+  "Kürbis",
+  "Brokkoli",
+  "Karfiol",
+  "Spinat",
+  "Mangold",
+  "Lauch",
+  "Sellerie",
+  "Fenchel",
+  "Spargel",
+];
+
+for (const viewport of [
+  { width: 360, height: 780 },
+  { width: 320, height: 640 },
+  { width: 640, height: 400 },
+]) {
+  test.describe(`undo bar at ${viewport.width} x ${viewport.height}`, () => {
+    test.use({ viewport });
+
+    test("in a long list the bar is above the navigation and a click on Rückgängig restores", async ({
+      page,
+    }) => {
+      await pantryWith(page, LONG_LIST);
+      await expect(rows(page)).toHaveCount(LONG_LIST.length);
+      // Brokkoli is the first row of the sorted list, so the end of the list stays off screen.
+      await removeButton(page, "Brokkoli").click();
+      await expect(rows(page)).toHaveCount(LONG_LIST.length - 1);
+      const undo = undoBar(page).getByRole("button", { name: "Rückgängig" });
+      await expect(undo).toBeVisible();
+
+      const barBox = (await undoBar(page).boundingBox())!;
+      const navBox = (await mainNav(page).boundingBox())!;
+      expect
+        .soft(barBox.y + barBox.height, "bar bottom <= navigation top")
+        .toBeLessThanOrEqual(navBox.y);
+
+      // A raw click at the button's centre hits whatever is on top there, as a finger would.
+      // locator.click() would instead scroll or wait until nothing covers the button.
+      const box = (await undo.boundingBox())!;
+      await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+
+      await expect(page).not.toHaveURL(/\/recipes/);
+      await expect(row(page, "Brokkoli")).toHaveCount(1);
+      await expect(rows(page)).toHaveCount(LONG_LIST.length);
+    });
+  });
+}
+
 test("'ist schon im Vorrat' disappears after removing an ingredient", async ({
   page,
 }) => {
