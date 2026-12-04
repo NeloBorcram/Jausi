@@ -137,6 +137,20 @@ a {
   .app-footer.app-footer--above-bar {
     padding-bottom: calc(1rem + 56px + env(safe-area-inset-bottom));
   }
+  /* Scrolling to a focused control stops above the fixed bar (WCAG 2.4.11). */
+  html:has(.main-nav--bar) {
+    scroll-padding-top: var(--space-2);
+    scroll-padding-bottom: calc(
+      56px + var(--space-2) + env(safe-area-inset-bottom)
+    );
+  }
+  /* The undo bar sits above the navigation: its gap and height (about 60px) come on top. */
+  html:has(.undo-bar) {
+    scroll-padding-bottom: calc(
+      56px + var(--space-3) + 60px + var(--space-2) +
+        env(safe-area-inset-bottom)
+    );
+  }
 }
 /* Desktop: icons stay next to the label in the header. */
 @media (min-width: 1024px) {
