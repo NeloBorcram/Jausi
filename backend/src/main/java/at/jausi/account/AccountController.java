@@ -86,16 +86,16 @@ class AccountController {
             // Never an account; do not keep state for it and do not call the authentication manager.
             throw loginFailed();
         }
+        // BCrypt only accepts 72 bytes; longer passwords can never be correct (see Credentials).
+        // No password is checked, so the attempt is not counted.
+        if (password == null || password.length() > MAX_PASSWORD_BYTES
+                || password.getBytes(StandardCharsets.UTF_8).length > MAX_PASSWORD_BYTES) {
+            throw loginFailed();
+        }
         String ip = request.getRemoteAddr();
         long retryAfter = loginAttempts.tryAcquire(email, ip);
         if (retryAfter > 0) {
             return ApiException.tooManyAttempts().toResponse(retryAfter);
-        }
-        // BCrypt only accepts 72 bytes; longer passwords can never be correct (see Credentials).
-        // The reservation made above stays counted as a failure.
-        if (password == null || password.length() > MAX_PASSWORD_BYTES
-                || password.getBytes(StandardCharsets.UTF_8).length > MAX_PASSWORD_BYTES) {
-            throw loginFailed();
         }
         try {
             String name = sessionLogin.login(email, password, request, response).getName();

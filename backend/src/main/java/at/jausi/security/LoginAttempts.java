@@ -25,13 +25,16 @@ import org.springframework.stereotype.Component;
  * (default {@value #DEFAULT_MAX_ENTRIES}). When the per-client map is full, only the per-e-mail
  * counter applies to new clients. When the per-e-mail map is full, logins for e-mails that are
  * not tracked yet are refused (fail closed) until entries expire.
- * Callers must pass e-mails of at most 254 characters, which bounds the key size.
+ * Callers must pass e-mails of at most 254 characters; client addresses are cut to
+ * {@value #MAX_ADDRESS_LENGTH} characters. Together this bounds the key size.
  */
 @Component
 public class LoginAttempts {
     static final int MAX_PER_CLIENT = 5;
     static final int MAX_PER_EMAIL = 20;
     static final int DEFAULT_MAX_ENTRIES = 100_000;
+    /** Longest textual form of an IP address. */
+    private static final int MAX_ADDRESS_LENGTH = 45;
     static final Duration WINDOW = Duration.ofMinutes(15);
     private static final Duration SWEEP_INTERVAL = Duration.ofMinutes(1);
     /** While the per-e-mail store is full, it is swept at most this often. */
@@ -67,7 +70,7 @@ public class LoginAttempts {
     public long tryAcquire(String email, String clientIp) {
         Instant now = clock.instant();
         sweepIfDue(now);
-        String clientKey = email + '\n' + clientIp;
+        String clientKey = clientKey(email, clientIp);
         long clientRetry = reserve(perClient, clientKey, MAX_PER_CLIENT, now);
         if (clientRetry > 0) {
             // Not counted against the per-e-mail limit: refused attempts do not use it up.
@@ -91,14 +94,18 @@ public class LoginAttempts {
 
     /** Gives the reservation back after a successful login: the client's failures are forgotten. */
     public void release(String email, String clientIp) {
-        perClient.remove(email + '\n' + clientIp);
+        perClient.remove(clientKey(email, clientIp));
         popLast(perEmail, email, MAX_PER_EMAIL);
     }
 
     /** Gives back exactly one reservation (the attempt was not a wrong password, e.g. an outage). */
     public void cancel(String email, String clientIp) {
-        popLast(perClient, email + '\n' + clientIp, MAX_PER_CLIENT);
+        popLast(perClient, clientKey(email, clientIp), MAX_PER_CLIENT);
         popLast(perEmail, email, MAX_PER_EMAIL);
+    }
+
+    private static String clientKey(String email, String clientIp) {
+        return email + '\n' + clientIp.substring(0, Math.min(clientIp.length(), MAX_ADDRESS_LENGTH));
     }
 
     /** Number of stored throttle entries (for tests). */
