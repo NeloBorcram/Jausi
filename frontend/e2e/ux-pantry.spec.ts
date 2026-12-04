@@ -491,3 +491,74 @@ test("'ist schon im Vorrat' disappears after removing an ingredient", async ({
   await expect(rows(page)).toHaveText([/Reis/]);
   await expect(refused).toHaveCount(0);
 });
+
+// WCAG 2.4.11 (focus not obscured): a button focused with Tab must never lie entirely behind the
+// fixed bottom navigation or the sticky undo bar.
+
+/** True if no sampled point of the focused element is on top, i.e. it is entirely hidden. */
+async function focusedIsHidden(page: Page): Promise<boolean> {
+  return page.evaluate(() => {
+    const element = document.activeElement!;
+    const { left, top, width, height } = element.getBoundingClientRect();
+    const steps = [0.05, 0.25, 0.5, 0.75, 0.95];
+    return !steps.some((x) =>
+      steps.some(
+        (y) =>
+          document.elementFromPoint(left + width * x, top + height * y) ===
+          element,
+      ),
+    );
+  });
+}
+
+/** Presses Tab once per name and returns the names whose focused remove button is hidden. */
+async function hiddenWhileTabbing(
+  page: Page,
+  names: string[],
+): Promise<string[]> {
+  const hidden: string[] = [];
+  for (const name of names) {
+    await page.keyboard.press("Tab");
+    // Exact: "Lauch entfernen" is also part of "Knoblauch entfernen".
+    await expect(
+      page.getByRole("button", { name: `${name} entfernen`, exact: true }),
+    ).toBeFocused();
+    if (await focusedIsHidden(page)) hidden.push(name);
+  }
+  return hidden;
+}
+
+test.describe("keyboard focus at 360 x 780", () => {
+  test.use({ viewport: { width: 360, height: 780 } });
+  const sorted = [...LONG_LIST].sort((a, b) => a.localeCompare(b, "de"));
+
+  test("tabbing through a long list never hides the focused remove button behind the navigation", async ({
+    page,
+  }) => {
+    await pantryWith(page, LONG_LIST);
+    await expect(rows(page)).toHaveCount(LONG_LIST.length);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await removeButton(page, sorted[0]!).focus();
+
+    expect(await hiddenWhileTabbing(page, sorted.slice(1))).toEqual([]);
+  });
+
+  test("tabbing with the undo bar visible never hides the focused remove button", async ({
+    page,
+  }) => {
+    await page.clock.install();
+    await pantryWith(page, LONG_LIST);
+    await expect(rows(page)).toHaveCount(LONG_LIST.length);
+    // Removing the first row moves the focus to the next one, at the top of the list.
+    await removeButton(page, sorted[0]!).click();
+    await expect(removeButton(page, sorted[1]!)).toBeFocused();
+    // Stop the clock so that the bar cannot time out while tabbing.
+    await page.clock.pauseAt(await page.evaluate(() => Date.now() + 100));
+    await expect(undoBar(page)).toBeVisible();
+
+    const hidden = await hiddenWhileTabbing(page, sorted.slice(2));
+
+    await expect(undoBar(page)).toBeVisible();
+    expect(hidden).toEqual([]);
+  });
+});
