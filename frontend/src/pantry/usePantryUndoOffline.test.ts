@@ -12,6 +12,7 @@ import { usePantry } from "./usePantry";
 
 const KAROTTE = { ingredientId: 5, name: "Karotte" };
 const TOMATE = { ingredientId: 1, name: "Tomate" };
+const MEHL = { ingredientId: 9, name: "Mehl" };
 
 const fetchMock = vi.fn<typeof fetch>();
 let stored: (typeof KAROTTE)[];
@@ -37,7 +38,7 @@ beforeEach(() => {
       stored = stored.filter((i) => i.ingredientId !== id);
       return new Response(null, { status: 204 });
     }
-    const known = [KAROTTE, TOMATE].find((i) => i.ingredientId === id)!;
+    const known = [KAROTTE, TOMATE, MEHL].find((i) => i.ingredientId === id)!;
     stored = [...stored.filter((i) => i.ingredientId !== id), known];
     return Response.json(known);
   });
@@ -98,6 +99,46 @@ describe("undo offer after a failed offline undo", () => {
     expect(pantry.lastRemoved.value).toBeNull();
     expect(pantry.unsent.value).toBeNull();
   });
+});
+
+describe("leftover message of a failed change", () => {
+  async function pantryWithFailedRemove() {
+    const pantry = usePantry();
+    await pantry.load();
+    online = false;
+    await pantry.remove(KAROTTE.ingredientId);
+    expect(pantry.unsent.value?.action).toBe("delete");
+    return pantry;
+  }
+
+  for (const [failed, prepare] of [
+    ["restore", pantryWithFailedUndo],
+    ["delete", pantryWithFailedRemove],
+  ] as const) {
+    for (const [next, change] of [
+      [
+        "add",
+        (pantry: ReturnType<typeof usePantry>) =>
+          pantry.add({ id: MEHL.ingredientId, name: MEHL.name }),
+      ],
+      [
+        "removal",
+        (pantry: ReturnType<typeof usePantry>) =>
+          pantry.remove(TOMATE.ingredientId),
+      ],
+    ] as const) {
+      it(`of a ${failed} disappears on the next ${next}`, async () => {
+        const pantry = await prepare();
+        await reconnect(pantry);
+        await vi.advanceTimersByTimeAsync(10_000);
+        expect(pantry.unsent.value?.action).toBe(failed);
+
+        await change(pantry);
+
+        expect(pantry.unsent.value).toBeNull();
+      });
+    }
+  }
 });
 
 describe("undo tapped while another removal is in flight", () => {

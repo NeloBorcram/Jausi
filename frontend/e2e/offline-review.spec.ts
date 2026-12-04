@@ -13,18 +13,22 @@ import {
   uniqueEmail,
 } from "./helpers";
 
-// US-30, UX review of the offline behaviour (findings P1 to P5).
+// US-30, UX review of the offline behaviour (findings P1 to P5) and its rework.
 
 const NOT_LOGGED_IN = "Nicht angemeldet – keine Verbindung.";
 const NOT_REGISTERED = "Konto nicht angelegt – keine Verbindung.";
 const NOT_SAVED = "Nicht gespeichert – keine Verbindung.";
 const NOT_DELETED = "Nicht gelöscht – keine Verbindung.";
 const NOTHING_STORED = "Keine Verbindung. Hier ist noch nichts gespeichert.";
+const NOT_RESTORED = "Nicht wiederhergestellt – keine Verbindung.";
+const SOMETHING_WRONG =
+  "Etwas ist schiefgelaufen. Bitte versuche es später erneut.";
 
 const API = "**/api/**";
 const dropped = (route: Route) => route.abort("failed");
-const badGateway = (route: Route) =>
-  route.fulfill({ status: 502, body: "<html>Bad Gateway</html>" });
+const proxy = (status: number) => (route: Route) =>
+  route.fulfill({ status, body: "<html>Proxy error</html>" });
+const badGateway = proxy(502);
 
 function mainNav(page: Page) {
   return page.getByRole("navigation", { name: "Hauptnavigation" });
@@ -196,33 +200,46 @@ test("P4: the undo offer survives 15 s of browser offline before it is tapped", 
   ).toHaveText([/Reis/]);
 });
 
+type Place = "pantry" | "recipes" | "recipe detail" | "recipe edit";
+
+/** Creates data, then opens the place with a failing API and without a local copy. */
+async function coldStart(
+  page: Page,
+  place: Place,
+  failure: (route: Route) => Promise<void>,
+): Promise<void> {
+  await register(page, uniqueEmail());
+  await addIngredient(page, "Reis");
+  await page.goto("/recipes/new");
+  await page.getByLabel("Name", { exact: true }).fill("Reisgericht");
+  await addIngredient(page, "Reis");
+  await page.getByLabel("Zubereitung").fill("Kochen.");
+  await page.getByRole("button", { name: "Speichern" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Reisgericht", level: 1 }),
+  ).toBeVisible();
+  const detail = new URL(page.url()).pathname;
+  const path = {
+    pantry: "/pantry",
+    recipes: "/recipes",
+    "recipe detail": detail,
+    "recipe edit": `${detail}/edit`,
+  }[place];
+
+  await page.route(API, failure);
+  await page.evaluate(() => {
+    for (const key of Object.keys(localStorage)) {
+      if (key.startsWith("jausi.offline.")) localStorage.removeItem(key);
+    }
+  });
+  await page.goto(path);
+}
+
 for (const place of ["pantry", "recipes", "recipe detail"] as const) {
   test(`P5: a cold start of the ${place} without a local copy says that nothing is stored`, async ({
     page,
   }) => {
-    await register(page, uniqueEmail());
-    await addIngredient(page, "Reis");
-    await page.goto("/recipes/new");
-    await page.getByLabel("Name", { exact: true }).fill("Reisgericht");
-    await addIngredient(page, "Reis");
-    await page.getByLabel("Zubereitung").fill("Kochen.");
-    await page.getByRole("button", { name: "Speichern" }).click();
-    await expect(
-      page.getByRole("heading", { name: "Reisgericht", level: 1 }),
-    ).toBeVisible();
-    const path = {
-      pantry: "/pantry",
-      recipes: "/recipes",
-      "recipe detail": new URL(page.url()).pathname,
-    }[place];
-
-    await page.route(API, dropped);
-    await page.evaluate(() => {
-      for (const key of Object.keys(localStorage)) {
-        if (key.startsWith("jausi.offline.")) localStorage.removeItem(key);
-      }
-    });
-    await page.goto(path);
+    await coldStart(page, place, dropped);
 
     const notice = page.getByRole("main").getByText(NOTHING_STORED);
     await expect(notice).toBeVisible();
@@ -234,5 +251,88 @@ for (const place of ["pantry", "recipes", "recipe detail"] as const) {
       timeout: 20_000,
     });
     await expect(notice).toHaveCount(0);
+  });
+}
+
+test("rework: a recipe edit opened cold while offline says so, and shows the form after reconnect", async ({
+  page,
+}) => {
+  await coldStart(page, "recipe edit", dropped);
+
+  const notice = page.getByRole("main").getByText(NOTHING_STORED);
+  await expect(notice).toBeVisible();
+  await expect(page.getByRole("alert")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Speichern" })).toHaveCount(0);
+
+  await page.unroute(API, dropped);
+  await expect(page.getByLabel("Name", { exact: true })).toHaveValue(
+    "Reisgericht",
+    { timeout: 20_000 },
+  );
+  await expect(notice).toHaveCount(0);
+});
+
+for (const status of [502, 503]) {
+  for (const place of ["pantry", "recipes", "recipe detail"] as const) {
+    test(`rework: a cold start of the ${place} with HTTP ${status} says that nothing is stored and offers a retry`, async ({
+      page,
+    }) => {
+      const failure = proxy(status);
+      await coldStart(page, place, failure);
+
+      const main = page.getByRole("main");
+      const notice = main.getByText(NOTHING_STORED);
+      await expect(notice).toBeVisible();
+      await expect(page.getByText(SOMETHING_WRONG)).toHaveCount(0);
+      await expect(page.getByRole("alert")).toHaveCount(0);
+      const retry = main.getByRole("button", { name: "Erneut versuchen" });
+      await expect(retry).toBeVisible();
+
+      await page.unroute(API, failure);
+      await retry.click();
+
+      await expect(main.getByText(/Reis/).first()).toBeVisible();
+      await expect(notice).toHaveCount(0);
+      await expect(retry).toHaveCount(0);
+    });
+  }
+}
+
+for (const place of ["pantry", "recipes", "recipe detail"] as const) {
+  test(`rework: a cold start of the ${place} with HTTP 500 keeps the generic error`, async ({
+    page,
+  }) => {
+    await coldStart(page, place, proxy(500));
+
+    await expect(page.getByRole("alert")).toHaveText([SOMETHING_WRONG]);
+    await expect(page.getByText(NOTHING_STORED)).toHaveCount(0);
+  });
+}
+
+for (const next of ["add", "removal"] as const) {
+  test(`rework: the leftover message of a failed undo disappears on the next ${next}`, async ({
+    page,
+  }) => {
+    await register(page, uniqueEmail());
+    await addIngredient(page, "Reis");
+    await addIngredient(page, "Ei");
+    await page.getByRole("button", { name: "Reis entfernen" }).click();
+    await page.route(API, dropped);
+    await page.getByRole("button", { name: "Rückgängig" }).click();
+    const message = page.getByText(NOT_RESTORED);
+    await expect(message).toBeVisible();
+    await page.unroute(API, dropped);
+    await expect(offlineBadge(page)).toHaveCount(0, { timeout: 20_000 });
+    // The undo offer runs out, the message is left over.
+    await expect(page.getByRole("button", { name: "Rückgängig" })).toHaveCount(
+      0,
+      { timeout: 10_000 },
+    );
+    await expect(message).toBeVisible();
+
+    if (next === "add") await addIngredient(page, "Tomate");
+    else await page.getByRole("button", { name: "Ei entfernen" }).click();
+
+    await expect(message).toHaveCount(0);
   });
 }
