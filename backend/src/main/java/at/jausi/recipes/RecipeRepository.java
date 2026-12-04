@@ -1,9 +1,11 @@
 package at.jausi.recipes;
 
+import jakarta.persistence.LockModeType;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -14,6 +16,13 @@ public interface RecipeRepository extends JpaRepository<Recipe, Long> {
     List<Recipe> findByAccountIdOrderByNormalizedNameAsc(Long accountId);
 
     Optional<Recipe> findByIdAndAccountId(Long id, Long accountId);
+
+    /**
+     * Like {@link #findByIdAndAccountId}, but locks the recipe row until the transaction ends. A concurrent delete
+     * or update waits; if the row was deleted first, the result is empty.
+     */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    Optional<Recipe> findForUpdateByIdAndAccountId(Long id, Long accountId);
 
     boolean existsByAccountIdAndNormalizedName(Long accountId, String normalizedName);
 
