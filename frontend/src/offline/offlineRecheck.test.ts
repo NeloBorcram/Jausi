@@ -22,6 +22,13 @@ function unreachable(): void {
   fetchMock.mockRejectedValue(new TypeError("Failed to fetch"));
 }
 
+/** Answer of the proxy while the backend is down or restarting. */
+function proxyError(status: number): void {
+  fetchMock.mockImplementation(
+    async () => new Response("<html>Bad Gateway</html>", { status }),
+  );
+}
+
 /** Requests of the probe; reloads in these tests use other paths. */
 function probes(): number {
   return fetchMock.mock.calls.filter(([url]) => url === "/api/session").length;
@@ -249,6 +256,49 @@ describe("probe result", () => {
     expect(writesBlocked.value).toBe(false);
     await advance(120_000);
     expect(probes()).toBe(1);
+  });
+});
+
+describe.each([502, 503, 504])("probe answered with HTTP %i", (status) => {
+  it("counts as not reachable: no reload, writes stay blocked until a 200", async () => {
+    proxyError(status);
+    const reload = vi.fn();
+    stops.push(onReconnect(reload));
+    start();
+    await block();
+
+    await advance(5000);
+
+    expect(probes()).toBe(1);
+    expect(reload).not.toHaveBeenCalled();
+    expect(writesBlocked.value).toBe(true);
+
+    reachable();
+    await advance(30_000);
+
+    expect(reload).toHaveBeenCalledTimes(1);
+    expect(writesBlocked.value).toBe(false);
+  });
+
+  it("without a registered reload: writes stay blocked until a 200", async () => {
+    proxyError(status);
+    start();
+    await block();
+
+    await advance(5000);
+
+    expect(probes()).toBe(1);
+    expect(writesBlocked.value).toBe(true);
+
+    // Probing goes on while the proxy keeps answering for the server.
+    await advance(30_000);
+    expect(probes()).toBeGreaterThan(1);
+    expect(writesBlocked.value).toBe(true);
+
+    reachable();
+    await advance(30_000);
+
+    expect(writesBlocked.value).toBe(false);
   });
 });
 
