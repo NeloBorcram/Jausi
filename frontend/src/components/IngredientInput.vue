@@ -29,6 +29,8 @@ const emit = defineEmits<{ select: [ingredient: Ingredient] }>();
 const { t } = useI18n();
 /** Announcement after choosing, read out by screen readers (role=status). */
 const message = ref("");
+/** true after saving was refused because of text that was not taken over (issue #95). */
+const unchosen = ref(false);
 const {
   query,
   suggestions,
@@ -43,6 +45,7 @@ const {
   confirm,
 } = useIngredientSuggestions({
   onSelect: async (ingredient) => {
+    unchosen.value = false;
     const refused = props.refusal?.(ingredient);
     const added = t("ingredients.added", { name: ingredient.name });
     if (props.save === undefined) {
@@ -60,12 +63,15 @@ onBeforeUnmount(cancel);
 const field = ref<HTMLInputElement | null>(null);
 defineExpose({
   focus: () => field.value?.focus(),
+  /** true, with an error at the field, when it holds text that was not taken over. */
+  flagUnchosen: () => (unchosen.value = query.value.trim() !== ""),
   /** Drops the last announcement once the page has changed what it was about. */
   clearMessage: () => (message.value = ""),
 });
 
 const id = useId();
 const listId = `${id}-suggestions`;
+const errorId = `${id}-error`;
 const expanded = computed(() => suggestions.value.length > 0);
 
 function optionId(ingredient: Ingredient): string {
@@ -79,7 +85,9 @@ const activeOption = computed(() => {
 
 function onInput(event: Event): void {
   message.value = "";
-  void update((event.target as HTMLInputElement).value);
+  const text = (event.target as HTMLInputElement).value;
+  if (text.trim() === "") unchosen.value = false;
+  void update(text);
 }
 </script>
 
@@ -98,6 +106,8 @@ function onInput(event: Event): void {
       :aria-expanded="expanded"
       :aria-controls="expanded ? listId : undefined"
       :aria-activedescendant="activeOption"
+      :aria-invalid="unchosen ? 'true' : undefined"
+      :aria-describedby="unchosen ? errorId : undefined"
       @input="onInput"
       @keydown.down.prevent="move(1)"
       @keydown.up.prevent="move(-1)"
@@ -125,6 +135,9 @@ function onInput(event: Event): void {
         {{ ingredient.name }}
       </li>
     </ul>
+    <p v-if="unchosen" :id="errorId">
+      {{ t("ingredients.unchosen", { text: query.trim() }) }}
+    </p>
     <p role="status" class="ingredient-hint">
       <template v-if="notInCatalog">{{
         t("ingredients.notInCatalog")
