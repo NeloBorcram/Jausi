@@ -12,7 +12,7 @@ erzwingt Coverage-Untergrenzen. Offen: Zeitmessung auf dem Testgerät, Mutation 
 | Integration | JUnit 5, Spring Boot Test, Testcontainers | Ganze Anwendung auf Zufallsport, echte HTTP-Aufrufe, PostgreSQL 17.7 im Container | `backend/src/test/java` |
 | E2E | Playwright, axe-core | Gepackte App mit Datenbank, Chromium mit 360 px Breite | `frontend/e2e` |
 
-Die Tests leiten sich aus den Akzeptanzkriterien (AK) in [requirements.md](requirements.md) ab. Testnamen nennen meist Story und AK; Sicherheits- und Infrastrukturtests sind nach ihrem Thema benannt.
+Die Tests leiten sich aus den Akzeptanzkriterien (AK) in [requirements.md](requirements.md) ab. Testnamen nennen meist Story und AK; Sicherheits- und Infrastrukturtests ihr Thema.
 Testdaten stammen aus `data/test/`, das Matching nutzt `matching-cases.csv`.
 
 **Warum das Backend kaum isolierte Unit-Tests hat:** Es prüft vor allem Validierung, Eindeutigkeit und Kontotrennung; das Matching liegt im Frontend ([ADR-0005](adr/0005-offline-lesen-und-matching-im-client.md)). Diese Regeln stecken in
@@ -88,7 +88,7 @@ Zusätzliche Tests, die keiner Story gehören:
 | Thema | Tests |
 | --- | --- |
 | Fremdzugriff, CSRF, fehlende Anmeldung | BE `SecurityRulesTest`, `*IsolationTest`, eigene Tests ohne CSRF-Token für Vorrat, Rezept löschen und Konto löschen |
-| Login-Sperre (OWASP ASVS 6.3.1, #46): 5 Fehlversuche, 15 Minuten, je E-Mail und IP sowie je E-Mail | BE `LoginThrottlingTest`, `LoginLimitsTest` (30 gleichzeitige Versuche), `LoginAttemptsAccountingTest`, `LoginAttemptsStoreTest`, `LoginAttemptsFloodTest`, `LoginEntryBoundsTest`, `LoginInfrastructureErrorTest`; FE `account/loginThrottle.test.ts` |
+| Login-Sperre (OWASP ASVS 6.3.1, #46): 5 Fehlversuche, 15 Minuten, je E-Mail und IP sowie je E-Mail | BE `LoginThrottlingTest`, `LoginLimitsTest` (30 gleichzeitige Versuche), `LoginAttemptsAccountingTest`, `LoginAttemptsStoreTest`, `LoginAttemptsFloodTest`, `LoginEntryBoundsTest`, `LoginInfrastructureErrorTest`; FE `account/loginThrottle.test.ts`; Löschen: `AccountDeletionThrottlingTest` |
 | Längengrenzen E-Mail und Passwort (#34) | BE `AccountLimitsTest`, `AccountDeletionLimitsTest`, `LegacyPasswordDeletionTest` |
 | Längengrenzen Rezept (T14) | BE `RecipeLimitsTest`; FE `recipes/recipeLimits.test.ts` |
 | Fehlerformat, ungültige Pfadvariablen | BE `UnexpectedErrorTest`, `PathVariableErrorTest` |

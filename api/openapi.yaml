@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Jausi API
-  version: 0.4.3
+  version: 0.4.4
   description: >-
     Contract for the MVP interfaces. Rules, rationale and story references are documented
     in docs/api.md (German). All endpoints except registration and login require a valid
@@ -43,7 +43,9 @@ paths:
     delete:
       tags: [Account]
       summary: Delete the account with all data and sessions
-      description: Requires the password. All sessions of the account end; old sessions get 401 afterwards.
+      description: >-
+        Requires the password. All sessions of the account end; old sessions get 401 afterwards.
+        Wrong passwords are limited per account, independently of the login lock.
       requestBody:
         required: true
         content:
@@ -62,6 +64,18 @@ paths:
         '400': { $ref: '#/components/responses/Validation' }
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '403': { $ref: '#/components/responses/Forbidden' }
+        '429':
+          description: >-
+            Five wrong passwords for deleting this account within 15 minutes, from any client address;
+            deletion is refused for 15 minutes, even with the right password (code TOO_MANY_ATTEMPTS).
+            Failed logins do not count here, and these failures do not count for the login.
+          headers:
+            Retry-After:
+              description: Seconds until the next attempt is allowed.
+              schema: { type: integer }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
 
   /session:
     post:

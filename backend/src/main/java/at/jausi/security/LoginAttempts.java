@@ -21,9 +21,12 @@ import org.springframework.stereotype.Component;
  * {@link ConcurrentHashMap#compute}, so concurrent requests cannot exceed a limit. A successful
  * login gives the reservation back ({@link #release}); a failed one simply stays counted.
  *
+ * <p>The password check of account deletion has its own counter: five wrong passwords per account
+ * within the same window, independent of the two login counters. It is reserved the same way.
+ *
  * <p>State is in memory (single instance). Each map holds at most {@code jausi.login-attempts.max-entries} entries
  * (default {@value #DEFAULT_MAX_ENTRIES}). When the per-client map is full, only the per-e-mail
- * counter applies to new clients. When the per-e-mail map is full, logins for e-mails that are
+ * counter applies to new clients. A full per-account deletion map does not track further accounts. When the per-e-mail map is full, logins for e-mails that are
  * not tracked yet are refused (fail closed) until entries expire.
  * Callers must pass e-mails of at most 254 characters; client addresses are cut to
  * {@value #MAX_ADDRESS_LENGTH} characters. Together this bounds the key size.
@@ -32,6 +35,7 @@ import org.springframework.stereotype.Component;
 public class LoginAttempts {
     static final int MAX_PER_CLIENT = 5;
     static final int MAX_PER_EMAIL = 20;
+    static final int MAX_PER_DELETION = 5;
     static final int DEFAULT_MAX_ENTRIES = 100_000;
     /** Longest textual form of an IP address. */
     private static final int MAX_ADDRESS_LENGTH = 45;
@@ -43,6 +47,7 @@ public class LoginAttempts {
     private final Clock clock;
     private final ConcurrentHashMap<String, Entry> perClient = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<String, Entry> perEmail = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<String, Entry> perDeletion = new ConcurrentHashMap<>();
     private final AtomicReference<Instant> lastSweep;
     private final int maxEntries;
     private final Object fullSweepLock = new Object();
@@ -104,13 +109,35 @@ public class LoginAttempts {
         popLast(perEmail, email, MAX_PER_EMAIL);
     }
 
+    /**
+     * Reserves one password check for deleting the account.
+     *
+     * @return 0 if the check may proceed (it is now counted), otherwise the seconds until the next
+     *     one is allowed
+     */
+    public long tryAcquireDeletion(long accountId) {
+        Instant now = clock.instant();
+        sweepIfDue(now);
+        return reserve(perDeletion, Long.toString(accountId), MAX_PER_DELETION, now);
+    }
+
+    /** Forgets the account's counter after it has been deleted. */
+    public void releaseDeletion(long accountId) {
+        perDeletion.remove(Long.toString(accountId));
+    }
+
+    /** Gives back one deletion reservation (the attempt was not a wrong password). */
+    public void cancelDeletion(long accountId) {
+        popLast(perDeletion, Long.toString(accountId), MAX_PER_DELETION);
+    }
+
     private static String clientKey(String email, String clientIp) {
         return email + '\n' + clientIp.substring(0, Math.min(clientIp.length(), MAX_ADDRESS_LENGTH));
     }
 
     /** Number of stored throttle entries (for tests). */
     int size() {
-        return perClient.size() + perEmail.size();
+        return perClient.size() + perEmail.size() + perDeletion.size();
     }
 
     /** Forgets all state (for tests). */
@@ -121,6 +148,7 @@ public class LoginAttempts {
         }
         perClient.clear();
         perEmail.clear();
+        perDeletion.clear();
     }
 
     private static final long FULL = -1;
@@ -132,7 +160,7 @@ public class LoginAttempts {
             Entry entry = existing;
             if (entry == null) {
                 if (map.size() >= maxEntries) {
-                    retry[0] = map == perEmail ? FULL : 0; // per-client: simply not tracked
+                    retry[0] = map == perEmail ? FULL : 0; // other maps: simply not tracked
                     return null;
                 }
                 entry = new Entry();
@@ -217,6 +245,7 @@ public class LoginAttempts {
         }
         sweep(perClient, now);
         sweep(perEmail, now);
+        sweep(perDeletion, now);
     }
 
     private static void sweep(ConcurrentHashMap<String, Entry> map, Instant now) {

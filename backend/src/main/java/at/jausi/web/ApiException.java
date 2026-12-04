@@ -33,7 +33,7 @@ public class ApiException extends RuntimeException {
     }
 
 
-    /** 429 TOO_MANY_ATTEMPTS for throttled logins; the Retry-After header is added by the caller. */
+    /** 429 TOO_MANY_ATTEMPTS for throttled password checks; the Retry-After header is added by the caller. */
     public static ApiException tooManyAttempts() {
         return new ApiException(HttpStatus.TOO_MANY_REQUESTS, "TOO_MANY_ATTEMPTS", "Too many attempts.", List.of());
     }
