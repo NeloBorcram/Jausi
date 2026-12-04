@@ -25,6 +25,8 @@ export default defineConfig(({ mode }) => ({
       // No web app manifest: Jausi is not meant to be installed.
       manifest: false,
       workbox: {
+        // Take control on the first visit; not set automatically with injectRegister "script".
+        clientsClaim: true,
         navigateFallback: "/index.html",
         navigateFallbackDenylist: [/^\/api\//],
         globPatterns: ["**/*.{js,css,html,svg,png,woff2}"],

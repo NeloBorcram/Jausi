@@ -1,5 +1,12 @@
 import { expect, test, type Page } from "@playwright/test";
-import { addIngredient, register, uniqueEmail, offlineBadge } from "./helpers";
+import {
+  addIngredient,
+  login,
+  offlineBadge,
+  PASSWORD,
+  register,
+  uniqueEmail,
+} from "./helpers";
 
 async function createRecipe(
   page: Page,
@@ -132,4 +139,46 @@ test("US-30 AK 3: logout deletes the local copy", async ({ page, context }) => {
   await page.goto("/pantry");
   await expect(page.getByText("Reis", { exact: true })).toHaveCount(0);
   await expect(page.getByText("Tomate", { exact: true })).toHaveCount(0);
+});
+
+// Bug: after the first visit the service worker does not control the page until a reload,
+// so offline the code of a not yet opened page cannot be loaded.
+test("US-30 AK 1: a recipe not opened before is readable offline without a prior reload", async ({
+  page,
+  browser,
+  baseURL,
+}) => {
+  // Seeded in a separate context: saving a recipe opens its detail and would load that code.
+  const email = uniqueEmail();
+  const seed = await browser.newContext({ baseURL });
+  const seedPage = await seed.newPage();
+  await register(seedPage, email);
+  await addIngredient(seedPage, "Reis");
+  await createRecipe(seedPage, "Reispfanne", ["Reis"]);
+  await seed.close();
+
+  // First visit of this context; from here on only in-app navigation, never a reload.
+  await login(page, email, PASSWORD);
+  await expect(page.getByRole("heading", { name: "Vorrat" })).toBeVisible();
+  await page
+    .getByRole("navigation", { name: "Hauptnavigation" })
+    .getByRole("link", { name: "Rezepte" })
+    .click();
+  const recipe = page.getByRole("link", { name: "Reispfanne" });
+  await expect(recipe).toBeVisible();
+
+  // An active worker has finished the precache; it must also take control of this page.
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await expect
+    .poll(() =>
+      page.evaluate(() => navigator.serviceWorker.controller !== null),
+    )
+    .toBe(true);
+
+  await page.context().setOffline(true);
+  await recipe.click();
+  await expect(
+    page.getByRole("heading", { name: "Reispfanne", level: 1 }),
+  ).toBeVisible();
+  await expect(page.getByText("Kochen.")).toBeVisible();
 });
