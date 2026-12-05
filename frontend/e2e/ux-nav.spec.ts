@@ -199,22 +199,70 @@ test.describe("phone 360 x 740", () => {
     expect(b.y + b.height).toBeLessThanOrEqual(bar.y + 0.5);
   });
 
-  test("legal links stay reachable above the bar after scrolling down", async ({
+  test("signed in: no footer and no legal links on the app pages", async ({
     page,
   }) => {
     await register(page, uniqueEmail());
-    await page.evaluate(() =>
-      window.scrollTo(0, document.documentElement.scrollHeight),
-    );
-    for (const name of ["Datenschutz", "Impressum"]) {
-      const link = page.getByRole("link", { name, exact: true });
-      await expect(link).toBeVisible();
-      expect(await isUncovered(link), `${name} not covered`).toBe(true);
+    for (const path of ["/pantry", "/recipes", "/recipes/new", "/privacy"]) {
+      await page.goto(path);
+      await expect(account(page)).toBeVisible();
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      await expect
+        .soft(page.getByRole("contentinfo"), path)
+        .toHaveCount(0, { timeout: 500 });
+      for (const name of ["Datenschutz", "Impressum"]) {
+        await expect
+          .soft(page.getByRole("link", { name, exact: true }), path)
+          .toHaveCount(0, { timeout: 500 });
+      }
     }
-    // Not hidden behind the bar either: the bar ends the page, the footer sits above it.
-    const bar = await box(mainNav(page));
-    const legal = await box(page.getByRole("link", { name: "Impressum" }));
-    expect(legal.y + legal.height).toBeLessThanOrEqual(bar.y + 0.5);
+  });
+
+  for (const [name, path, heading] of [
+    ["Datenschutz", /\/privacy$/, "Datenschutzerklärung"],
+    ["Impressum", /\/imprint$/, "Impressum"],
+  ] as const) {
+    test(`signed in: ${name} is two taps away through the account page`, async ({
+      page,
+    }) => {
+      await register(page, uniqueEmail());
+      await account(page).click();
+      const section = page.getByRole("region", { name: "Rechtliches" });
+      await expect(
+        section.getByRole("heading", { name: "Rechtliches" }),
+      ).toBeVisible();
+      const link = section.getByRole("link", { name, exact: true });
+      await link.scrollIntoViewIfNeeded();
+      expect(await isUncovered(link), `${name} not covered`).toBe(true);
+      const b = await box(link);
+      expect(b.height, `${name} height`).toBeGreaterThanOrEqual(MIN_TARGET_PX);
+      await link.click();
+      await expect(page).toHaveURL(path);
+      await expect(
+        page.getByRole("heading", { level: 1, name: heading }),
+      ).toBeVisible();
+    });
+  }
+
+  test("signed out: the footer keeps both legal links on every page", async ({
+    page,
+  }) => {
+    for (const path of [
+      "/login",
+      "/register",
+      "/privacy",
+      "/imprint",
+      "/gibt-es-nicht",
+    ]) {
+      await page.goto(path);
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      for (const name of ["Datenschutz", "Impressum"]) {
+        await expect(
+          page.getByRole("contentinfo").getByRole("link", { name }),
+          path,
+        ).toBeVisible();
+      }
+    }
   });
 
   test("the bar respects the safe area at the bottom", async ({ page }) => {
@@ -317,6 +365,18 @@ for (const [label, viewport] of [
       await expect(
         nav.getByRole("link", { name: "Konto anlegen" }),
       ).toHaveCount(0);
+    });
+
+    // US-31 AK 2: without a known account nobody can use the account page instead.
+    test("the legal links stay in the footer while no account is known", async ({
+      page,
+    }) => {
+      await openWithUnknownSession(page);
+      for (const name of ["Datenschutz", "Impressum"]) {
+        await expect(
+          page.getByRole("contentinfo").getByRole("link", { name }),
+        ).toBeVisible();
+      }
     });
   });
 }

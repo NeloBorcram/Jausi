@@ -77,10 +77,16 @@ const showLogin = computed(() => session.state.value === "signedOut");
       <span aria-hidden="true">{{ initial }}</span>
     </RouterLink>
   </header>
-  <main class="content">
+  <!-- Without the footer, the content itself ends above the bottom bar. -->
+  <main class="content" :class="{ 'content--above-bar': showAccount }">
     <RouterView />
   </main>
-  <footer class="app-footer" :class="{ 'app-footer--above-bar': showNav }">
+  <!-- With a known account the legal links are on the account page instead. -->
+  <footer
+    v-if="!showAccount"
+    class="app-footer"
+    :class="{ 'app-footer--above-bar': showNav }"
+  >
     <nav :aria-label="t('nav.legal')">
       <RouterLink :to="{ name: 'privacy' }">{{ t("nav.privacy") }}</RouterLink>
       <RouterLink :to="{ name: 'imprint' }">{{ t("nav.imprint") }}</RouterLink>
