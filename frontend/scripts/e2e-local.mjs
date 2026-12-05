@@ -64,7 +64,7 @@ run("docker", [
   "-e",
   "POSTGRES_DB=jausi",
   "-p",
-  `${dbPort}:5432`,
+  `127.0.0.1:${dbPort}:5432`,
   "postgres:17.7-alpine",
 ]);
 
@@ -75,7 +75,7 @@ cpSync(resolve(frontend, "dist"), resolve(backend, "target/classes/static"), {
 
 const env = {
   ...process.env,
-  SPRING_DATASOURCE_URL: `jdbc:postgresql://localhost:${dbPort}/jausi`,
+  SPRING_DATASOURCE_URL: `jdbc:postgresql://127.0.0.1:${dbPort}/jausi`,
   SPRING_DATASOURCE_USERNAME: "postgres",
   SPRING_DATASOURCE_PASSWORD: password,
   SERVER_PORT: appPort,
