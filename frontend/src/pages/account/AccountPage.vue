@@ -21,14 +21,14 @@ const deletion = useAccountDeletion();
 const password = ref("");
 const passwordError = ref("");
 const formError = ref("");
-/** Message of a deletion that failed without a connection, shown at its button. */
-const deleteUnsent = ref("");
+/** Message of a failed deletion other than a password error, shown at its button. */
+const deleteFailed = ref("");
 const busy = ref(false);
 const localOnlyHint = ref(false);
 
 /**
  * Shows a failed outcome next to the password field or as a general message.
- * A missing connection is left to the offline badge and, for the deletion, to deleteUnsent.
+ * A missing connection is left to the offline badge and, for the deletion, to deleteFailed.
  */
 function show(outcome: AccountOutcome): void {
   passwordError.value = "";
@@ -57,7 +57,7 @@ async function logout(): Promise<void> {
 function startDeletion(): void {
   password.value = "";
   show({ ok: true });
-  deleteUnsent.value = "";
+  deleteFailed.value = "";
   deletion.start();
 }
 
@@ -74,11 +74,15 @@ async function cancelDeletion(): Promise<void> {
   if (busy.value) return;
   password.value = "";
   show({ ok: true });
-  deleteUnsent.value = "";
+  deleteFailed.value = "";
   deletion.cancel();
   await nextTick();
   deleteButton.value?.focus();
 }
+
+// The password step takes the focus, also after a wrong password.
+const passwordInput = ref<HTMLInputElement | null>(null);
+watch(passwordInput, (input) => input?.focus());
 
 // The last question takes the focus, on the harmless answer (#100).
 const cancelButton = ref<HTMLButtonElement | null>(null);
@@ -86,13 +90,21 @@ watch(cancelButton, (button) => button?.focus());
 
 async function confirmDeletion(): Promise<void> {
   busy.value = true;
-  deleteUnsent.value = "";
+  deleteFailed.value = "";
   const outcome = await deletion.confirm();
   busy.value = false;
-  if (!outcome.ok && outcome.kind === "offline") {
-    deleteUnsent.value = alertText(outcome, "delete") ?? "";
-  }
   password.value = "";
+  if (!outcome.ok && (outcome.kind === "offline" || !outcome.fields.password)) {
+    show({ ok: true });
+    deleteFailed.value =
+      outcome.kind === "offline"
+        ? (alertText(outcome, "delete") ?? "")
+        : errorText({
+            kind: "error",
+            error: { code: outcome.code, fields: [] },
+          });
+    return;
+  }
   show(outcome);
   if (!outcome.ok) return;
   setNotice("account.deleted");
@@ -141,6 +153,7 @@ async function confirmDeletion(): Promise<void> {
         </label>
         <input
           id="delete-password"
+          ref="passwordInput"
           v-model="password"
           type="password"
           name="password"
@@ -192,7 +205,7 @@ async function confirmDeletion(): Promise<void> {
         {{ t("account.cancel") }}
       </button>
     </div>
-    <WriteAlert v-if="deleteUnsent">{{ deleteUnsent }}</WriteAlert>
+    <WriteAlert v-if="deleteFailed">{{ deleteFailed }}</WriteAlert>
     <p v-if="writesBlocked" id="write-blocked" class="write-blocked">
       {{ t("offline.writeBlocked") }}
     </p>
