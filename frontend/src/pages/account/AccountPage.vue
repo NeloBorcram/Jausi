@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch } from "vue";
+import { nextTick, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { useAccountDeletion } from "../../account/useAccountDeletion";
@@ -66,11 +66,18 @@ function submitPassword(): void {
   show(outcome);
 }
 
-function cancelDeletion(): void {
+// Closing without deleting returns the focus to the button that opened the steps (#100).
+const deleteButton = ref<HTMLButtonElement | null>(null);
+
+async function cancelDeletion(): Promise<void> {
+  // A sent deletion cannot be taken back.
+  if (busy.value) return;
   password.value = "";
   show({ ok: true });
   deleteUnsent.value = "";
   deletion.cancel();
+  await nextTick();
+  deleteButton.value?.focus();
 }
 
 // The last question takes the focus, on the harmless answer (#100).
@@ -113,6 +120,7 @@ async function confirmDeletion(): Promise<void> {
 
     <button
       v-if="deletion.step.value === 'idle'"
+      ref="deleteButton"
       type="button"
       :disabled="writesBlocked"
       :aria-describedby="writesBlocked ? 'write-blocked' : undefined"
@@ -125,6 +133,7 @@ async function confirmDeletion(): Promise<void> {
       v-else-if="deletion.step.value === 'password'"
       novalidate
       @submit.prevent="submitPassword"
+      @keydown.esc="cancelDeletion"
     >
       <p>
         <label for="delete-password">
@@ -158,7 +167,12 @@ async function confirmDeletion(): Promise<void> {
       </button>
     </form>
 
-    <div v-else role="alertdialog" aria-labelledby="confirm-title">
+    <div
+      v-else
+      role="alertdialog"
+      aria-labelledby="confirm-title"
+      @keydown.esc="cancelDeletion"
+    >
       <h3 id="confirm-title">{{ t("account.deleteConfirmTitle") }}</h3>
       <p>{{ t("account.deleteConfirmText") }}</p>
       <button
