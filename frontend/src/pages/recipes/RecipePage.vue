@@ -50,13 +50,6 @@ onMounted(loadAll);
 // Back online: reload, so the banner and the recipe follow the connection (US-30).
 onUnmounted(onReconnect(loadAll));
 
-function lineText(line: { name: string; quantity?: string | null }): string {
-  if (!line.quantity) return line.name;
-  return (
-    line.name + t("recipes.detail.quantityLine", { quantity: line.quantity })
-  );
-}
-
 function markClass(ingredientId: number): string[] {
   return ["mark", isMissing(ingredientId) ? "mark-missing" : "mark-ok"];
 }
@@ -136,7 +129,10 @@ async function remove(): Promise<void> {
       <h2>{{ t("recipes.detail.ingredients") }}</h2>
       <ul class="ingredients">
         <li v-for="line in recipe.ingredients" :key="line.ingredientId">
-          <span>{{ lineText(line) }}</span>
+          <span :class="['quantity', { 'quantity-none': !line.quantity }]">{{
+            line.quantity || t("recipes.detail.noQuantity")
+          }}</span>
+          <span class="ingredient-name">{{ line.name }}</span>
           <template v-if="matching.matched.value?.missingCount != null">
             <span :class="markClass(line.ingredientId)">{{
               markText(line.ingredientId)
@@ -208,16 +204,26 @@ async function remove(): Promise<void> {
   padding: 0;
   list-style: none;
 }
+/* A fixed quantity column, so quantities and names start at the same edge in every row. */
 .ingredients li {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-3);
+  display: grid;
+  grid-template-columns: min(7rem, 33%) minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: min(var(--space-3), 3vw);
   padding: var(--space-2) 0;
   border-bottom: 1px solid var(--border);
 }
-.ingredients li > span:first-child {
+.quantity,
+.ingredient-name {
   min-width: 0;
   overflow-wrap: anywhere;
+  hyphens: auto;
+}
+.quantity {
+  font-weight: 700;
+}
+.quantity-none {
+  color: var(--text-muted);
 }
 .mark {
   font-weight: 700;

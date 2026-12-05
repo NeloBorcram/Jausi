@@ -71,7 +71,7 @@ async function expectSaved(page: Page, ingredients: string[]): Promise<void> {
   await expect(
     page.getByRole("heading", { name: "Eierreis", level: 1 }),
   ).toBeVisible();
-  await expect(page.locator("ul.ingredients li > span:first-child")).toHaveText(
+  await expect(page.locator("ul.ingredients li > .ingredient-name")).toHaveText(
     ingredients,
   );
 }
