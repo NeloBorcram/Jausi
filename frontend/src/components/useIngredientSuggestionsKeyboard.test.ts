@@ -88,7 +88,7 @@ describe("preselection and keys", () => {
     expect(input.active.value).toBe(0);
   });
 
-  it("shows at most 20 suggestions", async () => {
+  it("shows every suggestion, in the order of the API", async () => {
     const { input } = setup();
     const many = Array.from({ length: 25 }, (_, i) => ({
       id: i + 1,
@@ -97,8 +97,29 @@ describe("preselection and keys", () => {
 
     await typeFound(input, "reis", ...many);
 
-    expect(input.suggestions.value).toHaveLength(20);
-    expect(input.suggestions.value[0]).toEqual(many[0]);
+    expect(input.suggestions.value).toEqual(many);
+    input.move(-1);
+    expect(input.active.value).toBe(24);
+  });
+});
+
+describe("after Escape", () => {
+  it("ArrowDown opens the list for the kept text again", async () => {
+    const { input } = setup();
+    await typeFound(input, "re", REIS, RISOTTOREIS);
+    input.close();
+    expect(input.suggestions.value).toEqual([]);
+    requestMock.mockResolvedValue({
+      ok: true,
+      data: [REIS, RISOTTOREIS],
+    } as never);
+
+    input.move(1);
+    await vi.advanceTimersByTimeAsync(DEBOUNCE_MS);
+
+    expect(input.query.value).toBe("re");
+    expect(input.suggestions.value).toEqual([REIS, RISOTTOREIS]);
+    expect(input.active.value).toBe(0);
   });
 });
 
