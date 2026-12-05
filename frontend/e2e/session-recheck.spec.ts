@@ -192,3 +192,61 @@ test("accounts switched in a second tab: back on the own account, message gone a
 
   await expectSignedInAgain(page);
 });
+
+// Follow-up: whenever the app takes this tab to be signed out, also without any session
+// message, a return to the tab checks the session again.
+
+/** Signs in in a second tab of the same browser, then returns to the first one. */
+async function signInElsewhereAndReturn(
+  page: Page,
+  email: string,
+): Promise<void> {
+  const tab = await page.context().newPage();
+  await signInIn(tab, email);
+  await tab.close();
+  await page.bringToFront();
+  await RETURNS["window focus"](page);
+}
+
+async function expectSignedInHeader(page: Page): Promise<void> {
+  await expect(accountLink(page)).toBeVisible();
+  await expect(loginLink(page)).toHaveCount(0);
+}
+
+test("signed out on the login page: signed in elsewhere, the header follows on return", async ({
+  page,
+  browser,
+}) => {
+  const email = uniqueEmail();
+  const elsewhere = await browser.newContext();
+  await register(await elsewhere.newPage(), email);
+  await elsewhere.close();
+  await page.goto("/login");
+  await expect(loginLink(page)).toBeVisible();
+
+  await signInElsewhereAndReturn(page, email);
+
+  await expectSignedInHeader(page);
+});
+
+test("expired form left for a page without a message: signed in elsewhere, the header follows on return", async ({
+  page,
+}) => {
+  const email = uniqueEmail();
+  await register(page, email);
+  await page.goto("/recipes/new");
+  await page.getByLabel("Name", { exact: true }).fill("Omelett");
+  await expireSession(page);
+  await save(page);
+  await expect(alert(page, SIGNED_OUT)).toBeVisible();
+  await page.getByRole("link", { name: "Datenschutz", exact: true }).click();
+  await page.getByRole("button", { name: "Verwerfen" }).click();
+  await expect(page).toHaveURL(/\/privacy$/);
+  await expect(alert(page, SIGNED_OUT)).toHaveCount(0);
+  await expect(accountLink(page)).toHaveCount(0);
+
+  await signInElsewhereAndReturn(page, email);
+
+  await expectSignedInHeader(page);
+  await expect(page).toHaveURL(/\/privacy$/);
+});
