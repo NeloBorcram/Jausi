@@ -296,12 +296,23 @@ button:disabled {
   font-weight: 600;
 }
 .ingredient-suggestions {
+  /* Every match is listed (US-13): the list scrolls. It ends in the middle of a row
+     (one row is 2.9rem), so it is visible that more follows. */
+  max-height: min(16.2rem, 45vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   margin: 0;
   padding: 0.25rem 0;
   list-style: none;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 0.5rem;
+}
+/* Little height, for example with an on-screen keyboard: two and a half rows. */
+@media (max-height: 599px) {
+  .ingredient-suggestions {
+    max-height: min(7.5rem, 45vh);
+  }
 }
 .ingredient-suggestions li {
   min-height: 44px;

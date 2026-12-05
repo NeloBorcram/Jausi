@@ -14,8 +14,6 @@ export type SuggestionFailure =
 
 /** Pause after the last keystroke before a search is sent. */
 const DEBOUNCE_MS = 150;
-/** Most suggestions shown at once. */
-const MAX_SUGGESTIONS = 20;
 
 export type IngredientSuggestionsOptions = {
   /** Called with the chosen catalog ingredient. */
@@ -39,7 +37,7 @@ export type IngredientSuggestions = {
   confirm: () => void;
   /** Index of the highlighted suggestion; the exact name match or 0 once suggestions arrive, -1 when there are none. */
   active: Ref<number>;
-  /** Arrow keys: moves the highlight by step, wrapping around. */
+  /** Arrow keys: moves the highlight by step, wrapping around; down reopens a closed list. */
   move: (step: number) => void;
   /** Drops a pending (debounced) search; call on unmount. */
   cancel: () => void;
@@ -57,13 +55,15 @@ export function useIngredientSuggestions(
   const active = ref(-1);
   // Only the answer to the latest search counts; older ones arrive too late.
   let latestSearch = 0;
+  // true after Escape, until the text changes.
+  let closed = false;
   let pending: {
     timer: ReturnType<typeof setTimeout>;
     done: () => void;
   } | null = null;
 
   function show(found: Ingredient[], missing: boolean, text = ""): void {
-    suggestions.value = found.slice(0, MAX_SUGGESTIONS);
+    suggestions.value = found;
     // The first suggestion is pre-selected, unless one is named exactly like the text.
     const exact = suggestions.value.findIndex(
       (ingredient) =>
@@ -99,6 +99,7 @@ export function useIngredientSuggestions(
 
   function update(text: string): Promise<void> {
     query.value = text;
+    closed = false;
     // The shown list belongs to the old text: nothing is highlighted until the new list arrives.
     active.value = -1;
     const trimmed = text.trim();
@@ -122,6 +123,7 @@ export function useIngredientSuggestions(
   function select(ingredient: Ingredient): void {
     latestSearch++;
     cancelPending();
+    closed = false;
     // Empty again, so the next ingredient can be typed right away.
     query.value = "";
     failure.value = null;
@@ -141,12 +143,17 @@ export function useIngredientSuggestions(
   }
 
   function close(): void {
+    closed = true;
     latestSearch++;
     cancelPending();
     show([], false);
   }
 
   function move(step: number): void {
+    if (closed && step > 0) {
+      void update(query.value);
+      return;
+    }
     const count = suggestions.value.length;
     if (count === 0) return;
     active.value = (active.value + step + count) % count;
