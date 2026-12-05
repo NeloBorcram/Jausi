@@ -9,6 +9,75 @@ test("failed login shows one generic message (US-24)", async ({ page }) => {
   await expect(page).toHaveURL(/\/login$/);
 });
 
+// Issue #102: empty fields are reported per field, as on the registration page.
+for (const [label, email, password] of [
+  ["both fields", "", ""],
+  ["the e-mail", "", PASSWORD],
+  ["the password", "niemand@example.org", ""],
+] as const) {
+  test(`login with ${label} empty asks to fill in and sends no request`, async ({
+    page,
+  }) => {
+    await page.goto("/login");
+    const emailInput = page.getByLabel("E-Mail-Adresse");
+    const passwordInput = page.getByLabel("Passwort");
+    await emailInput.fill(email);
+    await passwordInput.fill(password);
+    const logins: string[] = [];
+    page.on("request", (request) => {
+      if (request.method() === "POST" && request.url().endsWith("/api/session"))
+        logins.push(request.url());
+    });
+
+    await page.getByRole("button", { name: "Anmelden" }).click();
+
+    for (const [input, value] of [
+      [emailInput, email],
+      [passwordInput, password],
+    ] as const) {
+      if (value === "") {
+        await expect(input).toHaveAttribute("aria-invalid", "true");
+        await expect(input).toHaveAccessibleDescription("Bitte ausfüllen.");
+      } else {
+        await expect(input).not.toHaveAttribute("aria-invalid", "true");
+        await expect(input).toHaveAccessibleDescription("");
+      }
+    }
+    // One alert per empty field and no generic message.
+    const empty = [email, password].filter((value) => value === "").length;
+    await expect(page.getByRole("alert")).toHaveText(
+      Array<string>(empty).fill("Bitte ausfüllen."),
+    );
+    await expect(page).toHaveURL(/\/login$/);
+    expect(logins).toEqual([]);
+  });
+}
+
+test("login field errors disappear once both fields are sent", async ({
+  page,
+}) => {
+  await page.goto("/login");
+  const submit = page.getByRole("button", { name: "Anmelden" });
+  await submit.click();
+  await expect(page.getByRole("alert")).toHaveCount(2);
+
+  await page.getByLabel("E-Mail-Adresse").fill(uniqueEmail());
+  await page.getByLabel("Passwort").fill("falsches-Passwort-1");
+  await submit.click();
+
+  await expect(page.getByRole("alert")).toHaveText(
+    "E-Mail oder Passwort falsch",
+  );
+  await expect(page.getByLabel("E-Mail-Adresse")).not.toHaveAttribute(
+    "aria-invalid",
+    "true",
+  );
+  await expect(page.getByLabel("Passwort")).not.toHaveAttribute(
+    "aria-invalid",
+    "true",
+  );
+});
+
 test("logout returns to login and protected pages redirect (US-24)", async ({
   page,
 }) => {
