@@ -33,9 +33,8 @@ const initial = computed(() =>
 const showNav = computed(() => session.state.value !== "signedOut");
 const signedOut = computed(() => session.state.value === "signedOut");
 // The login and register pages show only the logo: their form already offers both ways.
-const formPage = computed(() =>
-  ["login", "register"].includes(String(route.name)),
-);
+const FORM_PAGES = ["login", "register"];
+const formPage = computed(() => FORM_PAGES.includes(String(route.name)));
 const logoOnly = computed(() => signedOut.value && formPage.value);
 
 // Coming back to a tab, it follows a sign-in or sign-out made elsewhere.
@@ -44,8 +43,8 @@ async function followSession(): Promise<void> {
   await recheckSignedOut();
   const current = router.currentRoute.value;
   if (session.state.value === "signedIn") {
-    // Signed in elsewhere: the login page leads on like after a login of its own.
-    if (!wasSignedIn && current.name === "login") {
+    // Signed in elsewhere: login and register page lead on like after a login of their own.
+    if (!wasSignedIn && FORM_PAGES.includes(String(current.name))) {
       await router.replace(afterLoginTarget(current.query));
     }
   } else if (session.state.value === "signedOut") {
