@@ -61,6 +61,9 @@ function onQuantity(ingredientId: number, event: Event): void {
       :placeholder="t('recipes.form.searchPlaceholder')"
       :refusal="refusal"
       :unchosen-error="unchosenError"
+      :error-message-id="
+        form.errorFor('ingredients') ? 'recipe-ingredients-error' : undefined
+      "
       @select="form.addIngredient"
     />
     <p v-if="form.lines.value.length === 0" class="recipe-ingredients-empty">
@@ -96,7 +99,11 @@ function onQuantity(ingredientId: number, event: Event): void {
         </button>
       </li>
     </ul>
-    <p v-if="form.errorFor('ingredients')" role="alert">
+    <p
+      v-if="form.errorFor('ingredients')"
+      id="recipe-ingredients-error"
+      role="alert"
+    >
       {{ form.errorFor("ingredients") }}
     </p>
   </fieldset>

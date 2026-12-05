@@ -142,6 +142,7 @@ async function confirmDeletion(): Promise<void> {
         <input
           id="delete-password"
           v-model="password"
+          @input="passwordError = ''"
           type="password"
           name="password"
           autocomplete="current-password"

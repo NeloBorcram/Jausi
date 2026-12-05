@@ -26,6 +26,8 @@ const props = defineProps<{
   save?: (ingredient: Ingredient) => Promise<boolean>;
   /** Returns the (translated) error for text that was not taken over, see flagUnchosen. */
   unchosenError?: (text: string) => string;
+  /** Id of an error message of the page about this field; marks the field as invalid. */
+  errorMessageId?: string;
 }>();
 const emit = defineEmits<{ select: [ingredient: Ingredient] }>();
 const { t } = useI18n();
@@ -139,8 +141,8 @@ function onInput(event: Event): void {
       :aria-expanded="expanded"
       :aria-controls="expanded ? listId : undefined"
       :aria-activedescendant="activeOption"
-      :aria-invalid="unchosen ? 'true' : undefined"
-      :aria-describedby="unchosen ? errorId : undefined"
+      :aria-invalid="unchosen || props.errorMessageId ? 'true' : undefined"
+      :aria-describedby="unchosen ? errorId : props.errorMessageId"
       @input="onInput"
       @keydown.down.prevent="arrow(1)"
       @keydown.up.prevent="arrow(-1)"
