@@ -117,16 +117,22 @@ async function submit(): Promise<void> {
       {{ form.errorFor("instructions") }}
     </p>
 
-    <WriteAlert v-if="alertText(form.failure.value, 'save')">
+    <WriteAlert v-if="alertText(form.failure.value, 'save')" class="above-save">
       {{ alertText(form.failure.value, "save") }}
     </WriteAlert>
-    <WriteAlert v-if="form.sessionProblem.value === 'signedOut'">
+    <WriteAlert
+      v-if="form.sessionProblem.value === 'signedOut'"
+      class="above-save"
+    >
       {{ t("recipes.form.signedOut") }}
       <a href="/login" target="_blank" rel="noopener">{{
         t("recipes.form.signIn")
       }}</a>
     </WriteAlert>
-    <WriteAlert v-else-if="form.sessionProblem.value === 'otherAccount'">
+    <WriteAlert
+      v-else-if="form.sessionProblem.value === 'otherAccount'"
+      class="above-save"
+    >
       {{ t("recipes.form.otherAccount") }}
       <a href="/login" target="_blank" rel="noopener">{{
         t("recipes.form.signIn")

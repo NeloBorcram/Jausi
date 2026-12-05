@@ -180,6 +180,10 @@ a {
 html:has(.offline-badge) {
   scroll-padding-top: 10rem;
 }
+/* A message above the save button scrolls into view together with the button. */
+.above-save {
+  scroll-margin-bottom: 5rem;
+}
 /* Reason below a write button that is greyed out while offline. */
 .write-blocked {
   color: var(--text-muted);
