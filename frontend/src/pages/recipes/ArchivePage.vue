@@ -4,6 +4,7 @@ import { useI18n } from "vue-i18n";
 import { alertText } from "../../i18n";
 import { useKeptFilter } from "../../matching/useKeptFilter";
 import { useArchiveMatching } from "../../matching/useMatching";
+import { takeNotice } from "../../notice";
 import {
   onReconnect,
   useOfflineCopy,
@@ -11,6 +12,7 @@ import {
 } from "../../offline/offlineStatus";
 
 const { t } = useI18n();
+const notice = takeNotice();
 const {
   items,
   visible,
@@ -76,6 +78,7 @@ function secondaryText(item: Item): string {
 
 <template>
   <h1>{{ t("pages.archive.title") }}</h1>
+  <p v-if="notice" role="status">{{ t(notice) }}</p>
   <p v-if="writesBlocked" class="write-blocked">
     {{ t("offline.writeBlocked") }}
   </p>

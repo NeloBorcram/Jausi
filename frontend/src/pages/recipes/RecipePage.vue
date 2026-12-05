@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted } from "vue";
+import { computed, onMounted, onUnmounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
 import WriteAlert from "../../components/WriteAlert.vue";
 import { alertText } from "../../i18n";
 import { useRecipeMatching } from "../../matching/useMatching";
+import { setNotice } from "../../notice";
 import {
   onReconnect,
   useOfflineCopy,
@@ -76,8 +77,14 @@ function isMissing(ingredientId: number): boolean {
   );
 }
 
+// The delete question takes the focus, on the harmless answer (#100).
+const cancelButton = ref<HTMLButtonElement | null>(null);
+watch(cancelButton, (button) => button?.focus());
+
 async function remove(): Promise<void> {
-  if (await confirmDelete()) await router.push({ name: "archive" });
+  if (!(await confirmDelete())) return;
+  setNotice("recipes.delete.done");
+  await router.push({ name: "archive" });
 }
 </script>
 
@@ -144,12 +151,14 @@ async function remove(): Promise<void> {
       </div>
       <div v-else role="alertdialog" aria-labelledby="delete-question">
         <p id="delete-question">{{ t("recipes.delete.confirm") }}</p>
-        <button type="button" class="destructive" @click="remove()">
-          {{ t("recipes.delete.yes") }}
-        </button>
-        <button type="button" @click="cancelDelete()">
-          {{ t("recipes.delete.no") }}
-        </button>
+        <p class="actions">
+          <button type="button" class="destructive" @click="remove()">
+            {{ t("recipes.delete.yes") }}
+          </button>
+          <button ref="cancelButton" type="button" @click="cancelDelete()">
+            {{ t("recipes.delete.no") }}
+          </button>
+        </p>
       </div>
       <WriteAlert v-if="deleteUnsent">
         {{ alertText({ kind: "offline" }, "delete") }}
