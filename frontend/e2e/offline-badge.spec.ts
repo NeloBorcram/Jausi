@@ -136,7 +136,7 @@ test("B6: the badge stays visible when the page is scrolled", async ({
   context,
 }) => {
   await pantryWithReis(page);
-  await page.setViewportSize({ width: 360, height: 300 });
+  await page.setViewportSize({ width: 360, height: 240 });
   await context.setOffline(true);
   await expect(offlineBadge(page)).toBeVisible();
 
