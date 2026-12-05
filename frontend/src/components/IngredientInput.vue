@@ -100,8 +100,16 @@ const activeOption = computed(() => {
 
 const listbox = ref<HTMLUListElement | null>(null);
 
-// A new list starts at the top, not where the previous one was scrolled to.
-watch(suggestions, () => listbox.value?.scrollTo?.(0, 0), { flush: "post" });
+// A new list starts at the top, not where the previous one was scrolled to, and is
+// scrolled into view, e.g. above an on-screen keyboard.
+watch(
+  suggestions,
+  () => {
+    listbox.value?.scrollTo?.(0, 0);
+    listbox.value?.scrollIntoView?.({ block: "nearest" });
+  },
+  { flush: "post" },
+);
 
 /** Arrow keys: move the highlight and keep it visible (not on mouse hover). */
 async function arrow(step: number): Promise<void> {
