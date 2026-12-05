@@ -104,6 +104,25 @@ function runCleanup(): void {
   for (const handler of signOutHandlers) handler();
 }
 
+/**
+ * The session expired on a page that keeps its input: the account is forgotten and its local
+ * data removed, but the navigation stays, since the user may sign in again in another tab.
+ */
+export function expireKeepingPage(): void {
+  email.value = null;
+  state.value = "unknown";
+  knownEmail?.write(null);
+  runCleanup();
+}
+
+/** Adopts the account the server reported for this tab's session; another account starts clean. */
+export function confirmAccount(address: string): void {
+  if (email.value !== null && email.value !== address) runCleanup();
+  email.value = address;
+  state.value = "signedIn";
+  knownEmail?.write(address);
+}
+
 /** For tests: forgets state and registered cleanup handlers. */
 export function resetSession(): void {
   email.value = null;

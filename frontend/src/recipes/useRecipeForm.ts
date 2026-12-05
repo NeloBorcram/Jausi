@@ -1,5 +1,23 @@
-import { computed, ref, watch, type ComputedRef, type Ref } from "vue";
-import { isOffline, request, type FieldError } from "../api/client";
+import {
+  computed,
+  getCurrentInstance,
+  onUnmounted,
+  ref,
+  watch,
+  type ComputedRef,
+  type Ref,
+} from "vue";
+import {
+  confirmAccount,
+  expireKeepingPage,
+  useSession,
+} from "../account/useSession";
+import {
+  holdOnUnauthenticated,
+  isOffline,
+  request,
+  type FieldError,
+} from "../api/client";
 import { isUnreachable } from "../offline/offlineCache";
 import { fieldErrorText } from "../i18n";
 import type { Ingredient } from "../components/useIngredientSuggestions";
@@ -16,6 +34,12 @@ export type FormLine = {
   quantity: string;
 };
 
+/**
+ * Why the last save did not reach the recipes: the session expired ("signedOut"), or since
+ * then another account signed in on this device ("otherAccount").
+ */
+export type SessionProblem = "signedOut" | "otherAccount";
+
 export type RecipeForm = {
   name: Ref<string>;
   instructions: Ref<string>;
@@ -29,6 +53,8 @@ export type RecipeForm = {
   /** Field errors of the last failed save, as sent by the API. */
   fieldErrors: Ref<FieldError[]>;
   failure: Ref<Failure | null>;
+  /** Set when the last save found no session or another account; the input stays. */
+  sessionProblem: Ref<SessionProblem | null>;
   saving: Ref<boolean>;
   /** Edit mode: fills the form from GET /recipes/{id}. */
   load: () => Promise<void>;
@@ -55,7 +81,14 @@ export function useRecipeForm(id?: number): RecipeForm {
   const limitHint = ref(false);
   const fieldErrors = ref<FieldError[]>([]);
   const failure = ref<Failure | null>(null);
+  const sessionProblem = ref<SessionProblem | null>(null);
   const saving = ref(false);
+  /**
+   * After a save answered 401: keeps this page on further 401s (e.g. connection probes) and
+   * remembers the account the input belongs to, so it is never saved into another one.
+   */
+  let expired: { release: () => void; owner: string | null } | null = null;
+  if (getCurrentInstance()) onUnmounted(() => expired?.release());
 
   function snapshot(): string {
     return JSON.stringify([
@@ -148,10 +181,40 @@ export function useRecipeForm(id?: number): RecipeForm {
     };
   }
 
+  /**
+   * After an expiry: asks the server which account this tab is signed in with now, before
+   * anything is written. Returns false when the input must not be saved.
+   */
+  async function sameAccountAgain(owner: string | null): Promise<boolean> {
+    const result = await request("get", "/session");
+    if (!result.ok) {
+      if (result.kind === "error" && result.status === 401) {
+        sessionProblem.value = "signedOut";
+      } else {
+        failure.value = toFailure(result);
+      }
+      return false;
+    }
+    confirmAccount(result.data.email);
+    // An unknown owner cannot be compared; the server still writes only into its session's account.
+    if (owner !== null && result.data.email !== owner) {
+      sessionProblem.value = "otherAccount";
+      return false;
+    }
+    return true;
+  }
+
   async function save(): Promise<Recipe | null> {
     saving.value = true;
     fieldErrors.value = [];
     failure.value = null;
+    sessionProblem.value = null;
+    // A 401 of this save must not leave the page; the hold ends unless the session expired.
+    const release = expired?.release ?? holdOnUnauthenticated();
+    if (expired && !(await sameAccountAgain(expired.owner))) {
+      saving.value = false;
+      return null;
+    }
     const result =
       id === undefined
         ? await request("post", "/recipes", { body: body() })
@@ -160,6 +223,16 @@ export function useRecipeForm(id?: number): RecipeForm {
             body: body(),
           });
     saving.value = false;
+    if (!result.ok && result.kind === "error" && result.status === 401) {
+      if (!expired) {
+        expired = { release, owner: useSession().email.value };
+        expireKeepingPage();
+      }
+      sessionProblem.value = "signedOut";
+      return null;
+    }
+    release();
+    expired = null;
     if (result.ok) {
       baseline.value = snapshot();
       return result.data;
@@ -193,6 +266,7 @@ export function useRecipeForm(id?: number): RecipeForm {
     limitHint,
     fieldErrors,
     failure,
+    sessionProblem,
     saving,
     load,
     addIngredient,
