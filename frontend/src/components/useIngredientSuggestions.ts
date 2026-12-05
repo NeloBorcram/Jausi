@@ -88,6 +88,14 @@ export function useIngredientSuggestions(
       query: { search: text },
     });
     if (current !== latestSearch) return;
+    if (closed) {
+      // The list stays closed; only whether the text is in the catalog counts.
+      if (result.ok) {
+        answered = text;
+        show([], result.data.length === 0);
+      }
+      return;
+    }
     if (result.ok) {
       answered = text;
       show(result.data, result.data.length === 0, text);
@@ -147,9 +155,8 @@ export function useIngredientSuggestions(
 
   function close(): void {
     closed = true;
-    latestSearch++;
-    cancelPending();
-    // Closing the list does not make unknown text a known ingredient.
+    // Closing the list does not make unknown text a known ingredient; a search still on its
+    // way goes on, so saving can tell.
     show([], notInCatalog.value && answered === query.value.trim());
   }
 

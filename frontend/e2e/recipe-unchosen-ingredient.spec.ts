@@ -200,3 +200,54 @@ for (const [label, text, expected] of [
     await expect(search(page)).toHaveAccessibleDescription(expected);
   });
 }
+
+// Escape closes the list before the suggestions have arrived: without a matching ingredient,
+// saving must still say "not in catalog" instead of asking to choose from suggestions.
+
+/** Delays every ingredient search, so Escape is certainly pressed before the answer. */
+async function slowSearch(page: Page): Promise<void> {
+  await page.route(/\/ingredients\?/, async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    await route.continue();
+  });
+}
+
+for (const [mode, open] of [
+  ["create", fillCreateForm],
+  ["edit", openEditForm],
+] as const) {
+  for (const [moment, prepare] of [
+    ["right after typing", async () => {}],
+    ["while the search is running", slowSearch],
+  ] as const) {
+    test(`${mode}: unknown text, Escape ${moment}: not in catalog on save`, async ({
+      page,
+    }) => {
+      await open(page);
+      await prepare(page);
+      const writes = recipeWrites(page);
+
+      await search(page).fill("Xyzzy");
+      await search(page).press("Escape");
+      await save(page);
+
+      await expectBlocked(page, "Xyzzy", unknown("Xyzzy"));
+      await expect(page.getByText("aus den Vorschlägen")).toHaveCount(0);
+      expect(writes).toEqual([]);
+    });
+  }
+}
+
+test("matching text, Escape right after typing: asks to choose on save", async ({
+  page,
+}) => {
+  await fillCreateForm(page);
+  const writes = recipeWrites(page);
+
+  await search(page).fill("Ei");
+  await search(page).press("Escape");
+  await save(page);
+
+  await expectBlocked(page, "Ei");
+  expect(writes).toEqual([]);
+});
