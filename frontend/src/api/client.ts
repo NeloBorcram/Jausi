@@ -111,6 +111,11 @@ export function holdOnUnauthenticated(onHeld?: () => void): () => void {
   };
 }
 
+/** true while a page holds because of unsaved input (a hold that wants to hear of a 401). */
+export function isPageHeld(): boolean {
+  return [...holds].some((hold) => hold.onHeld !== undefined);
+}
+
 const FALLBACK_CODES: Record<number, ErrorCode> = {
   401: "UNAUTHENTICATED",
   403: "FORBIDDEN",
