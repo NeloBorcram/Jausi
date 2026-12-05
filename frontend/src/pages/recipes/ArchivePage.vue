@@ -138,9 +138,10 @@ function ingredientCountText(item: Item): string {
     </div>
     <ul class="cards">
       <li v-for="item in visible" :key="item.recipe.id" class="card">
-        <RouterLink class="card-link" :to="toRecipe(item.recipe.id)">{{
-          item.recipe.name
-        }}</RouterLink>
+        <!-- The break opportunity lets a long first word move below the badge as a whole. -->
+        <RouterLink class="card-link" :to="toRecipe(item.recipe.id)"
+          ><wbr />{{ item.recipe.name }}</RouterLink
+        >
         <span v-if="item.missingCount !== null" :class="badgeClass(item)">{{
           badgeText(item)
         }}</span>
@@ -227,10 +228,18 @@ function ingredientCountText(item: Item): string {
   display: block;
   min-height: 44px;
   /* The bottom space keeps a name of several lines apart from the line below. */
-  padding: 0.6rem 8rem 0.4rem var(--space-3);
+  padding: 0.6rem var(--space-3) 0.4rem;
   color: var(--text);
   font-weight: 700;
   text-decoration: none;
+}
+/* Keeps the first line free for the badge. A word that does not fit beside it starts below
+   and has the whole width, instead of breaking. */
+.card-link::before {
+  content: "";
+  float: right;
+  width: 7rem;
+  height: 1lh;
 }
 /* The whole card is the click target of the one link. */
 .card-link::after {
@@ -298,6 +307,9 @@ function ingredientCountText(item: Item): string {
 @container (max-width: 19rem) {
   .card-link {
     padding: 0.6rem min(1rem, 5vw) 0.4rem;
+  }
+  .card-link::before {
+    content: none;
   }
   .badge {
     position: static;
