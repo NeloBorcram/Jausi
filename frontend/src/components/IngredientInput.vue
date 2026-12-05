@@ -81,6 +81,8 @@ defineExpose({
   flagUnchosen: () => (unchosen.value = query.value.trim() !== ""),
   /** true while that error shows. */
   unchosen,
+  /** true while the field says that its text is not in the catalog. */
+  notInCatalog,
   /** Drops the last announcement once the page has changed what it was about. */
   clearMessage: () => (message.value = ""),
 });

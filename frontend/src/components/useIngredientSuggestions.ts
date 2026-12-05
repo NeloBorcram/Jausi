@@ -57,6 +57,8 @@ export function useIngredientSuggestions(
   let latestSearch = 0;
   // true after Escape, until the text changes.
   let closed = false;
+  /** The text of the last answered search. */
+  let answered = "";
   let pending: {
     timer: ReturnType<typeof setTimeout>;
     done: () => void;
@@ -87,6 +89,7 @@ export function useIngredientSuggestions(
     });
     if (current !== latestSearch) return;
     if (result.ok) {
+      answered = text;
       show(result.data, result.data.length === 0, text);
     } else {
       show([], false);
@@ -146,7 +149,8 @@ export function useIngredientSuggestions(
     closed = true;
     latestSearch++;
     cancelPending();
-    show([], false);
+    // Closing the list does not make unknown text a known ingredient.
+    show([], notInCatalog.value && answered === query.value.trim());
   }
 
   function move(step: number): void {

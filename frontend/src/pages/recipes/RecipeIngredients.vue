@@ -19,9 +19,12 @@ defineExpose({
   flagUnchosen: () => ingredientInput.value?.flagUnchosen() ?? false,
 });
 
-/** Field error of the last save; unchosen text has its own message, never both. */
+/**
+ * Field error of the last save; unchosen text has its own message, and so does text that is
+ * not in the catalog, never both.
+ */
 const groupError = computed(() =>
-  ingredientInput.value?.unchosen
+  ingredientInput.value?.unchosen || ingredientInput.value?.notInCatalog
     ? undefined
     : props.form.errorFor("ingredients"),
 );
