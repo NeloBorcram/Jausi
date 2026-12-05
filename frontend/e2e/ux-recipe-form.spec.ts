@@ -1,8 +1,13 @@
 import { expect, test, type Page } from "@playwright/test";
-import { addIngredient, register, uniqueEmail } from "./helpers";
+import {
+  addIngredient,
+  expectTrashButton,
+  register,
+  uniqueEmail,
+} from "./helpers";
 
 // Compact ingredient rows in the recipe form at phone width: one line per ingredient
-// with name, quantity input and a small remove button.
+// with name, quantity input and a framed trash button.
 const MIN_TARGET_PX = 44;
 const INGREDIENTS = ["Ei", "Butter", "Tomate"];
 
@@ -55,7 +60,7 @@ async function expectCompactRows(page: Page): Promise<void> {
     await expect(label).toBeVisible();
 
     await expect(input).toHaveAttribute("placeholder", "Menge");
-    await expect(button).toHaveText("×");
+    await expectTrashButton(button);
     await expect(row).toHaveCSS("list-style-type", "none");
 
     const nameBox = (await label.boundingBox())!;

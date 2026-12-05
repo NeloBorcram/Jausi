@@ -1,4 +1,4 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 
 export const PASSWORD = "e2e-Passwort-123";
@@ -43,6 +43,36 @@ export async function addIngredient(page: Page, name: string): Promise<void> {
   await input.fill(name);
   await page.getByRole("option", { name, exact: true }).first().waitFor();
   await input.press("Enter");
+}
+
+/**
+ * A remove button shows only a trash icon, in a visible frame of at least 44 x 44 px.
+ * Its accessible name comes from the label, the icon is hidden from screen readers.
+ */
+export async function expectTrashButton(button: Locator): Promise<void> {
+  await expect(button).toHaveText("");
+  const icon = button.locator("svg");
+  await expect(icon).toHaveCount(1);
+  await expect(icon).toBeVisible();
+  await expect(
+    button.locator('svg[aria-hidden="true"], [aria-hidden="true"] svg'),
+  ).toHaveCount(1);
+  const box = (await button.boundingBox())!;
+  expect(box.width, "button width").toBeGreaterThanOrEqual(44);
+  expect(box.height, "button height").toBeGreaterThanOrEqual(44);
+  const frame = await button.evaluate((el) => {
+    const style = getComputedStyle(el);
+    return ["top", "right", "bottom", "left"].map((side) => ({
+      width: parseFloat(style.getPropertyValue(`border-${side}-width`)),
+      style: style.getPropertyValue(`border-${side}-style`),
+      color: style.getPropertyValue(`border-${side}-color`),
+    }));
+  });
+  for (const side of frame) {
+    expect(side.width, "frame width").toBeGreaterThanOrEqual(1);
+    expect(side.style, "frame style").not.toBe("none");
+    expect(side.color, "frame color").not.toBe("rgba(0, 0, 0, 0)");
+  }
 }
 
 /** The offline badge in the page header (US-30). */
