@@ -52,3 +52,46 @@ for (const [label, failure] of failures) {
     await expect(sentence).toHaveCount(0);
   });
 }
+
+// Without a local copy the page must offer a way back and a retry, like the recipe page.
+test("recipe edit opened directly without connection and without a local copy offers back and retry", async ({
+  page,
+}) => {
+  await register(page, uniqueEmail());
+  await page.goto("/recipes/new");
+  await page.getByLabel("Name", { exact: true }).fill("Reisgericht");
+  await addIngredient(page, "Reis");
+  await page.getByLabel("Zubereitung").fill("Kochen.");
+  await page.getByRole("button", { name: "Speichern" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Reisgericht", level: 1 }),
+  ).toBeVisible();
+  const detail = new URL(page.url()).pathname;
+  await page.evaluate(() => localStorage.removeItem("jausi.offline.recipes"));
+
+  await page.route(API, (route) => route.abort("failed"));
+  await page.goto(`${detail}/edit`);
+  const main = page.getByRole("main");
+  await expect(
+    main.getByText("Keine Verbindung. Hier ist noch nichts gespeichert."),
+  ).toBeVisible();
+
+  const back = main.getByRole("link", { name: /Zurück|‹ Rezepte/ });
+  const retry = main.getByRole("button", { name: /Erneut/ });
+  await expect.soft(back).toBeVisible();
+  await expect(retry).toBeVisible();
+
+  // Shorter than the first automatic probe (5 s), so the button does the loading.
+  await page.unroute(API);
+  await retry.click();
+  await expect(page.getByLabel("Name", { exact: true })).toHaveValue(
+    "Reisgericht",
+    { timeout: 3_000 },
+  );
+
+  await page.route(API, (route) => route.abort("failed"));
+  await page.evaluate(() => localStorage.removeItem("jausi.offline.recipes"));
+  await page.reload();
+  await back.click();
+  await expect(page).toHaveURL(/\/recipes(\/\d+)?$/);
+});
