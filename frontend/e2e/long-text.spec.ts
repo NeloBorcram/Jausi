@@ -217,3 +217,62 @@ test.describe("recipe form at 320px", () => {
     await expectNoSideScroll(page, "recipe edit");
   });
 });
+
+/** Words of an element's text that are spread over more than one line. */
+async function brokenWords(target: Locator): Promise<string[]> {
+  return target.evaluate((el) => {
+    const node = [...el.childNodes].find(
+      (n) => n.nodeType === Node.TEXT_NODE && n.textContent!.trim() !== "",
+    )!;
+    return [...node.textContent!.matchAll(/\S+/g)]
+      .filter((match) => {
+        const range = document.createRange();
+        range.setStart(node, match.index);
+        range.setEnd(node, match.index + match[0].length);
+        const tops = [...range.getClientRects()]
+          .filter((r) => r.width > 0)
+          .map((r) => Math.round(r.top));
+        return new Set(tops).size > 1;
+      })
+      .map((match) => match[0]);
+  });
+}
+
+// A word that fits the card must not be broken just because the status badge is beside the title.
+for (const width of [360, 390]) {
+  test.describe(`long word in a card title at ${width}px`, () => {
+    test.use({ viewport: { width, height: 740 } });
+
+    for (const name of [
+      "Frühlingszwiebelaufstrich",
+      "Cremiger Frühlingszwiebelaufstrich",
+    ]) {
+      test(`"${name}" breaks only between words`, async ({ page }) => {
+        await register(page, uniqueEmail());
+        await createRecipe(page, name, "Reis");
+
+        await page.goto("/recipes");
+        const link = page.getByRole("link", { name, exact: true });
+        await expect(link).toBeVisible();
+        const badge = page.getByText("1 fehlt", { exact: true });
+        await expect(badge).toBeVisible();
+
+        expect.soft(await brokenWords(link), "words broken apart").toEqual([]);
+        await expectNoSideScroll(page, "archive");
+        const box = (await badge.boundingBox())!;
+        const overlaps = await link.evaluate((el, b) => {
+          const range = document.createRange();
+          range.selectNodeContents(el);
+          return [...range.getClientRects()].some(
+            (r) =>
+              r.left < b.x + b.width &&
+              r.right > b.x &&
+              r.top < b.y + b.height &&
+              r.bottom > b.y,
+          );
+        }, box);
+        expect.soft(overlaps, "title text runs into the badge").toBe(false);
+      });
+    }
+  });
+}
