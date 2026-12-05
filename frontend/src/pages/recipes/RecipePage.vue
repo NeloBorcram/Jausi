@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, watch } from "vue";
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
 import WriteAlert from "../../components/WriteAlert.vue";
@@ -81,6 +81,14 @@ function isMissing(ingredientId: number): boolean {
 const cancelButton = ref<HTMLButtonElement | null>(null);
 watch(cancelButton, (button) => button?.focus());
 
+// Closing the question without deleting returns the focus to the button that opened it.
+const deleteButton = ref<HTMLButtonElement | null>(null);
+async function closeQuestion(): Promise<void> {
+  cancelDelete();
+  await nextTick();
+  deleteButton.value?.focus();
+}
+
 async function remove(): Promise<void> {
   if (!(await confirmDelete())) return;
   setNotice("recipes.delete.done");
@@ -142,7 +150,12 @@ async function remove(): Promise<void> {
         <RouterLink class="action-primary" :to="toEdit">{{
           t("recipes.detail.edit")
         }}</RouterLink>
-        <button type="button" class="destructive" @click="askDelete()">
+        <button
+          ref="deleteButton"
+          type="button"
+          class="destructive"
+          @click="askDelete()"
+        >
           {{ t("recipes.detail.delete") }}
         </button>
       </div>
@@ -150,13 +163,14 @@ async function remove(): Promise<void> {
         v-else-if="!writesBlocked"
         role="alertdialog"
         aria-labelledby="delete-question"
+        @keydown.esc="closeQuestion()"
       >
         <p id="delete-question">{{ t("recipes.delete.confirm") }}</p>
         <p class="actions">
           <button type="button" class="destructive" @click="remove()">
             {{ t("recipes.delete.yes") }}
           </button>
-          <button ref="cancelButton" type="button" @click="cancelDelete()">
+          <button ref="cancelButton" type="button" @click="closeQuestion()">
             {{ t("recipes.delete.no") }}
           </button>
         </p>
