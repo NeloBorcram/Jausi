@@ -1,5 +1,6 @@
 import { ref, type Ref } from "vue";
 import {
+  holdOnUnauthenticated,
   request,
   type ApiResult,
   type ErrorCode,
@@ -121,6 +122,20 @@ export function confirmAccount(address: string): void {
   email.value = address;
   state.value = "signedIn";
   knownEmail?.write(address);
+}
+
+/**
+ * Back on a tab that takes itself to be signed out: another tab may have signed in. A 401
+ * changes nothing, so the page stays as it is and no other tab is told to sign out.
+ */
+export async function recheckSignedOut(): Promise<void> {
+  const signedOut = () => state.value !== "signedIn" && email.value === null;
+  // A logout still pending must not be undone by the session the server still has.
+  if (!signedOut() || pendingLogout?.isPending()) return;
+  const release = holdOnUnauthenticated();
+  const result = await request("get", "/session");
+  release();
+  if (result.ok && signedOut()) confirmAccount(result.data.email);
 }
 
 /** For tests: forgets state and registered cleanup handlers. */

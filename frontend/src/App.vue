@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { RouterLink, RouterView, useRoute } from "vue-router";
 import { useI18n } from "vue-i18n";
-import { computed } from "vue";
-import { useSession } from "./account/useSession";
+import { computed, onMounted, onUnmounted } from "vue";
+import { recheckSignedOut, useSession } from "./account/useSession";
 import OfflineBadge from "./offline/OfflineBadge.vue";
 
 const { t } = useI18n();
@@ -34,6 +34,19 @@ const formPage = computed(() =>
   ["login", "register"].includes(String(route.name)),
 );
 const logoOnly = computed(() => signedOut.value && formPage.value);
+
+// Coming back to a signed-out tab, the header follows a sign-in made elsewhere.
+function checkVisible(): void {
+  if (document.visibilityState === "visible") void recheckSignedOut();
+}
+onMounted(() => {
+  window.addEventListener("focus", recheckSignedOut);
+  document.addEventListener("visibilitychange", checkVisible);
+});
+onUnmounted(() => {
+  window.removeEventListener("focus", recheckSignedOut);
+  document.removeEventListener("visibilitychange", checkVisible);
+});
 </script>
 
 <template>
