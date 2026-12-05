@@ -2,6 +2,7 @@
 import { computed, onMounted, onUnmounted } from "vue";
 import { useI18n } from "vue-i18n";
 import { alertText } from "../../i18n";
+import { useKeptFilter } from "../../matching/useKeptFilter";
 import { useArchiveMatching } from "../../matching/useMatching";
 import { takeNotice } from "../../notice";
 import {
@@ -23,6 +24,7 @@ const {
   offlineSince,
   load,
 } = useArchiveMatching();
+useKeptFilter(fullyMatchingOnly);
 useOfflineCopy(() => offlineSince.value);
 onMounted(load);
 // Back online: reload, so the banner and the list follow the connection (US-30).
@@ -31,6 +33,12 @@ onUnmounted(onReconnect(load));
 const hasRecipes = computed(() => items.value.length !== 0);
 // Without the pantry the filter cannot work, so it is disabled.
 const pantryUnknown = computed(() => failure.value !== null);
+// A kept filter has no effect without the pantry, so "all" is shown as selected then.
+const filterActive = computed(
+  () =>
+    fullyMatchingOnly.value &&
+    items.value.every((item) => item.missingCount !== null),
+);
 const fullCount = computed(
   () => items.value.filter((item) => item.missingCount === 0).length,
 );
@@ -93,14 +101,14 @@ function secondaryText(item: Item): string {
     >
       <button
         type="button"
-        :aria-pressed="!fullyMatchingOnly"
+        :aria-pressed="!filterActive"
         @click="fullyMatchingOnly = false"
       >
         {{ t("recipes.archive.filterAll", { count: items.length }) }}
       </button>
       <button
         type="button"
-        :aria-pressed="fullyMatchingOnly"
+        :aria-pressed="filterActive"
         :disabled="pantryUnknown"
         @click="fullyMatchingOnly = true"
       >
