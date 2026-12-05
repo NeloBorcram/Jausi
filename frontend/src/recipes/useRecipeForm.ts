@@ -114,8 +114,10 @@ export function useRecipeForm(id?: number): RecipeForm {
   else stopOwnerWatch();
 
   function sessionLost(): void {
-    if (!expired) {
-      expired = { owner: useSession().email.value };
+    const known = useSession().email.value;
+    // Also again after a return to the same account (the account is known then).
+    if (!expired || known !== null) {
+      expired = { owner: expired?.owner ?? known };
       expireKeepingPage();
     }
     sessionProblem.value = "signedOut";
@@ -283,6 +285,20 @@ export function useRecipeForm(id?: number): RecipeForm {
     }
     failure.value = toFailure(result);
     return null;
+  }
+
+  /** Back on this tab: a session message goes once the input's account is signed in again. */
+  async function checkReturn(): Promise<void> {
+    if (!expired?.owner || !sessionProblem.value || saving.value) return;
+    const result = await request("get", "/session");
+    if (saving.value || !result.ok || result.data.email !== expired.owner)
+      return;
+    confirmAccount(result.data.email);
+    sessionProblem.value = null;
+  }
+  if (mounted) {
+    window.addEventListener("focus", checkReturn);
+    onUnmounted(() => window.removeEventListener("focus", checkReturn));
   }
 
   const dirty = computed(() => snapshot() !== baseline.value);
