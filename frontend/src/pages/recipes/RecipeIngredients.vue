@@ -137,6 +137,7 @@ function onQuantity(ingredientId: number, event: Event): void {
 .recipe-ingredient-line {
   position: relative;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
   padding: var(--space-1) 0;
@@ -148,15 +149,17 @@ function onQuantity(ingredientId: number, event: Event): void {
   top: 0;
   left: 0;
 }
+/* Quantity and remove button move below before the name is broken within a word. */
 .recipe-ingredient-name {
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow-wrap: anywhere;
+  flex: 1 1 6rem;
+  max-width: 100%;
+  overflow-wrap: break-word;
 }
 .recipe-ingredient-line .recipe-ingredient-quantity {
-  flex: 0 0 8rem;
+  flex: 0 1 8rem;
   width: 8rem;
-  margin: 0;
+  min-width: 0;
+  margin: 0 0 0 auto;
 }
 .recipe-ingredient-remove {
   display: inline-flex;

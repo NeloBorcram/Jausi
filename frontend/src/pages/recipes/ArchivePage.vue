@@ -160,12 +160,15 @@ function secondaryText(item: Item): string {
 }
 .cards {
   display: grid;
+  /* A long word breaks instead of widening the column (#101). */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-2);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 .card {
+  container-type: inline-size;
   position: relative;
   padding: 0;
   border: 1px solid var(--border);
@@ -210,5 +213,16 @@ function secondaryText(item: Item): string {
   color: var(--text-muted);
   font-size: 0.9rem;
   pointer-events: none;
+}
+/* Large text: rem follows the text size, so the badge moves below the name (#101). */
+@container (max-width: 17rem) {
+  .card-link {
+    padding: 0.6rem min(1rem, 5vw) 0;
+  }
+  .badge {
+    position: static;
+    display: inline-block;
+    margin: 0 min(1rem, 5vw);
+  }
 }
 </style>
