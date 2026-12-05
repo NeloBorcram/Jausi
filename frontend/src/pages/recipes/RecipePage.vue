@@ -138,7 +138,10 @@ async function remove(): Promise<void> {
       </ul>
       <h2>{{ t("recipes.detail.instructions") }}</h2>
       <p class="recipe-instructions">{{ recipe.instructions }}</p>
-      <div v-if="!writesBlocked && !confirmingDelete" class="actions">
+      <p v-if="writesBlocked" class="write-blocked">
+        {{ t("offline.writeBlocked") }}
+      </p>
+      <div v-else-if="!confirmingDelete" class="actions">
         <RouterLink class="action-primary" :to="toEdit">{{
           t("recipes.detail.edit")
         }}</RouterLink>
@@ -146,11 +149,7 @@ async function remove(): Promise<void> {
           {{ t("recipes.detail.delete") }}
         </button>
       </div>
-      <div
-        v-else-if="!writesBlocked"
-        role="alertdialog"
-        aria-labelledby="delete-question"
-      >
+      <div v-else role="alertdialog" aria-labelledby="delete-question">
         <p id="delete-question">{{ t("recipes.delete.confirm") }}</p>
         <p class="actions">
           <button type="button" class="destructive" @click="remove()">
