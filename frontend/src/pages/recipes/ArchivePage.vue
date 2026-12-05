@@ -66,11 +66,21 @@ function badgeText(item: Item): string {
     : t("matching.missingCount", { count: item.missingCount ?? 0 });
 }
 
-function secondaryText(item: Item): string {
-  if (item.missingCount) {
-    const names = item.missingIngredients.map((i) => i.name).join(", ");
-    return t("recipes.archive.missingList", { names });
-  }
+/** The card names at most two missing ingredients; the rest is only counted. */
+const NAMED_ON_CARD = 2;
+
+function missingNames(item: Item): string {
+  return item.missingIngredients
+    .slice(0, NAMED_ON_CARD)
+    .map((i) => i.name)
+    .join(", ");
+}
+
+function unnamedCount(item: Item): number {
+  return Math.max(item.missingIngredients.length - NAMED_ON_CARD, 0);
+}
+
+function ingredientCountText(item: Item): string {
   const count = item.recipe.ingredients.length;
   return t("recipes.archive.ingredientCount", { count });
 }
@@ -132,7 +142,28 @@ function secondaryText(item: Item): string {
         <span v-if="item.missingCount !== null" :class="badgeClass(item)">{{
           badgeText(item)
         }}</span>
-        <span class="secondary">{{ secondaryText(item) }}</span>
+        <i18n-t
+          v-if="item.missingCount"
+          keypath="recipes.archive.missingList"
+          tag="span"
+          class="secondary missing-line"
+          scope="global"
+        >
+          <template #names>
+            <span class="missing-names">{{ missingNames(item) }}</span><span
+              v-if="unnamedCount(item)"
+              class="missing-rest"
+              >{{
+                " " +
+                t("recipes.archive.missingMore", { count: unnamedCount(item) })
+              }}</span
+            >
+          </template>
+        </i18n-t>
+        <!-- Without the pantry nothing is known about missing ingredients. -->
+        <span v-else-if="item.missingCount === null" class="secondary">{{
+          ingredientCountText(item)
+        }}</span>
       </li>
     </ul>
   </template>
@@ -227,6 +258,23 @@ function secondaryText(item: Item): string {
   color: var(--text-muted);
   font-size: 0.9rem;
   pointer-events: none;
+}
+/* One line: long names are shortened, "+n" stays. */
+.missing-line {
+  display: flex;
+  align-items: baseline;
+  white-space: pre;
+  /* No extra leading: the text and the boxes of the shortened parts share one top edge. */
+  line-height: normal;
+}
+.missing-names {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.missing-rest {
+  flex: none;
+  font-weight: 700;
 }
 /* Large text: rem follows the text size, so the badge moves below the name (#101). */
 @container (max-width: 17rem) {

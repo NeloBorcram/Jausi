@@ -129,6 +129,71 @@ for (const viewport of [SMALL, PHONE]) {
   });
 }
 
+/** "+n" is on screen and not cut off by a clipping ancestor. */
+async function expectRestCountShown(line: Locator): Promise<void> {
+  const shown = await line.evaluate((el) => {
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const start = node.textContent!.indexOf("+");
+      if (start < 0) continue;
+      const range = document.createRange();
+      range.setStart(node, start);
+      range.setEnd(node, node.textContent!.trimEnd().length);
+      const r = range.getBoundingClientRect();
+      if (r.width === 0 || r.left < 0) return false;
+      if (r.right > document.documentElement.clientWidth + 0.5) return false;
+      for (let a = node.parentElement; a; a = a.parentElement) {
+        if (getComputedStyle(a).overflowX === "visible") continue;
+        if (a === document.documentElement || a === document.body) continue;
+        const box = a.getBoundingClientRect();
+        if (r.left < box.left - 0.5 || r.right > box.right + 0.5) return false;
+      }
+      return true;
+    }
+    return false;
+  });
+  expect.soft(shown, "'+n' is fully shown").toBe(true);
+}
+
+for (const viewport of [SMALL, PHONE]) {
+  test.describe(`missing ingredients on the card at ${viewport.width}px`, () => {
+    test.use({ viewport });
+
+    test("long names stay on one line and keep '+n'; 200 % text fits", async ({
+      page,
+    }) => {
+      await register(page, uniqueEmail());
+      await page.goto("/recipes/new");
+      await page.getByLabel("Name", { exact: true }).fill("Brot");
+      for (const ingredient of [
+        "Getrocknete Tomaten",
+        "Sonnenblumenkerne",
+        "Frühlingszwiebel",
+      ]) {
+        await addIngredient(page, ingredient);
+      }
+      await page.getByLabel("Zubereitung").fill("Backen.");
+      await page.getByRole("button", { name: "Speichern" }).click();
+      await expect(
+        page.getByRole("heading", { name: "Brot", level: 1 }),
+      ).toBeVisible();
+
+      await page.goto("/recipes");
+      const line = page.getByRole("listitem").getByText(/^Es fehlt:/);
+      await expect(line).toBeVisible();
+      await expect(line).toContainText("+1");
+      expect.soft(await lineCount(line), "lines of the names").toBe(1);
+      await expectNoSideScroll(page, "archive");
+      await expectRestCountShown(line);
+
+      await doubleTextSize(page);
+      await expectNoSideScroll(page, "archive at 200 %");
+      await expectRestCountShown(line);
+      await expect(page.getByText("3 fehlen", { exact: true })).toBeVisible();
+    });
+  });
+}
+
 test.describe("recipe form at 320px", () => {
   test.use({ viewport: SMALL });
 

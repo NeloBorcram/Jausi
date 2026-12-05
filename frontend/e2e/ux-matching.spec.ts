@@ -75,7 +75,7 @@ test("archive: a recipe is one card with one link named after the recipe", async
   ).toBeVisible();
 });
 
-test("archive: status badge is a separate element, secondary line names what is missing", async ({
+test("archive: status badge is a separate element, one line names what is missing", async ({
   page,
 }) => {
   await prepare(page);
@@ -83,12 +83,13 @@ test("archive: status badge is a separate element, secondary line names what is 
 
   const full = card(page, "Tomatenreis");
   await expect(full.getByText("✓ alles da", { exact: true })).toBeVisible();
-  await expect(full.getByText("2 Zutaten", { exact: true })).toBeVisible();
+  // Nothing extra when all ingredients are there.
+  await expect(full).toHaveText(/^\s*Tomatenreis\s*✓ alles da\s*$/);
 
   const partial = card(page, "Paprikareis");
   await expect(partial.getByText("2 fehlen", { exact: true })).toBeVisible();
   await expect(
-    partial.getByText("fehlt: Ei, Paprika", { exact: true }),
+    partial.getByText("Es fehlt: Ei, Paprika", { exact: true }),
   ).toBeVisible();
   await expect(partial.getByText("✓ alles da")).toHaveCount(0);
 });
@@ -102,7 +103,23 @@ test("archive: a single missing ingredient reads '1 fehlt'", async ({
   await page.goto("/recipes");
   const item = card(page, "Eierreis");
   await expect(item.getByText("1 fehlt", { exact: true })).toBeVisible();
-  await expect(item.getByText("fehlt: Ei", { exact: true })).toBeVisible();
+  await expect(item.getByText("Es fehlt: Ei", { exact: true })).toBeVisible();
+});
+
+test("archive: more than two missing ingredients are shortened to '+n'", async ({
+  page,
+}) => {
+  await register(page, uniqueEmail());
+  await createRecipe(page, "Eierspeis", ["Butter", "Ei", "Salz", "Zwiebel"]);
+  await page.goto("/recipes");
+  const item = card(page, "Eierspeis");
+  await expect(item.getByText("4 fehlen", { exact: true })).toBeVisible();
+  await expect(item.getByText(/^Es fehlt:/)).toHaveText(
+    "Es fehlt: Butter, Ei +2",
+  );
+  await expect(item).not.toContainText("Salz");
+  await expect(item).not.toContainText("Zwiebel");
+  await expect(page.getByText("Dir fehlt")).toHaveCount(0);
 });
 
 test("archive: filter is a two-option toggle with counts", async ({ page }) => {
