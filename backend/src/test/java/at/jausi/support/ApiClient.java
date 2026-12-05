@@ -1,5 +1,6 @@
 package at.jausi.support;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.net.URI;
@@ -77,6 +78,26 @@ public final class ApiClient {
             if (token != null) {
                 request.header(CSRF_HEADER, token);
             }
+        }
+        return execute(request);
+    }
+
+    /**
+     * Sends exactly these bytes as JSON body with the CSRF header. With {@code chunked} the request
+     * has no Content-Length header and uses chunked transfer encoding.
+     */
+    public ApiResponse sendBytes(String method, String path, byte[] body, boolean chunked) {
+        HttpRequest.BodyPublisher publisher = chunked
+            ? HttpRequest.BodyPublishers.ofInputStream(() -> new ByteArrayInputStream(body))
+            : HttpRequest.BodyPublishers.ofByteArray(body);
+        HttpRequest.Builder request = HttpRequest.newBuilder(URI.create(baseUrl + path))
+            .version(HttpClient.Version.HTTP_1_1)
+            .header("Accept", "application/json")
+            .header("Content-Type", "application/json")
+            .method(method, publisher);
+        String token = csrfToken();
+        if (token != null) {
+            request.header(CSRF_HEADER, token);
         }
         return execute(request);
     }

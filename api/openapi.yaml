@@ -1,12 +1,13 @@
 openapi: 3.1.0
 info:
   title: Jausi API
-  version: 0.4.4
+  version: 0.4.5
   description: >-
     Contract for the MVP interfaces. Rules, rationale and story references are documented
     in docs/api.md (German). All endpoints except registration and login require a valid
     session; the account is always derived from the session. Responses are language-neutral:
-    errors carry codes, the web app translates them (ADR-0006).
+    errors carry codes, the web app translates them (ADR-0006). Request bodies may have at most
+    262144 bytes (256 KB); a larger body on any path answers 413 (code PAYLOAD_TOO_LARGE).
 servers:
   - url: /api
 security:
@@ -40,6 +41,7 @@ paths:
         '400': { $ref: '#/components/responses/Validation' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '409': { $ref: '#/components/responses/Conflict' }
+        '413': { $ref: '#/components/responses/PayloadTooLarge' }
     delete:
       tags: [Account]
       summary: Delete the account with all data and sessions
@@ -76,6 +78,7 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
+        '413': { $ref: '#/components/responses/PayloadTooLarge' }
 
   /session:
     post:
@@ -120,6 +123,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
         '403': { $ref: '#/components/responses/Forbidden' }
+        '413': { $ref: '#/components/responses/PayloadTooLarge' }
     get:
       tags: [Account]
       summary: Check whether logged in
@@ -246,6 +250,7 @@ paths:
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '409': { $ref: '#/components/responses/Conflict' }
+        '413': { $ref: '#/components/responses/PayloadTooLarge' }
 
   /recipes/{id}:
     parameters:
@@ -282,6 +287,7 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
         '409': { $ref: '#/components/responses/Conflict' }
+        '413': { $ref: '#/components/responses/PayloadTooLarge' }
     delete:
       tags: [Recipes]
       summary: Delete a recipe
@@ -401,7 +407,7 @@ components:
           properties:
             code:
               type: string
-              enum: [VALIDATION, UNAUTHENTICATED, LOGIN_FAILED, TOO_MANY_ATTEMPTS, FORBIDDEN, NOT_FOUND, CONFLICT, INTERNAL]
+              enum: [VALIDATION, UNAUTHENTICATED, LOGIN_FAILED, TOO_MANY_ATTEMPTS, FORBIDDEN, NOT_FOUND, CONFLICT, PAYLOAD_TOO_LARGE, INTERNAL]
             message: { type: string }
             fields:
               type: array
@@ -448,6 +454,13 @@ components:
           schema: { $ref: '#/components/schemas/Error' }
     Conflict:
       description: E-mail address already registered or recipe name already exists in the account (code CONFLICT).
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    PayloadTooLarge:
+      description: >-
+        Request body larger than 262144 bytes, with or without Content-Length; nothing is changed
+        (code PAYLOAD_TOO_LARGE).
       content:
         application/json:
           schema: { $ref: '#/components/schemas/Error' }

@@ -172,6 +172,7 @@
       "UNAUTHENTICATED": "Bitte melde dich an.",
       "LOGIN_FAILED": "E-Mail oder Passwort falsch",
       "TOO_MANY_ATTEMPTS": "Zu viele Versuche. Bitte später erneut versuchen.",
+      "PAYLOAD_TOO_LARGE": "Die Eingabe ist zu groß.",
       "INTERNAL": "Auf dem Server ist ein Fehler aufgetreten. Bitte später erneut versuchen.",
       "FORBIDDEN": "Die Anfrage wurde abgelehnt. Bitte lade die Seite neu.",
       "NOT_FOUND": "Das gibt es nicht (mehr).",

@@ -1,6 +1,6 @@
 # API-Design
 
-Die technische Dummy-Basis stellt zusätzlich `GET /actuator/health` ohne Anmeldung bereit; das ist kein Fachendpunkt des OpenAPI-Vertrags. Alle Fachpfade bleiben bis zur Implementierung geschützt.
+`GET /actuator/health` ist ohne Anmeldung erreichbar und kein Fachendpunkt des OpenAPI-Vertrags.
 
 > [!NOTE]
 > Mit AI erarbeitet. Grundregeln und Begründungen zur [Spezifikation](../api/openapi.yaml); Namen wie im [Datenmodell](datenmodell.md).
@@ -12,6 +12,7 @@ Die technische Dummy-Basis stellt zusätzlich `GET /actuator/health` ohne Anmeld
 - **E-Mail-Adresse:** Registrierung und Anmeldung normalisieren sie gleich ([Datenmodell](datenmodell.md#entitäten)).
 - **Ohne Anmeldung** erreichbar sind nur Registrierung und Anmeldung, dazu die Seiten Datenschutzerklärung und Impressum (US-31), die die Web-App ausliefert. Alle anderen Endpunkte antworten ohne gültige Sitzung mit `401`.
 - **Nur eigene Daten:** Der Server bestimmt das Konto ausschließlich aus der Sitzung. Kein Pfad und kein Anfragekörper enthält eine `accountId`; jede Abfrage auf Vorratseinträge und Rezepte ist auf das Konto der Sitzung eingeschränkt. Die ID eines fremden Rezepts ergibt `404`, als gäbe es es nicht, damit fremde Daten weder lesbar noch erkennbar sind (FR-16, NFR-06).
+- **Größe:** Anfragekörper über 256 KB ergeben `413`, auch ohne `Content-Length`.
 - **Sortierung:** Listen kommen alphabetisch nach Name, ohne Beachtung der Groß-/Kleinschreibung.
 
 ## Endpunkte und Datenformate
