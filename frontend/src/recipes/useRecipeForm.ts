@@ -287,18 +287,28 @@ export function useRecipeForm(id?: number): RecipeForm {
     return null;
   }
 
-  /** Back on this tab: a session message goes once the input's account is signed in again. */
+  /** Only the answer to the latest check counts. */
+  let latestCheck = 0;
+  /** Back on this tab: while a session message shows, ask again who is signed in. */
   async function checkReturn(): Promise<void> {
-    if (!expired?.owner || !sessionProblem.value || saving.value) return;
+    const owner = formOwner ?? expired?.owner ?? null;
+    if (owner === null || !sessionProblem.value || saving.value) return;
+    const check = ++latestCheck;
     const result = await request("get", "/session");
-    if (saving.value || !result.ok || result.data.email !== expired.owner)
-      return;
+    if (check !== latestCheck || saving.value || !result.ok) return;
     confirmAccount(result.data.email);
-    sessionProblem.value = null;
+    sessionProblem.value = result.data.email === owner ? null : "otherAccount";
+  }
+  function checkVisible(): void {
+    if (document.visibilityState === "visible") void checkReturn();
   }
   if (mounted) {
     window.addEventListener("focus", checkReturn);
-    onUnmounted(() => window.removeEventListener("focus", checkReturn));
+    document.addEventListener("visibilitychange", checkVisible);
+    onUnmounted(() => {
+      window.removeEventListener("focus", checkReturn);
+      document.removeEventListener("visibilitychange", checkVisible);
+    });
   }
 
   const dirty = computed(() => snapshot() !== baseline.value);
