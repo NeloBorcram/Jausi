@@ -173,7 +173,7 @@ function onInput(event: Event): void {
       {{ props.unchosenError?.(query.trim()) }}
     </p>
     <p role="status" class="ingredient-hint">
-      <template v-if="notInCatalog">{{
+      <template v-if="notInCatalog && !unchosen">{{
         t("ingredients.notInCatalog")
       }}</template>
       <template v-else>{{ message }}</template>
