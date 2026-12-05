@@ -136,6 +136,7 @@
       "otherAccount": "Nicht gespeichert: Inzwischen ist ein anderes Konto angemeldet. Melde dich mit deinem Konto an und speichere dann erneut.",
       "duplicateIngredient": "{name} steht schon im Rezept.",
       "unchosen": "Bitte „{text}“ aus den Vorschlägen wählen oder das Feld leeren.",
+      "unknown": "„{text}“ ist nicht im Katalog.",
       "alreadyListed": "{name} steht schon im Rezept. Bitte das Feld leeren.",
       "ingredientLimit": "Ein Rezept kann höchstens {max} Zutaten haben.",
       "leaveTitle": "Ungespeicherte Änderungen",
