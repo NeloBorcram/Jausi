@@ -3,6 +3,7 @@ import { computed, onMounted, onUnmounted } from "vue";
 import { useI18n } from "vue-i18n";
 import { alertText } from "../../i18n";
 import { useArchiveMatching } from "../../matching/useMatching";
+import { takeNotice } from "../../notice";
 import {
   onReconnect,
   useOfflineCopy,
@@ -10,6 +11,7 @@ import {
 } from "../../offline/offlineStatus";
 
 const { t } = useI18n();
+const notice = takeNotice();
 const {
   items,
   visible,
@@ -68,6 +70,7 @@ function secondaryText(item: Item): string {
 
 <template>
   <h1>{{ t("pages.archive.title") }}</h1>
+  <p v-if="notice" role="status">{{ t(notice) }}</p>
   <p v-if="!writesBlocked">
     <RouterLink class="cta" :to="{ name: 'recipe-create' }">{{
       t("recipes.archive.create")
