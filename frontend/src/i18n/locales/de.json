@@ -23,6 +23,8 @@
     "explanation": "Änderungen sind möglich, sobald die Verbindung wieder besteht.",
     "copyDate": "Stand: {time}",
     "writeBlocked": "Ohne Verbindung nicht möglich.",
+    "archiveBlocked": "Neue Rezepte anlegen geht nur mit Verbindung.",
+    "recipeBlocked": "Bearbeiten und Löschen gehen nur mit Verbindung.",
     "reconnected": "Wieder verbunden",
     "notDone": {
       "save": "Nicht gespeichert – keine Verbindung.",
