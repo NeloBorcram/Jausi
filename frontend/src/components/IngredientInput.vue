@@ -24,8 +24,11 @@ const props = defineProps<{
    * local and counts as done at once; with it, "added" is announced only after a successful save.
    */
   save?: (ingredient: Ingredient) => Promise<boolean>;
-  /** Returns the (translated) error for text that was not taken over, see flagUnchosen. */
-  unchosenError?: (text: string) => string;
+  /**
+   * Returns the (translated) error for text that was not taken over, see flagUnchosen.
+   * unknown: the catalog has no suggestion for it.
+   */
+  unchosenError?: (text: string, unknown: boolean) => string;
   /** Id of an error message of the page about this field; marks the field as invalid. */
   errorMessageId?: string;
 }>();
@@ -76,6 +79,8 @@ defineExpose({
   focus: () => field.value?.focus(),
   /** true, with an error at the field, when it holds text that was not taken over. */
   flagUnchosen: () => (unchosen.value = query.value.trim() !== ""),
+  /** true while that error shows. */
+  unchosen,
   /** Drops the last announcement once the page has changed what it was about. */
   clearMessage: () => (message.value = ""),
 });
@@ -180,7 +185,7 @@ function onInput(event: Event): void {
       </li>
     </ul>
     <p v-if="unchosen" :id="errorId" role="alert">
-      {{ props.unchosenError?.(query.trim()) }}
+      {{ props.unchosenError?.(query.trim(), notInCatalog) }}
     </p>
     <p role="status" class="ingredient-hint">
       <template v-if="notInCatalog && !unchosen">{{
