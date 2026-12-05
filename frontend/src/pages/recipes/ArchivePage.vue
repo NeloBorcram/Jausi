@@ -311,6 +311,9 @@ function ingredientCountText(item: Item): string {
   .card-link::before {
     content: none;
   }
+  .card-link wbr {
+    display: none;
+  }
   .badge {
     position: static;
     display: inline-block;
