@@ -69,11 +69,13 @@ function badgeText(item: Item): string {
 /** The card names at most two missing ingredients; the rest is only counted. */
 const NAMED_ON_CARD = 2;
 
-function missingNames(item: Item): string {
-  return item.missingIngredients
-    .slice(0, NAMED_ON_CARD)
-    .map((i) => i.name)
-    .join(", ");
+function missingNames(item: Item): string[] {
+  return item.missingIngredients.slice(0, NAMED_ON_CARD).map((i) => i.name);
+}
+
+/** Longer names keep a minimum width when shortened, so each stays recognisable. */
+function nameClass(name: string): string[] {
+  return ["missing-name", name.length > 5 ? "missing-name--long" : ""];
 }
 
 function unnamedCount(item: Item): number {
@@ -150,14 +152,15 @@ function ingredientCountText(item: Item): string {
           scope="global"
         >
           <template #names>
-            <span class="missing-names">{{ missingNames(item) }}</span><span
-              v-if="unnamedCount(item)"
-              class="missing-rest"
-              >{{
-                " " +
-                t("recipes.archive.missingMore", { count: unnamedCount(item) })
-              }}</span
-            >
+            <span class="missing-names"
+              ><template v-for="(name, index) in missingNames(item)" :key="name"
+                ><span v-if="index" class="missing-separator">{{ ", " }}</span
+                ><span :class="nameClass(name)">{{ name }}</span></template
+              ></span
+            ><span v-if="unnamedCount(item)" class="missing-rest">{{
+              " " +
+              t("recipes.archive.missingMore", { count: unnamedCount(item) })
+            }}</span>
           </template>
         </i18n-t>
         <!-- Without the pantry nothing is known about missing ingredients. -->
@@ -223,7 +226,8 @@ function ingredientCountText(item: Item): string {
 .card-link {
   display: block;
   min-height: 44px;
-  padding: 0.6rem 8rem 0 var(--space-3);
+  /* The bottom space keeps a name of several lines apart from the line below. */
+  padding: 0.6rem 8rem 0.4rem var(--space-3);
   color: var(--text);
   font-weight: 700;
   text-decoration: none;
@@ -268,23 +272,43 @@ function ingredientCountText(item: Item): string {
   line-height: normal;
 }
 .missing-names {
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+  overflow: hidden;
+}
+/* Each name is shortened on its own, so a long first one does not hide the second. */
+.missing-name {
   overflow: hidden;
   text-overflow: ellipsis;
   min-width: 0;
+}
+.missing-name--long {
+  min-width: 3.5em;
+}
+.missing-separator {
+  flex: none;
 }
 .missing-rest {
   flex: none;
   font-weight: 700;
 }
-/* Large text: rem follows the text size, so the badge moves below the name (#101). */
-@container (max-width: 17rem) {
+/* Narrow cards (320 px screens, or large text, since rem follows the text size): the badge
+   moves below the name, which then has the whole width (#101). */
+@container (max-width: 19rem) {
   .card-link {
-    padding: 0.6rem min(1rem, 5vw) 0;
+    padding: 0.6rem min(1rem, 5vw) 0.4rem;
   }
   .badge {
     position: static;
     display: inline-block;
     margin: 0 min(1rem, 5vw);
+  }
+}
+/* Very little room, e.g. large text: the names give way so that "+n" stays. */
+@container (max-width: 14rem) {
+  .missing-name--long {
+    min-width: 0;
   }
 }
 </style>
