@@ -88,6 +88,17 @@ export function useRecipeForm(id?: number): RecipeForm {
    * never saved into another one.
    */
   let expired: { owner: string | null } | null = null;
+  /** The account the input belongs to; fixed once the server confirmed one. */
+  let formOwner: string | null = null;
+  const { state, email } = useSession();
+  const stopOwnerWatch = watch(
+    [state, email],
+    () => {
+      if (state.value !== "signedIn" || email.value === null) return;
+      formOwner ??= email.value;
+    },
+    { immediate: true, flush: "sync" },
+  );
   const mounted = getCurrentInstance() !== null;
   /** Keeps this page on a 401; held while there is unsaved input or a save runs. */
   let release: (() => void) | null = null;
@@ -99,10 +110,14 @@ export function useRecipeForm(id?: number): RecipeForm {
     release = null;
   }
   if (mounted) onUnmounted(letGo);
+  // Outside a component the watcher would live on.
+  else stopOwnerWatch();
 
   function sessionLost(): void {
-    if (!expired) {
-      expired = { owner: useSession().email.value };
+    const known = useSession().email.value;
+    // Also again after a return to the same account (the account is known then).
+    if (!expired || known !== null) {
+      expired = { owner: expired?.owner ?? known };
       expireKeepingPage();
     }
     sessionProblem.value = "signedOut";
@@ -200,14 +215,26 @@ export function useRecipeForm(id?: number): RecipeForm {
   }
 
   /**
-   * After an expiry: asks the server which account this tab is signed in with now, before
-   * anything is written. Returns false when the input must not be saved.
+   * Asks the server which account this tab is signed in with now, before anything is
+   * written: another one may have signed in unnoticed. Returns false when the input must
+   * not be saved.
    */
   async function sameAccountAgain(owner: string | null): Promise<boolean> {
+    // A 401 below marks the session as expired, so look before asking.
+    const wasExpired = expired !== null;
     const result = await request("get", "/session");
     if (!result.ok) {
+      // The app started without a connection, so no account was ever confirmed: the save
+      // itself then reports the missing connection.
+      if (formOwner === null && !expired && isUnreachable(result)) return true;
       if (result.kind === "error" && result.status === 401) {
         sessionLost();
+        // First notice of the expiry: without a session the save writes nothing either,
+        // and its 401 is the answer to the save.
+        if (!wasExpired) return true;
+      } else if (isUnreachable(result)) {
+        isOffline.value = true;
+        failure.value = { kind: "offline" };
       } else {
         failure.value = toFailure(result);
       }
@@ -229,7 +256,9 @@ export function useRecipeForm(id?: number): RecipeForm {
     sessionProblem.value = null;
     // A 401 of this save must not leave the page.
     hold();
-    if (expired && !(await sameAccountAgain(expired.owner))) {
+    // Without any known account (session still unanswered) there is nothing to compare.
+    const owner = formOwner ?? expired?.owner ?? email.value;
+    if ((expired || owner !== null) && !(await sameAccountAgain(owner))) {
       saving.value = false;
       return null;
     }
@@ -256,6 +285,20 @@ export function useRecipeForm(id?: number): RecipeForm {
     }
     failure.value = toFailure(result);
     return null;
+  }
+
+  /** Back on this tab: a session message goes once the input's account is signed in again. */
+  async function checkReturn(): Promise<void> {
+    if (!expired?.owner || !sessionProblem.value || saving.value) return;
+    const result = await request("get", "/session");
+    if (saving.value || !result.ok || result.data.email !== expired.owner)
+      return;
+    confirmAccount(result.data.email);
+    sessionProblem.value = null;
+  }
+  if (mounted) {
+    window.addEventListener("focus", checkReturn);
+    onUnmounted(() => window.removeEventListener("focus", checkReturn));
   }
 
   const dirty = computed(() => snapshot() !== baseline.value);
