@@ -300,3 +300,26 @@ test.describe("long single word in a card title at 320px", () => {
     expect(gap, "space above the first text line").toBeLessThan(10);
   });
 });
+
+// At 320px the badge is the last thing in a complete card and needs room below it.
+test.describe("badge of a complete card at 320px", () => {
+  test.use({ viewport: { width: 320, height: 640 } });
+
+  test("keeps a distance from the lower card edge", async ({ page }) => {
+    await register(page, uniqueEmail());
+    await page.goto("/pantry");
+    await addIngredient(page, "Reis");
+    await createRecipe(page, "Reispfanne", "Reis");
+
+    await page.goto("/recipes");
+    const badge = page.getByText("✓ alles da", { exact: true });
+    await expect(badge).toBeVisible();
+
+    const space = await badge.evaluate(
+      (el) =>
+        el.closest("li")!.getBoundingClientRect().bottom -
+        el.getBoundingClientRect().bottom,
+    );
+    expect(space, "space below the badge").toBeGreaterThanOrEqual(6);
+  });
+});
