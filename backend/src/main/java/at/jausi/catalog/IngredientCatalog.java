@@ -12,8 +12,6 @@ import org.springframework.transaction.annotation.Transactional;
 /** Read access to the ingredient catalog for all modules. */
 @Service
 public class IngredientCatalog {
-    private static final int MAX_SUGGESTIONS = 20;
-
     private final IngredientRepository ingredients;
 
     IngredientCatalog(IngredientRepository ingredients) {
@@ -23,7 +21,7 @@ public class IngredientCatalog {
     /**
      * Ingredient suggestions (US-13): all ingredients whose name contains the text, ignoring case,
      * ranked as exact name, name starting with the text, a later word starting with it, any other
-     * match; each tier in German alphabetical order, at most 20 after ranking. A missing or blank
+     * match; each tier in German alphabetical order. A missing or blank
      * text returns the whole catalog.
      */
     @Transactional(readOnly = true)
@@ -38,11 +36,9 @@ public class IngredientCatalog {
         Collator german = Collator.getInstance(Locale.GERMAN);
         Comparator<Ingredient> byName = Comparator.comparing(Ingredient::getName, german);
         String needle = text.toLowerCase(Locale.ROOT);
-        // The query returns every match unlimited, so the limit below applies only after ranking.
         List<Ingredient> matches = ingredients.findByNameContainingSortedByName(text);
         return matches.stream()
             .sorted(Comparator.comparingInt((Ingredient i) -> rank(i.getName(), needle)).thenComparing(byName))
-            .limit(MAX_SUGGESTIONS)
             .toList();
     }
 

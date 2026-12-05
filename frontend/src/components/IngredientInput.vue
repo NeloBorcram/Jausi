@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, useId } from "vue";
+import { computed, nextTick, onBeforeUnmount, ref, useId, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { alertText } from "../i18n";
 import {
@@ -98,6 +98,22 @@ const activeOption = computed(() => {
   return ingredient ? optionId(ingredient) : undefined;
 });
 
+const listbox = ref<HTMLUListElement | null>(null);
+
+// A new list starts at the top, not where the previous one was scrolled to.
+watch(suggestions, () => listbox.value?.scrollTo?.(0, 0), { flush: "post" });
+
+/** Arrow keys: move the highlight and keep it visible (not on mouse hover). */
+async function arrow(step: number): Promise<void> {
+  move(step);
+  await nextTick();
+  if (activeOption.value) {
+    document
+      .getElementById(activeOption.value)
+      ?.scrollIntoView?.({ block: "nearest" });
+  }
+}
+
 function onInput(event: Event): void {
   // Edited text is a new choice: Enter takes the highlighted suggestion again.
   unsaved.value = null;
@@ -126,14 +142,15 @@ function onInput(event: Event): void {
       :aria-invalid="unchosen ? 'true' : undefined"
       :aria-describedby="unchosen ? errorId : undefined"
       @input="onInput"
-      @keydown.down.prevent="move(1)"
-      @keydown.up.prevent="move(-1)"
+      @keydown.down.prevent="arrow(1)"
+      @keydown.up.prevent="arrow(-1)"
       @keydown.enter.prevent="enter()"
       @keydown.esc="close()"
     />
     <ul
       v-if="expanded"
       :id="listId"
+      ref="listbox"
       role="listbox"
       :aria-labelledby="id"
       class="ingredient-suggestions"
