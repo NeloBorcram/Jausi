@@ -147,7 +147,7 @@ async function remove(): Promise<void> {
       <h2>{{ t("recipes.detail.instructions") }}</h2>
       <p class="recipe-instructions">{{ recipe.instructions }}</p>
       <p v-if="writesBlocked" class="write-blocked">
-        {{ t("offline.writeBlocked") }}
+        {{ t("offline.recipeBlocked") }}
       </p>
       <div v-else-if="!confirmingDelete" class="actions">
         <RouterLink class="action-primary" :to="toEdit">{{
