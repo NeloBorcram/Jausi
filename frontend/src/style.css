@@ -294,6 +294,8 @@ button:disabled {
 [role="alert"] {
   color: var(--danger);
   font-weight: 600;
+  /* Messages may quote typed text: a long word wraps instead of widening the page. */
+  overflow-wrap: anywhere;
 }
 .ingredient-suggestions {
   margin: 0;
