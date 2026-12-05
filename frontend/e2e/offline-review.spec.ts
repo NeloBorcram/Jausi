@@ -46,8 +46,8 @@ for (const [form, path, button, message] of [
       // /register is reached through the navigation (see helpers.openRegister).
       await page.goto("/login");
       if (path === "/register") {
-        await mainNav(page)
-          .getByRole("link", { name: "Konto anlegen" })
+        await page
+          .getByRole("link", { name: "Noch kein Konto? Jetzt anlegen" })
           .click();
       }
       const email = page.getByLabel("E-Mail-Adresse");

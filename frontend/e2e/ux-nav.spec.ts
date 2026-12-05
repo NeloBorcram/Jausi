@@ -147,15 +147,9 @@ test.describe("phone 360 x 740", () => {
     ).toBeVisible();
   });
 
-  test("signed out: no bottom bar, login and register links as before", async ({
-    page,
-  }) => {
+  test("signed out: no bottom bar and no account icon", async ({ page }) => {
     await page.goto("/login");
-    const nav = page.getByRole("navigation", { name: "Hauptnavigation" });
-    await expect(nav.getByRole("link", { name: "Anmelden" })).toBeVisible();
-    await expect(
-      nav.getByRole("link", { name: "Konto anlegen" }),
-    ).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Anmelden" })).toBeVisible();
     await expect(mainNav(page)).toHaveCount(0);
     await expect(account(page)).toHaveCount(0);
     // Nothing is fixed at the bottom edge.
@@ -269,19 +263,90 @@ test.describe("desktop 1280 x 800", () => {
     await expect(recipes).toHaveAttribute("aria-current", "page");
   });
 
-  test("signed out: login and register links, no main navigation", async ({
+  test("signed out: no main navigation and no account icon", async ({
     page,
   }) => {
     await page.goto("/login");
-    await expect(
-      page.getByRole("link", { name: "Anmelden" }).first(),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("link", { name: "Konto anlegen" }).first(),
-    ).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Anmelden" })).toBeVisible();
+    await expect(mainNav(page)).toHaveCount(0);
     await expect(account(page)).toHaveCount(0);
   });
 });
+
+// Signed-out header: the login and register pages show only the logo, the other pages
+// add one link "Anmelden" at the right of the logo row.
+const FORM_PAGES = [
+  ["/login", "Anmelden"],
+  ["/register", "Konto anlegen"],
+] as const;
+const OTHER_PAGES = [
+  ["/privacy", "Datenschutzerklärung"],
+  ["/imprint", "Impressum"],
+  ["/gibt-es-nicht", "Seite nicht gefunden"],
+] as const;
+
+function brand(page: Page): Locator {
+  return page.getByRole("banner").getByRole("link", { name: "Jausi" });
+}
+
+for (const [label, viewport] of [
+  ["phone 360 x 740", PHONE],
+  ["tablet 768 x 1024", { width: 768, height: 1024 }],
+  ["desktop 1280 x 800", DESKTOP],
+] as const) {
+  test.describe(`signed-out header, ${label}`, () => {
+    test.use({ viewport });
+
+    for (const [path, heading] of FORM_PAGES) {
+      test(`${path} shows only the logo`, async ({ page }) => {
+        await page.goto(path);
+        await expect(
+          page.getByRole("heading", { level: 1, name: heading }),
+        ).toBeVisible();
+        await expect(brand(page)).toBeVisible();
+        const banner = page.getByRole("banner");
+        await expect(banner.getByRole("link")).toHaveCount(1);
+        await expect(banner.getByRole("button")).toHaveCount(0);
+        if (viewport.width >= 768) {
+          const b = await box(brand(page));
+          const offset = b.x + b.width / 2 - viewport.width / 2;
+          expect(Math.abs(offset), "logo centered").toBeLessThanOrEqual(8);
+        }
+      });
+    }
+
+    for (const [path, heading] of OTHER_PAGES) {
+      test(`${path} has one link "Anmelden" right of the logo`, async ({
+        page,
+      }) => {
+        await page.goto(path);
+        await expect(
+          page.getByRole("heading", { level: 1, name: heading }),
+        ).toBeVisible();
+        const banner = page.getByRole("banner");
+        await expect(banner.getByRole("link")).toHaveText([
+          "Jausi",
+          "Anmelden",
+        ]);
+        const link = banner.getByRole("link", {
+          name: "Anmelden",
+          exact: true,
+        });
+        const logo = await box(brand(page));
+        const b = await box(link);
+        expect(b.y, "same row as the logo").toBeLessThan(logo.y + logo.height);
+        expect(logo.y).toBeLessThan(b.y + b.height);
+        expect(b.x, "right of the logo").toBeGreaterThan(logo.x + logo.width);
+        expect(viewport.width - (b.x + b.width), "at the right").toBeLessThan(
+          viewport.width >= 1024 ? 180 : 40,
+        );
+        expect(b.height, "target height").toBeGreaterThanOrEqual(MIN_TARGET_PX);
+        await link.click();
+        await expect(page).toHaveURL(/\/login$/);
+      });
+    }
+  });
+}
 
 // Session state unknown and no e-mail remembered (fresh browser, server unavailable: /api/** answers 503):
 // the main destinations stay reachable; login and register links stay hidden.

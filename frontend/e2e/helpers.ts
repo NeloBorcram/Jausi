@@ -8,14 +8,13 @@ export function uniqueEmail(): string {
 }
 
 /**
- * Opens the registration page through the navigation. A direct request for /register
+ * Opens the registration page through the link below the login form. A direct request for /register
  * is covered by a separate test (see e2e/account.spec.ts).
  */
 export async function openRegister(page: Page): Promise<void> {
   await page.goto("/login");
   await page
-    .getByRole("navigation", { name: "Hauptnavigation" })
-    .getByRole("link", { name: "Konto anlegen" })
+    .getByRole("link", { name: "Noch kein Konto? Jetzt anlegen" })
     .click();
   await expect(
     page.getByRole("heading", { name: "Konto anlegen" }),
