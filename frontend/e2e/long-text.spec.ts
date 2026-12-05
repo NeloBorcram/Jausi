@@ -276,3 +276,27 @@ for (const width of [360, 390]) {
     }
   });
 }
+
+// At 320px the badge sits below the title, so no empty line may precede the name.
+test.describe("long single word in a card title at 320px", () => {
+  test.use({ viewport: { width: 320, height: 640 } });
+
+  test("starts on the first line of the card", async ({ page }) => {
+    const name = "Donaudampfschifffahrtsgesellschaft";
+    await register(page, uniqueEmail());
+    await createRecipe(page, name, "Reis");
+
+    await page.goto("/recipes");
+    const link = page.getByRole("link", { name, exact: true });
+    await expect(link).toBeVisible();
+
+    const gap = await link.evaluate((el) => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const first = [...range.getClientRects()].find((r) => r.width > 0)!;
+      const padding = parseFloat(getComputedStyle(el).paddingTop);
+      return first.top - el.getBoundingClientRect().top - padding;
+    });
+    expect(gap, "space above the first text line").toBeLessThan(10);
+  });
+});
