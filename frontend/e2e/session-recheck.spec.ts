@@ -222,7 +222,10 @@ test("signed out on the login page: signed in elsewhere, the header follows on r
   await register(await elsewhere.newPage(), email);
   await elsewhere.close();
   await page.goto("/login");
-  await expect(loginLink(page)).toBeVisible();
+  // Signed out, the header of the login page shows only the logo.
+  await expect(page.getByRole("heading", { name: "Anmelden" })).toBeVisible();
+  await expect(page.getByRole("banner").getByRole("navigation")).toHaveCount(0);
+  await expect(accountLink(page)).toHaveCount(0);
 
   await signInElsewhereAndReturn(page, email);
 
