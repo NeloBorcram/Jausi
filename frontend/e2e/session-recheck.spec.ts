@@ -253,3 +253,38 @@ test("expired form left for a page without a message: signed in elsewhere, the h
   await expectSignedInHeader(page);
   await expect(page).toHaveURL(/\/privacy$/);
 });
+
+// The register page left open in this tab leads on like the login page once another tab has
+// signed in.
+for (const [event, comeBack] of Object.entries(RETURNS)) {
+  for (const path of ["/login", "/register"]) {
+    test(`${path} left open: signed in elsewhere, leads on to the pantry on ${event}`, async ({
+      page,
+      browser,
+    }) => {
+      const email = uniqueEmail();
+      const elsewhere = await browser.newContext();
+      await register(await elsewhere.newPage(), email);
+      await elsewhere.close();
+      await page.goto(path);
+      const heading = page.getByRole("heading", { level: 1 });
+      await expect(heading).toHaveText(
+        path === "/login" ? "Anmelden" : "Konto anlegen",
+      );
+      // Signed out is known: the header of the form pages shows only the logo.
+      await expect(
+        page.getByRole("banner").getByRole("navigation"),
+      ).toHaveCount(0);
+
+      const tab = await page.context().newPage();
+      await signInIn(tab, email);
+      await tab.close();
+      await page.bringToFront();
+      await comeBack(page);
+
+      await expect(page).toHaveURL(/\/pantry$/);
+      await expect(heading).toHaveText("Vorrat");
+      await expectSignedInHeader(page);
+    });
+  }
+}
