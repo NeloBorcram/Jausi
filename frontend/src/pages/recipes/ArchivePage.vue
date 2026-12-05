@@ -76,7 +76,10 @@ function secondaryText(item: Item): string {
 
 <template>
   <h1>{{ t("pages.archive.title") }}</h1>
-  <p v-if="!writesBlocked">
+  <p v-if="writesBlocked" class="write-blocked">
+    {{ t("offline.writeBlocked") }}
+  </p>
+  <p v-else>
     <RouterLink class="cta" :to="{ name: 'recipe-create' }">{{
       t("recipes.archive.create")
     }}</RouterLink>
