@@ -11,7 +11,7 @@
 - [ ] Neue Abhängigkeiten geprüft und hier begründet (oder keine).
 - [ ] `scripts/build.ps1` bzw. `scripts/build.sh` und `scripts/check-docs.py` laufen lokal grün.
 - [ ] Betroffene Dokumente aktualisiert; neue Dokumente oder höhere Wortbudgets begründet.
-- [ ] AI-Beitrag im [AI-Protokoll](../docs/team/ai-protokoll.md) eingetragen; AI-Code und AI-Doku hat ein Mensch gelesen und versteht sie.
+- [ ] AI-Beitrag für den gebündelten Eintrag der Sitzung im [AI-Protokoll](../docs/team/ai-protokoll.md) vorgemerkt (eigener Doku-PR); AI-Code und AI-Doku hat ein Mensch gelesen und versteht sie.
 
 ## Wie wurde geprüft?
 
