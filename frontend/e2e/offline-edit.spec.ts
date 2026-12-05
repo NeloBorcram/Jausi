@@ -1,0 +1,54 @@
+import { expect, test, type Route } from "@playwright/test";
+import { addIngredient, register, uniqueEmail } from "./helpers";
+
+// US-30: the recipe edit page cannot be used without a connection. With a local copy of the
+// recipe it has to say so instead of showing only its heading.
+
+const SENTENCE = "Bearbeiten geht nur mit Verbindung.";
+const API = "**/api/**";
+
+const failures: [string, (route: Route) => Promise<void>][] = [
+  ["no connection", (route) => route.abort("failed")],
+  ["HTTP 502", (route) => route.fulfill({ status: 502, body: "Bad gateway" })],
+];
+
+for (const [label, failure] of failures) {
+  test(`recipe edit opened with a local copy and ${label} says that editing needs a connection`, async ({
+    page,
+  }) => {
+    await register(page, uniqueEmail());
+    await page.goto("/recipes/new");
+    await page.getByLabel("Name", { exact: true }).fill("Reisgericht");
+    await addIngredient(page, "Reis");
+    await page.getByLabel("Zubereitung").fill("Kochen.");
+    await page.getByRole("button", { name: "Speichern" }).click();
+    await expect(
+      page.getByRole("heading", { name: "Reisgericht", level: 1 }),
+    ).toBeVisible();
+    const detail = new URL(page.url()).pathname;
+    // The archive stores the local copy.
+    await page.goto("/recipes");
+    await expect(page.getByRole("main").getByText("Reisgericht")).toBeVisible();
+    await expect
+      .poll(() =>
+        page.evaluate(() => localStorage.getItem("jausi.offline.recipes")),
+      )
+      .toContain("Reisgericht");
+
+    await page.route(API, failure);
+    await page.goto(`${detail}/edit`);
+
+    const sentence = page.getByRole("main").getByText(SENTENCE);
+    await expect(sentence).toBeVisible();
+    await expect(page.getByRole("button", { name: "Speichern" })).toHaveCount(
+      0,
+    );
+
+    await page.unroute(API, failure);
+    await expect(page.getByLabel("Name", { exact: true })).toHaveValue(
+      "Reisgericht",
+      { timeout: 20_000 },
+    );
+    await expect(sentence).toHaveCount(0);
+  });
+}
