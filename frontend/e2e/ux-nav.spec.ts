@@ -99,6 +99,28 @@ test.describe("phone 360 x 740", () => {
     await expect(pantry).toHaveAttribute("aria-current", "page");
   });
 
+  test("Rezepte stays highlighted on a recipe sub page", async ({ page }) => {
+    await register(page, uniqueEmail());
+    const nav = mainNav(page);
+    const pantry = nav.getByRole("link", { name: "Vorrat", exact: true });
+    const recipes = nav.getByRole("link", { name: "Rezepte", exact: true });
+    const background = (link: Locator) =>
+      link.evaluate((el) => getComputedStyle(el).backgroundColor);
+
+    await recipes.click();
+    await expect(page).toHaveURL(/\/recipes$/);
+    // The pointer must not rest on a link while colours are compared.
+    await page.mouse.move(0, PHONE.height / 2);
+    const marked = await background(recipes);
+    expect(await background(pantry)).not.toBe(marked);
+
+    await page.goto("/recipes/new");
+    await expect(page.getByLabel("Name", { exact: true })).toBeVisible();
+
+    await expect(recipes).toHaveCSS("background-color", marked);
+    await expect(pantry).not.toHaveCSS("background-color", marked);
+  });
+
   test("account is an icon at the top right named Konto with the first letter of the e-mail", async ({
     page,
   }) => {
