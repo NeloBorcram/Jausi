@@ -17,14 +17,20 @@ const session = useSession();
 
 const email = ref("");
 const password = ref("");
+const fieldErrors = ref<{ email?: "REQUIRED"; password?: "REQUIRED" }>({});
 const formError = ref("");
 const busy = ref(false);
 const unsent = useFailedUntilReconnect();
 
 async function submit(): Promise<void> {
-  busy.value = true;
+  fieldErrors.value = {};
   formError.value = "";
   unsent.value = false;
+  // Empty fields are reported here; the server is only asked with both filled (#102).
+  if (email.value === "") fieldErrors.value.email = "REQUIRED";
+  if (password.value === "") fieldErrors.value.password = "REQUIRED";
+  if (Object.keys(fieldErrors.value).length > 0) return;
+  busy.value = true;
   const outcome = await session.login(email.value, password.value);
   busy.value = false;
   if (outcome.ok) {
@@ -55,7 +61,12 @@ async function submit(): Promise<void> {
         name="email"
         autocomplete="username"
         required
+        :aria-invalid="fieldErrors.email ? 'true' : undefined"
+        :aria-describedby="fieldErrors.email ? 'login-email-error' : undefined"
       />
+      <span v-if="fieldErrors.email" id="login-email-error" role="alert">
+        {{ t(`errors.reason.${fieldErrors.email}`) }}
+      </span>
     </p>
     <p>
       <label for="login-password">{{ t("account.password") }}</label>
@@ -66,7 +77,14 @@ async function submit(): Promise<void> {
         name="password"
         autocomplete="current-password"
         required
+        :aria-invalid="fieldErrors.password ? 'true' : undefined"
+        :aria-describedby="
+          fieldErrors.password ? 'login-password-error' : undefined
+        "
       />
+      <span v-if="fieldErrors.password" id="login-password-error" role="alert">
+        {{ t(`errors.reason.${fieldErrors.password}`) }}
+      </span>
     </p>
     <button type="submit" :disabled="busy">{{ t("account.login") }}</button>
     <WriteAlert v-if="unsent">
