@@ -96,19 +96,18 @@ export function onUnauthenticated(handler: () => void): void {
 }
 
 /** Pages that keep unsaved input after a 401; while any holds, a 401 does not run the handler. */
-let holds = 0;
+const holds = new Set<{ onHeld?: () => void }>();
 
 /**
  * Keeps the current page on 401 (no sign-out, no redirect) until the returned release is
- * called. A form uses it so an expired session never drops typed input.
+ * called. A form uses it so an expired session never drops typed input; onHeld tells it
+ * about such a 401.
  */
-export function holdOnUnauthenticated(): () => void {
-  holds++;
-  let released = false;
+export function holdOnUnauthenticated(onHeld?: () => void): () => void {
+  const hold = { onHeld };
+  holds.add(hold);
   return () => {
-    if (released) return;
-    released = true;
-    holds--;
+    holds.delete(hold);
   };
 }
 
@@ -236,12 +235,9 @@ export async function request<P extends PathWith<M>, M extends Method>(
 
   if (!response.ok) {
     const error = await readError(response);
-    if (
-      response.status === 401 &&
-      error.code !== "LOGIN_FAILED" &&
-      holds === 0
-    ) {
-      unauthenticatedHandler();
+    if (response.status === 401 && error.code !== "LOGIN_FAILED") {
+      if (holds.size === 0) unauthenticatedHandler();
+      else for (const hold of holds) hold.onHeld?.();
     }
     return { ok: false, kind: "error", status: response.status, error };
   }

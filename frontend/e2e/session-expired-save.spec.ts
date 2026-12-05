@@ -6,7 +6,13 @@ import {
   type Locator,
   type Page,
 } from "@playwright/test";
-import { addIngredient, PASSWORD, register, uniqueEmail } from "./helpers";
+import {
+  addIngredient,
+  offlineBadge,
+  PASSWORD,
+  register,
+  uniqueEmail,
+} from "./helpers";
 
 // A save answered with 401 (session expired) keeps the user on the form with all input,
 // so nothing is lost; signing in happens in a second tab.
@@ -275,4 +281,81 @@ test.describe("saving a recipe after the session expired", () => {
     await expect(signInLink(page)).toBeVisible();
     await signInWithOtherAccountAndSave(page, browser, "Bauernomelett");
   });
+});
+
+// The session can also end while offline, without any save: the reconnect finds it out.
+
+/** Goes offline, lets the session end and reconnects, which asks the server for the session. */
+async function expireWhileOffline(page: Page): Promise<void> {
+  await page.context().setOffline(true);
+  await expect(offlineBadge(page)).toBeVisible();
+  await expireSession(page);
+  const answer = page.waitForResponse((response) =>
+    response.url().endsWith("/api/session"),
+  );
+  await page.context().setOffline(false);
+  expect((await answer).status()).toBe(401);
+}
+
+/** The same message as after a save, with all input kept and no question to leave. */
+async function expectSignedOutAfterReconnect(
+  page: Page,
+  formUrl: string,
+  name: string,
+): Promise<void> {
+  await expect(signedOutAlert(page)).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.getByRole("alertdialog")).toHaveCount(0);
+  await expect(page).toHaveURL(formUrl);
+  await expectInput(page, name);
+  await expect(signInLink(page)).toHaveAttribute("href", "/login");
+  await expect(signInLink(page)).toHaveAttribute("target", "_blank");
+}
+
+test.describe("the session expired while offline", () => {
+  test("create: reconnecting keeps the input and says to sign in", async ({
+    page,
+  }) => {
+    const email = await openCreateForm(page);
+    const formUrl = page.url();
+    await expireWhileOffline(page);
+    await expectSignedOutAfterReconnect(page, formUrl, "Omelett");
+    await signInInNewTabAndSave(page, email, "Omelett");
+  });
+
+  test("edit: reconnecting keeps the input and says to sign in", async ({
+    page,
+  }) => {
+    const email = await openChangedEditForm(page);
+    const formUrl = page.url();
+    await expireWhileOffline(page);
+    await expectSignedOutAfterReconnect(page, formUrl, "Bauernomelett");
+    await signInInNewTabAndSave(page, email, "Bauernomelett");
+  });
+});
+
+test.describe("save button at 360x780 with the signed-out message", () => {
+  test.use({ viewport: { width: 360, height: 780 } });
+
+  for (const [label, open] of [
+    ["create", openCreateForm],
+    ["edit", openChangedEditForm],
+  ] as const) {
+    test(`${label}: stays fully above the bottom navigation`, async ({
+      page,
+    }) => {
+      await open(page);
+      await expireSession(page);
+      await saveAnsweredWith401(page);
+      await expect(signInLink(page)).toBeVisible();
+      const button = page.getByRole("button", { name: "Speichern" });
+      const nav = page.getByRole("navigation", { name: "Hauptnavigation" });
+      await expect(button).toBeInViewport({ ratio: 1 });
+      await expect(async () => {
+        const box = (await button.boundingBox())!;
+        const bar = (await nav.boundingBox())!;
+        expect(box.y + box.height).toBeLessThanOrEqual(bar.y);
+      }).toPass({ timeout: 3_000 });
+    });
+  }
 });
