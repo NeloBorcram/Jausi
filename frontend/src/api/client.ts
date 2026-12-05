@@ -95,6 +95,23 @@ export function onUnauthenticated(handler: () => void): void {
   unauthenticatedHandler = handler;
 }
 
+/** Pages that keep unsaved input after a 401; while any holds, a 401 does not run the handler. */
+let holds = 0;
+
+/**
+ * Keeps the current page on 401 (no sign-out, no redirect) until the returned release is
+ * called. A form uses it so an expired session never drops typed input.
+ */
+export function holdOnUnauthenticated(): () => void {
+  holds++;
+  let released = false;
+  return () => {
+    if (released) return;
+    released = true;
+    holds--;
+  };
+}
+
 const FALLBACK_CODES: Record<number, ErrorCode> = {
   401: "UNAUTHENTICATED",
   403: "FORBIDDEN",
@@ -219,7 +236,11 @@ export async function request<P extends PathWith<M>, M extends Method>(
 
   if (!response.ok) {
     const error = await readError(response);
-    if (response.status === 401 && error.code !== "LOGIN_FAILED") {
+    if (
+      response.status === 401 &&
+      error.code !== "LOGIN_FAILED" &&
+      holds === 0
+    ) {
       unauthenticatedHandler();
     }
     return { ok: false, kind: "error", status: response.status, error };

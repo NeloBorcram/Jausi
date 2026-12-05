@@ -84,6 +84,7 @@ function onQuantity(ingredientId: number, event: Event): void {
           :placeholder="t('recipes.form.quantityPlaceholder')"
           :value="line.quantity"
           @input="onQuantity(line.ingredientId, $event)"
+          @keydown.enter.prevent
         />
         <button
           type="button"

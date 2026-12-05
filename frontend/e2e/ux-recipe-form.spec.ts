@@ -136,3 +136,89 @@ test.describe("compact ingredient rows in the recipe form", () => {
     await expectSearchPlaceholder(page);
   });
 });
+
+// Issue #98: Enter (the "done" key of a phone keyboard) in a quantity field must not save.
+
+/** Counts form submits and the requests that would store a recipe. */
+async function watchSaving(page: Page) {
+  const writes: string[] = [];
+  page.on("request", (request) => {
+    const { pathname } = new URL(request.url());
+    if (
+      ["POST", "PUT"].includes(request.method()) &&
+      pathname.startsWith("/api/recipes")
+    )
+      writes.push(`${request.method()} ${pathname}`);
+  });
+  // Implicit submission fires "submit" while the key press is handled.
+  await page.evaluate(() => {
+    document.documentElement.dataset.submits = "0";
+    document.addEventListener(
+      "submit",
+      () => {
+        const data = document.documentElement.dataset;
+        data.submits = String(Number(data.submits) + 1);
+      },
+      true,
+    );
+  });
+  const submits = () =>
+    page.evaluate(() => Number(document.documentElement.dataset.submits));
+  return { writes, submits };
+}
+
+const quantityInput = (page: Page, name: string) =>
+  page.getByRole("textbox", {
+    name: `Menge für ${name} (optional)`,
+    exact: true,
+  });
+
+test("create: Enter in a quantity field does not save the recipe", async ({
+  page,
+}) => {
+  await openCreateFormWithIngredients(page);
+  await page.getByLabel("Name", { exact: true }).fill("Omelett");
+  await page.getByLabel("Zubereitung").fill("Alles in die Pfanne.");
+  const saving = await watchSaving(page);
+
+  // First and last row: the form is complete, so a submit would store it.
+  for (const name of [INGREDIENTS[0]!, INGREDIENTS.at(-1)!]) {
+    const quantity = quantityInput(page, name);
+    await quantity.fill("2");
+    await quantity.press("Enter");
+    expect(await saving.submits(), `submits after Enter at ${name}`).toBe(0);
+    await expect(quantity).toHaveValue("2");
+  }
+
+  await expect(page).toHaveURL(/\/recipes\/new$/);
+  expect(saving.writes).toEqual([]);
+});
+
+test("edit: Enter in a quantity field does not save the recipe", async ({
+  page,
+}) => {
+  await openEditFormWithIngredients(page);
+  const saving = await watchSaving(page);
+  const quantity = quantityInput(page, INGREDIENTS[0]!);
+
+  await quantity.fill("2");
+  await quantity.press("Enter");
+
+  expect(await saving.submits()).toBe(0);
+  await expect(page).toHaveURL(/\/recipes\/\d+\/edit$/);
+  await expect(quantity).toHaveValue("2");
+  expect(saving.writes).toEqual([]);
+});
+
+test("the save button still saves with the keyboard", async ({ page }) => {
+  await openCreateFormWithIngredients(page);
+  await page.getByLabel("Name", { exact: true }).fill("Omelett");
+  await page.getByLabel("Zubereitung").fill("Alles in die Pfanne.");
+  await quantityInput(page, INGREDIENTS[0]!).fill("2");
+
+  await page.getByRole("button", { name: "Speichern" }).press("Enter");
+
+  await expect(
+    page.getByRole("heading", { name: "Omelett", level: 1 }),
+  ).toBeVisible();
+});
