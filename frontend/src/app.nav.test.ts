@@ -1,19 +1,32 @@
 import { describe, expect, it, vi } from "vitest";
 import { createSSRApp } from "vue";
 import { renderToString } from "vue/server-renderer";
-import { createMemoryHistory } from "vue-router";
+import {
+  createMemoryHistory,
+  createRouter,
+  type RouteRecordRaw,
+} from "vue-router";
 import App from "./App.vue";
 import { i18n } from "./i18n";
-import { createAppRouter } from "./router";
+import { routes } from "./router";
 
 // Issue #103: the main navigation shows the current area, also on its sub pages.
 
 // Public asset referenced by App.vue; not resolvable outside the dev server.
 vi.mock("/favicon.svg", () => ({ default: "/favicon.svg" }));
 
+// The app's paths and names with empty pages: only the navigation is under test here.
+const Stub = { render: () => null };
+const stubRoutes = routes.map((route) =>
+  "component" in route ? { ...route, component: Stub } : route,
+) as RouteRecordRaw[];
+
 /** The aria-current value of the main navigation link to href, or null. */
 async function current(path: string, href: string): Promise<string | null> {
-  const router = createAppRouter(createMemoryHistory());
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: stubRoutes,
+  });
   await router.push(path);
   await router.isReady();
   const app = createSSRApp(App).use(i18n).use(router);
