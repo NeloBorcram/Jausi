@@ -144,6 +144,20 @@ for (const [mode, open] of [
       await expectSaved(page, ["Reis"]);
     });
 
+    test("unknown text: the error replaces the catalog hint", async ({
+      page,
+    }) => {
+      await open(page);
+      const hint = page.getByText("Zutat nicht im Katalog", { exact: true });
+      await search(page).fill("Xyzzy");
+      await expect(hint).toBeVisible();
+
+      await save(page);
+
+      await expectBlocked(page, "Xyzzy");
+      await expect(hint).toHaveCount(0);
+    });
+
     test("whitespace only counts as empty", async ({ page }) => {
       await open(page);
       await search(page).fill("   ");
