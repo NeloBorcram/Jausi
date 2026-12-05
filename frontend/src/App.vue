@@ -1,13 +1,16 @@
 <script setup lang="ts">
-import { RouterLink, RouterView, useRoute } from "vue-router";
+import { RouterLink, RouterView, useRoute, useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { computed, onMounted, onUnmounted } from "vue";
+import { afterLoginTarget, loginRedirect } from "./account/returnTo";
 import { recheckSignedOut, useSession } from "./account/useSession";
+import { isPageHeld } from "./api/client";
 import OfflineBadge from "./offline/OfflineBadge.vue";
 
 const { t } = useI18n();
 const session = useSession();
 const route = useRoute();
+const router = useRouter();
 // The recipe sub pages are not nested under the archive route, so the router does not
 // mark their navigation item by itself (#103).
 const RECIPE_SUB_PAGES = ["recipe-create", "recipe", "recipe-edit"];
@@ -35,16 +38,33 @@ const formPage = computed(() =>
 );
 const logoOnly = computed(() => signedOut.value && formPage.value);
 
-// Coming back to a signed-out tab, the header follows a sign-in made elsewhere.
+// Coming back to a tab, it follows a sign-in or sign-out made elsewhere.
+async function followSession(): Promise<void> {
+  const wasSignedIn = session.state.value === "signedIn";
+  await recheckSignedOut();
+  const current = router.currentRoute.value;
+  if (session.state.value === "signedIn") {
+    // Signed in elsewhere: the login page leads on like after a login of its own.
+    if (!wasSignedIn && current.name === "login") {
+      await router.replace(afterLoginTarget(current.query));
+    }
+  } else if (session.state.value === "signedOut") {
+    // Signed out elsewhere: no protected page stays, unless it holds unsaved input.
+    if (current.meta.public || current.name === "not-found") return;
+    // Before the first navigation there is no page to leave.
+    if (current.matched.length === 0 || isPageHeld()) return;
+    await router.replace(loginRedirect(current.fullPath));
+  }
+}
 function checkVisible(): void {
-  if (document.visibilityState === "visible") void recheckSignedOut();
+  if (document.visibilityState === "visible") void followSession();
 }
 onMounted(() => {
-  window.addEventListener("focus", recheckSignedOut);
+  window.addEventListener("focus", followSession);
   document.addEventListener("visibilitychange", checkVisible);
 });
 onUnmounted(() => {
-  window.removeEventListener("focus", recheckSignedOut);
+  window.removeEventListener("focus", followSession);
   document.removeEventListener("visibilitychange", checkVisible);
 });
 </script>
