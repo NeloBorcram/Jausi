@@ -4,6 +4,7 @@ import {
   type RouteRecordRaw,
   type RouterHistory,
 } from "vue-router";
+import { useSession } from "./account/useSession";
 import { i18n } from "./i18n";
 
 declare module "vue-router" {
@@ -89,6 +90,13 @@ export const routes: RouteRecordRaw[] = [
 
 export function createAppRouter(history: RouterHistory = createWebHistory()) {
   const router = createRouter({ history, routes });
+  const { state } = useSession();
+  // Signed out, e.g. back after a logout: no account page without its account (#100).
+  router.beforeEach((to) =>
+    state.value === "signedOut" && !to.meta.public && to.name !== "not-found"
+      ? { name: "login" }
+      : true,
+  );
   router.afterEach((to) => {
     if (typeof document !== "undefined" && to.meta.titleKey) {
       document.title = i18n.global.t("app.documentTitle", {

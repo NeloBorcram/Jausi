@@ -6,6 +6,7 @@ import { afterLoginTarget } from "../../account/returnTo";
 import { useSession } from "../../account/useSession";
 import WriteAlert from "../../components/WriteAlert.vue";
 import { alertText, errorText } from "../../i18n";
+import { takeNotice } from "../../notice";
 import { useFailedUntilReconnect } from "../../offline/offlineStatus";
 
 const { t } = useI18n();
@@ -14,6 +15,7 @@ const route = useRoute();
 // Set when a request answered 401 after the session had expired (see main.ts).
 const expired = route.query.expired === "1";
 const session = useSession();
+const notice = takeNotice();
 
 const email = ref("");
 const password = ref("");
@@ -49,6 +51,7 @@ async function submit(): Promise<void> {
 
 <template>
   <h1>{{ t("pages.login.title") }}</h1>
+  <p v-if="notice" role="status">{{ t(notice) }}</p>
   <p v-if="expired" role="status">{{ t("pages.login.expired") }}</p>
   <form novalidate @submit.prevent="submit">
     <p v-if="formError" role="alert">{{ formError }}</p>

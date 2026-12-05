@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { useAccountDeletion } from "../../account/useAccountDeletion";
@@ -10,6 +10,7 @@ import {
   type AccountOutcome,
 } from "../../account/useSession";
 import { alertText, errorText } from "../../i18n";
+import { setNotice } from "../../notice";
 import { writesBlocked } from "../../offline/offlineStatus";
 
 const { t } = useI18n();
@@ -72,6 +73,10 @@ function cancelDeletion(): void {
   deletion.cancel();
 }
 
+// The last question takes the focus, on the harmless answer (#100).
+const cancelButton = ref<HTMLButtonElement | null>(null);
+watch(cancelButton, (button) => button?.focus());
+
 async function confirmDeletion(): Promise<void> {
   busy.value = true;
   deleteUnsent.value = "";
@@ -82,7 +87,9 @@ async function confirmDeletion(): Promise<void> {
   }
   password.value = "";
   show(outcome);
-  if (outcome.ok) await router.push({ name: "login" });
+  if (!outcome.ok) return;
+  setNotice("account.deleted");
+  await router.push({ name: "login" });
 }
 </script>
 
@@ -162,7 +169,12 @@ async function confirmDeletion(): Promise<void> {
       >
         {{ t("account.deleteConfirm") }}
       </button>
-      <button type="button" :disabled="busy" @click="cancelDeletion">
+      <button
+        ref="cancelButton"
+        type="button"
+        :disabled="busy"
+        @click="cancelDeletion"
+      >
         {{ t("account.cancel") }}
       </button>
     </div>

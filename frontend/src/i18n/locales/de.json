@@ -86,7 +86,8 @@
     "deleteConfirmTitle": "Konto wirklich löschen?",
     "deleteConfirmText": "Das kann nicht rückgängig gemacht werden. Alle Daten werden gelöscht.",
     "deleteConfirm": "Ja, Konto endgültig löschen",
-    "cancel": "Abbrechen"
+    "cancel": "Abbrechen",
+    "deleted": "Dein Konto wurde gelöscht."
   },
   "pantry": {
     "empty": "Noch keine Zutaten im Vorrat",
@@ -155,7 +156,8 @@
     "delete": {
       "confirm": "Rezept wirklich löschen?",
       "yes": "Ja, löschen",
-      "no": "Abbrechen"
+      "no": "Abbrechen",
+      "done": "Rezept gelöscht."
     }
   },
   "matching": {
