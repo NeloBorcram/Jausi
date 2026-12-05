@@ -28,16 +28,22 @@ const initial = computed(() =>
 );
 // The main destinations stay reachable in every state except "signed out".
 const showNav = computed(() => session.state.value !== "signedOut");
-const showLogin = computed(() => session.state.value === "signedOut");
+const signedOut = computed(() => session.state.value === "signedOut");
+// The login and register pages show only the logo: their form already offers both ways.
+const formPage = computed(() =>
+  ["login", "register"].includes(String(route.name)),
+);
+const logoOnly = computed(() => signedOut.value && formPage.value);
 </script>
 
 <template>
-  <header class="app-header">
+  <header class="app-header" :class="{ 'app-header--centered': logoOnly }">
     <RouterLink :to="{ name: 'pantry' }" class="brand">
       <img src="/favicon.svg" alt="" width="32" height="32" />
       {{ t("app.name") }}
     </RouterLink>
     <nav
+      v-if="!logoOnly"
       class="main-nav"
       :class="{ 'main-nav--bar': showNav }"
       :aria-label="t('nav.main')"
@@ -58,14 +64,9 @@ const showLogin = computed(() => session.state.value === "signedOut");
           <span>{{ t("nav.recipes") }}</span>
         </RouterLink>
       </template>
-      <template v-else-if="showLogin">
-        <RouterLink :to="{ name: 'login' }">{{
-          t("account.login")
-        }}</RouterLink>
-        <RouterLink :to="{ name: 'register' }">{{
-          t("account.register")
-        }}</RouterLink>
-      </template>
+      <RouterLink v-else :to="{ name: 'login' }">{{
+        t("account.login")
+      }}</RouterLink>
     </nav>
     <OfflineBadge />
     <RouterLink
