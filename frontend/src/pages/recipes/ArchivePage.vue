@@ -319,6 +319,10 @@ function ingredientCountText(item: Item): string {
     display: inline-block;
     margin: 0 min(1rem, 5vw);
   }
+  /* Last element of a complete card: keeps the badge off the lower card edge. */
+  .badge:last-child {
+    margin-bottom: var(--space-2);
+  }
 }
 /* Very little room, e.g. large text: the names give way so that "+n" stays. */
 @container (max-width: 14rem) {
