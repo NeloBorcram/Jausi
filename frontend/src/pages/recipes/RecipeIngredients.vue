@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, nextTick, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import IngredientInput from "../../components/IngredientInput.vue";
 import TrashIcon from "../../components/TrashIcon.vue";
@@ -53,6 +53,24 @@ function unchosenError(text: string, unknown: boolean): string {
   });
 }
 
+const rows = ref<HTMLUListElement | null>(null);
+
+/** Keeps the keyboard position after a row disappears: the next row, else the previous. */
+async function removeAndFocus(ingredientId: number): Promise<void> {
+  const index = props.form.lines.value.findIndex(
+    (line) => line.ingredientId === ingredientId,
+  );
+  props.form.removeIngredient(ingredientId);
+  await nextTick();
+  // The next row now sits at the removed one's index; after the last row that is the previous one.
+  const buttons = rows.value?.querySelectorAll<HTMLElement>(
+    ".recipe-ingredient-remove",
+  );
+  const button = buttons?.[Math.min(index, buttons.length - 1)];
+  if (button) button.focus();
+  else ingredientInput.value?.focus();
+}
+
 function onQuantity(ingredientId: number, event: Event): void {
   props.form.setQuantity(
     ingredientId,
@@ -76,7 +94,7 @@ function onQuantity(ingredientId: number, event: Event): void {
     <p v-if="form.lines.value.length === 0" class="recipe-ingredients-empty">
       {{ t("recipes.form.noIngredients") }}
     </p>
-    <ul v-else class="recipe-ingredient-lines">
+    <ul v-else ref="rows" class="recipe-ingredient-lines">
       <li
         v-for="line in form.lines.value"
         :key="line.ingredientId"
@@ -86,24 +104,27 @@ function onQuantity(ingredientId: number, event: Event): void {
         <label :for="`quantity-${line.ingredientId}`" class="visually-hidden">{{
           t("recipes.form.quantityFor", { name: line.name })
         }}</label>
-        <input
-          :id="`quantity-${line.ingredientId}`"
-          type="text"
-          maxlength="50"
-          class="recipe-ingredient-quantity"
-          :placeholder="t('recipes.form.quantityPlaceholder')"
-          :value="line.quantity"
-          @input="onQuantity(line.ingredientId, $event)"
-          @keydown.enter.prevent
-        />
-        <button
-          type="button"
-          class="recipe-ingredient-remove"
-          :aria-label="t('recipes.form.remove', { name: line.name })"
-          @click="form.removeIngredient(line.ingredientId)"
-        >
-          <TrashIcon />
-        </button>
+        <!-- Together, so the remove button never wraps to a line of its own. -->
+        <span class="recipe-ingredient-controls">
+          <input
+            :id="`quantity-${line.ingredientId}`"
+            type="text"
+            maxlength="50"
+            class="recipe-ingredient-quantity"
+            :placeholder="t('recipes.form.quantityPlaceholder')"
+            :value="line.quantity"
+            @input="onQuantity(line.ingredientId, $event)"
+            @keydown.enter.prevent
+          />
+          <button
+            type="button"
+            class="recipe-ingredient-remove"
+            :aria-label="t('recipes.form.remove', { name: line.name })"
+            @click="removeAndFocus(line.ingredientId)"
+          >
+            <TrashIcon />
+          </button>
+        </span>
       </li>
     </ul>
     <p v-if="groupError" id="recipe-ingredients-error" role="alert">
@@ -115,6 +136,8 @@ function onQuantity(ingredientId: number, event: Event): void {
 <style scoped>
 /* A light group: the legend reads like the other field labels, no frame around it. */
 .recipe-ingredients {
+  /* A fieldset is otherwise as wide as its widest unshrunk content. */
+  min-width: 0;
   margin: 0 0 var(--space-3);
   padding: 0;
   border: 0;
@@ -166,11 +189,19 @@ function onQuantity(ingredientId: number, event: Event): void {
   max-width: 100%;
   overflow-wrap: break-word;
 }
+.recipe-ingredient-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  max-width: 100%;
+  margin-left: auto;
+}
 .recipe-ingredient-line .recipe-ingredient-quantity {
   flex: 0 1 8rem;
   width: 8rem;
   min-width: 0;
-  margin: 0 0 0 auto;
+  margin: 0;
 }
 .recipe-ingredient-remove {
   display: inline-flex;
