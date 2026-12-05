@@ -72,6 +72,9 @@ async function submit(): Promise<void> {
   <p v-if="nothingStored">
     {{ t("offline.nothingStored") }}
   </p>
+  <p v-else-if="!loaded && form.failure.value?.kind === 'offline'">
+    {{ t("offline.editNeedsConnection") }}
+  </p>
   <form v-if="loaded" novalidate @submit.prevent="submit()">
     <p>
       <label for="recipe-name">{{ t("recipes.form.name") }}</label>

@@ -32,7 +32,8 @@
       "login": "Nicht angemeldet – keine Verbindung.",
       "register": "Konto nicht angelegt – keine Verbindung."
     },
-    "nothingStored": "Keine Verbindung. Hier ist noch nichts gespeichert."
+    "nothingStored": "Keine Verbindung. Hier ist noch nichts gespeichert.",
+    "editNeedsConnection": "Bearbeiten geht nur mit Verbindung."
   },
   "placeholder": {
     "comingWith": "Folgt mit {issues}."
