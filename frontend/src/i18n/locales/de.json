@@ -147,7 +147,7 @@
       "instructions": "Zubereitung",
       "edit": "Bearbeiten",
       "delete": "Löschen",
-      "quantityLine": ": {quantity}",
+      "noQuantity": "–",
       "back": "‹ Rezepte",
       "ingredientPresent": "✓ da",
       "ingredientMissing": "fehlt",
