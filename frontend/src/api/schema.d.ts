@@ -46,6 +46,7 @@ export interface paths {
         400: components["responses"]["Validation"];
         403: components["responses"]["Forbidden"];
         409: components["responses"]["Conflict"];
+        413: components["responses"]["PayloadTooLarge"];
       };
     };
     /**
@@ -78,6 +79,7 @@ export interface paths {
         400: components["responses"]["Validation"];
         401: components["responses"]["Unauthenticated"];
         403: components["responses"]["Forbidden"];
+        413: components["responses"]["PayloadTooLarge"];
         /** @description Five wrong passwords for deleting this account within 15 minutes, from any client address; deletion is refused for 15 minutes, even with the right password (code TOO_MANY_ATTEMPTS). Failed logins do not count here, and these failures do not count for the login. */
         429: {
           headers: {
@@ -164,6 +166,7 @@ export interface paths {
           };
         };
         403: components["responses"]["Forbidden"];
+        413: components["responses"]["PayloadTooLarge"];
         /** @description Five failed logins for this e-mail address from this client, or twenty from all clients, within 15 minutes; further attempts are refused for 15 minutes, even with the right password (code TOO_MANY_ATTEMPTS). Client addresses can be forged, so the per-address limit alone is not relied on. If the server cannot track more e-mail addresses (flooding), new login attempts are refused the same way until entries expire. */
         429: {
           headers: {
@@ -440,6 +443,7 @@ export interface paths {
         401: components["responses"]["Unauthenticated"];
         403: components["responses"]["Forbidden"];
         409: components["responses"]["Conflict"];
+        413: components["responses"]["PayloadTooLarge"];
       };
     };
     delete?: never;
@@ -516,6 +520,7 @@ export interface paths {
         403: components["responses"]["Forbidden"];
         404: components["responses"]["NotFound"];
         409: components["responses"]["Conflict"];
+        413: components["responses"]["PayloadTooLarge"];
       };
     };
     post?: never;
@@ -627,6 +632,7 @@ export interface components {
           | "FORBIDDEN"
           | "NOT_FOUND"
           | "CONFLICT"
+          | "PAYLOAD_TOO_LARGE"
           | "INTERNAL";
         message?: string;
         /** @description Affected field and reason for input errors (NFR-04). */
@@ -687,6 +693,15 @@ export interface components {
     };
     /** @description E-mail address already registered or recipe name already exists in the account (code CONFLICT). */
     Conflict: {
+      headers: {
+        [name: string]: unknown;
+      };
+      content: {
+        "application/json": components["schemas"]["Error"];
+      };
+    };
+    /** @description Request body larger than 262144 bytes, with or without Content-Length; nothing is changed (code PAYLOAD_TOO_LARGE). */
+    PayloadTooLarge: {
       headers: {
         [name: string]: unknown;
       };

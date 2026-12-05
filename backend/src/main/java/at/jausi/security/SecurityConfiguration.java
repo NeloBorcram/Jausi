@@ -1,6 +1,7 @@
 package at.jausi.security;
 
 import at.jausi.web.ApiError;
+import at.jausi.web.RequestSizeLimitFilter;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -24,6 +25,7 @@ import org.springframework.security.web.access.intercept.AuthorizationFilter;
 import org.springframework.security.web.authentication.www.BasicAuthenticationFilter;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.security.web.context.SecurityContextRepository;
+import org.springframework.security.web.csrf.CsrfFilter;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.security.web.csrf.CsrfTokenRepository;
@@ -51,6 +53,8 @@ class SecurityConfiguration {
             // SPA pattern: cookie XSRF-TOKEN readable by the web app, sent back in X-XSRF-TOKEN.
             // Source: https://docs.spring.io/spring-security/reference/servlet/exploits/csrf.html#csrf-integration-javascript-spa
             .csrf(csrf -> csrf.spa().csrfTokenRepository(csrfTokens))
+            // Before the CSRF check, which may read the body; the security headers still apply.
+            .addFilterBefore(new RequestSizeLimitFilter(json), CsrfFilter.class)
             .addFilterAfter(new CsrfCookieFilter(), BasicAuthenticationFilter.class)
             .addFilterAfter(new SessionCookieRefreshFilter(sessionCookie), AuthorizationFilter.class)
             .securityContext(context -> context.securityContextRepository(contextRepository))
