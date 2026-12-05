@@ -1,12 +1,15 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { addIngredient, offlineBadge, register, uniqueEmail } from "./helpers";
 
 // US-30: where an action disappears while offline, a short sentence in its place says why.
 
-const BLOCKED = "Ohne Verbindung nicht möglich.";
+const ARCHIVE_BLOCKED = "Neue Rezepte anlegen geht nur mit Verbindung.";
+const RECIPE_BLOCKED = "Bearbeiten und Löschen gehen nur mit Verbindung.";
 
-const hint = (page: Page) =>
-  page.getByRole("main").getByText(BLOCKED, { exact: true });
+const hintWith = (text: string) => (page: Page) =>
+  page.getByRole("main").getByText(text, { exact: true });
+const archiveHint = hintWith(ARCHIVE_BLOCKED);
+const recipeHint = hintWith(RECIPE_BLOCKED);
 const create = (page: Page) =>
   page.getByRole("link", { name: "Rezept anlegen" });
 const edit = (page: Page) => page.getByRole("link", { name: "Bearbeiten" });
@@ -23,7 +26,7 @@ async function savedRecipe(page: Page): Promise<void> {
   await expect(remove(page)).toBeVisible();
 }
 
-async function top(page: Page, target: ReturnType<typeof hint>) {
+async function top(page: Page, target: Locator) {
   return (await target.boundingBox())!.y;
 }
 
@@ -36,22 +39,26 @@ test("archive: the sentence takes the place of 'Rezept anlegen' until back onlin
   const recipe = page.getByRole("link", { name: "Reisgericht" });
   await expect(recipe).toBeVisible();
   await expect(create(page)).toBeVisible();
-  await expect(hint(page)).toHaveCount(0);
+  await expect(archiveHint(page)).toHaveCount(0);
 
   await context.setOffline(true);
 
   await expect(offlineBadge(page)).toBeVisible();
   await expect(create(page)).toHaveCount(0);
-  await expect(hint(page)).toBeVisible();
+  await expect(archiveHint(page)).toBeVisible();
   // At the place of the action: below the heading, above the recipes.
   const heading = page.getByRole("heading", { level: 1 });
-  expect(await top(page, hint(page))).toBeGreaterThan(await top(page, heading));
-  expect(await top(page, hint(page))).toBeLessThan(await top(page, recipe));
+  expect(await top(page, archiveHint(page))).toBeGreaterThan(
+    await top(page, heading),
+  );
+  expect(await top(page, archiveHint(page))).toBeLessThan(
+    await top(page, recipe),
+  );
 
   await context.setOffline(false);
 
   await expect(create(page)).toBeVisible();
-  await expect(hint(page)).toHaveCount(0);
+  await expect(archiveHint(page)).toHaveCount(0);
 });
 
 test("recipe: the sentence takes the place of 'Bearbeiten' and 'Löschen' until back online", async ({
@@ -59,17 +66,17 @@ test("recipe: the sentence takes the place of 'Bearbeiten' and 'Löschen' until 
   context,
 }) => {
   await savedRecipe(page);
-  await expect(hint(page)).toHaveCount(0);
+  await expect(recipeHint(page)).toHaveCount(0);
 
   await context.setOffline(true);
 
   await expect(offlineBadge(page)).toBeVisible();
   await expect(edit(page)).toHaveCount(0);
   await expect(remove(page)).toHaveCount(0);
-  await expect(hint(page)).toBeVisible();
+  await expect(recipeHint(page)).toBeVisible();
   // At the place of the actions: below the instructions.
   const instructions = page.getByText("Kochen.", { exact: true });
-  expect(await top(page, hint(page))).toBeGreaterThan(
+  expect(await top(page, recipeHint(page))).toBeGreaterThan(
     await top(page, instructions),
   );
 
@@ -77,7 +84,7 @@ test("recipe: the sentence takes the place of 'Bearbeiten' and 'Löschen' until 
 
   await expect(edit(page)).toBeVisible();
   await expect(remove(page)).toBeVisible();
-  await expect(hint(page)).toHaveCount(0);
+  await expect(recipeHint(page)).toHaveCount(0);
 });
 
 test("recipe: an open delete question that goes away offline leaves the sentence", async ({
@@ -92,5 +99,5 @@ test("recipe: an open delete question that goes away offline leaves the sentence
   await context.setOffline(true);
 
   await expect(question).toHaveCount(0);
-  await expect(hint(page)).toBeVisible();
+  await expect(recipeHint(page)).toBeVisible();
 });
