@@ -8,6 +8,9 @@ const message = (text: string) =>
   `Zutaten: Bitte „${text}“ aus den Vorschlägen wählen oder das Feld leeren.`;
 const alreadyListed = (text: string) =>
   `Zutaten: ${text} steht schon im Rezept. Bitte das Feld leeren.`;
+// Nothing to choose: the message says that the ingredient is not in the catalog.
+const unknown = (text: string) =>
+  new RegExp(`^Zutaten: (?=.*„${text}“)(?=.*nicht im Katalog).*$`);
 // --danger in src/style.css
 const DANGER = "rgb(163, 38, 42)";
 
@@ -52,7 +55,7 @@ async function openEditForm(page: Page): Promise<void> {
 async function expectBlocked(
   page: Page,
   text: string,
-  expected = message(text),
+  expected: string | RegExp = message(text),
 ): Promise<void> {
   const field = search(page);
   const error = page.getByRole("alert").filter({ hasText: expected });
@@ -115,11 +118,12 @@ for (const [mode, open] of [
       await search(page).fill("Xyzzy");
       await save(page);
 
-      await expectBlocked(page, "Xyzzy");
+      await expectBlocked(page, "Xyzzy", unknown("Xyzzy"));
+      await expect(page.getByText("aus den Vorschlägen")).toHaveCount(0);
       expect(writes).toEqual([]);
 
       await search(page).fill("");
-      await expect(page.getByText(message("Xyzzy"))).toHaveCount(0);
+      await expect(page.getByText(unknown("Xyzzy"))).toHaveCount(0);
       await save(page);
       await expectSaved(page, ["Reis"]);
     });
@@ -154,7 +158,7 @@ for (const [mode, open] of [
 
       await save(page);
 
-      await expectBlocked(page, "Xyzzy");
+      await expectBlocked(page, "Xyzzy", unknown("Xyzzy"));
       await expect(hint).toHaveCount(0);
     });
 
@@ -164,5 +168,35 @@ for (const [mode, open] of [
       await save(page);
       await expectSaved(page, ["Reis"]);
     });
+  });
+}
+
+// An earlier save left "ingredients missing" at the group; text not taken over then must not
+// add a second message.
+for (const [label, text, expected] of [
+  ["unknown text", "Xyzzy", unknown("Xyzzy")],
+  ["unchosen suggestion", "Ei", message("Ei")],
+] as const) {
+  test(`${label} after a save without ingredients: one message only`, async ({
+    page,
+  }) => {
+    await register(page, uniqueEmail());
+    await page.goto("/recipes/new");
+    await page.getByLabel("Name", { exact: true }).fill("Eierreis");
+    await page.getByLabel("Zubereitung").fill("Alles in die Pfanne.");
+    const alerts = page
+      .getByRole("group", { name: "Zutaten" })
+      .getByRole("alert");
+    await save(page);
+    await expect(alerts).toHaveText(["Zutaten: Bitte ausfüllen."]);
+
+    await search(page).fill(text);
+    if (text === "Ei")
+      await page.getByRole("option", { name: text, exact: true }).waitFor();
+    else await expect(page.getByText("Zutat nicht im Katalog")).toBeVisible();
+    await save(page);
+
+    await expect(alerts).toHaveText([expected]);
+    await expect(search(page)).toHaveAccessibleDescription(expected);
   });
 }
