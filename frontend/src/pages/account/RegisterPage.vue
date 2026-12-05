@@ -49,6 +49,7 @@ async function submit(): Promise<void> {
       <input
         id="register-email"
         v-model="email"
+        @input="delete fieldErrors.email"
         type="email"
         name="email"
         autocomplete="email"
@@ -71,6 +72,7 @@ async function submit(): Promise<void> {
       <input
         id="register-password"
         v-model="password"
+        @input="delete fieldErrors.password"
         type="password"
         name="password"
         autocomplete="new-password"
