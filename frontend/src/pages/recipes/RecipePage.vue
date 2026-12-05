@@ -189,6 +189,10 @@ async function remove(): Promise<void> {
   padding: var(--space-2) 0;
   border-bottom: 1px solid var(--border);
 }
+.ingredients li > span:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 .mark {
   font-weight: 700;
 }
