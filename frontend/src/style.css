@@ -58,6 +58,9 @@ a {
   background: var(--surface);
   border-bottom: 1px solid var(--border);
 }
+.app-header--centered {
+  justify-content: center;
+}
 .brand {
   display: flex;
   align-items: center;
@@ -75,12 +78,16 @@ a {
 .main-nav a {
   display: inline-flex;
   align-items: center;
+  color: var(--violet-dark);
   min-height: 44px;
   padding: 0 0.55rem;
   font-size: 0.95rem;
   border-radius: 0.6rem;
   font-weight: 600;
   text-decoration: none;
+}
+.main-nav--bar a {
+  color: var(--violet);
 }
 .main-nav a.router-link-active {
   background: var(--violet);

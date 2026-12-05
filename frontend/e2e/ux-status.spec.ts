@@ -116,15 +116,12 @@ test.describe("finding 1: session state", () => {
     await expectKnownSignedInNav(page);
   });
 
-  test("a visitor who is signed out sees login and register links", async ({
+  test("a visitor who is signed out gets no account navigation", async ({
     page,
   }) => {
-    await page.goto("/login");
+    await page.goto("/privacy");
     await expect(
-      nav(page).getByRole("link", { name: "Anmelden" }),
-    ).toBeVisible();
-    await expect(
-      nav(page).getByRole("link", { name: "Konto anlegen" }),
+      header(page).getByRole("link", { name: "Anmelden", exact: true }),
     ).toBeVisible();
     await expect(
       header(page).getByRole("link", { name: "Konto", exact: true }),
