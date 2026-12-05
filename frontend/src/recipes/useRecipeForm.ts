@@ -84,11 +84,29 @@ export function useRecipeForm(id?: number): RecipeForm {
   const sessionProblem = ref<SessionProblem | null>(null);
   const saving = ref(false);
   /**
-   * After a save answered 401: keeps this page on further 401s (e.g. connection probes) and
-   * remembers the account the input belongs to, so it is never saved into another one.
+   * After a 401 that kept this page: remembers the account the input belongs to, so it is
+   * never saved into another one.
    */
-  let expired: { release: () => void; owner: string | null } | null = null;
-  if (getCurrentInstance()) onUnmounted(() => expired?.release());
+  let expired: { owner: string | null } | null = null;
+  const mounted = getCurrentInstance() !== null;
+  /** Keeps this page on a 401; held while there is unsaved input or a save runs. */
+  let release: (() => void) | null = null;
+  function hold(): void {
+    release ??= holdOnUnauthenticated(sessionLost);
+  }
+  function letGo(): void {
+    release?.();
+    release = null;
+  }
+  if (mounted) onUnmounted(letGo);
+
+  function sessionLost(): void {
+    if (!expired) {
+      expired = { owner: useSession().email.value };
+      expireKeepingPage();
+    }
+    sessionProblem.value = "signedOut";
+  }
 
   function snapshot(): string {
     return JSON.stringify([
@@ -189,7 +207,7 @@ export function useRecipeForm(id?: number): RecipeForm {
     const result = await request("get", "/session");
     if (!result.ok) {
       if (result.kind === "error" && result.status === 401) {
-        sessionProblem.value = "signedOut";
+        sessionLost();
       } else {
         failure.value = toFailure(result);
       }
@@ -209,8 +227,8 @@ export function useRecipeForm(id?: number): RecipeForm {
     fieldErrors.value = [];
     failure.value = null;
     sessionProblem.value = null;
-    // A 401 of this save must not leave the page; the hold ends unless the session expired.
-    const release = expired?.release ?? holdOnUnauthenticated();
+    // A 401 of this save must not leave the page.
+    hold();
     if (expired && !(await sameAccountAgain(expired.owner))) {
       saving.value = false;
       return null;
@@ -224,19 +242,14 @@ export function useRecipeForm(id?: number): RecipeForm {
           });
     saving.value = false;
     if (!result.ok && result.kind === "error" && result.status === 401) {
-      if (!expired) {
-        expired = { release, owner: useSession().email.value };
-        expireKeepingPage();
-      }
-      sessionProblem.value = "signedOut";
+      sessionLost();
       return null;
     }
-    release();
     expired = null;
-    if (result.ok) {
-      baseline.value = snapshot();
-      return result.data;
-    }
+    if (result.ok) baseline.value = snapshot();
+    // Unsaved input of a mounted form stays protected.
+    if (!mounted || !dirty.value) letGo();
+    if (result.ok) return result.data;
     if (result.kind === "error" && result.error.fields.length > 0) {
       fieldErrors.value = result.error.fields;
       return null;
@@ -246,6 +259,13 @@ export function useRecipeForm(id?: number): RecipeForm {
   }
 
   const dirty = computed(() => snapshot() !== baseline.value);
+  // The session can also end without a save, e.g. found out by a reconnect.
+  if (mounted) {
+    watch(dirty, (unsaved) => {
+      if (unsaved) hold();
+      else if (!expired && !saving.value) letGo();
+    });
+  }
 
   /** Fields in page order; the first one with an error gets the focus. */
   const FIELD_ORDER = ["name", "ingredients", "instructions"];
