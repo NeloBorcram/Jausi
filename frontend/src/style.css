@@ -194,7 +194,8 @@ html:has(.offline-badge) {
   width: 100%;
   max-width: 960px;
   margin: 0 auto;
-  padding: 1rem;
+  /* The side padding must not grow with the text size on narrow screens (#101). */
+  padding: 1rem min(1rem, 5vw);
 }
 .placeholder {
   color: var(--text-muted);
