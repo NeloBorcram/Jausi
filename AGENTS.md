@@ -27,7 +27,7 @@
 - Funktionen unter „Für später vorgemerkt“ in `docs/mvp.md` werden im Kurs nicht umgesetzt. Schlage sie nicht erneut als Scope vor, außer das Team beschließt es ausdrücklich.
 - Halte die Architektur bewusst einfach (Leitlinie in `docs/architecture.md`): ein Programm, eine Datenbank, Anmeldung über die Bausteine des Frameworks, keine zusätzlichen Dienste ohne Anforderung.
 - Dokumentiere tatsächlichen AI-Einsatz und offene Entscheidungen ehrlich. Erfinde keine Teamfreigaben, Tests oder implementierten Funktionen.
-- Ergänze im Protokoll von `docs/ai-usage.md` einen Eintrag pro Aufgabe oder Sitzung mit nennenswertem AI-Beitrag, nicht pro Arbeitsschritt. Fasse Folgeschritte derselben Aufgabe im bestehenden Eintrag zusammen. Ein Eintrag hat höchstens zwei Sätze (AI-Beitrag, menschliche Entscheidung); Details stehen in den Dateien und in Git, nicht im Protokoll.
+- Ergänze im Protokoll von `docs/ai-usage.md` einen Eintrag pro Aufgabe oder Sitzung mit nennenswertem AI-Beitrag, nicht pro Arbeitsschritt. Fasse Folgeschritte derselben Aufgabe im bestehenden Eintrag zusammen. Ein Eintrag hat höchstens zwei Sätze (AI-Beitrag, menschliche Entscheidung); Details stehen in den Dateien und in Git, nicht im Protokoll. Die Einträge einer Sitzung kommen gebündelt in einem eigenen Doku-PR, nicht in die einzelnen Änderungs-PRs.
 - Regeln für App-Code (gelten ab Phase 3):
   - Setze die API genau nach `api/openapi.yaml` um. Ändert sich eine Schnittstelle, passe zuerst die Spezifikation an, im selben PR.
   - Füge nur Pakete hinzu, die es im offiziellen Paketverzeichnis gibt und die gepflegt werden; prüfe Name und Version, statt einem AI-Vorschlag zu vertrauen, und begründe neue Abhängigkeiten im PR.
