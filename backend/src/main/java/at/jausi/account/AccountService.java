@@ -43,14 +43,14 @@ class AccountService {
      * Deletes the account after checking the password. Pantry items and recipes go by database
      * cascade (docs/datenmodell.md). The sessions are removed separately by {@link #endSessions}, after
      * this transaction has committed, so that no second connection is needed while it is open.
+     * Concurrent deletions wait for the row lock; an account that is already gone counts as deleted.
      */
     @Transactional
     void delete(Account account, String password) {
         if (!passwordEncoder.matches(password, account.getPasswordHash())) {
             throw new WrongPasswordException();
         }
-        accounts.delete(account);
-        accounts.flush();
+        accounts.findByIdForUpdate(account.getId()).ifPresent(accounts::delete);
     }
 
     /** Removes all sessions of the principal (the account's e-mail). */
