@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { RouterLink, RouterView } from "vue-router";
+import { RouterLink, RouterView, useRoute } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { computed } from "vue";
 import { useSession } from "./account/useSession";
@@ -7,6 +7,15 @@ import OfflineBadge from "./offline/OfflineBadge.vue";
 
 const { t } = useI18n();
 const session = useSession();
+const route = useRoute();
+// The recipe sub pages are not nested under the archive route, so the router does not
+// mark their navigation item by itself (#103).
+const RECIPE_SUB_PAGES = ["recipe-create", "recipe", "recipe-edit"];
+const recipeSubPage = computed(() =>
+  RECIPE_SUB_PAGES.includes(String(route.name))
+    ? { class: "router-link-active", "aria-current": "true" as const }
+    : {},
+);
 // Login and register only when the server said there is no session; while the state is
 // unknown (loading, offline, server error) the last known account stays in the navigation.
 const showAccount = computed(
@@ -41,7 +50,7 @@ const showLogin = computed(() => session.state.value === "signedOut");
           </svg>
           <span>{{ t("nav.pantry") }}</span>
         </RouterLink>
-        <RouterLink :to="{ name: 'archive' }">
+        <RouterLink :to="{ name: 'archive' }" v-bind="recipeSubPage">
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z" />
             <path d="M9 9h6M9 13h6" />
