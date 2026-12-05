@@ -2,6 +2,7 @@
 import { ref } from "vue";
 import { useI18n } from "vue-i18n";
 import IngredientInput from "../../components/IngredientInput.vue";
+import TrashIcon from "../../components/TrashIcon.vue";
 import type { Ingredient } from "../../components/useIngredientSuggestions";
 import { MAX_INGREDIENTS, type RecipeForm } from "../../recipes/useRecipeForm";
 
@@ -95,7 +96,7 @@ function onQuantity(ingredientId: number, event: Event): void {
           :aria-label="t('recipes.form.remove', { name: line.name })"
           @click="form.removeIngredient(line.ingredientId)"
         >
-          <span aria-hidden="true">{{ t("recipes.form.removeSymbol") }}</span>
+          <TrashIcon />
         </button>
       </li>
     </ul>
@@ -178,11 +179,6 @@ function onQuantity(ingredientId: number, event: Event): void {
   height: 44px;
   margin: 0;
   padding: 0;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--text-muted);
-  font-size: 1.4rem;
-  line-height: 1;
+  border-color: var(--border-strong);
 }
 </style>

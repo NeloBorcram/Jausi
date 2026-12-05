@@ -1,5 +1,11 @@
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
-import { addIngredient, register, uniqueEmail, offlineBadge } from "./helpers";
+import {
+  addIngredient,
+  expectTrashButton,
+  register,
+  uniqueEmail,
+  offlineBadge,
+} from "./helpers";
 
 // Pantry as a list A to Z with one row and a remove button per ingredient, and an undo bar
 // after removing (US-02, US-03).
@@ -86,9 +92,8 @@ test("each row has a remove button named after the ingredient with a target of a
       name: `${name} entfernen`,
     });
     await expect(button).toBeVisible();
-    const box = (await button.boundingBox())!;
-    expect(box.width).toBeGreaterThanOrEqual(MIN_TARGET_PX);
-    expect(box.height).toBeGreaterThanOrEqual(MIN_TARGET_PX);
+    await expect(button).toHaveAccessibleName(`${name} entfernen`);
+    await expectTrashButton(button);
   }
 });
 

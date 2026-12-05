@@ -2,6 +2,7 @@
 import { computed, nextTick, onMounted, onUnmounted, ref, useId } from "vue";
 import { useI18n } from "vue-i18n";
 import IngredientInput from "../../components/IngredientInput.vue";
+import TrashIcon from "../../components/TrashIcon.vue";
 import WriteAlert from "../../components/WriteAlert.vue";
 import { alertText } from "../../i18n";
 import {
@@ -138,7 +139,9 @@ async function undoAndFocus(item: PantryItem): Promise<void> {
               :data-ingredient-id="item.ingredientId"
               :aria-label="t('pantry.remove', { name: item.name })"
               @click="removeAndFocus(item.ingredientId)"
-            ></button>
+            >
+              <TrashIcon />
+            </button>
             <WriteAlert v-if="deleteFailed(item.ingredientId)">
               {{ unsentText("delete") }}
             </WriteAlert>
@@ -222,19 +225,15 @@ async function undoAndFocus(item: PantryItem): Promise<void> {
   margin: 0 0 var(--space-2);
 }
 .pantry-row button {
+  display: inline-flex;
   flex: none;
+  align-items: center;
+  justify-content: center;
   width: 44px;
   height: 44px;
-  margin: 0;
+  margin: var(--space-1);
   padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--text-muted);
-  font-size: 1.4rem;
-  line-height: 1;
-}
-.pantry-row button::before {
-  content: "\d7";
+  border-color: var(--border-strong);
 }
 .undo-idle {
   position: absolute;
