@@ -137,6 +137,9 @@ a {
   .app-footer.app-footer--above-bar {
     padding-bottom: calc(1rem + 56px + env(safe-area-inset-bottom));
   }
+  .content.content--above-bar {
+    padding-bottom: calc(1rem + 56px + env(safe-area-inset-bottom));
+  }
   /* Scrolling to a focused control stops above the fixed bar (WCAG 2.4.11). */
   html:has(.main-nav--bar) {
     scroll-padding-top: var(--space-2);

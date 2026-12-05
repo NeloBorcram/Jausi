@@ -114,6 +114,20 @@ async function confirmDeletion(): Promise<void> {
     </button>
   </p>
 
+  <section aria-labelledby="legal-heading" class="legal">
+    <h2 id="legal-heading">{{ t("nav.legal") }}</h2>
+    <ul>
+      <li v-for="page in ['privacy', 'imprint']" :key="page">
+        <RouterLink :to="{ name: page }">
+          {{ t(`nav.${page}`) }}
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="m9 6 6 6-6 6" />
+          </svg>
+        </RouterLink>
+      </li>
+    </ul>
+  </section>
+
   <section aria-labelledby="delete-heading">
     <h2 id="delete-heading">{{ t("account.deleteAccount") }}</h2>
     <p>{{ t("account.deleteIntro") }}</p>
@@ -198,3 +212,42 @@ async function confirmDeletion(): Promise<void> {
     </p>
   </section>
 </template>
+
+<style scoped>
+.legal {
+  margin: var(--space-4) 0;
+}
+.legal h2 {
+  margin: 0 0 var(--space-2);
+  font-size: 1rem;
+}
+.legal ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.legal li + li {
+  border-top: 1px solid var(--border);
+}
+.legal a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 48px;
+  padding: var(--space-2) var(--space-3);
+  color: var(--text);
+  text-decoration: none;
+}
+.legal svg {
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+</style>
