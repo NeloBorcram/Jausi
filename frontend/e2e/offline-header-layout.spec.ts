@@ -242,3 +242,84 @@ for (const [path, widths] of CASES) {
     });
   }
 }
+
+// Legal pages below 1024 px: the "Anmelden" link and the logo keep x and y offline.
+for (const path of LEGAL) {
+  test(`login link and logo stay in place on ${path} below 1024 px when offline`, async ({
+    page,
+    context,
+  }) => {
+    const moved: string[] = [];
+    for (const width of [1023, 768, 480, 360, 320]) {
+      await page.setViewportSize({ width, height: 740 });
+      await page.goto(path);
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      const link = page
+        .getByRole("banner")
+        .getByRole("link", { name: "Anmelden" });
+      const logo = page.getByRole("banner").getByRole("link").first();
+      const online = {
+        link: (await link.boundingBox())!,
+        logo: (await logo.boundingBox())!,
+      };
+
+      await context.setOffline(true);
+      await expect(offlineBadge(page)).toBeVisible();
+      const offline = {
+        link: (await link.boundingBox())!,
+        logo: (await logo.boundingBox())!,
+      };
+      await context.setOffline(false);
+
+      const fmt = (b: { x: number; y: number }) => `${b.x},${b.y}`;
+      if (fmt(online.link) !== fmt(offline.link))
+        moved.push(
+          `${width}px link ${fmt(online.link)} -> ${fmt(offline.link)}`,
+        );
+      if (fmt(online.logo) !== fmt(offline.logo))
+        moved.push(
+          `${width}px logo ${fmt(online.logo)} -> ${fmt(offline.logo)}`,
+        );
+    }
+    expect(moved).toEqual([]);
+  });
+}
+
+// Login and registration: the text mark never overlaps the centred logo.
+for (const path of AUTH) {
+  test(`offline mark does not overlap the logo on ${path} at any sampled width`, async ({
+    page,
+    context,
+  }) => {
+    const overlaps: string[] = [];
+    for (const width of [
+      340, 360, 390, 479, 480, 520, 560, 600, 640, 768, 1280,
+    ]) {
+      await page.setViewportSize({ width, height: 740 });
+      await page.goto(path);
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      await context.setOffline(true);
+      const badge = offlineBadge(page);
+      await expect(badge).toBeVisible();
+      const mark = (await badge.boundingBox())!;
+      const logo = (await page
+        .getByRole("banner")
+        .getByRole("link")
+        .first()
+        .boundingBox())!;
+      await context.setOffline(false);
+
+      const x =
+        Math.min(mark.x + mark.width, logo.x + logo.width) -
+        Math.max(mark.x, logo.x);
+      const y =
+        Math.min(mark.y + mark.height, logo.y + logo.height) -
+        Math.max(mark.y, logo.y);
+      if (x > 0 && y > 0)
+        overlaps.push(
+          `${width}px mark x=${mark.x.toFixed(0)}..${(mark.x + mark.width).toFixed(0)} logo x=${logo.x.toFixed(0)}..${(logo.x + logo.width).toFixed(0)}`,
+        );
+    }
+    expect(overlaps).toEqual([]);
+  });
+}
