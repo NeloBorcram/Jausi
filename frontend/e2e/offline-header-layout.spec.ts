@@ -158,3 +158,30 @@ test.describe("popover behaviour on a desktop window", () => {
     await expect(page.locator(`[id="${target}"]`)).toContainText("Nur lesen");
   });
 });
+
+// Signed-out pages: the centred logo keeps its place when the offline badge appears.
+for (const width of [1900, 1280]) {
+  for (const path of ["/login", "/register"]) {
+    test(`logo stays in place on ${path} at ${width} px when offline`, async ({
+      page,
+      context,
+    }) => {
+      await page.setViewportSize({ width, height: 740 });
+      await page.goto(path);
+      const logo = page.getByRole("banner").getByRole("link").first();
+      await expect(logo).toBeVisible();
+      const online = (await logo.boundingBox())!;
+
+      await context.setOffline(true);
+      const badge = offlineBadge(page);
+      await expect(badge).toBeVisible();
+      const offline = (await logo.boundingBox())!;
+
+      expect(offline.x).toBeCloseTo(online.x, 0);
+      expect(offline.y).toBeCloseTo(online.y, 0);
+      const mark = (await badge.boundingBox())!;
+      expect(mark.x).toBeGreaterThanOrEqual(0);
+      expect(mark.x + mark.width).toBeLessThanOrEqual(width);
+    });
+  }
+}
