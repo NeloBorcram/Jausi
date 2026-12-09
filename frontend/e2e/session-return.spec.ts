@@ -45,7 +45,7 @@ async function signInElsewhereAndReturn(
     .click();
   const tab = await opened;
   await tab.getByLabel("E-Mail-Adresse").fill(email);
-  await tab.getByLabel("Passwort").fill(PASSWORD);
+  await tab.getByLabel("Passwort", { exact: true }).fill(PASSWORD);
   await tab.getByRole("button", { name: "Anmelden" }).click();
   await expect(tab.getByRole("heading", { name: "Vorrat" })).toBeVisible();
   await tab.close();

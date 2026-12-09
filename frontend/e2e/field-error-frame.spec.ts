@@ -40,7 +40,7 @@ test("recipe form: missing ingredients mark the ingredient field", async ({
 async function submitInvalidRegistration(page: Page) {
   await page.goto("/register");
   const email = page.getByLabel("E-Mail-Adresse");
-  const password = page.getByLabel("Passwort");
+  const password = page.getByLabel("Passwort", { exact: true });
   await email.fill("keine-adresse");
   await password.fill("kurz");
   await page.getByRole("button", { name: "Konto anlegen" }).click();

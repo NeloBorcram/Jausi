@@ -151,7 +151,7 @@ test.describe("finding 7: expired session", () => {
     await page.unroute(/\/api\/recipes(\?.*)?$/);
     await page.unroute("**/api/session");
     await page.getByLabel("E-Mail-Adresse").fill(email);
-    await page.getByLabel("Passwort").fill(PASSWORD);
+    await page.getByLabel("Passwort", { exact: true }).fill(PASSWORD);
     await page.getByRole("button", { name: "Anmelden" }).click();
 
     await expect(page).toHaveURL(/\/recipes$/);

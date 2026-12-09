@@ -24,7 +24,7 @@ export async function openRegister(page: Page): Promise<void> {
 export async function register(page: Page, email: string): Promise<void> {
   await openRegister(page);
   await page.getByLabel("E-Mail-Adresse").fill(email);
-  await page.getByLabel("Passwort").fill(PASSWORD);
+  await page.getByLabel("Passwort", { exact: true }).fill(PASSWORD);
   await page.getByRole("button", { name: "Konto anlegen" }).click();
   await expect(page.getByRole("heading", { name: "Vorrat" })).toBeVisible();
 }
@@ -32,7 +32,7 @@ export async function register(page: Page, email: string): Promise<void> {
 export async function login(page: Page, email: string, password = PASSWORD) {
   await page.goto("/login");
   await page.getByLabel("E-Mail-Adresse").fill(email);
-  await page.getByLabel("Passwort").fill(password);
+  await page.getByLabel("Passwort", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Anmelden" }).click();
 }
 
