@@ -185,3 +185,60 @@ for (const width of [1900, 1280]) {
     });
   }
 }
+
+// Signed-out pages, remaining cases: header height, logo position and content position
+// stay the same when the offline badge appears; the badge lies fully in the viewport.
+type Probe = {
+  logo: { x: number; y: number };
+  header: number;
+  heading: number;
+};
+
+async function probe(page: Page): Promise<Probe> {
+  const logo = (await page
+    .getByRole("banner")
+    .getByRole("link")
+    .first()
+    .boundingBox())!;
+  const header = (await page.getByRole("banner").boundingBox())!.height;
+  const heading = (await page.getByRole("heading", { level: 1 }).boundingBox())!
+    .y;
+  return { logo: { x: logo.x, y: logo.y }, header, heading };
+}
+
+async function expectBadgeInViewport(page: Page, width: number) {
+  const mark = (await offlineBadge(page).boundingBox())!;
+  expect(mark.x).toBeGreaterThanOrEqual(0);
+  expect(mark.x + mark.width).toBeLessThanOrEqual(width);
+}
+
+const LEGAL = ["/privacy", "/imprint"];
+const AUTH = ["/login", "/register"];
+const CASES: [string, number[]][] = [
+  ...LEGAL.map((p): [string, number[]] => [p, [1900, 1280, 1024, 390, 360]]),
+  ...AUTH.map((p): [string, number[]] => [p, [390, 768, 360]]),
+];
+
+for (const [path, widths] of CASES) {
+  for (const width of widths) {
+    test(`header, logo and content stay in place on ${path} at ${width} px when offline`, async ({
+      page,
+      context,
+    }) => {
+      await page.setViewportSize({ width, height: 740 });
+      await page.goto(path);
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      const online = await probe(page);
+
+      await context.setOffline(true);
+      await expect(offlineBadge(page)).toBeVisible();
+      const offline = await probe(page);
+
+      expect(offline.logo.x).toBeCloseTo(online.logo.x, 0);
+      expect(offline.logo.y).toBeCloseTo(online.logo.y, 0);
+      expect(offline.header).toBeCloseTo(online.header, 0);
+      expect(offline.heading).toBeCloseTo(online.heading, 0);
+      await expectBadgeInViewport(page, width);
+    });
+  }
+}
