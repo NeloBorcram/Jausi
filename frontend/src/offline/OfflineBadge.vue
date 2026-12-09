@@ -212,13 +212,40 @@ onUnmounted(() => {
 .panel p {
   margin: 0.2rem 0;
 }
-/* Phones: brand, badge and account link do not fit in one line. The badge takes the second
-   line and the account link stays in the first. */
-@media (max-width: 23.9375rem) {
-  .connection {
-    order: 1;
-    flex-basis: 100%;
-    text-align: right;
+/* Phones, signed in: brand, badge and account link keep one line. From 340 px the badge
+   shrinks to its icon (the label stays for screen readers); below, the words stay in two
+   short lines. */
+@media (max-width: 29.9375rem) {
+  .app-header:has(.account-link) .offline-badge {
+    min-width: 44px;
+    justify-content: center;
+    padding: 0 0.7rem;
+  }
+  .app-header:has(.account-link) .offline-badge span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+@media (max-width: 21.1875rem) {
+  .app-header:has(.account-link) .offline-badge {
+    max-width: 5.5rem;
+    padding: 0 0.5rem;
+    font-size: 0.75rem;
+    line-height: 1.1;
+    text-align: center;
+  }
+  .app-header:has(.account-link) .offline-badge span {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+  }
+  .app-header:has(.account-link) .offline-badge svg {
+    display: none;
   }
 }
 </style>

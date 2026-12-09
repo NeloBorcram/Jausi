@@ -2,7 +2,8 @@ import { expect, test, type Page } from "@playwright/test";
 import { offlineBadge, register, uniqueEmail } from "./helpers";
 
 // #165: on phone widths the header keeps its height offline, nothing overlaps,
-// and the open popover does not cover the page heading (h1).
+// and the open popover (deliberately above the content, #159) stays in the viewport and
+// leaves the header untouched.
 
 type Box = { x: number; y: number; width: number; height: number };
 
@@ -21,7 +22,7 @@ const fmt = (b: Box) =>
   `x=${b.x.toFixed(0)}..${(b.x + b.width).toFixed(0)} y=${b.y.toFixed(0)}..${(b.y + b.height).toFixed(0)}`;
 
 test.describe("signed in, phone widths", () => {
-  test("header height is the same online and offline; popover leaves the h1 free", async ({
+  test("header height is the same online and offline; popover stays in the viewport", async ({
     page,
     context,
   }) => {
@@ -58,9 +59,10 @@ test.describe("signed in, phone widths", () => {
       );
       await expect(popover).toBeVisible();
       const p = (await popover.boundingBox())!;
-      const h1 = (await page.getByRole("heading", { level: 1 }).boundingBox())!;
-      if (overlap(p, h1))
-        problems.push(`${width}px popover ${fmt(p)} covers h1 ${fmt(h1)}`);
+      if (p.x < -0.5 || p.x + p.width > width + 0.5 || p.y < 0)
+        problems.push(`${width}px popover ${fmt(p)} outside viewport`);
+      if (Math.abs((await headerHeight(page)) - offline) > 0.5)
+        problems.push(`${width}px header moved by the popover`);
     }
     expect(problems).toEqual([]);
   });
