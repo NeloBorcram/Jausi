@@ -204,6 +204,23 @@ a {
     grid-column: 4;
   }
 }
+/* Desktop, signed out: the logo sits in the middle column, the badge in the right one, so
+   the logo keeps its place with or without the badge. */
+@media (min-width: 1024px) {
+  .app-header--centered {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  }
+  .app-header--centered .brand {
+    grid-column: 2;
+  }
+  .app-header--centered .connection {
+    grid-column: 3;
+    justify-self: end;
+    /* The 44 px badge reaches into the header padding instead of making the header taller. */
+    margin-block: -0.5rem;
+  }
+}
 /* While offline the header stays in view, so the badge does; scrolling to the focused
    element leaves room for it. */
 .app-header:has(.offline-badge) {
