@@ -1,0 +1,160 @@
+import { expect, test, type Page } from "@playwright/test";
+import { offlineBadge, register, uniqueEmail } from "./helpers";
+
+// #160: the main navigation keeps its place when the offline badge appears.
+// #159: the explanation is a popover at the badge, not part of the header flow.
+
+const EXPLANATION =
+  "Änderungen sind möglich, sobald die Verbindung wieder besteht.";
+const WIDTHS = [1280, 360];
+
+function mainNav(page: Page) {
+  return page.getByRole("navigation", { name: "Hauptnavigation" });
+}
+
+async function navBoxes(page: Page) {
+  const out: { x: number; width: number }[] = [];
+  for (const name of ["Vorrat", "Rezepte"]) {
+    const box = await mainNav(page).getByRole("link", { name }).boundingBox();
+    out.push({ x: box!.x, width: box!.width });
+  }
+  return out;
+}
+
+async function headerWidths(page: Page) {
+  return page.evaluate(() => {
+    const header = document.querySelector("header")!;
+    return {
+      header: header.getBoundingClientRect().width,
+      headerScroll: header.scrollWidth,
+      doc: document.documentElement.scrollWidth,
+      client: document.documentElement.clientWidth,
+    };
+  });
+}
+
+for (const width of WIDTHS) {
+  test.describe(`header at ${width} px`, () => {
+    test.use({ viewport: { width, height: 740 } });
+
+    test("the navigation stays in place when the offline badge appears (#160)", async ({
+      page,
+      context,
+    }) => {
+      await register(page, uniqueEmail());
+      await expect(mainNav(page)).toBeVisible();
+      const online = await navBoxes(page);
+
+      await context.setOffline(true);
+      await expect(offlineBadge(page)).toBeVisible();
+      const offline = await navBoxes(page);
+
+      expect(offline).toEqual(online);
+    });
+
+    test("the explanation does not widen the header and stays in the window (#159)", async ({
+      page,
+      context,
+    }) => {
+      await register(page, uniqueEmail());
+      await context.setOffline(true);
+      const badge = offlineBadge(page);
+      await expect(badge).toBeVisible();
+      const closed = await headerWidths(page);
+      const navClosed = await navBoxes(page);
+      const headerHeight = (await page.getByRole("banner").boundingBox())!
+        .height;
+
+      await badge.click();
+      const text = page.getByText(EXPLANATION);
+      await expect(text).toBeVisible();
+
+      const open = await headerWidths(page);
+      expect(open.header).toBe(closed.header);
+      expect(open.headerScroll).toBeLessThanOrEqual(open.header);
+      expect(open.doc).toBeLessThanOrEqual(open.client);
+      expect(await navBoxes(page)).toEqual(navClosed);
+      // Overlay: the header does not grow and the content below does not move.
+      expect((await page.getByRole("banner").boundingBox())!.height).toBe(
+        headerHeight,
+      );
+
+      const box = (await text.boundingBox())!;
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width).toBeLessThanOrEqual(width);
+      const positioned = await text.evaluate((el) => {
+        for (let n: Element | null = el; n; n = n.parentElement) {
+          const p = getComputedStyle(n).position;
+          if (p === "absolute" || p === "fixed") return true;
+        }
+        return false;
+      });
+      expect(positioned).toBe(true);
+    });
+  });
+}
+
+test.describe("popover behaviour on a desktop window", () => {
+  test.use({ viewport: { width: 1280, height: 740 } });
+
+  test("hover opens it, leaving closes it", async ({ page, context }) => {
+    await register(page, uniqueEmail());
+    await context.setOffline(true);
+    const badge = offlineBadge(page);
+    await expect(badge).toBeVisible();
+    await expect(page.getByText(EXPLANATION)).toBeHidden();
+
+    await badge.hover();
+    await expect(page.getByText(EXPLANATION)).toBeVisible();
+
+    await page.mouse.move(5, 400);
+    await expect(page.getByText(EXPLANATION)).toBeHidden();
+  });
+
+  test("click and Enter toggle it, Escape closes it, the badge stays visible", async ({
+    page,
+    context,
+  }) => {
+    await register(page, uniqueEmail());
+    await context.setOffline(true);
+    const badge = offlineBadge(page);
+    await expect(badge).toBeVisible();
+
+    await page.mouse.move(5, 400);
+    await badge.click();
+    await expect(page.getByText(EXPLANATION)).toBeVisible();
+    await page.mouse.move(5, 400);
+    // Opened by click: stays after the pointer leaves.
+    await expect(page.getByText(EXPLANATION)).toBeVisible();
+    await badge.click();
+    await expect(page.getByText(EXPLANATION)).toBeHidden();
+
+    await badge.focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByText(EXPLANATION)).toBeVisible();
+    await expect(badge).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.getByText(EXPLANATION)).toBeHidden();
+    await expect(badge).toBeVisible();
+  });
+
+  test("screen readers reach the content through the badge", async ({
+    page,
+    context,
+  }) => {
+    await register(page, uniqueEmail());
+    await context.setOffline(true);
+    const badge = offlineBadge(page);
+    await expect(badge).toBeVisible();
+
+    await badge.focus();
+    await page.keyboard.press("Enter");
+    await expect(badge).toHaveAttribute("aria-expanded", "true");
+    const id = await badge.getAttribute("aria-controls");
+    const describedBy = await badge.getAttribute("aria-describedby");
+    const target = id ?? describedBy;
+    expect(target).toBeTruthy();
+    await expect(page.locator(`[id="${target}"]`)).toContainText(EXPLANATION);
+    await expect(page.locator(`[id="${target}"]`)).toContainText("Nur lesen");
+  });
+});
