@@ -53,7 +53,7 @@ for (const [form, path, button, message] of [
       const email = page.getByLabel("E-Mail-Adresse");
       const address = uniqueEmail();
       await email.fill(address);
-      await page.getByLabel("Passwort").fill(PASSWORD);
+      await page.getByLabel("Passwort", { exact: true }).fill(PASSWORD);
       const submit = page.getByRole("button", { name: button, exact: true });
       const handler = cause === "dropped" ? dropped : badGateway;
       if (cause === "offline") await context.setOffline(true);

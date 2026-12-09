@@ -276,7 +276,7 @@ test("B9: the network error of the login form goes away on reconnect", async ({
 }) => {
   await page.goto("/login");
   await page.getByLabel("E-Mail-Adresse").fill(uniqueEmail());
-  await page.getByLabel("Passwort").fill(PASSWORD);
+  await page.getByLabel("Passwort", { exact: true }).fill(PASSWORD);
   await page.route("**/api/**", (route) => route.abort("failed"));
   await page.getByRole("button", { name: "Anmelden" }).click();
   await expect(offlineBadge(page)).toBeVisible();

@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { ref, useTemplateRef } from "vue";
 import { RouterLink, useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { useSession } from "../../account/useSession";
+import PasswordInput from "../../components/PasswordInput.vue";
 import WriteAlert from "../../components/WriteAlert.vue";
 import { alertText, errorText } from "../../i18n";
 import { useFailedUntilReconnect } from "../../offline/offlineStatus";
@@ -16,6 +17,7 @@ const password = ref("");
 const fieldErrors = ref<Record<string, string>>({});
 const formError = ref("");
 const busy = ref(false);
+const passwordField = useTemplateRef("passwordField");
 const unsent = useFailedUntilReconnect();
 
 async function submit(): Promise<void> {
@@ -25,6 +27,7 @@ async function submit(): Promise<void> {
   unsent.value = false;
   const outcome = await session.register(email.value, password.value);
   busy.value = false;
+  passwordField.value?.hide();
   if (outcome.ok) {
     await router.push({ name: "pantry" });
   } else if (outcome.kind === "offline") {
@@ -69,11 +72,11 @@ async function submit(): Promise<void> {
     </p>
     <p>
       <label for="register-password">{{ t("account.password") }}</label>
-      <input
+      <PasswordInput
         id="register-password"
+        ref="passwordField"
         v-model="password"
         @input="delete fieldErrors.password"
-        type="password"
         name="password"
         autocomplete="new-password"
         minlength="8"

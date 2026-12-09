@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { ref, useTemplateRef } from "vue";
 import { RouterLink, useRoute, useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { afterLoginTarget } from "../../account/returnTo";
 import { useSession } from "../../account/useSession";
+import PasswordInput from "../../components/PasswordInput.vue";
 import WriteAlert from "../../components/WriteAlert.vue";
 import { alertText, errorText } from "../../i18n";
 import { takeNotice } from "../../notice";
@@ -22,6 +23,7 @@ const password = ref("");
 const fieldErrors = ref<{ email?: "REQUIRED"; password?: "REQUIRED" }>({});
 const formError = ref("");
 const busy = ref(false);
+const passwordField = useTemplateRef("passwordField");
 const unsent = useFailedUntilReconnect();
 
 async function submit(): Promise<void> {
@@ -35,6 +37,7 @@ async function submit(): Promise<void> {
   busy.value = true;
   const outcome = await session.login(email.value, password.value);
   busy.value = false;
+  passwordField.value?.hide();
   if (outcome.ok) {
     await router.push(afterLoginTarget(route.query));
   } else if (outcome.kind === "offline") {
@@ -73,10 +76,10 @@ async function submit(): Promise<void> {
     </p>
     <p>
       <label for="login-password">{{ t("account.password") }}</label>
-      <input
+      <PasswordInput
         id="login-password"
+        ref="passwordField"
         v-model="password"
-        type="password"
         name="password"
         autocomplete="current-password"
         required

@@ -110,7 +110,7 @@ for (const [path, target, heading] of [
     await expect(
       page.getByRole("banner").getByRole("link", { name: "Konto" }),
     ).toBeVisible();
-    await expect(page.getByLabel("Passwort")).toHaveCount(0);
+    await expect(page.getByLabel("Passwort", { exact: true })).toHaveCount(0);
     await expect(page).toHaveURL(target);
     await expect(
       page.getByRole("heading", { name: heading, level: 1 }),

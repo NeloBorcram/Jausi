@@ -76,6 +76,8 @@
   "account": {
     "email": "E-Mail-Adresse",
     "password": "Passwort",
+    "showPassword": "Passwort anzeigen",
+    "hidePassword": "Passwort verbergen",
     "passwordHint": "Mindestens 8 Zeichen",
     "emailTaken": "Für diese E-Mail-Adresse gibt es schon ein Konto.",
     "register": "Konto anlegen",
