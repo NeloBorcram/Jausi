@@ -179,6 +179,128 @@ a {
     height: 1.25rem;
   }
 }
+/* Desktop: fixed columns, so the navigation keeps its place with or without the badge. */
+@media (min-width: 1024px) {
+  .app-header:not(.app-header--centered) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto;
+  }
+  /* One row: without it a cell left of the cursor would start a second row. */
+  .app-header:not(.app-header--centered) > * {
+    grid-row: 1;
+  }
+  .app-header:not(.app-header--centered) .brand {
+    grid-column: 1;
+    justify-self: start;
+  }
+  .app-header:not(.app-header--centered) .main-nav {
+    grid-column: 2;
+  }
+  /* Signed out: the login link takes the account slot at the right. */
+  .app-header:not(.app-header--centered) .main-nav:not(.main-nav--bar) {
+    grid-column: 4;
+  }
+  .app-header:not(.app-header--centered) .connection {
+    grid-column: 3;
+    justify-self: end;
+  }
+  .app-header:not(.app-header--centered) .account-link {
+    grid-column: 4;
+  }
+}
+/* Desktop, signed out: the logo sits in the middle column, the badge in the right one, so
+   the logo keeps its place with or without the badge. */
+@media (min-width: 1024px) {
+  .app-header--centered {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  }
+  .app-header--centered .brand {
+    grid-column: 2;
+  }
+  .app-header--centered .connection {
+    grid-column: 3;
+    justify-self: end;
+    /* The 44 px badge reaches into the header padding instead of making the header taller. */
+    margin-block: -0.5rem;
+  }
+}
+/* Signed out below the desktop grid: the header never wraps, so the badge cannot change its
+   height or move the brand. The badge shrinks to its icon (the label stays for screen readers)
+   and, next to the centred logo, floats in the right edge. */
+@media (max-width: 1023.98px) {
+  .app-header:not(:has(.account-link)) {
+    position: relative;
+    flex-wrap: nowrap;
+  }
+  .app-header:not(:has(.account-link)) .connection {
+    order: 0;
+    flex-basis: auto;
+  }
+  /* Next to the login link: the badge sits between brand and link, the link keeps the edge. */
+  .app-header:not(:has(.account-link)):not(.app-header--centered) .connection {
+    margin-left: auto;
+  }
+  .app-header:not(:has(.account-link)):not(.app-header--centered) .main-nav {
+    order: 1;
+    flex-shrink: 0;
+  }
+  .app-header--centered .connection {
+    position: absolute;
+    top: 50%;
+    right: var(--space-3);
+    transform: translateY(-50%);
+  }
+}
+@media (min-width: 21.25rem) and (max-width: 29.9375rem) {
+  .app-header:not(:has(.account-link)) .offline-badge {
+    padding: 0 0.7rem;
+  }
+  .app-header:not(:has(.account-link)) .offline-badge span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+/* Beside the centred logo the text mark would reach it up to the desktop grid: icon only. */
+@media (min-width: 21.25rem) and (max-width: 1023.98px) {
+  .app-header--centered .offline-badge {
+    padding: 0 0.7rem;
+  }
+  .app-header--centered .offline-badge span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+/* Very narrow phones: the words stay, in two short lines next to the logo. */
+@media (max-width: 21.1875rem) {
+  .app-header:not(:has(.account-link)) .offline-badge {
+    padding: 0 0.5rem;
+    font-size: 0.75rem;
+    line-height: 1.1;
+    text-align: center;
+  }
+  .app-header:not(:has(.account-link)) .offline-badge svg {
+    display: none;
+  }
+  /* Next to the login link everything has to fit into 320 px without moving the link. */
+  .app-header:not(:has(.account-link)):not(.app-header--centered) {
+    column-gap: var(--space-1);
+  }
+  .app-header:not(:has(.account-link)):not(.app-header--centered) .brand {
+    gap: 0.35rem;
+    font-size: 1.05rem;
+  }
+  .app-header:not(:has(.account-link)):not(.app-header--centered)
+    .offline-badge {
+    padding: 0 0.35rem;
+  }
+}
 /* While offline the header stays in view, so the badge does; scrolling to the focused
    element leaves room for it. */
 .app-header:has(.offline-badge) {

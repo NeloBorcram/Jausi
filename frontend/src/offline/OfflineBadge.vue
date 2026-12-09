@@ -12,6 +12,9 @@ const RECONNECTED_MS = 4000;
 
 const { t, locale } = useI18n();
 const open = ref(false);
+// Opened by a click or Enter: stays until toggled, Escape or an outside tap. Opened by
+// hovering alone: closes when the pointer leaves.
+const pinned = ref(false);
 const reconnected = ref(false);
 const badge = ref<HTMLButtonElement | null>(null);
 const panel = ref<HTMLElement | null>(null);
@@ -32,7 +35,7 @@ const time = computed(() =>
 
 watch(writesBlocked, (blocked) => {
   clearTimeout(timer);
-  open.value = false;
+  close();
   // Leaving a page with the local copy lifts the block although a proxy still answers.
   reconnected.value = !blocked && !proxyAnswered.value;
   if (reconnected.value) {
@@ -40,19 +43,50 @@ watch(writesBlocked, (blocked) => {
   }
 });
 
+const LEAVE_MS = 150;
+let leaveTimer: ReturnType<typeof setTimeout> | undefined;
+
+function close(): void {
+  clearTimeout(leaveTimer);
+  open.value = false;
+  pinned.value = false;
+}
+
+function toggle(): void {
+  clearTimeout(leaveTimer);
+  if (open.value && pinned.value) {
+    close();
+  } else {
+    open.value = true;
+    pinned.value = true;
+  }
+}
+
+function hoverIn(event: PointerEvent): void {
+  if (event.pointerType !== "mouse") return;
+  clearTimeout(leaveTimer);
+  open.value = true;
+}
+
+function hoverOut(event: PointerEvent): void {
+  if (event.pointerType !== "mouse" || pinned.value) return;
+  clearTimeout(leaveTimer);
+  leaveTimer = setTimeout(close, LEAVE_MS);
+}
+
 function closeOnEscape(event: KeyboardEvent): void {
-  if (event.key === "Escape") open.value = false;
+  if (event.key === "Escape") close();
 }
 
 function closeOnOutsideTap(event: PointerEvent): void {
   const target = event.target as Node;
   if (badge.value?.contains(target) || panel.value?.contains(target)) return;
-  open.value = false;
+  close();
 }
 
 /** The focus moved on: close, so the explanation never hides the focused element. */
 function closeOnFocusLeft(event: FocusEvent): void {
-  if (event.relatedTarget !== null) open.value = false;
+  if (event.relatedTarget !== null) close();
 }
 
 onMounted(() => {
@@ -61,6 +95,7 @@ onMounted(() => {
 });
 onUnmounted(() => {
   clearTimeout(timer);
+  clearTimeout(leaveTimer);
   document.removeEventListener("keydown", closeOnEscape);
   document.removeEventListener("pointerdown", closeOnOutsideTap);
 });
@@ -80,7 +115,9 @@ onUnmounted(() => {
       :aria-label="t('offline.badgeLabel')"
       :aria-expanded="open"
       :aria-controls="open ? panelId : undefined"
-      @click="open = !open"
+      @click="toggle"
+      @pointerenter="hoverIn"
+      @pointerleave="hoverOut"
       @focusout="closeOnFocusLeft"
     >
       <span>{{ t("status.offline") }}</span>
@@ -93,7 +130,14 @@ onUnmounted(() => {
       {{ t("offline.reconnected") }}
     </span>
   </div>
-  <div v-if="writesBlocked && open" :id="panelId" ref="panel" class="panel">
+  <div
+    v-if="writesBlocked && open"
+    :id="panelId"
+    ref="panel"
+    class="panel"
+    @pointerenter="hoverIn"
+    @pointerleave="hoverOut"
+  >
     <div>
       <p>
         <strong>{{ t("offline.readOnlyTitle") }}</strong>
@@ -147,21 +191,23 @@ onUnmounted(() => {
   background: #e3f1cc;
   color: #2f5a0a;
 }
-/* A row of its own below the header line: it pushes the content down instead of covering it. */
+/* Popover over the content below the header (the header is positioned while offline). It
+   takes no room in the header and stays inside the window. */
 .panel {
-  display: flex;
-  flex-basis: 100%;
-  justify-content: flex-end;
-  order: 2;
-}
-.panel > div {
-  max-width: 20rem;
-  margin-top: var(--space-2);
+  position: absolute;
+  top: 100%;
+  right: var(--space-3);
+  z-index: 20;
+  box-sizing: border-box;
+  width: 20rem;
+  max-width: calc(100vw - 2 * var(--space-3));
+  margin-top: var(--space-1, 0.25rem);
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius);
   background: var(--text);
   color: #fff;
   font-size: 0.9rem;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 25%);
 }
 .panel p {
   margin: 0.2rem 0;
