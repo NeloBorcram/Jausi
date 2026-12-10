@@ -280,6 +280,7 @@ a {
 /* Very narrow phones: the words stay, in two short lines next to the logo. */
 @media (max-width: 21.1875rem) {
   .app-header:not(:has(.account-link)) .offline-badge {
+    max-width: 5.5rem;
     padding: 0 0.5rem;
     font-size: 0.75rem;
     line-height: 1.1;
