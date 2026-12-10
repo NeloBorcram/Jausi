@@ -1,5 +1,10 @@
 import { computed, onUnmounted, ref, watch, watchEffect, type Ref } from "vue";
-import { connectionChanged, isOffline, request } from "../api/client";
+import {
+  connectionChanged,
+  isOffline,
+  request,
+  UNREACHABLE_STATUS,
+} from "../api/client";
 import { isUnreachable, lastSavedAt } from "./offlineCache";
 
 /**
@@ -121,6 +126,9 @@ export function onReconnect(reload: () => void | Promise<void>): () => void {
   };
 }
 
+/** Number of running recheckWhileBlocked loops; while one runs, it probes a blocked app. */
+let activeRechecks = 0;
+
 const FIRST_PROBE_MS = 5_000;
 const MAX_PROBE_MS = 30_000;
 
@@ -140,6 +148,7 @@ export function recheckWhileBlocked(
   let timer: ReturnType<typeof setTimeout> | undefined;
   let probing = false;
   let stopped = false;
+  activeRechecks++;
 
   function cancel(): void {
     clearTimeout(timer);
@@ -188,9 +197,74 @@ export function recheckWhileBlocked(
   page.addEventListener("visibilitychange", visibilityChanged);
   const unwatch = watch(writesBlocked, update, { immediate: true });
   return () => {
+    if (!stopped) activeRechecks--;
     stopped = true;
     cancel();
     unwatch();
     page.removeEventListener("visibilitychange", visibilityChanged);
+  };
+}
+
+export const BACKGROUND_PROBE_MS = 30_000;
+
+/**
+ * Whether the server answers: GET /actuator/health needs no sign-in and does not touch the
+ * session. A network error or a proxy answer (502/503/504) counts as unreachable.
+ */
+async function serverReachable(): Promise<boolean> {
+  try {
+    const response = await fetch("/actuator/health", {
+      method: "GET",
+      credentials: "omit",
+      cache: "no-store",
+      signal: AbortSignal.timeout(5000),
+    });
+    return !UNREACHABLE_STATUS.has(response.status);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * While the page is visible, probes the server every 30 s, so an outage shows while the user
+ * is editing, not only on save (#161). Pauses while recheckWhileBlocked already probes.
+ * Returns a function that stops it.
+ */
+export function watchServerWhileVisible(
+  page: Pick<
+    Document,
+    "visibilityState" | "addEventListener" | "removeEventListener"
+  >,
+): () => void {
+  let timer: ReturnType<typeof setInterval> | undefined;
+  let probing = false;
+  let stopped = false;
+
+  async function probe(): Promise<void> {
+    if (probing || (activeRechecks > 0 && writesBlocked.value)) return;
+    probing = true;
+    try {
+      const reached = await serverReachable();
+      if (!stopped) isOffline.value = !reached;
+    } finally {
+      probing = false;
+    }
+  }
+
+  function update(): void {
+    if (!stopped && page.visibilityState === "visible") {
+      timer ??= setInterval(() => void probe(), BACKGROUND_PROBE_MS);
+    } else {
+      clearInterval(timer);
+      timer = undefined;
+    }
+  }
+
+  page.addEventListener("visibilitychange", update);
+  update();
+  return () => {
+    stopped = true;
+    update();
+    page.removeEventListener("visibilitychange", update);
   };
 }
