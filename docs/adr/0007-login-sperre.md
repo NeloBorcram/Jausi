@@ -37,7 +37,6 @@ Die Sperre im Arbeitsspeicher bleibt als Sicherheitsmaßnahme im MVP:
 - Roger entschied am 05.12.2026 für den MVP: Beim Konto-Löschen sperren 5 falsche Passwörter je Konto innerhalb von 15 Minuten das Löschen für 15 Minuten, unabhängig von der Login-Sperre.
 - Ist der Speicher voll, lehnt Jausi Anmeldungen für neue E-Mail-Adressen ab, bis Einträge verfallen.
 - Die Registrierung ist ebenso begrenzt: 5 je Client-Adresse und 50 insgesamt innerhalb von 15 Minuten (Antwort 429). Auch ungültige Anfragen zählen.
-- Als Client-Adresse gilt hinter einem vorgeschalteten Dienst die Adresse aus `X-Forwarded-For`. Setzt der Dienst sie nicht, teilen sich alle Besucher eine Adresse; das gilt für Login-Sperre und Registrierungsgrenze.
 
 **Abwägung:** Wer eine fremde E-Mail-Adresse kennt, kann dieses Konto mit 20 Fehlversuchen für 15 Minuten aussperren. Die Gegenmaßnahme aus dem OWASP Cheat Sheet, Anmelden über „Passwort vergessen“ trotz Sperre, fehlt, weil US-25 nicht im MVP ist. Für ein Studienprojekt mit einer Instanz wiegt der Schutz vor dem Raten von Passwörtern schwerer.
 
