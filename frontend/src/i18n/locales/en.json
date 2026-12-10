@@ -1,0 +1,221 @@
+{
+  "app": {
+    "name": "Jausi",
+    "documentTitle": "{page} – Jausi"
+  },
+  "nav": {
+    "main": "Main navigation",
+    "legal": "Legal",
+    "pantry": "Pantry",
+    "recipes": "Recipes",
+    "account": "Account",
+    "privacy": "Privacy",
+    "imprint": "Legal notice"
+  },
+  "status": {
+    "offline": "No connection",
+    "loading": "Loading …",
+    "retry": "Try again"
+  },
+  "offline": {
+    "badgeShort": "Offline",
+    "badgeLabel": "Offline – no connection, read only. Show explanation",
+    "readOnlyTitle": "Read only",
+    "explanation": "You can make changes once the connection is back.",
+    "copyDate": "As of {time}",
+    "writeBlocked": "Not possible without a connection.",
+    "archiveBlocked": "Adding new recipes needs a connection.",
+    "recipeBlocked": "Editing and deleting need a connection.",
+    "reconnected": "Connected again",
+    "notDone": {
+      "save": "Not saved – no connection.",
+      "add": "Not added – no connection.",
+      "delete": "Not deleted – no connection.",
+      "restore": "Not restored – no connection.",
+      "login": "Not signed in – no connection.",
+      "register": "Account not created – no connection."
+    },
+    "nothingStored": "No connection. Nothing has been saved here yet.",
+    "editNeedsConnection": "Editing needs a connection."
+  },
+  "placeholder": {
+    "comingWith": "Coming with {issues}."
+  },
+  "pages": {
+    "login": {
+      "title": "Sign in",
+      "noAccount": "No account yet? Create one",
+      "expired": "You were signed out. Please sign in again."
+    },
+    "register": {
+      "title": "Create account",
+      "privacyLink": "What data does Jausi store? Read the privacy policy",
+      "hasAccount": "Already have an account? Sign in"
+    },
+    "account": {
+      "title": "Account",
+      "signedInAs": "Signed in as {email}"
+    },
+    "pantry": { "title": "Pantry" },
+    "archive": { "title": "Recipe archive" },
+    "recipe": { "title": "Recipe" },
+    "recipeCreate": { "title": "Add recipe" },
+    "recipeEdit": { "title": "Edit recipe" },
+    "privacy": { "title": "Privacy policy" },
+    "imprint": { "title": "Legal notice" },
+    "notFound": {
+      "title": "Page not found",
+      "text": "This address does not exist in Jausi.",
+      "toPantry": "Go to pantry"
+    }
+  },
+  "ingredients": {
+    "label": "Ingredient",
+    "notInCatalog": "Ingredient not in the catalog",
+    "added": "{name} added"
+  },
+  "account": {
+    "email": "Email address",
+    "password": "Password",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "passwordHint": "At least 8 characters",
+    "emailTaken": "An account with this email address already exists.",
+    "register": "Create account",
+    "login": "Sign in",
+    "logout": "Sign out",
+    "logoutLocalOnly": "Signed out on this device. The server will sign you out once the connection is back.",
+    "deleteAccount": "Delete account",
+    "deleteIntro": "Deleting removes your account, your pantry and all your recipes for good.",
+    "deletePasswordLabel": "Enter your password to confirm",
+    "deleteContinue": "Continue",
+    "deleteConfirmTitle": "Really delete your account?",
+    "deleteConfirmText": "This cannot be undone. All data will be deleted.",
+    "deleteConfirm": "Yes, delete my account for good",
+    "cancel": "Cancel",
+    "deleted": "Your account has been deleted."
+  },
+  "pantry": {
+    "empty": "No ingredients in your pantry yet",
+    "emptyAdd": "Add your first ingredient above.",
+    "list": "Ingredients in your pantry",
+    "remove": "Remove {name}",
+    "alreadyThere": "{name} is already in your pantry",
+    "add": "+ Add ingredient …",
+    "count": "{count} ingredient | {count} ingredients",
+    "removed": "{name} removed",
+    "undo": "Undo"
+  },
+  "recipes": {
+    "archive": {
+      "empty": "No recipes yet",
+      "createTip": "Tap “Add recipe” to save your first recipe.",
+      "create": "+ Add recipe",
+      "ingredientCount": "{count} ingredient | {count} ingredients",
+      "missingList": "Missing: {names}",
+      "missingMore": "+{count}",
+      "filterLabel": "Filter recipes",
+      "filterAll": "All ({count})",
+      "filterFull": "Have everything ({count})",
+      "filterFullNoCount": "Have everything",
+      "clearFilter": "Clear filter",
+      "loading": "Loading …"
+    },
+    "form": {
+      "name": "Name",
+      "ingredients": "Ingredients",
+      "noIngredients": "No ingredients selected yet.",
+      "quantity": "Quantity (optional)",
+      "quantityFor": "Quantity of {name} (optional)",
+      "quantityPlaceholder": "Quantity",
+      "searchPlaceholder": "+ Search ingredient …",
+      "remove": "Remove {name}",
+      "instructions": "Preparation",
+      "save": "Save",
+      "saving": "Saving …",
+      "cancel": "Cancel",
+      "signedOut": "You were signed out. Sign in in the new tab, then save again.",
+      "signIn": "Sign in",
+      "otherAccount": "Not saved: a different account is signed in now. Sign in with your account, then save again.",
+      "duplicateIngredient": "{name} is already in the recipe.",
+      "unchosen": "Please pick “{text}” from the suggestions or clear the field.",
+      "unknown": "“{text}” is not in the catalog.",
+      "alreadyListed": "{name} is already in the recipe. Please clear the field.",
+      "ingredientLimit": "A recipe can have at most {max} ingredients.",
+      "leaveTitle": "Unsaved changes",
+      "leaveText": "If you leave this page, your changes will be lost.",
+      "leaveStay": "Keep editing",
+      "leaveDiscard": "Discard"
+    },
+    "detail": {
+      "ingredients": "Ingredients",
+      "instructions": "Preparation",
+      "edit": "Edit",
+      "delete": "Delete",
+      "noQuantity": "–",
+      "back": "‹ Recipes",
+      "ingredientPresent": "✓ have it",
+      "ingredientMissing": "missing",
+      "notFound": "Recipe not found",
+      "notFoundText": "This recipe does not exist (anymore).",
+      "toArchive": "Go to archive"
+    },
+    "delete": {
+      "confirm": "Really delete this recipe?",
+      "yes": "Yes, delete",
+      "no": "Cancel",
+      "done": "Recipe deleted."
+    }
+  },
+  "matching": {
+    "filterFullyMatching": "Only recipes with all ingredients",
+    "noFullMatch": "No recipes with all ingredients",
+    "allPresent": "All ingredients there – quantities not checked",
+    "allPresentSummary": "Have everything – quantities not checked",
+    "missingSummary": "{count} ingredient missing | {count} ingredients missing",
+    "allThere": "have everything",
+    "allThereBadge": "✓ have everything",
+    "missingCount": "{count} missing | {count} missing",
+    "missingIngredients": "Missing ingredients"
+  },
+  "errors": {
+    "code": {
+      "VALIDATION": "Please check your input.",
+      "UNAUTHENTICATED": "Please sign in.",
+      "LOGIN_FAILED": "Wrong email or password",
+      "TOO_MANY_ATTEMPTS": "Too many attempts. Please try again later.",
+      "PAYLOAD_TOO_LARGE": "The input is too large.",
+      "INTERNAL": "An error occurred on the server. Please try again later.",
+      "FORBIDDEN": "The request was refused. Please reload the page.",
+      "NOT_FOUND": "This does not exist (anymore).",
+      "CONFLICT": "This already exists.",
+      "UNKNOWN": "Something went wrong. Please try again later."
+    },
+    "reason": {
+      "REQUIRED": "Please fill in.",
+      "INVALID_EMAIL": "Not a valid email address.",
+      "TOO_SHORT": "Too short.",
+      "TOO_LONG": "Too long.",
+      "INVALID_CHARACTERS": "Contains invalid characters.",
+      "TOO_MANY": "Too many entries.",
+      "DUPLICATE": "Given twice.",
+      "NOT_IN_CATALOG": "Ingredient not in the catalog",
+      "WRONG_PASSWORD": "Wrong password",
+      "ALREADY_EXISTS": "Already exists."
+    },
+    "field": {
+      "email": "Email address",
+      "password": "Password",
+      "name": "Name",
+      "ingredients": "Ingredients",
+      "instructions": "Preparation",
+      "other": "Input"
+    },
+    "fieldMessage": "{field}: {reason}"
+  },
+  "language": {
+    "switch": "Language",
+    "de": "Deutsch",
+    "en": "English"
+  }
+}

@@ -212,5 +212,10 @@
       "other": "Eingabe"
     },
     "fieldMessage": "{field}: {reason}"
+  },
+  "language": {
+    "switch": "Sprache",
+    "de": "Deutsch",
+    "en": "English"
   }
 }

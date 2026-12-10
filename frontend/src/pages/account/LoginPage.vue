@@ -5,6 +5,7 @@ import { useI18n } from "vue-i18n";
 import { afterLoginTarget } from "../../account/returnTo";
 import { useSession } from "../../account/useSession";
 import PasswordInput from "../../components/PasswordInput.vue";
+import LanguageSwitch from "../../components/LanguageSwitch.vue";
 import WriteAlert from "../../components/WriteAlert.vue";
 import { alertText, errorText } from "../../i18n";
 import { takeNotice } from "../../notice";
@@ -102,4 +103,5 @@ async function submit(): Promise<void> {
       {{ t("pages.login.noAccount") }}
     </RouterLink>
   </p>
+  <LanguageSwitch />
 </template>
