@@ -26,9 +26,9 @@ Die Bilder und Figurenbeschreibungen wurden mit Google Gemini erzeugt und von Ro
 | Semmi (Jausenbrot) | Dreieckiges Vollkornbrot mit Salat, Käse und Tomate | Winkt; alternativ mit Saftpackerl oder Mini-Rucksack | Klassische österreichische Jause | Ja |
 | Käsi (Käse) | Gelber Emmentaler-Block mit abgerundeten Kanten und Löchern | Trägt eine violette Tasche; alternativ mit Weintrauben | Verspielt, gemütlich – Milchprodukte, Pikantes | Ja |
 | Banani (Banane) | Halb geschälte, gebogene Banane mit weißen Sneakers | Daumen hoch; alternativ winkend mit Mehrwegtasche | Schnelle Energie, sportlich | Ja |
-| Brezi (Brezel) | Goldbraune Brezel mit weißen Salzkörnern, großen runden Augen | Arme verschränkt oder Hand in Hand mit Semmi oder Apfi | Traditionell, bäckerfrisch | Nein |
-| Peri (Birne) | Tropfenförmige grün-gelbe Birne mit sanftem Ausdruck | Geht mit der Heidelbeere Hand in Hand | Frucht-Geschwister | Nein |
-| Heidelbeere (Name offen) | Kleine runde Beere als Begleiterin | Läuft neben Peri oder sitzt in Peris Tasche | Frucht-Geschwister | Nein |
+| Brezi (Brezel) | Goldbraune Brezel mit weißen Salzkörnern, großen runden Augen | Arme verschränkt oder Hand in Hand mit Semmi oder Apfi | Traditionell, bäckerfrisch | Ja |
+| Peri (Birne) | Tropfenförmige grün-gelbe Birne mit sanftem Ausdruck | Geht mit Beeri Hand in Hand | Frucht-Geschwister | Ja |
+| Beeri (Heidelbeere) | Kleine runde Beere als Begleiterin | Läuft neben Peri oder sitzt in Peris Tasche | Frucht-Geschwister | Ja |
 
 ## Icon und Möhrchen (Dezember 2026)
 
@@ -42,6 +42,10 @@ Erzeugt mit Google Gemini am 10.12.2026 durch Roger. Prompt kurz: Kawaii-Möhrch
 
 *Möhrchen mit violetter Tasche, freigestellt (transparenter Hintergrund).*
 
+![Brezi, Peri und Beeri](assets/maskottchen/brezi-peri-beeri.webp)
+
+*Brezi, Peri und Beeri, erzeugt mit Google Gemini am 10.12.2026 durch Roger im flachen Kawaii-Stil, freigestellt; Einzelbilder: [Brezi](assets/maskottchen/brezi.webp), [Peri](assets/maskottchen/peri.webp), [Beeri](assets/maskottchen/beeri.webp).*
+
 ## Gestaltungsregeln
 
 - **Stil:** Kawaii-Vektorstil mit runden Formen, ausdrucksstarken Gesichtern und kräftigen Farben.
@@ -53,6 +57,5 @@ Erzeugt mit Google Gemini am 10.12.2026 durch Roger. Prompt kurz: Kawaii-Möhrch
 ## Offene Punkte
 
 - **Namenskonflikt Apfel:** Die AI-Beschreibung nennt den Apfel „Anton“, das Bild „Apfi“. Hier wird „Apfi“ verwendet, passend zum Namensmuster (Semmi, Käsi, Banani).
-- **Name der Heidelbeere:** Der AI-Vorschlag „Bluey“ ist bereits Titel einer bekannten Kinderserie und wird deshalb nicht übernommen. Ein eigener Name ist offen.
 - **Nutzungsrechte:** Die Nutzungsbedingungen von Gemini sind vor einer Verwendung über das Semesterprojekt hinaus zu prüfen.
 - **Verwendung:** Ob die Figuren in der App erscheinen und welche das Logo bildet, entscheidet das Team, sobald es um das Design geht.
