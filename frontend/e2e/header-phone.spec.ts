@@ -95,3 +95,71 @@ for (const path of ["/login", "/register"]) {
     expect(problems).toEqual([]);
   });
 }
+
+// Decision on #165: below 480 px the mark shows the lock plus the short word "Offline"
+// everywhere; the accessible name stays the long one (offlineBadge finds it by that name).
+async function checkShortMark(
+  page: Page,
+  width: number,
+  online: number,
+  problems: string[],
+): Promise<void> {
+  const badge = offlineBadge(page);
+  await expect(badge).toBeVisible();
+  const text = (await badge.innerText()).trim();
+  if (text !== "Offline") problems.push(`${width}px text "${text}"`);
+  if (!(await badge.locator("svg").isVisible()))
+    problems.push(`${width}px lock not visible`);
+  const offline = await headerHeight(page);
+  if (Math.abs(online - offline) > 0.5)
+    problems.push(`${width}px header ${online} -> ${offline}`);
+  const b = (await badge.boundingBox())!;
+  if (b.height < 44 || b.width < 44)
+    problems.push(`${width}px mark ${b.width}x${b.height} < 44`);
+  if (b.x < -0.5 || b.x + b.width > width + 0.5)
+    problems.push(`${width}px mark ${fmt(b)} outside viewport`);
+  const others: Box[] = await badge.evaluate((el) =>
+    [...document.querySelectorAll("header a, header button, header nav")]
+      .filter((n) => !n.contains(el) && !el.contains(n))
+      .map((n) => n.getBoundingClientRect().toJSON()),
+  );
+  for (const box of others)
+    if (overlap(b, box)) problems.push(`${width}px mark overlaps ${fmt(box)}`);
+}
+
+test("signed in below 480 px: the mark reads 'Offline' with the lock, same header height, no overlap", async ({
+  page,
+  context,
+}) => {
+  const problems: string[] = [];
+  await register(page, uniqueEmail());
+  for (const width of [320, 344, 360, 375, 390, 479]) {
+    await page.setViewportSize({ width, height: 740 });
+    await context.setOffline(false);
+    await page.goto("/pantry");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    const online = await headerHeight(page);
+    await context.setOffline(true);
+    await checkShortMark(page, width, online, problems);
+  }
+  expect(problems).toEqual([]);
+});
+
+for (const path of ["/login", "/register"]) {
+  test(`${path} below 480 px: the mark reads 'Offline' with the lock, same header height, no overlap`, async ({
+    page,
+    context,
+  }) => {
+    const problems: string[] = [];
+    for (const width of [320, 360]) {
+      await page.setViewportSize({ width, height: 740 });
+      await context.setOffline(false);
+      await page.goto(path);
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      const online = await headerHeight(page);
+      await context.setOffline(true);
+      await checkShortMark(page, width, online, problems);
+    }
+    expect(problems).toEqual([]);
+  });
+}
