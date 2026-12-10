@@ -19,6 +19,8 @@ const reconnected = ref(false);
 const badge = ref<HTMLButtonElement | null>(null);
 const panel = ref<HTMLElement | null>(null);
 const panelId = useId();
+const titleId = useId();
+const descriptionId = useId();
 let timer: ReturnType<typeof setTimeout> | undefined;
 
 const time = computed(() =>
@@ -115,6 +117,7 @@ onUnmounted(() => {
       :aria-label="t('offline.badgeLabel')"
       :aria-expanded="open"
       :aria-controls="open ? panelId : undefined"
+      :aria-describedby="descriptionId"
       @click="toggle"
       @pointerenter="hoverIn"
       @pointerleave="hoverOut"
@@ -134,18 +137,24 @@ onUnmounted(() => {
     v-if="writesBlocked && open"
     :id="panelId"
     ref="panel"
+    role="note"
+    :aria-labelledby="titleId"
     class="panel"
     @pointerenter="hoverIn"
     @pointerleave="hoverOut"
   >
     <div>
-      <p>
+      <p :id="titleId">
         <strong>{{ t("offline.readOnlyTitle") }}</strong>
       </p>
       <p>{{ t("offline.explanation") }}</p>
       <p v-if="time">{{ t("offline.copyDate", { time }) }}</p>
     </div>
   </div>
+  <!-- Description of the badge, also while the popover is closed (hidden from view). -->
+  <p v-if="writesBlocked" :id="descriptionId" hidden>
+    {{ t("offline.explanation") }}
+  </p>
 </template>
 
 <style scoped>

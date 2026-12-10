@@ -1,6 +1,6 @@
 import { computed, onUnmounted, ref, watch, watchEffect, type Ref } from "vue";
 import { connectionChanged, isOffline, request } from "../api/client";
-import { isUnreachable } from "./offlineCache";
+import { isUnreachable, lastSavedAt } from "./offlineCache";
 
 /**
  * The one offline notice of the app (US-30): the header badge, shown while the server is
@@ -29,9 +29,14 @@ export const writesBlocked = computed(
   () => offlineShown.value || pageSince.value !== null,
 );
 
-/** Time of the local copy named by the badge's explanation; null when there is none. */
+/**
+ * Time of the local copy named by the badge's explanation; null when there is none. Offline
+ * on a page still showing live data, that data is the copy written last.
+ */
 export const copySince = computed(
-  () => pageSince.value ?? (offlineShown.value ? lastSince.value : null),
+  () =>
+    pageSince.value ??
+    (offlineShown.value ? (lastSince.value ?? lastSavedAt.value) : null),
 );
 
 /** For pages that may show the local copy: reports its time to the badge while mounted. */
