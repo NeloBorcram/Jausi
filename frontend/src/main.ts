@@ -8,6 +8,7 @@ import { registerOfflineCleanup } from "./offline/offlineCache";
 import {
   listenForConnectionChanges,
   recheckWhileBlocked,
+  watchServerWhileVisible,
 } from "./offline/offlineStatus";
 import { createAppRouter } from "./router";
 import "./style.css";
@@ -46,6 +47,8 @@ registerOfflineCleanup();
 listenForConnectionChanges(window);
 // It also goes away once the server is reachable again, e.g. after a restart.
 recheckWhileBlocked(document);
+// An outage shows while the user is editing, not only on the next save (#161).
+watchServerWhileVisible(document);
 // Restores the signed-in state after a reload (US-24 AK 4).
 void session.load();
 
