@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { offlineBadge, register, uniqueEmail } from "./helpers";
+import { offlineBadge, offlinePopover, register, uniqueEmail } from "./helpers";
 
 // #165: on phone widths the header keeps its height offline, nothing overlaps,
 // and the open popover (deliberately above the content, #159) stays in the viewport and
@@ -54,7 +54,7 @@ test.describe("signed in, phone widths", () => {
           problems.push(`${width}px badge overlaps ${fmt(box)}`);
 
       await badge.click();
-      const popover = page.getByText(
+      const popover = offlinePopover(page).getByText(
         "Änderungen sind möglich, sobald die Verbindung wieder besteht.",
       );
       await expect(popover).toBeVisible();

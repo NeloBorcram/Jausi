@@ -6,6 +6,7 @@ import {
   setPendingLogoutStore,
   useSession,
 } from "../account/useSession";
+import { ref } from "vue";
 import { UNREACHABLE_STATUS, type ApiResult } from "../api/client";
 import type { PantryItem } from "../pantry/usePantry";
 import type { Recipe } from "../recipes/types";
@@ -80,6 +81,12 @@ export function resetOfflineStorage(): void {
   chosen = undefined;
 }
 
+/**
+ * Time of the copy written last in this tab: the data a page loaded live just before the
+ * connection was lost. Null when nothing was written or the copy was removed.
+ */
+export const lastSavedAt = ref<Date | null>(null);
+
 function save(key: string, data: unknown, now: Date): void {
   // Nobody signed in (e.g. a late response after logout): nothing may be stored.
   const owner = useSession().email.value;
@@ -89,6 +96,7 @@ function save(key: string, data: unknown, now: Date): void {
       key,
       JSON.stringify({ savedAt: now.toISOString(), owner, data }),
     );
+    lastSavedAt.value = now;
   } catch {
     // Full or blocked storage: offline reading is simply not available.
   }
@@ -199,6 +207,7 @@ function writeTabEmail(email: string | null): void {
 
 /** Removes the whole local copy; never throws. */
 export function clear(): void {
+  lastSavedAt.value = null;
   for (const key of [RECIPES_KEY, PANTRY_KEY]) {
     try {
       storage()?.removeItem(key);

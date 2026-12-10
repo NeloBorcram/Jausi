@@ -3,6 +3,7 @@ import {
   addIngredient,
   login,
   offlineBadge,
+  offlinePopover,
   PASSWORD,
   register,
   uniqueEmail,
@@ -99,7 +100,7 @@ test("US-30 AK 2: changes are not possible offline", async ({
   await expect(offlineBadge(page)).toBeVisible();
   await offlineBadge(page).click();
   await expect(
-    page.getByText(
+    offlinePopover(page).getByText(
       "Änderungen sind möglich, sobald die Verbindung wieder besteht.",
     ),
   ).toBeVisible();

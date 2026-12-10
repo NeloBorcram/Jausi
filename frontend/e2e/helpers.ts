@@ -80,3 +80,12 @@ export function offlineBadge(page: Page) {
     name: "Keine Verbindung, nur lesen. Erklärung anzeigen",
   });
 }
+
+/**
+ * The open offline popover (#159). Since #164 the badge also has a hidden
+ * description with the same explanation, so texts of the popover are searched in here.
+ * Matches by role attribute, so a closed popover counts as absent (hidden).
+ */
+export function offlinePopover(page: Page) {
+  return page.locator('[role="note"]');
+}
