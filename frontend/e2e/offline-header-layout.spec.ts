@@ -111,6 +111,38 @@ test.describe("popover behaviour on a desktop window", () => {
     await expect(offlinePopover(page).getByText(EXPLANATION)).toBeHidden();
   });
 
+  test("a still mouse does not reopen it when the connection drops again (#166)", async ({
+    page,
+    context,
+  }) => {
+    await register(page, uniqueEmail());
+    await context.setOffline(true);
+    const badge = offlineBadge(page);
+    await expect(badge).toBeVisible();
+
+    // The pointer rests on the badge and opens the popover by hovering.
+    const box = (await badge.boundingBox())!;
+    const x = box.x + box.width / 2;
+    const y = box.y + box.height / 2;
+    await page.mouse.move(x, y);
+    await expect(offlinePopover(page).getByText(EXPLANATION)).toBeVisible();
+
+    // The connection returns: the badge disappears; the mouse does not move.
+    await context.setOffline(false);
+    await expect(badge).toBeHidden();
+
+    // The connection drops again: the badge reappears under the still pointer.
+    await context.setOffline(true);
+    await expect(badge).toBeVisible();
+    // Give a wrongly opening popover time to show up before checking it stays closed.
+    await page.waitForTimeout(500);
+    await expect(offlinePopover(page).getByText(EXPLANATION)).toBeHidden();
+
+    // A new movement over the badge opens it as usual.
+    await page.mouse.move(x + 1, y);
+    await expect(offlinePopover(page).getByText(EXPLANATION)).toBeVisible();
+  });
+
   test("click and Enter toggle it, Escape closes it, the badge stays visible", async ({
     page,
     context,
