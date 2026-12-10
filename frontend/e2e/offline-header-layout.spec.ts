@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { offlineBadge, register, uniqueEmail } from "./helpers";
+import { offlineBadge, offlinePopover, register, uniqueEmail } from "./helpers";
 
 // #160: the main navigation keeps its place when the offline badge appears.
 // #159: the explanation is a popover at the badge, not part of the header flow.
@@ -66,7 +66,7 @@ for (const width of WIDTHS) {
         .height;
 
       await badge.click();
-      const text = page.getByText(EXPLANATION);
+      const text = offlinePopover(page).getByText(EXPLANATION);
       await expect(text).toBeVisible();
 
       const open = await headerWidths(page);
@@ -102,13 +102,13 @@ test.describe("popover behaviour on a desktop window", () => {
     await context.setOffline(true);
     const badge = offlineBadge(page);
     await expect(badge).toBeVisible();
-    await expect(page.getByText(EXPLANATION)).toBeHidden();
+    await expect(offlinePopover(page).getByText(EXPLANATION)).toBeHidden();
 
     await badge.hover();
-    await expect(page.getByText(EXPLANATION)).toBeVisible();
+    await expect(offlinePopover(page).getByText(EXPLANATION)).toBeVisible();
 
     await page.mouse.move(5, 400);
-    await expect(page.getByText(EXPLANATION)).toBeHidden();
+    await expect(offlinePopover(page).getByText(EXPLANATION)).toBeHidden();
   });
 
   test("click and Enter toggle it, Escape closes it, the badge stays visible", async ({
@@ -122,19 +122,19 @@ test.describe("popover behaviour on a desktop window", () => {
 
     await page.mouse.move(5, 400);
     await badge.click();
-    await expect(page.getByText(EXPLANATION)).toBeVisible();
+    await expect(offlinePopover(page).getByText(EXPLANATION)).toBeVisible();
     await page.mouse.move(5, 400);
     // Opened by click: stays after the pointer leaves.
-    await expect(page.getByText(EXPLANATION)).toBeVisible();
+    await expect(offlinePopover(page).getByText(EXPLANATION)).toBeVisible();
     await badge.click();
-    await expect(page.getByText(EXPLANATION)).toBeHidden();
+    await expect(offlinePopover(page).getByText(EXPLANATION)).toBeHidden();
 
     await badge.focus();
     await page.keyboard.press("Enter");
-    await expect(page.getByText(EXPLANATION)).toBeVisible();
+    await expect(offlinePopover(page).getByText(EXPLANATION)).toBeVisible();
     await expect(badge).toBeVisible();
     await page.keyboard.press("Escape");
-    await expect(page.getByText(EXPLANATION)).toBeHidden();
+    await expect(offlinePopover(page).getByText(EXPLANATION)).toBeHidden();
     await expect(badge).toBeVisible();
   });
 

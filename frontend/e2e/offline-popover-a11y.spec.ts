@@ -1,6 +1,12 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { addIngredient, offlineBadge, register, uniqueEmail } from "./helpers";
+import {
+  addIngredient,
+  offlineBadge,
+  offlinePopover,
+  register,
+  uniqueEmail,
+} from "./helpers";
 
 // #164: the offline popover is usable with assistive technology and names the copy's time.
 //
@@ -126,7 +132,7 @@ for (const [name, path, heading] of [
 
     await offlineBadge(page).click();
 
-    await expect(page.getByText(EXPLANATION)).toBeVisible();
+    await expect(offlinePopover(page).getByText(EXPLANATION)).toBeVisible();
     await expect(page.getByText(COPY_DATE)).toBeVisible();
   });
 }
@@ -141,7 +147,7 @@ for (const width of [360, 1280]) {
 
     await expectNoAxeViolations(page);
     await offlineBadge(page).click();
-    await expect(page.getByText(EXPLANATION)).toBeVisible();
+    await expect(offlinePopover(page).getByText(EXPLANATION)).toBeVisible();
     await expectNoAxeViolations(page);
   });
 }

@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import {
   addIngredient,
   offlineBadge,
+  offlinePopover,
   PASSWORD,
   register,
   uniqueEmail,
@@ -58,7 +59,7 @@ test("the header badge shows the words and a lock and is a large enough button",
   await expect(
     page.getByRole("status").filter({ hasText: "Keine Verbindung" }),
   ).toHaveCount(1);
-  await expect(page.getByText(EXPLANATION)).toBeHidden();
+  await expect(offlinePopover(page).getByText(EXPLANATION)).toBeHidden();
 });
 
 test("tapping the badge explains read-only and the date of the copy; Escape and a tap outside close", async ({
@@ -70,7 +71,7 @@ test("tapping the badge explains read-only and the date of the copy; Escape and 
   await mainNav(page).getByRole("link", { name: "Rezepte" }).click();
   await mainNav(page).getByRole("link", { name: "Vorrat" }).click();
   const badge = offlineBadge(page);
-  const explanation = page.getByText(EXPLANATION);
+  const explanation = offlinePopover(page).getByText(EXPLANATION);
   await expect(page.getByText(COPY_DATE)).toBeHidden();
 
   await badge.click();
@@ -102,7 +103,7 @@ test("without a local copy the explanation names no date", async ({
 
   await offlineBadge(page).click();
 
-  await expect(page.getByText(EXPLANATION)).toBeVisible();
+  await expect(offlinePopover(page).getByText(EXPLANATION)).toBeVisible();
   await expect(page.getByText(/Stand:/)).toHaveCount(0);
 });
 
@@ -128,7 +129,9 @@ for (const signedIn of [true, false]) {
     ).toBeInViewport({ ratio: 1 });
     await expectNoHorizontalScroll(page);
     await offlineBadge(page).click();
-    await expect(page.getByText(EXPLANATION)).toBeInViewport({ ratio: 1 });
+    await expect(offlinePopover(page).getByText(EXPLANATION)).toBeInViewport({
+      ratio: 1,
+    });
     await expectNoHorizontalScroll(page);
   });
 }
