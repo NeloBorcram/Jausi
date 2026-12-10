@@ -226,8 +226,7 @@ a {
   }
 }
 /* Signed out below the desktop grid: the header never wraps, so the badge cannot change its
-   height or move the brand. The badge shrinks to its icon (the label stays for screen readers)
-   and, next to the centred logo, floats in the right edge. */
+   height or move the brand. Next to the centred logo the badge floats in the right edge. */
 @media (max-width: 1023.98px) {
   .app-header:not(:has(.account-link)) {
     position: relative;
@@ -252,20 +251,9 @@ a {
     transform: translateY(-50%);
   }
 }
-@media (min-width: 21.25rem) and (max-width: 29.9375rem) {
-  .app-header:not(:has(.account-link)) .offline-badge {
-    padding: 0 0.7rem;
-  }
-  .app-header:not(:has(.account-link)) .offline-badge span {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-}
-/* Beside the centred logo the text mark would reach it up to the desktop grid: icon only. */
-@media (min-width: 21.25rem) and (max-width: 1023.98px) {
+/* Beside the centred logo the text mark would reach it up to the desktop grid: icon only
+   (below 480 px the short word with the lock, see OfflineBadge.vue). */
+@media (min-width: 30rem) and (max-width: 1023.98px) {
   .app-header--centered .offline-badge {
     padding: 0 0.7rem;
   }
@@ -277,18 +265,8 @@ a {
     clip-path: inset(50%);
   }
 }
-/* Very narrow phones: the words stay, in two short lines next to the logo. */
+/* Very narrow phones. */
 @media (max-width: 21.1875rem) {
-  .app-header:not(:has(.account-link)) .offline-badge {
-    max-width: 5.5rem;
-    padding: 0 0.5rem;
-    font-size: 0.75rem;
-    line-height: 1.1;
-    text-align: center;
-  }
-  .app-header:not(:has(.account-link)) .offline-badge svg {
-    display: none;
-  }
   /* Next to the login link everything has to fit into 320 px without moving the link. */
   .app-header:not(:has(.account-link)):not(.app-header--centered) {
     column-gap: var(--space-1);

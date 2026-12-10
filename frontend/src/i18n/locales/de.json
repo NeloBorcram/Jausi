@@ -18,6 +18,7 @@
     "retry": "Erneut versuchen"
   },
   "offline": {
+    "badgeShort": "Offline",
     "badgeLabel": "Keine Verbindung, nur lesen. Erklärung anzeigen",
     "readOnlyTitle": "Nur lesen",
     "explanation": "Änderungen sind möglich, sobald die Verbindung wieder besteht.",
