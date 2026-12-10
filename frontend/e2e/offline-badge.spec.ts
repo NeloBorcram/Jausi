@@ -58,7 +58,11 @@ test("the header badge shows 'Offline' and a lock and is a large enough button",
   expect(box.height).toBeGreaterThanOrEqual(44);
   expect(box.width).toBeGreaterThanOrEqual(44);
   await expect(
-    page.getByRole("status").filter({ has: offlineBadge(page) }),
+    page.getByRole("status").filter({
+      has: page.getByRole("button", {
+        name: "Offline – keine Verbindung, nur lesen. Erklärung anzeigen",
+      }),
+    }),
   ).toHaveCount(1);
   await expect(offlinePopover(page).getByText(EXPLANATION)).toBeHidden();
 });

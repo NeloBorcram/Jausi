@@ -31,7 +31,11 @@ async function expectNotUsable(control: Locator): Promise<void> {
 async function expectOneNotice(page: Page): Promise<void> {
   await expect(offlineBadge(page)).toBeVisible();
   await expect(
-    page.getByRole("status").filter({ has: offlineBadge(page) }),
+    page.getByRole("status").filter({
+      has: page.getByRole("button", {
+        name: "Offline – keine Verbindung, nur lesen. Erklärung anzeigen",
+      }),
+    }),
   ).toHaveCount(1);
   // At 360 px the badge reads "Offline" next to the lock (#165).
   await expect(
