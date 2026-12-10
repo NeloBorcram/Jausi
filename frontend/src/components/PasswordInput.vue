@@ -28,29 +28,62 @@ defineExpose({
     <button
       type="button"
       class="password-toggle"
+      :aria-label="t(shown ? 'account.hidePassword' : 'account.showPassword')"
       :aria-pressed="shown ? 'true' : 'false'"
       @click="shown = !shown"
     >
-      {{ t(shown ? "account.hidePassword" : "account.showPassword") }}
+      <!-- Eye while hidden, crossed-out eye while shown. -->
+      <svg
+        aria-hidden="true"
+        focusable="false"
+        viewBox="0 0 24 24"
+        width="24"
+        height="24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
+        <circle cx="12" cy="12" r="3" />
+        <path v-if="shown" d="M4 4l16 16" />
+      </svg>
     </button>
   </span>
 </template>
 
 <style scoped>
+/* The toggle sits inside the field on the right; the field keeps room for it. */
 .password-input {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  column-gap: var(--space-2);
+  position: relative;
+  display: block;
 }
 .password-input input {
-  flex: 1 1 12rem;
-  min-width: 0;
-  width: auto;
+  padding-right: 3rem;
 }
 .password-toggle {
-  flex: 0 0 auto;
+  position: absolute;
+  top: 50%;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
   min-width: 44px;
-  margin: 0.3rem 0;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--violet-dark);
+  transform: translateY(-50%);
+}
+.password-toggle:hover:not(:disabled) {
+  background: var(--border);
+}
+/* Ring inside the field, so it is not cut off and does not cover the hint below. */
+.password-toggle:focus-visible {
+  outline-offset: -3px;
 }
 </style>

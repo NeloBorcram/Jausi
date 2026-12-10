@@ -53,11 +53,25 @@ describe.each(pages)(
       expect(toggles).toHaveLength(1);
       expect(toggles[0]![0]).toContain('type="button"');
       expect(toggles[0]![0]).not.toContain("Passwort verbergen");
-      expect(
-        toggles[0]![0].includes('aria-pressed="false"') ||
-          toggles[0]![0].includes('aria-label="Passwort anzeigen"') ||
-          toggles[0]![0].includes(">Passwort anzeigen<"),
-      ).toBe(true);
+      expect(toggles[0]![0]).toContain('aria-pressed="false"');
+    });
+
+    // Issue #175: eye icon inside the field instead of a text button.
+    it("shows an eye icon, the name only as aria-label, no visible text", async () => {
+      const html = await render(page);
+      const toggle =
+        Array.from(html.matchAll(/<button[^>]*>[\s\S]*?<\/button>/g))
+          .map((b) => b[0])
+          .find((b) => b.includes("Passwort anzeigen")) ?? "";
+
+      expect(toggle).toContain('aria-label="Passwort anzeigen"');
+      expect(toggle).toMatch(/<svg[^>]*aria-hidden="true"/);
+      const visibleText = toggle
+        .replace(/<svg[\s\S]*?<\/svg>/g, "")
+        .replace(/<[^>]*>/g, "")
+        .replace(/<!--[\s\S]*?-->/g, "")
+        .trim();
+      expect(visibleText).toBe("");
     });
   },
 );
