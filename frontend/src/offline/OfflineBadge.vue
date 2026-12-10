@@ -45,6 +45,18 @@ watch(writesBlocked, (blocked) => {
   }
 });
 
+// Phones below 480 px show the short word next to the lock (#165). Only one text is in
+// the DOM, so the visible text is exactly what the badge reads.
+const NARROW_QUERY = "(max-width: 29.9375rem)";
+const narrowQuery =
+  typeof window !== "undefined" && typeof window.matchMedia === "function"
+    ? window.matchMedia(NARROW_QUERY)
+    : null;
+const narrow = ref(narrowQuery?.matches ?? false);
+function updateNarrow(event: MediaQueryListEvent): void {
+  narrow.value = event.matches;
+}
+
 const LEAVE_MS = 150;
 let leaveTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -94,12 +106,14 @@ function closeOnFocusLeft(event: FocusEvent): void {
 onMounted(() => {
   document.addEventListener("keydown", closeOnEscape);
   document.addEventListener("pointerdown", closeOnOutsideTap);
+  narrowQuery?.addEventListener("change", updateNarrow);
 });
 onUnmounted(() => {
   clearTimeout(timer);
   clearTimeout(leaveTimer);
   document.removeEventListener("keydown", closeOnEscape);
   document.removeEventListener("pointerdown", closeOnOutsideTap);
+  narrowQuery?.removeEventListener("change", updateNarrow);
 });
 </script>
 
@@ -123,7 +137,7 @@ onUnmounted(() => {
       @pointerleave="hoverOut"
       @focusout="closeOnFocusLeft"
     >
-      <span>{{ t("status.offline") }}</span>
+      <span>{{ narrow ? t("offline.badgeShort") : t("status.offline") }}</span>
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
         <rect x="5" y="11" width="14" height="10" rx="2" />
         <path d="M8 11V7a4 4 0 0 1 8 0v4" />
@@ -221,40 +235,13 @@ onUnmounted(() => {
 .panel p {
   margin: 0.2rem 0;
 }
-/* Phones, signed in: brand, badge and account link keep one line. From 340 px the badge
-   shrinks to its icon (the label stays for screen readers); below, the words stay in two
-   short lines. */
+/* Phones (#165): everywhere the lock plus the short word; the label stays for screen
+   readers. */
 @media (max-width: 29.9375rem) {
-  .app-header:has(.account-link) .offline-badge {
+  .offline-badge {
     min-width: 44px;
-    justify-content: center;
-    padding: 0 0.7rem;
-  }
-  .app-header:has(.account-link) .offline-badge span {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-}
-@media (max-width: 21.1875rem) {
-  .app-header:has(.account-link) .offline-badge {
-    max-width: 5.5rem;
-    padding: 0 0.5rem;
-    font-size: 0.75rem;
-    line-height: 1.1;
-    text-align: center;
-  }
-  .app-header:has(.account-link) .offline-badge span {
-    position: static;
-    width: auto;
-    height: auto;
-    overflow: visible;
-    clip-path: none;
-  }
-  .app-header:has(.account-link) .offline-badge svg {
-    display: none;
+    padding: 0 0.6rem;
+    gap: 0.3rem;
   }
 }
 </style>

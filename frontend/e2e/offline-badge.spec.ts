@@ -40,7 +40,7 @@ async function pantryWithReis(page: Page): Promise<void> {
   await expect(page.getByText("Reis", { exact: true })).toBeVisible();
 }
 
-test("the header badge shows the words and a lock and is a large enough button", async ({
+test("the header badge shows 'Offline' and a lock and is a large enough button", async ({
   page,
   context,
 }) => {
@@ -50,14 +50,19 @@ test("the header badge shows the words and a lock and is a large enough button",
   await context.setOffline(true);
 
   const badge = offlineBadge(page);
-  await expect(badge).toHaveText("Keine Verbindung");
+  // Below 480 px (default 360 px) the badge reads "Offline" next to the lock (#165).
+  await expect(badge).toHaveText("Offline");
   await expect(badge.locator("svg")).toBeVisible();
   await expect(badge).toHaveAttribute("aria-expanded", "false");
   const box = (await badge.boundingBox())!;
   expect(box.height).toBeGreaterThanOrEqual(44);
   expect(box.width).toBeGreaterThanOrEqual(44);
   await expect(
-    page.getByRole("status").filter({ hasText: "Keine Verbindung" }),
+    page.getByRole("status").filter({
+      has: page.getByRole("button", {
+        name: "Offline – keine Verbindung, nur lesen. Erklärung anzeigen",
+      }),
+    }),
   ).toHaveCount(1);
   await expect(offlinePopover(page).getByText(EXPLANATION)).toBeHidden();
 });
@@ -108,7 +113,7 @@ test("without a local copy the explanation names no date", async ({
 });
 
 for (const signedIn of [true, false]) {
-  test(`at 320 px the badge keeps its words without horizontal scrolling, ${signedIn ? "signed in" : "signed out"}`, async ({
+  test(`at 320 px the badge shows 'Offline' and the lock without horizontal scrolling, ${signedIn ? "signed in" : "signed out"}`, async ({
     page,
     context,
   }) => {
@@ -123,10 +128,13 @@ for (const signedIn of [true, false]) {
 
     await context.setOffline(true);
 
-    await expect(offlineBadge(page)).toHaveText("Keine Verbindung");
-    await expect(
-      offlineBadge(page).getByText("Keine Verbindung"),
-    ).toBeInViewport({ ratio: 1 });
+    await expect(offlineBadge(page)).toHaveText("Offline");
+    await expect(offlineBadge(page).getByText("Offline")).toBeInViewport({
+      ratio: 1,
+    });
+    await expect(offlineBadge(page).locator("svg")).toBeInViewport({
+      ratio: 1,
+    });
     await expectNoHorizontalScroll(page);
     await offlineBadge(page).click();
     await expect(offlinePopover(page).getByText(EXPLANATION)).toBeInViewport({
@@ -264,11 +272,9 @@ for (const [label, fail] of [
       await expect(offlineBadge(page)).toBeVisible();
       await expect(page.getByText(/Etwas ist schiefgelaufen/)).toHaveCount(0);
       await expect(page.getByRole("alert")).toHaveText([MESSAGES[action]]);
-      // The badge is the only place that says just "Keine Verbindung".
+      // The badge is the only place that says just "Offline" (360 px, #165).
       await expect(
-        page
-          .getByText("Keine Verbindung", { exact: true })
-          .filter({ visible: true }),
+        page.getByText("Offline", { exact: true }).filter({ visible: true }),
       ).toHaveCount(1);
     });
   }

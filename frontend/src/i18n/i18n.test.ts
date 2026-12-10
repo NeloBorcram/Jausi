@@ -60,7 +60,7 @@ describe("offline texts (US-30)", () => {
 
   it.each([
     "Keine Verbindung",
-    "Keine Verbindung, nur lesen. Erklärung anzeigen",
+    "Offline – keine Verbindung, nur lesen. Erklärung anzeigen",
     "Nur lesen",
     "Änderungen sind möglich, sobald die Verbindung wieder besteht.",
     "Stand: {",
