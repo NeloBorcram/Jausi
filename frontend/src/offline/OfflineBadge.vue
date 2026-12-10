@@ -38,6 +38,8 @@ const time = computed(() =>
 watch(writesBlocked, (blocked) => {
   clearTimeout(timer);
   close();
+  // A badge appearing under a resting pointer must not open by hover (#166).
+  pointerMoved = false;
   // Leaving a page with the local copy lifts the block although a proxy still answers.
   reconnected.value = !blocked && !proxyAnswered.value;
   if (reconnected.value) {
@@ -74,6 +76,19 @@ function toggle(): void {
     open.value = true;
     pinned.value = true;
   }
+}
+
+// Hover opens only after a real movement over the badge since it appeared (#166).
+let pointerMoved = false;
+
+function badgeEnter(event: PointerEvent): void {
+  if (pointerMoved) hoverIn(event);
+}
+
+function badgeMove(event: PointerEvent): void {
+  if (pointerMoved || event.pointerType !== "mouse") return;
+  pointerMoved = true;
+  hoverIn(event);
 }
 
 function hoverIn(event: PointerEvent): void {
@@ -133,7 +148,8 @@ onUnmounted(() => {
       :aria-controls="open ? panelId : undefined"
       :aria-describedby="descriptionId"
       @click="toggle"
-      @pointerenter="hoverIn"
+      @pointerenter="badgeEnter"
+      @pointermove="badgeMove"
       @pointerleave="hoverOut"
       @focusout="closeOnFocusLeft"
     >
