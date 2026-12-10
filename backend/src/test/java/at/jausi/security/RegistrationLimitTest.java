@@ -25,6 +25,7 @@ import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
+import org.springframework.test.context.TestPropertySource;
 import tools.jackson.databind.json.JsonMapper;
 
 import static at.jausi.support.TestAccount.credentials;
@@ -36,6 +37,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * Every test starts in a fresh window, so registrations of earlier tests do not count.
  */
 @ApiTest
+@TestPropertySource(properties = {"jausi.registration-limit.per-client=5", "jausi.registration-limit.total=50"})
 class RegistrationLimitTest {
     private static final Duration WINDOW = Duration.ofMinutes(15);
     private static final int PER_CLIENT = 5;

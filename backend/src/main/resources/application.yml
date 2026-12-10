@@ -32,3 +32,8 @@ management:
   endpoint:
     health:
       show-details: never
+jausi:
+  # Registrations per client address and in total within 15 minutes (ADR-0007).
+  registration-limit:
+    per-client: 5
+    total: 50

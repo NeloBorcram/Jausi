@@ -47,6 +47,17 @@ export interface paths {
         403: components["responses"]["Forbidden"];
         409: components["responses"]["Conflict"];
         413: components["responses"]["PayloadTooLarge"];
+        /** @description More than five registrations from one client address or more than fifty in total within 15 minutes (code TOO_MANY_ATTEMPTS). Invalid requests count as well. No account is created. */
+        429: {
+          headers: {
+            /** @description Seconds until the next registration is allowed. */
+            "Retry-After"?: number;
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
       };
     };
     /**

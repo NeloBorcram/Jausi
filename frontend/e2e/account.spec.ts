@@ -1,5 +1,11 @@
 import { expect, test } from "@playwright/test";
-import { login, PASSWORD, register, uniqueEmail } from "./helpers";
+import {
+  login,
+  openRegister,
+  PASSWORD,
+  register,
+  uniqueEmail,
+} from "./helpers";
 
 test("failed login shows one generic message (US-24)", async ({ page }) => {
   await login(page, uniqueEmail(), "falsches-Passwort-1");
@@ -139,4 +145,29 @@ test("a direct link to /register shows the registration page (US-23)", async ({
   await expect(
     page.getByRole("heading", { name: "Konto anlegen" }),
   ).toBeVisible();
+});
+
+test("a limited registration shows a message and stays on the form", async ({
+  page,
+}) => {
+  await openRegister(page);
+  await page.route("**/api/account", (route) =>
+    route.request().method() === "POST"
+      ? route.fulfill({
+          status: 429,
+          headers: { "Retry-After": "600" },
+          json: {
+            error: { code: "TOO_MANY_ATTEMPTS", message: "Too many attempts." },
+          },
+        })
+      : route.fallback(),
+  );
+  await page.getByLabel("E-Mail-Adresse").fill(uniqueEmail());
+  await page.getByLabel("Passwort", { exact: true }).fill(PASSWORD);
+  await page.getByRole("button", { name: "Konto anlegen" }).click();
+
+  await expect(page.getByRole("alert")).toHaveText(
+    "Zu viele Versuche. Bitte später erneut versuchen.",
+  );
+  await expect(page).toHaveURL(/\/register$/);
 });

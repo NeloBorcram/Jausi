@@ -1,0 +1,5 @@
+# Test runs register many accounts from one address; RegistrationLimitTest sets the real limits.
+jausi:
+  registration-limit:
+    per-client: 100000
+    total: 100000
