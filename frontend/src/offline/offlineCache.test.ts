@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { request, type ApiResult } from "../api/client";
 import {
   clearSession,
@@ -37,7 +37,10 @@ const T2 = new Date("2026-12-03T19:40:00Z");
 
 let storage: ReturnType<typeof memoryStorage>;
 
+// Fixed clock: the copies below are from 2026-12-03 and must stay younger than MAX_COPY_AGE_MS.
 beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-12-04T09:00:00Z"));
   resetSession();
   useSession().email.value = "a@example.org";
   requestMock.mockReset();
@@ -207,4 +210,8 @@ describe("US-30 AK 3 the copy is removed when the person is signed out", () => {
     expect(() => clearSession()).not.toThrow();
     expect(other).toHaveBeenCalledOnce();
   });
+});
+
+afterEach(() => {
+  vi.useRealTimers();
 });

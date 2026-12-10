@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { request, type ApiResult } from "../api/client";
 import {
   resetSession,
@@ -34,7 +34,10 @@ const BEN = "ben@example.org";
 
 let storage: ReturnType<typeof memoryStorage>;
 
+// Fixed clock: the copies below are from 2026-12-03 and must stay younger than MAX_COPY_AGE_MS.
 beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-12-04T09:00:00Z"));
   resetSession();
   registerOfflineCleanup();
   requestMock.mockReset();
@@ -141,4 +144,8 @@ describe("US-30 logout without network", () => {
     expect(storage.data.has("jausi.offline.pantry")).toBe(false);
     expect(storage.data.has("jausi.logout.pending")).toBe(true);
   });
+});
+
+afterEach(() => {
+  vi.useRealTimers();
 });

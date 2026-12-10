@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { request } from "../api/client";
 import {
   clearSession,
@@ -30,7 +30,10 @@ const SIGNOUT_KEY = "jausi.signout";
 
 let storage: ReturnType<typeof memoryStorage>;
 
+// Fixed clock: the copies below are from 2026-12-03 and must stay younger than MAX_COPY_AGE_MS.
 beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-12-04T09:00:00Z"));
   resetSession();
   registerOfflineCleanup();
   requestMock.mockReset();
@@ -283,4 +286,8 @@ describe("US-30 pending server logout: login and error handling", () => {
       expect(session.email.value).toBeNull();
     },
   );
+});
+
+afterEach(() => {
+  vi.useRealTimers();
 });
