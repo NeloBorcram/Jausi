@@ -30,6 +30,18 @@ Die Bilder und Figurenbeschreibungen wurden mit Google Gemini erzeugt und von Ro
 | Peri (Birne) | Tropfenförmige grün-gelbe Birne mit sanftem Ausdruck | Geht mit der Heidelbeere Hand in Hand | Frucht-Geschwister | Nein |
 | Heidelbeere (Name offen) | Kleine runde Beere als Begleiterin | Läuft neben Peri oder sitzt in Peris Tasche | Frucht-Geschwister | Nein |
 
+## Icon und Möhrchen (Dezember 2026)
+
+Erzeugt mit Google Gemini am 10.12.2026 durch Roger. Prompt kurz: Kawaii-Möhrchen, Violett `#613881`, Orange `#FFAB70`, Grün `#C5DF6C`/`#88C13F`, quadratisch, ohne Text. Für die Nutzungsrechte gilt derselbe Hinweis wie bei den übrigen Figuren.
+
+![Vier Icon-Varianten](assets/maskottchen/icon-varianten.webp)
+
+*Vier Icon-Varianten auf violettem Grund; welche das Favicon wird, ist offen.*
+
+![Möhrchen mit violetter Tasche](assets/maskottchen/moehrchen-tasche.webp)
+
+*Möhrchen mit violetter Tasche, freigestellt (transparenter Hintergrund).*
+
 ## Gestaltungsregeln
 
 - **Stil:** Kawaii-Vektorstil mit runden Formen, ausdrucksstarken Gesichtern und kräftigen Farben.
