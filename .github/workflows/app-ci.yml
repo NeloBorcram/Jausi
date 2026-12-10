@@ -95,6 +95,8 @@ jobs:
           SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:5432/jausi
           SPRING_DATASOURCE_USERNAME: postgres
           SPRING_DATASOURCE_PASSWORD: e2e-ci-only
+          JAUSI_REGISTRATIONLIMIT_PERCLIENT: "100000"
+          JAUSI_REGISTRATIONLIMIT_TOTAL: "100000"
         run: |
           mkdir -p backend/target/classes/static
           cp -r frontend/dist/. backend/target/classes/static/
