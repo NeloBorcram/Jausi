@@ -137,3 +137,51 @@ test("the popover is titled 'Offline' and explains what offline means; axe finds
   ).toBeVisible();
   await scan(page);
 });
+
+// UX finding on #192: signed out between 480 and 1023 px the mark showed only the cloud.
+// Like at 479 and 1024 px it reads "Offline" next to the cloud, on one header line.
+for (const width of [479, 480, 768, 1023, 1024]) {
+  test(`signed out on /login at ${width} px the mark reads 'Offline' with the cloud on one header line`, async ({
+    page,
+    context,
+  }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/login");
+    await expect(page.getByRole("heading", { name: "Anmelden" })).toBeVisible();
+    const header = page.getByRole("banner");
+    const onlineHeight = (await header.boundingBox())!.height;
+
+    await context.setOffline(true);
+
+    const badge = offlineBadge(page);
+    await expect(badge).toHaveText("Offline");
+    const text = badge.getByText("Offline", { exact: true });
+    const icon = badge.locator("svg");
+    await expect(text).toBeInViewport({ ratio: 1 });
+    await expect(icon).toBeInViewport({ ratio: 1 });
+    const textBox = (await text.boundingBox())!;
+    const iconBox = (await icon.boundingBox())!;
+    expect(textBox.width).toBeGreaterThan(iconBox.width);
+    // One line: text and cloud side by side, the header as tall as online.
+    expect(
+      Math.abs(
+        textBox.y + textBox.height / 2 - (iconBox.y + iconBox.height / 2),
+      ),
+    ).toBeLessThan(4);
+    expect((await header.boundingBox())!.height).toBeCloseTo(onlineHeight, 0);
+    // The mark never covers the logo.
+    const brand = (await header.getByRole("link").first().boundingBox())!;
+    const badgeBox = (await badge.boundingBox())!;
+    expect(
+      badgeBox.x >= brand.x + brand.width ||
+        badgeBox.x + badgeBox.width <= brand.x,
+    ).toBe(true);
+    expect(
+      await page.evaluate(
+        () =>
+          document.documentElement.scrollWidth -
+          document.documentElement.clientWidth,
+      ),
+    ).toBeLessThanOrEqual(0);
+  });
+}
