@@ -72,4 +72,11 @@ watch(i18n.global.locale, () =>
 );
 // Service worker for offline reading; a new version is announced, not loaded silently.
 registerUpdatePrompt(registerSW);
-createApp(App).use(i18n).use(router).mount("#app");
+const app = createApp(App).use(i18n).use(router);
+// Mount once the first page is known: before that the route is the empty start location and
+// the header would show its default form for a frame, e.g. on /login (#200). A failed first
+// navigation still mounts the app.
+void router
+  .isReady()
+  .catch(() => undefined)
+  .then(() => app.mount("#app"));
