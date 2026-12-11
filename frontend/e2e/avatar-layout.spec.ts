@@ -119,7 +119,7 @@ for (const width of WIDTHS) {
 
 test.describe("avatar sizes", () => {
   for (const width of [320, 1280]) {
-    test(`account head 80-96 px, menu head 40 px, header circle 34 px in the 44 px button at ${width} px`, async ({
+    test(`account head 80-96 px, menu head 40 px, header circle 44 px at ${width} px`, async ({
       page,
     }) => {
       await page.setViewportSize({ width, height: 900 });
@@ -151,8 +151,15 @@ test.describe("avatar sizes", () => {
       const outer = (await button.boundingBox())!;
       expect.soft(outer.width).toBe(44);
       const circle = (await button.locator(".account-avatar").boundingBox())!;
-      expect.soft(circle.width, "header circle").toBeCloseTo(34, 0);
-      expect.soft(circle.height, "header circle").toBeCloseTo(34, 0);
+      expect.soft(circle.width, "header circle").toBeCloseTo(44, 0);
+      expect.soft(circle.height, "header circle").toBeCloseTo(44, 0);
+      // The picture inside is left open, but never larger than the circle.
+      const img = button.locator(".account-avatar img");
+      if ((await img.count()) > 0) {
+        const pic = (await img.boundingBox())!;
+        expect.soft(pic.width, "header picture").toBeLessThanOrEqual(44);
+        expect.soft(pic.height, "header picture").toBeLessThanOrEqual(44);
+      }
 
       await button.click();
       const menuHead = page.locator(".account-menu-head .account-avatar");
