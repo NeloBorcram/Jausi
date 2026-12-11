@@ -8,7 +8,6 @@ type Lang = "de" | "en";
 const LANGS: Lang[] = ["de", "en"];
 const WIDTHS = [320, 360, 390, 480, 768, 1280];
 
-const H1 = { de: "Avatar ändern", en: "Change avatar" };
 const GROUP = { de: "Dein Avatar", en: "Your avatar" };
 const HINT = {
   de: "Offline: Avatar ändern ist gerade nicht möglich.",
