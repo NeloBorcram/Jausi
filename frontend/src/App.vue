@@ -38,6 +38,28 @@ const showNav = computed(() => session.state.value !== "signedOut");
 // This holds while the session is still loading too, so the logo does not jump.
 const FORM_PAGES = ["login", "register"];
 const formPage = computed(() => FORM_PAGES.includes(String(route.name)));
+// Sub pages of the recipes get a back button left of the logo (#172 part 4). Edit leads to
+// its recipe, detail and new to the archive, also without browser history.
+const back = computed(() => {
+  if (route.name === "recipe-edit")
+    return {
+      to: { name: "recipe", params: { id: route.params.id } },
+      label: t("recipes.detail.backRecipe"),
+      name: t("recipes.detail.backRecipeLabel"),
+    };
+  if (route.name === "recipe" || route.name === "recipe-create")
+    return {
+      to: { name: "archive" },
+      label: t("recipes.detail.back"),
+      name: t("recipes.detail.backLabel"),
+    };
+  return null;
+});
+// Word mark in two colours; the name itself comes from i18n and stays one word.
+const mark = computed(() => {
+  const name = t("app.name");
+  return [name.slice(0, 3), name.slice(3)];
+});
 const logoOnly = computed(
   () => formPage.value && session.state.value !== "signedIn",
 );
@@ -74,11 +96,32 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <header class="app-header" :class="{ 'app-header--centered': logoOnly }">
-    <RouterLink :to="{ name: 'pantry' }" class="brand">
-      <img src="/favicon.svg" alt="" width="32" height="32" />
-      <span class="brand-name">{{ t("app.name") }}</span>
-    </RouterLink>
+  <header
+    class="app-header"
+    :class="{
+      'app-header--centered': logoOnly,
+      'app-header--back': showAccount && back,
+    }"
+  >
+    <div class="header-start">
+      <RouterLink
+        v-if="showAccount && back"
+        :to="back.to"
+        class="header-back"
+        :aria-label="back.name"
+      >
+        <span aria-hidden="true">{{ t("nav.backArrow") }}</span>
+        {{ back.label }}
+      </RouterLink>
+      <RouterLink :to="{ name: 'pantry' }" class="brand">
+        <img src="/favicon.svg" alt="" width="32" height="32" />
+        <!-- Vue drops the line breaks between the parts: one word "Jausi". -->
+        <span class="brand-name">
+          <span>{{ mark[0] }}</span>
+          <span>{{ mark[1] }}</span>
+        </span>
+      </RouterLink>
+    </div>
     <nav
       v-if="!logoOnly"
       class="main-nav"
@@ -105,16 +148,19 @@ onUnmounted(() => {
         t("account.login")
       }}</RouterLink>
     </nav>
-    <OfflineBadge />
-    <LanguageButton />
-    <RouterLink
-      v-if="showAccount"
-      :to="{ name: 'account' }"
-      class="account-link"
-      :aria-label="t('nav.account')"
-    >
-      <span aria-hidden="true">{{ initial }}</span>
-    </RouterLink>
+    <!-- Phones: the badge sits left of this group outside the flow, so it moves nothing. -->
+    <div class="header-end">
+      <OfflineBadge />
+      <LanguageButton />
+      <RouterLink
+        v-if="showAccount"
+        :to="{ name: 'account' }"
+        class="account-link"
+        :aria-label="t('nav.account')"
+      >
+        <span aria-hidden="true">{{ initial }}</span>
+      </RouterLink>
+    </div>
   </header>
   <!-- Without the footer, the content itself ends above the bottom bar. -->
   <main

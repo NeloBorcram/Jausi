@@ -72,11 +72,6 @@ async function submit(): Promise<void> {
       {{ alertText(form.failure.value) }}
     </p>
     <template v-if="nothingStored">
-      <p>
-        <RouterLink :to="{ name: 'archive' }">{{
-          t("recipes.detail.back")
-        }}</RouterLink>
-      </p>
       <p>{{ t("offline.nothingStored") }}</p>
       <p>
         <button type="button" @click="load">{{ t("status.retry") }}</button>

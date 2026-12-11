@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { addIngredient, register, uniqueEmail } from "./helpers";
+import { addIngredient, register, uniqueEmail, headerBack } from "./helpers";
 
 // UX package "matching": archive cards with a status badge, filter toggle,
 // inline missing marks on the recipe page. Matching logic itself is covered
@@ -255,7 +255,7 @@ test("recipe: back link, 'Bearbeiten' as action, separated destructive 'Löschen
   await page.goto("/recipes");
   await page.getByRole("link", { name: "Tomatenreis", exact: true }).click();
 
-  await expect(page.getByRole("link", { name: "‹ Rezepte" })).toBeVisible();
+  await expect(headerBack(page, "Rezepte")).toBeVisible();
 
   const edit = page
     .getByRole("link", { name: "Bearbeiten" })
@@ -279,7 +279,7 @@ test("recipe: back link, 'Bearbeiten' as action, separated destructive 'Löschen
   await page.getByRole("button", { name: "Abbrechen" }).click();
   await expect(page.getByRole("alertdialog")).toHaveCount(0);
 
-  await page.getByRole("link", { name: "‹ Rezepte" }).click();
+  await headerBack(page, "Rezepte").click();
   await expect(page).toHaveURL(/\/recipes$/);
 });
 
@@ -310,7 +310,7 @@ test("recipe: the back link stays when the recipe cannot be loaded", async ({
   await expect(
     page.getByRole("heading", { name: "Tomatenreis", level: 1 }),
   ).toHaveCount(0);
-  const back = page.getByRole("link", { name: "‹ Rezepte" });
+  const back = headerBack(page, "Rezepte");
   await expect(back).toBeVisible();
   await back.click();
   await expect(page).toHaveURL(/\/recipes$/);
