@@ -752,6 +752,13 @@ section.recipe-card {
   gap: var(--space-2) var(--space-4);
   margin: 0;
 }
+.recipe-form-buttons a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  text-align: center;
+}
 .recipe-form-buttons button[type="submit"] {
   width: 100%;
   min-height: 48px;

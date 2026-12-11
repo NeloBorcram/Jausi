@@ -33,11 +33,13 @@ const props = defineProps<{
   errorMessageId?: string;
 }>();
 const emit = defineEmits<{ select: [ingredient: Ingredient] }>();
-const { t } = useI18n();
+const { t, locale } = useI18n();
 /** Chosen but not saved: it stays in the field, and Enter tries it again. */
 const unsaved = ref<Ingredient | null>(null);
 /** Announcement after choosing, read out by screen readers (role=status). */
 const message = ref("");
+// The message is finished text; after a language switch it would stay in the old language.
+watch(locale, () => (message.value = ""));
 /** true after saving was refused because of text that was not taken over (issue #95). */
 const unchosen = ref(false);
 const {
