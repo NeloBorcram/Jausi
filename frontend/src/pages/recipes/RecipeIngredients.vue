@@ -249,6 +249,7 @@ function onQuantity(ingredientId: number, event: Event): void {
 .recipe-ingredient-line {
   position: relative;
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   gap: var(--space-2);
   padding: var(--space-1) 0;
@@ -260,8 +261,10 @@ function onQuantity(ingredientId: number, event: Event): void {
   top: 0;
   left: 0;
 }
+/* At least 6em: with large text, quantity and remove move to a second line instead of
+   squeezing the name into one word per line. */
 .recipe-ingredient-name {
-  flex: 1 1 0;
+  flex: 1 1 6em;
   min-width: 0;
   /* Centred on the 44 px controls while it fits one line. */
   padding: 10px 0;
@@ -270,6 +273,7 @@ function onQuantity(ingredientId: number, event: Event): void {
 .recipe-ingredient-controls {
   display: flex;
   flex: none;
+  margin-left: auto;
   align-items: center;
   gap: var(--space-1);
 }
