@@ -44,7 +44,9 @@ async function openForm(page: Page): Promise<Cookie[]> {
   await register(page, uniqueEmail());
   await page.goto("/recipes/new");
   await page.getByLabel("Name", { exact: true }).fill("Omelett");
-  await page.getByLabel("Zubereitung").fill("Alles in die Pfanne.");
+  await page
+    .getByRole("textbox", { name: "Zubereitung", exact: true })
+    .fill("Alles in die Pfanne.");
   await addIngredient(page, "Ei");
   return page.context().cookies();
 }
@@ -73,9 +75,9 @@ async function expireSession(page: Page): Promise<void> {
 async function expectInputKept(page: Page): Promise<void> {
   await expect(page).toHaveURL(/\/recipes\/new$/);
   await expect(page.getByLabel("Name", { exact: true })).toHaveValue("Omelett");
-  await expect(page.getByLabel("Zubereitung")).toHaveValue(
-    "Alles in die Pfanne.",
-  );
+  await expect(
+    page.getByRole("textbox", { name: "Zubereitung", exact: true }),
+  ).toHaveValue("Alles in die Pfanne.");
 }
 
 async function expectSignedInAgain(page: Page): Promise<void> {
@@ -173,7 +175,9 @@ test("accounts switched in a second tab: back on the own account, message gone a
   await elsewhere.close();
   await page.goto("/recipes/new");
   await page.getByLabel("Name", { exact: true }).fill("Omelett");
-  await page.getByLabel("Zubereitung").fill("Alles in die Pfanne.");
+  await page
+    .getByRole("textbox", { name: "Zubereitung", exact: true })
+    .fill("Alles in die Pfanne.");
   await addIngredient(page, "Ei");
 
   const tab = await page.context().newPage();

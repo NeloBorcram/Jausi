@@ -34,7 +34,10 @@ test.describe("recipe form errors (finding 6)", () => {
       "Bitte ausfüllen",
     );
 
-    const instructions = page.getByLabel("Zubereitung");
+    const instructions = page.getByRole("textbox", {
+      name: "Zubereitung",
+      exact: true,
+    });
     await expect(instructions).toHaveAttribute("aria-invalid", "true");
     expect(await instructions.getAttribute("aria-describedby")).toBeTruthy();
   });
@@ -46,7 +49,10 @@ test.describe("recipe form errors (finding 6)", () => {
     await page.getByRole("button", { name: "Speichern" }).click();
     const name = page.getByLabel("Name", { exact: true });
     await expect(name).toHaveAttribute("aria-invalid", "true");
-    const instructions = page.getByLabel("Zubereitung");
+    const instructions = page.getByRole("textbox", {
+      name: "Zubereitung",
+      exact: true,
+    });
 
     await name.pressSequentially("T");
 
@@ -110,7 +116,9 @@ test.describe("leaving with unsaved changes (finding 5)", () => {
     await openCreateForm(page);
     await page.getByLabel("Name", { exact: true }).fill("Tomatenreis");
     await addIngredient(page, "Reis");
-    await page.getByLabel("Zubereitung").fill("Kochen.");
+    await page
+      .getByRole("textbox", { name: "Zubereitung", exact: true })
+      .fill("Kochen.");
     await page.getByRole("button", { name: "Speichern" }).click();
 
     await expect(

@@ -12,7 +12,9 @@ import { addIngredient, offlineBadge, register, uniqueEmail } from "./helpers";
 
 async function fillForm(page: Page, name: string): Promise<void> {
   await page.getByLabel("Name", { exact: true }).fill(name);
-  await page.getByLabel("Zubereitung").fill("Alles in die Pfanne.");
+  await page
+    .getByRole("textbox", { name: "Zubereitung", exact: true })
+    .fill("Alles in die Pfanne.");
   await addIngredient(page, "Ei");
   await page.getByLabel("Menge für Ei (optional)").fill("2 Stück");
 }
@@ -66,9 +68,9 @@ async function saveAndExpectNothingStored(
   await expect(page).toHaveURL(formUrl);
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(page.getByLabel("Name", { exact: true })).toHaveValue(name);
-  await expect(page.getByLabel("Zubereitung")).toHaveValue(
-    "Alles in die Pfanne.",
-  );
+  await expect(
+    page.getByRole("textbox", { name: "Zubereitung", exact: true }),
+  ).toHaveValue("Alles in die Pfanne.");
   await expect(page.getByLabel("Menge für Ei (optional)")).toHaveValue(
     "2 Stück",
   );

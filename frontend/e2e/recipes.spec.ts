@@ -12,7 +12,9 @@ test("create, view, edit and delete a recipe (US-04, US-05, US-06, US-19)", asyn
   await page.getByLabel("Name", { exact: true }).fill("Tomatenreis");
   await addIngredient(page, "Reis");
   await addIngredient(page, "Tomate");
-  await page.getByLabel("Zubereitung").fill("Reis kochen.\nTomaten dazugeben.");
+  await page
+    .getByRole("textbox", { name: "Zubereitung", exact: true })
+    .fill("Reis kochen.\nTomaten dazugeben.");
   await page.getByRole("button", { name: "Speichern" }).click();
 
   await expect(

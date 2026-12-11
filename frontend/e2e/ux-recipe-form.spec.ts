@@ -28,7 +28,9 @@ async function openCreateFormWithIngredients(page: Page): Promise<void> {
 async function openEditFormWithIngredients(page: Page): Promise<void> {
   await openCreateFormWithIngredients(page);
   await page.getByLabel("Name", { exact: true }).fill("Omelett");
-  await page.getByLabel("Zubereitung").fill("Alles in die Pfanne.");
+  await page
+    .getByRole("textbox", { name: "Zubereitung", exact: true })
+    .fill("Alles in die Pfanne.");
   await page.getByRole("button", { name: "Speichern" }).click();
   await expect(
     page.getByRole("heading", { name: "Omelett", level: 1 }),
@@ -183,7 +185,9 @@ test("create: Enter in a quantity field does not save the recipe", async ({
 }) => {
   await openCreateFormWithIngredients(page);
   await page.getByLabel("Name", { exact: true }).fill("Omelett");
-  await page.getByLabel("Zubereitung").fill("Alles in die Pfanne.");
+  await page
+    .getByRole("textbox", { name: "Zubereitung", exact: true })
+    .fill("Alles in die Pfanne.");
   const saving = await watchSaving(page);
 
   // First and last row: the form is complete, so a submit would store it.
@@ -218,7 +222,9 @@ test("edit: Enter in a quantity field does not save the recipe", async ({
 test("the save button still saves with the keyboard", async ({ page }) => {
   await openCreateFormWithIngredients(page);
   await page.getByLabel("Name", { exact: true }).fill("Omelett");
-  await page.getByLabel("Zubereitung").fill("Alles in die Pfanne.");
+  await page
+    .getByRole("textbox", { name: "Zubereitung", exact: true })
+    .fill("Alles in die Pfanne.");
   await quantityInput(page, INGREDIENTS[0]!).fill("2");
 
   await page.getByRole("button", { name: "Speichern" }).press("Enter");

@@ -71,7 +71,9 @@ test("signed out elsewhere: the archive no longer shows its recipes", async ({
   await page.goto("/recipes/new");
   await page.getByLabel("Name", { exact: true }).fill("Milchreis");
   await addIngredient(page, "Reis");
-  await page.getByLabel("Zubereitung").fill("Kochen.");
+  await page
+    .getByRole("textbox", { name: "Zubereitung", exact: true })
+    .fill("Kochen.");
   await page.getByRole("button", { name: "Speichern" }).click();
   await expect(page.getByRole("heading", { name: "Milchreis" })).toBeVisible();
   await page.goto("/recipes");

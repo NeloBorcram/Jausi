@@ -15,7 +15,9 @@ async function createRecipe(
   await page.goto("/recipes/new");
   await page.getByLabel("Name", { exact: true }).fill(name);
   for (const ingredient of ingredients) await addIngredient(page, ingredient);
-  await page.getByLabel("Zubereitung").fill("Backen.");
+  await page
+    .getByRole("textbox", { name: "Zubereitung", exact: true })
+    .fill("Backen.");
   await page.getByRole("button", { name: "Speichern" }).click();
   await expect(page.getByRole("heading", { name, level: 1 })).toBeVisible();
   await page.goto("/recipes");

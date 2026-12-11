@@ -26,7 +26,9 @@ async function prepare(page: Page): Promise<string> {
   await addIngredient(page, "Reis");
   await addIngredient(page, "Ei");
   await page.getByLabel("Menge für Ei").fill("2 Stück");
-  await page.getByLabel("Zubereitung").fill("Kochen.");
+  await page
+    .getByRole("textbox", { name: "Zubereitung", exact: true })
+    .fill("Kochen.");
   await page.getByRole("button", { name: "Speichern" }).click();
   await expect(
     page.getByRole("heading", { name: "Eierreis", level: 1 }),

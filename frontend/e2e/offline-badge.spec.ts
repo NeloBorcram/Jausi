@@ -169,7 +169,9 @@ test("greyed-out save and delete buttons say why", async ({
   await page.goto("/recipes/new");
   await page.getByLabel("Name", { exact: true }).fill("Reisgericht");
   await addIngredient(page, "Reis");
-  await page.getByLabel("Zubereitung").fill("Kochen.");
+  await page
+    .getByRole("textbox", { name: "Zubereitung", exact: true })
+    .fill("Kochen.");
   const save = page.getByRole("button", { name: "Speichern" });
   await expect(page.getByText(REASON)).toHaveCount(0);
 
@@ -253,7 +255,9 @@ for (const [label, fail] of [
         await page.goto("/recipes/new");
         await page.getByLabel("Name", { exact: true }).fill("Reisgericht");
         await addIngredient(page, "Reis");
-        await page.getByLabel("Zubereitung").fill("Kochen.");
+        await page
+          .getByRole("textbox", { name: "Zubereitung", exact: true })
+          .fill("Kochen.");
       }
       const input = page.getByRole("combobox", { name: "Zutat" });
       if (action === "add") {

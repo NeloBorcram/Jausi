@@ -54,7 +54,9 @@ test("app pages have no serious accessibility violations (NFR-10)", async ({
     page.getByRole("button", { name: "Reis entfernen" }),
   ).toBeVisible();
   await scan(page, "recipe-form");
-  await page.getByLabel("Zubereitung").fill("Kochen.");
+  await page
+    .getByRole("textbox", { name: "Zubereitung", exact: true })
+    .fill("Kochen.");
   await page.getByRole("button", { name: "Speichern" }).click();
   await expect(
     page.getByRole("heading", { name: "Reisgericht", level: 1 }),

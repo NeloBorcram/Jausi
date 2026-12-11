@@ -120,12 +120,16 @@ for (const [width, height] of [
       for (const name of ["Reis", "Tomate", "Ei"]) {
         await addIngredient(page, name);
       }
-      await page.getByLabel("Zubereitung").fill("Kochen.");
+      await page
+        .getByRole("textbox", { name: "Zubereitung", exact: true })
+        .fill("Kochen.");
       const save = page.getByRole("button", { name: "Speichern" });
       if (mode === "edit") {
         await save.click();
         await page.getByRole("link", { name: "Bearbeiten" }).click();
-        await page.getByLabel("Zubereitung").fill("Lange kochen.");
+        await page
+          .getByRole("textbox", { name: "Zubereitung", exact: true })
+          .fill("Lange kochen.");
       }
       await page.route(API, dropped);
       const gap = await placeAboveNav(page, save);
@@ -211,7 +215,9 @@ async function coldStart(
   await page.goto("/recipes/new");
   await page.getByLabel("Name", { exact: true }).fill("Reisgericht");
   await addIngredient(page, "Reis");
-  await page.getByLabel("Zubereitung").fill("Kochen.");
+  await page
+    .getByRole("textbox", { name: "Zubereitung", exact: true })
+    .fill("Kochen.");
   await page.getByRole("button", { name: "Speichern" }).click();
   await expect(
     page.getByRole("heading", { name: "Reisgericht", level: 1 }),

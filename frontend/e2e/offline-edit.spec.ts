@@ -20,7 +20,9 @@ for (const [label, failure] of failures) {
     await page.goto("/recipes/new");
     await page.getByLabel("Name", { exact: true }).fill("Reisgericht");
     await addIngredient(page, "Reis");
-    await page.getByLabel("Zubereitung").fill("Kochen.");
+    await page
+      .getByRole("textbox", { name: "Zubereitung", exact: true })
+      .fill("Kochen.");
     await page.getByRole("button", { name: "Speichern" }).click();
     await expect(
       page.getByRole("heading", { name: "Reisgericht", level: 1 }),
@@ -61,7 +63,9 @@ test("recipe edit opened directly without connection and without a local copy of
   await page.goto("/recipes/new");
   await page.getByLabel("Name", { exact: true }).fill("Reisgericht");
   await addIngredient(page, "Reis");
-  await page.getByLabel("Zubereitung").fill("Kochen.");
+  await page
+    .getByRole("textbox", { name: "Zubereitung", exact: true })
+    .fill("Kochen.");
   await page.getByRole("button", { name: "Speichern" }).click();
   await expect(
     page.getByRole("heading", { name: "Reisgericht", level: 1 }),

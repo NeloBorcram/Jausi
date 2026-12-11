@@ -19,7 +19,9 @@ test("server outage while editing a recipe: badge without a user action, input s
   await page.goto("/recipes/new");
   await page.getByLabel("Name", { exact: true }).fill("Reisgericht");
   await addIngredient(page, "Reis");
-  await page.getByLabel("Zubereitung").fill("Kochen.");
+  await page
+    .getByRole("textbox", { name: "Zubereitung", exact: true })
+    .fill("Kochen.");
   await page.getByRole("button", { name: "Speichern" }).click();
   await expect(
     page.getByRole("heading", { name: "Reisgericht", level: 1 }),
@@ -28,7 +30,9 @@ test("server outage while editing a recipe: badge without a user action, input s
   const name = page.getByLabel("Name", { exact: true });
   await expect(name).toHaveValue("Reisgericht");
   await name.fill("Reispfanne");
-  await page.getByLabel("Zubereitung").fill("Anbraten.");
+  await page
+    .getByRole("textbox", { name: "Zubereitung", exact: true })
+    .fill("Anbraten.");
 
   await page.route(SERVER, down);
   await expect(offlineBadge(page)).toHaveCount(0);
@@ -41,7 +45,9 @@ test("server outage while editing a recipe: badge without a user action, input s
   const save = page.getByRole("button", { name: "Speichern" });
   if (await save.isEnabled()) await save.click();
   await expect(name).toHaveValue("Reispfanne");
-  await expect(page.getByLabel("Zubereitung")).toHaveValue("Anbraten.");
+  await expect(
+    page.getByRole("textbox", { name: "Zubereitung", exact: true }),
+  ).toHaveValue("Anbraten.");
 
   // Server back: the badge goes away without a user action.
   await page.unroute(SERVER, down);

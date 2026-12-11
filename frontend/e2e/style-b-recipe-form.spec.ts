@@ -482,7 +482,7 @@ test.describe("behaviour", () => {
       await switchTo(page, lang);
       await nameField(page).fill("Omelett");
       await context.setOffline(true);
-      await expect(offlineBadge(page)).toBeVisible();
+      await expect(offlineBadge(page, lang)).toBeVisible();
       const notice = page.getByText(T.offline[lang], { exact: true });
       await expect(notice).toBeVisible();
       const n = (await notice.boundingBox())!;

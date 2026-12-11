@@ -15,7 +15,9 @@ async function openForm(page: Page): Promise<string> {
   await register(page, email);
   await page.goto("/recipes/new");
   await page.getByLabel("Name", { exact: true }).fill("Omelett");
-  await page.getByLabel("Zubereitung").fill("Alles in die Pfanne.");
+  await page
+    .getByRole("textbox", { name: "Zubereitung", exact: true })
+    .fill("Alles in die Pfanne.");
   await addIngredient(page, "Ei");
   await page.getByLabel("Menge für Ei (optional)").fill("2 Stück");
   return email;
@@ -62,9 +64,9 @@ async function expectSignedInAgain(page: Page): Promise<void> {
   await expect(accountLink(page)).toBeVisible();
   await expect(page).toHaveURL(/\/recipes\/new$/);
   await expect(page.getByLabel("Name", { exact: true })).toHaveValue("Omelett");
-  await expect(page.getByLabel("Zubereitung")).toHaveValue(
-    "Alles in die Pfanne.",
-  );
+  await expect(
+    page.getByRole("textbox", { name: "Zubereitung", exact: true }),
+  ).toHaveValue("Alles in die Pfanne.");
   await expect(page.getByLabel("Menge für Ei (optional)")).toHaveValue(
     "2 Stück",
   );
