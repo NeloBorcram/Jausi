@@ -305,17 +305,37 @@ function ingredientCountText(item: Item): string {
   flex: none;
   font-weight: 700;
 }
-/* Narrow cards (320 px screens, or large text): the chip stays at the right of the first
-   title line; less room is reserved, so the title keeps more of the width (#172). */
+/* Narrow cards (320 px screens): the chip stays at the right of the first title line (#172).
+   The title keeps that room free on every line, so a long first word starts on the first
+   line and breaks there instead of leaving it empty. */
 @container (max-width: 19rem) {
   .card-link {
-    padding: 0.6rem min(1rem, 5vw) 0.4rem;
+    padding: 0.6rem calc(7rem + min(1rem, 5vw)) 0.4rem min(1rem, 5vw);
   }
   .card-link::before {
-    width: 6rem;
+    content: none;
+  }
+  .card-link wbr {
+    display: none;
   }
   .badge {
     right: min(1rem, 5vw);
+  }
+}
+/* Very narrow cards (large text, since rem follows the text size): the chip moves below the
+   name, which then has the whole width (#101). */
+@container (max-width: 15rem) {
+  .card-link {
+    padding: 0.6rem min(1rem, 5vw) 0.4rem;
+  }
+  .badge {
+    position: static;
+    display: inline-block;
+    margin: 0 min(1rem, 5vw);
+  }
+  /* Last element of a complete card: keeps the badge off the lower card edge. */
+  .badge:last-child {
+    margin-bottom: var(--space-2);
   }
 }
 /* Very little room, e.g. large text: the names give way so that "+n" stays. */
