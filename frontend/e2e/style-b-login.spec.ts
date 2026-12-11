@@ -300,12 +300,17 @@ for (const path of PATHS) {
       expect(violations.map((v) => v.id)).toEqual([]);
     });
 
-    test("readable text ≥ 16 px, footer ≥ 14 px", async ({ page }) => {
+    test("readable text below the header ≥ 16 px, footer ≥ 14 px", async ({
+      page,
+    }) => {
       await page.goto(path);
       await expect(h1(page)).toBeVisible();
       const small = await page.evaluate(() => {
         const out: string[] = [];
-        for (const el of Array.from(document.querySelectorAll("body *"))) {
+        // The header (incl. the "DE ▾" pill, accepted by UX in #204) is exempt; the rule covers content below it.
+        for (const el of Array.from(
+          document.querySelectorAll("body *:not(header, header *)"),
+        )) {
           const own = Array.from(el.childNodes).some(
             (n) => n.nodeType === 3 && n.textContent!.trim() !== "",
           );
