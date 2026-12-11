@@ -120,7 +120,7 @@ watch(
   { flush: "post" },
 );
 
-/** Arrow keys: move the highlight and keep it visible (not on mouse hover). */
+/** Arrow keys: move the active suggestion and keep it visible (not on mouse hover). */
 async function arrow(step: number): Promise<void> {
   move(step);
   await nextTick();
@@ -180,7 +180,7 @@ function onInput(event: Event): void {
         :aria-selected="index === active"
         :class="{ active: index === active }"
         @mousedown.prevent
-        @mousemove="active !== -1 && (active = index)"
+        @mousemove="active = index"
         @click="select(ingredient)"
       >
         {{ ingredient.name }}
