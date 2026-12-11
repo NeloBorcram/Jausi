@@ -58,14 +58,25 @@ onBeforeUnmount(() => clearTimeout(hideTimer));
       {{ t("avatar.back") }}
     </RouterLink>
     <h1>{{ t("pages.avatar.title") }}</h1>
-    <!-- Reserved space, so the grid does not move when the hint appears. -->
+    <!--
+      The slot is as high as the longest hint at this width: invisible copies of both
+      languages share its grid cell, so the grid below never moves (also with larger text).
+    -->
     <div class="hint-slot">
       <OfflineHint v-if="writesBlocked" role="status">
         {{ t("avatar.offline") }}
       </OfflineHint>
+      <OfflineHint
+        v-for="locale in ['de', 'en']"
+        :key="locale"
+        class="ghost"
+        aria-hidden="true"
+      >
+        <span :data-text="t('avatar.offline', {}, { locale })"></span>
+      </OfflineHint>
     </div>
     <fieldset class="avatar-group">
-      <legend>{{ t("avatar.group") }}</legend>
+      <legend class="visually-hidden">{{ t("avatar.group") }}</legend>
       <div class="grid">
         <div v-for="figure in FIGURES" :key="figure.code" class="tile">
           <input
@@ -122,27 +133,33 @@ onBeforeUnmount(() => clearTimeout(hideTimer));
   max-width: 680px;
   margin: 0 auto;
 }
+h1 {
+  margin-bottom: var(--space-2);
+}
 .back {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
 }
 .hint-slot {
-  min-height: 4.5rem;
+  display: grid;
+  margin-bottom: var(--space-2);
 }
 .hint-slot :deep(.offline-hint) {
+  grid-area: 1 / 1;
   margin: 0;
+}
+.hint-slot :deep(.offline-hint.ghost) {
+  visibility: hidden;
+}
+.hint-slot :deep(.ghost span span::before) {
+  content: attr(data-text);
 }
 .avatar-group {
   min-width: 0;
   margin: 0;
   padding: 0;
   border: 0;
-}
-.avatar-group legend {
-  padding: 0;
-  margin-bottom: var(--space-2);
-  font-weight: 700;
 }
 .grid {
   display: grid;

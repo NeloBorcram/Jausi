@@ -263,8 +263,12 @@ async function confirmDeletion(): Promise<void> {
   background: var(--violet);
   color: #fff;
 }
-.account-head :deep(.account-avatar) {
+.account-head :deep(.account-avatar:not(.figure)) {
   border: 3px solid #fff;
+}
+.account-head :deep(.account-avatar.figure) {
+  --ring-width: 3px;
+  --ring-color: #fff;
 }
 .account-head :deep(.account-avatar:not(.figure)) {
   background: var(--violet-dark);

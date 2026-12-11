@@ -35,14 +35,23 @@ const src = computed(() => figureSrc(props.avatar ?? null));
 }
 /* A figure sits on cream so it stays visible on violet; the ring is the brand violet. */
 .account-avatar.figure {
+  position: relative;
   background: var(--surface);
-  border: 2px solid var(--violet);
   overflow: hidden;
 }
 .account-avatar img {
   display: block;
-  width: 86%;
-  height: 86%;
+  width: 100%;
+  height: 100%;
   object-fit: contain;
+}
+/* The ring lies over the picture, so the picture is as large as the circle. */
+.account-avatar.figure::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 var(--ring-width, 2px)
+    var(--ring-color, var(--violet));
 }
 </style>
