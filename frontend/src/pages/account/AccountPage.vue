@@ -1,6 +1,13 @@
 <script setup lang="ts">
 import OfflineHint from "../../offline/OfflineHint.vue";
-import { computed, nextTick, ref, watch } from "vue";
+import {
+  computed,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  watch,
+} from "vue";
 import { useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { useAccountDeletion } from "../../account/useAccountDeletion";
@@ -9,7 +16,8 @@ import AccountAvatar from "../../components/AccountAvatar.vue";
 import { signOutAndLeave } from "../../account/signOut";
 import { useSession, type AccountOutcome } from "../../account/useSession";
 import { alertText, errorText } from "../../i18n";
-import { setNotice } from "../../notice";
+import { setNotice, takeNotice } from "../../notice";
+import { takeAvatarReturn } from "../../account/avatarReturn";
 import { writesBlocked } from "../../offline/offlineStatus";
 
 const { t } = useI18n();
@@ -52,6 +60,20 @@ async function logout(): Promise<void> {
   await signOutAndLeave(router);
   busy.value = false;
 }
+
+// One-off confirmation from the avatar page, gone after 4 s; the focus returns to the button
+// that opened the avatar page (#174).
+const notice = ref(takeNotice());
+let noticeTimer: ReturnType<typeof setTimeout> | undefined;
+const avatarButton = ref<HTMLButtonElement | null>(null);
+onMounted(async () => {
+  if (notice.value) noticeTimer = setTimeout(() => (notice.value = null), 4000);
+  if (takeAvatarReturn()) {
+    await nextTick();
+    avatarButton.value?.focus();
+  }
+});
+onBeforeUnmount(() => clearTimeout(noticeTimer));
 
 function changeAvatar(): void {
   void router.push({ name: "account-avatar" });
@@ -120,6 +142,7 @@ async function confirmDeletion(): Promise<void> {
 <template>
   <div class="account-page">
     <h1>{{ t("pages.account.title") }}</h1>
+    <p v-if="notice" role="status" class="notice">{{ t(notice) }}</p>
     <section class="account-head">
       <AccountAvatar
         :initial="initial"
@@ -136,6 +159,7 @@ async function confirmDeletion(): Promise<void> {
     <section aria-labelledby="settings-heading" class="surface settings">
       <h2 id="settings-heading">{{ t("account.settings") }}</h2>
       <button
+        ref="avatarButton"
         type="button"
         class="row"
         :disabled="writesBlocked"

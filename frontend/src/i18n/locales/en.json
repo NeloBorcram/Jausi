@@ -12,7 +12,9 @@
     "account": "Account",
     "privacy": "Privacy",
     "imprint": "Legal notice",
-    "accountMenu": "Account menu"
+    "accountMenu": "Account menu",
+    "backAccount": "Account",
+    "backAccountLabel": "Back to account"
   },
   "status": {
     "offline": "Offline",
@@ -59,7 +61,7 @@
       "hasAccount": "Already have an account? Sign in"
     },
     "avatar": {
-      "title": "Change avatar"
+      "title": "Choose your avatar"
     },
     "account": {
       "title": "Account"
@@ -97,12 +99,54 @@
     "added": "{name} added"
   },
   "avatar": {
-    "group": "Your avatar",
-    "initial": "Initial",
+    "group": "Avatar",
+    "cancel": "Cancel",
+    "apply": "Apply",
     "saved": "Avatar saved",
-    "offline": "Offline: Changing your avatar isn’t possible right now.",
+    "offline": "Offline: You can pick, but you can only apply it when you’re back online.",
     "failed": "Your avatar couldn’t be saved. Please try again.",
-    "back": "Back to account"
+    "figures": {
+      "moehrchen": {
+        "name": "Möhrchen",
+        "saying": "The star of the family."
+      },
+      "broc": {
+        "name": "Broc",
+        "saying": "Fresh and healthy."
+      },
+      "apfi": {
+        "name": "Apfi",
+        "saying": "Full of energy."
+      },
+      "semmi": {
+        "name": "Semmi",
+        "saying": "The classic snack."
+      },
+      "kaesi": {
+        "name": "Käsi",
+        "saying": "Playful and cozy."
+      },
+      "banani": {
+        "name": "Banani",
+        "saying": "Always on the move."
+      },
+      "brezi": {
+        "name": "Brezi",
+        "saying": "Traditional and freshly baked."
+      },
+      "peri": {
+        "name": "Peri",
+        "saying": "Gentle and juicy."
+      },
+      "beeri": {
+        "name": "Beeri",
+        "saying": "Small but mighty."
+      },
+      "initial": {
+        "name": "Initial",
+        "saying": "Your first letter."
+      }
+    }
   },
   "account": {
     "email": "Email address",
