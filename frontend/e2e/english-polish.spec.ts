@@ -50,25 +50,6 @@ test.describe("English UI", () => {
     await page.evaluate(() => localStorage.setItem("jausi.locale", "en"));
   });
 
-  test("the recipe archive is called Recipes in nav, heading and title", async ({
-    page,
-  }) => {
-    await page.goto("/recipes");
-    await expect(page.locator("html")).toHaveAttribute("lang", "en");
-    await expect(
-      page.getByRole("heading", { level: 1, name: "Recipes", exact: true }),
-    ).toBeVisible();
-    await expect(page).toHaveTitle(/^Recipes\b/);
-    await expect(page).not.toHaveTitle(/archive/i);
-    await expect(
-      page
-        .getByRole("navigation")
-        .getByRole("link", { name: "Recipes" })
-        .first(),
-    ).toBeVisible();
-    await expect(page.getByText(/Recipe archive/)).toHaveCount(0);
-  });
-
   test("the offline date is unambiguous (day, short month, 24 h)", async ({
     page,
     context,

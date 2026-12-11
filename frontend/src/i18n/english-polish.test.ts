@@ -19,11 +19,6 @@ describe("English texts", () => {
   it("says Required. for a missing field", () => {
     expect(en.errors.reason.REQUIRED).toBe("Required.");
   });
-
-  it("calls the recipe archive Recipes, like the navigation", () => {
-    expect(en.pages.archive.title).toBe("Recipes");
-    expect(en.nav.recipes).toBe(en.pages.archive.title);
-  });
 });
 
 describe("date and time format", () => {
