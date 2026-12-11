@@ -2,6 +2,7 @@
 import { ref, useTemplateRef } from "vue";
 import { RouterLink, useRoute, useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
+import mascotUrl from "../../assets/moehrchen-tasche.webp";
 import { afterLoginTarget } from "../../account/returnTo";
 import { useSession } from "../../account/useSession";
 import PasswordInput from "../../components/PasswordInput.vue";
@@ -53,10 +54,21 @@ async function submit(): Promise<void> {
 </script>
 
 <template>
-  <h1>{{ t("pages.login.title") }}</h1>
+  <div class="auth-welcome">
+    <!-- Decorative: the heading below says what the page is. -->
+    <img class="auth-mascot" :src="mascotUrl" alt="" width="320" height="320" />
+    <p class="auth-kicker">{{ t("pages.login.welcome") }}</p>
+    <h1 id="login-title">{{ t("pages.login.title") }}</h1>
+    <p class="auth-subtitle">{{ t("pages.login.subtitle") }}</p>
+  </div>
   <p v-if="notice" role="status">{{ t(notice) }}</p>
   <p v-if="expired" role="status">{{ t("pages.login.expired") }}</p>
-  <form novalidate @submit.prevent="submit">
+  <form
+    class="surface auth-card"
+    aria-labelledby="login-title"
+    novalidate
+    @submit.prevent="submit"
+  >
     <p v-if="formError" role="alert">{{ formError }}</p>
     <p>
       <label for="login-email">{{ t("account.email") }}</label>
@@ -97,7 +109,7 @@ async function submit(): Promise<void> {
       {{ alertText({ kind: "offline" }, "login") }}
     </WriteAlert>
   </form>
-  <p>
+  <p class="auth-switch">
     <RouterLink :to="{ name: 'register' }">
       {{ t("pages.login.noAccount") }}
     </RouterLink>
