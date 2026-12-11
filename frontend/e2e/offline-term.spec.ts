@@ -92,6 +92,12 @@ for (const width of [320, 480, 1280]) {
       await scan(page);
     }
 
+    const nav = page.getByRole("navigation", { name: "Hauptnavigation" });
+    if (await nav.getByRole("link", { name: "Rezepte" }).isVisible()) {
+      await nav.getByRole("link", { name: "Rezepte" }).click();
+    } else {
+      await page.goto("/recipes");
+    }
     await page.getByRole("link", { name: "Reisgericht" }).click();
     expect(new URL(page.url()).pathname).toBe(recipeUrl);
     await expect(
