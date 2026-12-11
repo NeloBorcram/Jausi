@@ -434,9 +434,11 @@ test.describe("keyboard and screen reader", () => {
     const puts = trackAvatarPuts(page);
     await fresh(page);
     // Tab through the page: back, avatar button, one radio, cancel, apply.
-    await page.evaluate(() =>
-      (document.activeElement as HTMLElement | null)?.blur(),
-    );
+    await page.evaluate(() => {
+      (document.activeElement as HTMLElement | null)?.blur();
+      // Tab starts at the top of the page, not behind the radio that had the focus.
+      window.getSelection()?.collapse(document.body, 0);
+    });
     const seen: string[] = [];
     for (let i = 0; i < 25 && !seen.includes("apply"); i++) {
       await page.keyboard.press("Tab");

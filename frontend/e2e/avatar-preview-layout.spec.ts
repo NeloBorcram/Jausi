@@ -206,7 +206,7 @@ for (const width of WIDTHS) {
     }) => {
       await open(page);
       await pickWithMouse(page, "Käsi");
-      const r = await avatarRadio(page, "Käsi").evaluate((el) => {
+      const r = await avatarRadio(page, "Käsi").evaluate((el, VIOLETRGB) => {
         const id = el.getAttribute("id");
         const tile = ((id
           ? document.querySelector(`label[for="${id}"]`)
@@ -238,7 +238,7 @@ for (const width of WIDTHS) {
           cardLeft: card.left,
           cardRight: card.right,
         };
-      });
+      }, VIOLET);
       const frame =
         (r.border === "3px" && r.color === VIOLET) ||
         (r.inset && r.shadowColor);
@@ -353,8 +353,6 @@ for (const width of WIDTHS) {
   });
 }
 
-const VIOLETRGB = VIOLET;
-
 test.describe("200 % text", () => {
   for (const lang of ["de", "en"] as const) {
     test(`320 px with doubled font size (640x360 zoom equivalent): no scroll, wraps, 3 columns, buttons stacked (${lang})`, async ({
@@ -362,9 +360,13 @@ test.describe("200 % text", () => {
     }) => {
       await page.setViewportSize({ width: 320, height: 568 });
       await open(page, lang);
-      await page.addStyleTag({
-        content: "html { font-size: 200% !important; }",
-      });
+      await page.evaluate(() =>
+        document.documentElement.style.setProperty(
+          "font-size",
+          "200%",
+          "important",
+        ),
+      );
       await pickWithMouse(page, AVATAR_CHOICES[6][lang][0]); // longest saying
       await noHorizontalScroll(page, "200 %");
 
