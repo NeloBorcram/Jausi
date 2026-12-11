@@ -604,9 +604,10 @@ button:disabled {
     0 0 0 1px #ece4ee,
     var(--shadow-card);
 }
+/* One 16 px line, so an error below the hint stays within 16 px of the field. */
 .auth-card small {
-  margin-bottom: var(--space-1);
   font-size: 1rem;
+  line-height: 1;
   color: var(--text-muted);
 }
 .auth-card button[type="submit"] {

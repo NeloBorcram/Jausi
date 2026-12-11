@@ -84,8 +84,6 @@ async function submit(): Promise<void> {
     </p>
     <p>
       <label for="register-password">{{ t("account.password") }}</label>
-      <!-- Above the field, so an error sits right under the field (#172). -->
-      <small id="register-password-hint">{{ t("account.passwordHint") }}</small>
       <PasswordInput
         id="register-password"
         ref="passwordField"
@@ -98,6 +96,7 @@ async function submit(): Promise<void> {
         aria-describedby="register-password-hint register-password-error"
         :aria-invalid="fieldErrors.password ? 'true' : undefined"
       />
+      <small id="register-password-hint">{{ t("account.passwordHint") }}</small>
       <span
         v-if="fieldErrors.password"
         id="register-password-error"
