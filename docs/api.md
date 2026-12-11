@@ -7,7 +7,7 @@
 
 ## Grundregeln
 
-- **REST mit JSON** über HTTPS, alle Pfade unter `/api`. Felder in camelCase wie im Datenmodell, Texte in UTF-8.
+- **REST mit JSON** über HTTPS, alle Pfade unter `/api`. Felder in camelCase, Texte in UTF-8.
 - **Anmeldung über ein Sitzungscookie** aus dem Anmeldebaustein des Frameworks: `HttpOnly`, `Secure`, `SameSite=Lax`, gültig 30 Minuten nach der letzten Nutzung, auch über das Schließen des Browsers hinaus (US-24 AK 4). Ändernde Anfragen schützt der CSRF-Mechanismus des Frameworks. Jausi setzt **nur technisch notwendige Cookies**: das Sitzungscookie und, falls der CSRF-Mechanismus eines braucht, dessen Cookie. Tracking oder Werbung gibt es nicht (NFR-06).
 - **E-Mail-Adresse:** Registrierung und Anmeldung normalisieren sie gleich ([Datenmodell](datenmodell.md#entitäten)).
 - **Ohne Anmeldung** erreichbar sind nur Registrierung und Anmeldung, dazu die Seiten Datenschutzerklärung und Impressum (US-31), die die Web-App ausliefert. Alle anderen Endpunkte antworten ohne gültige Sitzung mit `401`.
@@ -55,6 +55,7 @@ Format und Codes stehen in der Spezifikation. Die API liefert nur Codes (`code`,
 | US-19 | `DELETE /api/recipes/{id}` | `Recipe`, `RecipeIngredient` |
 | US-23 | `POST /api/account` | `Account` |
 | US-24 | `POST`, `GET`, `DELETE /api/session` | `Account`, Sitzung des Frameworks |
+| #174 | `PUT /api/account/avatar` | `Account` |
 | US-26 | `DELETE /api/account` | `Account` mit allen abhängigen Daten und Sitzungen |
 | US-30 | kein eigener Endpunkt: lokale Kopie aus `GET /api/pantry` und `GET /api/recipes` | lokal im Browser |
 | US-31 | kein Endpunkt: statische Seiten der Web-App | – |

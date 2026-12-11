@@ -53,6 +53,14 @@ class AccountService {
         accounts.findByIdForUpdate(account.getId()).ifPresent(accounts::delete);
     }
 
+    /** Sets the avatar of the account (null = initial); the code must already be validated. */
+    @Transactional
+    Account chooseAvatar(Long accountId, String avatar) {
+        Account account = accounts.findByIdForUpdate(accountId).orElseThrow();
+        account.setAvatar(avatar);
+        return accounts.saveAndFlush(account);
+    }
+
     /** Removes all sessions of the principal (the account's e-mail). */
     void endSessions(String email) {
         sessions.findByPrincipalName(email).keySet().forEach(sessions::deleteById);

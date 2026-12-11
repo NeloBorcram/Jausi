@@ -22,6 +22,14 @@ public class Account {
     @Column(name = "password_hash", nullable = false)
     private String passwordHash;
 
+    /** Mascot figure code (see {@link #AVATARS}); null shows the initial. */
+    @Column
+    private String avatar;
+
+    /** The allowed avatar codes (api/openapi.yaml, schema Avatar). */
+    public static final java.util.Set<String> AVATARS = java.util.Set.of(
+        "moehrchen", "apfi", "banani", "beeri", "brezi", "broc", "kaesi", "peri", "semmi");
+
     protected Account() {
     }
 
@@ -42,6 +50,14 @@ public class Account {
 
     public String getEmail() {
         return email;
+    }
+
+    public String getAvatar() {
+        return avatar;
+    }
+
+    public void setAvatar(String avatar) {
+        this.avatar = avatar;
     }
 
     public String getPasswordHash() {
