@@ -5,13 +5,13 @@ import { errorText, i18n } from "../i18n";
 import { useArchiveMatching, useRecipeMatching } from "../matching/useMatching";
 import { usePantry } from "../pantry/usePantry";
 import { EIERREIS, TOMATENREIS, apiError, ok } from "../recipes/testData";
-import { useRecipeArchive } from "../recipes/useRecipeArchive";
 import { useRecipeDetail } from "../recipes/useRecipeDetail";
 import { useRecipeForm } from "../recipes/useRecipeForm";
 import {
   readPantry,
   readRecipes,
   registerOfflineCleanup,
+  saveRecipes,
   setOfflineStorage,
 } from "./offlineCache";
 import { memoryStorage, throwingStorage } from "./testStorage";
@@ -200,14 +200,17 @@ describe("US-30 AK 1 archive offline", () => {
   });
 
   it("shows the archive of the last connection and the time of that load", async () => {
-    await useRecipeArchive().load();
+    await useArchiveMatching().load();
     goOffline();
-    const archive = useRecipeArchive();
+    const archive = useArchiveMatching();
 
     await archive.load();
 
-    expect(archive.recipes.value).toEqual([EIERREIS, TOMATENREIS]);
-    expect(archive.isEmpty.value).toBe(false);
+    expect(archive.items.value.map((m) => m.recipe)).toEqual([
+      EIERREIS,
+      TOMATENREIS,
+    ]);
+    expect(archive.archiveEmpty.value).toBe(false);
     expect(archive.failure.value).toBeNull();
     expect(archive.loading.value).toBe(false);
     expect(archive.offlineSince.value).toEqual(LOAD_TIME);
@@ -215,28 +218,28 @@ describe("US-30 AK 1 archive offline", () => {
 
   it("an empty archive of the last connection is shown as empty", async () => {
     server.recipes = [];
-    await useRecipeArchive().load();
+    await useArchiveMatching().load();
     goOffline();
-    const archive = useRecipeArchive();
+    const archive = useArchiveMatching();
 
     await archive.load();
 
-    expect(archive.isEmpty.value).toBe(true);
+    expect(archive.archiveEmpty.value).toBe(true);
     expect(archive.failure.value).toBeNull();
   });
 
   it("a successful load refreshes the copy", async () => {
-    await useRecipeArchive().load();
+    await useArchiveMatching().load();
     vi.setSystemTime(LATER);
     server.recipes = [TOMATENREIS];
-    await useRecipeArchive().load();
+    await useArchiveMatching().load();
 
     expect(readRecipes()?.data).toEqual([TOMATENREIS]);
     expect(readRecipes()?.savedAt).toEqual(LATER);
   });
 
   it("offlineSince is null while the data is live", async () => {
-    const archive = useRecipeArchive();
+    const archive = useArchiveMatching();
 
     await archive.load();
 
@@ -245,7 +248,7 @@ describe("US-30 AK 1 archive offline", () => {
 
   it("no copy yet: the offline failure stays as before", async () => {
     goOffline();
-    const archive = useRecipeArchive();
+    const archive = useArchiveMatching();
 
     await archive.load();
 
@@ -255,9 +258,9 @@ describe("US-30 AK 1 archive offline", () => {
 
   it("works without any storage: offline then fails as before", async () => {
     setOfflineStorage(null);
-    await useRecipeArchive().load();
+    await useArchiveMatching().load();
     goOffline();
-    const archive = useRecipeArchive();
+    const archive = useArchiveMatching();
 
     await archive.load();
 
@@ -271,7 +274,7 @@ describe("US-30 AK 1 recipe detail offline", () => {
   });
 
   it("shows the recipe from the stored archive, with ingredients, quantities and instructions", async () => {
-    await useRecipeArchive().load();
+    await useArchiveMatching().load();
     goOffline();
     const detail = useRecipeDetail(7);
 
@@ -283,7 +286,7 @@ describe("US-30 AK 1 recipe detail offline", () => {
   });
 
   it("a recipe that is not in the stored archive is an offline failure", async () => {
-    await useRecipeArchive().load();
+    await useArchiveMatching().load();
     goOffline();
     const detail = useRecipeDetail(99);
 
@@ -357,7 +360,7 @@ describe("US-30 AK 1 matching offline", () => {
   it("archive matching offlineSince is the older of the two copies", async () => {
     await usePantry().load();
     vi.setSystemTime(LATER);
-    await useRecipeArchive().load();
+    saveRecipes(server.recipes, new Date());
     vi.setSystemTime(new Date("2026-12-04T09:00:00Z"));
     server.online = false;
     const matching = useArchiveMatching();
@@ -368,7 +371,7 @@ describe("US-30 AK 1 matching offline", () => {
   });
 
   it("archive matching without a stored pantry claims nothing about missing ingredients", async () => {
-    await useRecipeArchive().load();
+    saveRecipes(server.recipes, new Date());
     goOffline();
     const matching = useArchiveMatching();
 
@@ -474,7 +477,7 @@ describe("US-30 AK 2 nothing can be changed offline", () => {
   });
 
   it("deleting a recipe fails as offline and leaves the copy unchanged", async () => {
-    await useRecipeArchive().load();
+    await useArchiveMatching().load();
     goOffline();
     const detail = useRecipeDetail(7);
     await detail.load();
@@ -490,7 +493,7 @@ describe("US-30 AK 2 nothing can be changed offline", () => {
   });
 
   it("creating a recipe fails as offline, keeps the input and leaves the copy unchanged", async () => {
-    await useRecipeArchive().load();
+    await useArchiveMatching().load();
     goOffline();
     const copyBefore = JSON.stringify([...storage.data.entries()]);
     const form = useRecipeForm();
@@ -508,7 +511,7 @@ describe("US-30 AK 2 nothing can be changed offline", () => {
   });
 
   it("editing a recipe fails as offline and leaves the copy unchanged", async () => {
-    await useRecipeArchive().load();
+    await useArchiveMatching().load();
     goOffline();
     const copyBefore = JSON.stringify([...storage.data.entries()]);
     const form = useRecipeForm(7);
@@ -542,12 +545,12 @@ describe("US-30 AK 3 offline after signing out shows nothing", () => {
   it("after clearSession() the offline pantry, archive, detail and matching have no data", async () => {
     await useArchiveMatching().load();
     await usePantry().load();
-    await useRecipeArchive().load();
+    await useArchiveMatching().load();
     clearSession();
     goOffline();
 
     const pantry = usePantry();
-    const archive = useRecipeArchive();
+    const archive = useArchiveMatching();
     const detail = useRecipeDetail(7);
     const matching = useArchiveMatching();
     await Promise.all([
@@ -559,7 +562,7 @@ describe("US-30 AK 3 offline after signing out shows nothing", () => {
 
     expect(pantry.items.value).toEqual([]);
     expect(pantry.failure.value).toEqual({ kind: "offline" });
-    expect(archive.recipes.value).toEqual([]);
+    expect(archive.items.value.map((m) => m.recipe)).toEqual([]);
     expect(archive.failure.value).toEqual({ kind: "offline" });
     expect(detail.recipe.value).toBeNull();
     expect(detail.failure.value).toEqual({ kind: "offline" });

@@ -59,7 +59,7 @@ Workflow [app-ci.yml](../.github/workflows/app-ci.yml), bei jedem Pull Request u
 | US-03 Zutat entfernen | 1–2 | BE `PantryTest.us03*`; FE `usePantry.test.ts`; E2E `acceptance.spec` › US-03 AK 2, `ux-pantry.spec` | ✅ |
 | US-13 Zutatenvorschläge | 1–4 | BE `IngredientSuggestionTest.ak1…, ak3…, ak4…`; FE `components/useIngredientSuggestions.test.ts` (AK 2 nur FE); E2E `ux-forms.spec` › Enter | ✅ |
 | US-04 Rezept anlegen | 1–4 | BE `RecipeCreateTest.ak1…ak4`; FE `recipes/useRecipeForm.test.ts`; E2E `recipes.spec`, `ux-forms.spec` | ✅ |
-| US-05 Archiv, Rezept öffnen | 1–3 | BE `RecipeArchiveTest`; FE `useRecipeArchive.test.ts`, `useRecipeDetail.test.ts`; E2E `acceptance.spec` › US-05 AK 3, `ux-matching.spec`, `ux-status.spec` | ✅ |
+| US-05 Archiv, Rezept öffnen | 1–3 | BE `RecipeArchiveTest`; FE `useMatching.test.ts`, `useRecipeDetail.test.ts`; E2E `acceptance.spec` › US-05 AK 3, `ux-matching.spec`, `ux-status.spec` | ✅ |
 | US-06 Rezept bearbeiten | 1–3 | BE `RecipeEditTest`; FE `useRecipeForm.test.ts`; E2E `recipes.spec` | ✅ |
 | US-19 Rezept löschen | 1–3 | BE `RecipeDeleteTest`; FE `useRecipeDetail.test.ts`; E2E `acceptance.spec` › US-19 AK 1, `ux-matching.spec` | ✅ |
 | US-32 Ungespeicherte Änderungen | 1 | FE `recipes/useRecipeFormUx.test.ts`; E2E `ux-forms.spec` | ✅ |

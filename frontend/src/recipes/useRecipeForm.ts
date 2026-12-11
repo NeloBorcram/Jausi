@@ -22,7 +22,7 @@ import { isUnreachable } from "../offline/offlineCache";
 import { storeRecipeInCopy } from "../offline/offlinePreload";
 import { fieldErrorText } from "../i18n";
 import type { Ingredient } from "../components/useIngredientSuggestions";
-import { toFailure, type Failure } from "./useRecipeArchive";
+import { toFailure, type Failure } from "./failure";
 import type { Recipe, RecipeInput } from "./types";
 
 /** Most ingredients one recipe may have (api/openapi.yaml, maxItems). */
