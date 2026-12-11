@@ -31,9 +31,17 @@ export async function applyUpdate(): Promise<void> {
   await updateSW?.(true);
 }
 
-/** Hides the notice; the new version loads with the next visit. */
-export function dismiss(): void {
+/**
+ * Hides the notice; the new version loads with the next visit. Focus returns to returnTo
+ * if it is still on the page, else to <main>, so it never falls back to the body.
+ */
+export function dismiss(returnTo: HTMLElement | null = null): void {
   needRefresh.value = false;
+  if (typeof document === "undefined") return;
+  const target = returnTo?.isConnected
+    ? returnTo
+    : document.querySelector<HTMLElement>("main");
+  target?.focus();
 }
 
 /** Test helper: back to the state before registration. */
