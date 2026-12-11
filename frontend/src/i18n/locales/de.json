@@ -173,7 +173,7 @@
     "allPresentSummary": "Alles da – Mengen nicht geprüft",
     "missingSummary": "{count} Zutat fehlt | {count} Zutaten fehlen",
     "allThere": "alles da",
-    "allThereBadge": "✓ alles da",
+    "allThereBadge": "alles da",
     "missingCount": "{count} fehlt | {count} fehlen",
     "missingIngredients": "Fehlende Zutaten"
   },

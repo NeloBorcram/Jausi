@@ -116,8 +116,8 @@
       "missingMore": "+{count}",
       "filterLabel": "Filter recipes",
       "filterAll": "All ({count})",
-      "filterFull": "Have everything ({count})",
-      "filterFullNoCount": "Have everything",
+      "filterFull": "Can cook ({count})",
+      "filterFullNoCount": "Can cook",
       "clearFilter": "Clear filter",
       "loading": "Loading …"
     },
@@ -173,7 +173,7 @@
     "allPresentSummary": "Have everything – quantities not checked",
     "missingSummary": "{count} ingredient missing | {count} ingredients missing",
     "allThere": "have everything",
-    "allThereBadge": "✓ have everything",
+    "allThereBadge": "can cook",
     "missingCount": "{count} missing | {count} missing",
     "missingIngredients": "Missing ingredients"
   },
