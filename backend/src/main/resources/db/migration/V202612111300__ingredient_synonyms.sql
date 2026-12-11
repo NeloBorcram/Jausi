@@ -16,6 +16,7 @@ insert into ingredient_synonym (ingredient_id, language, term) values
     (7, 'de', 'Möhre'),
     (7, 'de', 'Mohrrübe'),
     (11, 'de', 'Aubergine'),
+    (14, 'de', 'Blumenkohl'),
     (15, 'de', 'Rosenkohl'),
     (16, 'de', 'Weißkohl'),
     (17, 'de', 'Rotkohl'),

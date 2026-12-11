@@ -27,7 +27,8 @@ public class IngredientCatalog {
     }
 
     /**
-     * Ingredient suggestions (US-13): all ingredients whose name or a synonym (#197) contains the text,
+     * Ingredient suggestions (US-13): all ingredients whose name contains the text or one of whose synonyms (#197) starts with it
+     * or has a word starting with it,
      * ignoring case, ranked by the best matching term as exact term, term starting with the text, a
      * later word starting with it, any other match; each tier in alphabetical order by name. Each
      * ingredient appears once under its catalog name. Names, synonyms, search and order follow the language.
@@ -60,7 +61,7 @@ public class IngredientCatalog {
         for (Ingredient ingredient : ingredients.findAll()) {
             int best = rankOrMiss(ingredient.getName(language), needle);
             for (String synonym : terms.getOrDefault(ingredient.getId(), List.of())) {
-                best = Math.min(best, rankOrMiss(synonym, needle));
+                best = Math.min(best, synonymRank(synonym, needle));
             }
             if (best < NO_MATCH) {
                 ranks.put(ingredient, best);
@@ -76,6 +77,12 @@ public class IngredientCatalog {
         return synonyms.findByLanguage(language.tag()).stream()
             .collect(Collectors.groupingBy(IngredientSynonym::getIngredientId,
                 Collectors.mapping(IngredientSynonym::getTerm, Collectors.toList())));
+    }
+
+    /** A synonym counts only when the text starts it or one of its words (rank 0 to 2), never inside a word. */
+    private static int synonymRank(String synonym, String needle) {
+        int rank = rankOrMiss(synonym, needle);
+        return rank <= 2 ? rank : NO_MATCH;
     }
 
     private static int rankOrMiss(String term, String needle) {
