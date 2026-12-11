@@ -44,11 +44,15 @@
   "pages": {
     "login": {
       "title": "Anmelden",
+      "welcome": "Willkommen zurück",
+      "subtitle": "Melde dich an und plane deine Jause.",
       "noAccount": "Noch kein Konto? Jetzt anlegen",
       "expired": "Du wurdest abgemeldet, bitte melde dich neu an."
     },
     "register": {
       "title": "Konto anlegen",
+      "welcome": "Willkommen bei Jausi",
+      "subtitle": "Schnell angelegt – dann weißt du, was du kochen kannst.",
       "privacyLink": "Welche Daten speichert Jausi? Zur Datenschutzerklärung",
       "hasAccount": "Schon ein Konto? Jetzt anmelden"
     },

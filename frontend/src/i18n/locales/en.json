@@ -44,11 +44,15 @@
   "pages": {
     "login": {
       "title": "Sign in",
+      "welcome": "Welcome back",
+      "subtitle": "Sign in to plan your meals.",
       "noAccount": "No account yet? Create one",
       "expired": "You were signed out. Please sign in again."
     },
     "register": {
       "title": "Create account",
+      "welcome": "Welcome to Jausi",
+      "subtitle": "Quick to set up – then see what you can cook.",
       "privacyLink": "What data does Jausi store? Read the privacy policy",
       "hasAccount": "Already have an account? Sign in"
     },

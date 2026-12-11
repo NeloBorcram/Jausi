@@ -570,3 +570,56 @@ button:disabled {
 .ingredient-hint:empty {
   display: none;
 }
+/* Login and registration in style B (#172 part 2): Möhrchen, welcome lines, one card. */
+.auth-welcome {
+  text-align: center;
+}
+.auth-mascot {
+  display: block;
+  /* 100 px at 320 wide, 120 px at 390, at most 150 px. */
+  width: auto;
+  height: clamp(100px, calc(100px + (100vw - 320px) * 0.2857), 150px);
+  margin: 0 auto var(--space-2);
+}
+.auth-kicker {
+  margin: 0;
+  color: var(--violet);
+  font-weight: 600;
+}
+.auth-welcome h1 {
+  margin: var(--space-1) 0;
+}
+.auth-subtitle {
+  margin: 0 0 var(--space-3);
+  color: var(--text-muted);
+}
+.auth-card {
+  width: 100%;
+  max-width: 400px;
+  margin: 0 auto;
+  padding: 18px;
+}
+.auth-card small {
+  font-size: 1rem;
+  color: var(--text-muted);
+}
+.auth-card button[type="submit"] {
+  width: 100%;
+  min-height: 48px;
+  margin: 0;
+  border-radius: 999px;
+}
+.auth-card [role="alert"] {
+  display: block;
+}
+.auth-switch {
+  text-align: center;
+}
+@media (min-width: 30rem) {
+  .auth-mascot {
+    margin-top: var(--space-4);
+  }
+  .auth-card {
+    padding: 22px;
+  }
+}

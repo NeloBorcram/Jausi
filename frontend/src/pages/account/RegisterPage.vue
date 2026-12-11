@@ -2,6 +2,7 @@
 import { ref, useTemplateRef } from "vue";
 import { RouterLink, useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
+import mascotUrl from "../../assets/moehrchen-tasche.webp";
 import { useSession } from "../../account/useSession";
 import PasswordInput from "../../components/PasswordInput.vue";
 import WriteAlert from "../../components/WriteAlert.vue";
@@ -44,8 +45,19 @@ async function submit(): Promise<void> {
 </script>
 
 <template>
-  <h1>{{ t("pages.register.title") }}</h1>
-  <form novalidate @submit.prevent="submit">
+  <div class="auth-welcome">
+    <!-- Decorative: the heading below says what the page is. -->
+    <img class="auth-mascot" :src="mascotUrl" alt="" width="320" height="320" />
+    <p class="auth-kicker">{{ t("pages.register.welcome") }}</p>
+    <h1 id="register-title">{{ t("pages.register.title") }}</h1>
+    <p class="auth-subtitle">{{ t("pages.register.subtitle") }}</p>
+  </div>
+  <form
+    class="surface auth-card"
+    aria-labelledby="register-title"
+    novalidate
+    @submit.prevent="submit"
+  >
     <p v-if="formError" role="alert">{{ formError }}</p>
     <p>
       <label for="register-email">{{ t("account.email") }}</label>
@@ -84,7 +96,6 @@ async function submit(): Promise<void> {
         aria-describedby="register-password-hint register-password-error"
         :aria-invalid="fieldErrors.password ? 'true' : undefined"
       />
-      <small id="register-password-hint">{{ t("account.passwordHint") }}</small>
       <span
         v-if="fieldErrors.password"
         id="register-password-error"
@@ -92,6 +103,8 @@ async function submit(): Promise<void> {
       >
         {{ t(`errors.reason.${fieldErrors.password}`) }}
       </span>
+      <!-- Below the error, so the error sits right under the field (#172). -->
+      <small id="register-password-hint">{{ t("account.passwordHint") }}</small>
     </p>
     <p>
       <RouterLink :to="{ name: 'privacy' }">
@@ -103,7 +116,7 @@ async function submit(): Promise<void> {
       {{ alertText({ kind: "offline" }, "register") }}
     </WriteAlert>
   </form>
-  <p>
+  <p class="auth-switch">
     <RouterLink :to="{ name: 'login' }">
       {{ t("pages.register.hasAccount") }}
     </RouterLink>
