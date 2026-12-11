@@ -38,7 +38,8 @@ Zu klären ist, in welcher Sprache Code und Kommentare stehen und wie die Oberfl
 - Startsprache: die gespeicherte Wahl, sonst die erste unterstützte Browsersprache, sonst Deutsch. Der Umschalter „Deutsch | English“ steht unter dem Formular auf Anmelden und Registrieren; `<html lang>` wechselt mit (#180).
 - Die API liefert keine Texte für Nutzer, nur Codes: Fehlercode, Feld und Grund ([openapi.yaml](../../api/openapi.yaml)). Die Oberfläche übersetzt sie.
 - Datum und Zahlen formatiert die Oberfläche mit `Intl` nach der gewählten Sprache.
-- Der Zutatenkatalog bleibt im MVP einsprachig deutsch. Weitere Sprachen kämen später über eine Übersetzungstabelle je Zutat; die IDs bleiben dafür stabil.
+- Der Zutatenkatalog ist zweisprachig: Jede Zutat hat neben `name` den englischen Namen in der Spalte `name_en`, gepflegt in [ingredients.csv](../../data/seed/ingredients.csv). Eine Übersetzungstabelle je Zutat lohnt sich für zwei Sprachen und rund 220 Einträge nicht; eine dritte Sprache wäre eine weitere Spalte.
+- Die Oberfläche schickt ihre Sprache als `Accept-Language`. Die API liefert Zutatennamen, Suche und Sortierung in dieser Sprache, sonst Deutsch, und antwortet mit `Content-Language` und `Vary: Accept-Language`. Rezeptnamen und Anleitungen bleiben, wie eingegeben.
 - Datenschutzerklärung und Impressum liegen je Sprache als eigene Datei (`privacy.en.md`, `imprint.en.md`). **Beide Fassungen müssen vor einer echten Veröffentlichung von einer Rechtsexpertin oder einem Rechtsexperten geprüft und freigegeben werden** ([Implementierung](../implementation.md#azure-und-releases)).
 
 ## Folgen
@@ -54,4 +55,4 @@ Geplant: Im Code gibt es keine deutschen Bezeichner außer in Testdaten und Spra
 
 ## Erneute Prüfung und Referenzen
 
-Neu bewerten, wenn der Katalog übersetzt werden soll oder sich das Team ändert. [vue-i18n](https://vue-i18n.intlify.dev/), [ADR-0005](0005-offline-lesen-und-matching-im-client.md).
+Neu bewerten, wenn eine dritte Sprache kommt oder sich das Team ändert. [vue-i18n](https://vue-i18n.intlify.dev/), [ADR-0005](0005-offline-lesen-und-matching-im-client.md).

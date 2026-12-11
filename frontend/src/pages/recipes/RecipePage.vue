@@ -13,7 +13,7 @@ import {
 } from "../../offline/offlineStatus";
 import { useRecipeDetail } from "../../recipes/useRecipeDetail";
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const router = useRouter();
 const id = Number(useRoute().params.id);
 const {
@@ -47,6 +47,8 @@ async function loadAll(): Promise<void> {
   await Promise.all([load(), matching.load()]);
 }
 onMounted(loadAll);
+// Catalog names come in the UI language: reload them after a language switch (#180).
+watch(locale, () => void loadAll());
 // Back online: reload, so the banner and the recipe follow the connection (US-30).
 onUnmounted(onReconnect(loadAll));
 

@@ -1,5 +1,13 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, onUnmounted, ref, useId } from "vue";
+import {
+  computed,
+  nextTick,
+  onMounted,
+  onUnmounted,
+  ref,
+  useId,
+  watch,
+} from "vue";
 import { useI18n } from "vue-i18n";
 import IngredientInput from "../../components/IngredientInput.vue";
 import TrashIcon from "../../components/TrashIcon.vue";
@@ -13,7 +21,7 @@ import {
 import { groupByLetter } from "../../pantry/groupByLetter";
 import { usePantry, type PantryItem } from "../../pantry/usePantry";
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const {
   items,
   loaded,
@@ -32,6 +40,8 @@ const {
 useOfflineCopy(() => offlineSince.value);
 
 onMounted(load);
+// Catalog names come in the UI language: reload them after a language switch (#180).
+watch(locale, () => void load());
 // Back online: reload, so the banner and the list follow the connection (US-30).
 onUnmounted(onReconnect(load));
 

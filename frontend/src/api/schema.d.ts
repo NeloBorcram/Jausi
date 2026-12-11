@@ -226,7 +226,7 @@ export interface paths {
     };
     /**
      * Ingredient suggestions from the catalog
-     * @description Ingredients whose name contains the search text, case-insensitive, ranked: the exact name first, then names starting with the text, then names with a later word starting with it, then all other matches; within each group alphabetical. Every match is returned. Without or with an empty search text the whole catalog is returned, sorted alphabetically. An empty list makes the web app show "ingredient not in catalog".
+     * @description Ingredients whose name in the requested language contains the search text, case-insensitive, ranked: the exact name first, then names starting with the text, then names with a later word starting with it, then all other matches; within each group alphabetical. Every match is returned. Without or with an empty search text the whole catalog is returned, sorted alphabetically. An empty list makes the web app show "ingredient not in catalog".
      */
     get: {
       parameters: {
@@ -234,7 +234,13 @@ export interface paths {
           /** @example eis */
           search?: string;
         };
-        header?: never;
+        header?: {
+          /**
+           * @description Language of the catalog names (ADR-0006). The first supported entry wins, quality values are ignored. Supported are de and en, also with region (en-GB); missing or unsupported means de. Recipe names and instructions stay as entered.
+           * @example en
+           */
+          "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+        };
         path?: never;
         cookie?: never;
       };
@@ -243,6 +249,8 @@ export interface paths {
         /** @description Matching ingredients. */
         200: {
           headers: {
+            "Content-Language": components["headers"]["ContentLanguage"];
+            Vary: components["headers"]["VaryLanguage"];
             [name: string]: unknown;
           };
           content: {
@@ -283,15 +291,23 @@ export interface paths {
     get: {
       parameters: {
         query?: never;
-        header?: never;
+        header?: {
+          /**
+           * @description Language of the catalog names (ADR-0006). The first supported entry wins, quality values are ignored. Supported are de and en, also with region (en-GB); missing or unsupported means de. Recipe names and instructions stay as entered.
+           * @example en
+           */
+          "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+        };
         path?: never;
         cookie?: never;
       };
       requestBody?: never;
       responses: {
-        /** @description Pantry items, sorted alphabetically. */
+        /** @description Pantry items, sorted alphabetically in the requested language. */
         200: {
           headers: {
+            "Content-Language": components["headers"]["ContentLanguage"];
+            Vary: components["headers"]["VaryLanguage"];
             [name: string]: unknown;
           };
           content: {
@@ -393,7 +409,13 @@ export interface paths {
     get: {
       parameters: {
         query?: never;
-        header?: never;
+        header?: {
+          /**
+           * @description Language of the catalog names (ADR-0006). The first supported entry wins, quality values are ignored. Supported are de and en, also with region (en-GB); missing or unsupported means de. Recipe names and instructions stay as entered.
+           * @example en
+           */
+          "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+        };
         path?: never;
         cookie?: never;
       };
@@ -402,6 +424,8 @@ export interface paths {
         /** @description All recipes of the account with ingredients and instructions, sorted alphabetically. The web app computes the matching from them and keeps them as a local copy (ADR-0005, US-30). */
         200: {
           headers: {
+            "Content-Language": components["headers"]["ContentLanguage"];
+            Vary: components["headers"]["VaryLanguage"];
             [name: string]: unknown;
           };
           content: {
@@ -476,7 +500,13 @@ export interface paths {
     get: {
       parameters: {
         query?: never;
-        header?: never;
+        header?: {
+          /**
+           * @description Language of the catalog names (ADR-0006). The first supported entry wins, quality values are ignored. Supported are de and en, also with region (en-GB); missing or unsupported means de. Recipe names and instructions stay as entered.
+           * @example en
+           */
+          "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+        };
         path: {
           id: components["parameters"]["RecipeId"];
         };
@@ -487,6 +517,8 @@ export interface paths {
         /** @description Recipe with all details; the web app computes missing ingredients (ADR-0005). */
         200: {
           headers: {
+            "Content-Language": components["headers"]["ContentLanguage"];
+            Vary: components["headers"]["VaryLanguage"];
             [name: string]: unknown;
           };
           content: {
@@ -587,7 +619,7 @@ export interface components {
     };
     Ingredient: {
       id: number;
-      /** @description Catalog name in the catalog language (German in the MVP) */
+      /** @description Catalog name in the requested language (Accept-Language) */
       name: string;
     };
     PantryItem: {
@@ -722,6 +754,11 @@ export interface components {
     };
   };
   parameters: {
+    /**
+     * @description Language of the catalog names (ADR-0006). The first supported entry wins, quality values are ignored. Supported are de and en, also with region (en-GB); missing or unsupported means de. Recipe names and instructions stay as entered.
+     * @example en
+     */
+    AcceptLanguage: string;
     IngredientId: number;
     RecipeId: number;
   };
@@ -729,6 +766,10 @@ export interface components {
   headers: {
     /** @description Sets the session cookie. */
     SessionCookie: string;
+    /** @description Language of the catalog names in the response (ADR-0006). */
+    ContentLanguage: "de" | "en";
+    /** @description The response depends on Accept-Language; caches keep one copy per language. */
+    VaryLanguage: string;
   };
   pathItems: never;
 }
