@@ -142,11 +142,10 @@ a {
 }
 /* Phones: the main navigation is a bottom bar. */
 @media (max-width: 1023.98px) {
-  /* One line with badge, language button and avatar down to 320 px (#199). */
+  /* Room for badge, language button and avatar on one line down to 320 px (#199). */
   .app-header {
     --header-edge: 0.75rem;
     --header-gap: var(--space-2);
-    flex-wrap: nowrap;
   }
   .main-nav--bar {
     position: fixed;
