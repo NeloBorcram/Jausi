@@ -781,3 +781,8 @@ section.recipe-card {
   min-width: 0;
   overflow-wrap: break-word;
 }
+
+/* A confirmation that timed out keeps its space: the content below must not jump. */
+.notice.gone {
+  visibility: hidden;
+}
