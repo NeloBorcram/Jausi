@@ -71,6 +71,10 @@ function close(): void {
 .update-banner > span {
   flex: 1;
 }
+/* No global button margin: the height stays exactly --update-banner-height. */
+.update-banner > button {
+  margin: 0;
+}
 .update-banner__close {
   display: inline-flex;
   align-items: center;
