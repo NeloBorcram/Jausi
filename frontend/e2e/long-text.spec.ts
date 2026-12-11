@@ -21,7 +21,9 @@ async function createRecipe(
   await page.getByLabel("Name", { exact: true }).fill(name);
   await addIngredient(page, ingredient);
   if (quantity) await page.getByLabel(`Menge für ${ingredient}`).fill(quantity);
-  await page.getByLabel("Zubereitung").fill("Kochen.");
+  await page
+    .getByRole("textbox", { name: "Zubereitung", exact: true })
+    .fill("Kochen.");
   await page.getByRole("button", { name: "Speichern" }).click();
   await expect(page.getByRole("heading", { name, level: 1 })).toBeVisible();
   return new URL(page.url()).pathname;
@@ -172,7 +174,9 @@ for (const viewport of [SMALL, PHONE]) {
       ]) {
         await addIngredient(page, ingredient);
       }
-      await page.getByLabel("Zubereitung").fill("Backen.");
+      await page
+        .getByRole("textbox", { name: "Zubereitung", exact: true })
+        .fill("Backen.");
       await page.getByRole("button", { name: "Speichern" }).click();
       await expect(
         page.getByRole("heading", { name: "Brot", level: 1 }),
@@ -209,7 +213,9 @@ test.describe("recipe form at 320px", () => {
     await expectNoSideScroll(page, "recipe create");
 
     await page.getByLabel("Name", { exact: true }).fill("Brot");
-    await page.getByLabel("Zubereitung").fill("Backen.");
+    await page
+      .getByRole("textbox", { name: "Zubereitung", exact: true })
+      .fill("Backen.");
     await page.getByRole("button", { name: "Speichern" }).click();
     await page.getByRole("link", { name: "Bearbeiten" }).click();
     await expect(page.getByLabel("Menge für Roggenmehl")).toBeVisible();

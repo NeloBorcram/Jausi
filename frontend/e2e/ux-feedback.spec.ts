@@ -13,7 +13,9 @@ async function openRecipe(page: Page): Promise<void> {
   await register(page, uniqueEmail());
   await page.goto("/recipes/new");
   await page.getByLabel("Name", { exact: true }).fill("Omelett");
-  await page.getByLabel("Zubereitung").fill("Alles in die Pfanne.");
+  await page
+    .getByRole("textbox", { name: "Zubereitung", exact: true })
+    .fill("Alles in die Pfanne.");
   await addIngredient(page, "Ei");
   await page.getByRole("button", { name: "Speichern" }).click();
   await expect(

@@ -41,7 +41,9 @@ async function fillCreateForm(page: Page): Promise<void> {
   await page.getByLabel("Name", { exact: true }).fill("Eierreis");
   await addIngredient(page, "Reis");
   await expect(removeButton(page, "Reis")).toBeVisible();
-  await page.getByLabel("Zubereitung").fill("Alles in die Pfanne.");
+  await page
+    .getByRole("textbox", { name: "Zubereitung", exact: true })
+    .fill("Alles in die Pfanne.");
 }
 
 async function openEditForm(page: Page): Promise<void> {
@@ -183,7 +185,9 @@ for (const [label, text, expected] of [
     await register(page, uniqueEmail());
     await page.goto("/recipes/new");
     await page.getByLabel("Name", { exact: true }).fill("Eierreis");
-    await page.getByLabel("Zubereitung").fill("Alles in die Pfanne.");
+    await page
+      .getByRole("textbox", { name: "Zubereitung", exact: true })
+      .fill("Alles in die Pfanne.");
     const alerts = page
       .getByRole("group", { name: "Zutaten" })
       .getByRole("alert");

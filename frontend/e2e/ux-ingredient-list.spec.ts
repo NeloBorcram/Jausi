@@ -38,7 +38,9 @@ async function openRecipe(page: Page, lines: Line[]): Promise<void> {
     await addIngredient(page, name);
     if (quantity) await page.getByLabel(`Menge für ${name}`).fill(quantity);
   }
-  await page.getByLabel("Zubereitung").fill("Backen.");
+  await page
+    .getByRole("textbox", { name: "Zubereitung", exact: true })
+    .fill("Backen.");
   await page.getByRole("button", { name: "Speichern" }).click();
   await expect(
     page.getByRole("heading", { name: "Bratapfel", level: 1 }),

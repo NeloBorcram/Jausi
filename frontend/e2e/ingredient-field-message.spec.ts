@@ -17,7 +17,9 @@ async function openForm(page: Page): Promise<void> {
   await register(page, uniqueEmail());
   await page.goto("/recipes/new");
   await page.getByLabel("Name", { exact: true }).fill("Eierreis");
-  await page.getByLabel("Zubereitung").fill("Alles in die Pfanne.");
+  await page
+    .getByRole("textbox", { name: "Zubereitung", exact: true })
+    .fill("Alles in die Pfanne.");
 }
 
 test("unknown text stays unknown after Escape", async ({ page }) => {

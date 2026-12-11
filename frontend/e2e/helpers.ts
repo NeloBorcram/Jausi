@@ -75,9 +75,12 @@ export async function expectTrashButton(button: Locator): Promise<void> {
 }
 
 /** The offline badge in the page header (US-30). */
-export function offlineBadge(page: Page) {
+export function offlineBadge(page: Page, lang: "de" | "en" = "de") {
   return page.getByRole("banner").getByRole("button", {
-    name: "Offline – nur lesen. Erklärung anzeigen",
+    name:
+      lang === "de"
+        ? "Offline – nur lesen. Erklärung anzeigen"
+        : "Offline – read only. Show explanation",
   });
 }
 

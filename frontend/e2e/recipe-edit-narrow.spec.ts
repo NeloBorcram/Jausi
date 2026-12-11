@@ -25,7 +25,9 @@ test("the remove button shares its line with the name or the quantity", async ({
   await page.goto("/recipes/new");
   await page.getByLabel("Name", { exact: true }).fill("Brot");
   for (const name of NAMES) await addIngredient(page, name);
-  await page.getByLabel("Zubereitung").fill("Backen.");
+  await page
+    .getByRole("textbox", { name: "Zubereitung", exact: true })
+    .fill("Backen.");
   await page.getByRole("button", { name: "Speichern" }).click();
   await page.getByRole("link", { name: "Bearbeiten" }).click();
   await expect(page).toHaveURL(/\/edit$/);

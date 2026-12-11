@@ -48,7 +48,9 @@ test("US-19 AK 1: deleting asks for confirmation and cancel keeps the recipe", a
   await page.goto("/recipes/new");
   await page.getByLabel("Name", { exact: true }).fill("Reispfanne");
   await addIngredient(page, "Reis");
-  await page.getByLabel("Zubereitung").fill("Braten.");
+  await page
+    .getByRole("textbox", { name: "Zubereitung", exact: true })
+    .fill("Braten.");
   await page.getByRole("button", { name: "Speichern" }).click();
   await expect(
     page.getByRole("heading", { name: "Reispfanne", level: 1 }),
@@ -75,7 +77,9 @@ test("US-24 AK 1: a second browser context sees the same recipe and pantry item"
   await page.goto("/recipes/new");
   await page.getByLabel("Name", { exact: true }).fill("Tomatensalat");
   await addIngredient(page, "Tomate");
-  await page.getByLabel("Zubereitung").fill("Schneiden.");
+  await page
+    .getByRole("textbox", { name: "Zubereitung", exact: true })
+    .fill("Schneiden.");
   await page.getByRole("button", { name: "Speichern" }).click();
   await expect(
     page.getByRole("heading", { name: "Tomatensalat", level: 1 }),

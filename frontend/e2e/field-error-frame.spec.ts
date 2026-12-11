@@ -23,7 +23,9 @@ test("recipe form: missing ingredients mark the ingredient field", async ({
   await register(page, uniqueEmail());
   await page.goto("/recipes/new");
   await page.getByLabel("Name", { exact: true }).fill("Omelett");
-  await page.getByLabel("Zubereitung").fill("Alles in die Pfanne.");
+  await page
+    .getByRole("textbox", { name: "Zubereitung", exact: true })
+    .fill("Alles in die Pfanne.");
 
   await page.getByRole("button", { name: "Speichern" }).click();
 

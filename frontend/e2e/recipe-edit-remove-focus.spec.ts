@@ -17,7 +17,9 @@ async function openEditForm(page: Page): Promise<void> {
   await page.goto("/recipes/new");
   await page.getByLabel("Name", { exact: true }).fill("Milchreis");
   for (const name of NAMES) await addIngredient(page, name);
-  await page.getByLabel("Zubereitung").fill("Kochen.");
+  await page
+    .getByRole("textbox", { name: "Zubereitung", exact: true })
+    .fill("Kochen.");
   await page.getByRole("button", { name: "Speichern" }).click();
   await page.getByRole("link", { name: "Bearbeiten" }).click();
   await expect(page).toHaveURL(/\/edit$/);

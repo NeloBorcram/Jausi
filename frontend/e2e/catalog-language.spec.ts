@@ -92,7 +92,9 @@ test("matching works with English names", async ({ page }) => {
     await page.getByRole("option", { name, exact: true }).first().waitFor();
     await recipeInput.press("Enter");
   }
-  await page.getByLabel(en.recipes.form.instructions).fill("Cook.");
+  await page
+    .getByRole("textbox", { name: en.recipes.form.instructions, exact: true })
+    .fill("Cook.");
   await page.getByRole("button", { name: en.recipes.form.save }).click();
   await expect(
     page.getByRole("heading", { name: "Tomatenreis", level: 1 }),

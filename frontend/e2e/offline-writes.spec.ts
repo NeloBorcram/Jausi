@@ -82,7 +82,9 @@ async function fillRecipe(page: Page): Promise<void> {
   await page.goto("/recipes/new");
   await page.getByLabel("Name", { exact: true }).fill("Reisgericht");
   await addIngredient(page, "Reis");
-  await page.getByLabel("Zubereitung").fill("Kochen.");
+  await page
+    .getByRole("textbox", { name: "Zubereitung", exact: true })
+    .fill("Kochen.");
 }
 
 const save = (page: Page) => page.getByRole("button", { name: "Speichern" });
@@ -259,7 +261,9 @@ test("creating a recipe: message and input stay, a retry saves", async ({
   await expect(page.getByLabel("Name", { exact: true })).toHaveValue(
     "Reisgericht",
   );
-  await expect(page.getByLabel("Zubereitung")).toHaveValue("Kochen.");
+  await expect(
+    page.getByRole("textbox", { name: "Zubereitung", exact: true }),
+  ).toHaveValue("Kochen.");
   await save(page).click();
   await expect(recipeHeading(page)).toBeVisible();
   await expect(page.getByRole("alert")).toHaveCount(0);

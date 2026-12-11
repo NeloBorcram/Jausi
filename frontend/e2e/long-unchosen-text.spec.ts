@@ -49,7 +49,9 @@ for (const { width, textSize } of [
       await page.goto("/recipes/new");
       await page.getByLabel("Name", { exact: true }).fill("Reisbrei");
       await addIngredient(page, "Reis");
-      await page.getByLabel("Zubereitung").fill("Kochen.");
+      await page
+        .getByRole("textbox", { name: "Zubereitung", exact: true })
+        .fill("Kochen.");
       await page.getByRole("button", { name: "Speichern" }).click();
       await page.getByRole("link", { name: "Bearbeiten" }).click();
 

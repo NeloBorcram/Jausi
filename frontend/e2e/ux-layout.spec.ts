@@ -187,7 +187,9 @@ test("pantry, recipe form and recipe detail meet the layout criteria", async ({
     .getByLabel("Name", { exact: true })
     .fill("Hühnerfrikasseeverfeinerungsvorschlag mit Reisbeilage");
   await addIngredient(page, "Reis");
-  await page.getByLabel("Zubereitung").fill("Kochen.");
+  await page
+    .getByRole("textbox", { name: "Zubereitung", exact: true })
+    .fill("Kochen.");
   await expect(
     page.getByRole("button", { name: "Reis entfernen" }),
   ).toBeVisible();
