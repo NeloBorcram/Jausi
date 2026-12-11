@@ -23,7 +23,7 @@
     "readOnlyTitle": "Offline – nur lesen",
     "explanation": "Offline heißt: keine Verbindung zum Server. Du kannst alles lesen, aber nichts ändern.",
     "copyDate": "Stand: {time}",
-    "writeBlocked": "Offline: gerade nicht möglich.",
+    "writeBlocked": "Offline: Speichern ist gerade nicht möglich.",
     "archiveBlocked": "Offline: Neue Rezepte anlegen ist gerade nicht möglich.",
     "recipeBlocked": "Offline: Bearbeiten und Löschen sind gerade nicht möglich.",
     "reconnected": "Wieder verbunden",

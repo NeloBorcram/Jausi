@@ -12,7 +12,7 @@ import {
 
 const EXPLANATION =
   "Offline heißt: keine Verbindung zum Server. Du kannst alles lesen, aber nichts ändern.";
-const REASON = "Offline: gerade nicht möglich.";
+const REASON = "Offline: Speichern ist gerade nicht möglich.";
 /** The date format of the former headline, e.g. "Stand: 03.12.2026, 08:15". */
 const COPY_DATE = /Stand: \d{2}\.\d{2}\.\d{4}, \d{2}:\d{2}/;
 

@@ -64,7 +64,7 @@ describe("offline texts (US-30)", () => {
     "Offline – nur lesen",
     "Offline heißt: keine Verbindung zum Server. Du kannst alles lesen, aber nichts ändern.",
     "Stand: {",
-    "Offline: gerade nicht möglich.",
+    "Offline: Speichern ist gerade nicht möglich.",
     "Wieder verbunden",
     "Nicht gespeichert – offline.",
     "Nicht hinzugefügt – offline.",
