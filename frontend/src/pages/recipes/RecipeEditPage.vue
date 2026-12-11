@@ -7,7 +7,8 @@ import WriteAlert from "../../components/WriteAlert.vue";
 import { alertText } from "../../i18n";
 import { readRecipes } from "../../offline/offlineCache";
 import { onReconnect, writesBlocked } from "../../offline/offlineStatus";
-import RecipeIngredients from "./RecipeIngredients.vue";
+import OfflineHint from "../../offline/OfflineHint.vue";
+import RecipeFormSections from "./RecipeFormSections.vue";
 import { useLeaveGuard } from "../../recipes/useLeaveGuard";
 import { useRecipeForm } from "../../recipes/useRecipeForm";
 
@@ -40,7 +41,7 @@ onUnmounted(stopReloading);
 onMounted(load);
 
 const leave = useLeaveGuard(form.dirty);
-const ingredients = ref<InstanceType<typeof RecipeIngredients> | null>(null);
+const ingredients = ref<InstanceType<typeof RecipeFormSections> | null>(null);
 const FOCUS_IDS: Record<string, string> = {
   name: "recipe-name",
   instructions: "recipe-instructions",
@@ -65,106 +66,78 @@ async function submit(): Promise<void> {
 </script>
 
 <template>
-  <h1>{{ t("pages.recipeEdit.title") }}</h1>
-  <p v-if="!loaded && alertText(form.failure.value)" role="alert">
-    {{ alertText(form.failure.value) }}
-  </p>
-  <template v-if="nothingStored">
-    <p>
-      <RouterLink :to="{ name: 'archive' }">{{
-        t("recipes.detail.back")
-      }}</RouterLink>
+  <div class="recipe-form-page">
+    <h1>{{ t("pages.recipeEdit.title") }}</h1>
+    <p v-if="!loaded && alertText(form.failure.value)" role="alert">
+      {{ alertText(form.failure.value) }}
     </p>
-    <p>{{ t("offline.nothingStored") }}</p>
-    <p>
-      <button type="button" @click="load">{{ t("status.retry") }}</button>
+    <template v-if="nothingStored">
+      <p>
+        <RouterLink :to="{ name: 'archive' }">{{
+          t("recipes.detail.back")
+        }}</RouterLink>
+      </p>
+      <p>{{ t("offline.nothingStored") }}</p>
+      <p>
+        <button type="button" @click="load">{{ t("status.retry") }}</button>
+      </p>
+    </template>
+    <p v-else-if="!loaded && form.failure.value?.kind === 'offline'">
+      {{ t("offline.editNeedsConnection") }}
     </p>
-  </template>
-  <p v-else-if="!loaded && form.failure.value?.kind === 'offline'">
-    {{ t("offline.editNeedsConnection") }}
-  </p>
-  <form v-if="loaded" novalidate @submit.prevent="submit()">
-    <p>
-      <label for="recipe-name">{{ t("recipes.form.name") }}</label>
-      <input
-        id="recipe-name"
-        v-model="form.name.value"
-        type="text"
-        maxlength="100"
-        :aria-invalid="form.errorFor('name') ? 'true' : undefined"
-        :aria-describedby="
-          form.errorFor('name') ? 'recipe-name-error' : undefined
-        "
-      />
-    </p>
-    <p v-if="form.errorFor('name')" id="recipe-name-error" role="alert">
-      {{ form.errorFor("name") }}
-    </p>
-
-    <RecipeIngredients ref="ingredients" :form="form" />
-
-    <p>
-      <label for="recipe-instructions">{{
-        t("recipes.form.instructions")
-      }}</label>
-      <textarea
-        id="recipe-instructions"
-        v-model="form.instructions.value"
-        rows="8"
-        maxlength="10000"
-        :aria-invalid="form.errorFor('instructions') ? 'true' : undefined"
-        :aria-describedby="
-          form.errorFor('instructions')
-            ? 'recipe-instructions-error'
-            : undefined
-        "
-      ></textarea>
-    </p>
-    <p
-      v-if="form.errorFor('instructions')"
-      id="recipe-instructions-error"
-      role="alert"
+    <form
+      v-if="loaded"
+      class="recipe-form"
+      novalidate
+      @submit.prevent="submit()"
     >
-      {{ form.errorFor("instructions") }}
-    </p>
+      <RecipeFormSections ref="ingredients" :form="form" />
 
-    <WriteAlert v-if="alertText(form.failure.value, 'save')" class="above-save">
-      {{ alertText(form.failure.value, "save") }}
-    </WriteAlert>
-    <WriteAlert
-      v-if="form.sessionProblem.value === 'signedOut'"
-      class="above-save"
-    >
-      {{ t("recipes.form.signedOut") }}
-      <a href="/login" target="_blank" rel="noopener">{{
-        t("recipes.form.signIn")
-      }}</a>
-    </WriteAlert>
-    <WriteAlert
-      v-else-if="form.sessionProblem.value === 'otherAccount'"
-      class="above-save"
-    >
-      {{ t("recipes.form.otherAccount") }}
-      <a href="/login" target="_blank" rel="noopener">{{
-        t("recipes.form.signIn")
-      }}</a>
-    </WriteAlert>
-    <p>
-      <button
-        type="submit"
-        :disabled="form.saving.value || writesBlocked"
-        :aria-describedby="writesBlocked ? 'write-blocked' : undefined"
+      <WriteAlert
+        v-if="alertText(form.failure.value, 'save')"
+        class="above-save"
       >
-        {{
-          form.saving.value ? t("recipes.form.saving") : t("recipes.form.save")
-        }}
-      </button>
-      <RouterLink :to="CANCEL">{{ t("recipes.form.cancel") }}</RouterLink>
-    </p>
-    <p v-if="writesBlocked" id="write-blocked" class="write-blocked">
-      {{ t("offline.writeBlocked") }}
-    </p>
-  </form>
+        {{ alertText(form.failure.value, "save") }}
+      </WriteAlert>
+      <WriteAlert
+        v-if="form.sessionProblem.value === 'signedOut'"
+        class="above-save"
+      >
+        {{ t("recipes.form.signedOut") }}
+        <a href="/login" target="_blank" rel="noopener">{{
+          t("recipes.form.signIn")
+        }}</a>
+      </WriteAlert>
+      <WriteAlert
+        v-else-if="form.sessionProblem.value === 'otherAccount'"
+        class="above-save"
+      >
+        {{ t("recipes.form.otherAccount") }}
+        <a href="/login" target="_blank" rel="noopener">{{
+          t("recipes.form.signIn")
+        }}</a>
+      </WriteAlert>
+      <div class="recipe-form-actions">
+        <OfflineHint v-if="writesBlocked" id="write-blocked">
+          {{ t("offline.writeBlocked") }}
+        </OfflineHint>
+        <p class="recipe-form-buttons">
+          <button
+            type="submit"
+            :disabled="form.saving.value || writesBlocked"
+            :aria-describedby="writesBlocked ? 'write-blocked' : undefined"
+          >
+            {{
+              form.saving.value
+                ? t("recipes.form.saving")
+                : t("recipes.form.save")
+            }}
+          </button>
+          <RouterLink :to="CANCEL">{{ t("recipes.form.cancel") }}</RouterLink>
+        </p>
+      </div>
+    </form>
+  </div>
   <LeaveDialog
     :open="leave.asking.value"
     @stay="leave.stay"

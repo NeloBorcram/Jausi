@@ -126,6 +126,7 @@
       "loading": "Wird geladen …"
     },
     "form": {
+      "sectionBasics": "Grunddaten",
       "name": "Name",
       "ingredients": "Zutaten",
       "noIngredients": "Noch keine Zutaten ausgewählt.",

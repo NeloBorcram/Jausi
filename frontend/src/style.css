@@ -630,3 +630,86 @@ button:disabled {
     padding: 22px;
   }
 }
+/* Hidden on screen, still read by screen readers. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* Recipe form in style B (#172 part 3): three numbered cards in one column. */
+.recipe-form-page {
+  --recipe-gap: var(--space-3);
+  --recipe-card-padding: var(--space-3);
+  max-width: 640px;
+  margin: 0 auto;
+}
+@media (min-width: 360px) {
+  .recipe-form-page {
+    --recipe-gap: 20px;
+    --recipe-card-padding: 20px;
+  }
+}
+.recipe-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--recipe-gap);
+}
+.recipe-form > * {
+  margin: 0;
+}
+section.recipe-card {
+  margin: 0;
+  padding: var(--recipe-card-padding);
+}
+.recipe-card-title {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  margin: 0 0 var(--space-3);
+  font-size: 1.25rem;
+  color: var(--violet-dark);
+}
+.recipe-card-number {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--violet);
+  color: #fff;
+  font-size: 1rem;
+}
+.recipe-field > p {
+  margin: var(--space-1) 0 0;
+}
+.recipe-field textarea {
+  min-height: calc(8 * 1.5rem);
+  resize: vertical;
+}
+.recipe-form-actions .offline-hint {
+  margin: 0 0 var(--space-2);
+}
+.recipe-form-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+}
+.recipe-form-buttons button[type="submit"] {
+  width: 100%;
+  min-height: 48px;
+  margin: 0;
+  padding: 0 var(--space-4);
+}
+@media (min-width: 480px) {
+  .recipe-form-buttons button[type="submit"] {
+    width: auto;
+  }
+}

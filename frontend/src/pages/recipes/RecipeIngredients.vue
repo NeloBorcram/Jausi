@@ -3,14 +3,20 @@ import { computed, nextTick, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import IngredientInput from "../../components/IngredientInput.vue";
 import TrashIcon from "../../components/TrashIcon.vue";
+import kaesi from "../../assets/kaesi.webp";
 import type { Ingredient } from "../../components/useIngredientSuggestions";
 import { MAX_INGREDIENTS, type RecipeForm } from "../../recipes/useRecipeForm";
 
 /**
  * Ingredient group of the recipe form (create and edit): search field plus one compact row
- * per ingredient with name, quantity and a remove button.
+ * per ingredient with name, quantity and a remove button. The legend is the H2 of the card,
+ * so the group and the card share one visible name.
  */
-const props = defineProps<{ form: RecipeForm }>();
+const props = defineProps<{
+  form: RecipeForm;
+  /** Id of the card heading, which is also the legend of this group. */
+  headingId?: string;
+}>();
 const { t } = useI18n();
 
 const ingredientInput = ref<InstanceType<typeof IngredientInput> | null>(null);
@@ -58,6 +64,27 @@ function unchosenError(text: string, unknown: boolean): string {
 
 const rows = ref<HTMLUListElement | null>(null);
 
+/**
+ * true when the suggestions would end below the window: they open above the field instead,
+ * so neither the list nor the page has to scroll while typing.
+ */
+const above = ref(false);
+function placeSuggestions(event: Event): void {
+  const field = event.target as HTMLElement;
+  const list = field.parentElement?.querySelector(".ingredient-suggestions");
+  // The list's maximum height from the stylesheet, or its height once it is open.
+  const height =
+    list?.getBoundingClientRect().height ||
+    Math.min(window.innerHeight * 0.45, window.innerHeight < 600 ? 120 : 260);
+  const box = field.getBoundingClientRect();
+  // The page keeps room for the bottom navigation and the sticky header (scroll-padding).
+  const page = getComputedStyle(document.documentElement);
+  const bottom =
+    window.innerHeight - (parseFloat(page.scrollPaddingBottom) || 0);
+  const top = parseFloat(page.scrollPaddingTop) || 0;
+  above.value = box.bottom + height + 8 > bottom && box.top - height - 8 > top;
+}
+
 /** Keeps the keyboard position after a row disappears: the next row, else the previous. */
 async function removeAndFocus(ingredientId: number): Promise<void> {
   const index = props.form.lines.value.findIndex(
@@ -84,19 +111,30 @@ function onQuantity(ingredientId: number, event: Event): void {
 
 <template>
   <fieldset class="recipe-ingredients">
-    <legend>{{ t("recipes.form.ingredients") }}</legend>
+    <legend>
+      <h2 :id="headingId" class="recipe-card-title">
+        <span class="recipe-card-number" aria-hidden="true">{{ 2 }}</span>
+        {{ t("recipes.form.ingredients") }}
+      </h2>
+    </legend>
     <IngredientInput
       ref="ingredientInput"
       class="recipe-ingredients-search"
+      :class="{ 'recipe-ingredients-search--above': above }"
       :placeholder="t('recipes.form.searchPlaceholder')"
       :refusal="refusal"
       :unchosen-error="unchosenError"
       :error-message-id="groupError ? 'recipe-ingredients-error' : undefined"
+      @input="placeSuggestions"
       @select="form.addIngredient"
     />
-    <p v-if="form.lines.value.length === 0" class="recipe-ingredients-empty">
-      {{ t("recipes.form.noIngredients") }}
+    <p v-if="groupError" id="recipe-ingredients-error" role="alert">
+      {{ groupError }}
     </p>
+    <div v-if="form.lines.value.length === 0" class="recipe-ingredients-empty">
+      <img :src="kaesi" alt="" width="72" height="72" />
+      <p>{{ t("recipes.form.noIngredients") }}</p>
+    </div>
     <ul v-else ref="rows" class="recipe-ingredient-lines">
       <li
         v-for="line in form.lines.value"
@@ -130,31 +168,26 @@ function onQuantity(ingredientId: number, event: Event): void {
         </span>
       </li>
     </ul>
-    <p v-if="groupError" id="recipe-ingredients-error" role="alert">
-      {{ groupError }}
-    </p>
   </fieldset>
 </template>
 
 <style scoped>
-/* A light group: the legend reads like the other field labels, no frame around it. */
+/* The card is the frame: the fieldset only groups, its legend is the card heading. */
 .recipe-ingredients {
   /* A fieldset is otherwise as wide as its widest unshrunk content. */
   min-width: 0;
-  margin: 0 0 var(--space-3);
+  margin: 0;
   padding: 0;
   border: 0;
   border-radius: 0;
 }
 .recipe-ingredients legend {
-  margin-bottom: var(--space-1);
+  width: 100%;
   padding: 0;
-  font-weight: 600;
 }
-/* The search field is named by its label for screen readers; sighted users see the legend
+/* The search field is named by its label for screen readers; sighted users see the heading
    and the placeholder. */
-.recipe-ingredients-search :deep(label),
-.visually-hidden {
+.recipe-ingredients-search :deep(label) {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -163,19 +196,54 @@ function onQuantity(ingredientId: number, event: Event): void {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+/* The suggestions lie over the content below instead of pushing it down. */
+.recipe-ingredients-search {
+  position: relative;
+}
+.recipe-ingredients-search :deep(.ingredient-suggestions) {
+  position: absolute;
+  top: calc(100% + var(--space-1));
+  right: 0;
+  left: 0;
+  z-index: 5;
+  box-shadow: var(--shadow-card);
+}
+.recipe-ingredients-search--above :deep(.ingredient-suggestions) {
+  top: auto;
+  bottom: calc(100% + var(--space-1));
+}
+/* The status line below the search only takes room while it says something. */
+.recipe-ingredients-search :deep(.ingredient-hint) {
+  margin: 0;
+}
+#recipe-ingredients-error {
+  margin: var(--space-1) 0 0;
+}
 .recipe-ingredients-empty {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
   color: var(--text-muted);
 }
+.recipe-ingredients-empty img {
+  flex: none;
+  width: 72px;
+  height: 72px;
+}
+.recipe-ingredients-empty p {
+  margin: 0;
+}
 .recipe-ingredient-lines {
-  margin: 0 0 var(--space-3);
+  margin: var(--space-3) 0 0;
   padding: 0;
   list-style: none;
 }
+/* Name on the left, quantity and remove on the right in its first line; a long name wraps. */
 .recipe-ingredient-line {
   position: relative;
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--space-2);
   padding: var(--space-1) 0;
   border-bottom: 1px solid var(--border);
@@ -186,24 +254,21 @@ function onQuantity(ingredientId: number, event: Event): void {
   top: 0;
   left: 0;
 }
-/* Quantity and remove button move below before the name is broken within a word. */
 .recipe-ingredient-name {
-  flex: 1 1 6rem;
-  max-width: 100%;
+  flex: 1 1 0;
+  min-width: 0;
+  /* Centred on the 44 px controls while it fits one line. */
+  padding: 10px 0;
   overflow-wrap: break-word;
 }
 .recipe-ingredient-controls {
   display: flex;
+  flex: none;
   align-items: center;
-  gap: var(--space-2);
-  min-width: 0;
-  max-width: 100%;
-  margin-left: auto;
+  gap: var(--space-1);
 }
 .recipe-ingredient-line .recipe-ingredient-quantity {
-  flex: 0 1 8rem;
-  width: 8rem;
-  min-width: 0;
+  width: 96px;
   margin: 0;
 }
 .recipe-ingredient-remove {
