@@ -72,6 +72,9 @@ function badgeText(item: Item): string {
     : t("matching.missingCount", { count: item.missingCount ?? 0 });
 }
 
+/** A symbol, not language: the same in every locale, hidden from screen readers. */
+const CHECK_MARK = "✓ ";
+
 /** The card names at most two missing ingredients; the rest is only counted. */
 const NAMED_ON_CARD = 2;
 
@@ -79,9 +82,13 @@ function missingNames(item: Item): string[] {
   return item.missingIngredients.slice(0, NAMED_ON_CARD).map((i) => i.name);
 }
 
-/** Longer names keep a minimum width when shortened, so each stays recognisable. */
-function nameClass(name: string): string[] {
-  return ["missing-name", name.length > 5 ? "missing-name--long" : ""];
+/**
+ * A shortened name keeps a minimum width so it stays recognisable: 3.5em, but never more
+ * than its own text, else a short name gets a gap before the comma. 0.3em per character
+ * is below the width of almost every glyph, so the minimum stays inside the text.
+ */
+function nameStyle(name: string): Record<string, string> {
+  return { "--name-length": String(name.length) };
 }
 
 function unnamedCount(item: Item): number {
@@ -149,9 +156,13 @@ function ingredientCountText(item: Item): string {
         <RouterLink class="card-link" :to="toRecipe(item.recipe.id)"
           ><wbr />{{ item.recipe.name }}</RouterLink
         >
-        <span v-if="item.missingCount !== null" :class="badgeClass(item)">{{
-          badgeText(item)
-        }}</span>
+        <!-- The check mark is decoration: the name of the badge is its text alone. -->
+        <span v-if="item.missingCount !== null" :class="badgeClass(item)"
+          ><span v-if="item.missingCount === 0" aria-hidden="true">{{
+            CHECK_MARK
+          }}</span
+          >{{ badgeText(item) }}</span
+        >
         <i18n-t
           v-if="item.missingCount"
           keypath="recipes.archive.missingList"
@@ -163,7 +174,9 @@ function ingredientCountText(item: Item): string {
             <span class="missing-names"
               ><template v-for="(name, index) in missingNames(item)" :key="name"
                 ><span v-if="index" class="missing-separator">{{ ", " }}</span
-                ><span :class="nameClass(name)">{{ name }}</span></template
+                ><span class="missing-name" :style="nameStyle(name)">{{
+                  name
+                }}</span></template
               ></span
             ><span v-if="unnamedCount(item)" class="missing-rest">{{
               " " +
@@ -199,9 +212,12 @@ function ingredientCountText(item: Item): string {
   display: flex;
   margin-bottom: var(--space-3);
 }
+/* Same width side by side; the smaller inner space keeps "Alles da (12)" on one line at
+   320 px. */
 .toggle button {
-  flex: 1;
+  flex: 1 1 0;
   margin: 0;
+  padding: 0 var(--space-2);
   border-radius: 0;
 }
 .toggle button:first-child {
@@ -303,10 +319,7 @@ function ingredientCountText(item: Item): string {
 .missing-name {
   overflow: hidden;
   text-overflow: ellipsis;
-  min-width: 0;
-}
-.missing-name--long {
-  min-width: 3.5em;
+  min-width: min(3.5em, calc(var(--name-length) * 0.3em));
 }
 .missing-separator {
   flex: none;
@@ -350,7 +363,7 @@ function ingredientCountText(item: Item): string {
 }
 /* Very little room, e.g. large text: the names give way so that "+n" stays. */
 @container (max-width: 14rem) {
-  .missing-name--long {
+  .missing-name {
     min-width: 0;
   }
 }
