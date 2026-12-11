@@ -15,7 +15,14 @@ const { t } = useI18n();
       :aria-label="t('update.close')"
       @click="dismiss"
     >
-      <span aria-hidden="true">×</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path
+          d="M6 6l12 12M18 6L6 18"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+        />
+      </svg>
     </button>
   </div>
 </template>
@@ -40,8 +47,15 @@ const { t } = useI18n();
   flex: 1;
 }
 .update-banner__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-width: 44px;
   min-height: 44px;
+}
+.update-banner__close svg {
+  width: 20px;
+  height: 20px;
 }
 @media (max-width: 1023.98px) {
   .update-banner {
