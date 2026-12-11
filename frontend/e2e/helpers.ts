@@ -139,6 +139,8 @@ export const HEADER_BACK_LABEL = {
   Rezept: "Zurück zum Rezept",
   Recipes: "Back to Recipes",
   Recipe: "Back to recipe",
+  Konto: "Zurück zum Konto",
+  Account: "Back to account",
 } as const;
 
 /**
@@ -204,4 +206,257 @@ export async function startAccountDeletion(
       exact: true,
     })
     .click();
+}
+
+/** One avatar choice of #174 (v3): API code, names and sayings per language. */
+export const AVATAR_CHOICES = [
+  {
+    code: "moehrchen",
+    de: ["Möhrchen", "Die Hauptfigur der Familie."],
+    en: ["Möhrchen", "The star of the family."],
+  },
+  {
+    code: "broc",
+    de: ["Broc", "Frisch und gesund."],
+    en: ["Broc", "Fresh and healthy."],
+  },
+  {
+    code: "apfi",
+    de: ["Apfi", "Voller Energie."],
+    en: ["Apfi", "Full of energy."],
+  },
+  {
+    code: "semmi",
+    de: ["Semmi", "Die klassische Jause."],
+    en: ["Semmi", "The classic snack."],
+  },
+  {
+    code: "kaesi",
+    de: ["Käsi", "Verspielt und gemütlich."],
+    en: ["Käsi", "Playful and cozy."],
+  },
+  {
+    code: "banani",
+    de: ["Banani", "Sportlich unterwegs."],
+    en: ["Banani", "Always on the move."],
+  },
+  {
+    code: "brezi",
+    de: ["Brezi", "Traditionell und frisch gebacken."],
+    en: ["Brezi", "Traditional and freshly baked."],
+  },
+  {
+    code: "peri",
+    de: ["Peri", "Sanft und saftig."],
+    en: ["Peri", "Gentle and juicy."],
+  },
+  {
+    code: "beeri",
+    de: ["Beeri", "Klein, aber oho."],
+    en: ["Beeri", "Small but mighty."],
+  },
+  {
+    code: null,
+    de: ["Initiale", "Dein Anfangsbuchstabe."],
+    en: ["Initial", "Your first letter."],
+  },
+] as const;
+
+/** Fixed texts of the avatar page (#174 v3, section 3). */
+export const AVATAR_UI = {
+  de: {
+    h1: "Wähle deinen Avatar",
+    group: "Avatar",
+    cancel: "Abbrechen",
+    apply: "Übernehmen",
+    open: "Avatar ändern",
+    saved: "Avatar gespeichert",
+    offline: "Offline: Du kannst wählen, aber erst online übernehmen.",
+    failed: "Avatar konnte nicht gespeichert werden. Bitte erneut versuchen.",
+    menu: "Konto-Menü",
+  },
+  en: {
+    h1: "Choose your avatar",
+    group: "Avatar",
+    cancel: "Cancel",
+    apply: "Apply",
+    open: "Change avatar",
+    saved: "Avatar saved",
+    offline:
+      "Offline: You can pick, but you can only apply it when you’re back online.",
+    failed: "Your avatar couldn’t be saved. Please try again.",
+    menu: "Account menu",
+  },
+} as const;
+
+export type Box = { x: number; y: number; width: number; height: number };
+
+/** Goes to the account page and opens the avatar page through "Avatar ändern". */
+export async function openAvatarPage(
+  page: Page,
+  lang: "de" | "en" = "de",
+): Promise<void> {
+  await page.goto("/account");
+  await page
+    .getByRole("main")
+    .getByRole("button", { name: AVATAR_UI[lang].open, exact: true })
+    .or(
+      page
+        .getByRole("main")
+        .getByRole("link", { name: AVATAR_UI[lang].open, exact: true }),
+    )
+    .click();
+  await expect(page).toHaveURL(/\/account\/avatar$/);
+  await expect(
+    page.getByRole("heading", { level: 1, name: AVATAR_UI[lang].h1 }),
+  ).toBeVisible();
+}
+
+/** The choice group: role radiogroup, or a fieldset with the legend "Avatar". */
+export function avatarGroup(page: Page): Locator {
+  return page
+    .getByRole("main")
+    .getByRole("radiogroup", { name: "Avatar", exact: true })
+    .or(
+      page
+        .getByRole("main")
+        .getByRole("group", { name: "Avatar", exact: true }),
+    );
+}
+
+export function avatarRadio(page: Page, name: string): Locator {
+  return page.getByRole("main").getByRole("radio", { name, exact: true });
+}
+
+export function applyButton(page: Page, lang: "de" | "en" = "de"): Locator {
+  return page
+    .getByRole("main")
+    .getByRole("button", { name: AVATAR_UI[lang].apply, exact: true });
+}
+
+export function cancelButton(page: Page, lang: "de" | "en" = "de"): Locator {
+  return page
+    .getByRole("main")
+    .getByRole("button", { name: AVATAR_UI[lang].cancel, exact: true })
+    .or(
+      page
+        .getByRole("main")
+        .getByRole("link", { name: AVATAR_UI[lang].cancel, exact: true }),
+    );
+}
+
+/** The tile (label or the radio itself) that a person points at. */
+export async function tileBox(radio: Locator): Promise<Box> {
+  return radio.evaluate((el) => {
+    const id = el.getAttribute("id");
+    const label =
+      (id ? document.querySelector(`label[for="${id}"]`) : null) ??
+      el.closest("label");
+    const r = (label ?? el).getBoundingClientRect();
+    return { x: r.x, y: r.y, width: r.width, height: r.height };
+  });
+}
+
+/** Chooses a figure with the real mouse: move to the tile centre, then click there. */
+export async function pickWithMouse(page: Page, name: string): Promise<void> {
+  const radio = avatarRadio(page, name);
+  await radio.evaluate((el) => {
+    const id = el.getAttribute("id");
+    const label =
+      (id ? document.querySelector(`label[for="${id}"]`) : null) ??
+      el.closest("label");
+    (label ?? el).scrollIntoView({ block: "center" });
+  });
+  const box = await tileBox(radio);
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.click(x, y);
+  await expect(radio).toBeChecked();
+}
+
+/** PUT /api/account/avatar requests seen so far (live array). */
+export function trackAvatarPuts(page: Page): string[] {
+  const seen: string[] = [];
+  page.on("request", (r) => {
+    if (r.url().endsWith("/api/account/avatar") && r.method() === "PUT")
+      seen.push(r.postData() ?? "");
+  });
+  return seen;
+}
+
+/**
+ * A visible text outside the choice group (the preview's name or saying), with its box and
+ * type. Null when no such element is shown.
+ */
+export async function previewText(page: Page, text: string) {
+  return page.getByRole("main").evaluate((main, wanted) => {
+    for (const el of main.querySelectorAll("*")) {
+      if (el.children.length > 0 || el.textContent?.trim() !== wanted) continue;
+      if (el.closest('[role="radiogroup"], fieldset, label')) continue;
+      const r = el.getBoundingClientRect();
+      const s = getComputedStyle(el);
+      if (r.width <= 2 || r.height <= 2 || s.visibility === "hidden") continue;
+      let bg = "rgb(255, 255, 255)";
+      for (let e: Element | null = el; e; e = e.parentElement) {
+        const c = getComputedStyle(e).backgroundColor;
+        if (c !== "rgba(0, 0, 0, 0)" && c !== "transparent") {
+          bg = c;
+          break;
+        }
+      }
+      return {
+        x: r.x,
+        y: r.y,
+        width: r.width,
+        height: r.height,
+        fontSize: parseFloat(s.fontSize),
+        fontWeight: parseInt(s.fontWeight, 10),
+        lineHeight: parseFloat(s.lineHeight) || parseFloat(s.fontSize) * 1.2,
+        color: s.color,
+        bg,
+        ellipsis: s.textOverflow === "ellipsis",
+        cut: el.scrollWidth > el.clientWidth,
+        liveAncestor: !!el.closest(
+          '[aria-live], [role="status"], [role="alert"]',
+        ),
+      };
+    }
+    return null;
+  }, text);
+}
+
+/** The big preview circle (4 px border) outside the choice group, with its picture. */
+export async function previewCircle(page: Page) {
+  return page.getByRole("main").evaluate((main) => {
+    for (const el of main.querySelectorAll("*")) {
+      if (el.closest('[role="radiogroup"], fieldset, label')) continue;
+      const s = getComputedStyle(el);
+      if (s.borderTopWidth !== "4px" || s.borderTopStyle !== "solid") continue;
+      const r = el.getBoundingClientRect();
+      if (r.width < 100 || Math.abs(r.width - r.height) > 1) continue;
+      const img = el.querySelector("img");
+      const ir = img?.getBoundingClientRect();
+      return {
+        x: r.x,
+        y: r.y,
+        width: r.width,
+        height: r.height,
+        borderColor: s.borderTopColor,
+        radius: s.borderTopLeftRadius,
+        text: el.textContent?.trim() ?? "",
+        img: img
+          ? {
+              src: img.getAttribute("src") ?? "",
+              alt: img.getAttribute("alt"),
+              widthAttr: img.getAttribute("width"),
+              heightAttr: img.getAttribute("height"),
+              width: ir!.width,
+              naturalWidth: img.naturalWidth,
+            }
+          : null,
+      };
+    }
+    return null;
+  });
 }

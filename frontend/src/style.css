@@ -440,8 +440,14 @@ a {
     white-space: nowrap;
   }
 }
-/* Below 480 px the back button takes the place of the logo. */
+/* Below 480 px the back button takes the place of the logo icon; the word mark stays from
+   400 px on, where it fits next to the button (below that it is only read aloud). */
 @media (max-width: 29.9375rem) {
+  .app-header--back .brand img {
+    display: none;
+  }
+}
+@media (max-width: 24.9375rem) {
   .app-header--back .brand {
     display: none;
   }

@@ -12,7 +12,9 @@
     "account": "Konto",
     "privacy": "Datenschutz",
     "imprint": "Impressum",
-    "accountMenu": "Konto-Menü"
+    "accountMenu": "Konto-Menü",
+    "backAccount": "Konto",
+    "backAccountLabel": "Zurück zum Konto"
   },
   "status": {
     "offline": "Offline",
@@ -59,7 +61,7 @@
       "hasAccount": "Schon ein Konto? Jetzt anmelden"
     },
     "avatar": {
-      "title": "Avatar ändern"
+      "title": "Wähle deinen Avatar"
     },
     "account": {
       "title": "Konto"
@@ -97,12 +99,54 @@
     "added": "{name} hinzugefügt"
   },
   "avatar": {
-    "group": "Dein Avatar",
-    "initial": "Initiale",
+    "group": "Avatar",
+    "cancel": "Abbrechen",
+    "apply": "Übernehmen",
     "saved": "Avatar gespeichert",
-    "offline": "Offline: Avatar ändern ist gerade nicht möglich.",
+    "offline": "Offline: Du kannst wählen, aber erst online übernehmen.",
     "failed": "Avatar konnte nicht gespeichert werden. Bitte erneut versuchen.",
-    "back": "Zurück zum Konto"
+    "figures": {
+      "moehrchen": {
+        "name": "Möhrchen",
+        "saying": "Die Hauptfigur der Familie."
+      },
+      "broc": {
+        "name": "Broc",
+        "saying": "Frisch und gesund."
+      },
+      "apfi": {
+        "name": "Apfi",
+        "saying": "Voller Energie."
+      },
+      "semmi": {
+        "name": "Semmi",
+        "saying": "Die klassische Jause."
+      },
+      "kaesi": {
+        "name": "Käsi",
+        "saying": "Verspielt und gemütlich."
+      },
+      "banani": {
+        "name": "Banani",
+        "saying": "Sportlich unterwegs."
+      },
+      "brezi": {
+        "name": "Brezi",
+        "saying": "Traditionell und frisch gebacken."
+      },
+      "peri": {
+        "name": "Peri",
+        "saying": "Sanft und saftig."
+      },
+      "beeri": {
+        "name": "Beeri",
+        "saying": "Klein, aber oho."
+      },
+      "initial": {
+        "name": "Initiale",
+        "saying": "Dein Anfangsbuchstabe."
+      }
+    }
   },
   "account": {
     "email": "E-Mail-Adresse",

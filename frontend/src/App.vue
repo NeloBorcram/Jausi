@@ -39,8 +39,8 @@ const showNav = computed(() => session.state.value !== "signedOut");
 // This holds while the session is still loading too, so the logo does not jump.
 const FORM_PAGES = ["login", "register"];
 const formPage = computed(() => FORM_PAGES.includes(String(route.name)));
-// Sub pages of the recipes get a back button left of the logo (#172 part 4). Edit leads to
-// its recipe, detail and new to the archive, also without browser history.
+// Sub pages get a back button left of the logo (#172 part 4). Edit leads to its recipe,
+// detail and new to the archive, the avatar page to the account, also without browser history.
 const back = computed(() => {
   if (route.name === "recipe-edit")
     return {
@@ -53,6 +53,12 @@ const back = computed(() => {
       to: { name: "archive" },
       label: t("recipes.detail.back"),
       name: t("recipes.detail.backLabel"),
+    };
+  if (route.name === "account-avatar")
+    return {
+      to: { name: "account" },
+      label: t("nav.backAccount"),
+      name: t("nav.backAccountLabel"),
     };
   return null;
 });
