@@ -133,14 +133,24 @@ export async function chooseLanguage(
   await (await languageOption(page, name)).click();
 }
 
+/** Accessible names of the header back button per visible word (#172 part 4). */
+export const HEADER_BACK_LABEL = {
+  Rezepte: "Zurück zu Rezepte",
+  Rezept: "Zurück zum Rezept",
+  Recipes: "Back to Recipes",
+  Recipe: "Back to recipe",
+} as const;
+
 /**
- * The back button in the header (#172 part 4): visible text "‹ Rezepte" or "‹ Rezept",
- * the arrow aria-hidden, so the accessible name is the word alone. The arrow tells it
- * apart from the main navigation link of the same name.
+ * The back button in the header (#172 part 4): visible "‹ Rezepte" or "‹ Rezept", with an
+ * aria-label like "Zurück zu Rezepte" that contains the visible word (label in name). The
+ * label tells it apart from the main navigation link "Rezepte".
  */
-export function headerBack(page: Page, name: string): Locator {
+export function headerBack(
+  page: Page,
+  visible: keyof typeof HEADER_BACK_LABEL,
+): Locator {
   return page
     .getByRole("banner")
-    .getByRole("link", { name, exact: true })
-    .filter({ hasText: "‹" });
+    .getByRole("link", { name: HEADER_BACK_LABEL[visible], exact: true });
 }

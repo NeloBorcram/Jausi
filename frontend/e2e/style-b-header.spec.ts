@@ -2,6 +2,7 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 import {
   addIngredient,
   chooseLanguage,
+  HEADER_BACK_LABEL,
   headerBack,
   register,
   uniqueEmail,
@@ -88,13 +89,6 @@ function anyBackLike(page: Page): Locator {
     .or(page.getByRole("button").filter({ hasText: /‹|Zurück|Back/ }));
 }
 
-async function logoBox(page: Page) {
-  return (await header(page)
-    .locator(".brand img, a.brand")
-    .first()
-    .boundingBox())!;
-}
-
 test.describe("word mark (from 400 px, #199)", () => {
   for (const width of [400, 1280]) {
     test(`'Jau' #6b4c9a, 'si' #3f6b12, both AA, at ${width} px`, async ({
@@ -169,7 +163,11 @@ test.describe("back button", () => {
       await page.goto(c.path);
       const back = headerBack(page, c.name);
       await expect(back, c.path).toHaveText(`‹ ${c.name}`);
-      await expect(back, c.path).toHaveAccessibleName(c.name);
+      await expect(back, c.path).toHaveAccessibleName(
+        HEADER_BACK_LABEL[c.name],
+      );
+      // Label in name: the visible word is part of the accessible name.
+      expect(HEADER_BACK_LABEL[c.name], c.path).toContain(c.name);
       await expect(
         back.locator('[aria-hidden="true"]').filter({ hasText: "‹" }),
         `${c.path}: arrow aria-hidden`,
@@ -207,9 +205,29 @@ test.describe("back button", () => {
     await page.goto(detail);
     await chooseLanguage(page, "English");
     await expect(headerBack(page, BACK.list.en)).toHaveText("‹ Recipes");
+    await expect(headerBack(page, BACK.list.en)).toHaveAccessibleName(
+      "Back to Recipes",
+    );
     await page.goto(`${detail}/edit`);
     await expect(headerBack(page, BACK.recipe.en)).toHaveText("‹ Recipe");
+    await expect(headerBack(page, BACK.recipe.en)).toHaveAccessibleName(
+      "Back to recipe",
+    );
     await expect(header(page).getByText(/Rezept/)).toHaveCount(0);
+  });
+
+  test("main navigation link 'Rezepte' keeps its name next to the back button", async ({
+    page,
+  }) => {
+    await register(page, uniqueEmail());
+    const detail = await createRecipe(page);
+    await page.goto(detail);
+    await expect(headerBack(page, "Rezepte")).toBeVisible();
+    await expect(
+      page
+        .getByRole("navigation", { name: /Haupt/ })
+        .getByRole("link", { name: "Rezepte", exact: true }),
+    ).toHaveCount(1);
   });
 
   test("reachable and usable by keyboard", async ({ page }) => {
@@ -227,97 +245,275 @@ test.describe("back button", () => {
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/\/recipes$/);
   });
+});
 
-  for (const width of [320, 1280]) {
-    test(`left of the logo, logo does not move, fixed, 44 x 44, AA at ${width} px`, async ({
+// Layout rules (UX 11.12.): below 480 px the back button takes the place of the logo and
+// the logo icon is hidden; from 480 px the back button stands left of the logo. Everywhere:
+// one line, no horizontal scroll, and nothing in the header moves on the same page while
+// loading or when switching between online and offline.
+
+const WIDTHS = [320, 360, 390, 480, 768, 1280];
+type Lang = "de" | "en";
+type Box = { x: number; y: number; width: number; height: number } | null;
+
+/** The offline badge in the header, in the current language. */
+function badge(page: Page, lang: Lang): Locator {
+  return header(page).getByRole("button", {
+    name:
+      lang === "de"
+        ? "Offline – nur lesen. Erklärung anzeigen"
+        : "Offline – read only. Show explanation",
+  });
+}
+
+function logoIcon(page: Page): Locator {
+  return header(page).locator(".brand img");
+}
+
+function langButton(page: Page, lang: Lang): Locator {
+  return header(page).getByRole("button", {
+    name: lang === "de" ? /^DE/ : /^EN/,
+  });
+}
+
+function avatar(page: Page, lang: Lang): Locator {
+  return header(page)
+    .getByRole("link", { name: lang === "de" ? "Konto" : "Account" })
+    .or(
+      header(page).getByRole("button", {
+        name: lang === "de" ? "Konto-Menü" : "Account menu",
+      }),
+    );
+}
+
+async function boxOf(l: Locator): Promise<Box> {
+  if (!(await l.first().isVisible())) return null;
+  const b = (await l.first().boundingBox())!;
+  return {
+    x: Math.round(b.x),
+    y: Math.round(b.y),
+    width: Math.round(b.width),
+    height: Math.round(b.height),
+  };
+}
+
+/** Positions of logo, back button, language button and avatar. */
+async function headerPositions(page: Page, lang: Lang, back?: Locator) {
+  return {
+    logo: await boxOf(logoIcon(page)),
+    back: back ? await boxOf(back) : null,
+    lang: await boxOf(langButton(page, lang)),
+    avatar: await boxOf(avatar(page, lang)),
+  };
+}
+
+async function expectOneLineNoScroll(page: Page, what: string) {
+  const r = await header(page).evaluate((h) => {
+    const items = [...h.querySelectorAll("a, button, img")]
+      .filter((e) => {
+        const s = getComputedStyle(e);
+        const b = e.getBoundingClientRect();
+        // Skip the bottom bar navigation and screen-reader-only items.
+        return (
+          b.width > 2 &&
+          b.height > 2 &&
+          s.visibility !== "hidden" &&
+          !e.closest(".main-nav--bar")
+        );
+      })
+      .map((e) => e.getBoundingClientRect());
+    return {
+      header: h.scrollWidth > h.clientWidth,
+      page: document.documentElement.scrollWidth > window.innerWidth,
+      left: Math.min(...items.map((b) => b.left)),
+      right: Math.max(...items.map((b) => b.right)),
+      centres: items.map((b) => b.top + b.height / 2),
+      width: window.innerWidth,
+    };
+  });
+  expect(r.page, `${what}: page scroll`).toBe(false);
+  expect(r.header, `${what}: header overflow`).toBe(false);
+  expect(r.left, `${what}: left edge`).toBeGreaterThanOrEqual(0);
+  expect(r.right, `${what}: right edge`).toBeLessThanOrEqual(r.width);
+  expect(
+    Math.max(...r.centres) - Math.min(...r.centres),
+    `${what}: one line`,
+  ).toBeLessThan(12);
+}
+
+test.describe("back button placement", () => {
+  for (const lang of ["de", "en"] as const) {
+    test(`below 480 px in place of the logo, from 480 px left of the logo (${lang})`, async ({
       page,
     }) => {
-      await page.setViewportSize({ width, height: 720 });
       await register(page, uniqueEmail());
       const detail = await createRecipe(page);
-      await page.goto("/recipes");
-      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-      const logoMain = await logoBox(page);
-      await page.goto(detail);
-      const back = headerBack(page, BACK.list.de);
-      const box = (await back.boundingBox())!;
-      const logo = await logoBox(page);
-      expect(logo.x, "logo x unchanged").toBeCloseTo(logoMain.x, 0);
-      expect(logo.y, "logo y unchanged").toBeCloseTo(logoMain.y, 0);
-      expect(
-        box.x + box.width,
-        "back button left of the logo",
-      ).toBeLessThanOrEqual(logo.x);
-      expect(box.width).toBeGreaterThanOrEqual(44);
-      expect(box.height).toBeGreaterThanOrEqual(44);
-      const style = await back.evaluate((el) => {
-        const s = getComputedStyle(el);
-        let bg = "rgb(255, 255, 255)";
-        for (let e: Element | null = el; e; e = e.parentElement) {
-          const c = getComputedStyle(e).backgroundColor;
-          if (c !== "rgba(0, 0, 0, 0)" && c !== "transparent") {
-            bg = c;
-            break;
-          }
+      if (lang === "en") await chooseLanguage(page, "English");
+      const word = lang === "de" ? "Rezepte" : "Recipes";
+      for (const width of WIDTHS) {
+        await page.setViewportSize({ width, height: 720 });
+        await page.goto("/recipes");
+        await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+        const logoMain = (await boxOf(logoIcon(page)))!;
+        await page.goto(detail);
+        const back = headerBack(page, word);
+        await expect(back, `${width}`).toBeVisible();
+        const b = (await boxOf(back))!;
+        expect(b.width, `${width}: width`).toBeGreaterThanOrEqual(44);
+        expect(b.height, `${width}: height`).toBeGreaterThanOrEqual(44);
+        if (width < 480) {
+          await expect(
+            logoIcon(page),
+            `${width}: logo icon hidden`,
+          ).toBeHidden();
+          // At the logo's place: starts where the logo starts on a main page.
+          expect(
+            Math.abs(b.x - logoMain.x),
+            `${width}: at the logo's place`,
+          ).toBeLessThanOrEqual(8);
+        } else {
+          const logo = await boxOf(logoIcon(page));
+          expect(logo, `${width}: logo visible`).not.toBeNull();
+          expect(
+            b.x + b.width,
+            `${width}: left of the logo`,
+          ).toBeLessThanOrEqual(logo!.x);
         }
-        return { color: s.color, size: parseFloat(s.fontSize), bg };
-      });
-      expect(style.size).toBeGreaterThanOrEqual(14);
-      expect(contrast(style.color, style.bg)).toBeGreaterThanOrEqual(4.5);
-      await page.evaluate(() => window.scrollTo(0, 400));
-      const after = (await back.boundingBox())!;
-      expect(after.y, "fixed header").toBeCloseTo(box.y, 0);
+        await expectOneLineNoScroll(page, `${lang} ${width}`);
+      }
+    });
+  }
+
+  test("text >= 14 px with AA contrast, header fixed when scrolling", async ({
+    page,
+  }) => {
+    await register(page, uniqueEmail());
+    const detail = await createRecipe(page);
+    await page.goto(detail);
+    const back = headerBack(page, BACK.list.de);
+    const box = (await back.boundingBox())!;
+    const style = await back.evaluate((el) => {
+      const s = getComputedStyle(el);
+      let bg = "rgb(255, 255, 255)";
+      for (let e: Element | null = el; e; e = e.parentElement) {
+        const c = getComputedStyle(e).backgroundColor;
+        if (c !== "rgba(0, 0, 0, 0)" && c !== "transparent") {
+          bg = c;
+          break;
+        }
+      }
+      return { color: s.color, size: parseFloat(s.fontSize), bg };
+    });
+    expect(style.size).toBeGreaterThanOrEqual(14);
+    expect(contrast(style.color, style.bg)).toBeGreaterThanOrEqual(4.5);
+    await page.evaluate(() => window.scrollTo(0, 400));
+    expect((await back.boundingBox())!.y, "fixed header").toBeCloseTo(box.y, 0);
+  });
+});
+
+test.describe("header is still: loading and online/offline", () => {
+  for (const lang of ["de", "en"] as const) {
+    test(`signed in, recipe pages, all widths (${lang})`, async ({
+      page,
+      context,
+    }) => {
+      test.setTimeout(180_000);
+      await register(page, uniqueEmail());
+      const detail = await createRecipe(page);
+      if (lang === "en") await chooseLanguage(page, "English");
+      const pages = [
+        { path: detail, word: lang === "de" ? "Rezepte" : "Recipes" },
+        { path: "/recipes/new", word: lang === "de" ? "Rezepte" : "Recipes" },
+        { path: `${detail}/edit`, word: lang === "de" ? "Rezept" : "Recipe" },
+        { path: "/recipes", word: null },
+        { path: "/pantry", word: null },
+      ] as const;
+      for (const width of WIDTHS) {
+        await page.setViewportSize({ width, height: 720 });
+        for (const p of pages) {
+          await context.setOffline(false);
+          await page.goto(p.path);
+          const back = p.word ? headerBack(page, p.word) : undefined;
+          // Right after the first paint vs. after loading has settled.
+          await expect(langButton(page, lang)).toBeVisible();
+          const early = await headerPositions(page, lang, back);
+          await page.waitForLoadState("networkidle");
+          await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+          const online = await headerPositions(page, lang, back);
+          const what = `${lang} ${width} ${p.path}`;
+          expect(online, `${what}: loading`).toEqual(early);
+          await expectOneLineNoScroll(page, `${what} online`);
+          await context.setOffline(true);
+          await expect(badge(page, lang)).toBeVisible();
+          expect(
+            await headerPositions(page, lang, back),
+            `${what}: offline`,
+          ).toEqual(online);
+          await expectOneLineNoScroll(page, `${what} offline`);
+          await context.setOffline(false);
+          await expect(badge(page, lang)).toBeHidden();
+          expect(
+            await headerPositions(page, lang, back),
+            `${what}: back online`,
+          ).toEqual(online);
+        }
+      }
+    });
+
+    test(`signed out, all widths (${lang})`, async ({ page, context }) => {
+      await page.goto("/login");
+      if (lang === "en") await chooseLanguage(page, "English");
+      for (const width of WIDTHS) {
+        await page.setViewportSize({ width, height: 720 });
+        for (const path of ["/login", "/register", "/privacy", "/imprint"]) {
+          await context.setOffline(false);
+          await page.goto(path);
+          await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+          await expect(header(page).getByText("‹")).toHaveCount(0);
+          const online = await headerPositions(page, lang);
+          const what = `${lang} ${width} ${path}`;
+          await expectOneLineNoScroll(page, `${what} online`);
+          await context.setOffline(true);
+          await expect(badge(page, lang)).toBeVisible();
+          expect(await headerPositions(page, lang), `${what}: offline`).toEqual(
+            online,
+          );
+          await expectOneLineNoScroll(page, `${what} offline`);
+        }
+      }
     });
   }
 });
 
-test.describe("320 px", () => {
+test.describe("fixed case: recipe pages at 320 px offline", () => {
   for (const lang of ["de", "en"] as const) {
-    test(`back, logo, language and avatar fit on one line (${lang})`, async ({
+    test(`back button at the logo's place, one line, nothing moves (${lang})`, async ({
       page,
+      context,
     }) => {
       await register(page, uniqueEmail());
       const detail = await createRecipe(page);
-      await page.setViewportSize({ width: 320, height: 640 });
-      await page.goto(detail);
       if (lang === "en") await chooseLanguage(page, "English");
-      const items = [
-        headerBack(page, BACK.list[lang]),
-        header(page).locator(".brand img, a.brand").first(),
-        header(page).getByRole("button", {
-          name: lang === "de" ? /^DE/ : /^EN/,
-        }),
-        header(page)
-          .getByRole("link", { name: lang === "de" ? "Konto" : "Account" })
-          .or(
-            header(page).getByRole("button", {
-              name: lang === "de" ? "Konto-Menü" : "Account menu",
-            }),
-          ),
-      ];
-      const boxes = [];
-      for (const it of items) {
-        await expect(it.first()).toBeVisible();
-        boxes.push((await it.first().boundingBox())!);
+      await page.setViewportSize({ width: 320, height: 640 });
+      for (const [path, word] of [
+        [detail, lang === "de" ? "Rezepte" : "Recipes"],
+        ["/recipes/new", lang === "de" ? "Rezepte" : "Recipes"],
+        [`${detail}/edit`, lang === "de" ? "Rezept" : "Recipe"],
+      ] as const) {
+        await context.setOffline(false);
+        await page.goto(path);
+        const back = headerBack(page, word);
+        await expect(back).toBeVisible();
+        const online = await headerPositions(page, lang, back);
+        await context.setOffline(true);
+        await expect(badge(page, lang)).toBeVisible();
+        await expect(back).toHaveText(`‹ ${word}`);
+        await expect(logoIcon(page)).toBeHidden();
+        await expect(langButton(page, lang)).toBeVisible();
+        await expect(avatar(page, lang).first()).toBeVisible();
+        expect(await headerPositions(page, lang, back), path).toEqual(online);
+        await expectOneLineNoScroll(page, `${lang} 320 offline ${path}`);
       }
-      for (const b of boxes) {
-        expect(b.x).toBeGreaterThanOrEqual(0);
-        expect(b.x + b.width).toBeLessThanOrEqual(320);
-      }
-      const centres = boxes.map((b) => b.y + b.height / 2);
-      expect(
-        Math.max(...centres) - Math.min(...centres),
-        "one line",
-      ).toBeLessThan(12);
-      const scroll = await page.evaluate(() => ({
-        page: document.documentElement.scrollWidth > window.innerWidth,
-        header: (() => {
-          const h = document.querySelector("header")!;
-          return h.scrollWidth > h.clientWidth;
-        })(),
-      }));
-      expect(scroll.page, "page scroll").toBe(false);
-      expect(scroll.header, "header overflow").toBe(false);
     });
   }
 });
