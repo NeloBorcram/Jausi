@@ -32,11 +32,13 @@ const initial = computed(() =>
 );
 // The main destinations stay reachable in every state except "signed out".
 const showNav = computed(() => session.state.value !== "signedOut");
-const signedOut = computed(() => session.state.value === "signedOut");
 // The login and register pages show only the logo: their form already offers both ways.
+// This holds while the session is still loading too, so the logo does not jump.
 const FORM_PAGES = ["login", "register"];
 const formPage = computed(() => FORM_PAGES.includes(String(route.name)));
-const logoOnly = computed(() => signedOut.value && formPage.value);
+const logoOnly = computed(
+  () => formPage.value && session.state.value !== "signedIn",
+);
 
 // Coming back to a tab, it follows a sign-in or sign-out made elsewhere.
 async function followSession(): Promise<void> {
