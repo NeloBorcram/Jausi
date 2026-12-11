@@ -46,6 +46,8 @@ Erzeugt mit Google Gemini am 10.12.2026 durch Roger. Prompt kurz: Kawaii-Möhrch
 
 *Brezi, Peri und Beeri, erzeugt mit Google Gemini am 10.12.2026 durch Roger im flachen Kawaii-Stil, freigestellt; Einzelbilder: [Brezi](assets/maskottchen/brezi.webp), [Peri](assets/maskottchen/peri.webp), [Beeri](assets/maskottchen/beeri.webp).*
 
+Einzelbilder der übrigen Figuren, erzeugt mit Google Gemini am 10./11.12.2026 durch Roger, flach, freigestellt: [Broc](assets/maskottchen/broc.webp), [Apfi](assets/maskottchen/apfi.webp), [Semmi](assets/maskottchen/semmi.webp), [Käsi](assets/maskottchen/kaesi.webp), [Banani](assets/maskottchen/banani.webp). Sie weichen leicht von der Übersicht ab, etwa bei den Sohlen; es gelten die Einzelbilder.
+
 ## Gestaltungsregeln
 
 - **Stil:** Kawaii-Vektorstil mit runden Formen, ausdrucksstarken Gesichtern und kräftigen Farben.
