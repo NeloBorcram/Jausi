@@ -1,6 +1,8 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import {
+  accountMenuButton,
   addIngredient,
+  openAccountPage,
   PASSWORD,
   register,
   uniqueEmail,
@@ -55,9 +57,7 @@ async function openInApp(page: Page, path: string): Promise<void> {
 /** Konto is shown and, checked once (no retrying), no login or register link is there. */
 async function expectKnownSignedInNav(page: Page): Promise<void> {
   const links = nav(page);
-  await expect(
-    header(page).getByRole("link", { name: "Konto", exact: true }),
-  ).toBeVisible();
+  await expect(accountMenuButton(page)).toBeVisible();
   expect(await links.getByRole("link", { name: "Anmelden" }).count()).toBe(0);
   expect(await links.getByRole("link", { name: "Konto anlegen" }).count()).toBe(
     0,
@@ -82,7 +82,7 @@ test.describe("finding 1: session state", () => {
     await expect(
       page.getByRole("heading", { name: "Konto", exact: true }),
     ).toBeVisible();
-    await expect(page.getByText(email)).toBeVisible();
+    await expect(page.getByRole("main").getByText(email)).toBeVisible();
   });
 
   test("an unreachable server on GET /session keeps the account navigation", async ({
@@ -104,7 +104,7 @@ test.describe("finding 1: session state", () => {
     await expectKnownSignedInNav(page);
 
     await page.goto("/account");
-    await expect(page.getByText(email)).toBeVisible();
+    await expect(page.getByRole("main").getByText(email)).toBeVisible();
   });
 
   test("while GET /session is still loading the navigation does not look signed out", async ({
@@ -128,9 +128,7 @@ test.describe("finding 1: session state", () => {
     await expect(
       header(page).getByRole("link", { name: "Anmelden", exact: true }),
     ).toBeVisible();
-    await expect(
-      header(page).getByRole("link", { name: "Konto", exact: true }),
-    ).toHaveCount(0);
+    await expect(accountMenuButton(page)).toHaveCount(0);
   });
 });
 
@@ -261,14 +259,14 @@ test.describe("finding 15: offline", () => {
     await expectOneNotice(page);
     await expectNotUsable(page.getByRole("button", { name: "Speichern" }));
 
-    await header(page)
-      .getByRole("link", { name: "Konto", exact: true })
-      .click();
+    await openAccountPage(page);
     await expect(
       page.getByRole("heading", { name: "Konto", exact: true }),
     ).toBeVisible();
     await expectOneNotice(page);
-    await expectNotUsable(page.getByRole("button", { name: "Konto löschen" }));
+    await expectNotUsable(
+      page.getByRole("button", { name: "Konto löschen …", exact: true }),
+    );
   });
 });
 

@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import {
   login,
+  startAccountDeletion,
   openRegister,
   PASSWORD,
   register,
@@ -122,10 +123,8 @@ test("account deletion removes the credentials (US-26)", async ({ page }) => {
   await register(page, email);
   await page.getByRole("button", { name: "Konto-Menü" }).click();
   await page.getByRole("link", { name: "Konto", exact: true }).click();
-  await page.getByRole("button", { name: "Konto löschen" }).click();
-  await page
-    .getByLabel("Zur Bestätigung dein Passwort eingeben")
-    .fill(PASSWORD);
+  await startAccountDeletion(page);
+  await page.getByLabel("Passwort zur Bestätigung eingeben").fill(PASSWORD);
   await page.getByRole("button", { name: "Weiter" }).click();
   await expect(page.getByText("Konto wirklich löschen?")).toBeVisible();
   await page

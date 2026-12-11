@@ -154,3 +154,54 @@ export function headerBack(
     .getByRole("banner")
     .getByRole("link", { name: HEADER_BACK_LABEL[visible], exact: true });
 }
+
+/** The avatar button in the header that opens the account menu (#173). */
+export function accountMenuButton(page: Page, lang: "de" | "en" = "de") {
+  return page.getByRole("banner").getByRole("button", {
+    name: lang === "de" ? "Konto-Menü" : "Account menu",
+    exact: true,
+  });
+}
+
+/** Opens the account menu and chooses "Konto" / "Account": ends on /account. */
+export async function openAccountPage(
+  page: Page,
+  lang: "de" | "en" = "de",
+): Promise<void> {
+  await accountMenuButton(page, lang).click();
+  const id = await accountMenuButton(page, lang).getAttribute("aria-controls");
+  await page
+    .locator(`[id="${id}"]`)
+    .getByRole("link", {
+      name: lang === "de" ? "Konto" : "Account",
+      exact: true,
+    })
+    .click();
+  await page.waitForURL(/\/account$/);
+}
+
+/**
+ * Starts deleting the account from the account page: opens the danger zone
+ * ("Konto löschen …") and chooses "Konto endgültig löschen", which shows the
+ * password step. Ends there, so the caller fills in the password.
+ */
+export async function startAccountDeletion(
+  page: Page,
+  lang: "de" | "en" = "de",
+): Promise<void> {
+  await page
+    .getByRole("button", {
+      name: lang === "de" ? "Konto löschen …" : "Delete account …",
+      exact: true,
+    })
+    .click();
+  await page
+    .getByRole("button", {
+      name:
+        lang === "de"
+          ? "Konto endgültig löschen"
+          : "Delete account permanently",
+      exact: true,
+    })
+    .click();
+}

@@ -1,6 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 import {
+  accountMenuButton,
   addIngredient,
+  openAccountPage,
   offlineBadge,
   offlinePopover,
   PASSWORD,
@@ -13,6 +15,8 @@ import {
 const EXPLANATION =
   "Offline heißt: keine Verbindung zum Server. Du kannst alles lesen, aber nichts ändern.";
 const REASON = "Offline: Speichern ist gerade nicht möglich.";
+const ACCOUNT_REASON =
+  "Offline: Avatar ändern und Konto löschen sind gerade nicht möglich.";
 /** The date format of the former headline, e.g. "Stand: 03.12.2026, 08:15". */
 const COPY_DATE = /Stand: \d{2}\.\d{2}\.\d{4}, \d{2}:\d{2}/;
 
@@ -197,16 +201,17 @@ test("greyed-out save and delete buttons say why", async ({
   await expect(save).toBeEnabled();
 
   await page.getByRole("link", { name: "Abbrechen" }).click();
-  await page
-    .getByRole("banner")
-    .getByRole("link", { name: "Konto", exact: true })
-    .click();
-  const remove = page.getByRole("button", { name: "Konto löschen" });
+  await openAccountPage(page);
+  const remove = page.getByRole("button", {
+    name: "Konto löschen …",
+    exact: true,
+  });
   await expect(remove).toBeEnabled();
   await context.setOffline(true);
   await expect(remove).toBeDisabled();
-  await expect(remove).toHaveAccessibleDescription(REASON);
-  await expect(page.getByText(REASON)).toBeVisible();
+  // The account page has its own offline note since #173.
+  await expect(remove).toHaveAccessibleDescription(ACCOUNT_REASON);
+  await expect(page.getByText(ACCOUNT_REASON)).toBeVisible();
 });
 
 test("after reconnecting 'Wieder verbunden' shows for about 4 s without moving the focus", async ({
@@ -220,9 +225,7 @@ test("after reconnecting 'Wieder verbunden' shows for about 4 s without moving t
   await expect(message).toHaveCount(0);
   await context.setOffline(true);
   await expect(offlineBadge(page)).toBeVisible();
-  const account = page
-    .getByRole("banner")
-    .getByRole("link", { name: "Konto", exact: true });
+  const account = accountMenuButton(page);
   await account.focus();
 
   await context.setOffline(false);

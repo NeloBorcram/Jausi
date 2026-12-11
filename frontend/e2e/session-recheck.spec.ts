@@ -7,6 +7,7 @@ import {
   type Page,
 } from "@playwright/test";
 import {
+  accountMenuButton,
   addIngredient,
   login,
   PASSWORD,
@@ -23,8 +24,7 @@ const OTHER_ACCOUNT =
 
 const alert = (page: Page, text: string) =>
   page.getByRole("alert").filter({ hasText: text });
-const accountLink = (page: Page) =>
-  page.getByRole("banner").getByRole("link", { name: "Konto", exact: true });
+const accountLink = (page: Page) => accountMenuButton(page);
 const loginLink = (page: Page) =>
   page.getByRole("banner").getByRole("link", { name: "Anmelden" });
 

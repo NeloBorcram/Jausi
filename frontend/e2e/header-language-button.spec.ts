@@ -2,6 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import {
   LANGUAGE_BUTTON,
+  accountMenuButton,
   PASSWORD,
   chooseLanguage,
   languageButton,
@@ -261,10 +262,7 @@ async function layoutProblems(
     if (offline) items.push(["badge", (await badge.boundingBox())!]);
     items.push(["language", (await languageButton(page).boundingBox())!]);
     if (signedIn)
-      items.push([
-        "avatar",
-        (await page.getByRole("link", { name: "Konto" }).boundingBox())!,
-      ]);
+      items.push(["avatar", (await accountMenuButton(page).boundingBox())!]);
     for (const [name, b] of items) {
       if (
         b.y < header.y - 0.5 ||

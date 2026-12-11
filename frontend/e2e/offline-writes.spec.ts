@@ -2,6 +2,8 @@ import { expect, test, type Page, type Route } from "@playwright/test";
 import {
   addIngredient,
   offlineBadge,
+  openAccountPage,
+  startAccountDeletion,
   PASSWORD,
   register,
   uniqueEmail,
@@ -329,14 +331,9 @@ test("deleting the account: the message stays, a retry deletes", async ({
   page,
 }) => {
   await register(page, uniqueEmail());
-  await page
-    .getByRole("banner")
-    .getByRole("link", { name: "Konto", exact: true })
-    .click();
-  await page.getByRole("button", { name: "Konto löschen" }).click();
-  await page
-    .getByLabel("Zur Bestätigung dein Passwort eingeben")
-    .fill(PASSWORD);
+  await openAccountPage(page);
+  await startAccountDeletion(page);
+  await page.getByLabel("Passwort zur Bestätigung eingeben").fill(PASSWORD);
   await page.getByRole("button", { name: "Weiter" }).click();
   const confirm = page.getByRole("button", {
     name: "Ja, Konto endgültig löschen",
