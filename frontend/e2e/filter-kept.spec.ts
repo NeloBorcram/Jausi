@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { addIngredient, register, uniqueEmail } from "./helpers";
+import { addIngredient, register, uniqueEmail, headerBack } from "./helpers";
 
 // US-08, issue #99: the archive filter is still set after looking at a recipe.
 
@@ -55,7 +55,7 @@ test("the filter is kept when returning through the back link", async ({
   page,
 }) => {
   await openRecipeFromFilteredArchive(page);
-  await page.getByRole("link", { name: "‹ Rezepte" }).click();
+  await headerBack(page, "Rezepte").click();
   await expectFilteredArchive(page);
 });
 

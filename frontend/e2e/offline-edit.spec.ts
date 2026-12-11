@@ -1,5 +1,5 @@
 import { expect, test, type Route } from "@playwright/test";
-import { addIngredient, register, uniqueEmail } from "./helpers";
+import { addIngredient, register, uniqueEmail, headerBack } from "./helpers";
 
 // US-30: the recipe edit page cannot be used without a connection. With a local copy of the
 // recipe it has to say so instead of showing only its heading.
@@ -80,7 +80,7 @@ test("recipe edit opened directly without connection and without a local copy of
     main.getByText("Offline: Hier ist noch nichts gespeichert."),
   ).toBeVisible();
 
-  const back = main.getByRole("link", { name: /Zurück|‹ Rezepte/ });
+  const back = headerBack(page, "Rezept");
   const retry = main.getByRole("button", { name: /Erneut/ });
   await expect.soft(back).toBeVisible();
   await expect(retry).toBeVisible();

@@ -132,3 +132,15 @@ export async function chooseLanguage(
   await languageButton(page).click();
   await (await languageOption(page, name)).click();
 }
+
+/**
+ * The back button in the header (#172 part 4): visible text "‹ Rezepte" or "‹ Rezept",
+ * the arrow aria-hidden, so the accessible name is the word alone. The arrow tells it
+ * apart from the main navigation link of the same name.
+ */
+export function headerBack(page: Page, name: string): Locator {
+  return page
+    .getByRole("banner")
+    .getByRole("link", { name, exact: true })
+    .filter({ hasText: "‹" });
+}
