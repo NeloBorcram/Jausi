@@ -48,8 +48,6 @@ Workflow [app-ci.yml](../.github/workflows/app-ci.yml), bei jedem Pull Request u
 | Mutation Testing | – | – | geplant |
 | Zeitmessung NFR-02, NFR-07 | Vitest- und JUnit-Test | höchstens 1 s je Lauf bzw. Anfrage | aktiv |
 
-Die 80 % sind Untergrenzen, damit Stories im Bau das Gate nicht brechen.
-
 ## Rückverfolgbarkeit
 
 ✅ automatisiert · 🟡 teilweise · ⏳ offen. „BE“ ist die Testklasse im Backend, „FE“ die Datei in `frontend/src`, „E2E“ die Datei in `frontend/e2e`.
@@ -98,10 +96,17 @@ Zusätzliche Tests, die keiner Story gehören:
 | Gleichzeitiges Hinzufügen zum Vorrat | BE `PantryConcurrencyTest` |
 | Modulregel | BE `ArchitectureRulesTest` |
 
-## Abdeckung
+## Messwerte
 
-- Frontend (Vitest) und Backend (JaCoCo) halten die Untergrenze von 80 % Zeilen; sonst scheitert die CI.
-- Abdeckung sagt nichts über geprüfte AK; maßgeblich ist die Rückverfolgbarkeit.
+Momentaufnahme für Phase 4: `main` bei `20ae6f9`, 11.12.2026; E2E aus Lauf 48715493453.
+
+| Suite | Tests | Zeilenabdeckung |
+| --- | --- | --- |
+| Frontend (Vitest) | 585 | 83,0 % |
+| Backend (JUnit, JaCoCo) | 274 | 94,5 % |
+| E2E (Playwright) | 431 | nicht gemessen |
+
+Abdeckung ersetzt nicht die Rückverfolgbarkeit.
 
 ## Gefundene Fehler
 
