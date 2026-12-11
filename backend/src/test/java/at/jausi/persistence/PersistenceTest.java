@@ -63,9 +63,9 @@ class PersistenceTest {
 
     @Test
     void ingredientNameIsUniqueIgnoringCaseAndSurroundingWhitespace() {
-        assertThatThrownBy(() -> jdbc.update("insert into ingredient (id, name) values (900001, 'TOMATE')"))
+        assertThatThrownBy(() -> jdbc.update("insert into ingredient (id, name, name_en) values (900001, 'TOMATE', 'Duplicate tomato 1')"))
             .isInstanceOf(DataIntegrityViolationException.class);
-        assertThatThrownBy(() -> jdbc.update("insert into ingredient (id, name) values (900002, ' Tomate ')"))
+        assertThatThrownBy(() -> jdbc.update("insert into ingredient (id, name, name_en) values (900002, ' Tomate ', 'Duplicate tomato 2')"))
             .isInstanceOf(DataIntegrityViolationException.class);
     }
 

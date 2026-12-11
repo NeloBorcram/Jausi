@@ -1,4 +1,5 @@
 import { ref } from "vue";
+import { i18n } from "../i18n";
 import type { components, paths } from "./schema";
 
 /**
@@ -195,7 +196,11 @@ export async function request<P extends PathWith<M>, M extends Method>(
     query?: Record<string, unknown>;
     body?: unknown;
   };
-  const headers = new Headers({ Accept: "application/json" });
+  // Catalog names come in the UI language (#180, Accept-Language in api/openapi.yaml).
+  const headers = new Headers({
+    Accept: "application/json",
+    "Accept-Language": i18n.global.locale.value,
+  });
   if (body !== undefined) headers.set("Content-Type", "application/json");
   const send = () => {
     const token = method === "get" ? undefined : csrfToken();

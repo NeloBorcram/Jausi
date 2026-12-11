@@ -26,6 +26,7 @@ public final class ApiClient {
         .followRedirects(HttpClient.Redirect.NEVER).build();
     private final String baseUrl;
     private final Map<String, String> cookies = new LinkedHashMap<>();
+    private final Map<String, String> extraHeaders = new LinkedHashMap<>();
 
     public ApiClient(int port) {
         this.baseUrl = "http://localhost:" + port;
@@ -36,6 +37,18 @@ public final class ApiClient {
         ApiClient copy = new ApiClient(URI.create(baseUrl).getPort());
         copy.cookies.putAll(cookies);
         return copy;
+    }
+
+    /** Sends this header with every following request, e.g. Accept-Language like a browser (#180). */
+    public ApiClient header(String name, String value) {
+        extraHeaders.put(name, value);
+        return this;
+    }
+
+    /** Stops sending a header set with {@link #header}. */
+    public ApiClient removeHeader(String name) {
+        extraHeaders.remove(name);
+        return this;
     }
 
     public Map<String, String> cookies() {
@@ -114,6 +127,7 @@ public final class ApiClient {
     }
 
     private ApiResponse execute(HttpRequest.Builder request) {
+        extraHeaders.forEach(request::header);
         if (!cookies.isEmpty()) {
             request.header("Cookie", cookies.entrySet().stream()
                 .map(cookie -> cookie.getKey() + "=" + cookie.getValue())

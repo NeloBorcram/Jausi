@@ -2,6 +2,7 @@ package at.jausi.pantry;
 
 import at.jausi.account.CurrentAccount;
 import at.jausi.catalog.Ingredient;
+import at.jausi.web.Language;
 import java.util.List;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -25,12 +26,14 @@ class PantryController {
 
     @GetMapping
     List<PantryItemResponse> list() {
-        return pantry.list(currentAccount.id()).stream().map(PantryItemResponse::of).toList();
+        Language language = Language.current();
+        return pantry.list(currentAccount.id(), language).stream()
+            .map(i -> PantryItemResponse.of(i, language)).toList();
     }
 
     @PutMapping("/{ingredientId}")
     PantryItemResponse add(@PathVariable long ingredientId) {
-        return PantryItemResponse.of(pantry.add(currentAccount.id(), ingredientId));
+        return PantryItemResponse.of(pantry.add(currentAccount.id(), ingredientId), Language.current());
     }
 
     @DeleteMapping("/{ingredientId}")
@@ -41,8 +44,8 @@ class PantryController {
 
     /** Schema PantryItem of api/openapi.yaml. */
     record PantryItemResponse(long ingredientId, String name) {
-        static PantryItemResponse of(Ingredient ingredient) {
-            return new PantryItemResponse(ingredient.getId(), ingredient.getName());
+        static PantryItemResponse of(Ingredient ingredient, Language language) {
+            return new PantryItemResponse(ingredient.getId(), ingredient.getName(language));
         }
     }
 }

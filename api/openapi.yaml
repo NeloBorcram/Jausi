@@ -159,13 +159,14 @@ paths:
       tags: [Ingredients]
       summary: Ingredient suggestions from the catalog
       description: >-
-        Ingredients whose name contains the search text, case-insensitive, ranked: the exact
+        Ingredients whose name in the requested language contains the search text, case-insensitive, ranked: the exact
         name first, then names starting with the text, then names with a later word starting
         with it, then all other matches; within each group alphabetical. Every match is
         returned. Without or with an empty search text the whole
         catalog is returned, sorted alphabetically.
         An empty list makes the web app show "ingredient not in catalog".
       parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
         - name: search
           in: query
           required: false
@@ -174,6 +175,9 @@ paths:
       responses:
         '200':
           description: Matching ingredients.
+          headers:
+            Content-Language: { $ref: '#/components/headers/ContentLanguage' }
+            Vary: { $ref: '#/components/headers/VaryLanguage' }
           content:
             application/json:
               schema:
@@ -186,9 +190,14 @@ paths:
     get:
       tags: [Pantry]
       summary: Show the pantry
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
       responses:
         '200':
-          description: Pantry items, sorted alphabetically.
+          description: Pantry items, sorted alphabetically in the requested language.
+          headers:
+            Content-Language: { $ref: '#/components/headers/ContentLanguage' }
+            Vary: { $ref: '#/components/headers/VaryLanguage' }
           content:
             application/json:
               schema:
@@ -228,8 +237,13 @@ paths:
     get:
       tags: [Recipes]
       summary: Recipe archive
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
       responses:
         '200':
+          headers:
+            Content-Language: { $ref: '#/components/headers/ContentLanguage' }
+            Vary: { $ref: '#/components/headers/VaryLanguage' }
           description: >-
             All recipes of the account with ingredients and instructions, sorted alphabetically.
             The web app computes the matching from them and keeps them as a local copy (ADR-0005, US-30).
@@ -269,9 +283,14 @@ paths:
     get:
       tags: [Recipes]
       summary: Show a recipe
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
       responses:
         '200':
           description: Recipe with all details; the web app computes missing ingredients (ADR-0005).
+          headers:
+            Content-Language: { $ref: '#/components/headers/ContentLanguage' }
+            Vary: { $ref: '#/components/headers/VaryLanguage' }
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Recipe' }
@@ -325,8 +344,24 @@ components:
     SessionCookie:
       description: Sets the session cookie.
       schema: { type: string }
+    ContentLanguage:
+      description: Language of the catalog names in the response (ADR-0006).
+      schema: { type: string, enum: [de, en] }
+    VaryLanguage:
+      description: The response depends on Accept-Language; caches keep one copy per language.
+      schema: { type: string, example: Accept-Language }
 
   parameters:
+    AcceptLanguage:
+      name: Accept-Language
+      in: header
+      required: false
+      description: >-
+        Language of the catalog names (ADR-0006). The first supported entry wins, quality values
+        are ignored. Supported are de and en, also with region (en-GB); missing or unsupported
+        means de. Recipe names and instructions stay as entered.
+      schema: { type: string, default: de }
+      example: en
     IngredientId:
       name: ingredientId
       in: path
@@ -360,7 +395,7 @@ components:
       required: [id, name]
       properties:
         id: { type: integer }
-        name: { type: string, description: Catalog name in the catalog language (German in the MVP) }
+        name: { type: string, description: Catalog name in the requested language (Accept-Language) }
     PantryItem:
       type: object
       required: [ingredientId, name]

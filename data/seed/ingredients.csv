@@ -1,219 +1,219 @@
-id,name
-1,Tomate
-2,Erdäpfel
-3,Zwiebel
-4,Rote Zwiebel
-5,Frühlingszwiebel
-6,Knoblauch
-7,Karotte
-8,Paprika
-9,Gurke
-10,Zucchini
-11,Melanzani
-12,Kürbis
-13,Brokkoli
-14,Karfiol
-15,Kohlsprossen
-16,Weißkraut
-17,Rotkraut
-18,Sauerkraut
-19,Wirsing
-20,Chinakohl
-21,Kohlrabi
-22,Spinat
-23,Mangold
-24,Lauch
-25,Sellerie
-26,Stangensellerie
-27,Fenchel
-28,Spargel
-29,Rote Rüben
-30,Pastinake
-31,Petersilwurzel
-32,Süßkartoffel
-33,Champignon
-34,Eierschwammerl
-35,Erbsen
-36,Fisolen
-37,Mais
-38,Radieschen
-39,Rettich
-40,Ingwer
-41,Chili
-42,Avocado
-43,Häuptelsalat
-44,Eisbergsalat
-45,Vogerlsalat
-46,Rucola
-47,Kren
-48,Rhabarber
-49,Apfel
-50,Birne
-51,Banane
-52,Zitrone
-53,Limette
-54,Orange
-55,Erdbeere
-56,Himbeere
-57,Heidelbeere
-58,Ribisel
-59,Kirsche
-60,Marille
-61,Zwetschke
-62,Pfirsich
-63,Weintraube
-64,Kiwi
-65,Mango
-66,Ananas
-67,Wassermelone
-68,Granatapfel
-69,Rosine
-70,Dattel
-71,Ei
-72,Milch
-73,Butter
-74,Schlagobers
-75,Sauerrahm
-76,Crème fraîche
-77,Topfen
-78,Joghurt
-79,Buttermilch
-80,Frischkäse
-81,Mascarpone
-82,Ricotta
-83,Mozzarella
-84,Parmesan
-85,Feta
-86,Emmentaler
-87,Gouda
-88,Bergkäse
-89,Hüttenkäse
-90,Pflanzendrink
-91,Rindfleisch
-92,Schweinefleisch
-93,Kalbfleisch
-94,Lammfleisch
-95,Hühnerfleisch
-96,Putenfleisch
-97,Faschiertes
-98,Speck
-99,Schinken
-100,Salami
-101,Würstel
-102,Leberkäse
-103,Lachs
-104,Thunfisch
-105,Forelle
-106,Kabeljau
-107,Garnelen
-108,Reis
-109,Risottoreis
-110,Nudeln
-111,Lasagneblätter
-112,Reisnudeln
-113,Couscous
-114,Bulgur
-115,Quinoa
-116,Polenta
-117,Grieß
-118,Haferflocken
-119,Mehl
-120,Vollkornmehl
-121,Roggenmehl
-122,Semmelbrösel
-123,Brot
-124,Toastbrot
-125,Semmel
-126,Tortilla
-127,Blätterteig
-128,Strudelteig
-129,Pizzateig
-130,Zucker
-131,Staubzucker
-132,Brauner Zucker
-133,Vanillezucker
-134,Vanilleschote
-135,Honig
-136,Ahornsirup
-137,Marmelade
-138,Germ
-139,Backpulver
-140,Natron
-141,Speisestärke
-142,Gelatine
-143,Kakao
-144,Schokolade
-145,Nuss-Nougat-Creme
-146,Walnuss
-147,Haselnuss
-148,Mandel
-149,Erdnuss
-150,Cashewkerne
-151,Pinienkerne
-152,Sonnenblumenkerne
-153,Kürbiskerne
-154,Sesam
-155,Leinsamen
-156,Chiasamen
-157,Mohn
-158,Kokosraspel
-159,Erdnussbutter
-160,Linsen
-161,Rote Linsen
-162,Kichererbsen
-163,Weiße Bohnen
-164,Kidneybohnen
-165,Tofu
-166,Öl
-167,Olivenöl
-168,Kürbiskernöl
-169,Sesamöl
-170,Essig
-171,Balsamessig
-172,Senf
-173,Ketchup
-174,Mayonnaise
-175,Sojasauce
-176,Worcestersauce
-177,Chilisauce
-178,Tomatenmark
-179,Passierte Tomaten
-180,Dosentomaten
-181,Gemüsebrühe
-182,Rindsuppe
-183,Kokosmilch
-184,Pesto
-185,Currypaste
-186,Salz
-187,Pfeffer
-188,Paprikapulver
-189,Kümmel
-190,Kreuzkümmel
-191,Majoran
-192,Oregano
-193,Thymian
-194,Rosmarin
-195,Basilikum
-196,Petersilie
-197,Schnittlauch
-198,Dill
-199,Koriander
-200,Minze
-201,Zimt
-202,Muskatnuss
-203,Gewürznelke
-204,Lorbeerblatt
-205,Currypulver
-206,Kurkuma
-207,Chiliflocken
-208,Cayennepfeffer
-209,Wacholderbeere
-210,Knoblauchpulver
-211,Oliven
-212,Kapern
-213,Essiggurkerl
-214,Weißwein
-215,Rotwein
-216,Bier
-217,Getrocknete Tomaten
-218,Sardellen
+id,name,name_en
+1,Tomate,Tomato
+2,Erdäpfel,Potatoes
+3,Zwiebel,Onion
+4,Rote Zwiebel,Red onion
+5,Frühlingszwiebel,Spring onion
+6,Knoblauch,Garlic
+7,Karotte,Carrot
+8,Paprika,Bell pepper
+9,Gurke,Cucumber
+10,Zucchini,Courgette
+11,Melanzani,Aubergine
+12,Kürbis,Pumpkin
+13,Brokkoli,Broccoli
+14,Karfiol,Cauliflower
+15,Kohlsprossen,Brussels sprouts
+16,Weißkraut,White cabbage
+17,Rotkraut,Red cabbage
+18,Sauerkraut,Sauerkraut
+19,Wirsing,Savoy cabbage
+20,Chinakohl,Chinese cabbage
+21,Kohlrabi,Kohlrabi
+22,Spinat,Spinach
+23,Mangold,Swiss chard
+24,Lauch,Leek
+25,Sellerie,Celeriac
+26,Stangensellerie,Celery
+27,Fenchel,Fennel
+28,Spargel,Asparagus
+29,Rote Rüben,Beetroot
+30,Pastinake,Parsnip
+31,Petersilwurzel,Parsley root
+32,Süßkartoffel,Sweet potato
+33,Champignon,Mushroom
+34,Eierschwammerl,Chanterelles
+35,Erbsen,Peas
+36,Fisolen,Green beans
+37,Mais,Sweetcorn
+38,Radieschen,Radishes
+39,Rettich,White radish
+40,Ingwer,Ginger
+41,Chili,Chilli
+42,Avocado,Avocado
+43,Häuptelsalat,Butterhead lettuce
+44,Eisbergsalat,Iceberg lettuce
+45,Vogerlsalat,Lamb's lettuce
+46,Rucola,Rocket
+47,Kren,Horseradish
+48,Rhabarber,Rhubarb
+49,Apfel,Apple
+50,Birne,Pear
+51,Banane,Banana
+52,Zitrone,Lemon
+53,Limette,Lime
+54,Orange,Orange
+55,Erdbeere,Strawberry
+56,Himbeere,Raspberry
+57,Heidelbeere,Blueberry
+58,Ribisel,Redcurrants
+59,Kirsche,Cherry
+60,Marille,Apricot
+61,Zwetschke,Plum
+62,Pfirsich,Peach
+63,Weintraube,Grape
+64,Kiwi,Kiwi
+65,Mango,Mango
+66,Ananas,Pineapple
+67,Wassermelone,Watermelon
+68,Granatapfel,Pomegranate
+69,Rosine,Raisin
+70,Dattel,Date
+71,Ei,Egg
+72,Milch,Milk
+73,Butter,Butter
+74,Schlagobers,Whipping cream
+75,Sauerrahm,Sour cream
+76,Crème fraîche,Crème fraîche
+77,Topfen,Quark
+78,Joghurt,Yoghurt
+79,Buttermilch,Buttermilk
+80,Frischkäse,Cream cheese
+81,Mascarpone,Mascarpone
+82,Ricotta,Ricotta
+83,Mozzarella,Mozzarella
+84,Parmesan,Parmesan
+85,Feta,Feta
+86,Emmentaler,Emmental
+87,Gouda,Gouda
+88,Bergkäse,Mountain cheese
+89,Hüttenkäse,Cottage cheese
+90,Pflanzendrink,Plant-based drink
+91,Rindfleisch,Beef
+92,Schweinefleisch,Pork
+93,Kalbfleisch,Veal
+94,Lammfleisch,Lamb
+95,Hühnerfleisch,Chicken
+96,Putenfleisch,Turkey
+97,Faschiertes,Minced meat
+98,Speck,Bacon
+99,Schinken,Ham
+100,Salami,Salami
+101,Würstel,Sausages
+102,Leberkäse,Leberkäse
+103,Lachs,Salmon
+104,Thunfisch,Tuna
+105,Forelle,Trout
+106,Kabeljau,Cod
+107,Garnelen,Prawns
+108,Reis,Rice
+109,Risottoreis,Risotto rice
+110,Nudeln,Pasta
+111,Lasagneblätter,Lasagne sheets
+112,Reisnudeln,Rice noodles
+113,Couscous,Couscous
+114,Bulgur,Bulgur
+115,Quinoa,Quinoa
+116,Polenta,Polenta
+117,Grieß,Semolina
+118,Haferflocken,Rolled oats
+119,Mehl,Flour
+120,Vollkornmehl,Wholemeal flour
+121,Roggenmehl,Rye flour
+122,Semmelbrösel,Breadcrumbs
+123,Brot,Bread
+124,Toastbrot,Toast bread
+125,Semmel,Bread roll
+126,Tortilla,Tortilla
+127,Blätterteig,Puff pastry
+128,Strudelteig,Strudel pastry
+129,Pizzateig,Pizza dough
+130,Zucker,Sugar
+131,Staubzucker,Icing sugar
+132,Brauner Zucker,Brown sugar
+133,Vanillezucker,Vanilla sugar
+134,Vanilleschote,Vanilla pod
+135,Honig,Honey
+136,Ahornsirup,Maple syrup
+137,Marmelade,Jam
+138,Germ,Yeast
+139,Backpulver,Baking powder
+140,Natron,Bicarbonate of soda
+141,Speisestärke,Cornflour
+142,Gelatine,Gelatine
+143,Kakao,Cocoa
+144,Schokolade,Chocolate
+145,Nuss-Nougat-Creme,Hazelnut chocolate spread
+146,Walnuss,Walnut
+147,Haselnuss,Hazelnut
+148,Mandel,Almond
+149,Erdnuss,Peanut
+150,Cashewkerne,Cashews
+151,Pinienkerne,Pine nuts
+152,Sonnenblumenkerne,Sunflower seeds
+153,Kürbiskerne,Pumpkin seeds
+154,Sesam,Sesame seeds
+155,Leinsamen,Linseed
+156,Chiasamen,Chia seeds
+157,Mohn,Poppy seeds
+158,Kokosraspel,Desiccated coconut
+159,Erdnussbutter,Peanut butter
+160,Linsen,Lentils
+161,Rote Linsen,Red lentils
+162,Kichererbsen,Chickpeas
+163,Weiße Bohnen,White beans
+164,Kidneybohnen,Kidney beans
+165,Tofu,Tofu
+166,Öl,Oil
+167,Olivenöl,Olive oil
+168,Kürbiskernöl,Pumpkin seed oil
+169,Sesamöl,Sesame oil
+170,Essig,Vinegar
+171,Balsamessig,Balsamic vinegar
+172,Senf,Mustard
+173,Ketchup,Ketchup
+174,Mayonnaise,Mayonnaise
+175,Sojasauce,Soy sauce
+176,Worcestersauce,Worcestershire sauce
+177,Chilisauce,Chilli sauce
+178,Tomatenmark,Tomato purée
+179,Passierte Tomaten,Passata
+180,Dosentomaten,Tinned tomatoes
+181,Gemüsebrühe,Vegetable stock
+182,Rindsuppe,Beef stock
+183,Kokosmilch,Coconut milk
+184,Pesto,Pesto
+185,Currypaste,Curry paste
+186,Salz,Salt
+187,Pfeffer,Pepper
+188,Paprikapulver,Paprika
+189,Kümmel,Caraway seeds
+190,Kreuzkümmel,Cumin
+191,Majoran,Marjoram
+192,Oregano,Oregano
+193,Thymian,Thyme
+194,Rosmarin,Rosemary
+195,Basilikum,Basil
+196,Petersilie,Parsley
+197,Schnittlauch,Chives
+198,Dill,Dill
+199,Koriander,Coriander
+200,Minze,Mint
+201,Zimt,Cinnamon
+202,Muskatnuss,Nutmeg
+203,Gewürznelke,Cloves
+204,Lorbeerblatt,Bay leaf
+205,Currypulver,Curry powder
+206,Kurkuma,Turmeric
+207,Chiliflocken,Chilli flakes
+208,Cayennepfeffer,Cayenne pepper
+209,Wacholderbeere,Juniper berries
+210,Knoblauchpulver,Garlic powder
+211,Oliven,Olives
+212,Kapern,Capers
+213,Essiggurkerl,Gherkins
+214,Weißwein,White wine
+215,Rotwein,Red wine
+216,Bier,Beer
+217,Getrocknete Tomaten,Sun-dried tomatoes
+218,Sardellen,Anchovies

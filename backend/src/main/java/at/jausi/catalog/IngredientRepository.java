@@ -22,6 +22,8 @@ public interface IngredientRepository extends Repository<Ingredient, Long> {
         order by lower(i.name), i.name""")
     List<Ingredient> findByNameContainingSortedByName(@Param("text") String text);
 
+    List<Ingredient> findAll();
+
     List<Ingredient> findAllByIdIn(Collection<Long> ids);
 
     boolean existsById(Long id);

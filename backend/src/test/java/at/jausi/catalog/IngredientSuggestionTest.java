@@ -52,7 +52,7 @@ class IngredientSuggestionTest {
 
     @Test
     void ak3SortsAllMatchesAlphabetically() throws Exception {
-        jdbc.update("insert into ingredient (id, name) values (?, 'Eis')", EIS_ID);
+        jdbc.update("insert into ingredient (id, name, name_en) values (?, 'Eis', 'Ice cream')", EIS_ID);
         try {
             search("eis").andExpect(status().isOk())
                 .andExpect(jsonPath("$[*].name", contains(

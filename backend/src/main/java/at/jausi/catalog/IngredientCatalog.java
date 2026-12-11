@@ -1,6 +1,7 @@
 package at.jausi.catalog;
 
 import at.jausi.web.Input;
+import at.jausi.web.Language;
 import java.text.Collator;
 import java.util.Collection;
 import java.util.Comparator;
@@ -21,24 +22,38 @@ public class IngredientCatalog {
     /**
      * Ingredient suggestions (US-13): all ingredients whose name contains the text, ignoring case,
      * ranked as exact name, name starting with the text, a later word starting with it, any other
-     * match; each tier in German alphabetical order. A missing or blank
-     * text returns the whole catalog.
+     * match; each tier in alphabetical order. Names, search and order follow the language.
+     * A missing or blank text returns the whole catalog.
      */
     @Transactional(readOnly = true)
     public List<Ingredient> suggest(String text) {
-        if (text == null || text.isBlank()) {
+        return suggest(text, Language.current());
+    }
+
+    /** Suggestions for the text in the given language; see {@link #suggest(String)}. */
+    @Transactional(readOnly = true)
+    public List<Ingredient> suggest(String text, Language language) {
+        boolean all = text == null || text.isBlank();
+        if (language == Language.DE && all) {
             return ingredients.findAllSortedByName();
         }
-        if (Input.hasControlCharacters(text)) {
+        if (!all && Input.hasControlCharacters(text)) {
             // No ingredient name contains control characters (and PostgreSQL rejects NUL in parameters).
             return List.of();
         }
-        Collator german = Collator.getInstance(Locale.GERMAN);
-        Comparator<Ingredient> byName = Comparator.comparing(Ingredient::getName, german);
+        Collator collator = language.collator();
+        Comparator<Ingredient> byName = Comparator.comparing((Ingredient i) -> i.getName(language), collator);
+        if (all) {
+            return ingredients.findAll().stream().sorted(byName).toList();
+        }
         String needle = text.toLowerCase(Locale.ROOT);
-        List<Ingredient> matches = ingredients.findByNameContainingSortedByName(text);
+        List<Ingredient> matches = language == Language.DE
+            ? ingredients.findByNameContainingSortedByName(text)
+            : ingredients.findAll().stream()
+                .filter(i -> i.getName(language).toLowerCase(Locale.ROOT).contains(needle))
+                .toList();
         return matches.stream()
-            .sorted(Comparator.comparingInt((Ingredient i) -> rank(i.getName(), needle)).thenComparing(byName))
+            .sorted(Comparator.comparingInt((Ingredient i) -> rank(i.getName(language), needle)).thenComparing(byName))
             .toList();
     }
 

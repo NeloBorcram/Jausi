@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted } from "vue";
+import { computed, onMounted, onUnmounted, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { alertText } from "../../i18n";
 import { useKeptFilter } from "../../matching/useKeptFilter";
@@ -11,7 +11,7 @@ import {
   writesBlocked,
 } from "../../offline/offlineStatus";
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const notice = takeNotice();
 const {
   items,
@@ -27,6 +27,8 @@ const {
 useKeptFilter(fullyMatchingOnly);
 useOfflineCopy(() => offlineSince.value);
 onMounted(load);
+// Catalog names come in the UI language: reload them after a language switch (#180).
+watch(locale, () => void load());
 // Back online: reload, so the banner and the list follow the connection (US-30).
 onUnmounted(onReconnect(load));
 // Without recipes (e.g. the archive could not be loaded) there is nothing to list or filter.

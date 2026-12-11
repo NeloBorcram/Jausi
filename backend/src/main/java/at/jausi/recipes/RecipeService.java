@@ -2,6 +2,7 @@ package at.jausi.recipes;
 
 import at.jausi.catalog.Ingredient;
 import at.jausi.catalog.IngredientCatalog;
+import at.jausi.web.Language;
 import at.jausi.recipes.RecipeController.IngredientInput;
 import at.jausi.recipes.RecipeController.IngredientResponse;
 import at.jausi.recipes.RecipeController.RecipeInput;
@@ -202,14 +203,16 @@ class RecipeService {
         if (ids.isEmpty()) {
             return Map.of();
         }
-        return catalog.findAll(ids).stream().collect(Collectors.toMap(Ingredient::getId, Ingredient::getName));
+        Language language = Language.current();
+        return catalog.findAll(ids).stream()
+            .collect(Collectors.toMap(Ingredient::getId, ingredient -> ingredient.getName(language)));
     }
 
     private static RecipeResponse toResponse(Recipe recipe, Map<Long, String> names) {
         List<IngredientResponse> lines = recipe.getIngredients().stream()
             .map(line -> new IngredientResponse(line.getIngredientId(), names.get(line.getIngredientId()),
                 line.getQuantity()))
-            .sorted(Comparator.comparing(IngredientResponse::name, GERMAN))
+            .sorted(Comparator.comparing(IngredientResponse::name, Language.current().collator()))
             .toList();
         return new RecipeResponse(recipe.getId(), recipe.getName(), lines, recipe.getInstructions());
     }

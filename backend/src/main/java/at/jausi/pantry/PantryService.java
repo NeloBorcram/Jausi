@@ -3,10 +3,9 @@ package at.jausi.pantry;
 import at.jausi.catalog.Ingredient;
 import at.jausi.catalog.IngredientCatalog;
 import at.jausi.web.ApiException;
-import java.text.Collator;
+import at.jausi.web.Language;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Locale;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,16 +20,15 @@ class PantryService {
         this.catalog = catalog;
     }
 
-    /** All pantry items of the account, sorted alphabetically by ingredient name (US-02). */
+    /** All pantry items of the account, sorted alphabetically by ingredient name in the language (US-02). */
     @Transactional(readOnly = true)
-    List<Ingredient> list(long accountId) {
+    List<Ingredient> list(long accountId, Language language) {
         List<Long> ids = items.findByAccountId(accountId).stream().map(PantryItem::getIngredientId).toList();
         if (ids.isEmpty()) {
             return List.of();
         }
-        Collator collator = Collator.getInstance(Locale.GERMAN);
         return catalog.findAll(ids).stream()
-            .sorted(Comparator.comparing(Ingredient::getName, collator))
+            .sorted(Comparator.comparing(i -> i.getName(language), language.collator()))
             .toList();
     }
 

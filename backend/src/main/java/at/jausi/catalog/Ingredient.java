@@ -1,5 +1,6 @@
 package at.jausi.catalog;
 
+import at.jausi.web.Language;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
@@ -17,6 +18,9 @@ public class Ingredient {
     @Column(nullable = false)
     private String name;
 
+    @Column(name = "name_en", nullable = false)
+    private String nameEn;
+
     protected Ingredient() {
     }
 
@@ -24,7 +28,13 @@ public class Ingredient {
         return id;
     }
 
+    /** German catalog name. */
     public String getName() {
         return name;
+    }
+
+    /** Catalog name in the given language (ADR-0006). */
+    public String getName(Language language) {
+        return language == Language.EN ? nameEn : name;
     }
 }
