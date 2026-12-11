@@ -155,7 +155,9 @@ for (const width of [360, 1280]) {
         4,
       );
 
-      const withQuantity = rows.filter({ hasText: "Ei" });
+      const withQuantity = rows.filter({
+        has: page.getByText("Ei", { exact: true }),
+      });
       const order = await withQuantity.evaluate((li) => {
         const text = (el: Element) => {
           const range = document.createRange();
