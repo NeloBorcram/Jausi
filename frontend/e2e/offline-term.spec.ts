@@ -99,7 +99,7 @@ for (const width of [320, 480, 1280]) {
       await page.goto("/recipes");
     }
     await page.getByRole("link", { name: "Reisgericht" }).click();
-    expect(new URL(page.url()).pathname).toBe(recipeUrl);
+    await expect(page).toHaveURL(recipeUrl);
     await expect(
       page
         .getByRole("main")
