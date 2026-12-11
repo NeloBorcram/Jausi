@@ -8,6 +8,7 @@ import {
 import {
   addIngredient,
   offlineBadge,
+  openRegister,
   PASSWORD,
   register,
   uniqueEmail,
@@ -43,13 +44,10 @@ for (const [form, path, button, message] of [
       page,
       context,
     }) => {
-      // /register is reached through the navigation (see helpers.openRegister).
-      await page.goto("/login");
-      if (path === "/register") {
-        await page
-          .getByRole("link", { name: "Noch kein Konto? Jetzt anlegen" })
-          .click();
-      }
+      // /register is reached through the navigation and is loaded lazily:
+      // openRegister waits for its heading before the form is filled.
+      if (path === "/register") await openRegister(page);
+      else await page.goto("/login");
       const email = page.getByLabel("E-Mail-Adresse");
       const address = uniqueEmail();
       await email.fill(address);
@@ -317,8 +315,12 @@ for (const next of ["add", "removal"] as const) {
     await addIngredient(page, "Reis");
     await addIngredient(page, "Ei");
     await page.getByRole("button", { name: "Reis entfernen" }).click();
+    // Changes are sent one after another: the DELETE may wait for the PUT of
+    // "Ei". The undo offer appears only after the DELETE succeeded.
+    const undo = page.getByRole("button", { name: "Rückgängig" });
+    await expect(undo).toBeVisible();
     await page.route(API, dropped);
-    await page.getByRole("button", { name: "Rückgängig" }).click();
+    await undo.click();
     const message = page.getByText(NOT_RESTORED);
     await expect(message).toBeVisible();
     await page.unroute(API, dropped);
