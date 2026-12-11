@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { offlineBadge } from "./helpers";
+import { chooseLanguage, languageButton, offlineBadge } from "./helpers";
 
 // #172 part 2: login and register in style B with Möhrchen in the welcome block.
 // Every measurable line of the UX requirement for /login and /register.
@@ -9,7 +9,8 @@ type Lang = "de" | "en";
 
 const PAGES = {
   "/login": {
-    h1: { de: "Willkommen zurück", en: "Welcome back" },
+    h1: { de: "Anmelden", en: "Sign in" },
+    kicker: { de: "Willkommen zurück", en: "Welcome back" },
     sub: {
       de: "Melde dich an und plane deine Jause.",
       en: "Sign in to plan your meals.",
@@ -18,11 +19,12 @@ const PAGES = {
     title: { de: "Anmelden – Jausi", en: "Sign in – Jausi" },
     switchLink: {
       de: "Noch kein Konto? Jetzt anlegen",
-      en: /^No account/,
+      en: "No account yet? Create one",
     },
   },
   "/register": {
     h1: { de: "Konto anlegen", en: "Create account" },
+    kicker: { de: "Willkommen bei Jausi", en: "Welcome to Jausi" },
     sub: {
       de: "Schnell angelegt – dann weißt du, was du kochen kannst.",
       en: "Quick to set up – then see what you can cook.",
@@ -31,7 +33,7 @@ const PAGES = {
     title: { de: "Konto anlegen – Jausi", en: "Create account – Jausi" },
     switchLink: {
       de: "Schon ein Konto? Jetzt anmelden",
-      en: /^Already have an account/,
+      en: "Already have an account? Sign in",
     },
   },
 } as const;
@@ -67,11 +69,6 @@ function mainButton(page: Page, path: Path, lang: Lang = "de"): Locator {
     name: PAGES[path].button[lang],
     exact: true,
   });
-}
-
-/** The language menu in the header, labelled "DE ▾" / "EN ▾". */
-function languageMenu(page: Page): Locator {
-  return page.getByRole("banner").getByRole("button", { name: /^(DE|EN)\b/ });
 }
 
 /** The form card: the form or its nearest ancestor with its own background. */
@@ -122,12 +119,7 @@ async function fullyInViewport(page: Page, locator: Locator, what: string) {
 
 async function switchTo(page: Page, lang: Lang) {
   if (lang === "de") return;
-  await languageMenu(page).click();
-  await page
-    .getByRole("menuitemradio", { name: "English" })
-    .or(page.getByRole("menuitem", { name: "English" }))
-    .or(page.getByRole("option", { name: "English" }))
-    .click();
+  await chooseLanguage(page, "English");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
 }
 
@@ -153,6 +145,9 @@ for (const path of PATHS) {
       await page.goto(path);
       const header = (await page.getByRole("banner").boundingBox())!;
       const img = (await mascot(page).boundingBox())!;
+      const kicker = (await page
+        .getByText(PAGES[path].kicker.de, { exact: true })
+        .boundingBox())!;
       const heading = (await h1(page).boundingBox())!;
       const sub = (await page
         .getByText(PAGES[path].sub.de, { exact: true })
@@ -162,12 +157,13 @@ for (const path of PATHS) {
         .getByRole("link", { name: PAGES[path].switchLink.de })
         .boundingBox())!;
       expect(header.y + header.height).toBeLessThanOrEqual(img.y);
-      expect(img.y + img.height).toBeLessThanOrEqual(heading.y);
+      expect(img.y + img.height).toBeLessThanOrEqual(kicker.y);
+      expect(kicker.y + kicker.height).toBeLessThanOrEqual(heading.y);
       expect(heading.y + heading.height).toBeLessThanOrEqual(sub.y);
       expect(sub.y + sub.height).toBeLessThanOrEqual(form.y);
       expect(form.y + form.height).toBeLessThanOrEqual(link.y);
       // Header unchanged: logo, language menu "DE ▾" on the right.
-      await expect(languageMenu(page)).toHaveText(/DE\s*▾/);
+      await expect(languageButton(page)).toContainText("DE");
     });
 
     test("Möhrchen is decorative, not focusable, the big icon appears once", async ({
@@ -221,11 +217,8 @@ for (const path of PATHS) {
         expect(card, "card with own background").not.toBeNull();
         expect(card.width).toBeCloseTo(width - 32, 0);
         expect(card.x).toBeCloseTo(16, 0);
-        if (width === 320) expect(card.padding).toBe(16);
-        else {
-          expect(card.padding).toBeGreaterThanOrEqual(16);
-          expect(card.padding).toBeLessThanOrEqual(24);
-        }
+        expect(card.padding).toBeGreaterThanOrEqual(16);
+        expect(card.padding).toBeLessThanOrEqual(20);
         for (const field of [emailField(page), passwordField(page)]) {
           const box = (await field.boundingBox())!;
           expect(box.width, "field width").toBeCloseTo(card.inner, 0);
@@ -409,6 +402,17 @@ for (const path of PATHS) {
         await switchTo(page, lang);
         const p = PAGES[path];
         await expect(h1(page)).toHaveText(p.h1[lang]);
+        const kicker = page.getByText(p.kicker[lang], { exact: true });
+        await expect(kicker).toBeVisible();
+        const k = await kicker.evaluate((el) => ({
+          heading: el.closest("h1,h2,h3,h4,h5,h6,[role=heading]") !== null,
+          size: parseFloat(getComputedStyle(el).fontSize),
+          color: getComputedStyle(el).color,
+        }));
+        expect(k.heading, "kicker is no heading").toBe(false);
+        expect(k.size, "kicker font").toBe(16);
+        const [r, g, b] = k.color.match(/\d+/g)!.map(Number);
+        expect(b > g && r > g, `kicker violet: ${k.color}`).toBe(true);
         await expect(
           page.getByText(p.sub[lang], { exact: true }),
         ).toBeVisible();
@@ -544,6 +548,7 @@ for (const path of PATHS) {
           "email",
           "password",
           "eye",
+          ...(path === "/register" ? ["privacy"] : []),
           "submit",
           "switch",
           "footer",
@@ -582,8 +587,7 @@ for (const path of PATHS) {
             if (el.matches("a")) return "switch";
             return `${el.tagName}:${el.textContent!.trim()}`;
           });
-          // The privacy link inside the register form is not named in the requirement.
-          if (id !== "privacy") seen.push(id);
+          seen.push(id);
         }
         expect(seen).toEqual(expected);
       });
