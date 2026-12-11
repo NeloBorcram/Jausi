@@ -138,6 +138,39 @@ a {
   color: var(--text);
   text-decoration: none;
 }
+.brand-name > :first-child {
+  color: var(--violet);
+}
+.brand-name > :last-child {
+  color: var(--green-text);
+}
+.header-start {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+/* Fixed width with or without a button, so the logo keeps its place (#172 part 4). */
+.back-slot {
+  flex: none;
+  width: 5.75rem;
+}
+.header-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 0.25rem;
+  margin-left: -0.25rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--violet-dark);
+  text-decoration: none;
+  border-radius: 0.6rem;
+}
+.header-back:hover {
+  text-decoration: underline;
+}
 .main-nav {
   display: flex;
   flex-wrap: wrap;
@@ -277,7 +310,7 @@ a {
   .app-header:not(.app-header--centered) > * {
     grid-row: 1;
   }
-  .app-header:not(.app-header--centered) .brand {
+  .app-header:not(.app-header--centered) .header-start {
     grid-column: 1;
     justify-self: start;
   }
@@ -306,7 +339,7 @@ a {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   }
-  .app-header--centered .brand {
+  .app-header--centered .header-start {
     grid-column: 2;
   }
   .app-header--centered .connection {
@@ -382,11 +415,10 @@ a {
     padding: 0 0.35rem;
   }
 }
-/* Signed out next to the login link below 400 px: the logo icon alone, so badge, language
-   button and link fit on one line and the link keeps its place offline (#199). The name
-   stays for screen readers. */
+/* Below 400 px the logo icon alone, so badge, language button, back button and link or
+   avatar fit on one line (#199). The name stays for screen readers. */
 @media (max-width: 24.9375rem) {
-  .app-header:not(:has(.account-link)):not(.app-header--centered) .brand-name {
+  .app-header:not(.app-header--centered) .brand-name {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -397,7 +429,8 @@ a {
 }
 /* While offline the header stays in view, so the badge does; scrolling to the focused
    element leaves room for it. */
-.app-header:has(.offline-badge) {
+.app-header:has(.offline-badge),
+.app-header:has(.header-back) {
   position: sticky;
   top: 0;
   z-index: 10;

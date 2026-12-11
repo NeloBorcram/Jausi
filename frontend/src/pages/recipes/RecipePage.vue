@@ -104,11 +104,6 @@ async function remove(): Promise<void> {
   </template>
   <template v-else>
     <p v-if="alert" role="alert">{{ alert }}</p>
-    <p>
-      <RouterLink :to="{ name: 'archive' }">{{
-        t("recipes.detail.back")
-      }}</RouterLink>
-    </p>
     <template v-if="failure?.kind === 'offline' && !recipe">
       <p>{{ t("offline.nothingStored") }}</p>
       <p>

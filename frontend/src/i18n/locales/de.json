@@ -4,6 +4,7 @@
     "documentTitle": "{page} – Jausi"
   },
   "nav": {
+    "backArrow": "‹",
     "main": "Hauptnavigation",
     "legal": "Rechtliches",
     "pantry": "Vorrat",
@@ -157,7 +158,8 @@
       "instructions": "Zubereitung",
       "edit": "Bearbeiten",
       "delete": "Löschen",
-      "back": "‹ Rezepte",
+      "back": "Rezepte",
+      "backRecipe": "Rezept",
       "ingredientPresent": "✓ da",
       "ingredientMissing": "fehlt",
       "notFound": "Rezept nicht gefunden",

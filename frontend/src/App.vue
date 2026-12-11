@@ -38,6 +38,29 @@ const showNav = computed(() => session.state.value !== "signedOut");
 // This holds while the session is still loading too, so the logo does not jump.
 const FORM_PAGES = ["login", "register"];
 const formPage = computed(() => FORM_PAGES.includes(String(route.name)));
+// Sub pages of the recipes get a back button left of the logo (#172 part 4). Edit leads to
+// its recipe, detail and new to the archive, also without browser history.
+const back = computed(() => {
+  if (route.name === "recipe-edit")
+    return {
+      to: { name: "recipe", params: { id: route.params.id } },
+      label: t("recipes.detail.backRecipe"),
+    };
+  if (route.name === "recipe" || route.name === "recipe-create")
+    return { to: { name: "archive" }, label: t("recipes.detail.back") };
+  return null;
+});
+// The recipe pages keep the slot for the button also on the archive, so the logo stays in
+// place there; elsewhere the header needs the room for the offline badge at 320 px.
+const backSlot = computed(
+  () =>
+    route.name === "archive" || RECIPE_SUB_PAGES.includes(String(route.name)),
+);
+// Word mark in two colours; the name itself comes from i18n and stays one word.
+const mark = computed(() => {
+  const name = t("app.name");
+  return [name.slice(0, 3), name.slice(3)];
+});
 const logoOnly = computed(
   () => formPage.value && session.state.value !== "signedIn",
 );
@@ -75,10 +98,23 @@ onUnmounted(() => {
 
 <template>
   <header class="app-header" :class="{ 'app-header--centered': logoOnly }">
-    <RouterLink :to="{ name: 'pantry' }" class="brand">
-      <img src="/favicon.svg" alt="" width="32" height="32" />
-      <span class="brand-name">{{ t("app.name") }}</span>
-    </RouterLink>
+    <div class="header-start">
+      <!-- The slot keeps its width without a button, so the logo does not move. -->
+      <span v-if="showAccount && backSlot" class="back-slot">
+        <RouterLink v-if="back" :to="back.to" class="header-back">
+          <span aria-hidden="true">{{ t("nav.backArrow") }}</span>
+          {{ back.label }}
+        </RouterLink>
+      </span>
+      <RouterLink :to="{ name: 'pantry' }" class="brand">
+        <img src="/favicon.svg" alt="" width="32" height="32" />
+        <!-- Vue drops the line breaks between the parts: one word "Jausi". -->
+        <span class="brand-name">
+          <span>{{ mark[0] }}</span>
+          <span>{{ mark[1] }}</span>
+        </span>
+      </RouterLink>
+    </div>
     <nav
       v-if="!logoOnly"
       class="main-nav"
