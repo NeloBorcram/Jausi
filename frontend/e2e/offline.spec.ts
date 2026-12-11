@@ -101,7 +101,7 @@ test("US-30 AK 2: changes are not possible offline", async ({
   await offlineBadge(page).click();
   await expect(
     offlinePopover(page).getByText(
-      "Änderungen sind möglich, sobald die Verbindung wieder besteht.",
+      "Offline heißt: keine Verbindung zum Server. Du kannst alles lesen, aber nichts ändern.",
     ),
   ).toBeVisible();
   await expect(page.getByRole("combobox", { name: "Zutat" })).toHaveCount(0);

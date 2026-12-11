@@ -59,20 +59,20 @@ describe("offline texts (US-30)", () => {
   });
 
   it.each([
-    "Keine Verbindung",
-    "Offline – keine Verbindung, nur lesen. Erklärung anzeigen",
-    "Nur lesen",
-    "Änderungen sind möglich, sobald die Verbindung wieder besteht.",
+    '"offline":"Offline"',
+    "Offline – nur lesen. Erklärung anzeigen",
+    "Offline – nur lesen",
+    "Offline heißt: keine Verbindung zum Server. Du kannst alles lesen, aber nichts ändern.",
     "Stand: {",
-    "Ohne Verbindung nicht möglich.",
+    "Offline: Speichern ist gerade nicht möglich.",
     "Wieder verbunden",
-    "Nicht gespeichert – keine Verbindung.",
-    "Nicht hinzugefügt – keine Verbindung.",
-    "Nicht gelöscht – keine Verbindung.",
-    "Nicht wiederhergestellt – keine Verbindung.",
-    "Nicht angemeldet – keine Verbindung.",
-    "Konto nicht angelegt – keine Verbindung.",
-    "Keine Verbindung. Hier ist noch nichts gespeichert.",
+    "Nicht gespeichert – offline.",
+    "Nicht hinzugefügt – offline.",
+    "Nicht gelöscht – offline.",
+    "Nicht wiederhergestellt – offline.",
+    "Nicht angemeldet – offline.",
+    "Konto nicht angelegt – offline.",
+    "Offline: Hier ist noch nichts gespeichert.",
   ])("the language file has '%s'", (text) => {
     expect(texts).toContain(text);
   });
@@ -84,6 +84,56 @@ describe("offline texts (US-30)", () => {
     for (const text of Object.values(legal)) {
       expect(text).not.toContain("Internetverbindung");
     }
+  });
+});
+
+describe("one term 'Offline' (#165 follow-up)", () => {
+  const offline = (de as Record<string, unknown>).offline as Record<
+    string,
+    unknown
+  >;
+  const flat = (value: unknown): string[] =>
+    typeof value === "string"
+      ? [value]
+      : Object.values(value as Record<string, unknown>).flatMap(flat);
+
+  it("no offline text says 'Keine Verbindung' or 'nur mit Verbindung'", () => {
+    const texts = [
+      ...flat(offline),
+      (de as { status: { offline: string } }).status.offline,
+    ];
+    for (const text of texts) {
+      expect(text).not.toMatch(/keine Verbindung\b(?! zum Server)/i);
+      expect(text).not.toContain("nur mit Verbindung");
+      expect(text).not.toContain("Ohne Verbindung");
+    }
+  });
+
+  it("the badge reads 'Offline' at every width and its name starts with it", () => {
+    expect((de as { status: { offline: string } }).status.offline).toBe(
+      "Offline",
+    );
+    expect(offline.badgeShort).toBe("Offline");
+    expect(offline.badgeLabel).toBe("Offline – nur lesen. Erklärung anzeigen");
+  });
+
+  it("the popover title and the page hints name 'Offline'", () => {
+    for (const key of [
+      "readOnlyTitle",
+      "writeBlocked",
+      "archiveBlocked",
+      "recipeBlocked",
+      "nothingStored",
+      "editNeedsConnection",
+    ]) {
+      expect(offline[key], key).toMatch(/^Offline\b/);
+    }
+  });
+
+  it("the explanation says what offline means: no server, read yes, change no", () => {
+    expect(offline.explanation).toMatch(/keine Verbindung zum Server/);
+    expect(offline.explanation).toMatch(/lesen/);
+    expect(offline.explanation).toMatch(/nichts ändern/);
   });
 });
 
@@ -135,7 +185,7 @@ describe("i18n", () => {
   });
 
   it("translates API error codes in the UI layer", () => {
-    expect(errorText({ kind: "offline" })).toBe("Keine Verbindung");
+    expect(errorText({ kind: "offline" })).toBe("Offline");
     expect(
       errorText({ kind: "error", error: { code: "LOGIN_FAILED", fields: [] } }),
     ).toBe("E-Mail oder Passwort falsch");

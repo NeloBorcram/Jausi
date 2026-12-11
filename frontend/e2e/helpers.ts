@@ -77,7 +77,7 @@ export async function expectTrashButton(button: Locator): Promise<void> {
 /** The offline badge in the page header (US-30). */
 export function offlineBadge(page: Page) {
   return page.getByRole("banner").getByRole("button", {
-    name: "Offline – keine Verbindung, nur lesen. Erklärung anzeigen",
+    name: "Offline – nur lesen. Erklärung anzeigen",
   });
 }
 

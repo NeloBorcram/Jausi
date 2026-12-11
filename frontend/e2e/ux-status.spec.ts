@@ -33,7 +33,7 @@ async function expectOneNotice(page: Page): Promise<void> {
   await expect(
     page.getByRole("status").filter({
       has: page.getByRole("button", {
-        name: "Offline – keine Verbindung, nur lesen. Erklärung anzeigen",
+        name: "Offline – nur lesen. Erklärung anzeigen",
       }),
     }),
   ).toHaveCount(1);

@@ -55,7 +55,7 @@ describe("recipe archive", () => {
 
     expect(archive.isEmpty.value).toBe(false);
     expect(archive.failure.value).toEqual({ kind: "offline" });
-    expect(errorText(archive.failure.value!)).toBe("Keine Verbindung");
+    expect(errorText(archive.failure.value!)).toBe("Offline");
     expect(archive.loading.value).toBe(false);
   });
 

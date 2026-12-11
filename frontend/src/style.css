@@ -251,20 +251,6 @@ a {
     transform: translateY(-50%);
   }
 }
-/* Beside the centred logo the text mark would reach it up to the desktop grid: icon only
-   (below 480 px the short word with the lock, see OfflineBadge.vue). */
-@media (min-width: 30rem) and (max-width: 1023.98px) {
-  .app-header--centered .offline-badge {
-    padding: 0 0.7rem;
-  }
-  .app-header--centered .offline-badge span {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-}
 /* Very narrow phones. */
 @media (max-width: 21.1875rem) {
   /* Next to the login link everything has to fit into 320 px without moving the link. */

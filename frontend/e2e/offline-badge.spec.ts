@@ -11,8 +11,8 @@ import {
 // US-30: the compact offline badge in the header (UX findings B6, B7, B9).
 
 const EXPLANATION =
-  "Änderungen sind möglich, sobald die Verbindung wieder besteht.";
-const REASON = "Ohne Verbindung nicht möglich.";
+  "Offline heißt: keine Verbindung zum Server. Du kannst alles lesen, aber nichts ändern.";
+const REASON = "Offline: Speichern ist gerade nicht möglich.";
 /** The date format of the former headline, e.g. "Stand: 03.12.2026, 08:15". */
 const COPY_DATE = /Stand: \d{2}\.\d{2}\.\d{4}, \d{2}:\d{2}/;
 
@@ -60,7 +60,7 @@ test("the header badge shows 'Offline' and a lock and is a large enough button",
   await expect(
     page.getByRole("status").filter({
       has: page.getByRole("button", {
-        name: "Offline – keine Verbindung, nur lesen. Erklärung anzeigen",
+        name: "Offline – nur lesen. Erklärung anzeigen",
       }),
     }),
   ).toHaveCount(1);
@@ -81,7 +81,9 @@ test("tapping the badge explains read-only and the date of the copy; Escape and 
 
   await badge.click();
   await expect(badge).toHaveAttribute("aria-expanded", "true");
-  await expect(page.getByText("Nur lesen", { exact: true })).toBeVisible();
+  await expect(
+    page.getByText("Offline – nur lesen", { exact: true }),
+  ).toBeVisible();
   await expect(explanation).toBeVisible();
   await expect(page.getByText(COPY_DATE)).toBeVisible();
 
@@ -233,9 +235,9 @@ test("after reconnecting 'Wieder verbunden' shows for about 4 s without moving t
 });
 
 const MESSAGES = {
-  add: "Nicht hinzugefügt – keine Verbindung.",
-  remove: "Nicht gelöscht – keine Verbindung.",
-  save: "Nicht gespeichert – keine Verbindung.",
+  add: "Nicht hinzugefügt – offline.",
+  remove: "Nicht gelöscht – offline.",
+  save: "Nicht gespeichert – offline.",
 };
 
 for (const [label, fail] of [

@@ -47,18 +47,6 @@ watch(writesBlocked, (blocked) => {
   }
 });
 
-// Phones below 480 px show the short word next to the lock (#165). Only one text is in
-// the DOM, so the visible text is exactly what the badge reads.
-const NARROW_QUERY = "(max-width: 29.9375rem)";
-const narrowQuery =
-  typeof window !== "undefined" && typeof window.matchMedia === "function"
-    ? window.matchMedia(NARROW_QUERY)
-    : null;
-const narrow = ref(narrowQuery?.matches ?? false);
-function updateNarrow(event: MediaQueryListEvent): void {
-  narrow.value = event.matches;
-}
-
 const LEAVE_MS = 150;
 let leaveTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -121,14 +109,12 @@ function closeOnFocusLeft(event: FocusEvent): void {
 onMounted(() => {
   document.addEventListener("keydown", closeOnEscape);
   document.addEventListener("pointerdown", closeOnOutsideTap);
-  narrowQuery?.addEventListener("change", updateNarrow);
 });
 onUnmounted(() => {
   clearTimeout(timer);
   clearTimeout(leaveTimer);
   document.removeEventListener("keydown", closeOnEscape);
   document.removeEventListener("pointerdown", closeOnOutsideTap);
-  narrowQuery?.removeEventListener("change", updateNarrow);
 });
 </script>
 
@@ -153,10 +139,18 @@ onUnmounted(() => {
       @pointerleave="hoverOut"
       @focusout="closeOnFocusLeft"
     >
-      <span>{{ narrow ? t("offline.badgeShort") : t("status.offline") }}</span>
-      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-        <rect x="5" y="11" width="14" height="10" rx="2" />
-        <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+      <span>{{ t("offline.badgeShort") }}</span>
+      <!-- Crossed-out cloud: one icon for "offline" at every width. -->
+      <svg
+        viewBox="0 0 24 24"
+        data-icon="cloud-off"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path
+          d="M7 18h10.5a3.5 3.5 0 0 0 1.6-6.6A6 6 0 0 0 8.2 8.6 4.7 4.7 0 0 0 7 18z"
+        />
+        <path d="M3 3l18 18" />
       </svg>
     </button>
     <span v-else-if="reconnected" class="reconnected">
@@ -251,7 +245,7 @@ onUnmounted(() => {
 .panel p {
   margin: 0.2rem 0;
 }
-/* Phones (#165): everywhere the lock plus the short word; the label stays for screen
+/* Phones (#165): the crossed-out cloud plus "Offline"; the label stays for screen
    readers. */
 @media (max-width: 29.9375rem) {
   .offline-badge {

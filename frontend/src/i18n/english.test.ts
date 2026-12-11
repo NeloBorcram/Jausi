@@ -71,7 +71,9 @@ describe("English language file (#180)", () => {
   it("is really English, not a copy of German", () => {
     const enTexts = flatten(en ?? {});
     expect(enTexts.get("account.login")).toBe("Sign in");
-    expect(enTexts.get("status.offline")).not.toBe(de.status.offline);
+    expect(enTexts.get("offline.readOnlyTitle")).not.toBe(
+      de.offline.readOnlyTitle,
+    );
   });
 });
 

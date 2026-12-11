@@ -13,30 +13,30 @@
     "imprint": "Legal notice"
   },
   "status": {
-    "offline": "No connection",
+    "offline": "Offline",
     "loading": "Loading …",
     "retry": "Try again"
   },
   "offline": {
     "badgeShort": "Offline",
-    "badgeLabel": "Offline – no connection, read only. Show explanation",
-    "readOnlyTitle": "Read only",
-    "explanation": "You can make changes once the connection is back.",
+    "badgeLabel": "Offline – read only. Show explanation",
+    "readOnlyTitle": "Offline – read only",
+    "explanation": "Offline means: no connection to the server. You can read everything but not change anything.",
     "copyDate": "As of {time}",
-    "writeBlocked": "Not possible without a connection.",
-    "archiveBlocked": "Adding new recipes needs a connection.",
-    "recipeBlocked": "Editing and deleting need a connection.",
+    "writeBlocked": "Offline: Saving isn't possible right now.",
+    "archiveBlocked": "Offline: Adding new recipes isn't possible right now.",
+    "recipeBlocked": "Offline: Editing and deleting aren't possible right now.",
     "reconnected": "Connected again",
     "notDone": {
-      "save": "Not saved – no connection.",
-      "add": "Not added – no connection.",
-      "delete": "Not deleted – no connection.",
-      "restore": "Not restored – no connection.",
-      "login": "Not signed in – no connection.",
-      "register": "Account not created – no connection."
+      "save": "Not saved – offline.",
+      "add": "Not added – offline.",
+      "delete": "Not deleted – offline.",
+      "restore": "Not restored – offline.",
+      "login": "Not signed in – offline.",
+      "register": "Account not created – offline."
     },
-    "nothingStored": "No connection. Nothing has been saved here yet.",
-    "editNeedsConnection": "Editing needs a connection."
+    "nothingStored": "Offline: Nothing has been saved here yet.",
+    "editNeedsConnection": "Offline: Editing isn't possible right now."
   },
   "placeholder": {
     "comingWith": "Coming with {issues}."

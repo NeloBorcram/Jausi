@@ -248,7 +248,7 @@ describe("pantry unavailable", () => {
     await matching.load();
 
     expect(matching.failure.value).toEqual({ kind: "offline" });
-    expect(errorText(matching.failure.value!)).toBe("Keine Verbindung");
+    expect(errorText(matching.failure.value!)).toBe("Offline");
     expect(matching.items.value.map((m) => m.missingCount)).toEqual([
       null,
       null,

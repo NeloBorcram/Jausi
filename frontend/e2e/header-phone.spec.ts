@@ -55,7 +55,7 @@ test.describe("signed in, phone widths", () => {
 
       await badge.click();
       const popover = offlinePopover(page).getByText(
-        "Änderungen sind möglich, sobald die Verbindung wieder besteht.",
+        "Offline heißt: keine Verbindung zum Server. Du kannst alles lesen, aber nichts ändern.",
       );
       await expect(popover).toBeVisible();
       const p = (await popover.boundingBox())!;
@@ -109,7 +109,7 @@ async function checkShortMark(
   const text = (await badge.innerText()).trim();
   if (text !== "Offline") problems.push(`${width}px text "${text}"`);
   if (!(await badge.locator("svg").isVisible()))
-    problems.push(`${width}px lock not visible`);
+    problems.push(`${width}px icon not visible`);
   const offline = await headerHeight(page);
   if (Math.abs(online - offline) > 0.5)
     problems.push(`${width}px header ${online} -> ${offline}`);
