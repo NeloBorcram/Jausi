@@ -19,14 +19,18 @@ export default defineConfig(({ mode }) => ({
     // Source: https://vite-pwa-org.netlify.app/guide/register-service-worker.html
     // Source: https://vite-pwa-org.netlify.app/workbox/generate-sw.html
     VitePWA({
-      registerType: "autoUpdate",
-      // External registerSW.js instead of an inline script (strict CSP).
-      injectRegister: "script",
+      // A new version waits until the user clicks "Reload" (src/pwa/updatePrompt.ts).
+      // Source: https://vite-pwa-org.netlify.app/guide/prompt-for-update.html
+      registerType: "prompt",
+      // Registered from main.ts via virtual:pwa-register, bundled (strict CSP).
+      injectRegister: false,
       // No web app manifest: Jausi is not meant to be installed.
       manifest: false,
       workbox: {
-        // Take control on the first visit; not set automatically with injectRegister "script".
+        // Take control on the first visit (offline copy). skipWaiting stays off: the new
+        // worker waits for the SKIP_WAITING message sent by the click on "Reload".
         clientsClaim: true,
+        skipWaiting: false,
         navigateFallback: "/index.html",
         navigateFallbackDenylist: [/^\/api\//],
         globPatterns: ["**/*.{js,css,html,svg,png,woff2}"],
