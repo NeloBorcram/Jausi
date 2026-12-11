@@ -70,9 +70,6 @@ function close(): void {
 }
 .update-banner > span {
   flex: 1;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 .update-banner__close {
   display: inline-flex;
@@ -84,6 +81,20 @@ function close(): void {
 .update-banner__close svg {
   width: 20px;
   height: 20px;
+}
+/* Narrow screens: the text gets its own row, the buttons sit below it, so nothing is cut.
+   --update-banner-height (style.css) grows by the text row there. */
+@media (max-width: 419.98px) {
+  .update-banner {
+    flex-wrap: wrap;
+    row-gap: var(--space-1);
+  }
+  .update-banner > span {
+    flex-basis: 100%;
+  }
+  .update-banner > button:not(.update-banner__close) {
+    margin-right: auto;
+  }
 }
 @media (max-width: 1023.98px) {
   .update-banner {

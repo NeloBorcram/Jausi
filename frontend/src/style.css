@@ -25,6 +25,14 @@
   font-synthesis: none;
   text-rendering: optimizeLegibility;
 }
+@media (max-width: 419.98px) {
+  :root {
+    /* Narrow: text row (line-height 1.5) above the buttons, plus the row gap. */
+    --update-banner-height: calc(
+      1.5rem + var(--space-1) + 44px + 2 * var(--space-2) + var(--space-3)
+    );
+  }
+}
 * {
   box-sizing: border-box;
 }
