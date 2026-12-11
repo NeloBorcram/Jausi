@@ -75,7 +75,7 @@ Schwere: hoch, mittel, niedrig.
 | D4 | Längengrenzen von E-Mail und Passwort doppelt | `AccountController.java:40`, `:104`, `:158` | echt | niedrig | Konstanten und Annotationen getrennt gepflegt; Werte können auseinanderlaufen. | [#184](https://github.com/NeloBorcram/Jausi/issues/184) |
 | D5 | Filter „nur vollständige“ baut künstliche Matching-Ergebnisse | `useMatching.ts:148` | echt | niedrig | Ein direkter Filter auf `missingCount === 0` genügt. | [#184](https://github.com/NeloBorcram/Jausi/issues/184) |
 | D6 | Sitzungsprüfung im Rezeptformular mit vier verzahnten Zuständen | `useRecipeForm.ts:90`, `:222`, `:293` | echt | mittel | Schwer nachvollziehbar; ein eigenes Composable mit Zustandsdiagramm würde helfen. | [#185](https://github.com/NeloBorcram/Jausi/issues/185) |
-| D7 | Eigener CSV-Parser und Markdown-Renderer statt Bibliothek | `TestDataLoader.java`, `legal/index.ts:78` | irrelevant | – | Klein, getestet; spart Abhängigkeiten nach den Regeln in AGENTS.md. | – |
+| D7 | Eigener CSV-Parser und Markdown-Renderer statt Bibliothek | `TestDataLoader.java`, `legal/index.ts:78` | irrelevant | – | Klein, getestet; spart Abhängigkeiten nach den Regeln in AGENTS.md. | bewusst akzeptiert |
 
 ## Zusammenfassung
 
