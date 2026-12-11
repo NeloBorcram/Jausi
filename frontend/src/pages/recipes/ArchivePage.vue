@@ -5,6 +5,7 @@ import { alertText } from "../../i18n";
 import { useKeptFilter } from "../../matching/useKeptFilter";
 import { useArchiveMatching } from "../../matching/useMatching";
 import { takeNotice } from "../../notice";
+import OfflineHint from "../../offline/OfflineHint.vue";
 import {
   onReconnect,
   useOfflineCopy,
@@ -93,9 +94,9 @@ function ingredientCountText(item: Item): string {
 <template>
   <h1>{{ t("pages.archive.title") }}</h1>
   <p v-if="notice" role="status">{{ t(notice) }}</p>
-  <p v-if="writesBlocked" class="write-blocked">
+  <OfflineHint v-if="writesBlocked">
     {{ t("offline.archiveBlocked") }}
-  </p>
+  </OfflineHint>
   <p v-else>
     <RouterLink class="cta" :to="{ name: 'recipe-create' }">{{
       t("recipes.archive.create")
@@ -213,7 +214,7 @@ function ingredientCountText(item: Item): string {
   display: grid;
   /* A long word breaks instead of widening the column (#101). */
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-2);
+  gap: var(--space-3);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -222,9 +223,10 @@ function ingredientCountText(item: Item): string {
   container-type: inline-size;
   position: relative;
   padding: 0;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border: 1px solid #ece4ee;
+  border-radius: var(--radius-card);
   background: var(--surface);
+  box-shadow: var(--shadow-card);
 }
 .card-link {
   display: block;
@@ -271,7 +273,6 @@ function ingredientCountText(item: Item): string {
   display: block;
   padding: 0 var(--space-3) var(--space-2);
   color: var(--text-muted);
-  font-size: 0.9rem;
   pointer-events: none;
 }
 /* One line: long names are shortened, "+n" stays. */
@@ -304,26 +305,17 @@ function ingredientCountText(item: Item): string {
   flex: none;
   font-weight: 700;
 }
-/* Narrow cards (320 px screens, or large text, since rem follows the text size): the badge
-   moves below the name, which then has the whole width (#101). */
+/* Narrow cards (320 px screens, or large text): the chip stays at the right of the first
+   title line; less room is reserved, so the title keeps more of the width (#172). */
 @container (max-width: 19rem) {
   .card-link {
     padding: 0.6rem min(1rem, 5vw) 0.4rem;
   }
   .card-link::before {
-    content: none;
-  }
-  .card-link wbr {
-    display: none;
+    width: 6rem;
   }
   .badge {
-    position: static;
-    display: inline-block;
-    margin: 0 min(1rem, 5vw);
-  }
-  /* Last element of a complete card: keeps the badge off the lower card edge. */
-  .badge:last-child {
-    margin-bottom: var(--space-2);
+    right: min(1rem, 5vw);
   }
 }
 /* Very little room, e.g. large text: the names give way so that "+n" stays. */

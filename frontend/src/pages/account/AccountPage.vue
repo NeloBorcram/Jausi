@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import OfflineHint from "../../offline/OfflineHint.vue";
 import { nextTick, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
@@ -128,7 +129,7 @@ async function confirmDeletion(): Promise<void> {
 
   <section aria-labelledby="legal-heading" class="legal">
     <h2 id="legal-heading">{{ t("nav.legal") }}</h2>
-    <ul>
+    <ul class="surface">
       <li v-for="page in ['privacy', 'imprint']" :key="page">
         <RouterLink :to="{ name: page }">
           {{ t(`nav.${page}`) }}
@@ -140,7 +141,7 @@ async function confirmDeletion(): Promise<void> {
     </ul>
   </section>
 
-  <section aria-labelledby="delete-heading">
+  <section aria-labelledby="delete-heading" class="surface">
     <h2 id="delete-heading">{{ t("account.deleteAccount") }}</h2>
     <p>{{ t("account.deleteIntro") }}</p>
 
@@ -221,9 +222,9 @@ async function confirmDeletion(): Promise<void> {
       </button>
     </div>
     <WriteAlert v-if="deleteFailed">{{ deleteFailed }}</WriteAlert>
-    <p v-if="writesBlocked" id="write-blocked" class="write-blocked">
+    <OfflineHint v-if="writesBlocked" id="write-blocked">
       {{ t("offline.writeBlocked") }}
-    </p>
+    </OfflineHint>
   </section>
 </template>
 
@@ -239,9 +240,6 @@ async function confirmDeletion(): Promise<void> {
   margin: 0;
   padding: 0;
   list-style: none;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface);
 }
 .legal li + li {
   border-top: 1px solid var(--border);

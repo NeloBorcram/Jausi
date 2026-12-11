@@ -2,6 +2,8 @@
   --violet: #6b4c9a;
   --violet-dark: #4a3270;
   --green: #88c13f;
+  /* Green for text: #88c13f does not reach AA contrast on the light background. */
+  --green-text: #3f6b12;
   --text: #30213d;
   --text-muted: #645b68;
   --background: #faf7ef;
@@ -17,6 +19,8 @@
   /* Room the fixed update notice takes at the bottom: one line next to 44px buttons,
      its padding and its gap to the edge (src/pwa/UpdateBanner.vue). */
   --update-banner-height: calc(44px + 2 * var(--space-2) + var(--space-3));
+  --radius-card: 14px;
+  --shadow-card: 0 1px 2px rgb(48 33 61 / 6%), 0 8px 24px rgb(74 50 112 / 12%);
   font-family: system-ui, sans-serif;
   font-size: 100%;
   line-height: 1.5;
@@ -36,9 +40,18 @@
 * {
   box-sizing: border-box;
 }
+/* Style B "playful" (#172): a light dot pattern in violet and green behind the cards. */
 body {
   margin: 0;
   overflow-wrap: break-word;
+  background-color: var(--background);
+  background-image:
+    radial-gradient(#e4d8ee 1.4px, transparent 1.5px),
+    radial-gradient(#dcebc8 1.4px, transparent 1.5px);
+  background-size: 28px 28px;
+  background-position:
+    0 0,
+    14px 14px;
 }
 h1,
 h2,
@@ -50,6 +63,48 @@ h3 {
 h1 {
   margin: var(--space-3) 0;
   font-size: 1.6rem;
+  color: var(--violet-dark);
+}
+/* A card on the dot pattern. */
+.surface {
+  padding: var(--space-3);
+  border: 1px solid #ece4ee;
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+section.surface,
+div.surface {
+  margin: var(--space-4) 0;
+}
+.surface > :first-child {
+  margin-top: 0;
+}
+.surface > :last-child {
+  margin-bottom: 0;
+}
+/* Offline hint inside a page: what cannot be done right now, with the badge's cloud. */
+.offline-hint {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: var(--space-3) 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid #f0c48f;
+  border-radius: var(--radius-card);
+  background: #fdf0e0;
+  color: #5a3300;
+  font-weight: 600;
+}
+.offline-hint svg {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: 0.15rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
 }
 #app {
   display: flex;
@@ -358,7 +413,6 @@ html:has(.offline-badge) {
 /* Reason below a write button that is greyed out while offline. */
 .write-blocked {
   color: var(--text-muted);
-  font-size: 0.9rem;
 }
 .content {
   flex: 1;
