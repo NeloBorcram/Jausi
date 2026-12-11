@@ -7,7 +7,7 @@ import { register, uniqueEmail } from "./helpers";
 test.use({ viewport: { width: 320, height: 640 } });
 
 const FULL_RECIPES = 12;
-const ALL_RECIPES = FULL_RECIPES + 2;
+const ALL_RECIPES = FULL_RECIPES + 3;
 
 const TEXTS = {
   de: {
@@ -64,11 +64,11 @@ async function createRecipe(
   expect(post.ok(), `POST /recipes ${name}`).toBe(true);
 }
 
-/** Pantry Reis + Tomate; 12 complete recipes, one with 1 missing, one with 3 missing. */
+/** Pantry Reis + Tomate; 12 complete recipes, one with 1 missing, one with 3 missing, one missing Gewürznelke/Cloves and Zwiebel/Onion. */
 async function prepare(page: Page): Promise<void> {
   await register(page, uniqueEmail());
-  const [reis, tomate, ei, paprika, zwiebel] = await Promise.all(
-    ["Reis", "Tomate", "Ei", "Paprika", "Zwiebel"].map((n) =>
+  const [reis, tomate, ei, paprika, zwiebel, nelke] = await Promise.all(
+    ["Reis", "Tomate", "Ei", "Paprika", "Zwiebel", "Gewürznelke"].map((n) =>
       ingredientId(page, n),
     ),
   );
@@ -83,6 +83,8 @@ async function prepare(page: Page): Promise<void> {
   }
   await createRecipe(page, "Eierreis", [reis!, ei!]);
   await createRecipe(page, "Gemüsereis", [reis!, ei!, paprika!, zwiebel!]);
+  // A short name over 5 characters ("Cloves") got a gap before the comma (EN, 320 px).
+  await createRecipe(page, "Nelkenreis", [reis!, nelke!, zwiebel!]);
 }
 
 /** Number of text lines in the element: distinct line tops of its text rectangles. */
@@ -196,7 +198,7 @@ for (const locale of ["de", "en"] as const) {
       page,
     }) => {
       const lines = page.locator(".card .missing-line");
-      await expect(lines).toHaveCount(2);
+      await expect(lines).toHaveCount(3);
       for (const line of await lines.all()) {
         const content = (await line.textContent()) ?? "";
         expect(content.startsWith(text.missingPrefix), content).toBe(true);
