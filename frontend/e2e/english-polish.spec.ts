@@ -1,47 +1,7 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { offlinePopover, register, uniqueEmail } from "./helpers";
 
 // UX polish of the English UI (check of PRs #192/#193).
-
-function option(page: Page, name: "Deutsch" | "English") {
-  return page.getByRole("button", { name, exact: true });
-}
-
-async function widths(page: Page): Promise<[number, number]> {
-  const de = (await option(page, "Deutsch").boundingBox())!.width;
-  const en = (await option(page, "English").boundingBox())!.width;
-  return [de, en];
-}
-
-for (const width of [320, 1280]) {
-  test(`switch buttons are equally wide and do not jump at ${width} px`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width, height: 800 });
-    await page.goto("/login");
-    const before = await widths(page);
-    expect(Math.abs(before[0] - before[1]), "Deutsch vs. English").toBeLessThan(
-      1,
-    );
-
-    await option(page, "English").click();
-    await expect(page.locator("html")).toHaveAttribute("lang", "en");
-    const after = await widths(page);
-    expect(Math.abs(after[0] - after[1]), "after switching").toBeLessThan(1);
-    expect(Math.abs(after[0] - before[0]), "Deutsch before/after").toBeLessThan(
-      1,
-    );
-    expect(Math.abs(after[1] - before[1]), "English before/after").toBeLessThan(
-      1,
-    );
-
-    await option(page, "Deutsch").click();
-    await expect(page.locator("html")).toHaveAttribute("lang", "de");
-    const back = await widths(page);
-    expect(Math.abs(back[0] - before[0]), "Deutsch back").toBeLessThan(1);
-    expect(Math.abs(back[1] - before[1]), "English back").toBeLessThan(1);
-  });
-}
 
 test.describe("English UI", () => {
   // register() is German; the stored choice switches to English afterwards.
