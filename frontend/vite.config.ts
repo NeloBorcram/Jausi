@@ -45,6 +45,8 @@ export default defineConfig(({ mode }) => ({
   },
   test: {
     exclude: ["e2e/**", "node_modules/**"],
+    // Global CSS as text for layout rule tests (style.css?raw); otherwise empty.
+    css: { include: [/src\/style\.css/] },
     coverage: {
       provider: "v8",
       include: ["src/**/*.{ts,vue}"],

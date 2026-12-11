@@ -7,6 +7,7 @@ import { recheckSignedOut, useSession } from "./account/useSession";
 import { isPageHeld } from "./api/client";
 import OfflineBadge from "./offline/OfflineBadge.vue";
 import UpdateBanner from "./pwa/UpdateBanner.vue";
+import { needRefresh } from "./pwa/updatePrompt";
 
 const { t } = useI18n();
 const session = useSession();
@@ -114,7 +115,14 @@ onUnmounted(() => {
     </RouterLink>
   </header>
   <!-- Without the footer, the content itself ends above the bottom bar. -->
-  <main class="content" :class="{ 'content--above-bar': showAccount }">
+  <main
+    class="content"
+    tabindex="-1"
+    :class="{
+      'content--above-bar': showAccount,
+      'content--update-banner': needRefresh,
+    }"
+  >
     <RouterView />
   </main>
   <!-- With a known account the legal links are on the account page instead. -->

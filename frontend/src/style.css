@@ -14,6 +14,9 @@
   --space-3: 1rem;
   --space-4: 1.5rem;
   --radius: 0.5rem;
+  /* Room the fixed update notice takes at the bottom: one line next to 44px buttons,
+     its padding and its gap to the edge (src/pwa/UpdateBanner.vue). */
+  --update-banner-height: calc(44px + 2 * var(--space-2) + var(--space-3));
   font-family: system-ui, sans-serif;
   font-size: 100%;
   line-height: 1.5;
@@ -21,6 +24,14 @@
   background: var(--background);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
+}
+@media (max-width: 419.98px) {
+  :root {
+    /* Narrow: text row (line-height 1.5) above the buttons, plus the row gap. */
+    --update-banner-height: calc(
+      1.5rem + var(--space-1) + 44px + 2 * var(--space-2) + var(--space-3)
+    );
+  }
 }
 * {
   box-sizing: border-box;
@@ -146,6 +157,11 @@ a {
   }
   .content.content--above-bar {
     padding-bottom: calc(1rem + 56px + env(safe-area-inset-bottom));
+  }
+  .content.content--above-bar.content--update-banner {
+    padding-bottom: calc(
+      1rem + 56px + env(safe-area-inset-bottom) + var(--update-banner-height)
+    );
   }
   /* Scrolling to a focused control stops above the fixed bar (WCAG 2.4.11). */
   html:has(.main-nav--bar) {
@@ -293,6 +309,14 @@ html:has(.offline-badge) {
   margin: 0 auto;
   /* The side padding must not grow with the text size on narrow screens (#101). */
   padding: 1rem min(1rem, 5vw);
+}
+/* While the update notice shows, the last entry stays above it. */
+.content.content--update-banner {
+  padding-bottom: calc(1rem + var(--update-banner-height));
+}
+/* Focus lands on main only by script (after closing a notice); no ring needed. */
+.content:focus {
+  outline: none;
 }
 .placeholder {
   color: var(--text-muted);

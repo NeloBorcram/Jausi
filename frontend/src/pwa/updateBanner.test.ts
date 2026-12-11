@@ -5,7 +5,7 @@ import { i18n } from "../i18n";
 import UpdateBanner from "./UpdateBanner.vue";
 import { applyUpdate, dismiss, needRefresh } from "./updatePrompt";
 
-// The notice "Neue Version verfügbar" with "Neu laden" and a close button.
+// The notice "Neue Version da" with "Neu laden" and a close button.
 
 vi.mock("./updatePrompt", async () => {
   const { ref } = await import("vue");
@@ -36,7 +36,7 @@ describe("UpdateBanner", () => {
     needRefresh.value = true;
     const out = await html("de");
     expect(out).toMatch(/role="status"/);
-    expect(out).toContain("Neue Version verfügbar");
+    expect(out).toContain("Neue Version da");
     expect(out).toMatch(
       /<button[^>]*type="button"[^>]*>\s*Neu laden\s*<\/button>/,
     );
@@ -52,8 +52,28 @@ describe("UpdateBanner", () => {
   it("uses the English texts", async () => {
     needRefresh.value = true;
     const out = await html("en");
-    expect(out).toContain("New version available");
+    expect(out).toContain("New version ready");
     expect(out).toMatch(/>\s*Reload\s*</);
     expect(out).toMatch(/aria-label="Close notice"/);
+  });
+
+  // At 390 px the text has about 160 px next to the two buttons; 17 characters fit in
+  // one line there (16 px system font), the former "Neue Version verfügbar" took three.
+  it.each(["de", "en"] as const)(
+    "keeps the text short enough for one line at 390 px (%s)",
+    async (locale) => {
+      needRefresh.value = true;
+      const out = await html(locale);
+      const text = out.match(/<span[^>]*>([^<]*)<\/span>/)?.[1] ?? "";
+      expect(text.length).toBeGreaterThan(0);
+      expect(text.length).toBeLessThanOrEqual(17);
+    },
+  );
+
+  it("remembers the previously focused element for the close button", async () => {
+    needRefresh.value = true;
+    // The listener sits on the notice itself; SSR shows no handlers, so the hook is a
+    // data attribute the component sets when it tracks focus.
+    expect(await html("de")).toMatch(/data-focus-return/);
   });
 });

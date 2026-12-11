@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   applyUpdate,
   dismiss,
@@ -68,5 +68,43 @@ describe("update prompt", () => {
 
   it("applyUpdate before registration does nothing and does not throw", async () => {
     await expect(applyUpdate()).resolves.toBeUndefined();
+  });
+});
+
+// After "Close" the keyboard user continues where they were: focus goes back to the
+// element focused before the notice, or to <main>, never to the page body (WCAG 2.4.3).
+// No DOM in Vitest: a minimal stand-in for document and elements is enough.
+describe("dismiss: focus return", () => {
+  function element(isConnected = true) {
+    return { isConnected, focus: vi.fn() };
+  }
+  let main: ReturnType<typeof element>;
+
+  beforeEach(() => {
+    resetUpdatePrompt();
+    main = element();
+    vi.stubGlobal("document", {
+      querySelector: (selector: string) => (selector === "main" ? main : null),
+    });
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("focuses the previously focused element", () => {
+    const previous = element();
+    dismiss(previous as unknown as HTMLElement);
+    expect(previous.focus).toHaveBeenCalledTimes(1);
+    expect(main.focus).not.toHaveBeenCalled();
+  });
+
+  it("falls back to <main> when the previous element is gone", () => {
+    const previous = element(false);
+    dismiss(previous as unknown as HTMLElement);
+    expect(previous.focus).not.toHaveBeenCalled();
+    expect(main.focus).toHaveBeenCalledTimes(1);
+  });
+
+  it("falls back to <main> when nothing was focused before", () => {
+    dismiss(null);
+    expect(main.focus).toHaveBeenCalledTimes(1);
   });
 });
