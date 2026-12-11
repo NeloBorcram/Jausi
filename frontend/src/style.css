@@ -432,7 +432,9 @@ button:disabled {
 
 /* Language switch "Deutsch | English" below the sign-in and sign-up forms (#180). */
 .language-switch {
-  display: flex;
+  /* Two equal, fixed columns: the bold option neither widens its button nor moves the other. */
+  display: inline-grid;
+  grid-template-columns: 6rem 6rem;
   align-items: center;
   /* Targets keep at least 8 px apart (NFR-01). */
   gap: var(--space-3);
@@ -441,6 +443,8 @@ button:disabled {
 
 .language-switch button {
   min-width: 44px;
+  width: 100%;
+  text-align: center;
   margin: 0;
   border: none;
   border-radius: 0;

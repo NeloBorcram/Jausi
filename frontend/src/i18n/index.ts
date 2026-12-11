@@ -126,3 +126,25 @@ export function fieldErrorText(error: FieldError): string {
     reason: t(te(reasonKey) ? reasonKey : "errors.code.VALIDATION"),
   });
 }
+
+/**
+ * Date and time as shown in the UI. English uses en-GB ("11 Dec 2026, 01:11"), so the day
+ * and month cannot be mixed up; German stays "11.12.2026, 01:11". Both use 24-h time.
+ */
+export function formatDateTime(
+  date: Date,
+  locale: Locale,
+  timeZone?: string,
+): string {
+  const options: Intl.DateTimeFormatOptions =
+    locale === "en"
+      ? { day: "numeric", month: "short", year: "numeric" }
+      : { day: "2-digit", month: "2-digit", year: "numeric" };
+  return new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "de-DE", {
+    ...options,
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+    timeZone,
+  }).format(date);
+}
