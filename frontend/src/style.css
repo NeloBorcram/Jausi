@@ -598,8 +598,14 @@ button:disabled {
   max-width: 400px;
   margin: 0 auto;
   padding: 18px;
+  /* The edge as a shadow ring: fields fill exactly the width inside the padding. */
+  border: 0;
+  box-shadow:
+    0 0 0 1px #ece4ee,
+    var(--shadow-card);
 }
 .auth-card small {
+  margin-bottom: var(--space-1);
   font-size: 1rem;
   color: var(--text-muted);
 }

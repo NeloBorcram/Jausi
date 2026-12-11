@@ -84,6 +84,8 @@ async function submit(): Promise<void> {
     </p>
     <p>
       <label for="register-password">{{ t("account.password") }}</label>
+      <!-- Above the field, so an error sits right under the field (#172). -->
+      <small id="register-password-hint">{{ t("account.passwordHint") }}</small>
       <PasswordInput
         id="register-password"
         ref="passwordField"
@@ -103,8 +105,6 @@ async function submit(): Promise<void> {
       >
         {{ t(`errors.reason.${fieldErrors.password}`) }}
       </span>
-      <!-- Below the error, so the error sits right under the field (#172). -->
-      <small id="register-password-hint">{{ t("account.passwordHint") }}</small>
     </p>
     <p>
       <RouterLink :to="{ name: 'privacy' }">
