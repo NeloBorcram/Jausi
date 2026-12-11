@@ -8,6 +8,7 @@ import { isPageHeld } from "./api/client";
 import OfflineBadge from "./offline/OfflineBadge.vue";
 import UpdateBanner from "./pwa/UpdateBanner.vue";
 import { needRefresh } from "./pwa/updatePrompt";
+import LanguageButton from "./components/LanguageButton.vue";
 
 const { t } = useI18n();
 const session = useSession();
@@ -105,6 +106,7 @@ onUnmounted(() => {
       }}</RouterLink>
     </nav>
     <OfflineBadge />
+    <LanguageButton />
     <RouterLink
       v-if="showAccount"
       :to="{ name: 'account' }"

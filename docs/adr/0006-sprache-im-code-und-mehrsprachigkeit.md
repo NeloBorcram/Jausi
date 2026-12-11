@@ -35,7 +35,7 @@ Zu klären ist, in welcher Sprache Code und Kommentare stehen und wie die Oberfl
 
 **Oberfläche auf Deutsch und Englisch:**
 - Die Oberfläche holt alle Texte über `vue-i18n` aus Sprachdateien unter `frontend/src/i18n/` (`de.json`, `en.json`); Schlüssel sind englisch. Eine neue Sprache ist eine neue Datei.
-- Startsprache: die gespeicherte Wahl, sonst die erste unterstützte Browsersprache, sonst Deutsch. Der Umschalter „Deutsch | English“ steht unter dem Formular auf Anmelden und Registrieren; `<html lang>` wechselt mit (#180).
+- Startsprache: die gespeicherte Wahl, sonst die erste unterstützte Browsersprache, sonst Deutsch. Der Sprachknopf „DE ▾“ in der Kopfzeile öffnet die Liste „Deutsch“, „English“; `<html lang>` wechselt mit (#180, #199).
 - Die API liefert keine Texte für Nutzer, nur Codes: Fehlercode, Feld und Grund ([openapi.yaml](../../api/openapi.yaml)). Die Oberfläche übersetzt sie.
 - Datum und Zahlen formatiert die Oberfläche mit `Intl` nach der gewählten Sprache.
 - Der Zutatenkatalog ist zweisprachig: Jede Zutat hat neben `name` den englischen Namen in der Spalte `name_en`, gepflegt in [ingredients.csv](../../data/seed/ingredients.csv). Eine Übersetzungstabelle je Zutat lohnt sich für zwei Sprachen und rund 220 Einträge nicht; eine dritte Sprache wäre eine weitere Spalte.
