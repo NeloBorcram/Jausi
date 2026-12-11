@@ -114,12 +114,6 @@ public class IngredientCatalog {
         }
     }
 
-    /** Whether the id belongs to a catalog ingredient; used for NOT_IN_CATALOG checks. */
-    @Transactional(readOnly = true)
-    public boolean contains(long id) {
-        return ingredients.existsById(id);
-    }
-
     /** Catalog ingredients for the given ids; unknown ids are left out. */
     @Transactional(readOnly = true)
     public List<Ingredient> findAll(Collection<Long> ids) {
