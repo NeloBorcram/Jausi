@@ -37,18 +37,7 @@ def main() -> None:
         + "where ingredient.id = english.id;\n"
         + "alter table ingredient alter column name_en set not null;\n"
         + "alter table ingredient add constraint ingredient_name_en_ck check (btrim(name_en) <> '');\n"
-        + "create unique index ingredient_name_en_uk on ingredient (lower(btrim(name_en)));\n"
-        + "-- Inserts that name only the German name (older scripts and tests) fall back to it.\n"
-        + "create function ingredient_name_en_default() returns trigger language plpgsql as $$\n"
-        + "begin\n"
-        + "    if new.name_en is null then\n"
-        + "        new.name_en := btrim(new.name);\n"
-        + "    end if;\n"
-        + "    return new;\n"
-        + "end;\n"
-        + "$$;\n"
-        + "create trigger ingredient_name_en_default before insert on ingredient\n"
-        + "    for each row execute function ingredient_name_en_default();\n",
+        + "create unique index ingredient_name_en_uk on ingredient (lower(btrim(name_en)));\n",
         encoding="utf-8",
         newline="\n",
     )

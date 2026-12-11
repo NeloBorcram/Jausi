@@ -225,14 +225,3 @@ where ingredient.id = english.id;
 alter table ingredient alter column name_en set not null;
 alter table ingredient add constraint ingredient_name_en_ck check (btrim(name_en) <> '');
 create unique index ingredient_name_en_uk on ingredient (lower(btrim(name_en)));
--- Inserts that name only the German name (older scripts and tests) fall back to it.
-create function ingredient_name_en_default() returns trigger language plpgsql as $$
-begin
-    if new.name_en is null then
-        new.name_en := btrim(new.name);
-    end if;
-    return new;
-end;
-$$;
-create trigger ingredient_name_en_default before insert on ingredient
-    for each row execute function ingredient_name_en_default();
