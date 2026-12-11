@@ -1,219 +1,219 @@
-id,name,name_en
-1,Tomate,Tomato
-2,Erdäpfel,Potatoes
-3,Zwiebel,Onion
-4,Rote Zwiebel,Red onion
-5,Frühlingszwiebel,Spring onion
-6,Knoblauch,Garlic
-7,Karotte,Carrot
-8,Paprika,Bell pepper
-9,Gurke,Cucumber
-10,Zucchini,Courgette
-11,Melanzani,Aubergine
-12,Kürbis,Pumpkin
-13,Brokkoli,Broccoli
-14,Karfiol,Cauliflower
-15,Kohlsprossen,Brussels sprouts
-16,Weißkraut,White cabbage
-17,Rotkraut,Red cabbage
-18,Sauerkraut,Sauerkraut
-19,Wirsing,Savoy cabbage
-20,Chinakohl,Chinese cabbage
-21,Kohlrabi,Kohlrabi
-22,Spinat,Spinach
-23,Mangold,Swiss chard
-24,Lauch,Leek
-25,Sellerie,Celeriac
-26,Stangensellerie,Celery
-27,Fenchel,Fennel
-28,Spargel,Asparagus
-29,Rote Rüben,Beetroot
-30,Pastinake,Parsnip
-31,Petersilwurzel,Parsley root
-32,Süßkartoffel,Sweet potato
-33,Champignon,Mushroom
-34,Eierschwammerl,Chanterelles
-35,Erbsen,Peas
-36,Fisolen,Green beans
-37,Mais,Sweetcorn
-38,Radieschen,Radishes
-39,Rettich,White radish
-40,Ingwer,Ginger
-41,Chili,Chilli
-42,Avocado,Avocado
-43,Häuptelsalat,Butterhead lettuce
-44,Eisbergsalat,Iceberg lettuce
-45,Vogerlsalat,Lamb's lettuce
-46,Rucola,Rocket
-47,Kren,Horseradish
-48,Rhabarber,Rhubarb
-49,Apfel,Apple
-50,Birne,Pear
-51,Banane,Banana
-52,Zitrone,Lemon
-53,Limette,Lime
-54,Orange,Orange
-55,Erdbeere,Strawberry
-56,Himbeere,Raspberry
-57,Heidelbeere,Blueberry
-58,Ribisel,Redcurrants
-59,Kirsche,Cherry
-60,Marille,Apricot
-61,Zwetschke,Plum
-62,Pfirsich,Peach
-63,Weintraube,Grape
-64,Kiwi,Kiwi
-65,Mango,Mango
-66,Ananas,Pineapple
-67,Wassermelone,Watermelon
-68,Granatapfel,Pomegranate
-69,Rosine,Raisin
-70,Dattel,Date
-71,Ei,Egg
-72,Milch,Milk
-73,Butter,Butter
-74,Schlagobers,Whipping cream
-75,Sauerrahm,Sour cream
-76,Crème fraîche,Crème fraîche
-77,Topfen,Quark
-78,Joghurt,Yoghurt
-79,Buttermilch,Buttermilk
-80,Frischkäse,Cream cheese
-81,Mascarpone,Mascarpone
-82,Ricotta,Ricotta
-83,Mozzarella,Mozzarella
-84,Parmesan,Parmesan
-85,Feta,Feta
-86,Emmentaler,Emmental
-87,Gouda,Gouda
-88,Bergkäse,Mountain cheese
-89,Hüttenkäse,Cottage cheese
-90,Pflanzendrink,Plant-based drink
-91,Rindfleisch,Beef
-92,Schweinefleisch,Pork
-93,Kalbfleisch,Veal
-94,Lammfleisch,Lamb
-95,Hühnerfleisch,Chicken
-96,Putenfleisch,Turkey
-97,Faschiertes,Minced meat
-98,Speck,Bacon
-99,Schinken,Ham
-100,Salami,Salami
-101,Würstel,Sausages
-102,Leberkäse,Leberkäse
-103,Lachs,Salmon
-104,Thunfisch,Tuna
-105,Forelle,Trout
-106,Kabeljau,Cod
-107,Garnelen,Prawns
-108,Reis,Rice
-109,Risottoreis,Risotto rice
-110,Nudeln,Pasta
-111,Lasagneblätter,Lasagne sheets
-112,Reisnudeln,Rice noodles
-113,Couscous,Couscous
-114,Bulgur,Bulgur
-115,Quinoa,Quinoa
-116,Polenta,Polenta
-117,Grieß,Semolina
-118,Haferflocken,Rolled oats
-119,Mehl,Flour
-120,Vollkornmehl,Wholemeal flour
-121,Roggenmehl,Rye flour
-122,Semmelbrösel,Breadcrumbs
-123,Brot,Bread
-124,Toastbrot,Toast bread
-125,Semmel,Bread roll
-126,Tortilla,Tortilla
-127,Blätterteig,Puff pastry
-128,Strudelteig,Strudel pastry
-129,Pizzateig,Pizza dough
-130,Zucker,Sugar
-131,Staubzucker,Icing sugar
-132,Brauner Zucker,Brown sugar
-133,Vanillezucker,Vanilla sugar
-134,Vanilleschote,Vanilla pod
-135,Honig,Honey
-136,Ahornsirup,Maple syrup
-137,Marmelade,Jam
-138,Germ,Yeast
-139,Backpulver,Baking powder
-140,Natron,Bicarbonate of soda
-141,Speisestärke,Cornflour
-142,Gelatine,Gelatine
-143,Kakao,Cocoa
-144,Schokolade,Chocolate
-145,Nuss-Nougat-Creme,Hazelnut chocolate spread
-146,Walnuss,Walnut
-147,Haselnuss,Hazelnut
-148,Mandel,Almond
-149,Erdnuss,Peanut
-150,Cashewkerne,Cashews
-151,Pinienkerne,Pine nuts
-152,Sonnenblumenkerne,Sunflower seeds
-153,Kürbiskerne,Pumpkin seeds
-154,Sesam,Sesame seeds
-155,Leinsamen,Linseed
-156,Chiasamen,Chia seeds
-157,Mohn,Poppy seeds
-158,Kokosraspel,Desiccated coconut
-159,Erdnussbutter,Peanut butter
-160,Linsen,Lentils
-161,Rote Linsen,Red lentils
-162,Kichererbsen,Chickpeas
-163,Weiße Bohnen,White beans
-164,Kidneybohnen,Kidney beans
-165,Tofu,Tofu
-166,Öl,Oil
-167,Olivenöl,Olive oil
-168,Kürbiskernöl,Pumpkin seed oil
-169,Sesamöl,Sesame oil
-170,Essig,Vinegar
-171,Balsamessig,Balsamic vinegar
-172,Senf,Mustard
-173,Ketchup,Ketchup
-174,Mayonnaise,Mayonnaise
-175,Sojasauce,Soy sauce
-176,Worcestersauce,Worcestershire sauce
-177,Chilisauce,Chilli sauce
-178,Tomatenmark,Tomato purée
-179,Passierte Tomaten,Passata
-180,Dosentomaten,Tinned tomatoes
-181,Gemüsebrühe,Vegetable stock
-182,Rindsuppe,Beef stock
-183,Kokosmilch,Coconut milk
-184,Pesto,Pesto
-185,Currypaste,Curry paste
-186,Salz,Salt
-187,Pfeffer,Pepper
-188,Paprikapulver,Paprika
-189,Kümmel,Caraway seeds
-190,Kreuzkümmel,Cumin
-191,Majoran,Marjoram
-192,Oregano,Oregano
-193,Thymian,Thyme
-194,Rosmarin,Rosemary
-195,Basilikum,Basil
-196,Petersilie,Parsley
-197,Schnittlauch,Chives
-198,Dill,Dill
-199,Koriander,Coriander
-200,Minze,Mint
-201,Zimt,Cinnamon
-202,Muskatnuss,Nutmeg
-203,Gewürznelke,Cloves
-204,Lorbeerblatt,Bay leaf
-205,Currypulver,Curry powder
-206,Kurkuma,Turmeric
-207,Chiliflocken,Chilli flakes
-208,Cayennepfeffer,Cayenne pepper
-209,Wacholderbeere,Juniper berries
-210,Knoblauchpulver,Garlic powder
-211,Oliven,Olives
-212,Kapern,Capers
-213,Essiggurkerl,Gherkins
-214,Weißwein,White wine
-215,Rotwein,Red wine
-216,Bier,Beer
-217,Getrocknete Tomaten,Sun-dried tomatoes
-218,Sardellen,Anchovies
+id,name,name_en,synonyms,synonyms_en
+1,Tomate,Tomato,Paradeiser,Tomatoes
+2,Erdäpfel,Potatoes,Kartoffeln|Kartoffel,Potato
+3,Zwiebel,Onion,,
+4,Rote Zwiebel,Red onion,,
+5,Frühlingszwiebel,Spring onion,,
+6,Knoblauch,Garlic,,
+7,Karotte,Carrot,Möhre|Mohrrübe,
+8,Paprika,Bell pepper,,Capsicum
+9,Gurke,Cucumber,,
+10,Zucchini,Courgette,,Zucchini
+11,Melanzani,Aubergine,Aubergine,Eggplant
+12,Kürbis,Pumpkin,,
+13,Brokkoli,Broccoli,,
+14,Karfiol,Cauliflower,,
+15,Kohlsprossen,Brussels sprouts,Rosenkohl,
+16,Weißkraut,White cabbage,Weißkohl,
+17,Rotkraut,Red cabbage,Rotkohl|Blaukraut,
+18,Sauerkraut,Sauerkraut,,
+19,Wirsing,Savoy cabbage,,
+20,Chinakohl,Chinese cabbage,,
+21,Kohlrabi,Kohlrabi,,
+22,Spinat,Spinach,,
+23,Mangold,Swiss chard,,
+24,Lauch,Leek,,
+25,Sellerie,Celeriac,,
+26,Stangensellerie,Celery,,
+27,Fenchel,Fennel,,
+28,Spargel,Asparagus,,
+29,Rote Rüben,Beetroot,Rote Bete,Beet
+30,Pastinake,Parsnip,,
+31,Petersilwurzel,Parsley root,,
+32,Süßkartoffel,Sweet potato,,
+33,Champignon,Mushroom,,
+34,Eierschwammerl,Chanterelles,Pfifferlinge,
+35,Erbsen,Peas,,
+36,Fisolen,Green beans,Grüne Bohnen|Brechbohnen,
+37,Mais,Sweetcorn,,
+38,Radieschen,Radishes,,
+39,Rettich,White radish,,
+40,Ingwer,Ginger,,
+41,Chili,Chilli,,Chili
+42,Avocado,Avocado,,
+43,Häuptelsalat,Butterhead lettuce,Kopfsalat,
+44,Eisbergsalat,Iceberg lettuce,,
+45,Vogerlsalat,Lamb's lettuce,Feldsalat,
+46,Rucola,Rocket,,Arugula
+47,Kren,Horseradish,Meerrettich,
+48,Rhabarber,Rhubarb,,
+49,Apfel,Apple,,
+50,Birne,Pear,,
+51,Banane,Banana,,
+52,Zitrone,Lemon,,
+53,Limette,Lime,,
+54,Orange,Orange,,
+55,Erdbeere,Strawberry,,
+56,Himbeere,Raspberry,,
+57,Heidelbeere,Blueberry,,
+58,Ribisel,Redcurrants,Johannisbeere,
+59,Kirsche,Cherry,,
+60,Marille,Apricot,Aprikose,
+61,Zwetschke,Plum,Pflaume|Zwetschge,
+62,Pfirsich,Peach,,
+63,Weintraube,Grape,,
+64,Kiwi,Kiwi,,
+65,Mango,Mango,,
+66,Ananas,Pineapple,,
+67,Wassermelone,Watermelon,,
+68,Granatapfel,Pomegranate,,
+69,Rosine,Raisin,,
+70,Dattel,Date,,
+71,Ei,Egg,,
+72,Milch,Milk,,
+73,Butter,Butter,,
+74,Schlagobers,Whipping cream,Sahne|Schlagsahne,Heavy cream
+75,Sauerrahm,Sour cream,Saure Sahne,
+76,Crème fraîche,Crème fraîche,,
+77,Topfen,Quark,Quark,
+78,Joghurt,Yoghurt,,
+79,Buttermilch,Buttermilk,,
+80,Frischkäse,Cream cheese,,
+81,Mascarpone,Mascarpone,,
+82,Ricotta,Ricotta,,
+83,Mozzarella,Mozzarella,,
+84,Parmesan,Parmesan,,
+85,Feta,Feta,,
+86,Emmentaler,Emmental,,
+87,Gouda,Gouda,,
+88,Bergkäse,Mountain cheese,,
+89,Hüttenkäse,Cottage cheese,,
+90,Pflanzendrink,Plant-based drink,,
+91,Rindfleisch,Beef,,
+92,Schweinefleisch,Pork,,
+93,Kalbfleisch,Veal,,
+94,Lammfleisch,Lamb,,
+95,Hühnerfleisch,Chicken,Hähnchen|Hühnchen,
+96,Putenfleisch,Turkey,Truthahn,
+97,Faschiertes,Minced meat,Hackfleisch|Hack,Ground meat|Mince
+98,Speck,Bacon,,
+99,Schinken,Ham,,
+100,Salami,Salami,,
+101,Würstel,Sausages,Würstchen,
+102,Leberkäse,Leberkäse,,
+103,Lachs,Salmon,,
+104,Thunfisch,Tuna,,
+105,Forelle,Trout,,
+106,Kabeljau,Cod,,
+107,Garnelen,Prawns,,Shrimp
+108,Reis,Rice,,
+109,Risottoreis,Risotto rice,,
+110,Nudeln,Pasta,,
+111,Lasagneblätter,Lasagne sheets,,
+112,Reisnudeln,Rice noodles,,
+113,Couscous,Couscous,,
+114,Bulgur,Bulgur,,
+115,Quinoa,Quinoa,,
+116,Polenta,Polenta,,
+117,Grieß,Semolina,,
+118,Haferflocken,Rolled oats,,
+119,Mehl,Flour,,
+120,Vollkornmehl,Wholemeal flour,,
+121,Roggenmehl,Rye flour,,
+122,Semmelbrösel,Breadcrumbs,Paniermehl,
+123,Brot,Bread,,
+124,Toastbrot,Toast bread,,
+125,Semmel,Bread roll,Brötchen|Schrippe,
+126,Tortilla,Tortilla,,
+127,Blätterteig,Puff pastry,,
+128,Strudelteig,Strudel pastry,,
+129,Pizzateig,Pizza dough,,
+130,Zucker,Sugar,,
+131,Staubzucker,Icing sugar,Puderzucker,Powdered sugar
+132,Brauner Zucker,Brown sugar,,
+133,Vanillezucker,Vanilla sugar,,
+134,Vanilleschote,Vanilla pod,,
+135,Honig,Honey,,
+136,Ahornsirup,Maple syrup,,
+137,Marmelade,Jam,,
+138,Germ,Yeast,Hefe,
+139,Backpulver,Baking powder,,
+140,Natron,Bicarbonate of soda,,Baking soda
+141,Speisestärke,Cornflour,,Cornstarch
+142,Gelatine,Gelatine,,
+143,Kakao,Cocoa,,
+144,Schokolade,Chocolate,,
+145,Nuss-Nougat-Creme,Hazelnut chocolate spread,,
+146,Walnuss,Walnut,,
+147,Haselnuss,Hazelnut,,
+148,Mandel,Almond,,
+149,Erdnuss,Peanut,,
+150,Cashewkerne,Cashews,,
+151,Pinienkerne,Pine nuts,,
+152,Sonnenblumenkerne,Sunflower seeds,,
+153,Kürbiskerne,Pumpkin seeds,,
+154,Sesam,Sesame seeds,,
+155,Leinsamen,Linseed,,
+156,Chiasamen,Chia seeds,,
+157,Mohn,Poppy seeds,,
+158,Kokosraspel,Desiccated coconut,,
+159,Erdnussbutter,Peanut butter,,
+160,Linsen,Lentils,,
+161,Rote Linsen,Red lentils,,
+162,Kichererbsen,Chickpeas,,
+163,Weiße Bohnen,White beans,,
+164,Kidneybohnen,Kidney beans,,
+165,Tofu,Tofu,,
+166,Öl,Oil,,
+167,Olivenöl,Olive oil,,
+168,Kürbiskernöl,Pumpkin seed oil,,
+169,Sesamöl,Sesame oil,,
+170,Essig,Vinegar,,
+171,Balsamessig,Balsamic vinegar,,
+172,Senf,Mustard,,
+173,Ketchup,Ketchup,,
+174,Mayonnaise,Mayonnaise,,
+175,Sojasauce,Soy sauce,,
+176,Worcestersauce,Worcestershire sauce,,
+177,Chilisauce,Chilli sauce,,
+178,Tomatenmark,Tomato purée,,
+179,Passierte Tomaten,Passata,,
+180,Dosentomaten,Tinned tomatoes,,
+181,Gemüsebrühe,Vegetable stock,,
+182,Rindsuppe,Beef stock,,
+183,Kokosmilch,Coconut milk,,
+184,Pesto,Pesto,,
+185,Currypaste,Curry paste,,
+186,Salz,Salt,,
+187,Pfeffer,Pepper,,
+188,Paprikapulver,Paprika,,
+189,Kümmel,Caraway seeds,,
+190,Kreuzkümmel,Cumin,,
+191,Majoran,Marjoram,,
+192,Oregano,Oregano,,
+193,Thymian,Thyme,,
+194,Rosmarin,Rosemary,,
+195,Basilikum,Basil,,
+196,Petersilie,Parsley,,
+197,Schnittlauch,Chives,,
+198,Dill,Dill,,
+199,Koriander,Coriander,,
+200,Minze,Mint,,
+201,Zimt,Cinnamon,,
+202,Muskatnuss,Nutmeg,,
+203,Gewürznelke,Cloves,,
+204,Lorbeerblatt,Bay leaf,,
+205,Currypulver,Curry powder,,
+206,Kurkuma,Turmeric,,
+207,Chiliflocken,Chilli flakes,,
+208,Cayennepfeffer,Cayenne pepper,,
+209,Wacholderbeere,Juniper berries,,
+210,Knoblauchpulver,Garlic powder,,
+211,Oliven,Olives,,
+212,Kapern,Capers,,
+213,Essiggurkerl,Gherkins,Gewürzgurken,
+214,Weißwein,White wine,,
+215,Rotwein,Red wine,,
+216,Bier,Beer,,
+217,Getrocknete Tomaten,Sun-dried tomatoes,,
+218,Sardellen,Anchovies,,
