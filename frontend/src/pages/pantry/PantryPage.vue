@@ -9,6 +9,7 @@ import {
   watch,
 } from "vue";
 import { useI18n } from "vue-i18n";
+import OfflineHint from "../../offline/OfflineHint.vue";
 import IngredientInput from "../../components/IngredientInput.vue";
 import TrashIcon from "../../components/TrashIcon.vue";
 import WriteAlert from "../../components/WriteAlert.vue";
@@ -113,6 +114,9 @@ async function undoAndFocus(item: PantryItem): Promise<void> {
     :refusal="alreadyThere"
     :save="save"
   />
+  <OfflineHint v-if="writesBlocked">
+    {{ t("offline.writeBlocked") }}
+  </OfflineHint>
   <p v-if="failure?.kind === 'offline' && !loaded">
     {{ t("offline.nothingStored") }}
   </p>
@@ -135,7 +139,7 @@ async function undoAndFocus(item: PantryItem): Promise<void> {
         </h2>
         <ul
           :aria-labelledby="`${headingId}-${group.letter}`"
-          class="pantry-rows"
+          class="pantry-rows surface"
         >
           <li
             v-for="item in group.items"
@@ -195,7 +199,6 @@ async function undoAndFocus(item: PantryItem): Promise<void> {
 .pantry-count {
   margin: var(--space-3) 0 var(--space-2);
   color: var(--text-muted);
-  font-size: 0.95rem;
 }
 .pantry-letter {
   margin: var(--space-3) 0 var(--space-1);
@@ -206,9 +209,6 @@ async function undoAndFocus(item: PantryItem): Promise<void> {
   margin: 0;
   padding: 0;
   list-style: none;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface);
 }
 .pantry-row {
   display: flex;

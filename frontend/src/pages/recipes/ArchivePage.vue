@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, watch } from "vue";
+import { computed, onMounted, onUnmounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { alertText } from "../../i18n";
 import { useKeptFilter } from "../../matching/useKeptFilter";
 import { useArchiveMatching } from "../../matching/useMatching";
 import { takeNotice } from "../../notice";
+import OfflineHint from "../../offline/OfflineHint.vue";
+import { useChipPlacement } from "../../recipes/useChipPlacement";
 import {
   onReconnect,
   useOfflineCopy,
@@ -25,6 +27,8 @@ const {
   load,
 } = useArchiveMatching();
 useKeptFilter(fullyMatchingOnly);
+const cardList = ref<HTMLUListElement | null>(null);
+useChipPlacement(cardList, () => visible.value);
 useOfflineCopy(() => offlineSince.value);
 onMounted(load);
 // Catalog names come in the UI language: reload them after a language switch (#180).
@@ -93,9 +97,9 @@ function ingredientCountText(item: Item): string {
 <template>
   <h1>{{ t("pages.archive.title") }}</h1>
   <p v-if="notice" role="status">{{ t(notice) }}</p>
-  <p v-if="writesBlocked" class="write-blocked">
+  <OfflineHint v-if="writesBlocked">
     {{ t("offline.archiveBlocked") }}
-  </p>
+  </OfflineHint>
   <p v-else>
     <RouterLink class="cta" :to="{ name: 'recipe-create' }">{{
       t("recipes.archive.create")
@@ -138,9 +142,10 @@ function ingredientCountText(item: Item): string {
         {{ t("recipes.archive.clearFilter") }}
       </button>
     </div>
-    <ul class="cards">
+    <ul ref="cardList" class="cards">
       <li v-for="item in visible" :key="item.recipe.id" class="card">
-        <!-- The break opportunity lets a long first word move below the badge as a whole. -->
+        <!-- The break opportunity lets a long first word move below the reserved space while
+             it is measured (useChipPlacement). -->
         <RouterLink class="card-link" :to="toRecipe(item.recipe.id)"
           ><wbr />{{ item.recipe.name }}</RouterLink
         >
@@ -181,7 +186,7 @@ function ingredientCountText(item: Item): string {
   align-items: center;
   min-height: 44px;
   padding: 0 var(--space-3);
-  border-radius: var(--radius);
+  border-radius: 999px;
   background: var(--violet);
   color: #fff;
   font-weight: 700;
@@ -213,7 +218,7 @@ function ingredientCountText(item: Item): string {
   display: grid;
   /* A long word breaks instead of widening the column (#101). */
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-2);
+  gap: var(--space-3);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -222,9 +227,10 @@ function ingredientCountText(item: Item): string {
   container-type: inline-size;
   position: relative;
   padding: 0;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border: 1px solid #ece4ee;
+  border-radius: var(--radius-card);
   background: var(--surface);
+  box-shadow: var(--shadow-card);
 }
 .card-link {
   display: block;
@@ -234,14 +240,20 @@ function ingredientCountText(item: Item): string {
   color: var(--text);
   font-weight: 700;
   text-decoration: none;
+  /* A word longer than the card breaks instead of leaving it. */
+  overflow-wrap: anywhere;
+  hyphens: auto;
 }
-/* Keeps the first line free for the badge. A word that does not fit beside it starts below
-   and has the whole width, instead of breaking. */
+/* Keeps the first line free for the chip (its width is set by useChipPlacement). */
 .card-link::before {
   content: "";
   float: right;
-  width: 7rem;
+  width: var(--chip-space, 7rem);
   height: 1lh;
+}
+.card--measuring .card-link {
+  overflow-wrap: normal;
+  hyphens: manual;
 }
 /* The whole card is the click target of the one link. */
 .card-link::after {
@@ -271,7 +283,6 @@ function ingredientCountText(item: Item): string {
   display: block;
   padding: 0 var(--space-3) var(--space-2);
   color: var(--text-muted);
-  font-size: 0.9rem;
   pointer-events: none;
 }
 /* One line: long names are shortened, "+n" stays. */
@@ -304,26 +315,37 @@ function ingredientCountText(item: Item): string {
   flex: none;
   font-weight: 700;
 }
-/* Narrow cards (320 px screens, or large text, since rem follows the text size): the badge
-   moves below the name, which then has the whole width (#101). */
+/* The first word does not fit beside the chip: the chip moves below the name, left-aligned,
+   and the name has the whole width (#172). */
+.card--chip-below .card-link {
+  padding-bottom: 0;
+}
+.card--chip-below .card-link::before {
+  content: none;
+}
+.card--chip-below .card-link wbr {
+  display: none;
+}
+.card--chip-below .badge {
+  position: static;
+  display: block;
+  width: fit-content;
+  margin: 0.125rem var(--space-3) var(--space-1);
+}
+/* Last element of a complete card: keeps the chip off the lower card edge. */
+.card--chip-below .badge:last-child {
+  margin-bottom: var(--space-2);
+}
+/* Narrow cards (320 px screens): less side padding, so the title keeps more of the width. */
 @container (max-width: 19rem) {
   .card-link {
     padding: 0.6rem min(1rem, 5vw) 0.4rem;
   }
-  .card-link::before {
-    content: none;
-  }
-  .card-link wbr {
-    display: none;
-  }
   .badge {
-    position: static;
-    display: inline-block;
-    margin: 0 min(1rem, 5vw);
+    right: min(1rem, 5vw);
   }
-  /* Last element of a complete card: keeps the badge off the lower card edge. */
-  .badge:last-child {
-    margin-bottom: var(--space-2);
+  .card--chip-below .badge {
+    margin-left: min(1rem, 5vw);
   }
 }
 /* Very little room, e.g. large text: the names give way so that "+n" stays. */

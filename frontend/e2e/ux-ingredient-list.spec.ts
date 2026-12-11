@@ -1,12 +1,12 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { addIngredient, register, uniqueEmail } from "./helpers";
 
-// Ingredient list of the recipe view (US-05): quantity left in a fixed column ("–" without
-// a quantity), then the name, the matching status at the right (US-09).
+// Ingredient list of the recipe view (US-05): the quantity stands right before the name; without
+// a quantity there is no "–" and the name starts at the left edge (no empty column). The
+// matching status stands at the right (US-09).
 
 const SMALL = { width: 320, height: 640 };
 const PHONE = { width: 360, height: 740 };
-const NONE = "–";
 const LONG_QUANTITY = "ungefähr ein halbes Päckchen, weich";
 const UNBROKEN_QUANTITY = "x".repeat(50);
 
@@ -53,7 +53,9 @@ function parts(page: Page, line: Line) {
     .filter({ has: page.getByText(line.name, { exact: true }) });
   return {
     row,
-    quantity: row.getByText(line.quantity ?? NONE, { exact: true }),
+    quantity: line.quantity
+      ? row.getByText(line.quantity, { exact: true })
+      : undefined,
     name: row.getByText(line.name, { exact: true }),
     status: row.getByText(line.status, { exact: true }),
   };
@@ -70,30 +72,45 @@ const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 async function expectReadingOrder(page: Page, line: Line): Promise<void> {
   await expect(parts(page, line).row).toHaveText(
     new RegExp(
-      [line.quantity ?? NONE, line.name, line.status].map(escape).join(".*"),
+      [line.quantity, line.name, line.status]
+        .filter((part): part is string => part !== undefined)
+        .map(escape)
+        .join(".*"),
     ),
   );
 }
 
-/** Three columns side by side; quantity and name start at the same edge in every row. */
-async function expectColumns(page: Page, lines: Line[]): Promise<void> {
-  const quantityEdges: number[] = [];
-  const nameEdges: number[] = [];
+/**
+ * Each row: quantity (if any) at the left, right before the name, on the name's first line;
+ * without a quantity no "–" and the name at the left edge; the status at the right.
+ */
+async function expectRows(page: Page, lines: Line[]): Promise<void> {
   for (const line of lines) {
     const { row, quantity, name, status } = parts(page, line);
+    await expect(row, `${line.name}: no dash`).not.toContainText("–");
     const r = await box(row);
-    const q = await box(quantity);
     const n = await box(name);
     const s = await box(status);
-    quantityEdges.push(q.x);
-    nameEdges.push(n.x);
-    expect(q.x - r.x, `${line.name}: quantity at the left`).toBeLessThanOrEqual(
-      1,
-    );
-    expect(
-      q.x + q.width,
-      `${line.name}: quantity left of name`,
-    ).toBeLessThanOrEqual(n.x + 0.5);
+    if (quantity) {
+      const q = await box(quantity);
+      expect(
+        q.x - r.x,
+        `${line.name}: quantity at the left`,
+      ).toBeLessThanOrEqual(1);
+      expect(
+        q.x + q.width,
+        `${line.name}: quantity before the name`,
+      ).toBeLessThanOrEqual(n.x + 0.5);
+      expect(
+        Math.abs(q.y - n.y),
+        `${line.name}: quantity beside name`,
+      ).toBeLessThan(8);
+    } else {
+      expect(
+        n.x - r.x,
+        `${line.name}: name at the left, no empty column`,
+      ).toBeLessThanOrEqual(1);
+    }
     expect(
       n.x + n.width,
       `${line.name}: name left of status`,
@@ -102,21 +119,10 @@ async function expectColumns(page: Page, lines: Line[]): Promise<void> {
       r.x + r.width - (s.x + s.width),
       `${line.name}: status at the right`,
     ).toBeLessThanOrEqual(1);
-    // Same first line, however far the other columns wrap.
-    expect(
-      Math.abs(q.y - n.y),
-      `${line.name}: quantity beside name`,
-    ).toBeLessThan(8);
     expect(
       Math.abs(s.y - n.y),
       `${line.name}: status beside name`,
     ).toBeLessThan(8);
-  }
-  for (const edges of [quantityEdges, nameEdges]) {
-    expect(
-      Math.max(...edges) - Math.min(...edges),
-      `column edges ${edges.join(", ")}`,
-    ).toBeLessThanOrEqual(1);
   }
 }
 
@@ -132,9 +138,11 @@ async function expectNoSideScroll(page: Page): Promise<void> {
 test.describe("at 360px", () => {
   test.use({ viewport: PHONE });
 
-  test("quantity, name and status stand in columns", async ({ page }) => {
+  test("quantity before the name, status at the right, no dash", async ({
+    page,
+  }) => {
     await openRecipe(page, LINES);
-    await expectColumns(page, LINES);
+    await expectRows(page, LINES);
     await expectNoSideScroll(page);
   });
 
@@ -147,11 +155,9 @@ test.describe("at 360px", () => {
 test.describe("at 320px", () => {
   test.use({ viewport: SMALL });
 
-  test("long quantities and names wrap within their columns", async ({
-    page,
-  }) => {
+  test("long quantities and names wrap within the row", async ({ page }) => {
     await openRecipe(page, WIDE_LINES);
-    await expectColumns(page, WIDE_LINES);
+    await expectRows(page, WIDE_LINES);
     await expectNoSideScroll(page);
   });
 
@@ -165,7 +171,11 @@ test.describe("at 320px", () => {
     await expectNoSideScroll(page);
     for (const line of WIDE_LINES) {
       const { quantity, name, status } = parts(page, line);
-      const boxes = [await box(quantity), await box(name), await box(status)];
+      const boxes = [
+        ...(quantity ? [await box(quantity)] : []),
+        await box(name),
+        await box(status),
+      ];
       for (const [index, a] of boxes.entries()) {
         expect(a.x, `${line.name}: left edge`).toBeGreaterThanOrEqual(0);
         expect(a.x + a.width, `${line.name}: right edge`).toBeLessThanOrEqual(

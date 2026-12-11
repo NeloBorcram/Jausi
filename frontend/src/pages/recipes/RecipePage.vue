@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import OfflineHint from "../../offline/OfflineHint.vue";
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
@@ -128,25 +129,27 @@ async function remove(): Promise<void> {
           }}
         </p>
       </template>
-      <h2>{{ t("recipes.detail.ingredients") }}</h2>
-      <ul class="ingredients">
-        <li v-for="line in recipe.ingredients" :key="line.ingredientId">
-          <span :class="['quantity', { 'quantity-none': !line.quantity }]">{{
-            line.quantity || t("recipes.detail.noQuantity")
-          }}</span>
-          <span class="ingredient-name">{{ line.name }}</span>
-          <template v-if="matching.matched.value?.missingCount != null">
-            <span :class="markClass(line.ingredientId)">{{
-              markText(line.ingredientId)
+      <div class="surface">
+        <h2>{{ t("recipes.detail.ingredients") }}</h2>
+        <ul class="ingredients">
+          <li v-for="line in recipe.ingredients" :key="line.ingredientId">
+            <span v-if="line.quantity" class="quantity">{{
+              line.quantity
             }}</span>
-          </template>
-        </li>
-      </ul>
-      <h2>{{ t("recipes.detail.instructions") }}</h2>
-      <p class="recipe-instructions">{{ recipe.instructions }}</p>
-      <p v-if="writesBlocked" class="write-blocked">
+            <span class="ingredient-name">{{ line.name }}</span>
+            <template v-if="matching.matched.value?.missingCount != null">
+              <span :class="markClass(line.ingredientId)">{{
+                markText(line.ingredientId)
+              }}</span>
+            </template>
+          </li>
+        </ul>
+        <h2>{{ t("recipes.detail.instructions") }}</h2>
+        <p class="recipe-instructions">{{ recipe.instructions }}</p>
+      </div>
+      <OfflineHint v-if="writesBlocked">
         {{ t("offline.recipeBlocked") }}
-      </p>
+      </OfflineHint>
       <div v-else-if="!confirmingDelete" class="actions">
         <RouterLink class="action-primary" :to="toEdit">{{
           t("recipes.detail.edit")
@@ -206,12 +209,11 @@ async function remove(): Promise<void> {
   padding: 0;
   list-style: none;
 }
-/* A fixed quantity column, so quantities and names start at the same edge in every row. */
+/* Quantity right before the name; without a quantity the name starts at the left edge. */
 .ingredients li {
-  display: grid;
-  grid-template-columns: min(7rem, 33%) minmax(0, 1fr) auto;
+  display: flex;
   align-items: baseline;
-  gap: min(var(--space-3), 3vw);
+  gap: min(var(--space-2), 3vw);
   padding: var(--space-2) 0;
   border-bottom: 1px solid var(--border);
 }
@@ -222,10 +224,15 @@ async function remove(): Promise<void> {
   hyphens: auto;
 }
 .quantity {
+  flex: 0 1 auto;
+  max-width: 40%;
   font-weight: 700;
 }
-.quantity-none {
-  color: var(--text-muted);
+.ingredient-name {
+  flex: 1 1 0;
+}
+.mark {
+  flex: none;
 }
 .mark {
   font-weight: 700;
@@ -248,7 +255,7 @@ async function remove(): Promise<void> {
   align-items: center;
   min-height: 44px;
   padding: 0 var(--space-3);
-  border-radius: var(--radius);
+  border-radius: 999px;
   background: var(--violet);
   color: #fff;
   font-weight: 700;
