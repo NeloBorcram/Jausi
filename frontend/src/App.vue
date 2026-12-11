@@ -45,17 +45,16 @@ const back = computed(() => {
     return {
       to: { name: "recipe", params: { id: route.params.id } },
       label: t("recipes.detail.backRecipe"),
+      name: t("recipes.detail.backRecipeLabel"),
     };
   if (route.name === "recipe" || route.name === "recipe-create")
-    return { to: { name: "archive" }, label: t("recipes.detail.back") };
+    return {
+      to: { name: "archive" },
+      label: t("recipes.detail.back"),
+      name: t("recipes.detail.backLabel"),
+    };
   return null;
 });
-// The recipe pages keep the slot for the button also on the archive, so the logo stays in
-// place there; elsewhere the header needs the room for the offline badge at 320 px.
-const backSlot = computed(
-  () =>
-    route.name === "archive" || RECIPE_SUB_PAGES.includes(String(route.name)),
-);
 // Word mark in two colours; the name itself comes from i18n and stays one word.
 const mark = computed(() => {
   const name = t("app.name");
@@ -97,15 +96,23 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <header class="app-header" :class="{ 'app-header--centered': logoOnly }">
+  <header
+    class="app-header"
+    :class="{
+      'app-header--centered': logoOnly,
+      'app-header--back': showAccount && back,
+    }"
+  >
     <div class="header-start">
-      <!-- The slot keeps its width without a button, so the logo does not move. -->
-      <span v-if="showAccount && backSlot" class="back-slot">
-        <RouterLink v-if="back" :to="back.to" class="header-back">
-          <span aria-hidden="true">{{ t("nav.backArrow") }}</span>
-          {{ back.label }}
-        </RouterLink>
-      </span>
+      <RouterLink
+        v-if="showAccount && back"
+        :to="back.to"
+        class="header-back"
+        :aria-label="back.name"
+      >
+        <span aria-hidden="true">{{ t("nav.backArrow") }}</span>
+        {{ back.label }}
+      </RouterLink>
       <RouterLink :to="{ name: 'pantry' }" class="brand">
         <img src="/favicon.svg" alt="" width="32" height="32" />
         <!-- Vue drops the line breaks between the parts: one word "Jausi". -->
@@ -141,16 +148,19 @@ onUnmounted(() => {
         t("account.login")
       }}</RouterLink>
     </nav>
-    <OfflineBadge />
-    <LanguageButton />
-    <RouterLink
-      v-if="showAccount"
-      :to="{ name: 'account' }"
-      class="account-link"
-      :aria-label="t('nav.account')"
-    >
-      <span aria-hidden="true">{{ initial }}</span>
-    </RouterLink>
+    <!-- Phones: the badge sits left of this group outside the flow, so it moves nothing. -->
+    <div class="header-end">
+      <OfflineBadge />
+      <LanguageButton />
+      <RouterLink
+        v-if="showAccount"
+        :to="{ name: 'account' }"
+        class="account-link"
+        :aria-label="t('nav.account')"
+      >
+        <span aria-hidden="true">{{ initial }}</span>
+      </RouterLink>
+    </div>
   </header>
   <!-- Without the footer, the content itself ends above the bottom bar. -->
   <main

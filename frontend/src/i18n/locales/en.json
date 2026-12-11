@@ -159,6 +159,8 @@
       "edit": "Edit",
       "delete": "Delete",
       "back": "Recipes",
+      "backLabel": "Back to Recipes",
+      "backRecipeLabel": "Back to recipe",
       "backRecipe": "Recipe",
       "ingredientPresent": "✓ have it",
       "ingredientMissing": "missing",
