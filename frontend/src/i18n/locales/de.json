@@ -13,30 +13,30 @@
     "imprint": "Impressum"
   },
   "status": {
-    "offline": "Keine Verbindung",
+    "offline": "Offline",
     "loading": "Wird geladen …",
     "retry": "Erneut versuchen"
   },
   "offline": {
     "badgeShort": "Offline",
-    "badgeLabel": "Offline – keine Verbindung, nur lesen. Erklärung anzeigen",
-    "readOnlyTitle": "Nur lesen",
-    "explanation": "Änderungen sind möglich, sobald die Verbindung wieder besteht.",
+    "badgeLabel": "Offline – nur lesen. Erklärung anzeigen",
+    "readOnlyTitle": "Offline – nur lesen",
+    "explanation": "Offline heißt: keine Verbindung zum Server. Du kannst alles lesen, aber nichts ändern.",
     "copyDate": "Stand: {time}",
-    "writeBlocked": "Ohne Verbindung nicht möglich.",
-    "archiveBlocked": "Neue Rezepte anlegen geht nur mit Verbindung.",
-    "recipeBlocked": "Bearbeiten und Löschen gehen nur mit Verbindung.",
+    "writeBlocked": "Offline: gerade nicht möglich.",
+    "archiveBlocked": "Offline: Neue Rezepte anlegen ist gerade nicht möglich.",
+    "recipeBlocked": "Offline: Bearbeiten und Löschen sind gerade nicht möglich.",
     "reconnected": "Wieder verbunden",
     "notDone": {
-      "save": "Nicht gespeichert – keine Verbindung.",
-      "add": "Nicht hinzugefügt – keine Verbindung.",
-      "delete": "Nicht gelöscht – keine Verbindung.",
-      "restore": "Nicht wiederhergestellt – keine Verbindung.",
-      "login": "Nicht angemeldet – keine Verbindung.",
-      "register": "Konto nicht angelegt – keine Verbindung."
+      "save": "Nicht gespeichert – offline.",
+      "add": "Nicht hinzugefügt – offline.",
+      "delete": "Nicht gelöscht – offline.",
+      "restore": "Nicht wiederhergestellt – offline.",
+      "login": "Nicht angemeldet – offline.",
+      "register": "Konto nicht angelegt – offline."
     },
-    "nothingStored": "Keine Verbindung. Hier ist noch nichts gespeichert.",
-    "editNeedsConnection": "Bearbeiten geht nur mit Verbindung."
+    "nothingStored": "Offline: Hier ist noch nichts gespeichert.",
+    "editNeedsConnection": "Offline: Bearbeiten ist gerade nicht möglich."
   },
   "placeholder": {
     "comingWith": "Folgt mit {issues}."
