@@ -214,7 +214,8 @@
     "fieldMessage": "{field}: {reason}"
   },
   "language": {
-    "switch": "Language",
+    "short": "EN",
+    "button": "EN – Language: English",
     "de": "Deutsch",
     "en": "English"
   },

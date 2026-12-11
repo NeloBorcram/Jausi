@@ -8,6 +8,7 @@ import { isPageHeld } from "./api/client";
 import OfflineBadge from "./offline/OfflineBadge.vue";
 import UpdateBanner from "./pwa/UpdateBanner.vue";
 import { needRefresh } from "./pwa/updatePrompt";
+import LanguageButton from "./components/LanguageButton.vue";
 
 const { t } = useI18n();
 const session = useSession();
@@ -76,7 +77,7 @@ onUnmounted(() => {
   <header class="app-header" :class="{ 'app-header--centered': logoOnly }">
     <RouterLink :to="{ name: 'pantry' }" class="brand">
       <img src="/favicon.svg" alt="" width="32" height="32" />
-      {{ t("app.name") }}
+      <span class="brand-name">{{ t("app.name") }}</span>
     </RouterLink>
     <nav
       v-if="!logoOnly"
@@ -105,6 +106,7 @@ onUnmounted(() => {
       }}</RouterLink>
     </nav>
     <OfflineBadge />
+    <LanguageButton />
     <RouterLink
       v-if="showAccount"
       :to="{ name: 'account' }"
