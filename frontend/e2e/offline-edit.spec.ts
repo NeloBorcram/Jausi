@@ -4,7 +4,7 @@ import { addIngredient, register, uniqueEmail } from "./helpers";
 // US-30: the recipe edit page cannot be used without a connection. With a local copy of the
 // recipe it has to say so instead of showing only its heading.
 
-const SENTENCE = "Bearbeiten geht nur mit Verbindung.";
+const SENTENCE = "Offline: Bearbeiten ist gerade nicht möglich.";
 const API = "**/api/**";
 
 const failures: [string, (route: Route) => Promise<void>][] = [
@@ -73,7 +73,7 @@ test("recipe edit opened directly without connection and without a local copy of
   await page.goto(`${detail}/edit`);
   const main = page.getByRole("main");
   await expect(
-    main.getByText("Keine Verbindung. Hier ist noch nichts gespeichert."),
+    main.getByText("Offline: Hier ist noch nichts gespeichert."),
   ).toBeVisible();
 
   const back = main.getByRole("link", { name: /Zurück|‹ Rezepte/ });

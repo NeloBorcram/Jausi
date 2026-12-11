@@ -16,7 +16,7 @@ import {
 // the landmark list). It is supplementary text to the badge: role "note", named by its title.
 
 const EXPLANATION =
-  "Änderungen sind möglich, sobald die Verbindung wieder besteht.";
+  "Offline heißt: keine Verbindung zum Server. Du kannst alles lesen, aber nichts ändern.";
 /** The date format of the former headline, e.g. "Stand: 05.12.2026, 21:45". */
 const COPY_DATE = /Stand: \d{2}\.\d{2}\.\d{4}, \d{2}:\d{2}/;
 
@@ -25,7 +25,7 @@ function mainNav(page: Page) {
 }
 
 function popover(page: Page) {
-  return page.getByRole("note", { name: "Nur lesen" });
+  return page.getByRole("note", { name: "Offline – nur lesen" });
 }
 
 /** Registers and loads the pantry with one ingredient twice, so a local copy exists. */

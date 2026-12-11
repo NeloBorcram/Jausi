@@ -5,7 +5,7 @@ import { offlineBadge, offlinePopover, register, uniqueEmail } from "./helpers";
 // #159: the explanation is a popover at the badge, not part of the header flow.
 
 const EXPLANATION =
-  "Änderungen sind möglich, sobald die Verbindung wieder besteht.";
+  "Offline heißt: keine Verbindung zum Server. Du kannst alles lesen, aber nichts ändern.";
 const WIDTHS = [1280, 360];
 
 function mainNav(page: Page) {
@@ -187,7 +187,9 @@ test.describe("popover behaviour on a desktop window", () => {
     const target = id ?? describedBy;
     expect(target).toBeTruthy();
     await expect(page.locator(`[id="${target}"]`)).toContainText(EXPLANATION);
-    await expect(page.locator(`[id="${target}"]`)).toContainText("Nur lesen");
+    await expect(page.locator(`[id="${target}"]`)).toContainText(
+      "Offline – nur lesen",
+    );
   });
 });
 

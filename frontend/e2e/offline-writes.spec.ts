@@ -10,10 +10,10 @@ import {
 // US-30: a failed write leaves a message at the place of the action. It stays after the
 // reconnect, until the next attempt or a page change.
 
-const NOT_SAVED = "Nicht gespeichert – keine Verbindung.";
-const NOT_ADDED = "Nicht hinzugefügt – keine Verbindung.";
-const NOT_DELETED = "Nicht gelöscht – keine Verbindung.";
-const NOT_RESTORED = "Nicht wiederhergestellt – keine Verbindung.";
+const NOT_SAVED = "Nicht gespeichert – offline.";
+const NOT_ADDED = "Nicht hinzugefügt – offline.";
+const NOT_DELETED = "Nicht gelöscht – offline.";
+const NOT_RESTORED = "Nicht wiederhergestellt – offline.";
 
 type Failure = (route: Route) => Promise<void>;
 /** The request never reaches the server. */

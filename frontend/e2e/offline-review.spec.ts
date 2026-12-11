@@ -15,12 +15,12 @@ import {
 
 // US-30, UX review of the offline behaviour (findings P1 to P5) and its rework.
 
-const NOT_LOGGED_IN = "Nicht angemeldet – keine Verbindung.";
-const NOT_REGISTERED = "Konto nicht angelegt – keine Verbindung.";
-const NOT_SAVED = "Nicht gespeichert – keine Verbindung.";
-const NOT_DELETED = "Nicht gelöscht – keine Verbindung.";
-const NOTHING_STORED = "Keine Verbindung. Hier ist noch nichts gespeichert.";
-const NOT_RESTORED = "Nicht wiederhergestellt – keine Verbindung.";
+const NOT_LOGGED_IN = "Nicht angemeldet – offline.";
+const NOT_REGISTERED = "Konto nicht angelegt – offline.";
+const NOT_SAVED = "Nicht gespeichert – offline.";
+const NOT_DELETED = "Nicht gelöscht – offline.";
+const NOTHING_STORED = "Offline: Hier ist noch nichts gespeichert.";
+const NOT_RESTORED = "Nicht wiederhergestellt – offline.";
 const SOMETHING_WRONG =
   "Etwas ist schiefgelaufen. Bitte versuche es später erneut.";
 

@@ -3,8 +3,10 @@ import { addIngredient, offlineBadge, register, uniqueEmail } from "./helpers";
 
 // US-30: where an action disappears while offline, a short sentence in its place says why.
 
-const ARCHIVE_BLOCKED = "Neue Rezepte anlegen geht nur mit Verbindung.";
-const RECIPE_BLOCKED = "Bearbeiten und Löschen gehen nur mit Verbindung.";
+const ARCHIVE_BLOCKED =
+  "Offline: Neue Rezepte anlegen ist gerade nicht möglich.";
+const RECIPE_BLOCKED =
+  "Offline: Bearbeiten und Löschen sind gerade nicht möglich.";
 
 const hintWith = (text: string) => (page: Page) =>
   page.getByRole("main").getByText(text, { exact: true });
