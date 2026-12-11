@@ -250,6 +250,13 @@ export function useSession(): Session {
         })) as ApiResult<{ email: string }>,
       ),
     logout: async () => {
+      // Known to be offline: no request; the server ends the session by itself and the
+      // marker makes the logout up for when the connection is back (#173).
+      if (typeof navigator !== "undefined" && navigator.onLine === false) {
+        pendingLogout?.set(true);
+        clearSession();
+        return { ok: false, kind: "offline" };
+      }
       const result = await request("delete", "/session");
       if (!result.ok) {
         if (result.kind === "offline") {

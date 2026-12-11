@@ -61,7 +61,16 @@ watch(
   },
 );
 // Restores the signed-in state after a reload (US-24 AK 4).
-void session.load();
+void session.load().then(async (outcome) => {
+  // A reload offline after signing out offline: the device is signed out, so no protected
+  // page stays (#173).
+  if (outcome.ok || outcome.kind !== "offline") return;
+  if (session.state.value !== "signedOut") return;
+  await router.isReady().catch(() => undefined);
+  const current = router.currentRoute.value;
+  if (current.meta.public || current.name === "not-found") return;
+  await router.replace({ name: "login" });
+});
 
 // Stored choice or browser language; detecting it does not store it as a choice (#180).
 i18n.global.locale.value = initialLocale();

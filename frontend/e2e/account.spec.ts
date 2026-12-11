@@ -89,7 +89,8 @@ test("logout returns to login and protected pages redirect (US-24)", async ({
   page,
 }) => {
   await register(page, uniqueEmail());
-  await page.getByRole("link", { name: "Konto" }).click();
+  await page.getByRole("button", { name: "Konto-Menü" }).click();
+  await page.getByRole("link", { name: "Konto", exact: true }).click();
   await page.getByRole("button", { name: "Abmelden" }).click();
   await expect(page).toHaveURL(/\/login$/);
 
@@ -104,7 +105,8 @@ test("logging in again in the same tab after logout works (US-24)", async ({
 }) => {
   const email = uniqueEmail();
   await register(page, email);
-  await page.getByRole("link", { name: "Konto" }).click();
+  await page.getByRole("button", { name: "Konto-Menü" }).click();
+  await page.getByRole("link", { name: "Konto", exact: true }).click();
   await page.getByRole("button", { name: "Abmelden" }).click();
   await expect(page).toHaveURL(/\/login$/);
 
@@ -118,7 +120,8 @@ test("logging in again in the same tab after logout works (US-24)", async ({
 test("account deletion removes the credentials (US-26)", async ({ page }) => {
   const email = uniqueEmail();
   await register(page, email);
-  await page.getByRole("link", { name: "Konto" }).click();
+  await page.getByRole("button", { name: "Konto-Menü" }).click();
+  await page.getByRole("link", { name: "Konto", exact: true }).click();
   await page.getByRole("button", { name: "Konto löschen" }).click();
   await page
     .getByLabel("Zur Bestätigung dein Passwort eingeben")
