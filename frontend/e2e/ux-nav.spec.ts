@@ -1,5 +1,10 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { register, uniqueEmail } from "./helpers";
+import {
+  accountMenuButton,
+  openAccountPage,
+  register,
+  uniqueEmail,
+} from "./helpers";
 
 // UX package H: on phones the main navigation is a bottom bar (Vorrat, Rezepte) and the
 // account is an icon at the top right; on desktop the navigation stays at the top.
@@ -16,10 +21,8 @@ function mainNav(page: Page): Locator {
 }
 
 function account(page: Page): Locator {
-  // Single link, in the header and outside the main navigation.
-  return page
-    .getByRole("banner")
-    .getByRole("link", { name: "Konto", exact: true });
+  // Single avatar button (#173), in the header and outside the main navigation.
+  return accountMenuButton(page);
 }
 
 async function box(locator: Locator) {
@@ -121,7 +124,7 @@ test.describe("phone 360 x 740", () => {
     await expect(pantry).not.toHaveCSS("background-color", marked);
   });
 
-  test("account is an icon at the top right named Konto with the first letter of the e-mail", async ({
+  test("account is an icon at the top right named Konto-Menü with the first letter of the e-mail", async ({
     page,
   }) => {
     const email = `Emil-${Date.now()}@example.org`;
@@ -140,7 +143,8 @@ test.describe("phone 360 x 740", () => {
       mainNav(page).getByRole("link", { name: "Konto" }),
     ).toHaveCount(0);
 
-    await icon.click();
+    // The account page is reached through the menu (#173).
+    await openAccountPage(page);
     await expect(page).toHaveURL(/\/account$/);
     await expect(
       page.getByRole("heading", { name: "Konto", exact: true }),
@@ -193,7 +197,7 @@ test.describe("phone 360 x 740", () => {
     expect(b.y + b.height).toBeLessThanOrEqual(bar.y + 0.5);
   });
 
-  test("signed in: no footer and no legal links on the app pages", async ({
+  test("signed in: the footer with the legal links stays on the app pages (#173)", async ({
     page,
   }) => {
     await register(page, uniqueEmail());
@@ -201,13 +205,12 @@ test.describe("phone 360 x 740", () => {
       await page.goto(path);
       await expect(account(page)).toBeVisible();
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-      await expect
-        .soft(page.getByRole("contentinfo"), path)
-        .toHaveCount(0, { timeout: 500 });
+      await expect(page.getByRole("contentinfo"), path).toBeVisible();
       for (const name of ["Datenschutz", "Impressum"]) {
-        await expect
-          .soft(page.getByRole("link", { name, exact: true }), path)
-          .toHaveCount(0, { timeout: 500 });
+        await expect(
+          page.getByRole("contentinfo").getByRole("link", { name }),
+          path,
+        ).toBeVisible();
       }
     }
   });
@@ -216,17 +219,16 @@ test.describe("phone 360 x 740", () => {
     ["Datenschutz", /\/privacy$/, "Datenschutzerklärung"],
     ["Impressum", /\/imprint$/, "Impressum"],
   ] as const) {
-    test(`signed in: ${name} is two taps away through the account page`, async ({
+    test(`signed in: ${name} is two taps away through the account menu`, async ({
       page,
     }) => {
       await register(page, uniqueEmail());
       await account(page).click();
-      const section = page.getByRole("region", { name: "Rechtliches" });
-      await expect(
-        section.getByRole("heading", { name: "Rechtliches" }),
-      ).toBeVisible();
-      const link = section.getByRole("link", { name, exact: true });
-      await link.scrollIntoViewIfNeeded();
+      const id = await account(page).getAttribute("aria-controls");
+      const link = page
+        .locator(`[id="${id}"]`)
+        .getByRole("link", { name, exact: true });
+      await expect(link).toBeVisible();
       expect(await isUncovered(link), `${name} not covered`).toBe(true);
       const b = await box(link);
       expect(b.height, `${name} height`).toBeGreaterThanOrEqual(MIN_TARGET_PX);

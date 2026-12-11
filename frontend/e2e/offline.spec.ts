@@ -131,7 +131,8 @@ test("US-30 AK 3: logout deletes the local copy", async ({ page, context }) => {
     before.filter((key) => key.includes("offline")).length,
   ).toBeGreaterThan(0);
 
-  await page.getByRole("link", { name: "Konto" }).click();
+  await page.getByRole("button", { name: "Konto-Menü" }).click();
+  await page.getByRole("link", { name: "Konto", exact: true }).click();
   await page.getByRole("button", { name: "Abmelden" }).click();
   await expect(page).toHaveURL(/\/login$/);
 

@@ -1,13 +1,20 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { PASSWORD, register, uniqueEmail } from "./helpers";
+import {
+  openAccountPage,
+  PASSWORD,
+  register,
+  startAccountDeletion,
+  uniqueEmail,
+} from "./helpers";
 
 // US-26: the password step of the account deletion takes the focus and closes with Escape;
 // a failed deletion reports at the button of the step.
 
 const passwordField = (page: Page) =>
-  page.getByLabel("Zur Bestätigung dein Passwort eingeben");
+  page.getByLabel("Passwort zur Bestätigung eingeben");
+// The button that opens the password step, inside the danger zone (#173).
 const deleteButton = (page: Page) =>
-  page.getByRole("button", { name: "Konto löschen", exact: true });
+  page.getByRole("button", { name: "Konto endgültig löschen", exact: true });
 const confirmButton = (page: Page) =>
   page.getByRole("button", { name: "Ja, Konto endgültig löschen" });
 /** Largest gap between a button and a message that still counts as next to it. */
@@ -15,11 +22,8 @@ const NEAR_PX = 100;
 
 async function openPasswordStep(page: Page): Promise<void> {
   await register(page, uniqueEmail());
-  await page
-    .getByRole("banner")
-    .getByRole("link", { name: "Konto", exact: true })
-    .click();
-  await deleteButton(page).click();
+  await openAccountPage(page);
+  await startAccountDeletion(page);
   await expect(passwordField(page)).toBeVisible();
 }
 

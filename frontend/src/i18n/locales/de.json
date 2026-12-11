@@ -11,7 +11,8 @@
     "recipes": "Rezepte",
     "account": "Konto",
     "privacy": "Datenschutz",
-    "imprint": "Impressum"
+    "imprint": "Impressum",
+    "accountMenu": "Konto-Menü"
   },
   "status": {
     "offline": "Offline",
@@ -58,16 +59,29 @@
       "hasAccount": "Schon ein Konto? Jetzt anmelden"
     },
     "account": {
-      "title": "Konto",
-      "signedInAs": "Angemeldet als {email}"
+      "title": "Konto"
     },
-    "pantry": { "title": "Vorrat" },
-    "archive": { "title": "Rezeptarchiv" },
-    "recipe": { "title": "Rezept" },
-    "recipeCreate": { "title": "Rezept anlegen" },
-    "recipeEdit": { "title": "Rezept bearbeiten" },
-    "privacy": { "title": "Datenschutzerklärung" },
-    "imprint": { "title": "Impressum" },
+    "pantry": {
+      "title": "Vorrat"
+    },
+    "archive": {
+      "title": "Rezeptarchiv"
+    },
+    "recipe": {
+      "title": "Rezept"
+    },
+    "recipeCreate": {
+      "title": "Rezept anlegen"
+    },
+    "recipeEdit": {
+      "title": "Rezept bearbeiten"
+    },
+    "privacy": {
+      "title": "Datenschutzerklärung"
+    },
+    "imprint": {
+      "title": "Impressum"
+    },
     "notFound": {
       "title": "Seite nicht gefunden",
       "text": "Diese Adresse gibt es in Jausi nicht.",
@@ -90,15 +104,21 @@
     "login": "Anmelden",
     "logout": "Abmelden",
     "logoutLocalOnly": "Auf diesem Gerät abgemeldet. Die Abmeldung beim Server folgt, sobald wieder eine Verbindung besteht.",
-    "deleteAccount": "Konto löschen",
     "deleteIntro": "Beim Löschen werden dein Konto, dein Vorrat und alle deine Rezepte unwiderruflich entfernt.",
-    "deletePasswordLabel": "Zur Bestätigung dein Passwort eingeben",
+    "deletePasswordLabel": "Passwort zur Bestätigung eingeben",
     "deleteContinue": "Weiter",
     "deleteConfirmTitle": "Konto wirklich löschen?",
     "deleteConfirmText": "Das kann nicht rückgängig gemacht werden. Alle Daten werden gelöscht.",
     "deleteConfirm": "Ja, Konto endgültig löschen",
     "cancel": "Abbrechen",
-    "deleted": "Dein Konto wurde gelöscht."
+    "deleted": "Dein Konto wurde gelöscht.",
+    "settings": "Einstellungen",
+    "changeAvatar": "Avatar ändern",
+    "deleteTrigger": "Konto löschen …",
+    "deleteFinal": "Konto endgültig löschen",
+    "offlineNote": "Offline: Avatar ändern und Konto löschen sind gerade nicht möglich.",
+    "logoutFailed": "Abmelden hat nicht geklappt. Du wurdest auf diesem Gerät trotzdem abgemeldet.",
+    "deleteFailed": "Konto konnte nicht gelöscht werden. Bitte später erneut versuchen."
   },
   "pantry": {
     "empty": "Noch keine Zutaten im Vorrat",

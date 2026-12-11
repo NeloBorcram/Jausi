@@ -1,10 +1,16 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { addIngredient, PASSWORD, register, uniqueEmail } from "./helpers";
+import {
+  addIngredient,
+  openAccountPage,
+  PASSWORD,
+  register,
+  uniqueEmail,
+} from "./helpers";
 
 // Issue #100: feedback and focus around logout and deleting (US-19, US-24, US-26).
 
 async function openAccount(page: Page): Promise<void> {
-  await page.getByRole("link", { name: "Konto" }).click();
+  await openAccountPage(page);
   await expect(page).toHaveURL(/\/account$/);
 }
 
@@ -27,12 +33,16 @@ async function openRecipe(page: Page): Promise<void> {
 async function openAccountDeletePrompt(page: Page): Promise<Locator> {
   await register(page, uniqueEmail());
   await openAccount(page);
-  await page.getByRole("button", { name: "Konto löschen" }).press("Enter");
   await page
-    .getByLabel("Zur Bestätigung dein Passwort eingeben")
-    .fill(PASSWORD);
+    .getByRole("button", { name: "Konto löschen …", exact: true })
+    .press("Enter");
+  await page
+    .getByRole("button", { name: "Konto endgültig löschen", exact: true })
+    .press("Enter");
+  await page.getByLabel("Passwort zur Bestätigung eingeben").fill(PASSWORD);
   await page.getByRole("button", { name: "Weiter" }).press("Enter");
-  const prompt = page.getByRole("alertdialog");
+  // The last step of the account deletion is a plain dialog since #173.
+  const prompt = page.getByRole("dialog");
   await expect(prompt).toBeVisible();
   return prompt;
 }

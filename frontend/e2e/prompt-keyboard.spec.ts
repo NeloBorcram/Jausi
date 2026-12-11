@@ -57,14 +57,20 @@ for (const [how, close] of closing) {
     ).toBeVisible();
   });
 
-  test(`delete account, password step: ${how} closes it and focuses 'Konto löschen' again`, async ({
+  test(`delete account, password step: ${how} closes it and focuses 'Konto endgültig löschen' again`, async ({
     page,
   }) => {
     await openAccount(page);
+    await page
+      .getByRole("button", { name: "Konto löschen …", exact: true })
+      .click();
     const opener = await openWithKeyboard(
-      page.getByRole("button", { name: "Konto löschen", exact: true }),
+      page.getByRole("button", {
+        name: "Konto endgültig löschen",
+        exact: true,
+      }),
     );
-    const password = page.getByLabel("Zur Bestätigung dein Passwort eingeben");
+    const password = page.getByLabel("Passwort zur Bestätigung eingeben");
     // Escape is pressed from within the prompt, as a keyboard user would.
     await password.fill(PASSWORD);
 
@@ -74,24 +80,28 @@ for (const [how, close] of closing) {
     await expect(opener).toBeFocused();
   });
 
-  test(`delete account, last question: ${how} closes it and focuses 'Konto löschen' again`, async ({
+  test(`delete account, last question: ${how} closes it and focuses 'Konto endgültig löschen' again`, async ({
     page,
   }) => {
     await openAccount(page);
-    const opener = await openWithKeyboard(
-      page.getByRole("button", { name: "Konto löschen", exact: true }),
-    );
     await page
-      .getByLabel("Zur Bestätigung dein Passwort eingeben")
-      .fill(PASSWORD);
+      .getByRole("button", { name: "Konto löschen …", exact: true })
+      .click();
+    const opener = await openWithKeyboard(
+      page.getByRole("button", {
+        name: "Konto endgültig löschen",
+        exact: true,
+      }),
+    );
+    await page.getByLabel("Passwort zur Bestätigung eingeben").fill(PASSWORD);
     await page.getByRole("button", { name: "Weiter" }).press("Enter");
     await expect(cancel(page)).toBeFocused();
 
     await close(page);
 
-    await expect(page.getByRole("alertdialog")).toHaveCount(0);
+    await expect(page.getByRole("dialog")).toHaveCount(0);
     await expect(
-      page.getByLabel("Zur Bestätigung dein Passwort eingeben"),
+      page.getByLabel("Passwort zur Bestätigung eingeben"),
     ).toHaveCount(0);
     await expect(opener).toBeFocused();
   });

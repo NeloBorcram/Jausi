@@ -8,6 +8,7 @@ import { isPageHeld } from "./api/client";
 import OfflineBadge from "./offline/OfflineBadge.vue";
 import UpdateBanner from "./pwa/UpdateBanner.vue";
 import { needRefresh } from "./pwa/updatePrompt";
+import AccountMenu from "./components/AccountMenu.vue";
 import LanguageButton from "./components/LanguageButton.vue";
 
 const { t } = useI18n();
@@ -152,14 +153,11 @@ onUnmounted(() => {
     <div class="header-end">
       <OfflineBadge />
       <LanguageButton />
-      <RouterLink
+      <AccountMenu
         v-if="showAccount"
-        :to="{ name: 'account' }"
-        class="account-link"
-        :aria-label="t('nav.account')"
-      >
-        <span aria-hidden="true">{{ initial }}</span>
-      </RouterLink>
+        :initial="initial"
+        :email="session.email.value"
+      />
     </div>
   </header>
   <!-- Without the footer, the content itself ends above the bottom bar. -->
@@ -173,12 +171,7 @@ onUnmounted(() => {
   >
     <RouterView />
   </main>
-  <!-- With a known account the legal links are on the account page instead. -->
-  <footer
-    v-if="!showAccount"
-    class="app-footer"
-    :class="{ 'app-footer--above-bar': showNav }"
-  >
+  <footer class="app-footer" :class="{ 'app-footer--above-bar': showNav }">
     <nav :aria-label="t('nav.legal')">
       <RouterLink :to="{ name: 'privacy' }">{{ t("nav.privacy") }}</RouterLink>
       <RouterLink :to="{ name: 'imprint' }">{{ t("nav.imprint") }}</RouterLink>

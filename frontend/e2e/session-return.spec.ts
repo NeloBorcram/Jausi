@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import {
+  accountMenuButton,
   addIngredient,
   offlineBadge,
   PASSWORD,
@@ -34,8 +35,7 @@ async function expireSession(page: Page): Promise<void> {
 const signedOutAlert = (page: Page) =>
   page.getByRole("alert").filter({ hasText: "Du wurdest abgemeldet." });
 
-const accountLink = (page: Page) =>
-  page.getByRole("banner").getByRole("link", { name: "Konto", exact: true });
+const accountLink = (page: Page) => accountMenuButton(page);
 
 async function signInElsewhereAndReturn(
   page: Page,

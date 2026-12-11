@@ -1,15 +1,13 @@
 <script setup lang="ts">
 import OfflineHint from "../../offline/OfflineHint.vue";
-import { nextTick, ref, watch } from "vue";
+import { computed, nextTick, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { useAccountDeletion } from "../../account/useAccountDeletion";
 import WriteAlert from "../../components/WriteAlert.vue";
-import {
-  describeLogout,
-  useSession,
-  type AccountOutcome,
-} from "../../account/useSession";
+import AccountAvatar from "../../components/AccountAvatar.vue";
+import { signOutAndLeave } from "../../account/signOut";
+import { useSession, type AccountOutcome } from "../../account/useSession";
 import { alertText, errorText } from "../../i18n";
 import { setNotice } from "../../notice";
 import { writesBlocked } from "../../offline/offlineStatus";
@@ -18,6 +16,9 @@ const { t } = useI18n();
 const router = useRouter();
 const session = useSession();
 const deletion = useAccountDeletion();
+const initial = computed(() =>
+  (session.email.value || "?").charAt(0).toLocaleUpperCase(),
+);
 
 const password = ref("");
 const passwordError = ref("");
@@ -25,7 +26,8 @@ const formError = ref("");
 /** Message of a failed deletion other than a password error, shown at its button. */
 const deleteFailed = ref("");
 const busy = ref(false);
-const localOnlyHint = ref(false);
+/** The danger zone is folded in until asked for. */
+const dangerOpen = ref(false);
 
 /**
  * Shows a failed outcome next to the password field or as a general message.
@@ -47,13 +49,12 @@ function show(outcome: AccountOutcome): void {
 
 async function logout(): Promise<void> {
   busy.value = true;
-  const outcome = await session.logout();
+  await signOutAndLeave(router);
   busy.value = false;
-  const followUp = describeLogout(outcome);
-  show(followUp.leave ? { ok: true } : outcome);
-  localOnlyHint.value = followUp.localOnlyHint;
-  if (followUp.leave) await router.push({ name: "login" });
 }
+
+/** Placeholder until the avatar choice (#174) takes this entry. */
+function changeAvatar(): void {}
 
 function startDeletion(): void {
   password.value = "";
@@ -100,10 +101,12 @@ async function confirmDeletion(): Promise<void> {
     deleteFailed.value =
       outcome.kind === "offline"
         ? (alertText(outcome, "delete") ?? "")
-        : errorText({
-            kind: "error",
-            error: { code: outcome.code, fields: [] },
-          });
+        : outcome.code === "TOO_MANY_ATTEMPTS"
+          ? errorText({
+              kind: "error",
+              error: { code: outcome.code, fields: [] },
+            })
+          : t("account.deleteFailed");
     return;
   }
   show(outcome);
@@ -114,162 +117,195 @@ async function confirmDeletion(): Promise<void> {
 </script>
 
 <template>
-  <h1>{{ t("pages.account.title") }}</h1>
-  <p v-if="session.email.value" class="account-email">
-    {{ t("pages.account.signedInAs", { email: session.email.value }) }}
-  </p>
-  <p v-if="formError" role="alert">{{ formError }}</p>
-  <p v-if="localOnlyHint" role="status">{{ t("account.logoutLocalOnly") }}</p>
+  <div class="account-page">
+    <h1>{{ t("pages.account.title") }}</h1>
+    <section class="account-head">
+      <AccountAvatar :initial="initial" style="--avatar-size: 88px" />
+      <p class="account-email">{{ session.email.value }}</p>
+    </section>
+    <OfflineHint v-if="writesBlocked" id="write-blocked" role="status">
+      {{ t("account.offlineNote") }}
+    </OfflineHint>
+    <p v-if="formError" role="alert">{{ formError }}</p>
 
-  <p>
-    <button type="button" :disabled="busy" @click="logout">
-      {{ t("account.logout") }}
-    </button>
-  </p>
-
-  <section aria-labelledby="legal-heading" class="legal">
-    <h2 id="legal-heading">{{ t("nav.legal") }}</h2>
-    <ul class="surface">
-      <li v-for="page in ['privacy', 'imprint']" :key="page">
-        <RouterLink :to="{ name: page }">
-          {{ t(`nav.${page}`) }}
-          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <path d="m9 6 6 6-6 6" />
-          </svg>
-        </RouterLink>
-      </li>
-    </ul>
-  </section>
-
-  <section aria-labelledby="delete-heading" class="surface">
-    <h2 id="delete-heading">{{ t("account.deleteAccount") }}</h2>
-    <p>{{ t("account.deleteIntro") }}</p>
-
-    <button
-      v-if="deletion.step.value === 'idle'"
-      ref="deleteButton"
-      type="button"
-      class="destructive"
-      :disabled="writesBlocked"
-      :aria-describedby="writesBlocked ? 'write-blocked' : undefined"
-      @click="startDeletion"
-    >
-      {{ t("account.deleteAccount") }}
-    </button>
-
-    <form
-      v-else-if="deletion.step.value === 'password'"
-      novalidate
-      @submit.prevent="submitPassword"
-      @keydown.esc="cancelDeletion"
-    >
-      <p>
-        <label for="delete-password">
-          {{ t("account.deletePasswordLabel") }}
-        </label>
-        <input
-          id="delete-password"
-          ref="passwordInput"
-          v-model="password"
-          @input="passwordError = ''"
-          type="password"
-          name="password"
-          autocomplete="current-password"
-          required
-          :aria-invalid="passwordError ? 'true' : undefined"
-          :aria-describedby="
-            passwordError ? 'delete-password-error' : undefined
-          "
-        />
-        <span v-if="passwordError" id="delete-password-error" role="alert">
-          {{ passwordError }}
-        </span>
-      </p>
+    <section aria-labelledby="settings-heading" class="surface settings">
+      <h2 id="settings-heading">{{ t("account.settings") }}</h2>
       <button
-        type="submit"
+        type="button"
+        class="row"
         :disabled="writesBlocked"
         :aria-describedby="writesBlocked ? 'write-blocked' : undefined"
+        @click="changeAvatar"
       >
-        {{ t("account.deleteContinue") }}
+        {{ t("account.changeAvatar") }}
       </button>
-      <button type="button" @click="cancelDeletion">
-        {{ t("account.cancel") }}
+      <button type="button" class="row" :disabled="busy" @click="logout">
+        {{ t("account.logout") }}
       </button>
-    </form>
+    </section>
 
-    <div
-      v-else
-      role="alertdialog"
-      aria-labelledby="confirm-title"
-      @keydown.esc="cancelDeletion"
-    >
-      <h3 id="confirm-title">{{ t("account.deleteConfirmTitle") }}</h3>
-      <p>{{ t("account.deleteConfirmText") }}</p>
+    <section class="danger">
       <button
         type="button"
-        :disabled="busy || writesBlocked"
+        class="destructive row"
+        aria-controls="danger-panel"
+        :aria-expanded="dangerOpen ? 'true' : 'false'"
+        :disabled="writesBlocked"
         :aria-describedby="writesBlocked ? 'write-blocked' : undefined"
-        @click="confirmDeletion"
+        @click="dangerOpen = !dangerOpen"
       >
-        {{ t("account.deleteConfirm") }}
+        {{ t("account.deleteTrigger") }}
       </button>
-      <button
-        ref="cancelButton"
-        type="button"
-        :disabled="busy"
-        @click="cancelDeletion"
-      >
-        {{ t("account.cancel") }}
-      </button>
-    </div>
-    <WriteAlert v-if="deleteFailed">{{ deleteFailed }}</WriteAlert>
-    <OfflineHint v-if="writesBlocked" id="write-blocked">
-      {{ t("offline.writeBlocked") }}
-    </OfflineHint>
-  </section>
+      <div v-if="dangerOpen" id="danger-panel" class="surface">
+        <template v-if="deletion.step.value === 'idle'">
+          <p>{{ t("account.deleteIntro") }}</p>
+          <button
+            ref="deleteButton"
+            type="button"
+            class="destructive filled"
+            :disabled="writesBlocked"
+            :aria-describedby="writesBlocked ? 'write-blocked' : undefined"
+            @click="startDeletion"
+          >
+            {{ t("account.deleteFinal") }}
+          </button>
+        </template>
+
+        <form
+          v-else-if="deletion.step.value === 'password'"
+          novalidate
+          @submit.prevent="submitPassword"
+          @keydown.esc="cancelDeletion"
+        >
+          <p>
+            <label for="delete-password">
+              {{ t("account.deletePasswordLabel") }}
+            </label>
+            <input
+              id="delete-password"
+              ref="passwordInput"
+              v-model="password"
+              @input="passwordError = ''"
+              type="password"
+              name="password"
+              autocomplete="current-password"
+              required
+              :aria-invalid="passwordError ? 'true' : undefined"
+              :aria-describedby="
+                passwordError ? 'delete-password-error' : undefined
+              "
+            />
+            <span v-if="passwordError" id="delete-password-error" role="alert">
+              {{ passwordError }}
+            </span>
+          </p>
+          <button
+            type="submit"
+            :disabled="writesBlocked"
+            :aria-describedby="writesBlocked ? 'write-blocked' : undefined"
+          >
+            {{ t("account.deleteContinue") }}
+          </button>
+          <button type="button" @click="cancelDeletion">
+            {{ t("account.cancel") }}
+          </button>
+        </form>
+
+        <div
+          v-else
+          role="dialog"
+          aria-labelledby="confirm-title"
+          @keydown.esc="cancelDeletion"
+        >
+          <h3 id="confirm-title">{{ t("account.deleteConfirmTitle") }}</h3>
+          <p>{{ t("account.deleteConfirmText") }}</p>
+          <WriteAlert v-if="deleteFailed">{{ deleteFailed }}</WriteAlert>
+          <button
+            type="button"
+            :disabled="busy || writesBlocked"
+            :aria-describedby="writesBlocked ? 'write-blocked' : undefined"
+            @click="confirmDeletion"
+          >
+            {{ t("account.deleteConfirm") }}
+          </button>
+          <button
+            ref="cancelButton"
+            type="button"
+            :disabled="busy"
+            @click="cancelDeletion"
+          >
+            {{ t("account.cancel") }}
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
 </template>
 
 <style scoped>
+.account-page {
+  max-width: 560px;
+  margin: 0 auto;
+}
+/* Style B: a violet head with the avatar and the address below it. */
+.account-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-3);
+  border-radius: var(--radius-card);
+  background: var(--violet);
+  color: #fff;
+}
+.account-head :deep(.account-avatar) {
+  background: var(--violet-dark);
+  border: 3px solid #fff;
+}
 /* A long address wraps instead of widening the page. */
 .account-email {
+  margin: 0;
+  max-width: 100%;
+  text-align: center;
   overflow-wrap: anywhere;
+}
+.settings h2 {
+  margin: 0 0 var(--space-2);
+  font-size: 1rem;
+}
+.row {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 48px;
+  margin: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  text-align: left;
+}
+.settings .row + .row {
+  border-top: 1px solid var(--border);
+}
+.danger {
+  margin: var(--space-4) 0;
 }
 /* Same error red as "Löschen" on the recipe page; AA contrast on the card. */
 .destructive {
   border-color: var(--danger);
   color: var(--danger);
 }
-.legal {
-  margin: var(--space-4) 0;
+.danger .row {
+  padding: 0 var(--space-3);
+  background: var(--surface);
+  border: 1px solid var(--danger);
+  border-radius: var(--radius-card);
 }
-.legal h2 {
-  margin: 0 0 var(--space-2);
-  font-size: 1rem;
+.danger .surface {
+  margin: var(--space-2) 0 0;
 }
-.legal ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.legal li + li {
-  border-top: 1px solid var(--border);
-}
-.legal a {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  min-height: 48px;
-  padding: var(--space-2) var(--space-3);
-  color: var(--text);
-  text-decoration: none;
-}
-.legal svg {
-  flex: none;
-  width: 1.1rem;
-  height: 1.1rem;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
+.destructive.filled {
+  background: var(--danger);
+  color: #fff;
 }
 </style>

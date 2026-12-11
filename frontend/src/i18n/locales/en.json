@@ -11,7 +11,8 @@
     "recipes": "Recipes",
     "account": "Account",
     "privacy": "Privacy",
-    "imprint": "Legal notice"
+    "imprint": "Legal notice",
+    "accountMenu": "Account menu"
   },
   "status": {
     "offline": "Offline",
@@ -58,16 +59,29 @@
       "hasAccount": "Already have an account? Sign in"
     },
     "account": {
-      "title": "Account",
-      "signedInAs": "Signed in as {email}"
+      "title": "Account"
     },
-    "pantry": { "title": "Pantry" },
-    "archive": { "title": "Recipe archive" },
-    "recipe": { "title": "Recipe" },
-    "recipeCreate": { "title": "Add recipe" },
-    "recipeEdit": { "title": "Edit recipe" },
-    "privacy": { "title": "Privacy policy" },
-    "imprint": { "title": "Legal notice" },
+    "pantry": {
+      "title": "Pantry"
+    },
+    "archive": {
+      "title": "Recipe archive"
+    },
+    "recipe": {
+      "title": "Recipe"
+    },
+    "recipeCreate": {
+      "title": "Add recipe"
+    },
+    "recipeEdit": {
+      "title": "Edit recipe"
+    },
+    "privacy": {
+      "title": "Privacy policy"
+    },
+    "imprint": {
+      "title": "Legal notice"
+    },
     "notFound": {
       "title": "Page not found",
       "text": "This address does not exist in Jausi.",
@@ -90,7 +104,6 @@
     "login": "Sign in",
     "logout": "Sign out",
     "logoutLocalOnly": "Signed out on this device. The server will sign you out once the connection is back.",
-    "deleteAccount": "Delete account",
     "deleteIntro": "Deleting removes your account, your pantry and all your recipes for good.",
     "deletePasswordLabel": "Enter your password to confirm",
     "deleteContinue": "Continue",
@@ -98,7 +111,14 @@
     "deleteConfirmText": "This cannot be undone. All data will be deleted.",
     "deleteConfirm": "Yes, delete my account for good",
     "cancel": "Cancel",
-    "deleted": "Your account has been deleted."
+    "deleted": "Your account has been deleted.",
+    "settings": "Settings",
+    "changeAvatar": "Change avatar",
+    "deleteTrigger": "Delete account …",
+    "deleteFinal": "Delete account permanently",
+    "offlineNote": "Offline: Changing your avatar and deleting your account aren’t possible right now.",
+    "logoutFailed": "Sign-out didn’t reach the server. You’ve been signed out on this device anyway.",
+    "deleteFailed": "Your account couldn’t be deleted. Please try again later."
   },
   "pantry": {
     "empty": "No ingredients in your pantry yet",

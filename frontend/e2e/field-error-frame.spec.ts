@@ -1,5 +1,11 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { addIngredient, register, uniqueEmail } from "./helpers";
+import {
+  addIngredient,
+  openAccountPage,
+  register,
+  startAccountDeletion,
+  uniqueEmail,
+} from "./helpers";
 
 // NFR-04, WCAG 3.3.1: a field with an error is marked with aria-invalid and a red frame,
 // until the person edits that field.
@@ -72,12 +78,9 @@ for (const [edited, other] of [
 
 async function openDeletion(page: Page): Promise<Locator> {
   await register(page, uniqueEmail());
-  await page
-    .getByRole("banner")
-    .getByRole("link", { name: "Konto", exact: true })
-    .click();
-  await page.getByRole("button", { name: "Konto löschen" }).click();
-  return page.getByLabel("Zur Bestätigung dein Passwort eingeben");
+  await openAccountPage(page);
+  await startAccountDeletion(page);
+  return page.getByLabel("Passwort zur Bestätigung eingeben");
 }
 
 test("account deletion: editing after an empty password removes the frame", async ({

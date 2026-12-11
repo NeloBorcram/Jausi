@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { ref, useTemplateRef } from "vue";
+import { onMounted, ref, useTemplateRef } from "vue";
 import { RouterLink, useRoute, useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
 import mascotUrl from "../../assets/moehrchen-tasche.webp";
 import { afterLoginTarget } from "../../account/returnTo";
+import { takeLoginFocus } from "../../account/signOut";
 import { useSession } from "../../account/useSession";
 import PasswordInput from "../../components/PasswordInput.vue";
 import WriteAlert from "../../components/WriteAlert.vue";
@@ -25,6 +26,11 @@ const fieldErrors = ref<{ email?: "REQUIRED"; password?: "REQUIRED" }>({});
 const formError = ref("");
 const busy = ref(false);
 const passwordField = useTemplateRef("passwordField");
+const emailField = useTemplateRef<HTMLInputElement>("emailField");
+// After signing out, the focus starts at the form (#173).
+onMounted(() => {
+  if (takeLoginFocus()) emailField.value?.focus();
+});
 const unsent = useFailedUntilReconnect();
 
 async function submit(): Promise<void> {
@@ -54,6 +60,7 @@ async function submit(): Promise<void> {
 </script>
 
 <template>
+  <p v-if="notice" role="status">{{ t(notice) }}</p>
   <div class="auth-welcome">
     <!-- Decorative: the heading below says what the page is. -->
     <img class="auth-mascot" :src="mascotUrl" alt="" width="320" height="320" />
@@ -61,7 +68,6 @@ async function submit(): Promise<void> {
     <h1 id="login-title">{{ t("pages.login.title") }}</h1>
     <p class="auth-subtitle">{{ t("pages.login.subtitle") }}</p>
   </div>
-  <p v-if="notice" role="status">{{ t(notice) }}</p>
   <p v-if="expired" role="status">{{ t("pages.login.expired") }}</p>
   <form
     class="surface auth-card"
@@ -74,6 +80,7 @@ async function submit(): Promise<void> {
       <label for="login-email">{{ t("account.email") }}</label>
       <input
         id="login-email"
+        ref="emailField"
         v-model="email"
         type="email"
         name="email"

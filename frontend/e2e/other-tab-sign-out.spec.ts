@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import {
+  accountMenuButton,
   addIngredient,
   login,
   PASSWORD,
@@ -109,9 +110,7 @@ for (const [path, target, heading] of [
     await tab.close();
     await returnTo(page);
 
-    await expect(
-      page.getByRole("banner").getByRole("link", { name: "Konto" }),
-    ).toBeVisible();
+    await expect(accountMenuButton(page)).toBeVisible();
     await expect(page.getByLabel("Passwort", { exact: true })).toHaveCount(0);
     await expect(page).toHaveURL(target);
     await expect(
