@@ -1,6 +1,7 @@
 import { ref, type Ref } from "vue";
 import { request } from "../api/client";
 import { isUnreachable, readRecipes } from "../offline/offlineCache";
+import { removeRecipeFromCopy } from "../offline/offlinePreload";
 import { toFailure, type Failure } from "./useRecipeArchive";
 import type { Recipe } from "./types";
 
@@ -65,6 +66,8 @@ export function useRecipeDetail(id: number): RecipeDetail {
     confirmingDelete.value = false;
     if (result.ok) {
       failure.value = null;
+      // The archive page may go offline before it reloads; the copy must not keep the recipe (#171).
+      removeRecipeFromCopy(id);
       return true;
     }
     failure.value = toFailure(result);
