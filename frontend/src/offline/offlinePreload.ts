@@ -1,6 +1,8 @@
 import { useSession } from "../account/useSession";
 import { request } from "../api/client";
+import { i18n } from "../i18n";
 import type { Recipe } from "../recipes/types";
+import { sortRecipesByName } from "../recipes/recipeOrder";
 import { readRecipes, savePantry, saveRecipes } from "./offlineCache";
 
 /**
@@ -65,9 +67,7 @@ export function removeRecipeFromCopy(id: number): void {
 function updateCopy(change: (list: Recipe[]) => Recipe[]): void {
   const copy = readRecipes();
   if (copy !== null) {
-    const list = change(copy.data).sort((a, b) =>
-      a.name.localeCompare(b.name, "de"),
-    );
+    const list = sortRecipesByName(change(copy.data), i18n.global.locale.value);
     saveRecipes(list, new Date());
   }
 }

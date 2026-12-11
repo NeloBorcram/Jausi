@@ -8,6 +8,8 @@ import {
   saveRecipes,
 } from "../offline/offlineCache";
 import { toFailure, type Failure } from "../recipes/useRecipeArchive";
+import { i18n } from "../i18n";
+import { sortRecipesByName } from "../recipes/recipeOrder";
 import { computeMatching, filterFullyMatching } from "./matching";
 import type { Recipe } from "../recipes/types";
 
@@ -174,7 +176,9 @@ export function useArchiveMatching(): ArchiveMatching {
     if (recipes.failure) {
       failure.value = recipes.failure;
     } else {
-      items.value = match(recipes.data, pantry.data);
+      // Natural order in the UI language (#210); a language switch reloads the archive.
+      const sorted = sortRecipesByName(recipes.data, i18n.global.locale.value);
+      items.value = match(sorted, pantry.data);
       loaded.value = true;
       failure.value = pantry.failure;
       offlineSince.value = oldest(recipes.savedAt, pantry.savedAt);
