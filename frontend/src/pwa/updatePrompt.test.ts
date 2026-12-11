@@ -15,7 +15,7 @@ type Options = Parameters<RegisterSW>[0];
 
 /** Stand-in for registerSW from virtual:pwa-register; keeps the options it got. */
 function fakeRegister() {
-  const updateSW = vi.fn(async (_reload?: boolean) => {});
+  const updateSW = vi.fn(async () => {});
   let options: Options = {};
   const register = vi.fn((given: Options = {}) => {
     options = given;
