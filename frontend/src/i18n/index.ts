@@ -19,13 +19,68 @@ const messages: Record<string, MessageSchema> = Object.fromEntries(
   ]),
 );
 
-export const defaultLocale = "de";
+export const defaultLocale: Locale = "de";
 /** Available locales, derived from the language files. */
 export const locales = Object.keys(messages).sort();
 
 // Compile-time check: every API error code and reason has a German text.
 void (de.errors.code satisfies Record<ErrorCode, string>);
 void (de.errors.reason satisfies Record<FieldError["reason"], string>);
+
+export type Locale = "de" | "en";
+/** Key in localStorage for the language the user chose (#180). */
+export const localeStorageKey = "jausi.locale";
+
+function supported(locale: string | null | undefined): Locale | undefined {
+  return locale && locales.includes(locale) ? (locale as Locale) : undefined;
+}
+
+/**
+ * Language to start with: a valid stored choice wins; otherwise the first supported browser
+ * language (e.g. "en-GB" -> "en"); otherwise German.
+ */
+export function detectLocale(
+  stored: string | null,
+  languages: readonly string[],
+): Locale {
+  const chosen = supported(stored);
+  if (chosen) return chosen;
+  for (const language of languages) {
+    const found = supported(language.toLowerCase().split("-")[0]);
+    if (found) return found;
+  }
+  return defaultLocale;
+}
+
+function storedLocale(): string | null {
+  try {
+    return globalThis.localStorage?.getItem(localeStorageKey) ?? null;
+  } catch {
+    return null; // storage blocked, e.g. in a private window
+  }
+}
+
+/** Language from the stored choice or the browser settings. */
+export function initialLocale(): Locale {
+  const nav = globalThis.navigator;
+  const languages = nav?.languages?.length
+    ? nav.languages
+    : nav?.language
+      ? [nav.language]
+      : [];
+  return detectLocale(storedLocale(), languages);
+}
+
+/** Switches the UI language, remembers it and sets <html lang> for screen readers. */
+export function setLocale(locale: Locale): void {
+  i18n.global.locale.value = locale;
+  try {
+    globalThis.localStorage?.setItem(localeStorageKey, locale);
+  } catch {
+    // The choice then only lasts until the next reload.
+  }
+  if (typeof document !== "undefined") document.documentElement.lang = locale;
+}
 
 export const i18n = createI18n<[MessageSchema], string, false>({
   legacy: false,

@@ -114,6 +114,8 @@ az deployment sub create --location germanywestcentral --template-file infra/app
 
 Schritte 1 und 2 erledigt nach dem Hosting-Deployment `scripts/configure-release.ps1 -DeploymentName <Name-des-Ressourcengruppen-Deployments> -ReviewerIds <numerische-GitHub-ID>` (braucht Repository-Adminrechte).
 
+**Vor Veröffentlichung:** Rechtstexte (deutsch, englisch) zwingend von Rechtsexpertin oder -experten freigeben lassen.
+
 **Rollback:** ein geprüftes JAR aus den CI-Artefakten erneut deployen; Nutzerdaten bleiben unverändert. `jausi.at` bleibt bis zu einem DNS-/TLS-Plan bei GitHub Pages.
 
 **Stand in Azure:** B1 in Germany West Central hat Quote 0; auch F1 hat in allen fünf erlaubten Regionen keine Quote. Es existieren nur `rg-jausi-app` und zwei Managed Identities. Nächster Schritt: Quotenerhöhung oder anderes Abonnement (T7). F1 kann keine eigene Domain und schläft ein.

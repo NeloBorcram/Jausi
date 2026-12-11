@@ -97,12 +97,15 @@ export function createAppRouter(history: RouterHistory = createWebHistory()) {
       ? { name: "login" }
       : true,
   );
-  router.afterEach((to) => {
-    if (typeof document !== "undefined" && to.meta.titleKey) {
-      document.title = i18n.global.t("app.documentTitle", {
-        page: i18n.global.t(to.meta.titleKey),
-      });
-    }
-  });
+  router.afterEach((to) => setDocumentTitle(to.meta.titleKey));
   return router;
+}
+
+/** Browser tab title for a page title key, in the current UI language. */
+export function setDocumentTitle(titleKey: string | undefined): void {
+  if (typeof document !== "undefined" && titleKey) {
+    document.title = i18n.global.t("app.documentTitle", {
+      page: i18n.global.t(titleKey),
+    });
+  }
 }

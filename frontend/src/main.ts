@@ -1,16 +1,16 @@
-import { createApp } from "vue";
+import { createApp, watch } from "vue";
 import App from "./App.vue";
 import { loginRedirect } from "./account/returnTo";
 import { clearSession, useSession } from "./account/useSession";
 import { onUnauthenticated } from "./api/client";
-import { i18n } from "./i18n";
+import { i18n, initialLocale } from "./i18n";
 import { registerOfflineCleanup } from "./offline/offlineCache";
 import {
   listenForConnectionChanges,
   recheckWhileBlocked,
   watchServerWhileVisible,
 } from "./offline/offlineStatus";
-import { createAppRouter } from "./router";
+import { createAppRouter, setDocumentTitle } from "./router";
 import "./style.css";
 
 const router = createAppRouter();
@@ -52,5 +52,11 @@ watchServerWhileVisible(document);
 // Restores the signed-in state after a reload (US-24 AK 4).
 void session.load();
 
+// Stored choice or browser language; detecting it does not store it as a choice (#180).
+i18n.global.locale.value = initialLocale();
 document.documentElement.lang = i18n.global.locale.value;
+// The tab title follows a language switch on the current page.
+watch(i18n.global.locale, () =>
+  setDocumentTitle(router.currentRoute.value.meta.titleKey),
+);
 createApp(App).use(i18n).use(router).mount("#app");

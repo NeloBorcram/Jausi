@@ -33,12 +33,13 @@ Zu klären ist, in welcher Sprache Code und Kommentare stehen und wie die Oberfl
 
 **Code und Kommentare englisch, Dokumentation deutsch.** Bezeichner, API-Pfade und -Felder, Datenbanktabellen, Dateinamen im Code, Commit-Nachrichten im Code-Bereich und Kommentare sind englisch. Die englischen Namen der Fachbegriffe stehen im [Glossar](../requirements.md#begriffe).
 
-**Mehrsprachigkeit vorbereitet, im MVP nur Deutsch:**
-- Die Oberfläche holt alle Texte über `vue-i18n` aus Sprachdateien unter `frontend/src/i18n/`; Schlüssel sind englisch, Deutsch ist Standard. Eine neue Sprache ist eine neue Datei.
+**Oberfläche auf Deutsch und Englisch:**
+- Die Oberfläche holt alle Texte über `vue-i18n` aus Sprachdateien unter `frontend/src/i18n/` (`de.json`, `en.json`); Schlüssel sind englisch. Eine neue Sprache ist eine neue Datei.
+- Startsprache: die gespeicherte Wahl, sonst die erste unterstützte Browsersprache, sonst Deutsch. Der Umschalter „Deutsch | English“ steht unter dem Formular auf Anmelden und Registrieren; `<html lang>` wechselt mit (#180).
 - Die API liefert keine Texte für Nutzer, nur Codes: Fehlercode, Feld und Grund ([openapi.yaml](../../api/openapi.yaml)). Die Oberfläche übersetzt sie.
 - Datum und Zahlen formatiert die Oberfläche mit `Intl` nach der gewählten Sprache.
 - Der Zutatenkatalog bleibt im MVP einsprachig deutsch. Weitere Sprachen kämen später über eine Übersetzungstabelle je Zutat; die IDs bleiben dafür stabil.
-- Datenschutzerklärung und Impressum liegen je Sprache als eigene Datei.
+- Datenschutzerklärung und Impressum liegen je Sprache als eigene Datei (`privacy.en.md`, `imprint.en.md`). **Beide Fassungen müssen vor einer echten Veröffentlichung von einer Rechtsexpertin oder einem Rechtsexperten geprüft und freigegeben werden** ([Implementierung](../implementation.md#azure-und-releases)).
 
 ## Folgen
 
@@ -49,8 +50,8 @@ Zu klären ist, in welcher Sprache Code und Kommentare stehen und wie die Oberfl
 
 ## Bestätigung
 
-Geplant: Im Code gibt es keine deutschen Bezeichner außer in Testdaten und Sprachdateien. Ein Test der Oberfläche prüft, dass jede verwendete Textstelle in der deutschen Sprachdatei vorhanden ist.
+Geplant: Im Code gibt es keine deutschen Bezeichner außer in Testdaten und Sprachdateien. Tests der Oberfläche prüfen, dass jede verwendete Textstelle in der deutschen Sprachdatei steht und `en.json` dieselben Schlüssel, Platzhalter und Pluralformen hat. Ein E2E-Test prüft den Umschalter.
 
 ## Erneute Prüfung und Referenzen
 
-Neu bewerten, wenn eine zweite Sprache tatsächlich gebraucht wird (Katalog übersetzen) oder sich das Team ändert. [vue-i18n](https://vue-i18n.intlify.dev/), [ADR-0005](0005-offline-lesen-und-matching-im-client.md).
+Neu bewerten, wenn der Katalog übersetzt werden soll oder sich das Team ändert. [vue-i18n](https://vue-i18n.intlify.dev/), [ADR-0005](0005-offline-lesen-und-matching-im-client.md).
