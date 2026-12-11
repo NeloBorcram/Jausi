@@ -114,7 +114,9 @@ function onQuantity(ingredientId: number, event: Event): void {
     <legend>
       <h2 :id="headingId" class="recipe-card-title">
         <span class="recipe-card-number" aria-hidden="true">{{ 2 }}</span>
-        {{ t("recipes.form.ingredients") }}
+        <span class="recipe-card-label">{{
+          t("recipes.form.ingredients")
+        }}</span>
       </h2>
     </legend>
     <IngredientInput
@@ -221,6 +223,7 @@ function onQuantity(ingredientId: number, event: Event): void {
 }
 .recipe-ingredients-empty {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3);
   margin-top: var(--space-3);
@@ -231,7 +234,10 @@ function onQuantity(ingredientId: number, event: Event): void {
   width: 72px;
   height: 72px;
 }
+/* With large text the sentence moves below Käsi instead of widening the card. */
 .recipe-ingredients-empty p {
+  flex: 1 1 8rem;
+  min-width: 0;
   margin: 0;
 }
 .recipe-ingredient-lines {

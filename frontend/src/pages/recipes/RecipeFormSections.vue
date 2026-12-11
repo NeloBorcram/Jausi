@@ -37,7 +37,9 @@ defineExpose({
   <section class="surface recipe-card" aria-labelledby="recipe-section-basics">
     <h2 id="recipe-section-basics" class="recipe-card-title">
       <span class="recipe-card-number" aria-hidden="true">{{ 1 }}</span>
-      {{ t("recipes.form.sectionBasics") }}
+      <span class="recipe-card-label">{{
+        t("recipes.form.sectionBasics")
+      }}</span>
     </h2>
     <div class="recipe-field">
       <label for="recipe-name">{{ t("recipes.form.name") }}</label>
@@ -74,7 +76,9 @@ defineExpose({
   >
     <h2 id="recipe-section-preparation" class="recipe-card-title">
       <span class="recipe-card-number" aria-hidden="true">{{ 3 }}</span>
-      {{ t("recipes.form.instructions") }}
+      <span class="recipe-card-label">{{
+        t("recipes.form.instructions")
+      }}</span>
     </h2>
     <div class="recipe-field">
       <!-- The heading shows the same word; the label names the field for screen readers. -->
