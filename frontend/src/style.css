@@ -514,6 +514,11 @@ button {
   font-weight: 600;
   cursor: pointer;
 }
+/* Style B (#172): buttons on the signed-in pages are round, like the mockup (login and
+   registration keep their look). */
+main.content--above-bar button {
+  border-radius: 999px;
+}
 button[type="submit"] {
   background: var(--violet);
   color: #fff;

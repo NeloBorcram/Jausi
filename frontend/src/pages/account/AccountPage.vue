@@ -115,7 +115,7 @@ async function confirmDeletion(): Promise<void> {
 
 <template>
   <h1>{{ t("pages.account.title") }}</h1>
-  <p v-if="session.email.value">
+  <p v-if="session.email.value" class="account-email">
     {{ t("pages.account.signedInAs", { email: session.email.value }) }}
   </p>
   <p v-if="formError" role="alert">{{ formError }}</p>
@@ -149,6 +149,7 @@ async function confirmDeletion(): Promise<void> {
       v-if="deletion.step.value === 'idle'"
       ref="deleteButton"
       type="button"
+      class="destructive"
       :disabled="writesBlocked"
       :aria-describedby="writesBlocked ? 'write-blocked' : undefined"
       @click="startDeletion"
@@ -229,6 +230,15 @@ async function confirmDeletion(): Promise<void> {
 </template>
 
 <style scoped>
+/* A long address wraps instead of widening the page. */
+.account-email {
+  overflow-wrap: anywhere;
+}
+/* Same error red as "Löschen" on the recipe page; AA contrast on the card. */
+.destructive {
+  border-color: var(--danger);
+  color: var(--danger);
+}
 .legal {
   margin: var(--space-4) 0;
 }
