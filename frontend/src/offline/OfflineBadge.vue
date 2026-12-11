@@ -2,6 +2,7 @@
 import { computed, onMounted, onUnmounted, ref, useId, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { proxyAnswered } from "../api/client";
+import { formatDateTime, type Locale } from "../i18n";
 import { copySince, writesBlocked } from "./offlineStatus";
 
 /**
@@ -26,13 +27,7 @@ let timer: ReturnType<typeof setTimeout> | undefined;
 const time = computed(() =>
   copySince.value === null
     ? null
-    : new Intl.DateTimeFormat(locale.value, {
-        day: "2-digit",
-        month: "2-digit",
-        year: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-      }).format(copySince.value),
+    : formatDateTime(copySince.value, locale.value as Locale),
 );
 
 watch(writesBlocked, (blocked) => {

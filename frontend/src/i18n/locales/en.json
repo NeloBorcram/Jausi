@@ -192,7 +192,7 @@
       "UNKNOWN": "Something went wrong. Please try again later."
     },
     "reason": {
-      "REQUIRED": "Please fill in.",
+      "REQUIRED": "Required.",
       "INVALID_EMAIL": "Not a valid email address.",
       "TOO_SHORT": "Too short.",
       "TOO_LONG": "Too long.",
