@@ -5,6 +5,7 @@ import { clearSession, useSession } from "./account/useSession";
 import { onUnauthenticated } from "./api/client";
 import { i18n, initialLocale } from "./i18n";
 import { registerOfflineCleanup } from "./offline/offlineCache";
+import { startOfflinePreload } from "./offline/offlinePreload";
 import {
   listenForConnectionChanges,
   recheckWhileBlocked,
@@ -49,6 +50,14 @@ listenForConnectionChanges(window);
 recheckWhileBlocked(document);
 // An outage shows while the user is editing, not only on the next save (#161).
 watchServerWhileVisible(document);
+// After login, registration and on app start with a valid session the copy for offline
+// reading is loaded in the background, without opening archive or pantry (#171).
+watch(
+  () => (session.state.value === "signedIn" ? session.email.value : null),
+  (signedInAs) => {
+    if (signedInAs !== null) startOfflinePreload();
+  },
+);
 // Restores the signed-in state after a reload (US-24 AK 4).
 void session.load();
 

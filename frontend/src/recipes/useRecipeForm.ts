@@ -19,6 +19,7 @@ import {
   type FieldError,
 } from "../api/client";
 import { isUnreachable } from "../offline/offlineCache";
+import { storeRecipeInCopy } from "../offline/offlinePreload";
 import { fieldErrorText } from "../i18n";
 import type { Ingredient } from "../components/useIngredientSuggestions";
 import { toFailure, type Failure } from "./useRecipeArchive";
@@ -278,7 +279,11 @@ export function useRecipeForm(id?: number): RecipeForm {
     if (result.ok) baseline.value = snapshot();
     // Unsaved input of a mounted form stays protected.
     if (!mounted || !dirty.value) letGo();
-    if (result.ok) return result.data;
+    if (result.ok) {
+      // Readable offline without reopening the archive (#171).
+      storeRecipeInCopy(result.data);
+      return result.data;
+    }
     if (result.kind === "error" && result.error.fields.length > 0) {
       fieldErrors.value = result.error.fields;
       return null;
