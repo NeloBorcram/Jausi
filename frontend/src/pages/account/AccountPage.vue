@@ -53,8 +53,9 @@ async function logout(): Promise<void> {
   busy.value = false;
 }
 
-/** Placeholder until the avatar choice (#174) takes this entry. */
-function changeAvatar(): void {}
+function changeAvatar(): void {
+  void router.push({ name: "account-avatar" });
+}
 
 function startDeletion(): void {
   password.value = "";
@@ -120,7 +121,11 @@ async function confirmDeletion(): Promise<void> {
   <div class="account-page">
     <h1>{{ t("pages.account.title") }}</h1>
     <section class="account-head">
-      <AccountAvatar :initial="initial" style="--avatar-size: 88px" />
+      <AccountAvatar
+        :initial="initial"
+        :avatar="session.avatar.value"
+        style="--avatar-size: 88px"
+      />
       <p class="account-email">{{ session.email.value }}</p>
     </section>
     <OfflineHint v-if="writesBlocked" id="write-blocked" role="status">
@@ -259,8 +264,10 @@ async function confirmDeletion(): Promise<void> {
   color: #fff;
 }
 .account-head :deep(.account-avatar) {
-  background: var(--violet-dark);
   border: 3px solid #fff;
+}
+.account-head :deep(.account-avatar:not(.figure)) {
+  background: var(--violet-dark);
 }
 /* A long address wraps instead of widening the page. */
 .account-email {

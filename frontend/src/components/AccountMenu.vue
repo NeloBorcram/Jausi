@@ -10,7 +10,11 @@ import AccountAvatar from "./AccountAvatar.vue";
  * button, no role=menu. Below 480 px it is a bottom sheet that keeps the focus; from 480 px
  * a popover under the avatar that closes when the focus leaves it.
  */
-defineProps<{ initial: string; email: string | null }>();
+defineProps<{
+  initial: string;
+  email: string | null;
+  avatar?: string | null;
+}>();
 
 const { t } = useI18n();
 const router = useRouter();
@@ -114,7 +118,11 @@ onUnmounted(() => {
       :aria-controls="panelId"
       @click="toggle"
     >
-      <AccountAvatar :initial="initial" style="--avatar-size: 44px" />
+      <AccountAvatar
+        :initial="initial"
+        :avatar="avatar"
+        style="--avatar-size: 44px"
+      />
     </button>
     <div
       v-show="open"
@@ -132,7 +140,7 @@ onUnmounted(() => {
     >
       <span class="account-menu-grip" aria-hidden="true"></span>
       <div class="account-menu-head">
-        <AccountAvatar :initial="initial" />
+        <AccountAvatar :initial="initial" :avatar="avatar" />
         <span class="account-menu-email">{{ email }}</span>
       </div>
       <RouterLink :to="{ name: 'account' }" @click="close(false)">

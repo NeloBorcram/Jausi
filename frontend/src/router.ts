@@ -38,6 +38,12 @@ export const routes: RouteRecordRaw[] = [
     meta: { titleKey: "pages.account.title" },
   },
   {
+    path: "/account/avatar",
+    name: "account-avatar",
+    component: () => import("./pages/account/AvatarPage.vue"),
+    meta: { titleKey: "pages.avatar.title" },
+  },
+  {
     path: "/pantry",
     name: "pantry",
     component: () => import("./pages/pantry/PantryPage.vue"),
