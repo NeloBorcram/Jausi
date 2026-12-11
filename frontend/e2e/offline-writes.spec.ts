@@ -428,6 +428,9 @@ test("after a failed add, editing the text and picking another suggestion adds o
   await field(page).fill("Toma");
   await field(page).fill("Tomate");
   const exact = page.getByRole("option", { name: "Tomate", exact: true });
+  await expect(exact).toBeVisible();
+  // ArrowDown selects the first suggestion (#196), the second ArrowDown the next one.
+  await field(page).press("ArrowDown");
   await expect(exact).toHaveAttribute("aria-selected", "true");
   await field(page).press("ArrowDown");
   const selected = page.getByRole("option", { selected: true });

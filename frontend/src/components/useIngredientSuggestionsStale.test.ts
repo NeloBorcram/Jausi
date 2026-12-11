@@ -56,6 +56,7 @@ describe("Enter while the list is outdated", () => {
   it("removes the highlight as soon as the text changes", async () => {
     const { input } = setup();
     await typeFound(input, "Sal", SALAMI, SALZ);
+    input.move(1);
     expect(input.active.value).toBe(0);
 
     typePending(input, "Salz", SALZ);

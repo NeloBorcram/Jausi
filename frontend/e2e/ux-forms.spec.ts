@@ -207,7 +207,7 @@ test.describe("ingredient input feedback (findings 8, 9)", () => {
     await expect(input).toBeFocused();
   });
 
-  test("Enter takes the pre-selected first suggestion, arrows move the selection", async ({
+  test("nothing is selected after typing, ArrowDown selects the first suggestion, Enter takes it (#196)", async ({
     page,
   }) => {
     await register(page, uniqueEmail());
@@ -216,9 +216,11 @@ test.describe("ingredient input feedback (findings 8, 9)", () => {
     await input.fill("re");
     const options = page.getByRole("option");
     await options.first().waitFor();
-    await expect(options.first()).toHaveAttribute("aria-selected", "true");
+    await expect(page.getByRole("option", { selected: true })).toHaveCount(0);
     expect(await options.count()).toBeLessThanOrEqual(20);
 
+    await input.press("ArrowDown");
+    await expect(options.first()).toHaveAttribute("aria-selected", "true");
     await input.press("ArrowDown");
     await expect(options.nth(1)).toHaveAttribute("aria-selected", "true");
     await expect(options.first()).toHaveAttribute("aria-selected", "false");
@@ -273,6 +275,8 @@ async function openSuggestions(page: Page) {
   await input.fill("reis");
   const options = page.getByRole("option");
   await options.nth(2).waitFor();
+  // Nothing is selected after typing (#196); ArrowDown selects the first row.
+  await input.press("ArrowDown");
   await expect(options.first()).toHaveAttribute("aria-selected", "true");
   const selected = await options
     .first()
