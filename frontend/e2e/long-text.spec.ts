@@ -277,29 +277,72 @@ for (const width of [360, 390]) {
   });
 }
 
-// At 320px the badge sits below the title, so no empty line may precede the name.
-test.describe("long single word in a card title at 320px", () => {
-  test.use({ viewport: { width: 320, height: 640 } });
+// Chip rule (#172): the chip sits right in the first title line. Only when the first word does
+// not fit beside it, the chip moves below the title, left-aligned, 4 to 6 px below the last
+// title line. The name always starts on the first line and never leaves the card.
+for (const width of [320, 360]) {
+  test.describe(`long single word in a card title at ${width}px`, () => {
+    test.use({ viewport: { width, height: 640 } });
 
-  test("starts on the first line of the card", async ({ page }) => {
-    const name = "Donaudampfschifffahrtsgesellschaft";
-    await register(page, uniqueEmail());
-    await createRecipe(page, name, "Reis");
+    test("starts on the first line, chip below it, inside the card", async ({
+      page,
+    }) => {
+      const name = "Donaudampfschifffahrtsgesellschaft";
+      await register(page, uniqueEmail());
+      await createRecipe(page, name, "Reis");
 
-    await page.goto("/recipes");
-    const link = page.getByRole("link", { name, exact: true });
-    await expect(link).toBeVisible();
+      await page.goto("/recipes");
+      const link = page.getByRole("link", { name, exact: true });
+      await expect(link).toBeVisible();
+      const badge = page.getByText("1 fehlt", { exact: true });
+      await expect(badge).toBeVisible();
 
-    const gap = await link.evaluate((el) => {
-      const range = document.createRange();
-      range.selectNodeContents(el);
-      const first = [...range.getClientRects()].find((r) => r.width > 0)!;
-      const padding = parseFloat(getComputedStyle(el).paddingTop);
-      return first.top - el.getBoundingClientRect().top - padding;
+      const geometry = await link.evaluate((el) => {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        const lines = [...range.getClientRects()].filter((r) => r.width > 0);
+        const card = el.closest("li")!.getBoundingClientRect();
+        const chip = el
+          .closest("li")!
+          .querySelector(".badge")!
+          .getBoundingClientRect();
+        return {
+          gapAbove:
+            lines[0]!.top -
+            el.getBoundingClientRect().top -
+            parseFloat(getComputedStyle(el).paddingTop),
+          textLeft: Math.min(...lines.map((r) => r.left)),
+          textRight: Math.max(...lines.map((r) => r.right)),
+          textBottom: Math.max(...lines.map((r) => r.bottom)),
+          card: { left: card.left, right: card.right },
+          chip: { top: chip.top, left: chip.left },
+        };
+      });
+      expect
+        .soft(geometry.gapAbove, "space above the first text line")
+        .toBeLessThan(10);
+      expect
+        .soft(geometry.textRight, "title stays inside the card")
+        .toBeLessThanOrEqual(geometry.card.right);
+      expect
+        .soft(geometry.textLeft, "title stays inside the card")
+        .toBeGreaterThanOrEqual(geometry.card.left);
+      const below = geometry.chip.top - geometry.textBottom;
+      expect
+        .soft(below, "chip 4 to 6 px below the title")
+        .toBeGreaterThanOrEqual(4);
+      expect
+        .soft(below, "chip 4 to 6 px below the title")
+        .toBeLessThanOrEqual(6);
+      expect
+        .soft(
+          Math.abs(geometry.chip.left - geometry.textLeft),
+          "chip left-aligned with the title",
+        )
+        .toBeLessThanOrEqual(2);
     });
-    expect(gap, "space above the first text line").toBeLessThan(10);
   });
-});
+}
 
 // At 320px the badge is the last thing in a complete card and needs room below it.
 test.describe("badge of a complete card at 320px", () => {
