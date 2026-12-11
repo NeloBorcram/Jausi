@@ -64,10 +64,13 @@ async function logout(): Promise<void> {
 // One-off confirmation from the avatar page, gone after 4 s; the focus returns to the button
 // that opened the avatar page (#174).
 const notice = ref(takeNotice());
+// Once the message is gone its box stays (hidden) so nothing below it moves, at any text size.
+const noticeGone = ref(false);
 let noticeTimer: ReturnType<typeof setTimeout> | undefined;
 const avatarButton = ref<HTMLButtonElement | null>(null);
 onMounted(async () => {
-  if (notice.value) noticeTimer = setTimeout(() => (notice.value = null), 4000);
+  if (notice.value)
+    noticeTimer = setTimeout(() => (noticeGone.value = true), 4000);
   if (takeAvatarReturn()) {
     await nextTick();
     avatarButton.value?.focus();
@@ -142,7 +145,9 @@ async function confirmDeletion(): Promise<void> {
 <template>
   <div class="account-page">
     <h1>{{ t("pages.account.title") }}</h1>
-    <p v-if="notice" role="status" class="notice">{{ t(notice) }}</p>
+    <p v-if="notice" role="status" class="notice" :class="{ gone: noticeGone }">
+      {{ t(notice) }}
+    </p>
     <section class="account-head">
       <AccountAvatar
         :initial="initial"
