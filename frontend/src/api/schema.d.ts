@@ -226,7 +226,7 @@ export interface paths {
     };
     /**
      * Ingredient suggestions from the catalog
-     * @description Ingredients whose name in the requested language contains the search text, case-insensitive, ranked: the exact name first, then names starting with the text, then names with a later word starting with it, then all other matches; within each group alphabetical. Every match is returned. Without or with an empty search text the whole catalog is returned, sorted alphabetically. An empty list makes the web app show "ingredient not in catalog".
+     * @description Ingredients whose name in the requested language contains the search text or one of whose synonyms in that language starts with it or has a later word starting with it, case-insensitive, ranked by the best matching term: the exact term first, then terms starting with the text, then terms with a later word starting with it, then all other matches; within each group alphabetical by name. Every match is returned once, always with its catalog name, never the synonym. Without or with an empty search text the whole catalog is returned, sorted alphabetically. An empty list makes the web app show "ingredient not in catalog".
      */
     get: {
       parameters: {
