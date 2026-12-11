@@ -54,9 +54,13 @@ jobs:
       - name: Validate Azure infrastructure
         run: az bicep build --file infra/app/main.bicep --stdout > /dev/null
   e2e:
-    name: End-to-end tests
+    name: End-to-end tests (shard ${{ matrix.shard }}/3)
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
     services:
       postgres:
         image: postgres:17.7-alpine
@@ -115,12 +119,27 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Run end-to-end tests
         working-directory: frontend
-        run: npm run test:e2e
+        run: npm run test:e2e -- --shard=${{ matrix.shard }}/3
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         if: failure()
         with:
-          name: playwright-report
+          name: playwright-report-shard-${{ matrix.shard }}
           path: |
             frontend/playwright-report/
             frontend/test-results/
           retention-days: 7
+  e2e-result:
+    # Keeps the check name "End-to-end tests" stable for branch protection.
+    name: End-to-end tests
+    runs-on: ubuntu-24.04
+    needs: e2e
+    if: always()
+    steps:
+      - name: Check shard results
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Shard results: $RESULTS"
+          for r in $RESULTS; do
+            [ "$r" = success ] || exit 1
+          done
