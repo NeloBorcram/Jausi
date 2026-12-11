@@ -101,7 +101,12 @@ async function confirmDeletion(): Promise<void> {
     deleteFailed.value =
       outcome.kind === "offline"
         ? (alertText(outcome, "delete") ?? "")
-        : t("account.deleteFailed");
+        : outcome.code === "TOO_MANY_ATTEMPTS"
+          ? errorText({
+              kind: "error",
+              error: { code: outcome.code, fields: [] },
+            })
+          : t("account.deleteFailed");
     return;
   }
   show(outcome);
