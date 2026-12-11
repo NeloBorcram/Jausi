@@ -2,7 +2,7 @@
 
 **Kurzfassung:** Systematischer AI-Code-Review des Stands `main` nach den fünf Kurspunkten der Phase 4.
 Jeder Fund wurde am Code nachgeprüft und als echt, falsch (AI-Fehlbefund) oder irrelevant bewertet.
-Ergebnis: kein Logikfehler im Kernablauf, ein Sicherheitsfund, sonst vor allem toter und doppelter Code.
+Ergebnis: kein Logikfehler im Kernablauf, zwei Sicherheitsfunde, sonst vor allem toter und doppelter Code.
 Frühere Review-Funde stehen in [Gefundene Fehler](testing.md#gefundene-fehler) und [Befunde der AI-Prüfungen](ai-usage.md#befunde-der-ai-prüfungen).
 
 ## Methode
@@ -55,6 +55,7 @@ Schwere: hoch, mittel, niedrig.
 | S6 | Passwort-Hash im Code | `TestDataLoader.java:31` | falsch | – | Absichtlich ungültiger Hash; mit dem Testkonto kann sich niemand anmelden. |
 | S7 | Client-Adresse fälschbar, gezieltes Aussperren, voller Speicher sperrt neue Logins | `application.yml:18`, `LoginAttempts.java:27` | irrelevant | – | Bewusst akzeptiert in [ADR-0007](adr/0007-login-sperre.md). |
 | S8 | 409 bei der Registrierung verrät bestehende Konten | `AccountController.java:56` | irrelevant | – | Bewusst akzeptiert, verlangt von US-23 AK 2 ([api.md](api.md)). |
+| S9 | Die Begrenzung der Registrierungen je Client-Adresse vertraut weitergeleiteten Adress-Kopfzeilen | – | echt | mittel | Schwächt die Begrenzung je Adresse ab; die Gesamtgrenze bleibt wirksam. Behebung geplant in [#190](https://github.com/NeloBorcram/Jausi/issues/190). |
 
 ### 4. Codequalität und Wartbarkeit
 
@@ -80,7 +81,7 @@ Schwere: hoch, mittel, niedrig.
 
 | Bewertung | Anzahl |
 | --- | --- |
-| echt | 10 (davon 3 mittel, 7 niedrig) |
+| echt | 11 (davon 4 mittel, 7 niedrig) |
 | falsch | 9 |
 | irrelevant | 7 |
 

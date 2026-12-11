@@ -1,8 +1,7 @@
 # Qualitätssicherung und Tests
 
 **Kurzfassung:** Jausi wird auf drei Ebenen getestet: Unit-Tests im Frontend, API-Integrationstests im Backend, E2E-Tests im Browser.
-Die Tests entstanden aus den Akzeptanzkriterien, jeweils in eigenen Commits vor dem Code. Die CI führt alle Ebenen bei jedem Pull Request aus und
-erzwingt Coverage-Untergrenzen. Offen: Zeitmessung auf dem Testgerät, Mutation Testing.
+Die CI führt alle Ebenen bei jedem Pull Request aus. Offen: Zeitmessung auf dem Testgerät, Mutation Testing.
 
 ## Teststrategie und Testpyramide
 
@@ -12,17 +11,21 @@ erzwingt Coverage-Untergrenzen. Offen: Zeitmessung auf dem Testgerät, Mutation 
 | Integration | JUnit 5, Spring Boot Test, Testcontainers | Ganze Anwendung auf Zufallsport, echte HTTP-Aufrufe, PostgreSQL 17.7 im Container | `backend/src/test/java` |
 | E2E | Playwright, axe-core | Gepackte App mit Datenbank, Chromium mit 360 px Breite | `frontend/e2e` |
 
-Die Tests leiten sich aus den Akzeptanzkriterien (AK) in [requirements.md](requirements.md) ab. Testnamen nennen meist Story und AK; Sicherheits- und Infrastrukturtests ihr Thema.
+### Tests aus Akzeptanzkriterien ableiten
+
+1. Jedes Akzeptanzkriterium (AK) in [requirements.md](requirements.md) wird mindestens ein Testfall, möglichst weit unten.
+2. Tests entstehen vor dem Code und schlagen zuerst fehl.
+3. Testnamen nennen Story und AK.
+4. Die [Rückverfolgbarkeit](#rückverfolgbarkeit) ordnet jedes AK seinen Tests zu.
+
 Testdaten stammen aus `data/test/`, das Matching nutzt `matching-cases.csv`.
 
-**Warum das Backend kaum isolierte Unit-Tests hat:** Es prüft vor allem Validierung, Eindeutigkeit und Kontotrennung; das Matching liegt im Frontend ([ADR-0005](adr/0005-offline-lesen-und-matching-im-client.md)). Diese Regeln stecken in
-Datenbank-Constraints und Sicherheitskonfiguration, die ein gemockter Unit-Test nicht berührt. Tests über HTTP überstehen interne Umbauten,
-brauchen aber Docker und mehr Zeit.
+**Backend ohne isolierte Unit-Tests:** Seine Regeln stecken in Datenbank-Constraints und Sicherheitskonfiguration, die nur Tests über HTTP erreichen.
 
 ### Tests ausführen
 
 ```bash
-cd frontend && npm ci && npm run lint && npm run test:coverage
+cd frontend && npm ci && npm run format:check && npm run lint && npm run test:coverage
 cd ../backend && bash mvnw verify   # braucht Docker; Windows: .\mvnw.cmd verify
 ```
 
@@ -45,8 +48,6 @@ Workflow [app-ci.yml](../.github/workflows/app-ci.yml), bei jedem Pull Request u
 | Mutation Testing | – | – | geplant |
 | Zeitmessung NFR-02, NFR-07 | Vitest- und JUnit-Test | höchstens 1 s je Lauf bzw. Anfrage | aktiv |
 
-Die 80 % sind Untergrenzen, damit Stories im Bau das Gate nicht brechen.
-
 ## Rückverfolgbarkeit
 
 ✅ automatisiert · 🟡 teilweise · ⏳ offen. „BE“ ist die Testklasse im Backend, „FE“ die Datei in `frontend/src`, „E2E“ die Datei in `frontend/e2e`.
@@ -67,18 +68,18 @@ Die 80 % sind Untergrenzen, damit Stories im Bau das Gate nicht brechen.
 | US-23 Konto anlegen | 1–3 | BE `AccountRegistrationTest`; FE `account/useSession.test.ts`; E2E `pantry.spec` | ✅ |
 | US-24 Anmelden, abmelden | 1–4 | BE `SessionTest` (30 Minuten Inaktivität), `SessionCookie*Test`, `AccountIsolationTest`; FE `useSession.test.ts`; E2E `account.spec`, `acceptance.spec` › US-24 AK 1 (zweiter Browserkontext), `ux-nav.spec`, `ux-status.spec` | ✅ |
 | US-26 Konto löschen | 1–3 | BE `AccountDeletionTest`; FE `account/useAccountDeletion.test.ts`; E2E `account.spec` › account deletion | ✅ |
-| US-31 Datenschutz, Impressum | 1–3 | FE `legal/legal.test.ts`, `pages/legal/legalPages.test.ts`; AK 3 nur teilweise: Kontaktangaben sind fiktiv, die App ist nicht gehostet ([#36](https://github.com/NeloBorcram/Jausi/issues/36)) | 🟡 |
+| US-31 Datenschutz, Impressum | 1–3 | FE `legal/legal.test.ts`, `pages/legal/legalPages.test.ts`; AK 3 nur teilweise: Kontaktangaben sind fiktiv, die App ist nicht gehostet (#36) | 🟡 |
 | US-30 Offline lesen | 1–3 | FE `offline/offline{Fallback,Cache,Rules,Recheck,Writes}.test.ts` (Kopie, nur lesen, Löschen beim Abmelden, 7 Tage Höchstalter, Serverprüfung); E2E `offline.spec` (AK 1–3), `ux-status.spec`, `offline-{badge,writes,review}.spec` | ✅ |
 
 | NFR | Prüfung | Status |
 | --- | --- | --- |
 | NFR-01 360 px | E2E mit 360 px Breite; `ux-layout.spec` (kein horizontales Scrollen, Ziele ≥ 44 px), `ux-nav.spec`; kein Test auf echten Geräten | 🟡 |
-| NFR-02 Matching ≤ 1 s | FE `matching/matching.performance.test.ts`: Referenzdatensatz, 50 Läufe, Median 0,23 ms, Maximum 1,1 ms (03.12.2026). Entwicklungsrechner, nicht Testgerät | 🟡 |
+| NFR-02 Matching ≤ 1 s | FE `matching/matching.performance.test.ts`: Maximum weit unter 1 s auf dem Entwicklungsrechner, nicht Testgerät | 🟡 |
 | NFR-03 Daten bleiben erhalten | BE `PersistenceTest`, `PantryTest.us01Ak3…`; E2E Zweitkontext und Neuladen; kein Neustart-Test | 🟡 |
 | NFR-04 Fehlermeldungen | BE `…ak2_*` (Feld im Fehler); FE Offline-Tests je Composable, `api/client.test.ts`; E2E Löschabfrage | 🟡 |
 | NFR-05 Matching ohne Oberfläche | FE `matching.test.ts`: vollständig, teilweise, fehlend, leerer Vorrat | ✅ |
 | NFR-06 Datenschutz | BE `passwordIsStoredOnlyAsHash`, `sessionCookieIsHttpOnlyAndSameSiteLax`, `*IsolationTest`, `SecurityRulesTest`; EU-Hosting und Verschlüsselung nicht testbar in der CI | 🟡 |
-| NFR-07 Vorschläge ≤ 1 s | BE `IngredientSuggestionPerformanceTest`: ganzer Katalog, 20 Präfixe, Median 10 ms, Maximum 22 ms (03.12.2026). Entwicklungsrechner, nur Server, nicht Testgerät | 🟡 |
+| NFR-07 Vorschläge ≤ 1 s | BE `IngredientSuggestionPerformanceTest`: Maximum weit unter 1 s, nur Server, nicht Testgerät | 🟡 |
 | NFR-08 Suche ≤ 1 s | Suche (US-07) nicht umgesetzt | ⏳ |
 | NFR-09 Offline lesbar | wie US-30; Serverausfall (502–504) in `offlineRules.test.ts`; E2E nur mit getrennter Verbindung | ✅ |
 | NFR-10 Kontrast, Schrift | E2E `accessibility.spec` (axe, WCAG 2 A und AA), `ux-layout.spec` (Schrift ≥ 16 px); nicht auf dem Testgerät | 🟡 |
@@ -88,7 +89,7 @@ Zusätzliche Tests, die keiner Story gehören:
 | Thema | Tests |
 | --- | --- |
 | Fremdzugriff, CSRF, fehlende Anmeldung | BE `SecurityRulesTest`, `*IsolationTest`, eigene Tests ohne CSRF-Token für Vorrat, Rezept löschen und Konto löschen |
-| Login-Sperre (OWASP ASVS 6.3.1, #46): 5 Fehlversuche, 15 Minuten, je E-Mail und IP sowie je E-Mail | BE `LoginThrottlingTest`, `LoginLimitsTest` (30 gleichzeitige Versuche), `LoginAttemptsAccountingTest`, `LoginAttemptsStoreTest`, `LoginAttemptsFloodTest`, `LoginEntryBoundsTest`, `LoginInfrastructureErrorTest`; FE `account/loginThrottle.test.ts`; Löschen: `AccountDeletionThrottlingTest` |
+| Login-Sperre (#46, [ADR-0007](adr/0007-login-sperre.md)) | BE `LoginThrottlingTest`, `LoginLimitsTest` (30 gleichzeitige Versuche), `LoginAttemptsAccountingTest`, `LoginAttemptsStoreTest`, `LoginAttemptsFloodTest`, `LoginEntryBoundsTest`, `LoginInfrastructureErrorTest`; FE `account/loginThrottle.test.ts`; Löschen: `AccountDeletionThrottlingTest` |
 | Längengrenzen E-Mail und Passwort (#34) | BE `AccountLimitsTest`, `AccountDeletionLimitsTest`, `LegacyPasswordDeletionTest` |
 | Längengrenzen Rezept (T14) | BE `RecipeLimitsTest`; FE `recipes/recipeLimits.test.ts` |
 | Fehlerformat, ungültige Pfadvariablen | BE `UnexpectedErrorTest`, `PathVariableErrorTest` |
@@ -97,13 +98,15 @@ Zusätzliche Tests, die keiner Story gehören:
 
 ## Messwerte
 
-CI-Lauf auf `main` nach #70 (Commit `6c96c0a`, 03.12.2026).
+Momentaufnahme für Phase 4: `main` bei `20ae6f9`, 11.12.2026; E2E aus Lauf 48715493453.
 
-| Suite | Tests | Ergebnis | Zeilenabdeckung |
-| --- | --- | --- | --- |
-| Backend (`./mvnw verify`) | 204 in 41 Klassen | alle grün | über 80 % (Gate erfüllt; Wert nicht im CI-Log) |
-| Frontend (`vitest run --coverage`) | 402 in 34 Dateien | alle grün | 85,0 % |
-| E2E (Playwright) | 83 | alle grün, 50,5 s | nicht gemessen |
+| Suite | Tests | Zeilenabdeckung |
+| --- | --- | --- |
+| Frontend (Vitest) | 585 | 83,0 % |
+| Backend (JUnit, JaCoCo) | 274 | 94,5 % |
+| E2E (Playwright) | 431 | nicht gemessen |
+
+Abdeckung ersetzt nicht die Rückverfolgbarkeit.
 
 ## Gefundene Fehler
 
@@ -113,17 +116,33 @@ CI-Lauf auf `main` nach #70 (Commit `6c96c0a`, 03.12.2026).
 | Direktaufruf von `/register` leitete auf `/login` | E2E-Test (zuerst `test.fixme`) | behoben (#50), Test aktiv |
 | Zu lange E-Mail-Adresse: 500 statt 400 | Review | behoben (#46), `AccountLimitsTest` |
 | Login-Sperre umgehbar, Speicher füllbar | Review | behoben (#46, #51), `LoginLimitsTest`, `LoginAttemptsFloodTest` |
-| Fehlende Längengrenzen für Rezeptfelder (T14) | Review | behoben (#51), `RecipeLimitsTest` |
-| Gleichzeitiges Hinzufügen derselben Zutat zum Vorrat | Review | behoben (#51), `PantryConcurrencyTest` |
-| Ungültige Pfadvariablen: 500 statt 400 | Review | behoben (#51), `PathVariableErrorTest` |
-| Leere Archivliste bei Ladefehlern, Namenskonflikt bei gleichzeitigen Anfragen, 401 ohne lokales Abmelden | Review | behoben |
-| Anmeldung nach dem Abmelden im selben Tab: 403 | Review | behoben, `SessionTest`, E2E `account.spec` |
+| Fehlende Rezept-Längengrenzen, doppeltes Hinzufügen zum Vorrat, 500 bei ungültigen Pfadvariablen | Review | behoben (#51), `RecipeLimitsTest`, `PantryConcurrencyTest`, `PathVariableErrorTest` |
+| Leere Archivliste bei Ladefehlern, 401 ohne lokales Abmelden, 403 bei erneuter Anmeldung | Review | behoben, `SessionTest` |
 | Gleichzeitige Registrierung derselben E-Mail: 500 statt 409 | Review | behoben, `AccountRegistrationConcurrencyTest` |
 | Veralteter Vorschlag bei Enter, falsches Rückgängig, leere Navigation bei unbekannter Sitzung | Review | behoben (#70–#72), E2E `ux-*` |
-| Erfolgsantwort ohne JSON warf eine Ausnahme im API-Client | Review | behoben, `api/client.test.ts` |
-| Hinzufügen nach fehlgeschlagenem Laden überschrieb die lokale Kopie | Review | behoben, `usePantry.test.ts` |
+| Ausnahme bei Antwort ohne JSON, überschriebene lokale Kopie | Review | behoben, `client.test.ts`, `usePantry.test.ts` |
+| Kopfzeile offline unruhig | Probelauf | behoben (#159, #160) |
+| Offline-Hinweis ohne Namen für Hilfstechnik, „Stand …“ fehlte | Review | behoben (#164), E2E `offline-popover-a11y.spec` |
+| Kopfzeile am Handy offline instabil | UX-Prüfung | behoben (#165), E2E `offline-header-layout.spec` |
+
+## Fehlerhafte AI-Ergebnisse
+
+| Fall | Ursache | Gegenmaßnahme |
+| --- | --- | --- |
+| Offline-Tests kippten nach 7 Tagen, CI rot | feste Testdaten | feste Uhr (#169) |
+| Falsche Navigation, Tests grün | Tests prüfen nur Formuliertes | [Mensch prüft die App](ai-usage.md) |
+| Falsche Hosting-Aussagen | veraltetes Wissen | [Quellen geprüft](hosting.md#kritische-prüfung-der-ai-empfehlungen) |
+
+## Bewertete offene Befunde
+
+| Befund | Bewertung |
+| --- | --- |
+| Gezieltes Aussperren eines Kontos über die Login-Sperre (#80) | für den MVP akzeptiert ([ADR-0007](adr/0007-login-sperre.md)), Lösung geplant |
+| Serverausfall erst bei der nächsten Anfrage erkannt (#161) | behoben mit regelmäßiger Prüfung (#188) |
+| Registrierungsbegrenzung | [AI-Code-Review, S9](ai-code-review.md#3-sicherheit) |
 
 ## Offene Punkte
+
 
 - Gerätetest und Messung von NFR-01, NFR-02, NFR-07, NFR-10, je Android und iPhone: [Vorlage](team/geraetetest.md).
 - Mutation Testing einführen; Komponententests für die Matching-Anzeige.
