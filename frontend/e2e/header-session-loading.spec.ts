@@ -32,7 +32,7 @@ async function recordHeader(page: Page): Promise<void> {
       const brand = document.querySelector("header .brand");
       if (brand) {
         const x = Math.round(brand.getBoundingClientRect().x);
-        const entry = `x=${x}${document.querySelector("header nav") ? " with nav" : ""}`;
+        const entry = `${location.pathname} x=${x}${document.querySelector("header nav") ? " with nav" : ""}`;
         if (log[log.length - 1] !== entry) log.push(entry);
       }
       requestAnimationFrame(sample);
@@ -82,7 +82,12 @@ async function measure(page: Page, path: string, width: number) {
   const loaded = await logoX(page);
   const loadedOverflow = await horizontalOverflow(page);
   const where = `${path} at ${width}px`;
-  const frames = await headerLog(page);
+  // A redirect (e.g. / to /login when signed out) is a page change, not a jump: only
+  // the frames of the page that stays count.
+  const finalPath = await page.evaluate(() => location.pathname);
+  const frames = (await headerLog(page)).filter((f) =>
+    f.startsWith(`${finalPath} `),
+  );
   if (frames.length !== 1)
     problems.push(
       `${where}: header changes from frame to frame: ${frames.join(" -> ")}`,
