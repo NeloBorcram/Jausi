@@ -305,18 +305,14 @@ function ingredientCountText(item: Item): string {
   flex: none;
   font-weight: 700;
 }
-/* Narrow cards (320 px screens): the chip stays at the right of the first title line (#172).
-   The title keeps that room free on every line, so a long first word starts on the first
-   line and breaks there instead of leaving it empty. */
+/* Narrow cards (320 px screens): the chip stays at the right of the first title line (#172);
+   less room is reserved for it, so the title keeps more of the width. */
 @container (max-width: 19rem) {
   .card-link {
-    padding: 0.6rem calc(7rem + min(1rem, 5vw)) 0.4rem min(1rem, 5vw);
+    padding: 0.6rem min(1rem, 5vw) 0.4rem;
   }
   .card-link::before {
-    content: none;
-  }
-  .card-link wbr {
-    display: none;
+    width: 6rem;
   }
   .badge {
     right: min(1rem, 5vw);
