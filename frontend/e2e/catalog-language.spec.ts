@@ -1,5 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
-import { PASSWORD, addIngredient, register, uniqueEmail } from "./helpers";
+import {
+  PASSWORD,
+  addIngredient,
+  chooseLanguage,
+  register,
+  uniqueEmail,
+} from "./helpers";
 import en from "../src/i18n/locales/en.json" with { type: "json" };
 import de from "../src/i18n/locales/de.json" with { type: "json" };
 
@@ -13,10 +19,7 @@ async function signInWithLanguage(
 ): Promise<void> {
   await page.context().clearCookies();
   await page.goto("/login");
-  await page
-    .getByRole("button", { name: language, exact: true })
-    .or(page.getByRole("radio", { name: language, exact: true }))
-    .click();
+  await chooseLanguage(page, language);
   const texts = language === "English" ? en : de;
   await page.getByLabel(texts.account.email).fill(email);
   await page.getByLabel(texts.account.password, { exact: true }).fill(PASSWORD);

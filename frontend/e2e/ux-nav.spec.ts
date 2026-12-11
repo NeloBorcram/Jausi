@@ -321,7 +321,8 @@ test.describe("desktop 1280 x 800", () => {
   });
 });
 
-// Signed-out header: the login and register pages show only the logo, the other pages
+// Signed-out header: the login and register pages show only the logo (and the language
+// button, #199), the other pages
 // add one link "Anmelden" at the right of the logo row.
 const FORM_PAGES = [
   ["/login", "Anmelden"],
@@ -354,7 +355,11 @@ for (const [label, viewport] of [
         await expect(brand(page)).toBeVisible();
         const banner = page.getByRole("banner");
         await expect(banner.getByRole("link")).toHaveCount(1);
-        await expect(banner.getByRole("button")).toHaveCount(0);
+        // Besides the logo only the language button (#199).
+        await expect(banner.getByRole("button")).toHaveCount(1);
+        await expect(
+          banner.getByRole("button", { name: "DE – Sprache: Deutsch" }),
+        ).toBeVisible();
         if (viewport.width >= 768) {
           const b = await box(brand(page));
           const offset = b.x + b.width / 2 - viewport.width / 2;

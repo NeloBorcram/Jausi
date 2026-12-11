@@ -1,72 +1,61 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { PASSWORD, register, uniqueEmail } from "./helpers";
+import {
+  LANGUAGE_BUTTON,
+  PASSWORD,
+  chooseLanguage,
+  languageButton,
+  languageOption,
+  register,
+  uniqueEmail,
+} from "./helpers";
 
-// Issue #180 part 1: switch "Deutsch | English" on /login and /register.
-
-/** One option of the language switch: a toggle button (aria-pressed) or a radio. */
-function option(page: Page, name: "Deutsch" | "English") {
-  return page
-    .getByRole("button", { name, exact: true })
-    .or(page.getByRole("radio", { name, exact: true }));
-}
-
-async function expectChosen(page: Page, name: "Deutsch" | "English") {
-  const chosen = option(page, name);
-  const other = option(page, name === "Deutsch" ? "English" : "Deutsch");
-  for (const [locator, value] of [
-    [chosen, "true"],
-    [other, "false"],
-  ] as const) {
-    const state =
-      (await locator.getAttribute("aria-pressed")) ??
-      (await locator.getAttribute("aria-checked")) ??
-      String(await locator.isChecked());
-    expect(state).toBe(value);
-  }
-}
+// Issue #180 part 1, moved to the header by #199: the language button "DE ▾" / "EN ▾"
+// replaces the switch "Deutsch | English" below the login and register form.
 
 async function expectLang(page: Page, lang: "de" | "en") {
   await expect(page.locator("html")).toHaveAttribute("lang", lang);
 }
 
-test("the switch on /login changes texts and <html lang>, and is reachable", async ({
-  page,
-}) => {
+test("no language switch below the form any more (#199)", async ({ page }) => {
+  for (const path of ["/login", "/register"]) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    const main = page.getByRole("main");
+    await expect(main.getByRole("button", { name: "English" })).toHaveCount(0);
+    await expect(main.getByRole("button", { name: "Deutsch" })).toHaveCount(0);
+    await expect(main.getByRole("radio")).toHaveCount(0);
+    await expect(languageButton(page)).toHaveAccessibleName(LANGUAGE_BUTTON.de);
+  }
+});
+
+test("the button on /login changes texts and <html lang>", async ({ page }) => {
   await page.goto("/login");
   await expectLang(page, "de");
-  await expectChosen(page, "Deutsch");
-  // Each option is labelled in its own language.
-  await expect(option(page, "English")).toHaveAttribute("lang", "en");
-  await expect(option(page, "Deutsch")).toHaveAttribute("lang", "de");
-  for (const name of ["Deutsch", "English"] as const) {
-    const box = (await option(page, name).boundingBox())!;
-    expect(box.width, `${name} width`).toBeGreaterThanOrEqual(44);
-    expect(box.height, `${name} height`).toBeGreaterThanOrEqual(44);
-  }
-
-  await option(page, "English").click();
+  await chooseLanguage(page, "English");
   await expectLang(page, "en");
-  await expectChosen(page, "English");
+  await expect(languageButton(page)).toHaveAccessibleName(LANGUAGE_BUTTON.en);
   await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible();
   await expect(page).toHaveTitle(/Sign in/);
 
   // Back with the keyboard.
-  await option(page, "Deutsch").focus();
+  await languageButton(page).focus();
+  await page.keyboard.press("Enter");
+  const deutsch = await languageOption(page, "Deutsch");
+  await deutsch.focus();
   await page.keyboard.press("Enter");
   await expectLang(page, "de");
   await expect(page.getByRole("heading", { name: "Anmelden" })).toBeVisible();
 });
 
-test("the switch is on /register as well", async ({ page }) => {
+test("the button is on /register as well", async ({ page }) => {
   await page.goto("/register");
-  await option(page, "English").click();
+  await chooseLanguage(page, "English");
   await expectLang(page, "en");
   await expect(
     page.getByRole("heading", { name: "Konto anlegen" }),
   ).toHaveCount(0);
-  await expectChosen(page, "English");
 });
 
 test("the choice stays after a reload and after signing in", async ({
@@ -79,10 +68,10 @@ test("the choice stays after a reload and after signing in", async ({
   await page.goto("/login");
   await expectLang(page, "de");
 
-  await option(page, "English").click();
+  await chooseLanguage(page, "English");
   await page.reload();
   await expectLang(page, "en");
-  await expectChosen(page, "English");
+  await expect(languageButton(page)).toHaveAccessibleName(LANGUAGE_BUTTON.en);
   await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
 
   await page.getByLabel("Email address").fill(email);
@@ -92,6 +81,7 @@ test("the choice stays after a reload and after signing in", async ({
   await expectLang(page, "en");
   await expect(page.getByRole("heading", { name: "Vorrat" })).toHaveCount(0);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(languageButton(page)).toHaveAccessibleName(LANGUAGE_BUTTON.en);
 });
 
 test.describe("browser language English, no stored choice", () => {
@@ -100,7 +90,7 @@ test.describe("browser language English, no stored choice", () => {
   test("shows English and has no serious axe violations", async ({ page }) => {
     await page.goto("/login");
     await expectLang(page, "en");
-    await expectChosen(page, "English");
+    await expect(languageButton(page)).toHaveAccessibleName(LANGUAGE_BUTTON.en);
     await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
     for (const path of ["/login", "/register"]) {
       await page.goto(path);

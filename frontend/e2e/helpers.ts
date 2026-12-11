@@ -89,3 +89,43 @@ export function offlineBadge(page: Page) {
 export function offlinePopover(page: Page) {
   return page.locator('[role="note"]');
 }
+
+/** Accessible names of the language button in the header (#199). */
+export const LANGUAGE_BUTTON = {
+  de: "DE – Sprache: Deutsch",
+  en: "EN – Language: English",
+} as const;
+
+/** The language button in the header (#199): a disclosure button, not role=menu. */
+export function languageButton(page: Page): Locator {
+  return page.getByRole("banner").getByRole("button", {
+    name: new RegExp(`^(${LANGUAGE_BUTTON.de}|${LANGUAGE_BUTTON.en})$`),
+  });
+}
+
+/** The list the language button controls, found through its aria-controls. */
+export async function languageMenu(page: Page): Promise<Locator> {
+  const id = await languageButton(page).getAttribute("aria-controls");
+  expect(id, "aria-controls of the language button").toBeTruthy();
+  return page.locator(`[id="${id}"]`);
+}
+
+/** One entry of the open language list, labelled in its own language. */
+export async function languageOption(
+  page: Page,
+  name: "Deutsch" | "English",
+): Promise<Locator> {
+  const menu = await languageMenu(page);
+  return menu
+    .getByRole("link", { name, exact: true })
+    .or(menu.getByRole("button", { name, exact: true }));
+}
+
+/** Chooses a language through the header button (#199). */
+export async function chooseLanguage(
+  page: Page,
+  name: "Deutsch" | "English",
+): Promise<void> {
+  await languageButton(page).click();
+  await (await languageOption(page, name)).click();
+}
