@@ -81,8 +81,13 @@ for (const view of ["/pantry", "/recipes/new"]) {
     // The list scrolls, not the page past the input.
     await expect(field(page)).toBeInViewport();
 
-    // Wrap around: first option, then up to the last one.
-    for (let step = 0; step < 15; step++) await field(page).press("ArrowUp");
+    // Wrap around: first option, then up to the last one. 15 x ArrowDown from no
+    // selection ends on the 15th option (#196), 14 x ArrowUp goes back to the first.
+    for (let step = 0; step < 14; step++) await field(page).press("ArrowUp");
+    await expect(options(page).first()).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
     await expect
       .poll(() => uncovered(selected(page)), "back at top")
       .toBe(true);
