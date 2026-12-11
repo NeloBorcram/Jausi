@@ -11,6 +11,7 @@ import { i18n } from "./i18n";
 import { needRefresh } from "./pwa/updatePrompt";
 import { routes } from "./router";
 import css from "./style.css?raw";
+import bannerSfc from "./pwa/UpdateBanner.vue?raw";
 
 // The update notice is fixed at the bottom. While it shows, the content keeps room below,
 // so the notice covers no list entry; after "Close" focus can land on <main>.
@@ -57,5 +58,22 @@ describe("App with the update notice", () => {
       /padding-bottom:[^;]*--update-banner-height/,
     );
     expect(css).toMatch(/--update-banner-height:/);
+  });
+
+  it("shows the whole text: no clipping, two rows on narrow screens", () => {
+    const style = bannerSfc.match(/<style[^>]*>([\s\S]*)<\/style>/)?.[1] ?? "";
+    expect(style).not.toMatch(/text-overflow:\s*ellipsis/);
+    expect(style).not.toMatch(/white-space:\s*nowrap/);
+    const narrow = style.match(
+      /@media\s*\(max-width:\s*(\d+(?:\.\d+)?)px\)\s*\{([\s\S]*?)\n\}/g,
+    );
+    const below420 = (narrow ?? []).filter((block) => {
+      const width = Number(block.match(/max-width:\s*([\d.]+)px/)?.[1]);
+      return width < 420 && /\.update-banner\b/.test(block);
+    });
+    expect(below420.join("\n")).toMatch(/flex-wrap:\s*wrap/);
+    expect(css).toMatch(
+      /@media\s*\(max-width:\s*4[01]\d(?:\.\d+)?px\)\s*\{[^@]*--update-banner-height:/,
+    );
   });
 });
