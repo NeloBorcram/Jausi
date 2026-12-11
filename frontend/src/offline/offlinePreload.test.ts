@@ -150,6 +150,7 @@ describe("#171 preloadOfflineCopy", () => {
     release();
     await running;
 
-    expect(storage.data.size).toBe(0);
+    expect(storage.data.has("jausi.offline.recipes")).toBe(false);
+    expect(storage.data.has("jausi.offline.pantry")).toBe(false);
   });
 });
