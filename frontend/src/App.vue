@@ -77,7 +77,7 @@ onUnmounted(() => {
   <header class="app-header" :class="{ 'app-header--centered': logoOnly }">
     <RouterLink :to="{ name: 'pantry' }" class="brand">
       <img src="/favicon.svg" alt="" width="32" height="32" />
-      {{ t("app.name") }}
+      <span class="brand-name">{{ t("app.name") }}</span>
     </RouterLink>
     <nav
       v-if="!logoOnly"
