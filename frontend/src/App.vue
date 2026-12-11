@@ -6,6 +6,7 @@ import { afterLoginTarget, loginRedirect } from "./account/returnTo";
 import { recheckSignedOut, useSession } from "./account/useSession";
 import { isPageHeld } from "./api/client";
 import OfflineBadge from "./offline/OfflineBadge.vue";
+import UpdateBanner from "./pwa/UpdateBanner.vue";
 
 const { t } = useI18n();
 const session = useSession();
@@ -125,4 +126,5 @@ onUnmounted(() => {
       <RouterLink :to="{ name: 'imprint' }">{{ t("nav.imprint") }}</RouterLink>
     </nav>
   </footer>
+  <UpdateBanner />
 </template>

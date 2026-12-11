@@ -217,5 +217,10 @@
     "switch": "Language",
     "de": "Deutsch",
     "en": "English"
+  },
+  "update": {
+    "available": "New version available",
+    "reload": "Reload",
+    "close": "Close notice"
   }
 }

@@ -12,6 +12,8 @@ import {
   watchServerWhileVisible,
 } from "./offline/offlineStatus";
 import { createAppRouter, setDocumentTitle } from "./router";
+import { registerUpdatePrompt } from "./pwa/updatePrompt";
+import { registerSW } from "virtual:pwa-register";
 import "./style.css";
 
 const router = createAppRouter();
@@ -68,4 +70,6 @@ document.documentElement.lang = i18n.global.locale.value;
 watch(i18n.global.locale, () =>
   setDocumentTitle(router.currentRoute.value.meta.titleKey),
 );
+// Service worker for offline reading; a new version is announced, not loaded silently.
+registerUpdatePrompt(registerSW);
 createApp(App).use(i18n).use(router).mount("#app");
