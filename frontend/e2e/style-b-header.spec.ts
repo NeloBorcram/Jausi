@@ -24,7 +24,9 @@ async function createRecipe(page: Page): Promise<string> {
   await page.goto("/recipes/new");
   await page.getByLabel("Name", { exact: true }).fill("Kopfzeilenreis");
   await addIngredient(page, "Reis");
-  await page.getByLabel("Zubereitung").fill("Kochen.");
+  await page
+    .getByRole("textbox", { name: "Zubereitung", exact: true })
+    .fill("Kochen.");
   await page.getByRole("button", { name: "Speichern" }).click();
   await expect(
     page.getByRole("heading", { name: "Kopfzeilenreis", level: 1 }),
