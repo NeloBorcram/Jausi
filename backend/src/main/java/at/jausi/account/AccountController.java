@@ -17,6 +17,7 @@ import jakarta.validation.constraints.Size;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import org.slf4j.Logger;
+import tools.jackson.databind.JsonNode;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataAccessException;
 import org.springframework.http.HttpStatus;
@@ -27,6 +28,7 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -59,7 +61,7 @@ class AccountController {
             HttpServletResponse response) {
         Account account = accountService.register(credentials.email(), credentials.password());
         sessionLogin.login(account.getEmail(), credentials.password(), request, response);
-        return new AccountResponse(account.getEmail());
+        return AccountResponse.of(account);
     }
 
     @DeleteMapping("/account")
@@ -90,6 +92,23 @@ class AccountController {
         return ResponseEntity.noContent().build();
     }
 
+    /** The account always comes from the session; other fields of the body are ignored. */
+    @PutMapping("/account/avatar")
+    AccountResponse chooseAvatar(@RequestBody JsonNode body) {
+        if (body == null || !body.isObject() || !body.has("avatar")) {
+            throw ApiException.validation("avatar", "REQUIRED");
+        }
+        JsonNode value = body.get("avatar");
+        String avatar = null;
+        if (!value.isNull()) {
+            if (!value.isString() || !Account.AVATARS.contains(value.asString())) {
+                throw ApiException.validation("avatar", "INVALID");
+            }
+            avatar = value.asString();
+        }
+        return AccountResponse.of(accountService.chooseAvatar(currentAccount.id(), avatar));
+    }
+
     @PostMapping("/session")
     ResponseEntity<?> login(@RequestBody Credentials credentials, HttpServletRequest request,
             HttpServletResponse response) {
@@ -111,9 +130,10 @@ class AccountController {
             return ApiException.tooManyAttempts().toResponse(retryAfter);
         }
         try {
-            String name = sessionLogin.login(email, password, request, response).getName();
+            sessionLogin.login(email, password, request, response);
             loginAttempts.release(email, ip);
-            return ResponseEntity.ok(new AccountResponse(name));
+            Account account = currentAccount.get();
+            return ResponseEntity.ok(AccountResponse.of(account));
         } catch (AuthenticationServiceException | DataAccessException exception) {
             // Not a wrong password (e.g. the database is down): do not count it, answer 500.
             loginAttempts.cancel(email, ip);
@@ -132,7 +152,7 @@ class AccountController {
 
     @GetMapping("/session")
     AccountResponse session() {
-        return new AccountResponse(currentAccount.get().getEmail());
+        return AccountResponse.of(currentAccount.get());
     }
 
     @DeleteMapping("/session")
@@ -167,6 +187,9 @@ class AccountController {
         @NotEmpty(message = "REQUIRED") @MaxUtf8Bytes(72) String password) {
     }
 
-    record AccountResponse(String email) {
+    record AccountResponse(String email, String avatar) {
+        static AccountResponse of(Account account) {
+            return new AccountResponse(account.getEmail(), account.getAvatar());
+        }
     }
 }

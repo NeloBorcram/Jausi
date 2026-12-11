@@ -48,10 +48,11 @@ erDiagram
 | Attribut | Typ | Schlüssel und Regeln |
 | --- | --- | --- |
 | id | ID | Primärschlüssel, vom Server vergeben |
-| email | Text | Pflicht, gültige E-Mail-Adresse. Wird beim Registrieren und beim Anmelden gleich normalisiert: Leerzeichen am Rand entfernt, in Kleinbuchstaben. Gespeichert wird nur die normalisierte Form mit Unique-Schlüssel; dadurch ist sie eindeutig ohne Beachtung der Groß-/Kleinschreibung (US-23 AK 2). |
-| passwordHash | Text | Pflicht; gespeichert wird nur der Hash, den der Anmeldebaustein des Frameworks erzeugt, nie das Passwort (NFR-06). Das Passwort hat mindestens 8 Zeichen; geprüft wird vor dem Hashen. |
+| email | Text | Pflicht, gültige E-Mail-Adresse. Wird beim Registrieren und beim Anmelden gleich normalisiert: Leerzeichen am Rand entfernt, in Kleinbuchstaben. Gespeichert wird nur die normalisierte Form mit Unique-Schlüssel, also eindeutig ohne Beachtung der Groß-/Kleinschreibung (US-23 AK 2). |
+| passwordHash | Text | Pflicht; gespeichert wird nur der Hash des Anmeldebausteins, nie das Passwort (NFR-06). Das Passwort hat mindestens 8 Zeichen; geprüft wird vor dem Hashen. |
+| avatar | Text | Figurencode, `null` = Initiale. |
 
-Weitere personenbezogene Daten werden nicht erfasst (NFR-06). Sitzungen verwaltet der Anmeldebaustein des Frameworks.
+Weitere personenbezogene Daten fehlen (NFR-06). Sitzungen verwaltet der Anmeldebaustein des Frameworks.
 
 **Löschen** eines Kontos (US-26) entfernt in einer Transaktion per Kaskade alle Vorratseinträge, Rezepte und Rezeptzutaten sowie alle Sitzungen des Kontos; der Katalog bleibt. Das ist die bewusste Ausnahme von der [Modulregel](architecture.md#komponenten-und-verantwortlichkeiten), damit kein Rest übrig bleibt. In Sicherungen des Hosting-Anbieters bleiben die Daten bis zum Ablauf der Aufbewahrungsfrist; das gehört in die Datenschutzerklärung (US-31).
 

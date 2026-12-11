@@ -1,0 +1,133 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { request, type ApiResult } from "../api/client";
+import { FIGURES, figureSrc } from "./avatars";
+import { resetSession, setKnownEmailStore, useSession } from "./useSession";
+
+// #174: the avatar shows at once, is kept on the device and is taken back when saving fails.
+
+vi.mock("../api/client", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../api/client")>()),
+  request: vi.fn(),
+}));
+
+const requestMock = vi.mocked(request);
+const ANNA = "anna@example.org";
+
+function answer(result: ApiResult<unknown>): void {
+  requestMock.mockResolvedValueOnce(result as never);
+}
+
+async function signedIn(avatar: string | null = null): Promise<void> {
+  answer({ ok: true, data: { email: ANNA, avatar } });
+  await useSession().login(ANNA, "secret123");
+  requestMock.mockClear();
+}
+
+beforeEach(() => {
+  requestMock.mockReset();
+  resetSession();
+  setKnownEmailStore(null);
+});
+
+describe("setAvatar", () => {
+  it("sends the choice, keeps what the server answers and remembers it on the device", async () => {
+    const written = vi.fn();
+    setKnownEmailStore({
+      read: () => null,
+      write: () => {},
+      writeAvatar: written,
+    });
+    await signedIn();
+    answer({ ok: true, data: { avatar: "kaesi" } });
+
+    const outcome = await useSession().setAvatar("kaesi");
+
+    expect(outcome).toEqual({ ok: true });
+    expect(requestMock).toHaveBeenCalledExactlyOnceWith(
+      "put",
+      "/account/avatar",
+      { body: { avatar: "kaesi" } },
+    );
+    expect(useSession().avatar.value).toBe("kaesi");
+    expect(written).toHaveBeenLastCalledWith("kaesi");
+  });
+
+  it("shows the choice before the server has answered", async () => {
+    await signedIn("apfi");
+    let finish!: (value: never) => void;
+    requestMock.mockReturnValueOnce(
+      new Promise((resolve) => (finish = resolve)) as never,
+    );
+
+    const pending = useSession().setAvatar("peri");
+
+    expect(useSession().avatar.value).toBe("peri");
+    finish({ ok: true, data: { avatar: "peri" } } as never);
+    await pending;
+  });
+
+  it("takes the choice back when the server refuses it", async () => {
+    await signedIn("apfi");
+    answer({
+      ok: false,
+      kind: "error",
+      status: 500,
+      error: { code: "UNKNOWN", fields: [] },
+    });
+
+    const outcome = await useSession().setAvatar("peri");
+
+    expect(outcome.ok).toBe(false);
+    expect(useSession().avatar.value).toBe("apfi");
+  });
+
+  it("takes the choice back offline and reports it as offline", async () => {
+    await signedIn(null);
+    answer({ ok: false, kind: "offline" });
+
+    const outcome = await useSession().setAvatar("semmi");
+
+    expect(outcome).toEqual({ ok: false, kind: "offline" });
+    expect(useSession().avatar.value).toBeNull();
+  });
+});
+
+describe("the avatar of the session", () => {
+  it("comes with the login and is gone after signing out", async () => {
+    await signedIn("broc");
+    expect(useSession().avatar.value).toBe("broc");
+
+    answer({ ok: true, data: undefined });
+    await useSession().logout();
+
+    expect(useSession().avatar.value).toBeNull();
+  });
+
+  it("is the last known one while the session is not yet confirmed", async () => {
+    setKnownEmailStore({
+      read: () => ANNA,
+      write: () => {},
+      readAvatar: () => "beeri",
+    });
+    answer({ ok: false, kind: "offline" });
+
+    await useSession().load();
+
+    expect(useSession().email.value).toBe(ANNA);
+    expect(useSession().avatar.value).toBe("beeri");
+  });
+});
+
+describe("figures", () => {
+  it("are nine with distinct codes and pictures", () => {
+    expect(FIGURES).toHaveLength(9);
+    expect(new Set(FIGURES.map((f) => f.code)).size).toBe(9);
+    expect(new Set(FIGURES.map((f) => f.src)).size).toBe(9);
+  });
+
+  it("have a picture by code and none for the initial or an unknown code", () => {
+    for (const f of FIGURES) expect(figureSrc(f.code)).toBe(f.src);
+    expect(figureSrc(null)).toBeUndefined();
+    expect(figureSrc("gibt-es-nicht")).toBeUndefined();
+  });
+});

@@ -156,6 +156,7 @@ onUnmounted(() => {
       <AccountMenu
         v-if="showAccount"
         :initial="initial"
+        :avatar="session.avatar.value"
         :email="session.email.value"
       />
     </div>

@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Jausi API
-  version: 0.4.6
+  version: 0.5.0
   description: >-
     Contract for the MVP interfaces. Rules, rationale and story references are documented
     in docs/api.md (German). All endpoints except registration and login require a valid
@@ -89,6 +89,34 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
+        '413': { $ref: '#/components/responses/PayloadTooLarge' }
+
+  /account/avatar:
+    put:
+      tags: [Account]
+      summary: Choose the avatar of the logged-in account
+      description: >-
+        Always changes the account of the session; the body cannot name another account.
+        null means the initial instead of a figure.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [avatar]
+              properties:
+                avatar: { $ref: '#/components/schemas/Avatar' }
+            example: { avatar: apfi }
+      responses:
+        '200':
+          description: Saved.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Account' }
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
         '413': { $ref: '#/components/responses/PayloadTooLarge' }
 
   /session:
@@ -387,9 +415,14 @@ components:
           description: At most 64 characters and 72 bytes in UTF-8 (limit of the password hash); longer is TOO_LONG.
     Account:
       type: object
-      required: [email]
+      required: [email, avatar]
       properties:
         email: { type: string, format: email, description: normalized }
+        avatar: { $ref: '#/components/schemas/Avatar' }
+    Avatar:
+      type: [string, 'null']
+      enum: [moehrchen, apfi, banani, beeri, brezi, broc, kaesi, peri, semmi, null]
+      description: Mascot figure code; null shows the initial. A new account has null.
     Ingredient:
       type: object
       required: [id, name]

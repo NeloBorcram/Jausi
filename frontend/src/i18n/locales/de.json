@@ -58,6 +58,9 @@
       "privacyLink": "Welche Daten speichert Jausi? Zur Datenschutzerklärung",
       "hasAccount": "Schon ein Konto? Jetzt anmelden"
     },
+    "avatar": {
+      "title": "Avatar ändern"
+    },
     "account": {
       "title": "Konto"
     },
@@ -92,6 +95,14 @@
     "label": "Zutat",
     "notInCatalog": "Zutat nicht im Katalog",
     "added": "{name} hinzugefügt"
+  },
+  "avatar": {
+    "group": "Dein Avatar",
+    "initial": "Initiale",
+    "saved": "Avatar gespeichert",
+    "offline": "Offline: Avatar ändern ist gerade nicht möglich.",
+    "failed": "Avatar konnte nicht gespeichert werden. Bitte erneut versuchen.",
+    "back": "Zurück zum Konto"
   },
   "account": {
     "email": "E-Mail-Adresse",

@@ -7,6 +7,10 @@ import {
   type FieldError,
 } from "../api/client";
 import { isUnreachable } from "../offline/offlineCache";
+import type { components } from "../api/schema";
+
+/** Mascot figure code of the account; null shows the initial (#174). */
+export type Avatar = components["schemas"]["Avatar"];
 
 /**
  * Signed-in state and the account actions of US-23 (register), US-24 (login, logout)
@@ -37,6 +41,10 @@ export type Session = {
   state: Ref<SessionState>;
   /** Normalized e-mail of the signed-in account; the last known one while the state is unknown. */
   email: Ref<string | null>;
+  /** Chosen avatar of the account; null shows the initial. The last known one while the state is unknown. */
+  avatar: Ref<Avatar>;
+  /** PUT /account/avatar: shows the choice at once and takes it back when saving fails. */
+  setAvatar: (next: Avatar) => Promise<AccountOutcome>;
   /** GET /session: restores the signed-in state after a page reload. */
   load: () => Promise<AccountOutcome>;
   register: (email: string, password: string) => Promise<AccountOutcome>;
@@ -45,6 +53,7 @@ export type Session = {
 };
 
 const email = ref<string | null>(null);
+const avatar = ref<Avatar>(null);
 const state = ref<SessionState>("unknown");
 let signOutHandlers: (() => void)[] = [];
 let localSignOutHandlers: (() => void)[] = [];
@@ -63,6 +72,9 @@ let pendingLogout: PendingLogoutStore | null = null;
 export type KnownEmailStore = {
   read: () => string | null;
   write: (email: string | null) => void;
+  /** The avatar last saved for the known e-mail on this device (offline copy). */
+  readAvatar?: () => Avatar;
+  writeAvatar?: (avatar: Avatar) => void;
 };
 let knownEmail: KnownEmailStore | null = null;
 
@@ -95,8 +107,14 @@ export function clearSession(options: { signal?: boolean } = {}): void {
   }
 }
 
+function rememberAvatar(next: Avatar): void {
+  avatar.value = next;
+  knownEmail?.writeAvatar?.(next);
+}
+
 function signOutLocally(): void {
   email.value = null;
+  avatar.value = null;
   state.value = "signedOut";
   knownEmail?.write(null);
 }
@@ -111,15 +129,17 @@ function runCleanup(): void {
  */
 export function expireKeepingPage(): void {
   email.value = null;
+  avatar.value = null;
   state.value = "unknown";
   knownEmail?.write(null);
   runCleanup();
 }
 
 /** Adopts the account the server reported for this tab's session; another account starts clean. */
-export function confirmAccount(address: string): void {
+export function confirmAccount(address: string, chosen?: Avatar): void {
   if (email.value !== null && email.value !== address) runCleanup();
   email.value = address;
+  if (chosen !== undefined) rememberAvatar(chosen);
   state.value = "signedIn";
   knownEmail?.write(address);
 }
@@ -135,12 +155,14 @@ export async function recheckSignedOut(): Promise<void> {
   const release = holdOnUnauthenticated();
   const result = await request("get", "/session");
   release();
-  if (result.ok && signedOut()) confirmAccount(result.data.email);
+  if (result.ok && signedOut())
+    confirmAccount(result.data.email, result.data.avatar);
 }
 
 /** For tests: forgets state and registered cleanup handlers. */
 export function resetSession(): void {
   email.value = null;
+  avatar.value = null;
   state.value = "unknown";
   signOutHandlers = [];
   localSignOutHandlers = [];
@@ -164,13 +186,14 @@ export function toOutcome(
 }
 
 async function signIn(
-  result: ApiResult<{ email: string }>,
+  result: ApiResult<{ email: string; avatar?: Avatar }>,
   conflictField?: string,
 ): Promise<AccountOutcome> {
   if (!result.ok) return toOutcome(result, conflictField);
   email.value = result.data?.email ?? null;
   state.value = "signedIn";
   knownEmail?.write(email.value);
+  rememberAvatar(result.data?.avatar ?? null);
   return { ok: true };
 }
 
@@ -179,7 +202,7 @@ async function signIn(
  * so it is removed before the new session starts (US-30 AK 3).
  */
 async function startNewSession(
-  result: ApiResult<{ email: string }>,
+  result: ApiResult<{ email: string; avatar?: Avatar }>,
   conflictField?: string,
 ): Promise<AccountOutcome> {
   if (result.ok) {
@@ -221,7 +244,11 @@ export function useSession(): Session {
     email,
     load: async () => {
       // Until the server answers, the last known account stays visible (state "unknown").
-      if (email.value === null) email.value = knownEmail?.read() ?? null;
+      if (email.value === null) {
+        email.value = knownEmail?.read() ?? null;
+        if (email.value !== null)
+          avatar.value = knownEmail?.readAvatar?.() ?? null;
+      }
       const pending = await finishPendingLogout();
       if (pending) return pending;
       const result = await request("get", "/session");
@@ -234,20 +261,34 @@ export function useSession(): Session {
         }
         return toOutcome(result);
       }
-      return signIn(result as ApiResult<{ email: string }>);
+      return signIn(result);
+    },
+    avatar,
+    setAvatar: async (next) => {
+      const before = avatar.value;
+      avatar.value = next;
+      const result = await request("put", "/account/avatar", {
+        body: { avatar: next },
+      });
+      if (!result.ok) {
+        avatar.value = before;
+        return toOutcome(result);
+      }
+      rememberAvatar(result.data.avatar);
+      return { ok: true };
     },
     register: async (address, password) =>
       startNewSession(
         (await request("post", "/account", {
           body: { email: address, password },
-        })) as ApiResult<{ email: string }>,
+        })) as ApiResult<{ email: string; avatar?: Avatar }>,
         "email",
       ),
     login: async (address, password) =>
       startNewSession(
         (await request("post", "/session", {
           body: { email: address, password },
-        })) as ApiResult<{ email: string }>,
+        })) as ApiResult<{ email: string; avatar?: Avatar }>,
       ),
     logout: async () => {
       // Known to be offline: no request; the server ends the session by itself and the

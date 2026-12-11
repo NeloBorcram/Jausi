@@ -1,4 +1,5 @@
 import {
+  type Avatar,
   clearSession,
   onLocalSignOut,
   onSignOut,
@@ -94,7 +95,13 @@ function save(key: string, data: unknown, now: Date): void {
   try {
     storage()?.setItem(
       key,
-      JSON.stringify({ savedAt: now.toISOString(), owner, data }),
+      JSON.stringify({
+        savedAt: now.toISOString(),
+        owner,
+        // The avatar rides along, so the header shows it after an offline reload (#174).
+        avatar: useSession().avatar.value,
+        data,
+      }),
     );
     lastSavedAt.value = now;
   } catch {
@@ -173,8 +180,46 @@ export function lastOwner(): string | null {
   return null;
 }
 
+function parseAvatar(raw: string | null | undefined): Avatar {
+  if (raw == null) return null;
+  const { owner, avatar } = JSON.parse(raw) as {
+    owner?: unknown;
+    avatar?: unknown;
+  };
+  const current = useSession().email.value;
+  if (typeof owner !== "string" || (current !== null && current !== owner))
+    return null;
+  return typeof avatar === "string" ? (avatar as Avatar) : null;
+}
+
+/** The avatar last saved on this device: from the tab, else from a copy of the data. */
+function readAvatarCopy(): Avatar {
+  try {
+    const own = tabStorage()?.getItem(TAB_AVATAR_KEY);
+    if (own != null) return parseAvatar(own);
+    for (const key of [PANTRY_KEY, RECIPES_KEY]) {
+      const found = parseAvatar(storage()?.getItem(key));
+      if (found !== null) return found;
+    }
+  } catch {
+    // Unreadable copy: the initial is shown.
+  }
+  return null;
+}
+
+function writeAvatarCopy(avatar: Avatar): void {
+  const owner = useSession().email.value;
+  if (owner === null) return;
+  try {
+    tabStorage()?.setItem(TAB_AVATAR_KEY, JSON.stringify({ owner, avatar }));
+  } catch {
+    // Blocked storage: the copy of the data still carries it.
+  }
+}
+
 /** Key of the signed-in e-mail in the session storage of the tab. */
 const TAB_EMAIL_KEY = "jausi.session.email";
+const TAB_AVATAR_KEY = "jausi.session.avatar";
 
 /**
  * The e-mail is also kept in the session storage of the tab: right after login the local copy
@@ -198,8 +243,10 @@ function readTabEmail(): string | null {
 
 function writeTabEmail(email: string | null): void {
   try {
-    if (email === null) tabStorage()?.removeItem(TAB_EMAIL_KEY);
-    else tabStorage()?.setItem(TAB_EMAIL_KEY, email);
+    if (email === null) {
+      tabStorage()?.removeItem(TAB_EMAIL_KEY);
+      tabStorage()?.removeItem(TAB_AVATAR_KEY);
+    } else tabStorage()?.setItem(TAB_EMAIL_KEY, email);
   } catch {
     // Blocked storage: after a reload the navigation relies on the copy or GET /session.
   }
@@ -249,6 +296,8 @@ export function registerOfflineCleanup(): void {
   setKnownEmailStore({
     read: () => readTabEmail() ?? lastOwner(),
     write: writeTabEmail,
+    readAvatar: readAvatarCopy,
+    writeAvatar: writeAvatarCopy,
   });
   if (typeof window !== "undefined") listenForSignOutInOtherTabs(window);
 }

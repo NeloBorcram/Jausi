@@ -58,6 +58,9 @@
       "privacyLink": "What data does Jausi store? Read the privacy policy",
       "hasAccount": "Already have an account? Sign in"
     },
+    "avatar": {
+      "title": "Change avatar"
+    },
     "account": {
       "title": "Account"
     },
@@ -92,6 +95,14 @@
     "label": "Ingredient",
     "notInCatalog": "Ingredient not in the catalog",
     "added": "{name} added"
+  },
+  "avatar": {
+    "group": "Your avatar",
+    "initial": "Initial",
+    "saved": "Avatar saved",
+    "offline": "Offline: Changing your avatar isn’t possible right now.",
+    "failed": "Your avatar couldn’t be saved. Please try again.",
+    "back": "Back to account"
   },
   "account": {
     "email": "Email address",

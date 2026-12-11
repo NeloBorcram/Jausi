@@ -109,6 +109,60 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/account/avatar": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Choose the avatar of the logged-in account
+     * @description Always changes the account of the session; the body cannot name another account. null means the initial instead of a figure.
+     */
+    put: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          /**
+           * @example {
+           *       "avatar": "apfi"
+           *     }
+           */
+          "application/json": {
+            avatar: components["schemas"]["Avatar"];
+          };
+        };
+      };
+      responses: {
+        /** @description Saved. */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Account"];
+          };
+        };
+        400: components["responses"]["Validation"];
+        401: components["responses"]["Unauthenticated"];
+        403: components["responses"]["Forbidden"];
+        413: components["responses"]["PayloadTooLarge"];
+      };
+    };
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/session": {
     parameters: {
       query?: never;
@@ -616,7 +670,23 @@ export interface components {
        * @description normalized
        */
       email: string;
+      avatar: components["schemas"]["Avatar"];
     };
+    /**
+     * @description Mascot figure code; null shows the initial. A new account has null.
+     * @enum {string|null}
+     */
+    Avatar:
+      | "moehrchen"
+      | "apfi"
+      | "banani"
+      | "beeri"
+      | "brezi"
+      | "broc"
+      | "kaesi"
+      | "peri"
+      | "semmi"
+      | null;
     Ingredient: {
       id: number;
       /** @description Catalog name in the requested language (Accept-Language) */
