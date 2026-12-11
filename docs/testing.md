@@ -1,8 +1,7 @@
 # Qualitätssicherung und Tests
 
 **Kurzfassung:** Jausi wird auf drei Ebenen getestet: Unit-Tests im Frontend, API-Integrationstests im Backend, E2E-Tests im Browser.
-Die Tests entstanden aus den Akzeptanzkriterien, jeweils in eigenen Commits vor dem Code. Die CI führt alle Ebenen bei jedem Pull Request aus und
-erzwingt Coverage-Untergrenzen. Offen: Zeitmessung auf dem Testgerät, Mutation Testing.
+Die Tests entstehen aus den Akzeptanzkriterien vor dem Code. Die CI führt alle Ebenen bei jedem Pull Request aus. Offen: Zeitmessung auf dem Testgerät, Mutation Testing.
 
 ## Teststrategie und Testpyramide
 
@@ -12,17 +11,22 @@ erzwingt Coverage-Untergrenzen. Offen: Zeitmessung auf dem Testgerät, Mutation 
 | Integration | JUnit 5, Spring Boot Test, Testcontainers | Ganze Anwendung auf Zufallsport, echte HTTP-Aufrufe, PostgreSQL 17.7 im Container | `backend/src/test/java` |
 | E2E | Playwright, axe-core | Gepackte App mit Datenbank, Chromium mit 360 px Breite | `frontend/e2e` |
 
-Die Tests leiten sich aus den Akzeptanzkriterien (AK) in [requirements.md](requirements.md) ab. Testnamen nennen meist Story und AK; Sicherheits- und Infrastrukturtests ihr Thema.
+### Tests aus Akzeptanzkriterien ableiten
+
+1. Jedes Akzeptanzkriterium (AK) in [requirements.md](requirements.md) wird zu mindestens einem Testfall auf der niedrigsten passenden Ebene.
+2. Die Tests entstehen in einem eigenen Commit vor dem Code und schlagen zuerst fehl.
+3. Testnamen nennen Story und AK, Sicherheits- und Infrastrukturtests ihr Thema.
+4. Die [Rückverfolgbarkeit](#rückverfolgbarkeit) ordnet jedes AK seinen Tests zu.
+
 Testdaten stammen aus `data/test/`, das Matching nutzt `matching-cases.csv`.
 
 **Warum das Backend kaum isolierte Unit-Tests hat:** Es prüft vor allem Validierung, Eindeutigkeit und Kontotrennung; das Matching liegt im Frontend ([ADR-0005](adr/0005-offline-lesen-und-matching-im-client.md)). Diese Regeln stecken in
-Datenbank-Constraints und Sicherheitskonfiguration, die ein gemockter Unit-Test nicht berührt. Tests über HTTP überstehen interne Umbauten,
-brauchen aber Docker und mehr Zeit.
+Datenbank-Constraints und Sicherheitskonfiguration, die ein gemockter Unit-Test nicht berührt.
 
 ### Tests ausführen
 
 ```bash
-cd frontend && npm ci && npm run lint && npm run test:coverage
+cd frontend && npm ci && npm run format:check && npm run lint && npm run test:coverage
 cd ../backend && bash mvnw verify   # braucht Docker; Windows: .\mvnw.cmd verify
 ```
 
@@ -95,15 +99,11 @@ Zusätzliche Tests, die keiner Story gehören:
 | Gleichzeitiges Hinzufügen zum Vorrat | BE `PantryConcurrencyTest` |
 | Modulregel | BE `ArchitectureRulesTest` |
 
-## Messwerte
+## Abdeckung
 
-CI-Lauf auf `main` nach #70 (Commit `6c96c0a`, 03.12.2026).
-
-| Suite | Tests | Ergebnis | Zeilenabdeckung |
-| --- | --- | --- | --- |
-| Backend (`./mvnw verify`) | 204 in 41 Klassen | alle grün | über 80 % (Gate erfüllt; Wert nicht im CI-Log) |
-| Frontend (`vitest run --coverage`) | 402 in 34 Dateien | alle grün | 85,0 % |
-| E2E (Playwright) | 83 | alle grün, 50,5 s | nicht gemessen |
+- Frontend (Vitest) und Backend (JaCoCo) halten die Untergrenze von 80 % Zeilen; sonst scheitert die CI.
+- E2E-Tests messen keine Abdeckung.
+- Abdeckung sagt nichts über geprüfte AK; maßgeblich ist die Rückverfolgbarkeit.
 
 ## Gefundene Fehler
 
@@ -124,6 +124,8 @@ CI-Lauf auf `main` nach #70 (Commit `6c96c0a`, 03.12.2026).
 | Hinzufügen nach fehlgeschlagenem Laden überschrieb die lokale Kopie | Review | behoben, `usePantry.test.ts` |
 
 ## Offene Punkte
+
+- Offener Befund: [AI-Code-Review, S9](ai-code-review.md#3-sicherheit).
 
 - Gerätetest und Messung von NFR-01, NFR-02, NFR-07, NFR-10, je Android und iPhone: [Vorlage](team/geraetetest.md).
 - Mutation Testing einführen; Komponententests für die Matching-Anzeige.
