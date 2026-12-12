@@ -39,7 +39,10 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api")
 class AccountController {
     private static final Logger LOG = LoggerFactory.getLogger(AccountController.class);
+    // Single source of the limits; the annotations below and the login checks use them (api/openapi.yaml: Credentials).
     private static final int MAX_PASSWORD_BYTES = 72;
+    private static final int MAX_PASSWORD_LENGTH = 64;
+    private static final int MIN_PASSWORD_LENGTH = 8;
     private static final int MAX_EMAIL_LENGTH = 254;
 
     private final AccountService accountService;
@@ -175,16 +178,16 @@ class AccountController {
     /** Registration and login data; the e-mail is normalized on arrival. Validated only for registration. */
     record Credentials(
         @NotBlank(message = "REQUIRED") @Email(message = "INVALID_EMAIL")
-        @Size(max = 254, message = "TOO_LONG") String email,
-        @NotEmpty(message = "REQUIRED") @Size(min = 8, message = "TOO_SHORT")
-        @Size(max = 64, message = "TOO_LONG") @MaxUtf8Bytes(72) String password) {
+        @Size(max = MAX_EMAIL_LENGTH, message = "TOO_LONG") String email,
+        @NotEmpty(message = "REQUIRED") @Size(min = MIN_PASSWORD_LENGTH, message = "TOO_SHORT")
+        @Size(max = MAX_PASSWORD_LENGTH, message = "TOO_LONG") @MaxUtf8Bytes(MAX_PASSWORD_BYTES) String password) {
         Credentials {
             email = Account.normalizeEmail(email);
         }
     }
 
     record PasswordConfirmation(
-        @NotEmpty(message = "REQUIRED") @MaxUtf8Bytes(72) String password) {
+        @NotEmpty(message = "REQUIRED") @MaxUtf8Bytes(MAX_PASSWORD_BYTES) String password) {
     }
 
     record AccountResponse(String email, String avatar) {
