@@ -80,7 +80,7 @@ class PersistenceTest {
         Recipe sameNameOtherAccount = recipes.saveAndFlush(recipe(second, "Gulasch"));
 
         assertThat(sameNameOtherAccount.getId()).isNotNull();
-        assertThat(recipes.findByAccountIdOrderByNormalizedNameAsc(first.getId()))
+        assertThat(recipes.findByAccountId(first.getId()))
             .extracting(Recipe::getNormalizedName).containsExactly("gulasch");
     }
 

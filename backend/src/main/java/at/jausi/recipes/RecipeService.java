@@ -45,7 +45,7 @@ class RecipeService {
 
     @Transactional(readOnly = true)
     List<RecipeResponse> list(long accountId) {
-        List<Recipe> archive = recipes.findByAccountIdOrderByNormalizedNameAsc(accountId);
+        List<Recipe> archive = recipes.findByAccountId(accountId);
         Set<Long> ids = archive.stream().flatMap(recipe -> recipe.getIngredients().stream())
             .map(RecipeIngredient::getIngredientId).collect(Collectors.toSet());
         Map<Long, String> names = namesOf(ids);
