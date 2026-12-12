@@ -10,7 +10,7 @@ import {
 import { toFailure, type Failure } from "../recipes/useRecipeArchive";
 import { i18n } from "../i18n";
 import { sortRecipesByName } from "../recipes/recipeOrder";
-import { computeMatching, filterFullyMatching } from "./matching";
+import { computeMatching } from "./matching";
 import type { Recipe } from "../recipes/types";
 
 /** A recipe together with its matching result against the pantry (US-08, US-09). */
@@ -149,17 +149,7 @@ export function useArchiveMatching(): ArchiveMatching {
   );
   const visible = computed(() => {
     if (!fullyMatchingOnly.value || !pantryKnown.value) return items.value;
-    const fully = new Set(
-      filterFullyMatching(
-        items.value.map((m) => ({
-          recipeId: m.recipe.id,
-          name: m.recipe.name,
-          missingCount: m.missingCount ?? 0,
-          missingIngredientIds: [],
-        })),
-      ).map((r) => r.recipeId),
-    );
-    return items.value.filter((m) => fully.has(m.recipe.id));
+    return items.value.filter((m) => m.missingCount === 0);
   });
   const noFullMatch = computed(
     () =>
