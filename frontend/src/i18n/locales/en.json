@@ -96,6 +96,7 @@
   "ingredients": {
     "label": "Ingredient",
     "notInCatalog": "Ingredient not in the catalog",
+    "alsoKnownAs": ", also {synonym}",
     "added": "{name} added"
   },
   "avatar": {

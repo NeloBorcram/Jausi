@@ -20,16 +20,21 @@ test("typing a synonym suggests the catalog ingredient and adds it under its cat
     page.getByRole("option", { name: "Süßkartoffel", exact: true }),
   ).toBeVisible();
   const options = page.getByRole("option");
-  await expect(options.first()).toHaveText("Erdäpfel");
-  await expect(
-    page.getByRole("option", { name: "Erdäpfel", exact: true }),
-  ).toHaveCount(1);
+  // The catalog name leads; the hint says the match came through the synonym.
+  await expect(options.first()).toHaveAccessibleName(
+    "Erdäpfel, auch Kartoffeln",
+  );
+  await expect(options.first()).toContainText("Erdäpfel");
+  await expect(options.first().locator(".synonym-hint")).toHaveText(
+    "· Kartoffeln",
+  );
+  await expect(page.getByRole("option", { name: /^Erdäpfel/ })).toHaveCount(1);
   await expect(
     page.getByRole("option", { name: "Kartoffeln", exact: true }),
   ).toHaveCount(0);
 
   await input.fill("Paradeiser");
-  await page.getByRole("option", { name: "Tomate", exact: true }).click();
+  await page.getByRole("option", { name: /^Tomate/ }).click();
   await expect(
     page
       .getByRole("group", { name: "Zutaten im Vorrat" })

@@ -39,6 +39,42 @@ public class IngredientCatalog {
         return suggest(text, Language.current());
     }
 
+    /**
+     * A suggestion; {@code matchedSynonym} is set only when the ingredient was found through a synonym and its
+     * catalog name does not contain the text: the best ranked synonym (ties: first in seed order), else null.
+     */
+    public record Suggestion(Ingredient ingredient, String matchedSynonym) {
+    }
+
+    /** Like {@link #suggest(String)}, with the matched synonym per result. */
+    @Transactional(readOnly = true)
+    public List<Suggestion> suggestWithHints(String text) {
+        Language language = Language.current();
+        List<Ingredient> found = suggest(text, language);
+        if (text == null || text.isBlank() || found.isEmpty()) {
+            return found.stream().map(i -> new Suggestion(i, null)).toList();
+        }
+        String needle = text.toLowerCase(Locale.ROOT);
+        Map<Long, List<String>> terms = synonymsByIngredient(language);
+        return found.stream().map(i -> new Suggestion(i, hint(i.getName(language), terms.get(i.getId()), needle))).toList();
+    }
+
+    private static String hint(String name, List<String> synonymTerms, String needle) {
+        if (synonymTerms == null || name.toLowerCase(Locale.ROOT).contains(needle)) {
+            return null;
+        }
+        String best = null;
+        int bestRank = NO_MATCH;
+        for (String synonym : synonymTerms) {
+            int rank = synonymRank(synonym, needle);
+            if (rank < bestRank) {
+                best = synonym;
+                bestRank = rank;
+            }
+        }
+        return best;
+    }
+
     /** Suggestions for the text in the given language; see {@link #suggest(String)}. */
     @Transactional(readOnly = true)
     public List<Ingredient> suggest(String text, Language language) {
