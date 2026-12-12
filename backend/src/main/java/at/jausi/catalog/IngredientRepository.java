@@ -18,7 +18,5 @@ public interface IngredientRepository extends Repository<Ingredient, Long> {
 
     List<Ingredient> findAllByIdIn(Collection<Long> ids);
 
-    boolean existsById(Long id);
-
     long count();
 }
