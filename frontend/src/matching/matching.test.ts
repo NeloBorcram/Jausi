@@ -1,9 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  computeMatching,
-  filterFullyMatching,
-  type MatchingResult,
-} from "./matching";
+import { computeMatching, type MatchingResult } from "./matching";
 import { loadTestCases, type TestCase } from "./testCases";
 
 const testCases = loadTestCases();
@@ -61,14 +57,15 @@ describe("computeMatching – cases from matching-cases.csv (US-09, NFR-05)", ()
   });
 });
 
-describe('filterFullyMatching – filter "only fully matching" from matching-cases.csv (US-08)', () => {
+describe('computeMatching – cases for the filter "only fully matching" from matching-cases.csv (US-08)', () => {
   it.each(
     testCases
       .filter((c) => c.onlyFullyMatching)
       .map((c) => [`${c.id}: ${c.description} (${c.reference})`, c] as const),
   )("%s", (_title, testCase) => {
-    const results = filterFullyMatching(
-      computeMatching(testCase.recipes, testCase.pantry),
+    // The app filters on missingCount === 0 (useMatching.ts).
+    const results = computeMatching(testCase.recipes, testCase.pantry).filter(
+      (r) => r.missingCount === 0,
     );
 
     expect(readable(results, testCase)).toEqual(expectedReadable(testCase));

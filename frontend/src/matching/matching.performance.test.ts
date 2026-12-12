@@ -1,9 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  computeMatching,
-  filterFullyMatching,
-  type MatchingRecipe,
-} from "./matching";
+import { computeMatching, type MatchingRecipe } from "./matching";
 
 /**
  * NFR-02: matching with the reference dataset takes at most one second.
@@ -54,7 +50,7 @@ function buildReferenceDataset(): {
 }
 
 describe("NFR-02: matching performance with the reference dataset", () => {
-  it("computes and filters 100 recipes against 200 pantry items within one second", () => {
+  it("computes 100 recipes against 200 pantry items within one second", () => {
     const { recipes, pantry } = buildReferenceDataset();
     expect(pantry.size).toBe(PANTRY_SIZE);
     expect(recipes).toHaveLength(RECIPE_COUNT);
@@ -66,16 +62,14 @@ describe("NFR-02: matching performance with the reference dataset", () => {
     ).toBe(true);
 
     // Warm-up run so JIT compilation does not count.
-    filterFullyMatching(computeMatching(recipes, pantry));
+    computeMatching(recipes, pantry);
 
     const durations: number[] = [];
     for (let run = 0; run < REPETITIONS; run++) {
       const start = performance.now();
       const results = computeMatching(recipes, pantry);
-      const full = filterFullyMatching(results);
       durations.push(performance.now() - start);
       expect(results).toHaveLength(RECIPE_COUNT);
-      expect(full.length).toBeLessThanOrEqual(RECIPE_COUNT);
     }
 
     durations.sort((a, b) => a - b);

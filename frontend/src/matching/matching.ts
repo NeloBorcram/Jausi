@@ -41,14 +41,3 @@ export function computeMatching(
     };
   });
 }
-
-/**
- * Filter "only fully matching recipes" (US-08): keeps only results without a
- * missing ingredient. An empty result means "no recipes with all ingredients
- * available".
- */
-export function filterFullyMatching(
-  results: MatchingResult[],
-): MatchingResult[] {
-  return results.filter((result) => result.missingCount === 0);
-}
