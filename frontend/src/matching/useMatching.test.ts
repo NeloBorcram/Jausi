@@ -240,6 +240,52 @@ describe("US-09 missing ingredients", () => {
   });
 });
 
+describe("US-05 archive loading and empty state", () => {
+  it("AK 1: lists the recipes of GET /recipes in their order and ends loading", async () => {
+    stored = { recipes: [EIERREIS, TOMATENREIS], pantry: [] };
+    const archive = useArchiveMatching();
+    expect(archive.loading.value).toBe(true);
+
+    await archive.load();
+
+    expect(requestMock).toHaveBeenCalledWith("get", "/recipes");
+    expect(archive.items.value.map((m) => m.recipe.name)).toEqual([
+      "Eierreis",
+      "Tomatenreis",
+    ]);
+    expect(archive.loading.value).toBe(false);
+    expect(archive.archiveEmpty.value).toBe(false);
+    expect(archive.failure.value).toBeNull();
+  });
+
+  it("AK 3: an empty archive is flagged as empty", async () => {
+    const archive = useArchiveMatching();
+
+    await archive.load();
+
+    expect(archive.items.value).toEqual([]);
+    expect(archive.archiveEmpty.value).toBe(true);
+    expect(archive.loading.value).toBe(false);
+  });
+
+  it("AK 3: is not 'empty' after a failed load; the failure is shown as text", async () => {
+    requestMock.mockImplementation((async (_m: string, path: string) =>
+      path === "/recipes" ? { ok: false, kind: "offline" } : ok([])) as never);
+    const archive = useArchiveMatching();
+
+    await archive.load();
+
+    expect(archive.archiveEmpty.value).toBe(false);
+    expect(archive.failure.value).toEqual({ kind: "offline" });
+    expect(errorText(archive.failure.value!)).toBe("Offline");
+  });
+
+  it("AK 3: texts 'Noch keine Rezepte' and a tip to create one exist", () => {
+    expect(i18n.global.t("recipes.archive.empty")).toBe("Noch keine Rezepte");
+    expect(i18n.global.te("recipes.archive.createTip")).toBe(true);
+  });
+});
+
 describe("pantry unavailable", () => {
   it("archive: offline pantry claims nothing wrong, error is surfaced, filter hides nothing", async () => {
     stored = { recipes: [EIERREIS, TOMATENREIS], pantry: [] };

@@ -2,7 +2,7 @@ import { ref, type Ref } from "vue";
 import { request } from "../api/client";
 import { isUnreachable, readRecipes } from "../offline/offlineCache";
 import { removeRecipeFromCopy } from "../offline/offlinePreload";
-import { toFailure, type Failure } from "./useRecipeArchive";
+import { toFailure, type Failure } from "./failure";
 import type { Recipe } from "./types";
 
 export type RecipeDetail = {

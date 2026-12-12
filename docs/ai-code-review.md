@@ -61,7 +61,7 @@ Schwere: hoch, mittel, niedrig.
 
 | Nr | Fund | Ort | Bewertung | Schwere | Begründung | Folge |
 | --- | --- | --- | --- | --- | --- | --- |
-| Q1 | Composable `useRecipeArchive()` wird von keiner Seite genutzt; das Archiv lädt `useArchiveMatching` | `useRecipeArchive.ts:36` | echt | mittel | Seine Tests zählen in der [Rückverfolgbarkeit](testing.md#rückverfolgbarkeit) für US-05, prüfen aber nicht den laufenden Code. | [#184](https://github.com/NeloBorcram/Jausi/issues/184) |
+| Q1 | Composable `useRecipeArchive()` wird von keiner Seite genutzt; das Archiv lädt `useArchiveMatching` | `useRecipeArchive.ts:36` | echt | mittel | Seine Tests zählten in der [Rückverfolgbarkeit](testing.md#rückverfolgbarkeit) für US-05, prüften aber nicht den laufenden Code. | behoben (#184) |
 | Q2 | Ungenutzte Methoden `contains` und `existsByAccountIdAndIngredientId` | `IngredientCatalog.java:72`, `PantryItemRepository.java:12` | echt | niedrig | Weder Code noch Tests rufen sie auf. | behoben ([#184](https://github.com/NeloBorcram/Jausi/issues/184)) |
 | Q3 | Archiv wird in SQL sortiert und danach in Java neu sortiert | `RecipeRepository.java:16`, `RecipeService.java:52` | echt | niedrig | Doppelte Arbeit; der Methodenname verspricht eine Reihenfolge, die nicht gilt. | [#184](https://github.com/NeloBorcram/Jausi/issues/184) |
 
@@ -71,7 +71,7 @@ Schwere: hoch, mittel, niedrig.
 | --- | --- | --- | --- | --- | --- | --- |
 | D1 | Rezeptseite lädt dasselbe Rezept zweimal | `RecipePage.vue:47`, `useRecipeDetail.ts:33`, `useMatching.ts:91` | echt | niedrig | Zwei gleiche Anfragen; offline zwei getrennte Ausweichpfade für dieselben Daten. | [#184](https://github.com/NeloBorcram/Jausi/issues/184) |
 | D2 | Formular doppelt in Anlegen- und Bearbeiten-Seite | `RecipeCreatePage.vue:45`, `RecipeEditPage.vue:86` | echt | niedrig | Rund 80 gleiche Zeilen; eine Änderung muss zweimal erfolgen. | [#185](https://github.com/NeloBorcram/Jausi/issues/185) |
-| D3 | Fehlerumwandlung doppelt, mit überflüssiger Prüfung `kind === "offline"` | `useRecipeArchive.ts:14`, `usePantry.ts:67` | echt | niedrig | `isUnreachable` deckt „offline“ bereits ab. | [#184](https://github.com/NeloBorcram/Jausi/issues/184) |
+| D3 | Fehlerumwandlung doppelt, mit überflüssiger Prüfung `kind === "offline"` | `failure.ts:10`, `usePantry.ts:67` | echt | niedrig | `isUnreachable` deckt „offline“ bereits ab. | [#184](https://github.com/NeloBorcram/Jausi/issues/184) |
 | D4 | Längengrenzen von E-Mail und Passwort doppelt | `AccountController.java:40`, `:104`, `:158` | echt | niedrig | Konstanten und Annotationen getrennt gepflegt; Werte können auseinanderlaufen. | [#184](https://github.com/NeloBorcram/Jausi/issues/184) |
 | D5 | Filter „nur vollständige“ baut künstliche Matching-Ergebnisse | `useMatching.ts:148` | echt | niedrig | Ein direkter Filter auf `missingCount === 0` genügt. | [#184](https://github.com/NeloBorcram/Jausi/issues/184) |
 | D6 | Sitzungsprüfung im Rezeptformular mit vier verzahnten Zuständen | `useRecipeForm.ts:90`, `:222`, `:293` | echt | mittel | Schwer nachvollziehbar; ein eigenes Composable mit Zustandsdiagramm würde helfen. | [#185](https://github.com/NeloBorcram/Jausi/issues/185) |

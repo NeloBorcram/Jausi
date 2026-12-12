@@ -4,7 +4,6 @@ import { resetSession, useSession } from "../account/useSession";
 import { useArchiveMatching, useRecipeMatching } from "../matching/useMatching";
 import { usePantry } from "../pantry/usePantry";
 import { EIERREIS, TOMATENREIS, apiError, ok } from "../recipes/testData";
-import { useRecipeArchive } from "../recipes/useRecipeArchive";
 import { useRecipeDetail } from "../recipes/useRecipeDetail";
 import {
   MAX_COPY_AGE_MS,
@@ -90,7 +89,7 @@ afterEach(() => {
 /** Fills the copy through the composables, then changes the server state. */
 async function loadOnline(): Promise<void> {
   await usePantry().load();
-  await useRecipeArchive().load();
+  await useArchiveMatching().load();
 }
 
 describe("US-30 AK 1 proxy errors 502, 503, 504 mean the server is unreachable", () => {
@@ -112,10 +111,13 @@ describe("US-30 AK 1 proxy errors 502, 503, 504 mean the server is unreachable",
       });
 
       it("archive shows the copy", async () => {
-        const archive = useRecipeArchive();
+        const archive = useArchiveMatching();
         await archive.load();
 
-        expect(archive.recipes.value).toEqual([EIERREIS, TOMATENREIS]);
+        expect(archive.items.value.map((m) => m.recipe)).toEqual([
+          EIERREIS,
+          TOMATENREIS,
+        ]);
         expect(archive.failure.value).toBeNull();
         expect(archive.offlineSince.value).toEqual(LOAD_TIME);
       });
@@ -154,7 +156,7 @@ describe("US-30 AK 1 proxy errors 502, 503, 504 mean the server is unreachable",
       await loadOnline();
       status = code;
       const pantry = usePantry();
-      const archive = useRecipeArchive();
+      const archive = useArchiveMatching();
       const detail = useRecipeDetail(7);
       const matching = useArchiveMatching();
 
@@ -167,7 +169,7 @@ describe("US-30 AK 1 proxy errors 502, 503, 504 mean the server is unreachable",
 
       expect(pantry.items.value).toEqual([]);
       expect(pantry.offlineSince.value).toBeNull();
-      expect(archive.recipes.value).toEqual([]);
+      expect(archive.items.value.map((m) => m.recipe)).toEqual([]);
       expect(archive.offlineSince.value).toBeNull();
       expect(detail.recipe.value).toBeNull();
       expect(detail.offlineSince.value).toBeNull();
@@ -187,13 +189,13 @@ describe("US-30 AK 3 the copy belongs to the signed-in person", () => {
   async function nothingShownOffline(): Promise<void> {
     status = "offline";
     const pantry = usePantry();
-    const archive = useRecipeArchive();
+    const archive = useArchiveMatching();
     const matching = useArchiveMatching();
     await Promise.all([pantry.load(), archive.load(), matching.load()]);
 
     expect(pantry.items.value).toEqual([]);
     expect(pantry.failure.value).toEqual({ kind: "offline" });
-    expect(archive.recipes.value).toEqual([]);
+    expect(archive.items.value.map((m) => m.recipe)).toEqual([]);
     expect(archive.failure.value).toEqual({ kind: "offline" });
     expect(matching.items.value).toEqual([]);
     expect(matching.failure.value).toEqual({ kind: "offline" });
@@ -265,20 +267,23 @@ describe("US-30 the copy expires after 7 days", () => {
   it("a copy of 7 days minus a minute is still shown", async () => {
     setNow(new Date(LOAD_TIME.getTime() + 7 * DAY - MINUTE));
     const pantry = usePantry();
-    const archive = useRecipeArchive();
+    const archive = useArchiveMatching();
 
     await Promise.all([pantry.load(), archive.load()]);
 
     expect(pantry.items.value).toEqual([REIS, TOMATE]);
     expect(pantry.offlineSince.value).toEqual(LOAD_TIME);
-    expect(archive.recipes.value).toEqual([EIERREIS, TOMATENREIS]);
+    expect(archive.items.value.map((m) => m.recipe)).toEqual([
+      EIERREIS,
+      TOMATENREIS,
+    ]);
     expect(readPantry()).not.toBeNull();
   });
 
   it("a copy older than 7 days is not shown by pantry, archive, detail and matching", async () => {
     setNow(new Date(LOAD_TIME.getTime() + 7 * DAY + MINUTE));
     const pantry = usePantry();
-    const archive = useRecipeArchive();
+    const archive = useArchiveMatching();
     const detail = useRecipeDetail(7);
     const matching = useArchiveMatching();
     const single = useRecipeMatching(7);
@@ -294,7 +299,7 @@ describe("US-30 the copy expires after 7 days", () => {
     expect(pantry.items.value).toEqual([]);
     expect(pantry.failure.value).toEqual({ kind: "offline" });
     expect(pantry.offlineSince.value).toBeNull();
-    expect(archive.recipes.value).toEqual([]);
+    expect(archive.items.value.map((m) => m.recipe)).toEqual([]);
     expect(archive.failure.value).toEqual({ kind: "offline" });
     expect(detail.recipe.value).toBeNull();
     expect(detail.failure.value).toEqual({ kind: "offline" });

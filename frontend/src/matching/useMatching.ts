@@ -7,7 +7,7 @@ import {
   savePantry,
   saveRecipes,
 } from "../offline/offlineCache";
-import { toFailure, type Failure } from "../recipes/useRecipeArchive";
+import { toFailure, type Failure } from "../recipes/failure";
 import { i18n } from "../i18n";
 import { sortRecipesByName } from "../recipes/recipeOrder";
 import { computeMatching, filterFullyMatching } from "./matching";
