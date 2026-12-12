@@ -227,16 +227,18 @@ test("offline: no hint appears and nothing breaks", async ({
   page,
   context,
 }) => {
-  const input = await openPantry(page);
-  await input.fill("Quark");
-  await expect(
-    page.getByRole("option", { name: "Topfen, auch Quark" }),
-  ).toBeVisible();
+  // Offline the pantry is read-only: the ingredient field cannot be used, so no text can be
+  // typed and no suggestion with a hint can be asked for. What counts: no hint, no new error.
+  await openPantry(page);
   await context.setOffline(true);
-  await input.fill("Quar");
   await expect(page.getByText("Offline").first()).toBeVisible();
+  await expect(
+    page.getByRole("combobox", { name: de.ingredients.label }),
+  ).toHaveCount(0);
+  await expect(page.locator(".synonym-hint")).toHaveCount(0);
   await expect(page.getByText(/auch Quark|· Quark/)).toHaveCount(0);
-  await expect(page.getByRole("option", { name: /auch|also/ })).toHaveCount(0);
+  await expect(page.getByRole("option")).toHaveCount(0);
+  await expect(page.getByRole("alert")).toHaveCount(0);
 });
 
 test("choosing takes over only the catalog name", async ({ page }) => {
