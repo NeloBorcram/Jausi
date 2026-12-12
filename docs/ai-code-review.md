@@ -63,7 +63,7 @@ Schwere: hoch, mittel, niedrig.
 | --- | --- | --- | --- | --- | --- | --- |
 | Q1 | Composable `useRecipeArchive()` wird von keiner Seite genutzt; das Archiv lädt `useArchiveMatching` | `useRecipeArchive.ts:36` | echt | mittel | Seine Tests zählten in der [Rückverfolgbarkeit](testing.md#rückverfolgbarkeit) für US-05, prüften aber nicht den laufenden Code. | behoben (#184) |
 | Q2 | Ungenutzte Methoden `contains` und `existsByAccountIdAndIngredientId` | `IngredientCatalog.java:72`, `PantryItemRepository.java:12` | echt | niedrig | Weder Code noch Tests rufen sie auf. | behoben ([#184](https://github.com/NeloBorcram/Jausi/issues/184)) |
-| Q3 | Archiv wird in SQL sortiert und danach in Java neu sortiert | `RecipeRepository.java:16`, `RecipeService.java:52` | echt | niedrig | Doppelte Arbeit; der Methodenname verspricht eine Reihenfolge, die nicht gilt. | [#184](https://github.com/NeloBorcram/Jausi/issues/184) |
+| Q3 | Archiv wird in SQL sortiert und danach in Java neu sortiert | `RecipeRepository.java:16`, `RecipeService.java:52` | echt | niedrig | Doppelte Arbeit; der Methodenname verspricht eine Reihenfolge, die nicht gilt. | behoben ([#184](https://github.com/NeloBorcram/Jausi/issues/184)) |
 
 ### 5. Unnötige Komplexität und Duplikate
 

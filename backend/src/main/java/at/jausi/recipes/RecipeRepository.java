@@ -11,9 +11,9 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface RecipeRepository extends JpaRepository<Recipe, Long> {
-    /** The archive with all ingredient lines in one query (no N+1), ordered by normalized name. */
+    /** The archive with all ingredient lines in one query (no N+1), unordered: RecipeService sorts once, with the German collator. */
     @EntityGraph(attributePaths = "ingredients")
-    List<Recipe> findByAccountIdOrderByNormalizedNameAsc(Long accountId);
+    List<Recipe> findByAccountId(Long accountId);
 
     Optional<Recipe> findByIdAndAccountId(Long id, Long accountId);
 
