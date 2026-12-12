@@ -96,6 +96,7 @@
   "ingredients": {
     "label": "Zutat",
     "notInCatalog": "Zutat nicht im Katalog",
+    "alsoKnownAs": ", auch {synonym}",
     "added": "{name} hinzugefügt"
   },
   "avatar": {

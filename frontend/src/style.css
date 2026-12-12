@@ -623,6 +623,18 @@ button:disabled {
   background: var(--violet);
   color: #fff;
 }
+/* Synonym hint "· Quark" (#197): one piece, wraps as a whole below the name. */
+.ingredient-suggestions .synonym-hint {
+  display: inline-block;
+  color: var(--text-muted);
+}
+/* Rest of the accessible name (", auch Quark"): not shown, but read; inline so that no space is added. */
+.ingredient-suggestions .synonym-name-rest {
+  font-size: 0;
+}
+.ingredient-suggestions li.active .synonym-hint {
+  color: #fff;
+}
 .ingredient-hint:empty {
   display: none;
 }

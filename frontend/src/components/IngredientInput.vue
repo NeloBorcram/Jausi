@@ -98,6 +98,23 @@ function optionId(ingredient: Ingredient): string {
   return `${id}-option-${ingredient.id}`;
 }
 
+/**
+ * Rest of the name for screen readers ("Topfen" + ", auch Quark"): the option then reads
+ * "Topfen, auch Quark", and the dot of the visible hint is not read out.
+ */
+function hiddenName(ingredient: Ingredient): string {
+  return t("ingredients.alsoKnownAs", { synonym: ingredient.matchedSynonym });
+}
+
+/** Visible hint beside the catalog name, e.g. "· Quark" (#197). */
+function hasHint(ingredient: Ingredient): boolean {
+  return Boolean(ingredient.matchedSynonym);
+}
+
+function hintText(ingredient: Ingredient): string {
+  return `· ${ingredient.matchedSynonym}`;
+}
+
 function enter(): void {
   const kept = unsaved.value;
   if (kept && query.value === kept.name) select(kept);
@@ -174,6 +191,7 @@ function onInput(event: Event): void {
       :aria-labelledby="id"
       class="ingredient-suggestions"
     >
+      <!-- prettier-ignore -->
       <li
         v-for="(ingredient, index) in suggestions"
         :id="optionId(ingredient)"
@@ -185,7 +203,7 @@ function onInput(event: Event): void {
         @mousemove="active = index"
         @click="select(ingredient)"
       >
-        {{ ingredient.name }}
+        {{ ingredient.name }}<span v-if="hasHint(ingredient)" class="synonym-name-rest">{{ hiddenName(ingredient) }}</span>{{ " " }}<span v-if="hasHint(ingredient)" class="synonym-hint" aria-hidden="true">{{ hintText(ingredient) }}</span>
       </li>
     </ul>
     <p v-if="unchosen" :id="errorId" role="alert">
