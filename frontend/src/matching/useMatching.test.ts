@@ -230,6 +230,35 @@ describe("US-09 missing ingredients", () => {
     expect(matching.allPresent.value).toBe(false);
   });
 
+  it("#184: takes a recipe loaded by the caller without requesting it again", async () => {
+    stored = { recipes: [EIERREIS], pantry: [REIS] };
+    const matching = useRecipeMatching(8);
+    await matching.load(
+      Promise.resolve({ data: EIERREIS, savedAt: null, failure: null }),
+    );
+
+    expect(requestMock).not.toHaveBeenCalledWith(
+      "get",
+      "/recipes/{id}",
+      expect.anything(),
+    );
+    expect(matching.matched.value?.missingIngredients).toEqual([EI]);
+  });
+
+  it("#184: a failed recipe load of the caller surfaces as failure and shows no matching", async () => {
+    const matching = useRecipeMatching(99);
+    await matching.load(
+      Promise.resolve({
+        data: null,
+        savedAt: null,
+        failure: { kind: "offline" },
+      }),
+    );
+
+    expect(matching.matched.value).toBeNull();
+    expect(matching.failure.value?.kind).toBe("offline");
+  });
+
   it("an unknown recipe id surfaces the error and shows no matching", async () => {
     const matching = useRecipeMatching(99);
     await matching.load();

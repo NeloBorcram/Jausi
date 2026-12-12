@@ -45,7 +45,9 @@ const notFound = computed(
     failure.value?.kind === "error" && failure.value.error.code === "NOT_FOUND",
 );
 async function loadAll(): Promise<void> {
-  await Promise.all([load(), matching.load()]);
+  // One request for the recipe serves both the details and the matching.
+  const recipeLoad = load();
+  await Promise.all([recipeLoad, matching.load(recipeLoad)]);
 }
 onMounted(loadAll);
 // Catalog names come in the UI language: reload them after a language switch (#180).
