@@ -1,8 +1,8 @@
 import { ref, type Ref } from "vue";
 import { request } from "../api/client";
-import { isUnreachable, readRecipes } from "../offline/offlineCache";
 import { removeRecipeFromCopy } from "../offline/offlinePreload";
 import { toFailure, type Failure } from "./failure";
+import { loadRecipe, type Loaded } from "./loadRecipe";
 import type { Recipe } from "./types";
 
 export type RecipeDetail = {
@@ -14,7 +14,8 @@ export type RecipeDetail = {
   confirmingDelete: Ref<boolean>;
   /** A deletion failed without a connection; stays until the next attempt. */
   deleteUnsent: Ref<boolean>;
-  load: () => Promise<void>;
+  /** Loads the recipe; resolves with the result so others can reuse it without a second request. */
+  load: () => Promise<Loaded<Recipe>>;
   askDelete: () => void;
   cancelDelete: () => void;
   /** Deletes after confirmation; true when the recipe is gone. */
@@ -30,24 +31,16 @@ export function useRecipeDetail(id: number): RecipeDetail {
 
   const deleteUnsent = ref(false);
 
-  async function load(): Promise<void> {
-    const result = await request("get", "/recipes/{id}", { params: { id } });
-    if (result.ok) {
-      recipe.value = result.data;
-      failure.value = null;
-      offlineSince.value = null;
-      return;
-    }
-    // Unreachable server: take the recipe from the stored archive (US-30).
-    const copy = isUnreachable(result) ? readRecipes() : null;
-    const stored = copy?.data.find((r) => r.id === id);
-    if (copy && stored) {
-      recipe.value = stored;
-      failure.value = null;
-      offlineSince.value = copy.savedAt;
+  async function load(): Promise<Loaded<Recipe>> {
+    const loaded = await loadRecipe(id);
+    if (loaded.failure) {
+      failure.value = loaded.failure;
     } else {
-      failure.value = toFailure(result);
+      recipe.value = loaded.data;
+      failure.value = null;
+      offlineSince.value = loaded.savedAt;
     }
+    return loaded;
   }
 
   function askDelete(): void {

@@ -69,7 +69,7 @@ Schwere: hoch, mittel, niedrig.
 
 | Nr | Fund | Ort | Bewertung | Schwere | Begründung | Folge |
 | --- | --- | --- | --- | --- | --- | --- |
-| D1 | Rezeptseite lädt dasselbe Rezept zweimal | `RecipePage.vue:47`, `useRecipeDetail.ts:33`, `useMatching.ts:91` | echt | niedrig | Zwei gleiche Anfragen; offline zwei getrennte Ausweichpfade für dieselben Daten. | [#184](https://github.com/NeloBorcram/Jausi/issues/184) |
+| D1 | Rezeptseite lädt dasselbe Rezept zweimal | `RecipePage.vue:47`, `useRecipeDetail.ts:33`, `useMatching.ts:91` | echt | niedrig | Zwei gleiche Anfragen; offline zwei getrennte Ausweichpfade für dieselben Daten. | behoben ([#184](https://github.com/NeloBorcram/Jausi/issues/184)) |
 | D2 | Formular doppelt in Anlegen- und Bearbeiten-Seite | `RecipeCreatePage.vue:45`, `RecipeEditPage.vue:86` | echt | niedrig | Rund 80 gleiche Zeilen; eine Änderung muss zweimal erfolgen. | [#185](https://github.com/NeloBorcram/Jausi/issues/185) |
 | D3 | Fehlerumwandlung doppelt, mit überflüssiger Prüfung `kind === "offline"` | `failure.ts:10`, `usePantry.ts:67` | echt | niedrig | `isUnreachable` deckt „offline“ bereits ab. | [#184](https://github.com/NeloBorcram/Jausi/issues/184) |
 | D4 | Längengrenzen von E-Mail und Passwort doppelt | `AccountController.java:40`, `:104`, `:158` | echt | niedrig | Konstanten und Annotationen getrennt gepflegt; Werte können auseinanderlaufen. | [#184](https://github.com/NeloBorcram/Jausi/issues/184) |

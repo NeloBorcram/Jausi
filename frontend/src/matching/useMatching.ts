@@ -7,7 +7,8 @@ import {
   savePantry,
   saveRecipes,
 } from "../offline/offlineCache";
-import { toFailure, type Failure } from "../recipes/failure";
+import type { Failure } from "../recipes/failure";
+import { failed, loadRecipe, type Loaded } from "../recipes/loadRecipe";
 import { i18n } from "../i18n";
 import { sortRecipesByName } from "../recipes/recipeOrder";
 import { computeMatching } from "./matching";
@@ -48,17 +49,9 @@ export type RecipeMatching = {
   failure: Ref<Failure | null>;
   /** Time of the local copy shown while offline; null when the data is live. */
   offlineSince: Ref<Date | null>;
-  load: () => Promise<void>;
+  /** Takes the recipe from `recipe` when the caller loads it anyway; else loads it itself. */
+  load: (recipe?: Promise<Loaded<Recipe>>) => Promise<void>;
 };
-
-/** Loaded data; savedAt is the time of the local copy used while offline, null when live. */
-type Loaded<T> =
-  | { data: T; savedAt: Date | null; failure: null }
-  | { data: null; savedAt: null; failure: Failure };
-
-function failed(result: Parameters<typeof toFailure>[0]): Loaded<never> {
-  return { data: null, savedAt: null, failure: toFailure(result) };
-}
 
 /** Loads the pantry as a set of ingredient IDs; offline from the local copy (US-30). */
 async function loadPantry(): Promise<Loaded<Set<number>>> {
@@ -86,16 +79,6 @@ async function loadRecipes(): Promise<Loaded<Recipe[]>> {
   const copy = isUnreachable(result) ? readRecipes() : null;
   if (copy === null) return failed(result);
   return { data: copy.data, savedAt: copy.savedAt, failure: null };
-}
-
-/** Loads one recipe; offline from the stored archive (US-30). */
-async function loadRecipe(id: number): Promise<Loaded<Recipe>> {
-  const result = await request("get", "/recipes/{id}", { params: { id } });
-  if (result.ok) return { data: result.data, savedAt: null, failure: null };
-  const copy = isUnreachable(result) ? readRecipes() : null;
-  const stored = copy?.data.find((recipe) => recipe.id === id);
-  if (!copy || !stored) return failed(result);
-  return { data: stored, savedAt: copy.savedAt, failure: null };
 }
 
 /** The older time of the copies used; null when all data is live. */
@@ -196,8 +179,11 @@ export function useRecipeMatching(id: number): RecipeMatching {
   const offlineSince = ref<Date | null>(null);
   const allPresent = computed(() => matched.value?.missingCount === 0);
 
-  async function load(): Promise<void> {
-    const [recipe, pantry] = await Promise.all([loadRecipe(id), loadPantry()]);
+  async function load(source?: Promise<Loaded<Recipe>>): Promise<void> {
+    const [recipe, pantry] = await Promise.all([
+      source ?? loadRecipe(id),
+      loadPantry(),
+    ]);
     if (recipe.failure) {
       failure.value = recipe.failure;
       return;

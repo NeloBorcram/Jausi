@@ -60,3 +60,24 @@ test("US-08 AK 3: no fully matching recipe shows a hint", async ({ page }) => {
   await expect(page.getByText(NO_FULL_MATCH)).toBeVisible();
   await expect(page.getByRole("link", { name: "Eierreis" })).toHaveCount(0);
 });
+
+test("#184: the recipe page loads the recipe once and still shows the matching", async ({
+  page,
+}) => {
+  await register(page, uniqueEmail());
+  await fillPantry(page, ["Reis"]);
+  await createRecipe(page, "Eierreis", ["Reis", "Ei"]);
+
+  const loads: string[] = [];
+  page.on("request", (request) => {
+    const { pathname } = new URL(request.url());
+    if (request.method() === "GET" && /^\/api\/recipes\/\d+$/.test(pathname))
+      loads.push(pathname);
+  });
+  await page.goto("/recipes");
+  await page.getByRole("link", { name: "Eierreis" }).click();
+
+  await expect(page.getByRole("heading", { name: "Eierreis" })).toBeVisible();
+  await expect(page.getByText("1 Zutat fehlt")).toBeVisible();
+  expect(loads).toHaveLength(1);
+});
