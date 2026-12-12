@@ -280,7 +280,7 @@ export interface paths {
     };
     /**
      * Ingredient suggestions from the catalog
-     * @description Ingredients whose name in the requested language contains the search text or one of whose synonyms in that language starts with it or has a later word starting with it, case-insensitive, ranked by the best matching term: the exact term first, then terms starting with the text, then terms with a later word starting with it, then all other matches; within each group alphabetical by name. Every match is returned once, always with its catalog name, never the synonym. Without or with an empty search text the whole catalog is returned, sorted alphabetically. An empty list makes the web app show "ingredient not in catalog".
+     * @description Ingredients whose name in the requested language contains the search text or one of whose synonyms in that language starts with it or has a later word starting with it, case-insensitive, ranked by the best matching term: the exact term first, then terms starting with the text, then terms with a later word starting with it, then all other matches; within each group alphabetical by name. Every match is returned once, always with its catalog name. A match found only through a synonym, whose catalog name does not contain the search text, also carries that synonym in matchedSynonym (the best ranked one). Without or with an empty search text the whole catalog is returned, sorted alphabetically. An empty list makes the web app show "ingredient not in catalog".
      */
     get: {
       parameters: {
@@ -691,6 +691,8 @@ export interface components {
       id: number;
       /** @description Catalog name in the requested language (Accept-Language) */
       name: string;
+      /** @description Only for a suggestion found through a synonym in the requested language whose catalog name does not contain the search text: that synonym in catalog spelling (the best ranked one). Absent otherwise, never null, and always absent without a search text. */
+      matchedSynonym?: string;
     };
     PantryItem: {
       ingredientId: number;
