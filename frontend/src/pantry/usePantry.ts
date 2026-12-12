@@ -1,15 +1,14 @@
 import { computed, onScopeDispose, ref, watch, type Ref } from "vue";
-import { request, type ApiError, type ApiResult } from "../api/client";
+import { request, type ApiResult } from "../api/client";
 import type { components } from "../api/schema";
 import { isUnreachable, readPantry, savePantry } from "../offline/offlineCache";
 import { writesBlocked } from "../offline/offlineStatus";
+import { toFailure, type Failure } from "../recipes/failure";
 
 /** Pantry page logic (US-01 to US-03). */
 export type PantryItem = components["schemas"]["PantryItem"];
 
-/** Failed request, translated with errorText() from ../i18n. */
-export type PantryFailure =
-  { kind: "offline" } | { kind: "error"; error: ApiError };
+export type PantryFailure = Failure;
 
 /** A change that failed without a connection; its message stays until the next attempt. */
 export type UnsentChange = {
@@ -65,11 +64,7 @@ export function usePantry(options: PantryOptions = {}): Pantry {
   const offlineSince = ref<Date | null>(null);
 
   function fail(result: Extract<ApiResult<unknown>, { ok: false }>): void {
-    // A proxy error counts as no connection (US-30).
-    failure.value =
-      result.kind === "offline" || isUnreachable(result)
-        ? { kind: "offline" }
-        : { kind: "error", error: result.error };
+    failure.value = toFailure(result);
   }
 
   const unsent = ref<UnsentChange | null>(null);
