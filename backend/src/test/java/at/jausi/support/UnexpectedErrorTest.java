@@ -52,7 +52,7 @@ class UnexpectedErrorTest {
     @Test
     void unexpectedExceptionAnswers500InTheContractFormat() throws Exception {
         ApiClient client = TestAccount.register(port).client();
-        doThrow(new RuntimeException(SECRET)).when(catalog).suggest(any());
+        doThrow(new RuntimeException(SECRET)).when(catalog).suggestWithHints(any());
 
         assertInternalError(getIngredients(client, "application/json"));
     }
@@ -60,7 +60,7 @@ class UnexpectedErrorTest {
     @Test
     void unexpectedExceptionAnswersJsonEvenWhenTheClientAcceptsHtmlFirst() throws Exception {
         ApiClient client = TestAccount.register(port).client();
-        doThrow(new RuntimeException(SECRET)).when(catalog).suggest(any());
+        doThrow(new RuntimeException(SECRET)).when(catalog).suggestWithHints(any());
 
         assertInternalError(getIngredients(client, "text/html, application/json"));
     }
