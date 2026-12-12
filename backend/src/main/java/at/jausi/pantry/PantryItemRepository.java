@@ -9,8 +9,6 @@ import org.springframework.data.repository.query.Param;
 public interface PantryItemRepository extends JpaRepository<PantryItem, PantryItemId> {
     List<PantryItem> findByAccountId(Long accountId);
 
-    boolean existsByAccountIdAndIngredientId(Long accountId, Long ingredientId);
-
     /** Idempotent insert: a concurrent add of the same ingredient neither fails nor stores it twice. */
     @Modifying
     @Query(value = "insert into pantry_item (account_id, ingredient_id) values (:accountId, :ingredientId) "
