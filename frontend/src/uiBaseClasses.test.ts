@@ -139,3 +139,17 @@ describe(".filter-pills", () => {
     expect(rule(".filter-pills__pill")).toMatch(/min-height:44px/);
   });
 });
+
+describe("button layout utilities", () => {
+  it(".ui-actions stacks with 12 px gap", () => {
+    const body = rule(".ui-actions");
+    expect(body).toContain("display:flex");
+    expect(body).toContain("gap:12px");
+  });
+  it(".ui-btn--block is full width under 480 px only", () => {
+    expect(rule(".ui-btn--block")).toContain("width:100%");
+    expect(css.replace(/\s+/g, "")).toMatch(
+      /@media\(min-width:480px\)\{[^@]*\.ui-btn--block\{[^}]*width:auto/,
+    );
+  });
+});

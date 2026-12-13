@@ -28,7 +28,7 @@ describe("HeroCard markup", () => {
     expect(html).toMatch(/<h1[^>]*>\s*slot-title\s*<\/h1>/);
   });
 
-  it.each(["subtitle", "chip", "medallion", "actions"])(
+  it.each(["subtitle", "chip", "medallion", "actions", "corner"])(
     "renders the %s slot",
     async (slot) => {
       const html = await render({ tone: "green", variant: "detail" }, [
@@ -53,7 +53,35 @@ describe("HeroCard markup", () => {
   );
 });
 
+describe("HeroCard medallion and corner", () => {
+  it("renders no medallion unless the slot is given (detail)", async () => {
+    const html = await render({ tone: "violet", variant: "detail" });
+    expect(html).not.toContain("hero-card__medallion");
+    expect(html).not.toContain("hero-card--has-medallion");
+  });
+  it("marks the medallion and the corner", async () => {
+    const html = await render({ tone: "violet", variant: "text" }, [
+      "title",
+      "medallion",
+      "corner",
+    ]);
+    expect(html).toContain("hero-card--has-medallion");
+    expect(html).toContain("hero-card__corner");
+  });
+});
+
 describe("HeroCard css", () => {
+  it("reserves title space only beside a right medallion", () => {
+    expect(css).toMatch(
+      /hero-card--has-medallion[^{]*hero-card__title\{[^}]*padding-right:92px/,
+    );
+    expect(css).not.toMatch(/\.hero-card__title\{[^}]*padding-right/);
+  });
+  it("moves the medallion above the title under 340 px for every variant", () => {
+    expect(css).toMatch(
+      /max-width:339\.98px\)\{[^@]*hero-card__medallion\{[^}]*position:static/,
+    );
+  });
   it("uses the violet gradient", () => {
     expect(css).toMatch(
       /hero-card--violet\{[^}]*#4a3470[^}]*#6b4c9a[^}]*#7d5aae/,
