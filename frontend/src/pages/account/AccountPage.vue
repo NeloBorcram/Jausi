@@ -333,8 +333,13 @@ async function confirmDeletion(): Promise<void> {
   background: none;
   text-align: left;
 }
-.row {
-  color: var(--text);
+/* Links look like the buttons next to them: same edge, size and weight. */
+a.row {
+  box-sizing: border-box;
+  padding: 0 var(--space-3);
+  color: var(--violet-dark);
+  font-size: 1rem;
+  font-weight: 600;
   text-decoration: none;
 }
 .settings .row + .row,
