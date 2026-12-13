@@ -183,6 +183,26 @@ describe("pantry: adding (US-01)", () => {
     expect(pantry.failure.value).toBeNull();
   });
 
+  it("AK 1: sorts the added item in the language of the interface", async () => {
+    i18n.global.locale.value = "en";
+    const compare = vi.spyOn(String.prototype, "localeCompare");
+    try {
+      stored = [REIS];
+      const pantry = usePantry();
+      await pantry.load();
+
+      await pantry.add(TOMATE);
+
+      // The fake server sorts without a language; only the pantry passes one.
+      const languages = compare.mock.calls.map((call) => call[1]);
+      expect(languages).toContain("en");
+      expect(languages).not.toContain("de");
+    } finally {
+      compare.mockRestore();
+      i18n.global.locale.value = "de";
+    }
+  });
+
   it("AK 1: keeps the list alphabetical when adding", async () => {
     stored = [REIS, TOMATE];
     const pantry = usePantry();

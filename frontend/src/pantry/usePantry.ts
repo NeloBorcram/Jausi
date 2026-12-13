@@ -1,6 +1,7 @@
 import { computed, onScopeDispose, ref, watch, type Ref } from "vue";
 import { request, type ApiResult } from "../api/client";
 import type { components } from "../api/schema";
+import { i18n } from "../i18n";
 import { savePantry } from "../offline/offlineCache";
 import { writesBlocked } from "../offline/offlineStatus";
 import { toFailure, type Failure } from "../recipes/failure";
@@ -54,7 +55,7 @@ export type PantryOptions = {
 };
 
 function byName(a: PantryItem, b: PantryItem): number {
-  return a.name.localeCompare(b.name, "de");
+  return a.name.localeCompare(b.name, i18n.global.locale.value);
 }
 
 export function usePantry(options: PantryOptions = {}): Pantry {
