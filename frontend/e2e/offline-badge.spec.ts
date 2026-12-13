@@ -8,6 +8,7 @@ import {
   PASSWORD,
   register,
   uniqueEmail,
+  openEditPage,
 } from "./helpers";
 
 // US-30: the compact offline badge in the header (UX findings B6, B7, B9).
@@ -192,7 +193,7 @@ test("greyed-out save and delete buttons say why", async ({
     page.getByRole("heading", { name: "Reisgericht", level: 1 }),
   ).toBeVisible();
 
-  await page.getByRole("link", { name: "Zutaten bearbeiten" }).click();
+  await openEditPage(page);
   await expect(save).toBeEnabled();
   await context.setOffline(true);
   await expect(save).toBeDisabled();

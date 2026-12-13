@@ -260,9 +260,7 @@ test("recipe: back link, 'Bearbeiten' as action, separated destructive 'Löschen
 
   await expect(headerBack(page, "Rezepte")).toBeVisible();
 
-  const edit = page
-    .getByRole("link", { name: "Zutaten bearbeiten" })
-    .or(page.getByRole("button", { name: "Bearbeiten" }));
+  const edit = page.getByRole("button", { name: "Zutaten bearbeiten" });
   const remove = page.getByRole("button", { name: "Löschen" });
   await expect(edit).toBeVisible();
   await expect(remove).toHaveClass(/destructive/);

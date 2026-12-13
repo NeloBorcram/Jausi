@@ -8,7 +8,7 @@ import {
 } from "./helpers";
 
 // Issue #241 step 1: the recipe page as three cards (head, ingredients, preparation).
-// Editing still leads to /recipes/:id/edit; deleting stays at the bottom.
+// Editing opens the section in place (step 2); deleting stays at the bottom.
 
 const MIN_TARGET_PX = 44;
 const STEPS = "Reis kochen.\n\n  Paprika schneiden.  \nAlles mischen.";
@@ -125,14 +125,14 @@ test("head card: everything at hand shows 'alles da', no missing pill", async ({
 test("ingredients card: header with icon, title and ghost 'Bearbeiten', pill, rows", async ({
   page,
 }) => {
-  const path = await prepare(page);
+  await prepare(page);
   const card = page.getByRole("region", { name: "Zutaten" });
   await expect(card.locator("svg[aria-hidden='true']").first()).toBeVisible();
   await expect(
     card.getByText("2 Zutaten fehlen", { exact: true }),
   ).toBeVisible();
 
-  const edit = card.getByRole("link", { name: "Zutaten bearbeiten" });
+  const edit = card.getByRole("button", { name: "Zutaten bearbeiten" });
   await expect(edit).toHaveText("Bearbeiten");
   expect((await box(edit)).height).toBeGreaterThanOrEqual(MIN_TARGET_PX);
   // Ghost: no filled background.
@@ -186,14 +186,17 @@ test("ingredients card: header with icon, title and ghost 'Bearbeiten', pill, ro
   expect(await bg(ei), "missing row tinted").not.toBe("rgba(0, 0, 0, 0)");
   expect(await bg(reis), "present row plain").toBe("rgba(0, 0, 0, 0)");
 
+  // Editing opens the section in place, no navigation (#241 step 2).
+  const url = page.url();
   await edit.click();
-  await expect(page).toHaveURL(`${path}/edit`);
+  await expect(page).toHaveURL(url);
+  await expect(card.getByRole("button", { name: "Speichern" })).toBeVisible();
 });
 
 test("preparation card: numbered steps with round 32 px badges, trimmed, no empty steps", async ({
   page,
 }) => {
-  const path = await prepare(page);
+  await prepare(page);
   const card = page.getByRole("region", { name: "Zubereitung" });
   await expect(steps(page)).toHaveText([
     /Reis kochen\./,
@@ -211,11 +214,14 @@ test("preparation card: numbered steps with round 32 px badges, trimmed, no empt
       await badge.evaluate((el) => getComputedStyle(el).borderTopLeftRadius),
     ).toMatch(/^(50%|16px|999px|9999px)$/);
   }
-  const edit = card.getByRole("link", { name: "Zubereitung bearbeiten" });
+  const edit = card.getByRole("button", { name: "Zubereitung bearbeiten" });
   await expect(edit).toHaveText("Bearbeiten");
   expect((await box(edit)).height).toBeGreaterThanOrEqual(MIN_TARGET_PX);
+  // Editing opens the section in place, no navigation (#241 step 2).
+  const url = page.url();
   await edit.click();
-  await expect(page).toHaveURL(`${path}/edit`);
+  await expect(page).toHaveURL(url);
+  await expect(card.getByRole("button", { name: "Speichern" })).toBeVisible();
 });
 
 test("English: texts come from the language file", async ({ page }) => {
@@ -236,12 +242,12 @@ test("English: texts come from the language file", async ({ page }) => {
       .getByText("2 missing", { exact: true }),
   ).toBeVisible();
   await expect(page.getByText("missing", { exact: true })).toHaveCount(2);
-  await expect(page.getByRole("link", { name: "Edit ingredients" })).toHaveText(
-    "Edit",
-  );
-  await expect(page.getByRole("link", { name: "Edit preparation" })).toHaveText(
-    "Edit",
-  );
+  await expect(
+    page.getByRole("button", { name: "Edit ingredients" }),
+  ).toHaveText("Edit");
+  await expect(
+    page.getByRole("button", { name: "Edit preparation" }),
+  ).toHaveText("Edit");
 });
 
 for (const width of [320, 360, 390]) {

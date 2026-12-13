@@ -5,6 +5,7 @@ import {
   PASSWORD,
   register,
   uniqueEmail,
+  openEditPage,
 } from "./helpers";
 
 // #171: after login the copy of archive and pantry is written in the background,
@@ -211,7 +212,7 @@ test("#171: an edited recipe name is in the copy without reopening the archive",
   await prepareWithCopy(page, ["Tomatenreis"]);
 
   await page.getByRole("link", { name: "Tomatenreis" }).click();
-  await page.getByRole("link", { name: "Zutaten bearbeiten" }).click();
+  await openEditPage(page);
   await page
     .getByLabel("Name", { exact: true })
     .fill("Tomatenreis mit Kräutern");

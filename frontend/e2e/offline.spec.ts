@@ -121,7 +121,7 @@ test("US-30 AK 2: changes are not possible offline", async ({
     page.getByRole("heading", { name: "Tomatenreis", level: 1 }),
   ).toBeVisible();
   await expect(
-    page.getByRole("link", { name: "Zutaten bearbeiten" }),
+    page.getByRole("button", { name: "Zutaten bearbeiten" }),
   ).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Löschen" })).toHaveCount(0);
 });

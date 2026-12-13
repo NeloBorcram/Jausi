@@ -95,7 +95,7 @@ for (const width of [360, 1280]) {
       const recipe = await prepare(page);
       await page.goto(recipe);
       await expectRoundButton(
-        page.getByRole("link", { name: "Zutaten bearbeiten" }),
+        page.getByRole("button", { name: "Zutaten bearbeiten" }),
         "Bearbeiten",
       );
       await expectRoundButton(

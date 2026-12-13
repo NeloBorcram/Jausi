@@ -1,5 +1,11 @@
 import { expect, test } from "@playwright/test";
-import { addIngredient, register, uniqueEmail, headerBack } from "./helpers";
+import {
+  addIngredient,
+  register,
+  uniqueEmail,
+  headerBack,
+  openEditPage,
+} from "./helpers";
 
 test("create, view, edit and delete a recipe (US-04, US-05, US-06, US-19)", async ({
   page,
@@ -40,7 +46,7 @@ test("create, view, edit and delete a recipe (US-04, US-05, US-06, US-19)", asyn
   await expect(page.getByRole("link", { name: "Tomatenreis" })).toBeVisible();
 
   await page.getByRole("link", { name: "Tomatenreis" }).click();
-  await page.getByRole("link", { name: "Zutaten bearbeiten" }).click();
+  await openEditPage(page);
   await page
     .getByLabel("Name", { exact: true })
     .fill("Tomatenreis mit Kräutern");
