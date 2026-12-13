@@ -39,6 +39,35 @@
   --z-header: 30;
   --radius-card: 14px;
   --shadow-card: 0 1px 2px rgb(48 33 61 / 6%), 0 8px 24px rgb(74 50 112 / 12%);
+  /* Design basis (brand round). Names are distinct from the tokens above. */
+  --color-violet: #6b4c9a;
+  --color-violet-dark: #4a3270;
+  --color-violet-light: #7d5aae;
+  --color-violet-deep: #4a3470;
+  --color-green: #3f6b12;
+  --color-green-light: #88c13f;
+  --color-green-dark: #2f5a0c;
+  --color-green-mid: #5a8a22;
+  --color-orange: #8a3f0c;
+  --color-orange-bg: #ffe4d0;
+  --color-orange-tile: #fff0e4;
+  --color-yellow: #ffd95a;
+  --color-red: #b42318;
+  --color-red-bg: #fdecea;
+  --color-card-border: #e3d9ee;
+  --color-page: #faf7ef;
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 20px;
+  --space-4px: 4px;
+  --space-8px: 8px;
+  --space-12px: 12px;
+  --space-16px: 16px;
+  --space-24px: 24px;
+  /* prettier-ignore */
+  --shadow-ui-card: 0 2px 10px rgba(107,76,154,.14);
+  /* prettier-ignore */
+  --shadow-hero: 0 8px 24px rgba(74,52,112,.25);
   font-family: system-ui, sans-serif;
   font-size: 100%;
   line-height: 1.5;
@@ -859,6 +888,209 @@ section.recipe-card {
 .notice.gone {
   visibility: hidden;
 }
+
+/* Design basis: shared classes of the brand round. Prefix ui- where .card/.tile are taken
+   by scoped page styles. No page uses these yet. */
+.ui-card {
+  background: #fff;
+  border: 1px solid var(--color-card-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-ui-card);
+}
+.btn-primary,
+.btn-secondary,
+.btn-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8px);
+  min-height: 48px;
+  margin: 0;
+  padding: 0 var(--space-24px);
+  border-radius: 999px;
+  font: inherit;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+}
+.btn-primary {
+  min-height: 48px;
+  border: 1.5px solid transparent;
+  border-radius: 999px;
+  background: linear-gradient(
+    135deg,
+    var(--color-violet),
+    var(--color-violet-dark)
+  );
+  color: #fff;
+  font-weight: 800;
+}
+.btn-primary:hover:not(:disabled) {
+  background: linear-gradient(
+    135deg,
+    var(--color-violet-dark),
+    var(--color-violet-dark)
+  );
+}
+.btn-secondary {
+  min-height: 48px;
+  border: 1.5px solid var(--color-violet);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--color-violet-dark);
+}
+.btn-secondary:hover:not(:disabled) {
+  background: #f6effb;
+}
+.btn-danger {
+  min-height: 48px;
+  border: 1.5px solid var(--color-red);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--color-red);
+}
+.btn-danger:hover:not(:disabled) {
+  background: var(--color-red-bg);
+}
+.btn-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: #f1e9f7;
+  color: var(--color-violet);
+  cursor: pointer;
+}
+.btn-icon:hover:not(:disabled) {
+  background: #e6d9f1;
+}
+.ui-tile {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-sm);
+  background: #f1e9f7;
+  color: var(--color-violet);
+}
+.ui-tile--sm {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+}
+.ui-tile--violet {
+  background: #f1e9f7;
+  color: var(--color-violet);
+}
+.ui-tile--green {
+  background: #eaf3dc;
+  color: var(--color-green);
+}
+.ui-tile--orange {
+  background: var(--color-orange-tile);
+  color: var(--color-orange);
+}
+.ui-tile--red {
+  background: var(--color-red-bg);
+  color: var(--color-red);
+}
+.state-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-12px);
+  padding: var(--space-24px) var(--space-16px);
+  border: 1px solid var(--color-card-border);
+  border-radius: var(--radius-md);
+  background: #fff;
+  box-shadow: var(--shadow-ui-card);
+  text-align: center;
+}
+.state-card__figure {
+  width: 96px;
+  height: 96px;
+  object-fit: contain;
+}
+.filter-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.filter-pills__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8px);
+  min-height: 44px;
+  margin: 0;
+  padding: 0 var(--space-8px) 0 var(--space-16px);
+  border: 1.5px solid #cdbfe0;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--color-violet-dark);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.filter-pills__pill:hover:not(:disabled) {
+  background: #f6effb;
+}
+.filter-pills__pill[aria-pressed="true"] {
+  border-color: var(--color-violet);
+  background: var(--color-violet);
+  color: #fff;
+}
+.filter-pills__pill[aria-pressed="true"]:hover:not(:disabled) {
+  background: var(--color-violet-dark);
+}
+.filter-pills__count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 var(--space-4px);
+  border-radius: 999px;
+  background: #f1e9f7;
+  font-size: 14px;
+  font-weight: 800;
+}
+.filter-pills__pill[aria-pressed="true"] .filter-pills__count {
+  background: var(--color-yellow);
+  color: var(--color-violet-dark);
+}
+
+/* Button layout: stacked full-width buttons on phones, side by side from 480 px. */
+.ui-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12px);
+}
+.ui-btn--block {
+  width: 100%;
+}
+@media (min-width: 480px) {
+  .ui-actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .ui-btn--block {
+    width: auto;
+  }
+}
+
 /* Legal pages (mockup 175): gradient hero, overlapping cards, accordion below 800 px. */
 :root {
   --legal-ink: #4a3470;
