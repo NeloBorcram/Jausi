@@ -183,18 +183,18 @@ for (const { path, kind } of PAGES) {
         }
       });
 
-      test("the stand chip exists only on the privacy page", async ({
-        page,
-      }) => {
+      test("the stand chip is shown once, in the hero", async ({ page }) => {
         await open(page, path, lang);
         const chip = hero(page).locator(".legal-stand");
-        if (path === "/privacy") {
-          await expect(chip).toHaveText(STAND[lang]);
-          const fg = await chip.evaluate((el) => getComputedStyle(el).color);
-          expect(fg).toBe("rgb(255, 255, 255)");
-        } else {
-          await expect(chip).toHaveCount(0);
-        }
+        await expect(page.locator(".legal-stand")).toHaveCount(1);
+        await expect(chip).toBeVisible();
+        await expect(chip).toHaveText(STAND[lang]);
+        const fg = await chip.evaluate((el) => getComputedStyle(el).color);
+        expect(fg).toBe("rgb(255, 255, 255)");
+        const body = (await page.locator("body").innerText()).split(
+          "03.12.2026",
+        );
+        expect(body.length - 1).toBe(1);
       });
 
       test("cards overlap the hero by 24 px and are 12 px apart", async ({
@@ -345,10 +345,9 @@ for (const lang of ["de", "en"] as const) {
   });
 }
 
-test("/imprint has no glance card and no invented date", async ({ page }) => {
+test("/imprint has no glance card", async ({ page }) => {
   await open(page, "/imprint", "de");
   await expect(page.locator(".legal-glance")).toHaveCount(0);
-  await expect(page.locator(".legal-stand")).toHaveCount(0);
 });
 
 for (const { path } of PAGES) {
