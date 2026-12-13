@@ -8,7 +8,7 @@ import {
   ref,
   watch,
 } from "vue";
-import { useRouter } from "vue-router";
+import { RouterLink, useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { useAccountDeletion } from "../../account/useAccountDeletion";
 import WriteAlert from "../../components/WriteAlert.vue";
@@ -178,6 +178,15 @@ async function confirmDeletion(): Promise<void> {
       </button>
     </section>
 
+    <nav class="surface legal-links" :aria-label="t('nav.legal')">
+      <RouterLink class="row" :to="{ name: 'privacy' }">{{
+        t("nav.privacy")
+      }}</RouterLink>
+      <RouterLink class="row" :to="{ name: 'imprint' }">{{
+        t("nav.imprint")
+      }}</RouterLink>
+    </nav>
+
     <section class="danger">
       <button
         type="button"
@@ -324,7 +333,17 @@ async function confirmDeletion(): Promise<void> {
   background: none;
   text-align: left;
 }
-.settings .row + .row {
+/* Links look like the buttons next to them: same edge, size and weight. */
+a.row {
+  box-sizing: border-box;
+  padding: 0 var(--space-3);
+  color: var(--violet-dark);
+  font-size: 1rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.settings .row + .row,
+.legal-links .row + .row {
   border-top: 1px solid var(--border);
 }
 .danger {

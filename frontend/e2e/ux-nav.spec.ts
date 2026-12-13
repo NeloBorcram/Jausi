@@ -197,7 +197,7 @@ test.describe("phone 360 x 740", () => {
     expect(b.y + b.height).toBeLessThanOrEqual(bar.y + 0.5);
   });
 
-  test("signed in: the footer with the legal links stays on the app pages (#173)", async ({
+  test("signed in: no footer on the app pages, the legal links live in the account menu", async ({
     page,
   }) => {
     await register(page, uniqueEmail());
@@ -205,13 +205,7 @@ test.describe("phone 360 x 740", () => {
       await page.goto(path);
       await expect(account(page)).toBeVisible();
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-      await expect(page.getByRole("contentinfo"), path).toBeVisible();
-      for (const name of ["Datenschutz", "Impressum"]) {
-        await expect(
-          page.getByRole("contentinfo").getByRole("link", { name }),
-          path,
-        ).toBeVisible();
-      }
+      await expect(page.getByRole("contentinfo"), path).toHaveCount(0);
     }
   });
 

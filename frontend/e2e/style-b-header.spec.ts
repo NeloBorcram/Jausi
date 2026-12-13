@@ -134,16 +134,16 @@ test.describe("back button", () => {
       await expect(header(page).getByText("‹"), path).toHaveCount(0);
     }
     await register(page, uniqueEmail());
-    for (const path of [
-      "/pantry",
-      "/recipes",
-      "/account",
-      "/privacy",
-      "/imprint",
-    ]) {
+    for (const path of ["/pantry", "/recipes", "/account"]) {
       await page.goto(path);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await expect(header(page).getByText("‹"), path).toHaveCount(0);
+    }
+    // Signed in, the legal pages have no footer; the way back is "‹ Konto".
+    for (const path of ["/privacy", "/imprint"]) {
+      await page.goto(path);
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      await expect(header(page).getByText("‹"), path).toHaveCount(1);
     }
   });
 
