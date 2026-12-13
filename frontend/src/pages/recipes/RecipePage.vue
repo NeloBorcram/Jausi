@@ -252,6 +252,7 @@ async function remove(): Promise<void> {
 <style scoped>
 /* Head card (#241): violet gradient, figure in a medallion at the top right. */
 .recipe-head {
+  container-type: inline-size;
   position: relative;
   margin: 30px 0 var(--space-3);
   padding: 18px var(--space-3) var(--space-3);
@@ -301,6 +302,7 @@ async function remove(): Promise<void> {
 }
 /* Cards for ingredients and preparation. */
 .card {
+  container-type: inline-size;
   margin: var(--space-3) 0;
   padding: var(--space-2) 20px var(--space-3);
   border: 1px solid var(--border);
@@ -396,8 +398,8 @@ async function remove(): Promise<void> {
 .quantity,
 .ingredient-name {
   min-width: 0;
-  overflow-wrap: anywhere;
-  hyphens: auto;
+  overflow-wrap: break-word;
+  hyphens: manual;
 }
 .quantity {
   color: var(--violet);
@@ -426,14 +428,18 @@ async function remove(): Promise<void> {
 }
 .step-number {
   display: grid;
-  flex: none;
+  flex: 0 0 32px;
   place-items: center;
+  box-sizing: border-box;
   width: 32px;
   height: 32px;
+  overflow: hidden;
   border-radius: 50%;
   background: var(--violet);
   color: #fff;
+  font-size: 1rem;
   font-weight: 800;
+  line-height: 1;
 }
 .step-text {
   flex: 1;
@@ -471,6 +477,32 @@ async function remove(): Promise<void> {
 @media (max-width: 359px) {
   .card {
     padding-inline: var(--space-3);
+  }
+}
+/* Large text on a narrow card (container width in em of the card's own text size, so it
+   follows the text size): stack the quantity below the name, smaller head title. */
+@container (max-width: 12em) {
+  .ingredients li {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 0;
+  }
+  .ingredients .ingredient-name {
+    grid-row: 1;
+    grid-column: 1;
+  }
+  .ingredients .mark {
+    grid-row: 1;
+    grid-column: 2;
+  }
+  .ingredients .quantity {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+  .recipe-head h1 {
+    margin: 32px 0 0;
+    font-size: 1rem;
+    overflow-wrap: break-word;
+    hyphens: manual;
   }
 }
 </style>
