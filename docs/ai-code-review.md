@@ -89,6 +89,22 @@ Schwere: hoch, mittel, niedrig.
 | BCrypt innerhalb der Transaktion bei der Registrierung | irrelevant | kurze Blockade, kein Fehler |
 | Login-Sperre aufwendig zu warten | irrelevant | bewusst akzeptiert; Tests sichern sie |
 
+### 7. Durchgang Duplikate (13.12.2026)
+
+Geprüft wurden Backend, Frontend, Tests, `scripts/` und `infra/`; zuerst nur lesend, danach bereinigt. Der Durchgang ersetzt nicht die Checkliste oben, sondern vertieft Punkt 5.
+
+| Fund | Bewertung | Folge |
+| --- | --- | --- |
+| Konstanten und Rundung der Wartezeit doppelt in Login-Sperre und Registrierungsgrenze | echt, niedrig | gemeinsame Klasse `RateLimits` |
+| Vorrat laden mit Offline-Kopie in drei Stellen | echt, niedrig | `loadPantry()` |
+| Vier Backend-Tests bauten HTTP-Anfragen von Hand, obwohl `ApiClient` den Header kann | echt, niedrig | ersetzt, `MutableClock` nach `support/` |
+| E2E-Helfer (`xsrf`, `createRecipe`, `mainNav`, `waitForServiceWorker`) in bis zu neun Specs kopiert | echt, niedrig | nach `helpers.ts` |
+| Formular-Limits als feste Zahlen in den Vorlagen; `FIGURES.name` ungenutzt; Visually-hidden-CSS mehrfach | echt, niedrig | Konstanten, Feld entfernt, globale Klasse |
+| Sortierung je Schicht anders (Datenbank, Java-Collator, `localeCompare`); der Vorrat sortierte nach dem Hinzufügen fest deutsch | echt, niedrig | Vorrat behoben; Rest akzeptiert, weil Rezeptnamen freier Text sind und die Unterschiede klein bleiben |
+| Gleiche Texte unter mehreren i18n-Schlüsseln; Login- und Registrierungsseite ähnlich | irrelevant | bewusst akzeptiert |
+
+Tests wurden dabei nicht abgeschwächt: Verschoben wurden nur Hilfsfunktionen, die Prüfungen blieben gleich.
+
 ## Zusammenfassung
 
 | Bewertung | Anzahl |
