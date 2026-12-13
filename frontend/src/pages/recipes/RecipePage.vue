@@ -564,7 +564,6 @@ async function remove(): Promise<void> {
   }
   .ghost-edit {
     padding: 0 10px;
-    font-size: 0.875rem;
   }
 }
 @media (max-width: 359px) {
