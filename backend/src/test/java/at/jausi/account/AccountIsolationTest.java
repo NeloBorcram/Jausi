@@ -1,14 +1,16 @@
 package at.jausi.account;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import at.jausi.support.ApiResponse;
 import at.jausi.support.ApiTest;
 import at.jausi.support.TwoAccounts;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.web.server.LocalServerPort;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
-/** NFR-06 "a second account sees nothing", applied to the session; template for pantry and recipes. */
+/**
+ * NFR-06 "a second account sees nothing", applied to the session; template for pantry and recipes.
+ */
 @ApiTest
 class AccountIsolationTest {
     @LocalServerPort int port;

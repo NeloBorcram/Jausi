@@ -86,7 +86,7 @@ describe("login page notice", () => {
     const html = await render(LoginPage, "/login");
 
     expect(html).toContain(
-      '<p role="status">Abmelden hat nicht geklappt. Du wurdest auf diesem Gerät trotzdem abgemeldet.</p>',
+      '<p role="status" class="auth-notice">Abmelden hat nicht geklappt. Du wurdest auf diesem Gerät trotzdem abgemeldet.</p>',
     );
     expect(takeNotice(), "shown once").toBeNull();
   });
@@ -96,6 +96,6 @@ describe("login page notice", () => {
     const expired = await render(LoginPage, "/login?expired=1");
 
     expect(plain).not.toContain('role="status"');
-    expect(expired).toContain('role="status"');
+    expect(expired).toContain('role="status" class="auth-notice"');
   });
 });

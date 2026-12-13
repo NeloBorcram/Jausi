@@ -1,5 +1,8 @@
 package at.jausi.account;
 
+import static at.jausi.support.TestAccount.credentials;
+import static org.assertj.core.api.Assertions.assertThat;
+
 import at.jausi.support.ApiClient;
 import at.jausi.support.ApiResponse;
 import at.jausi.support.ApiTest;
@@ -8,9 +11,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.jdbc.core.JdbcTemplate;
-
-import static at.jausi.support.TestAccount.credentials;
-import static org.assertj.core.api.Assertions.assertThat;
 
 /** US-24 AK 2 to AK 4: POST, GET and DELETE /api/session (issue #26). */
 @ApiTest
@@ -23,8 +23,11 @@ class SessionTest {
         TestAccount account = TestAccount.register(port);
         ApiClient device = new ApiClient(port);
 
-        ApiResponse login = device.post("/api/session",
-            credentials("  " + account.email().toUpperCase() + " ", account.password()));
+        ApiResponse login =
+                device.post(
+                        "/api/session",
+                        credentials(
+                                "  " + account.email().toUpperCase() + " ", account.password()));
 
         assertThat(login.status()).as(login.toString()).isEqualTo(200);
         assertThat(login.json().path("email").asString("")).isEqualTo(account.email());
@@ -37,24 +40,31 @@ class SessionTest {
     @Test
     void sessionCookieIsHttpOnlyAndSameSiteLax() {
         TestAccount account = TestAccount.register(port);
-        ApiResponse login = new ApiClient(port).post("/api/session",
-            credentials(account.email(), account.password()));
+        ApiResponse login =
+                new ApiClient(port)
+                        .post("/api/session", credentials(account.email(), account.password()));
 
         assertThat(login.status()).as(login.toString()).isEqualTo(200);
-        assertThat(login.nonCsrfSetCookies()).isNotEmpty().allSatisfy(cookie -> {
-            assertThat(cookie).containsIgnoringCase("HttpOnly");
-            assertThat(cookie).containsIgnoringCase("SameSite=Lax");
-        });
+        assertThat(login.nonCsrfSetCookies())
+                .isNotEmpty()
+                .allSatisfy(cookie -> {
+                    assertThat(cookie).containsIgnoringCase("HttpOnly");
+                    assertThat(cookie).containsIgnoringCase("SameSite=Lax");
+                });
     }
 
     @Test
     void wrongPasswordAndUnknownEmailFailIdenticallyWithoutRevealingWhich() {
         TestAccount account = TestAccount.register(port);
 
-        ApiResponse wrongPassword = new ApiClient(port).post("/api/session",
-            credentials(account.email(), "wrong-password"));
-        ApiResponse unknownEmail = new ApiClient(port).post("/api/session",
-            credentials(TestAccount.uniqueEmail(), account.password()));
+        ApiResponse wrongPassword =
+                new ApiClient(port)
+                        .post("/api/session", credentials(account.email(), "wrong-password"));
+        ApiResponse unknownEmail =
+                new ApiClient(port)
+                        .post(
+                                "/api/session",
+                                credentials(TestAccount.uniqueEmail(), account.password()));
 
         for (ApiResponse response : new ApiResponse[] {wrongPassword, unknownEmail}) {
             assertThat(response.status()).as(response.toString()).isEqualTo(401);
@@ -96,7 +106,8 @@ class SessionTest {
         assertThat(replay.status()).as("old session cookie after logout").isEqualTo(401);
         assertThat(replay.errorCode()).isEqualTo("UNAUTHENTICATED");
         assertThat(account.client().get("/api/session").status())
-            .as("other device stays logged in").isEqualTo(200);
+                .as("other device stays logged in")
+                .isEqualTo(200);
     }
 
     @Test
@@ -110,8 +121,11 @@ class SessionTest {
         assertThat(logout.status()).as(logout.toString()).isEqualTo(204);
         // The web app sends only what the cookie holds; it does not fetch a token first.
         assertThat(tab.cookies()).as("CSRF cookie after logout").containsKey(ApiClient.CSRF_COOKIE);
-        assertThat(tab.cookies().get(ApiClient.CSRF_COOKIE)).as("token is renewed").isNotEqualTo(oldToken);
-        ApiResponse login = tab.post("/api/session", credentials(account.email(), account.password()));
+        assertThat(tab.cookies().get(ApiClient.CSRF_COOKIE))
+                .as("token is renewed")
+                .isNotEqualTo(oldToken);
+        ApiResponse login =
+                tab.post("/api/session", credentials(account.email(), account.password()));
         assertThat(login.status()).as(login.toString()).isEqualTo(200);
     }
 
@@ -129,11 +143,13 @@ class SessionTest {
         account.loginOnNewDevice(port);
 
         // Spring Session JDBC: sessions survive restarts; principal_name is the normalized e-mail.
-        assertThat(jdbc.queryForList(
-            "select max_inactive_interval from spring_session where principal_name = ?",
-            Integer.class, account.email()))
-            .as("one row per session (registration and login)")
-            .hasSize(2)
-            .containsOnly(30 * 60);
+        assertThat(
+                        jdbc.queryForList(
+                                "select max_inactive_interval from spring_session where principal_name = ?",
+                                Integer.class,
+                                account.email()))
+                .as("one row per session (registration and login)")
+                .hasSize(2)
+                .containsOnly(30 * 60);
     }
 }

@@ -1,5 +1,8 @@
 package at.jausi.account;
 
+import static at.jausi.support.TestAccount.credentials;
+import static org.assertj.core.api.Assertions.assertThat;
+
 import at.jausi.support.ApiClient;
 import at.jausi.support.ApiResponse;
 import at.jausi.support.ApiTest;
@@ -11,9 +14,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.jdbc.core.JdbcTemplate;
 
-import static at.jausi.support.TestAccount.credentials;
-import static org.assertj.core.api.Assertions.assertThat;
-
 /** Issue #34: e-mail up to 254 characters, password up to 64 characters and 72 bytes (UTF-8). */
 @ApiTest
 class AccountLimitsTest {
@@ -21,10 +21,13 @@ class AccountLimitsTest {
     @Autowired JdbcTemplate jdbc;
     @Autowired AccountRepository accounts;
 
-    /** Unique, valid address of exactly {@code length} characters (local part 64, labels up to 63). */
+    /**
+     * Unique, valid address of exactly {@code length} characters (local part 64, labels up to 63).
+     */
     private static String emailOfLength(int length) {
         String local = (UUID.randomUUID().toString().replace("-", "") + "a".repeat(32));
-        String domain = "b".repeat(63) + "." + "c".repeat(63) + "." + "d".repeat(length - 197) + ".org";
+        String domain =
+                "b".repeat(63) + "." + "c".repeat(63) + "." + "d".repeat(length - 197) + ".org";
         String email = local + "@" + domain;
         assertThat(email).hasSize(length);
         return email;
@@ -41,26 +44,29 @@ class AccountLimitsTest {
     }
 
     private long sessions(String email) {
-        return jdbc.queryForObject("select count(*) from spring_session where principal_name = ?",
-            Long.class, email);
+        return jdbc.queryForObject(
+                "select count(*) from spring_session where principal_name = ?", Long.class, email);
     }
 
     @Test
     void emailWith254CharactersWorksFromRegistrationToAccountDeletion() {
         String email = emailOfLength(254);
         ApiClient first = new ApiClient(port);
-        ApiResponse registration = first.post("/api/account", credentials(email, TestAccount.DEFAULT_PASSWORD));
+        ApiResponse registration =
+                first.post("/api/account", credentials(email, TestAccount.DEFAULT_PASSWORD));
         assertThat(registration.status()).as(registration.toString()).isEqualTo(201);
         assertThat(registration.json().path("email").asString("")).isEqualTo(email);
         assertThat(accounts.findByEmail(email)).isPresent();
 
         ApiClient device = new ApiClient(port);
-        ApiResponse login = device.post("/api/session", credentials(email, TestAccount.DEFAULT_PASSWORD));
+        ApiResponse login =
+                device.post("/api/session", credentials(email, TestAccount.DEFAULT_PASSWORD));
         assertThat(login.status()).as(login.toString()).isEqualTo(200);
         assertThat(device.get("/api/session").status()).isEqualTo(200);
         assertThat(sessions(email)).as("registration and login session stored").isEqualTo(2);
 
-        ApiResponse deletion = first.delete("/api/account", Map.of("password", TestAccount.DEFAULT_PASSWORD));
+        ApiResponse deletion =
+                first.delete("/api/account", Map.of("password", TestAccount.DEFAULT_PASSWORD));
         assertThat(deletion.status()).as(deletion.toString()).isEqualTo(204);
         assertThat(accounts.findByEmail(email)).isEmpty();
         assertThat(sessions(email)).as("sessions removed with the account").isZero();
@@ -118,7 +124,8 @@ class AccountLimitsTest {
         String email = TestAccount.uniqueEmail();
         ApiResponse registration = register(email, exact);
         assertThat(registration.status()).as(registration.toString()).isEqualTo(201);
-        assertThat(new ApiClient(port).post("/api/session", credentials(email, exact)).status()).isEqualTo(200);
+        assertThat(new ApiClient(port).post("/api/session", credentials(email, exact)).status())
+                .isEqualTo(200);
 
         assertTooLong(register(TestAccount.uniqueEmail(), exact + "a"), "password"); // 73 bytes
     }
@@ -128,8 +135,9 @@ class AccountLimitsTest {
         TestAccount account = TestAccount.register(port);
 
         for (String password : new String[] {"p".repeat(65), "p".repeat(100_000), "ä".repeat(40)}) {
-            ApiResponse response = new ApiClient(port).post("/api/session",
-                credentials(account.email(), password));
+            ApiResponse response =
+                    new ApiClient(port)
+                            .post("/api/session", credentials(account.email(), password));
             assertThat(response.status()).as(response.toString()).isEqualTo(401);
             assertThat(response.errorCode()).isEqualTo("LOGIN_FAILED");
         }

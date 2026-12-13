@@ -19,14 +19,20 @@ class IngredientController {
     @GetMapping("/api/ingredients")
     List<IngredientResponse> search(@RequestParam(required = false) String search) {
         Language language = Language.current();
-        return catalog.suggestWithHints(search).stream().map(s -> IngredientResponse.of(s, language)).toList();
+        return catalog.suggestWithHints(search).stream()
+                .map(s -> IngredientResponse.of(s, language))
+                .toList();
     }
 
     /** Schema Ingredient of api/openapi.yaml; keeps the contract independent of the entity. */
-    record IngredientResponse(long id, String name, @JsonInclude(JsonInclude.Include.NON_NULL) String matchedSynonym) {
+    record IngredientResponse(
+            long id,
+            String name,
+            @JsonInclude(JsonInclude.Include.NON_NULL) String matchedSynonym) {
         static IngredientResponse of(IngredientCatalog.Suggestion suggestion, Language language) {
             Ingredient ingredient = suggestion.ingredient();
-            return new IngredientResponse(ingredient.getId(), ingredient.getName(language), suggestion.matchedSynonym());
+            return new IngredientResponse(
+                    ingredient.getId(), ingredient.getName(language), suggestion.matchedSynonym());
         }
     }
 }

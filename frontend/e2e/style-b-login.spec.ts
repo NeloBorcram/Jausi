@@ -656,3 +656,40 @@ for (const path of PATHS) {
     }
   });
 }
+
+// The expired-session hint sits in the 960 px column but belongs to the centred welcome block:
+// it must line up with the card at every width, not hang at the left edge on wide screens.
+test("expired-session hint is centred on the card on wide and narrow screens", async ({
+  page,
+}) => {
+  for (const viewport of [
+    { width: 1280, height: 800 },
+    { width: 360, height: 740 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await page.goto("/login?expired=1");
+    const hint = page
+      .getByRole("status")
+      .filter({ hasText: "Du wurdest abgemeldet" });
+    await expect(hint).toBeVisible();
+    const where = `at ${viewport.width} px`;
+    const box = (await hint.boundingBox())!;
+    const card = (await page.locator("main form").boundingBox())!;
+    const heading = (await h1(page).boundingBox())!;
+    const centre = (b: { x: number; width: number }) => b.x + b.width / 2;
+    expect(
+      await hint.evaluate((el) => getComputedStyle(el).textAlign),
+      `text-align ${where}`,
+    ).toBe("center");
+    expect(box.width, `width ${where}`).toBeLessThanOrEqual(card.width + 1);
+    expect(
+      Math.abs(centre(box) - centre(card)),
+      `centre of card ${where}`,
+    ).toBeLessThanOrEqual(1);
+    expect(
+      Math.abs(centre(box) - centre(heading)),
+      `centre of heading ${where}`,
+    ).toBeLessThanOrEqual(1);
+    await noHorizontalScroll(page);
+  }
+});

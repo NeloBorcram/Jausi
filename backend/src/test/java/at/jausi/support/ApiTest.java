@@ -9,12 +9,11 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 
 /**
- * Full application on a random port with PostgreSQL from Testcontainers.
- * All API tests share this configuration, so Spring reuses one context.
+ * Full application on a random port with PostgreSQL from Testcontainers. All API tests share this
+ * configuration, so Spring reuses one context.
  */
 @Target(ElementType.TYPE)
 @Retention(RetentionPolicy.RUNTIME)
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @Import(TestcontainersConfiguration.class)
-public @interface ApiTest {
-}
+public @interface ApiTest {}

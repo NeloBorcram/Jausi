@@ -7,8 +7,8 @@ import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
 /**
- * Language of catalog names in API responses (ADR-0006), chosen by the Accept-Language header:
- * the first entry with a supported primary tag wins, quality values are ignored, default German.
+ * Language of catalog names in API responses (ADR-0006), chosen by the Accept-Language header: the
+ * first entry with a supported primary tag wins, quality values are ignored, default German.
  */
 public enum Language {
     DE(Locale.GERMAN),

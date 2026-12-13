@@ -23,7 +23,7 @@ public record ApiResponse(int status, HttpHeaders headers, String body) {
     public boolean hasFieldError(String field, String reason) {
         for (JsonNode entry : json().path("error").path("fields")) {
             if (field.equals(entry.path("field").asString(""))
-                && reason.equals(entry.path("reason").asString(""))) {
+                    && reason.equals(entry.path("reason").asString(""))) {
                 return true;
             }
         }
@@ -33,15 +33,16 @@ public record ApiResponse(int status, HttpHeaders headers, String body) {
     /** The raw Set-Cookie header for the named cookie, if the response sets it. */
     public Optional<String> setCookie(String name) {
         return headers.allValues("set-cookie").stream()
-            .filter(header -> header.startsWith(name + "="))
-            .findFirst();
+                .filter(header -> header.startsWith(name + "="))
+                .findFirst();
     }
 
     /** Raw Set-Cookie headers of all cookies except the CSRF cookie. */
     public java.util.List<String> nonCsrfSetCookies() {
         return headers.allValues("set-cookie").stream()
-            .filter(header -> !header.toUpperCase(Locale.ROOT).startsWith(ApiClient.CSRF_COOKIE + "="))
-            .toList();
+                .filter(header ->
+                        !header.toUpperCase(Locale.ROOT).startsWith(ApiClient.CSRF_COOKIE + "="))
+                .toList();
     }
 
     @Override

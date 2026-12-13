@@ -17,7 +17,6 @@ import jakarta.validation.constraints.Size;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import org.slf4j.Logger;
-import tools.jackson.databind.JsonNode;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataAccessException;
 import org.springframework.http.HttpStatus;
@@ -33,13 +32,15 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import tools.jackson.databind.JsonNode;
 
 /** /api/account and /api/session per api/openapi.yaml (US-23, US-24, US-26). */
 @RestController
 @RequestMapping("/api")
 class AccountController {
     private static final Logger LOG = LoggerFactory.getLogger(AccountController.class);
-    // Single source of the limits; the annotations below and the login checks use them (api/openapi.yaml: Credentials).
+    // Single source of the limits; the annotations below and the login checks use them
+    // (api/openapi.yaml: Credentials).
     private static final int MAX_PASSWORD_BYTES = 72;
     private static final int MAX_PASSWORD_LENGTH = 64;
     private static final int MIN_PASSWORD_LENGTH = 8;
@@ -50,7 +51,10 @@ class AccountController {
     private final SessionLogin sessionLogin;
     private final LoginAttempts loginAttempts;
 
-    AccountController(AccountService accountService, CurrentAccount currentAccount, SessionLogin sessionLogin,
+    AccountController(
+            AccountService accountService,
+            CurrentAccount currentAccount,
+            SessionLogin sessionLogin,
             LoginAttempts loginAttempts) {
         this.loginAttempts = loginAttempts;
         this.accountService = accountService;
@@ -60,7 +64,9 @@ class AccountController {
 
     @PostMapping("/account")
     @ResponseStatus(HttpStatus.CREATED)
-    AccountResponse register(@Valid @RequestBody Credentials credentials, HttpServletRequest request,
+    AccountResponse register(
+            @Valid @RequestBody Credentials credentials,
+            HttpServletRequest request,
             HttpServletResponse response) {
         Account account = accountService.register(credentials.email(), credentials.password());
         sessionLogin.login(account.getEmail(), credentials.password(), request, response);
@@ -68,7 +74,9 @@ class AccountController {
     }
 
     @DeleteMapping("/account")
-    ResponseEntity<?> delete(@Valid @RequestBody PasswordConfirmation confirmation, HttpServletRequest request,
+    ResponseEntity<?> delete(
+            @Valid @RequestBody PasswordConfirmation confirmation,
+            HttpServletRequest request,
             HttpServletResponse response) {
         Account account = currentAccount.get();
         long retryAfter = loginAttempts.tryAcquireDeletion(account.getId());
@@ -88,7 +96,8 @@ class AccountController {
         try {
             accountService.endSessions(account.getEmail());
         } catch (RuntimeException exception) {
-            // The account is gone; sessions bound to its id are useless, so the request still succeeds.
+            // The account is gone; sessions bound to its id are useless, so the request still
+            // succeeds.
             LOG.warn("Ending the sessions of a deleted account failed", exception);
         }
         sessionLogin.logout(request, response);
@@ -113,17 +122,23 @@ class AccountController {
     }
 
     @PostMapping("/session")
-    ResponseEntity<?> login(@RequestBody Credentials credentials, HttpServletRequest request,
+    ResponseEntity<?> login(
+            @RequestBody Credentials credentials,
+            HttpServletRequest request,
             HttpServletResponse response) {
         String email = credentials.email();
         String password = credentials.password();
-        if (email == null || email.length() > MAX_EMAIL_LENGTH || Input.hasControlCharacters(email)) {
-            // Never an account; do not keep state for it and do not call the authentication manager.
+        if (email == null
+                || email.length() > MAX_EMAIL_LENGTH
+                || Input.hasControlCharacters(email)) {
+            // Never an account; do not keep state for it and do not call the authentication
+            // manager.
             throw loginFailed();
         }
         // BCrypt only accepts 72 bytes; longer passwords can never be correct (see Credentials).
         // No password is checked, so the attempt is not counted.
-        if (password == null || password.length() > MAX_PASSWORD_BYTES
+        if (password == null
+                || password.length() > MAX_PASSWORD_BYTES
                 || password.getBytes(StandardCharsets.UTF_8).length > MAX_PASSWORD_BYTES) {
             throw loginFailed();
         }
@@ -140,7 +155,8 @@ class AccountController {
         } catch (AuthenticationServiceException | DataAccessException exception) {
             // Not a wrong password (e.g. the database is down): do not count it, answer 500.
             loginAttempts.cancel(email, ip);
-            // No cause attached: Spring Security would find the AuthenticationException in the cause
+            // No cause attached: Spring Security would find the AuthenticationException in the
+            // cause
             // chain and answer 401 instead.
             LOG.error("Authentication unavailable", exception);
             throw new IllegalStateException("Authentication is unavailable");
@@ -150,7 +166,8 @@ class AccountController {
     }
 
     private static ApiException loginFailed() {
-        return new ApiException(HttpStatus.UNAUTHORIZED, "LOGIN_FAILED", "Login failed.", List.of());
+        return new ApiException(
+                HttpStatus.UNAUTHORIZED, "LOGIN_FAILED", "Login failed.", List.of());
     }
 
     @GetMapping("/session")
@@ -175,20 +192,27 @@ class AccountController {
         return ApiException.validation("password", "WRONG_PASSWORD").toResponse();
     }
 
-    /** Registration and login data; the e-mail is normalized on arrival. Validated only for registration. */
+    /**
+     * Registration and login data; the e-mail is normalized on arrival. Validated only for
+     * registration.
+     */
     record Credentials(
-        @NotBlank(message = "REQUIRED") @Email(message = "INVALID_EMAIL")
-        @Size(max = MAX_EMAIL_LENGTH, message = "TOO_LONG") String email,
-        @NotEmpty(message = "REQUIRED") @Size(min = MIN_PASSWORD_LENGTH, message = "TOO_SHORT")
-        @Size(max = MAX_PASSWORD_LENGTH, message = "TOO_LONG") @MaxUtf8Bytes(MAX_PASSWORD_BYTES) String password) {
+            @NotBlank(message = "REQUIRED")
+                    @Email(message = "INVALID_EMAIL")
+                    @Size(max = MAX_EMAIL_LENGTH, message = "TOO_LONG")
+                    String email,
+            @NotEmpty(message = "REQUIRED")
+                    @Size(min = MIN_PASSWORD_LENGTH, message = "TOO_SHORT")
+                    @Size(max = MAX_PASSWORD_LENGTH, message = "TOO_LONG")
+                    @MaxUtf8Bytes(MAX_PASSWORD_BYTES)
+                    String password) {
         Credentials {
             email = Account.normalizeEmail(email);
         }
     }
 
     record PasswordConfirmation(
-        @NotEmpty(message = "REQUIRED") @MaxUtf8Bytes(MAX_PASSWORD_BYTES) String password) {
-    }
+            @NotEmpty(message = "REQUIRED") @MaxUtf8Bytes(MAX_PASSWORD_BYTES) String password) {}
 
     record AccountResponse(String email, String avatar) {
         static AccountResponse of(Account account) {

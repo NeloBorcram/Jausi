@@ -60,7 +60,7 @@ async function submit(): Promise<void> {
 </script>
 
 <template>
-  <p v-if="notice" role="status">{{ t(notice) }}</p>
+  <p v-if="notice" role="status" class="auth-notice">{{ t(notice) }}</p>
   <div class="auth-welcome">
     <!-- Decorative: the heading below says what the page is. -->
     <img class="auth-mascot" :src="mascotUrl" alt="" width="320" height="320" />
@@ -68,7 +68,9 @@ async function submit(): Promise<void> {
     <h1 id="login-title">{{ t("pages.login.title") }}</h1>
     <p class="auth-subtitle">{{ t("pages.login.subtitle") }}</p>
   </div>
-  <p v-if="expired" role="status">{{ t("pages.login.expired") }}</p>
+  <p v-if="expired" role="status" class="auth-notice">
+    {{ t("pages.login.expired") }}
+  </p>
   <form
     class="surface auth-card"
     aria-labelledby="login-title"

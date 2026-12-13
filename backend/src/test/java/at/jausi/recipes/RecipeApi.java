@@ -1,5 +1,7 @@
 package at.jausi.recipes;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import at.jausi.support.ApiClient;
 import at.jausi.support.ApiResponse;
 import java.util.ArrayList;
@@ -8,12 +10,9 @@ import java.util.List;
 import java.util.Map;
 import tools.jackson.databind.JsonNode;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
 /** Helpers for recipe API tests: catalog lookup and request bodies as in api/openapi.yaml. */
 final class RecipeApi {
-    private RecipeApi() {
-    }
+    private RecipeApi() {}
 
     /** Real catalog id of the ingredient with exactly this name, looked up through the API. */
     static long ingredientId(ApiClient client, String name) {
@@ -37,7 +36,8 @@ final class RecipeApi {
     }
 
     /** Request body; a null argument leaves the property out entirely. */
-    static Map<String, Object> body(String name, List<Map<String, Object>> ingredients, String instructions) {
+    static Map<String, Object> body(
+            String name, List<Map<String, Object>> ingredients, String instructions) {
         Map<String, Object> body = new LinkedHashMap<>();
         if (name != null) {
             body.put("name", name);

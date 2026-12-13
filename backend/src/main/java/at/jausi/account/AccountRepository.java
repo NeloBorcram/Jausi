@@ -12,7 +12,9 @@ public interface AccountRepository extends JpaRepository<Account, Long> {
 
     boolean existsByEmail(String email);
 
-    /** Locks the account row until the transaction ends; empty if the account is already deleted. */
+    /**
+     * Locks the account row until the transaction ends; empty if the account is already deleted.
+     */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select a from Account a where a.id = :id")
     Optional<Account> findByIdForUpdate(@Param("id") Long id);

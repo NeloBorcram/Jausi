@@ -1,5 +1,8 @@
 package at.jausi.account;
 
+import static at.jausi.support.TestAccount.credentials;
+import static org.assertj.core.api.Assertions.assertThat;
+
 import at.jausi.support.ApiClient;
 import at.jausi.support.ApiResponse;
 import at.jausi.support.ApiTest;
@@ -11,12 +14,9 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
-import static at.jausi.support.TestAccount.credentials;
-import static org.assertj.core.api.Assertions.assertThat;
-
 /**
- * Issue #34: passwords of 65 to 72 characters were allowed before the limit of 64 and still work for
- * login, so the owner must still be able to delete the account with them.
+ * Issue #34: passwords of 65 to 72 characters were allowed before the limit of 64 and still work
+ * for login, so the owner must still be able to delete the account with them.
  */
 @ApiTest
 class LegacyPasswordDeletionTest {
@@ -27,8 +27,10 @@ class LegacyPasswordDeletionTest {
 
     private String insertAccountWithPassword(String password) {
         String email = TestAccount.uniqueEmail();
-        jdbc.update("insert into account (email, password_hash) values (?, ?)",
-            email, passwordEncoder.encode(password));
+        jdbc.update(
+                "insert into account (email, password_hash) values (?, ?)",
+                email,
+                passwordEncoder.encode(password));
         return email;
     }
 
@@ -39,11 +41,15 @@ class LegacyPasswordDeletionTest {
             String email = insertAccountWithPassword(password);
             ApiClient client = new ApiClient(port);
             ApiResponse login = client.post("/api/session", credentials(email, password));
-            assertThat(login.status()).as("login with %d characters: %s", length, login).isEqualTo(200);
+            assertThat(login.status())
+                    .as("login with %d characters: %s", length, login)
+                    .isEqualTo(200);
 
             ApiResponse deletion = client.delete("/api/account", Map.of("password", password));
 
-            assertThat(deletion.status()).as("deletion with %d characters: %s", length, deletion).isEqualTo(204);
+            assertThat(deletion.status())
+                    .as("deletion with %d characters: %s", length, deletion)
+                    .isEqualTo(204);
             assertThat(accounts.findByEmail(email)).isEmpty();
         }
     }
@@ -52,7 +58,8 @@ class LegacyPasswordDeletionTest {
     void deletionWithMoreThan72BytesIsStillTooLong() {
         String email = insertAccountWithPassword("q".repeat(72));
         ApiClient client = new ApiClient(port);
-        assertThat(client.post("/api/session", credentials(email, "q".repeat(72))).status()).isEqualTo(200);
+        assertThat(client.post("/api/session", credentials(email, "q".repeat(72))).status())
+                .isEqualTo(200);
 
         ApiResponse response = client.delete("/api/account", Map.of("password", "q".repeat(73)));
 

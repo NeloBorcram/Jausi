@@ -207,7 +207,7 @@ function onQuantity(ingredientId: number, event: Event): void {
   top: calc(100% + var(--space-1));
   right: 0;
   left: 0;
-  z-index: 5;
+  z-index: var(--z-sticky);
   box-shadow: var(--shadow-card);
 }
 .recipe-ingredients-search--above :deep(.ingredient-suggestions) {
