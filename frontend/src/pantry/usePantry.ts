@@ -1,9 +1,10 @@
 import { computed, onScopeDispose, ref, watch, type Ref } from "vue";
 import { request, type ApiResult } from "../api/client";
 import type { components } from "../api/schema";
-import { isUnreachable, readPantry, savePantry } from "../offline/offlineCache";
+import { savePantry } from "../offline/offlineCache";
 import { writesBlocked } from "../offline/offlineStatus";
 import { toFailure, type Failure } from "../recipes/failure";
+import { loadPantry } from "./loadPantry";
 
 /** Pantry page logic (US-01 to US-03). */
 export type PantryItem = components["schemas"]["PantryItem"];
@@ -110,23 +111,17 @@ export function usePantry(options: PantryOptions = {}): Pantry {
   }
 
   async function fetchList(): Promise<void> {
-    const result = await request("get", "/pantry");
-    if (!result.ok) {
-      // Unreachable server: show the copy of the last connection, read-only (US-30).
-      const copy = isUnreachable(result) ? readPantry() : null;
-      if (copy === null) return fail(result);
-      items.value = copy.data;
-      loaded.value = true;
-      failure.value = null;
-      offlineSince.value = copy.savedAt;
+    // Unreachable server: the copy of the last connection is shown, read-only (US-30).
+    const result = await loadPantry();
+    if (result.failure) {
+      failure.value = result.failure;
       return;
     }
     items.value = result.data;
     loaded.value = true;
     failure.value = null;
-    offlineSince.value = null;
-    savePantry(result.data, new Date());
-    settleUnsent();
+    offlineSince.value = result.savedAt;
+    if (result.savedAt === null) settleUnsent();
   }
 
   /** Changes run one after another, so a removal never overtakes an add that is still in flight. */
