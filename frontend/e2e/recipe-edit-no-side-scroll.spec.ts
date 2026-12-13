@@ -92,3 +92,65 @@ test("single-line fields: long text does not make the page scroll sideways", asy
   }));
   expect(scroll).toBeLessThanOrEqual(client);
 });
+
+const LINE_200 = "Donaudampfschifffahrtskapitaen".repeat(7).slice(0, 200);
+
+for (const width of [1280, 320]) {
+  test(`200 characters without spaces pasted into the preparation at ${width}px: no side scroll`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await prepare(page);
+    await page.getByRole("button", { name: "Zubereitung bearbeiten" }).click();
+    const field = page
+      .locator("[data-testid='preparation-card']")
+      .getByRole("textbox", { name: "Zubereitung", exact: true });
+    await field.fill(LINE_200);
+    const m = await field.evaluate((el) => ({
+      scroll: el.scrollWidth,
+      client: el.clientWidth,
+    }));
+    expect(m.scroll).toBeLessThanOrEqual(m.client);
+    const p = await page.evaluate(() => ({
+      scroll: document.documentElement.scrollWidth,
+      client: document.documentElement.clientWidth,
+    }));
+    expect(p.scroll, "page width").toBeLessThanOrEqual(p.client);
+  });
+
+  test(`recipe view with a 200 character line and a long name at ${width}px: wraps, no side scroll`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await register(page, uniqueEmail());
+    await page.goto("/recipes/new");
+    const name = LINE_200.slice(0, 100);
+    await page.getByLabel("Name", { exact: true }).fill(name);
+    await page
+      .getByRole("textbox", { name: "Zubereitung", exact: true })
+      .fill(LINE_200);
+    const input = page.getByRole("combobox", { name: "Zutat" });
+    await input.fill("Reis");
+    await page
+      .getByRole("option", { name: "Reis", exact: true })
+      .first()
+      .waitFor();
+    await input.press("Enter");
+    await page.getByRole("button", { name: "Speichern" }).click();
+    await expect(page.getByRole("heading", { name, level: 1 })).toBeVisible();
+    const p = await page.evaluate(() => ({
+      scroll: document.documentElement.scrollWidth,
+      client: document.documentElement.clientWidth,
+    }));
+    expect(p.scroll, "page width").toBeLessThanOrEqual(p.client);
+    for (const el of [
+      page.getByRole("heading", { name, level: 1 }),
+      page.locator("ol.steps .step-text").first(),
+    ]) {
+      const fits = await el.evaluate(
+        (node) => node.scrollWidth <= node.clientWidth + 1,
+      );
+      expect(fits, "text wraps inside its box").toBe(true);
+    }
+  });
+}
