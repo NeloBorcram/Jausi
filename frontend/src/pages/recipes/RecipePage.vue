@@ -12,6 +12,7 @@ import {
   useOfflineCopy,
   writesBlocked,
 } from "../../offline/offlineStatus";
+import { splitSteps } from "../../recipes/steps";
 import { useRecipeDetail } from "../../recipes/useRecipeDetail";
 
 const { t, locale } = useI18n();
@@ -55,16 +56,14 @@ watch(locale, () => void loadAll());
 // Back online: reload, so the banner and the recipe follow the connection (US-30).
 onUnmounted(onReconnect(loadAll));
 
+// The status shows only when the matching delivered a count.
+const missingCount = computed(() => matching.matched.value?.missingCount ?? 0);
+const hasStatus = computed(() => matching.matched.value?.missingCount != null);
+const allPresent = computed(() => matching.allPresent.value);
+const steps = computed(() => splitSteps(recipe.value?.instructions ?? ""));
+
 function markClass(ingredientId: number): string[] {
   return ["mark", isMissing(ingredientId) ? "mark-missing" : "mark-ok"];
-}
-
-function markText(ingredientId: number): string {
-  return t(
-    isMissing(ingredientId)
-      ? "recipes.detail.ingredientMissing"
-      : "recipes.detail.ingredientPresent",
-  );
 }
 
 function isMissing(ingredientId: number): boolean {
@@ -113,44 +112,100 @@ async function remove(): Promise<void> {
       </p>
     </template>
     <template v-if="recipe">
-      <h1>{{ recipe.name }}</h1>
-      <template v-if="matching.matched.value?.missingCount != null">
-        <p v-if="matching.allPresent.value" class="summary summary-ok">
-          {{ t("matching.allPresentSummary") }}
-        </p>
-        <p v-else class="summary summary-missing">
+      <header class="recipe-head" data-testid="recipe-head">
+        <div class="recipe-figure">
+          <img src="/jausi-mascot.png" alt="" width="68" height="68" />
+        </div>
+        <h1>{{ recipe.name }}</h1>
+        <p
+          v-if="hasStatus"
+          class="head-pill"
+          :class="{ 'head-pill-ok': allPresent }"
+        >
           {{
-            t("matching.missingSummary", {
-              count: matching.matched.value.missingCount,
-            })
+            allPresent
+              ? t("recipes.detail.headAllPresent")
+              : t("recipes.detail.headMissing", { count: missingCount })
           }}
         </p>
-      </template>
-      <div class="surface">
-        <h2>{{ t("recipes.detail.ingredients") }}</h2>
+      </header>
+      <section class="card" aria-labelledby="ingredients-title">
+        <div class="card-head">
+          <!-- Icon: shopping basket, drawn after Lucide (https://lucide.dev, ISC). -->
+          <svg class="card-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 9h18l-2 11H5zM8 9l3-5M16 9l-3-5" />
+          </svg>
+          <h2 id="ingredients-title">{{ t("recipes.detail.ingredients") }}</h2>
+          <RouterLink
+            v-if="!writesBlocked"
+            class="ghost-edit"
+            :to="toEdit"
+            :aria-label="t('recipes.detail.editIngredients')"
+          >
+            <template #default>{{ t("recipes.detail.edit") }}</template>
+          </RouterLink>
+        </div>
+        <p v-if="hasStatus && !allPresent" class="missing-pill">
+          {{ t("matching.missingSummary", { count: missingCount }) }}
+        </p>
         <ul class="ingredients">
-          <li v-for="line in recipe.ingredients" :key="line.ingredientId">
+          <li
+            v-for="line in recipe.ingredients"
+            :key="line.ingredientId"
+            :class="{
+              'row-missing': hasStatus && isMissing(line.ingredientId),
+            }"
+          >
             <span v-if="line.quantity" class="quantity">{{
               line.quantity
             }}</span>
             <span class="ingredient-name">{{ line.name }}</span>
-            <template v-if="matching.matched.value?.missingCount != null">
-              <span :class="markClass(line.ingredientId)">{{
-                markText(line.ingredientId)
-              }}</span>
+            <template v-if="hasStatus">
+              <span :class="markClass(line.ingredientId)">
+                <template v-if="isMissing(line.ingredientId)">{{
+                  t("recipes.detail.ingredientMissing")
+                }}</template>
+                <template v-else>
+                  <span aria-hidden="true">{{
+                    t("recipes.detail.ingredientPresent")
+                  }}</span>
+                  <span class="visually-hidden">{{
+                    t("recipes.detail.inPantry")
+                  }}</span>
+                </template>
+              </span>
             </template>
           </li>
         </ul>
-        <h2>{{ t("recipes.detail.instructions") }}</h2>
-        <p class="recipe-instructions">{{ recipe.instructions }}</p>
-      </div>
+      </section>
+      <section class="card" aria-labelledby="preparation-title">
+        <div class="card-head">
+          <!-- Icon: utensils, drawn after Lucide (https://lucide.dev, ISC). -->
+          <svg class="card-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <ellipse cx="8" cy="7" rx="3.5" ry="5" />
+            <path d="M8 12v9M17 3v18M14 3v5a3 3 0 0 0 6 0V3" />
+          </svg>
+          <h2 id="preparation-title">{{ t("recipes.detail.instructions") }}</h2>
+          <RouterLink
+            v-if="!writesBlocked"
+            class="ghost-edit"
+            :to="toEdit"
+            :aria-label="t('recipes.detail.editPreparation')"
+          >
+            <template #default>{{ t("recipes.detail.edit") }}</template>
+          </RouterLink>
+        </div>
+        <ol class="steps">
+          <li v-for="(step, index) in steps" :key="index">
+            <span class="step-number">{{ index + 1 }}</span>
+            <span class="step-text">{{ step }}</span>
+          </li>
+        </ol>
+      </section>
       <OfflineHint v-if="writesBlocked">
         {{ t("offline.recipeBlocked") }}
       </OfflineHint>
       <div v-else-if="!confirmingDelete" class="actions">
-        <RouterLink class="action-primary" :to="toEdit">{{
-          t("recipes.detail.edit")
-        }}</RouterLink>
         <button
           ref="deleteButton"
           type="button"
@@ -184,35 +239,133 @@ async function remove(): Promise<void> {
 </template>
 
 <style scoped>
-/* Keep the line breaks of the instructions (US-05 AK 2). */
-.recipe-instructions {
-  white-space: pre-wrap;
+/* Head card (#241): violet gradient, figure in a medallion at the top right. */
+.recipe-head {
+  position: relative;
+  margin: 30px 0 var(--space-3);
+  padding: 18px var(--space-3) var(--space-3);
+  border-radius: 16px;
+  background: linear-gradient(135deg, var(--violet), var(--violet-light));
+  color: #fff;
+  box-shadow: 0 10px 28px rgb(74 50 112 / 35%);
 }
-.summary {
+.recipe-head h1 {
+  margin: 0 76px 0 0;
+  color: #fff;
+  font-size: 1.5rem;
+  overflow-wrap: anywhere;
+}
+.recipe-figure {
+  position: absolute;
+  top: -26px;
+  right: 14px;
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  overflow: hidden;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: var(--medallion-bg);
+  box-shadow: 0 4px 12px rgb(48 33 61 / 30%);
+}
+.recipe-figure img {
+  width: 68px;
+  height: 68px;
+  object-fit: contain;
+}
+.head-pill {
   display: inline-block;
-  padding: 0.2rem 0.8rem;
-  border-radius: 1rem;
+  margin: 12px 0 0;
+  padding: 2px 12px;
+  border-radius: 999px;
+  background: var(--missing-pill-bg);
+  color: var(--missing-text);
+  font-size: 0.875rem;
   font-weight: 700;
 }
-.summary-ok {
-  background: #e3f1cc;
-  color: #2f5a0a;
+.head-pill-ok {
+  background: var(--ok-pill-bg);
+  color: var(--ok-text);
 }
-.summary-missing {
-  background: #fbe3c7;
-  color: #5a3300;
+/* Cards for ingredients and preparation. */
+.card {
+  margin: var(--space-3) 0;
+  padding: var(--space-2) 20px var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 6px 18px rgb(107 76 154 / 14%);
+}
+.card-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  color: var(--violet-dark);
+}
+.card-head h2 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 1.125rem;
+  hyphens: none;
+}
+.card-icon {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.ghost-edit {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--space-2);
+  background: none;
+  color: var(--violet-dark);
+  font-weight: 700;
+  text-decoration: underline;
+}
+.missing-pill {
+  display: inline-block;
+  margin: 0 0 var(--space-2);
+  padding: 2px 12px;
+  border-radius: 999px;
+  background: var(--missing-pill-bg);
+  color: var(--missing-text);
+  font-size: 0.875rem;
+  font-weight: 700;
 }
 .ingredients {
+  margin: 0;
   padding: 0;
   list-style: none;
 }
-/* Quantity right before the name; without a quantity the name starts at the left edge. */
+/* Fixed quantity column; without a quantity the name starts at the left edge. The tint of a
+   missing row reaches 8px beyond the list (shadows), so the text stays aligned with the card. */
 .ingredients li {
-  display: flex;
-  align-items: baseline;
-  gap: min(var(--space-2), 3vw);
-  padding: var(--space-2) 0;
-  border-bottom: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  gap: var(--space-2);
+  align-items: center;
+  min-height: 44px;
+  border-top: 1px solid var(--border);
+}
+.ingredients li:not(:has(> .quantity)) {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.ingredients li.row-missing {
+  border-top-color: transparent;
+  border-radius: 10px;
+  background: var(--missing-row-bg);
+  box-shadow:
+    -8px 0 0 var(--missing-row-bg),
+    8px 0 0 var(--missing-row-bg);
 }
 .quantity,
 .ingredient-name {
@@ -221,24 +374,47 @@ async function remove(): Promise<void> {
   hyphens: auto;
 }
 .quantity {
-  flex: 0 1 auto;
-  max-width: 40%;
-  font-weight: 700;
-}
-.ingredient-name {
-  flex: 1 1 0;
+  color: var(--violet);
+  font-weight: 800;
 }
 .mark {
-  flex: none;
-}
-.mark {
-  font-weight: 700;
+  font-weight: 800;
 }
 .mark-ok {
-  color: #2f5a0a;
+  color: var(--ok-text);
 }
 .mark-missing {
-  color: var(--danger);
+  color: var(--missing-text);
+  font-size: 0.875rem;
+}
+.steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.steps li {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 6px 0;
+  min-height: 44px;
+}
+.step-number {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--violet);
+  color: #fff;
+  font-weight: 800;
+}
+.step-text {
+  flex: 1;
+  min-width: 0;
+  padding-top: 3px;
+  overflow-wrap: anywhere;
 }
 .actions {
   display: flex;
@@ -247,20 +423,24 @@ async function remove(): Promise<void> {
   gap: var(--space-4);
   margin: var(--space-3) 0;
 }
-.action-primary {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 var(--space-3);
-  border-radius: 999px;
-  background: var(--violet);
-  color: #fff;
-  font-weight: 700;
-  text-decoration: none;
-}
 .destructive {
   margin: 0;
   border-color: var(--danger);
   color: var(--danger);
+}
+@media (max-width: 359px) {
+  .card {
+    padding-inline: var(--space-3);
+  }
+  .card-head h2 {
+    font-size: 1rem;
+  }
+  .card-head {
+    gap: var(--space-1);
+  }
+  .ghost-edit {
+    padding: 0 var(--space-1);
+    font-size: 0.9375rem;
+  }
 }
 </style>
