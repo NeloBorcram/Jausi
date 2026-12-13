@@ -9,7 +9,7 @@ Termine laut Kursplan; Phase 4 laut Roger.
 | [1 – Project Definition & Requirements](#phase-1--project-definition--requirements) | 14.10.2026 | ✅ am 13.11.2026 | abgeschlossen, vom Team bestätigt |
 | [2 – Architecture & Design](#phase-2--architecture--design) | 09.11.2026 | ✅ am 13.11.2026 | Deliverables vorhanden; Teamentscheidungen am 02.12.2026 getroffen (ADR-0002 bis ADR-0005) |
 | [3 – AI-assisted/driven Implementation](#phase-3--ai-assisteddriven-implementation) | 23.11.2026 | ✅ am 23.11.2026, am 02.12.2026 mit Moodle abgeglichen | alle Must-Stories gemergt; offen: echte Angaben in den Rechtstexten ([#36](https://github.com/NeloBorcram/Jausi/issues/36)), Azure-Deployment ([#27](https://github.com/NeloBorcram/Jausi/issues/27)) |
-| [4 – Quality Assurance & Testing](#phase-4--quality-assurance--testing) | 21.12.2026 | ✅ 11.12.2026 (Roger), am 13.12.2026 mit Moodle abgeglichen | Tests und AI-Code-Review dokumentiert; offen: Gerätetest |
+| [4 – Quality Assurance & Testing](#phase-4--quality-assurance--testing) | 21.12.2026 | ✅ 11.12.2026 (Roger), 13.12.2026 mit Moodle abgeglichen | Tests und Review dokumentiert; offen: Gerätetest |
 | [5 – Evaluation & Reflection](#phase-5--evaluation--reflection) | 21.12.2026 | ⏳ noch nicht veröffentlicht | – |
 
 ## Beurteilung
@@ -79,21 +79,17 @@ Systematische Tests verlangt der Kurs erst in Phase 4; AGENTS.md gilt trotzdem.
 
 ## Phase 4 – Quality Assurance & Testing
 
-Ziel: Nachweisen, dass der AI-Code Qualitätsanforderungen erfüllt. Produkt zeigen, Umsetzung je Phasenthema erklären, Repo-Link abgeben.
-
 | Datei/Abgabe | verlangt | wo im Repo / Stand |
 | --- | --- | --- |
-| Automatisierte Tests | Unit-Tests, mind. zwei Integrationstests im Repository | [testing.md](../testing.md) |
-| `docs/testing.md` | Teststrategie, Umfang, Werkzeuge, Ergebnisse, Metriken | [testing.md](../testing.md) |
+| Automatisierte Tests | Unit-Tests, mind. zwei Integrationstests | [testing.md](../testing.md) |
+| `docs/testing.md` | Teststrategie, Umfang, Werkzeuge, Ergebnisse, Metriken, Bug Fixes | [testing.md](../testing.md) |
 | Review-Ergebnisse | systematischer AI-Code-Review mit Bewertung | [ai-code-review.md](../ai-code-review.md) |
-| Bug Fixes | wesentliche Fehler und Korrekturen nachvollziehbar | [testing.md](../testing.md) |
 
-- Tests auf Anforderungen und Akzeptanzkriterien aus Phase 1 zurückführbar; Erfolgs-, Fehler- und Grenzfälle.
-- Mind. ein vollständiger MVP-Anwendungsfall getestet; Tests reproduzierbar, nicht an einen Rechner gebunden.
-- AI erzeugt Testfälle und Testcode; Ergebnisse unabhängig geprüft, mind. ein fehlerhaftes oder unvollständiges AI-Ergebnis analysiert.
-- Review prüft Bugs, Fehlerbehandlung, Eingabevalidierung, Sicherheit, Wartbarkeit, Komplexität und Duplikate.
-- Testabdeckung oder andere Metriken ausgewertet, aber nicht mit Qualität gleichgesetzt.
-- Bekannte kritische Fehler behoben, Ursachen analysiert; das Team kann erklären, warum die Tests geeignet sind.
+- Tests rückführbar auf Akzeptanzkriterien; Erfolgs-, Fehler- und Grenzfälle; mind. ein MVP-Anwendungsfall komplett.
+- AI erzeugt Tests und Review; Ergebnisse unabhängig geprüft, mind. ein falsches oder unvollständiges AI-Ergebnis analysiert.
+- Review prüft Bugs, Fehlerbehandlung, Validierung, Sicherheit, Wartbarkeit, Komplexität und Duplikate.
+- Testabdeckung oder andere Metriken ausgewertet, nicht mit Qualität gleichgesetzt; Tests reproduzierbar.
+- Definition of Done: kritische Fehler behoben und ihre Ursachen dokumentiert; das Team kann erklären, warum die Tests geeignet sind.
 
 ## Phase 5 – Evaluation & Reflection
 
