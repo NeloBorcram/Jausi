@@ -4,7 +4,7 @@ import { renderToString } from "vue/server-renderer";
 import ActionBar from "./ActionBar.vue";
 import barSfc from "./ActionBar.vue?raw";
 
-// Rule 5: one pill bar, 60 px. Label text "Neu" is not confirmed yet: short label is "Anlegen".
+// Rule 5: one pill bar, 60 px. Short label "Neu" (EN "New") comes in as a prop.
 
 function render(props: Record<string, unknown>): Promise<string> {
   return renderToString(
@@ -15,7 +15,7 @@ function render(props: Record<string, unknown>): Promise<string> {
           placeholder: "Rezept suchen …",
           actionLabel: "Rezept anlegen",
           variant: "rezepte",
-          shortLabel: "Anlegen",
+          shortLabel: "Neu",
           longLabel: "Rezept anlegen",
           ...props,
         }),
@@ -40,11 +40,10 @@ describe("ActionBar markup", () => {
     const html = await render({});
     expect(html).toMatch(/<button[^>]*aria-label="Rezept anlegen"/);
   });
-  it("rezepte: short and long label, short is Anlegen not Neu", async () => {
+  it("rezepte: short and long label, short is Neu", async () => {
     const html = await render({});
-    expect(html).toMatch(/action-bar__label--short[^>]*>\s*Anlegen\s*</);
+    expect(html).toMatch(/action-bar__label--short[^>]*>\s*Neu\s*</);
     expect(html).toMatch(/action-bar__label--long[^>]*>\s*Rezept anlegen\s*</);
-    expect(html).not.toContain(">Neu<");
   });
   it("vorrat: round plus button without a text label", async () => {
     const html = await render({
@@ -93,5 +92,8 @@ describe("ActionBar css", () => {
   it("switches labels at 340 and 480 px", () => {
     expect(css).toContain("min-width:480px");
     expect(css).toMatch(/max-width:339px|max-width:339\.98px/);
+  });
+  it("sets no horizontal scrolling", () => {
+    expect(css).not.toMatch(/overflow(-x)?:(auto|scroll)/);
   });
 });

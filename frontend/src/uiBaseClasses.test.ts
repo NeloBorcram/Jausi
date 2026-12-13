@@ -112,3 +112,30 @@ describe(".state-card", () => {
     expect(rule(".state-card__figure")).toMatch(/height:96px/);
   });
 });
+
+describe("rule 10: no horizontal scrolling", () => {
+  it.each([
+    ".ui-card",
+    ".btn-primary",
+    ".btn-secondary",
+    ".btn-danger",
+    ".btn-icon",
+    ".ui-tile",
+    ".state-card",
+    ".filter-pills",
+  ])("%s sets no overflow-x auto/scroll", (selector) => {
+    expect(rule(selector)).not.toMatch(/overflow(-x)?:(auto|scroll)/);
+  });
+});
+
+describe(".filter-pills", () => {
+  it("wraps instead of scrolling", () => {
+    const body = rule(".filter-pills");
+    expect(body).toContain("display:flex");
+    expect(body).toContain("flex-wrap:wrap");
+    expect(body).toContain("gap:8px");
+  });
+  it("has pills 44 px high", () => {
+    expect(rule(".filter-pills__pill")).toMatch(/min-height:44px/);
+  });
+});

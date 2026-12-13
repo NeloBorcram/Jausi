@@ -8,7 +8,7 @@ import heroSfc from "./HeroCard.vue?raw";
 
 type Props = {
   tone: "violet" | "green";
-  variant: "list" | "detail" | "profile" | "text";
+  variant: "list" | "detail" | "profile" | "profile-lg" | "text";
 };
 
 function render(props: Props, slots: string[] = ["title"]): Promise<string> {
@@ -44,7 +44,7 @@ describe("HeroCard markup", () => {
     expect(html).toContain(`hero-card--${tone}`);
   });
 
-  it.each(["list", "detail", "profile", "text"] as const)(
+  it.each(["list", "detail", "profile", "profile-lg", "text"] as const)(
     "marks variant %s",
     async (variant) => {
       const html = await render({ tone: "violet", variant });
@@ -75,6 +75,14 @@ describe("HeroCard css", () => {
     expect(css).toMatch(
       /hero-card--profile[^{]*hero-card__medallion\{[^}]*width:104px/,
     );
+  });
+  it("sizes the medallion 136 px for profile-lg (avatar page)", () => {
+    expect(css).toMatch(
+      /hero-card--profile-lg[^{]*hero-card__medallion\{[^}]*width:136px/,
+    );
+  });
+  it("sets no horizontal scrolling", () => {
+    expect(css).not.toMatch(/overflow(-x)?:(auto|scroll)/);
   });
   it("styles title, subtitle and chip", () => {
     expect(css).toMatch(/hero-card__title\{[^}]*clamp\(22px,7vw,30px\)/);
