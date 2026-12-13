@@ -861,6 +861,13 @@ main.content:has(.legal-page) {
   line-height: 1.15;
   color: #fff;
   hyphens: manual;
+  overflow-wrap: normal;
+}
+@media (min-width: 360px) and (max-width: 799.98px) {
+  /* Next to the 88 px medallion: smaller type instead of splitting the word. */
+  .legal-hero h1 {
+    font-size: clamp(14px, calc((100vw - 132px) / 14.2), 28px);
+  }
 }
 @media (max-width: 359.98px) {
   /* Too narrow for title and medallion side by side: the medallion moves above the title. */
