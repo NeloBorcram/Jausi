@@ -105,6 +105,16 @@ const headCard = ref<InstanceType<typeof RecipeHeadCard> | null>(null);
 const ingredientsButton = ref<HTMLButtonElement | null>(null);
 const preparationButton = ref<HTMLButtonElement | null>(null);
 
+/** Screen reader message after a save, in the area that was saved. */
+const status = ref("");
+function announce(section: Section): void {
+  status.value = "";
+  // A changed text is read out again even when the same area is saved twice.
+  void nextTick(() => {
+    status.value = t(`recipes.detail.saved.${section}`);
+  });
+}
+
 /** Closes a section (saved or cancelled); the focus returns to the button that opened it. */
 async function close(section: Section): Promise<void> {
   editing[section] = false;
@@ -179,6 +189,7 @@ async function remove(): Promise<void> {
         :saving="sections.saving.value"
         :save="sections.save"
         @edit="editing.head = true"
+        @saved="announce('head')"
         @close="close('head')"
         @dirty="unsaved.head = $event"
       />
@@ -216,6 +227,7 @@ async function remove(): Promise<void> {
           :recipe="recipe"
           :saving="sections.saving.value"
           :save="sections.save"
+          @saved="announce('ingredients')"
           @close="close('ingredients')"
           @dirty="unsaved.ingredients = $event"
         />
@@ -290,6 +302,7 @@ async function remove(): Promise<void> {
           :recipe="recipe"
           :saving="sections.saving.value"
           :save="sections.save"
+          @saved="announce('preparation')"
           @close="close('preparation')"
           @dirty="unsaved.preparation = $event"
         />
@@ -300,6 +313,13 @@ async function remove(): Promise<void> {
           </li>
         </ol>
       </section>
+      <p role="status" class="visually-hidden">{{ status }}</p>
+      <WriteAlert v-if="sections.otherAccount.value">
+        {{ t("recipes.form.otherAccount") }}
+        <a href="/login" target="_blank" rel="noopener">{{
+          t("recipes.form.signIn")
+        }}</a>
+      </WriteAlert>
       <WriteAlert v-if="sections.signedOut.value">
         {{ t("recipes.form.signedOut") }}
         <a href="/login" target="_blank" rel="noopener">{{

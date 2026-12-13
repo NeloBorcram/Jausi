@@ -28,6 +28,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   edit: [];
   close: [];
+  saved: [];
   dirty: [dirty: boolean];
 }>();
 const { t } = useI18n();
@@ -97,8 +98,10 @@ async function submit(): Promise<void> {
     servings: orNull(servings.value),
     preparationMinutes: orNull(minutes.value),
   });
-  if (result.kind === "saved") emit("close");
-  else if (result.kind === "fields") errors.value = result.errors;
+  if (result.kind === "saved") {
+    emit("saved");
+    emit("close");
+  } else if (result.kind === "fields") errors.value = result.errors;
   else if (result.kind === "failed") failure.value = result.failure;
 }
 

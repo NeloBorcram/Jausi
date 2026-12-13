@@ -259,7 +259,12 @@
       "amountFor": "Menge für {name}",
       "unitFor": "Einheit für {name}",
       "quantityTooLong": "{name}: Menge und Einheit zusammen höchstens {max} Zeichen.",
-      "preparationHint": "Jede Zeile wird ein nummerierter Schritt."
+      "preparationHint": "Jede Zeile wird ein nummerierter Schritt.",
+      "saved": {
+        "head": "Rezept gespeichert",
+        "ingredients": "Zutaten gespeichert",
+        "preparation": "Zubereitung gespeichert"
+      }
     },
     "delete": {
       "confirm": "Rezept wirklich löschen?",

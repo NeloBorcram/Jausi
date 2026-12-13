@@ -17,7 +17,7 @@ const props = defineProps<{
   saving: boolean;
   save: (change: Partial<RecipeInput>) => Promise<SaveResult>;
 }>();
-const emit = defineEmits<{ close: []; dirty: [dirty: boolean] }>();
+const emit = defineEmits<{ close: []; saved: []; dirty: [dirty: boolean] }>();
 const { t } = useI18n();
 
 const text = ref(props.recipe.instructions);
@@ -39,8 +39,10 @@ async function submit(): Promise<void> {
   errors.value = [];
   failure.value = null;
   const result = await props.save({ instructions: text.value });
-  if (result.kind === "saved") emit("close");
-  else if (result.kind === "fields") errors.value = result.errors;
+  if (result.kind === "saved") {
+    emit("saved");
+    emit("close");
+  } else if (result.kind === "fields") errors.value = result.errors;
   else if (result.kind === "failed") failure.value = result.failure;
 }
 </script>

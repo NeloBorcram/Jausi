@@ -259,7 +259,12 @@
       "amountFor": "Amount for {name}",
       "unitFor": "Unit for {name}",
       "quantityTooLong": "{name}: amount and unit together at most {max} characters.",
-      "preparationHint": "Each line becomes a numbered step."
+      "preparationHint": "Each line becomes a numbered step.",
+      "saved": {
+        "head": "Recipe saved",
+        "ingredients": "Ingredients saved",
+        "preparation": "Preparation saved"
+      }
     },
     "delete": {
       "confirm": "Really delete this recipe?",

@@ -27,7 +27,7 @@ const props = defineProps<{
   saving: boolean;
   save: (change: Partial<RecipeInput>) => Promise<SaveResult>;
 }>();
-const emit = defineEmits<{ close: []; dirty: [dirty: boolean] }>();
+const emit = defineEmits<{ close: []; saved: []; dirty: [dirty: boolean] }>();
 const { t } = useI18n();
 
 type Row = { ingredientId: number; name: string; amount: string; unit: string };
@@ -128,8 +128,10 @@ async function submit(): Promise<void> {
         : { ingredientId: row.ingredientId };
     }),
   });
-  if (result.kind === "saved") emit("close");
-  else if (result.kind === "fields") errors.value = result.errors;
+  if (result.kind === "saved") {
+    emit("saved");
+    emit("close");
+  } else if (result.kind === "fields") errors.value = result.errors;
   else if (result.kind === "failed") failure.value = result.failure;
 }
 </script>
@@ -159,7 +161,9 @@ async function submit(): Promise<void> {
           class="unit"
           :aria-invalid="tooLong.includes(row.name) ? 'true' : undefined"
         />
-        <span class="name">{{ row.name }}</span>
+        <span :id="`name-${row.ingredientId}`" class="name">{{
+          row.name
+        }}</span>
         <button
           type="button"
           class="remove"
@@ -226,7 +230,8 @@ async function submit(): Promise<void> {
   font-size: 0.9375rem;
   font-weight: 500;
   line-height: 1.25;
-  overflow-wrap: anywhere;
+  hyphens: auto;
+  overflow-wrap: break-word;
 }
 /* A soft box with a grey-violet trash icon, no red. */
 .remove {

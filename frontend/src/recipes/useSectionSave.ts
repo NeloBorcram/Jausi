@@ -1,6 +1,11 @@
 import { onUnmounted, ref, watch, type ComputedRef, type Ref } from "vue";
-import { expireKeepingPage } from "../account/useSession";
+import {
+  confirmAccount,
+  expireKeepingPage,
+  useSession,
+} from "../account/useSession";
 import { holdOnUnauthenticated, request, type FieldError } from "../api/client";
+import { isUnreachable } from "../offline/offlineCache";
 import { storeRecipeInCopy } from "../offline/offlinePreload";
 import { toFailure, type Failure } from "./failure";
 import type { Recipe, RecipeInput } from "./types";
@@ -10,7 +15,8 @@ export type SaveResult =
   | { kind: "saved"; recipe: Recipe }
   | { kind: "fields"; errors: FieldError[] }
   | { kind: "failed"; failure: Failure }
-  | { kind: "signedOut" };
+  | { kind: "signedOut" }
+  | { kind: "otherAccount" };
 
 export type SectionSave = {
   /** Saves the changed fields; everything else is sent as last saved (PUT replaces the recipe). */
@@ -18,6 +24,8 @@ export type SectionSave = {
   saving: Ref<boolean>;
   /** The session ended while input was unsaved; the input stays. */
   signedOut: Ref<boolean>;
+  /** Another account is signed in now; nothing was saved. */
+  otherAccount: Ref<boolean>;
 };
 
 /** The saved recipe as the API's input; empty quantities are left out. */
@@ -46,6 +54,17 @@ export function useSectionSave(
 ): SectionSave {
   const saving = ref(false);
   const signedOut = ref(false);
+  /** Owner of the page: another account signed in on this device since. */
+  const otherAccount = ref(false);
+  const { email } = useSession();
+  let owner: string | null = null;
+  const stopOwnerWatch = watch(
+    email,
+    (value) => {
+      if (value !== null) owner ??= value;
+    },
+    { immediate: true, flush: "sync" },
+  );
   let release: (() => void) | null = null;
 
   function sync(): void {
@@ -62,6 +81,7 @@ export function useSectionSave(
   }
   watch([dirty, saving], sync, { immediate: true });
   onUnmounted(() => {
+    stopOwnerWatch();
     release?.();
     release = null;
   });
@@ -70,6 +90,28 @@ export function useSectionSave(
     if (!recipe.value) return { kind: "failed", failure: { kind: "offline" } };
     saving.value = true;
     sync();
+    // Another account may have signed in unnoticed: ask before anything is written.
+    otherAccount.value = false;
+    if (owner !== null) {
+      const who = await request("get", "/session");
+      if (!who.ok) {
+        saving.value = false;
+        if (who.kind === "error" && who.status === 401) {
+          signedOut.value = true;
+          return { kind: "signedOut" };
+        }
+        return {
+          kind: "failed",
+          failure: isUnreachable(who) ? { kind: "offline" } : toFailure(who),
+        };
+      }
+      confirmAccount(who.data.email);
+      if (who.data.email !== owner) {
+        saving.value = false;
+        otherAccount.value = true;
+        return { kind: "otherAccount" };
+      }
+    }
     const result = await request("put", "/recipes/{id}", {
       params: { id },
       body: { ...toInput(recipe.value), ...change },
@@ -92,5 +134,5 @@ export function useSectionSave(
     return { kind: "failed", failure: toFailure(result) };
   }
 
-  return { save, saving, signedOut };
+  return { save, saving, signedOut, otherAccount };
 }
