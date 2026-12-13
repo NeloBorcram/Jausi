@@ -225,19 +225,13 @@ test.describe("#173 menu content and names", () => {
     expect(b.h).toBe(40);
   });
 
-  test("footer with privacy and imprint stays visible when signed in; no other duplicate names", async ({
+  test("no footer when signed in; no other duplicate names", async ({
     page,
   }) => {
     await signedIn(page, "de");
     for (const path of ["/pantry", "/recipes", "/account"]) {
       await page.goto(path);
-      const footer = page.getByRole("contentinfo");
-      await expect(
-        footer.getByRole("link", { name: "Datenschutz" }),
-      ).toBeVisible();
-      await expect(
-        footer.getByRole("link", { name: "Impressum" }),
-      ).toBeVisible();
+      await expect(page.getByRole("contentinfo"), path).toHaveCount(0);
       await openMenu(page);
       const list = await pageNames(page);
       const byName = new Map<string, Set<string>>();
