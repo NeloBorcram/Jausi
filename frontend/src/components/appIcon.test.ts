@@ -25,8 +25,12 @@ const NAMES: IconName[] = [
   "globe",
 ];
 
-function render(props: Record<string, unknown>): Promise<string> {
-  return renderToString(createSSRApp({ render: () => h(AppIcon, props) }));
+function render(props: { name: string; size?: number }): Promise<string> {
+  return renderToString(
+    createSSRApp({
+      render: () => h(AppIcon, props as { name: IconName; size?: number }),
+    }),
+  );
 }
 
 function shapes(html: string): string[] {
