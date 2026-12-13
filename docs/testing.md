@@ -41,6 +41,7 @@ Workflow [app-ci.yml](../.github/workflows/app-ci.yml), bei jedem Pull Request u
 | ESLint (Vue, TypeScript) | Job „Build and verify“ | keine Fehler | aktiv |
 | Typprüfung (`vue-tsc`) | Frontend-Build | keine Fehler | aktiv |
 | Vitest mit Coverage | Job „Build and verify“ | alle Tests grün, mindestens 80 % Zeilen | aktiv |
+| Formatierung (Spotless, google-java-format AOSP) | `./mvnw verify`, Phase `validate` | keine Abweichung; beheben mit `./mvnw spotless:apply` | aktiv |
 | JUnit-Tests, JaCoCo | `./mvnw verify` | alle Tests grün, mindestens 80 % Zeilen | aktiv |
 | E2E mit Playwright | Job „End-to-end tests“ | alle Tests grün, bei Fehler ein Wiederholungslauf | aktiv |
 | Barrierefreiheit (axe) | Teil der E2E-Tests | keine Verstöße der Stufe serious oder critical | aktiv |

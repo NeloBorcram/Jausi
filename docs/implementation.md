@@ -81,7 +81,7 @@ Texte der Oberfläche stehen in `frontend/src/i18n/locales/`, Deutsch in `de.jso
 | --- | --- |
 | `frontend/` | Vue 3.5.46, TypeScript 5.9.3, Vite, vue-router, vue-i18n; Typen aus dem API-Vertrag mit openapi-typescript, Mock mit Prism. TypeScript 7 war mit vue-tsc nicht kompatibel. |
 | `backend/` | Java-21-Ziel, Spring Boot 4.2.0, Starter: MVC, Security (Sitzung, CSRF), Actuator (nur Health), Validation; Data JPA, Flyway, Session JDBC mit PostgreSQL; Testcontainers. |
-| Prüfwerkzeuge | Prettier, ESLint, Vitest, JUnit mit JaCoCo, Playwright mit axe-core; siehe [testing.md](testing.md). |
+| Prüfwerkzeuge | Prettier, ESLint, Spotless (Java), Vitest, JUnit mit JaCoCo, Playwright mit axe-core; siehe [testing.md](testing.md). |
 | `compose.yml` | PostgreSQL-Container für die Entwicklung (`dev`). |
 
 CSRF nach SPA-Muster von Spring Security; das Konto liefert `CurrentAccount`.
