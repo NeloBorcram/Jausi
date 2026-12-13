@@ -768,8 +768,23 @@ section.recipe-card {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 44px;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--violet);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--violet-dark);
+  font-weight: 600;
   text-align: center;
+  text-decoration: none;
+}
+.recipe-form-buttons a:focus {
+  outline: 3px solid var(--violet);
+  outline-offset: 2px;
+}
+.recipe-form-buttons a:hover {
+  background: var(--border);
 }
 .recipe-form-buttons button[type="submit"] {
   width: 100%;
@@ -778,7 +793,8 @@ section.recipe-card {
   padding: 0 var(--space-4);
 }
 @media (min-width: 480px) {
-  .recipe-form-buttons button[type="submit"] {
+  .recipe-form-buttons button[type="submit"],
+  .recipe-form-buttons a {
     width: auto;
   }
 }

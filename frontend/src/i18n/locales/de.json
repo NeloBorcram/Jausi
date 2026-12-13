@@ -284,6 +284,7 @@
       "TOO_MANY": "Zu viele Einträge.",
       "DUPLICATE": "Doppelt angegeben.",
       "NOT_IN_CATALOG": "Zutat nicht im Katalog",
+      "OUT_OF_RANGE": "Wert außerhalb des erlaubten Bereichs",
       "WRONG_PASSWORD": "Passwort falsch",
       "ALREADY_EXISTS": "Gibt es bereits."
     },

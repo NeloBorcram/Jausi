@@ -18,6 +18,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import tools.jackson.databind.JsonNode;
 import java.util.stream.Collectors;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
@@ -34,6 +35,8 @@ class RecipeService {
     static final int MAX_INSTRUCTIONS = 10_000;
     static final int MAX_QUANTITY = 50;
     static final int MAX_INGREDIENTS = 50;
+    static final int MAX_SERVINGS = 99;
+    static final int MAX_MINUTES = 1440;
 
     private final RecipeRepository recipes;
     private final IngredientCatalog catalog;
@@ -65,6 +68,8 @@ class RecipeService {
         validate(input);
         checkNameFree(accountId, input.name(), null);
         Recipe recipe = new Recipe(accountId, input.name(), input.instructions().strip());
+        recipe.setServings(number(input.servings()));
+        recipe.setPreparationMinutes(number(input.preparationMinutes()));
         fillIngredients(recipe, input);
         return save(recipe);
     }
@@ -78,6 +83,8 @@ class RecipeService {
         checkNameFree(accountId, input.name(), id);
         recipe.setName(input.name());
         recipe.setInstructions(input.instructions().strip());
+        recipe.setServings(number(input.servings()));
+        recipe.setPreparationMinutes(number(input.preparationMinutes()));
         recipe.removeAllIngredients();
         fillIngredients(recipe, input);
         return save(recipe);
@@ -138,9 +145,28 @@ class RecipeService {
                 problems.add(new ApiError.FieldReason("ingredients", reason));
             }
         }
+        if (!validNumber(input.servings(), MAX_SERVINGS)) {
+            problems.add(new ApiError.FieldReason("servings", "OUT_OF_RANGE"));
+        }
+        if (!validNumber(input.preparationMinutes(), MAX_MINUTES)) {
+            problems.add(new ApiError.FieldReason("preparationMinutes", "OUT_OF_RANGE"));
+        }
         if (!problems.isEmpty()) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "VALIDATION", "Invalid input.", problems);
         }
+    }
+
+    /** Missing and null are fine; anything else must be a whole number from 1 to max. */
+    private static boolean validNumber(JsonNode value, int max) {
+        if (value == null || value.isNull()) {
+            return true;
+        }
+        return value.isIntegralNumber() && value.canConvertToInt() && value.intValue() >= 1
+            && value.intValue() <= max;
+    }
+
+    private static Integer number(JsonNode value) {
+        return value == null || value.isNull() ? null : value.intValue();
     }
 
     private String ingredientProblem(List<IngredientInput> lines) {
@@ -214,6 +240,7 @@ class RecipeService {
                 line.getQuantity()))
             .sorted(Comparator.comparing(IngredientResponse::name, Language.current().collator()))
             .toList();
-        return new RecipeResponse(recipe.getId(), recipe.getName(), lines, recipe.getInstructions());
+        return new RecipeResponse(recipe.getId(), recipe.getName(), lines, recipe.getInstructions(),
+            recipe.getServings(), recipe.getPreparationMinutes());
     }
 }
