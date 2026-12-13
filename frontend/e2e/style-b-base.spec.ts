@@ -166,7 +166,12 @@ test("cards stand out from the page background", async ({ page }) => {
   const recipe = await prepare(page);
   for (const target of PAGES) {
     await open(page, target, recipe);
-    const selector = target === "/recipes" ? ".cards > .card" : "main .surface";
+    const selector =
+      target === "/recipes"
+        ? ".cards > .card"
+        : target === "/account"
+          ? "main .card, main .account-head"
+          : "main .surface";
     const cards = page.locator(selector);
     expect(
       await cards.count(),

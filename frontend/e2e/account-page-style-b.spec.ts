@@ -61,8 +61,7 @@ test.describe("#173 account page", () => {
         .locator("img, [class*='avatar']")
         .first();
       const ab = (await avatar.boundingBox())!;
-      expect(ab.width).toBeGreaterThanOrEqual(80);
-      expect(ab.width).toBeLessThanOrEqual(96);
+      expect(ab.width).toBe(104);
 
       await expect(
         page.getByRole("heading", { name: T.settings[lang], exact: true }),
