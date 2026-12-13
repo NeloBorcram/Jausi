@@ -161,6 +161,12 @@ a {
 .app-header--centered {
   justify-content: center;
 }
+/* Login and registration show only the logo (32px) in a slimmer header, 49px (#199). */
+html:has(.app-header--centered) {
+  --header-height: calc(
+    32px + 2 * var(--space-2) + 1px + env(safe-area-inset-top)
+  );
+}
 .brand {
   display: flex;
   align-items: center;
