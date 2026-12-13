@@ -162,13 +162,13 @@ a {
   gap: 0.2rem;
   min-width: 44px;
   min-height: 44px;
-  padding: 0 0.25rem;
-  margin-left: -0.25rem;
-  font-weight: 600;
+  padding: 0 14px;
+  font-weight: 700;
   white-space: nowrap;
   color: var(--violet-dark);
+  background: #efe6f7;
   text-decoration: none;
-  border-radius: 0.6rem;
+  border-radius: 999px;
 }
 .header-back:hover {
   text-decoration: underline;
@@ -788,4 +788,28 @@ section.recipe-card {
 /* A confirmation that timed out keeps its space: the content below must not jump. */
 .notice.gone {
   visibility: hidden;
+}
+/* Header buttons as in the mockup: round pill with a violet edge, ring-style avatar. */
+.app-header .language-pill {
+  border: 1px solid var(--violet);
+  background: #fff;
+}
+.app-header .account-menu-button .account-avatar {
+  --avatar-size: 44px;
+  --ring-width: 1.5px;
+}
+.app-header .account-menu-button .account-avatar:not(.figure) {
+  background: #f1e9f7;
+  border: 1.5px solid var(--violet);
+  color: var(--violet-dark);
+}
+.app-header .account-menu-button:hover .account-avatar:not(.figure) {
+  background: #e4d8f3;
+}
+/* 320 px: the pill gets tighter so back chip, logo, language button and avatar fit. */
+@media (max-width: 22.4375rem) {
+  .header-back {
+    gap: 0.1rem;
+    padding: 0 6px;
+  }
 }
