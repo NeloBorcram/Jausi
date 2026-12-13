@@ -8,7 +8,7 @@ const html = computed(() => renderLegal(legalText("privacy", locale.value)));
 </script>
 
 <template>
-  <section class="surface">
+  <section class="surface legal-card">
     <h1>{{ t("pages.privacy.title") }}</h1>
     <!-- html comes from the escaping renderer in src/legal; verified by legalPages.test.ts -->
     <!-- eslint-disable-next-line vue/no-v-html -->
