@@ -34,7 +34,9 @@ describe("favicon and app icons", () => {
     expect(has("512x512", "any")).toBe(true);
     expect(has("512x512", "maskable")).toBe(true);
     for (const i of icons) {
-      expect(existsSync(resolve(root, "public", i.src.replace(/^\//, "")))).toBe(true);
+      expect(
+        existsSync(resolve(root, "public", i.src.replace(/^\//, ""))),
+      ).toBe(true);
     }
   });
 });

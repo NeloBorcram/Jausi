@@ -1,6 +1,7 @@
 import { defineConfig } from "vite";
 import vue from "@vitejs/plugin-vue";
 import { VitePWA } from "vite-plugin-pwa";
+import { manifest } from "./src/pwa/manifest";
 
 // Mode "mock" (npm run dev:mock): /api goes to the Prism mock instead of the backend.
 // Prism knows the paths without /api and requires the session cookie from the contract.
@@ -24,8 +25,8 @@ export default defineConfig(({ mode }) => ({
       registerType: "prompt",
       // Registered from main.ts via virtual:pwa-register, bundled (strict CSP).
       injectRegister: false,
-      // No web app manifest: Jausi is not meant to be installed.
-      manifest: false,
+      // Manifest with app icons (src/pwa/manifest.ts).
+      manifest,
       workbox: {
         // Take control on the first visit (offline copy). skipWaiting stays off: the new
         // worker waits for the SKIP_WAITING message sent by the click on "Reload".
