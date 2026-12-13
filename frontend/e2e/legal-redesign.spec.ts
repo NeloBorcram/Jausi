@@ -54,6 +54,7 @@ for (const { path, kind } of PAGES) {
               image: s.backgroundImage,
               h1Color: hs.color,
               h1Size: parseFloat(hs.fontSize),
+              h1Height: h1.getBoundingClientRect().height,
               h1Text: h1.textContent!.trim(),
               h1Hyphens: hs.hyphens,
               h1Count: document.querySelectorAll("h1").length,
@@ -68,7 +69,10 @@ for (const { path, kind } of PAGES) {
           expect(h.image).toContain("rgb(107, 76, 154)");
           expect(h.image).toContain("rgb(138, 104, 184)");
           expect(h.h1Color).toBe("rgb(255, 255, 255)");
-          expect(h.h1Size).toBe(width >= 800 ? 38 : 28);
+          if (width >= 800) expect(h.h1Size).toBe(38);
+          else expect(h.h1Size).toBeLessThan(28);
+          // One line: smaller type instead of splitting the word.
+          expect(h.h1Height).toBeLessThan(h.h1Size * 1.3);
           expect(h.h1Text).toBe(H1[path][lang]);
           expect(h.h1Hyphens).toBe("manual");
           expect(h.h1Count).toBe(1);
