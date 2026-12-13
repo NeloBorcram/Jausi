@@ -1,5 +1,8 @@
 package at.jausi.security;
 
+import static at.jausi.support.TestAccount.credentials;
+import static org.assertj.core.api.Assertions.assertThat;
+
 import at.jausi.support.ApiClient;
 import at.jausi.support.ApiResponse;
 import at.jausi.support.ApiTest;
@@ -15,9 +18,6 @@ import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
-
-import static at.jausi.support.TestAccount.credentials;
-import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Issue #34, login throttling (OWASP ASVS 6.3.1): five failed logins for the same e-mail from the
@@ -72,7 +72,9 @@ class LoginThrottlingTest {
     private void failTimes(String email, int times) {
         for (int i = 0; i < times; i++) {
             ApiResponse response = login(email, "wrong-password-" + i);
-            assertThat(response.status()).as("failed attempt %d: %s", i + 1, response).isEqualTo(401);
+            assertThat(response.status())
+                    .as("failed attempt %d: %s", i + 1, response)
+                    .isEqualTo(401);
             assertThat(response.errorCode()).isEqualTo("LOGIN_FAILED");
         }
     }
@@ -129,12 +131,20 @@ class LoginThrottlingTest {
     void retryAfterCountsDownWithTheClock() {
         TestAccount account = TestAccount.register(port);
         failTimes(account.email(), 5);
-        long first = Long.parseLong(login(account.email(), account.password())
-            .headers().firstValue("Retry-After").orElseThrow());
+        long first =
+                Long.parseLong(
+                        login(account.email(), account.password())
+                                .headers()
+                                .firstValue("Retry-After")
+                                .orElseThrow());
 
         clock.advance(Duration.ofMinutes(5));
-        long later = Long.parseLong(login(account.email(), account.password())
-            .headers().firstValue("Retry-After").orElseThrow());
+        long later =
+                Long.parseLong(
+                        login(account.email(), account.password())
+                                .headers()
+                                .firstValue("Retry-After")
+                                .orElseThrow());
 
         assertThat(later).isLessThan(first);
         assertThat(first - later).isBetween(299L, 301L);
@@ -172,8 +182,9 @@ class LoginThrottlingTest {
         failTimes(account.email(), 4);
 
         ApiResponse response = login(account.email(), account.password());
-        assertThat(response.status()).as("8 failures in total, but never 5 in a row: %s", response)
-            .isEqualTo(200);
+        assertThat(response.status())
+                .as("8 failures in total, but never 5 in a row: %s", response)
+                .isEqualTo(200);
     }
 
     @Test

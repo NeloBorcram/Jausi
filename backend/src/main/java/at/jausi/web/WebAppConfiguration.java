@@ -9,24 +9,26 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 import org.springframework.web.servlet.resource.PathResourceResolver;
 
 /**
- * Serves the bundled web app. Paths without a file extension outside /api are routes of the
- * Vue router and get index.html, so direct links and reloads work.
+ * Serves the bundled web app. Paths without a file extension outside /api are routes of the Vue
+ * router and get index.html, so direct links and reloads work.
  */
 @Configuration
 class WebAppConfiguration implements WebMvcConfigurer {
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
         registry.addResourceHandler("/**")
-            .addResourceLocations("classpath:/static/")
-            .resourceChain(false)
-            .addResolver(new WebAppResourceResolver());
+                .addResourceLocations("classpath:/static/")
+                .resourceChain(false)
+                .addResolver(new WebAppResourceResolver());
     }
 
     private static final class WebAppResourceResolver extends PathResourceResolver {
         @Override
         protected Resource getResource(String resourcePath, Resource location) throws IOException {
             Resource resource = super.getResource(resourcePath, location);
-            if (resource != null || isApi(resourcePath) || StringUtils.getFilenameExtension(resourcePath) != null) {
+            if (resource != null
+                    || isApi(resourcePath)
+                    || StringUtils.getFilenameExtension(resourcePath) != null) {
                 return resource;
             }
             return super.getResource("index.html", location);

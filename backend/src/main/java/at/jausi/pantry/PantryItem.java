@@ -19,8 +19,7 @@ public class PantryItem {
     @Column(name = "ingredient_id")
     private Long ingredientId;
 
-    protected PantryItem() {
-    }
+    protected PantryItem() {}
 
     public PantryItem(Long accountId, Long ingredientId) {
         this.accountId = accountId;

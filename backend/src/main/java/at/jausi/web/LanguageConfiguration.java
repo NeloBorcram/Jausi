@@ -12,14 +12,22 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 class LanguageConfiguration implements WebMvcConfigurer {
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
-        registry.addInterceptor(new HandlerInterceptor() {
-            @Override
-            public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
-                response.addHeader("Vary", "Accept-Language");
-                response.setHeader("Content-Language",
-                    Language.fromAcceptLanguage(request.getHeader("Accept-Language")).tag());
-                return true;
-            }
-        }).addPathPatterns("/api/**");
+        registry.addInterceptor(
+                        new HandlerInterceptor() {
+                            @Override
+                            public boolean preHandle(
+                                    HttpServletRequest request,
+                                    HttpServletResponse response,
+                                    Object handler) {
+                                response.addHeader("Vary", "Accept-Language");
+                                response.setHeader(
+                                        "Content-Language",
+                                        Language.fromAcceptLanguage(
+                                                        request.getHeader("Accept-Language"))
+                                                .tag());
+                                return true;
+                            }
+                        })
+                .addPathPatterns("/api/**");
     }
 }

@@ -1,11 +1,13 @@
 package at.jausi.catalog;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import at.jausi.support.ApiClient;
 import at.jausi.support.ApiResponse;
 import at.jausi.support.ApiTest;
 import at.jausi.support.TestAccount;
-import java.io.IOException;
 import java.io.BufferedReader;
+import java.io.IOException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -21,17 +23,15 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.jdbc.core.JdbcTemplate;
 import tools.jackson.databind.JsonNode;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
 /**
- * Issue #197: every catalog ingredient may have extra search terms (synonyms) per language.
- * A synonym finds the same ingredient (same id); the result shows the catalog name, never the
- * synonym, and each ingredient at most once. Case and ranking work as for names
- * (exact, starts with, later word starts with, any other match), using the best matching term.
+ * Issue #197: every catalog ingredient may have extra search terms (synonyms) per language. A
+ * synonym finds the same ingredient (same id); the result shows the catalog name, never the
+ * synonym, and each ingredient at most once. Case and ranking work as for names (exact, starts
+ * with, later word starts with, any other match), using the best matching term.
  *
- * <p>Seed format (see scripts/test_generate_ingredient_catalog.py): data/seed/ingredients.csv has the
- * columns {@code synonyms} (German) and {@code synonyms_en} (English); several terms are separated
- * by {@code |}, an empty cell means none.
+ * <p>Seed format (see scripts/test_generate_ingredient_catalog.py): data/seed/ingredients.csv has
+ * the columns {@code synonyms} (German) and {@code synonyms_en} (English); several terms are
+ * separated by {@code |}, an empty cell means none.
  */
 @ApiTest
 class IngredientSynonymTest {
@@ -39,6 +39,7 @@ class IngredientSynonymTest {
 
     /** Catalog ids from data/seed/ingredients.csv. */
     private static final long TOMATE = 1;
+
     private static final long ERDAEPFEL = 2;
     private static final long MELANZANI = 11;
     private static final long SUESSKARTOFFEL = 32;
@@ -76,9 +77,24 @@ class IngredientSynonymTest {
     @Test
     void germanSynonymFindsTheCatalogIngredientWithItsCatalogName() {
         ApiClient client = client();
-        Map<String, Long> examples = Map.of(
-            "Kartoffeln", ERDAEPFEL, "Paradeiser", TOMATE, "Sahne", SCHLAGOBERS, "Quark", TOPFEN,
-            "Hackfleisch", FASCHIERTES, "Meerrettich", KREN, "Aubergine", MELANZANI, "Brötchen", SEMMEL);
+        Map<String, Long> examples =
+                Map.of(
+                        "Kartoffeln",
+                        ERDAEPFEL,
+                        "Paradeiser",
+                        TOMATE,
+                        "Sahne",
+                        SCHLAGOBERS,
+                        "Quark",
+                        TOPFEN,
+                        "Hackfleisch",
+                        FASCHIERTES,
+                        "Meerrettich",
+                        KREN,
+                        "Aubergine",
+                        MELANZANI,
+                        "Brötchen",
+                        SEMMEL);
         examples.forEach((synonym, id) -> {
             JsonNode found = ok(client.get("/api/ingredients?search=" + synonym));
             assertThat(found).as(synonym).isNotEmpty();
@@ -90,18 +106,30 @@ class IngredientSynonymTest {
     @Test
     void catalogNameStillFindsTheIngredientSoBothDirectionsWork() {
         ApiClient client = client();
-        assertThat(ids(ok(client.get("/api/ingredients?search=Erdäpfel")))).first().isEqualTo(ERDAEPFEL);
-        assertThat(ids(ok(client.get("/api/ingredients?search=Kartoffeln")))).first().isEqualTo(ERDAEPFEL);
+        assertThat(ids(ok(client.get("/api/ingredients?search=Erdäpfel"))))
+                .first()
+                .isEqualTo(ERDAEPFEL);
+        assertThat(ids(ok(client.get("/api/ingredients?search=Kartoffeln"))))
+                .first()
+                .isEqualTo(ERDAEPFEL);
         assertThat(ids(ok(client.get("/api/ingredients?search=Tomate")))).first().isEqualTo(TOMATE);
-        assertThat(ids(ok(client.get("/api/ingredients?search=Paradeiser")))).first().isEqualTo(TOMATE);
+        assertThat(ids(ok(client.get("/api/ingredients?search=Paradeiser"))))
+                .first()
+                .isEqualTo(TOMATE);
     }
 
     @Test
     void synonymSearchIgnoresCase() {
         ApiClient client = client();
-        assertThat(ids(ok(client.get("/api/ingredients?search=KARTOFFELN")))).first().isEqualTo(ERDAEPFEL);
-        assertThat(ids(ok(client.get("/api/ingredients?search=paradeiser")))).first().isEqualTo(TOMATE);
-        assertThat(ids(ok(client.get("/api/ingredients?search=bRÖTCHEN")))).first().isEqualTo(SEMMEL);
+        assertThat(ids(ok(client.get("/api/ingredients?search=KARTOFFELN"))))
+                .first()
+                .isEqualTo(ERDAEPFEL);
+        assertThat(ids(ok(client.get("/api/ingredients?search=paradeiser"))))
+                .first()
+                .isEqualTo(TOMATE);
+        assertThat(ids(ok(client.get("/api/ingredients?search=bRÖTCHEN"))))
+                .first()
+                .isEqualTo(SEMMEL);
     }
 
     @Test
@@ -164,12 +192,24 @@ class IngredientSynonymTest {
                         continue;
                     }
                     count++;
-                    assertThat(synonym).as("synonym of id %d is trimmed", id).isEqualTo(synonym.strip());
+                    assertThat(synonym)
+                            .as("synonym of id %d is trimmed", id)
+                            .isEqualTo(synonym.strip());
                     assertThat(seen.add(entry.getKey() + ":" + synonym.toLowerCase()))
-                        .as("synonym %s is unique in its language", synonym).isTrue();
-                    assertThat(ids(ok(entry.getValue().get("/api/ingredients?search="
-                        + URLEncoder.encode(synonym, StandardCharsets.UTF_8)))))
-                        .as("search for synonym %s", synonym).contains(id);
+                            .as("synonym %s is unique in its language", synonym)
+                            .isTrue();
+                    assertThat(
+                                    ids(
+                                            ok(
+                                                    entry.getValue()
+                                                            .get(
+                                                                    "/api/ingredients?search="
+                                                                            + URLEncoder.encode(
+                                                                                    synonym,
+                                                                                    StandardCharsets
+                                                                                            .UTF_8)))))
+                            .as("search for synonym %s", synonym)
+                            .contains(id);
                 }
             }
         }
@@ -179,7 +219,8 @@ class IngredientSynonymTest {
     /** Minimal CSV reader for the seed: quoted fields with "" escapes, no line breaks in fields. */
     private static List<String[]> readSeed() throws IOException {
         List<String[]> rows = new ArrayList<>();
-        try (BufferedReader reader = Files.newBufferedReader(INGREDIENTS_CSV, StandardCharsets.UTF_8)) {
+        try (BufferedReader reader =
+                Files.newBufferedReader(INGREDIENTS_CSV, StandardCharsets.UTF_8)) {
             for (String line : reader.lines().toList()) {
                 if (line.isBlank()) {
                     continue;

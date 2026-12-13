@@ -10,7 +10,8 @@ public class ApiException extends RuntimeException {
     private final String code;
     private final List<ApiError.FieldReason> fields;
 
-    public ApiException(HttpStatus status, String code, String message, List<ApiError.FieldReason> fields) {
+    public ApiException(
+            HttpStatus status, String code, String message, List<ApiError.FieldReason> fields) {
         super(message);
         this.status = status;
         this.code = code;
@@ -19,8 +20,11 @@ public class ApiException extends RuntimeException {
 
     /** 400 VALIDATION for a single field with a reason code from the contract. */
     public static ApiException validation(String field, String reason) {
-        return new ApiException(HttpStatus.BAD_REQUEST, "VALIDATION", "Invalid input.",
-            List.of(new ApiError.FieldReason(field, reason)));
+        return new ApiException(
+                HttpStatus.BAD_REQUEST,
+                "VALIDATION",
+                "Invalid input.",
+                List.of(new ApiError.FieldReason(field, reason)));
     }
 
     public static ApiException conflict(String message) {
@@ -32,10 +36,13 @@ public class ApiException extends RuntimeException {
         return new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", message, List.of());
     }
 
-
-    /** 429 TOO_MANY_ATTEMPTS for throttled password checks; the Retry-After header is added by the caller. */
+    /**
+     * 429 TOO_MANY_ATTEMPTS for throttled password checks; the Retry-After header is added by the
+     * caller.
+     */
     public static ApiException tooManyAttempts() {
-        return new ApiException(HttpStatus.TOO_MANY_REQUESTS, "TOO_MANY_ATTEMPTS", "Too many attempts.", List.of());
+        return new ApiException(
+                HttpStatus.TOO_MANY_REQUESTS, "TOO_MANY_ATTEMPTS", "Too many attempts.", List.of());
     }
 
     private ApiError body() {
@@ -49,6 +56,8 @@ public class ApiException extends RuntimeException {
 
     /** The response with a Retry-After header (seconds). */
     public ResponseEntity<ApiError> toResponse(long retryAfterSeconds) {
-        return ResponseEntity.status(status).header("Retry-After", Long.toString(retryAfterSeconds)).body(body());
+        return ResponseEntity.status(status)
+                .header("Retry-After", Long.toString(retryAfterSeconds))
+                .body(body());
     }
 }

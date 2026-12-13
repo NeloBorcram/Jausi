@@ -23,32 +23,41 @@ import org.springframework.stereotype.Component;
 
 /**
  * Login and logout for the JSON endpoints, built from Spring Security parts as described in
- * "Storing the Authentication manually": the AuthenticationManager checks the password, the
- * session id and CSRF token are renewed, and the security context is stored in the session.
- * Source: https://docs.spring.io/spring-security/reference/servlet/authentication/session-management.html#store-authentication-manually
+ * "Storing the Authentication manually": the AuthenticationManager checks the password, the session
+ * id and CSRF token are renewed, and the security context is stored in the session. Source:
+ * https://docs.spring.io/spring-security/reference/servlet/authentication/session-management.html#store-authentication-manually
  */
 @Component
 public class SessionLogin {
-    private final SecurityContextHolderStrategy contexts = SecurityContextHolder.getContextHolderStrategy();
+    private final SecurityContextHolderStrategy contexts =
+            SecurityContextHolder.getContextHolderStrategy();
     private final AuthenticationManager authenticationManager;
     private final SecurityContextRepository contextRepository;
     private final SessionAuthenticationStrategy sessionStrategy;
     private final LogoutHandler logoutHandler;
 
-    SessionLogin(AuthenticationManager authenticationManager, SecurityContextRepository contextRepository,
+    SessionLogin(
+            AuthenticationManager authenticationManager,
+            SecurityContextRepository contextRepository,
             CsrfTokenRepository csrfTokens) {
         this.authenticationManager = authenticationManager;
         this.contextRepository = contextRepository;
-        this.sessionStrategy = new CompositeSessionAuthenticationStrategy(List.of(
-            new ChangeSessionIdAuthenticationStrategy(), new CsrfAuthenticationStrategy(csrfTokens)));
+        this.sessionStrategy =
+                new CompositeSessionAuthenticationStrategy(
+                        List.of(
+                                new ChangeSessionIdAuthenticationStrategy(),
+                                new CsrfAuthenticationStrategy(csrfTokens)));
         // A new token instead of none: the web app stays on the page and may log in again right
         // away, without a request that would fetch a token first. Spring's SPA guidance clears the
         // token on logout and loads a new one with the next request; issuing it right away is the
         // same token rotation, only earlier.
-        // Source: https://docs.spring.io/spring-security/reference/servlet/exploits/csrf.html#csrf-integration-javascript-spa
-        LogoutHandler renewCsrfToken = (request, response, authentication) ->
-            csrfTokens.saveToken(csrfTokens.generateToken(request), request, response);
-        this.logoutHandler = new CompositeLogoutHandler(renewCsrfToken, new SecurityContextLogoutHandler());
+        // Source:
+        // https://docs.spring.io/spring-security/reference/servlet/exploits/csrf.html#csrf-integration-javascript-spa
+        LogoutHandler renewCsrfToken =
+                (request, response, authentication) ->
+                        csrfTokens.saveToken(csrfTokens.generateToken(request), request, response);
+        this.logoutHandler =
+                new CompositeLogoutHandler(renewCsrfToken, new SecurityContextLogoutHandler());
     }
 
     /**
@@ -56,10 +65,14 @@ public class SessionLogin {
      *
      * @throws AuthenticationException if e-mail or password are wrong, without telling which
      */
-    public Authentication login(String email, String password, HttpServletRequest request,
+    public Authentication login(
+            String email,
+            String password,
+            HttpServletRequest request,
             HttpServletResponse response) {
-        Authentication authentication = authenticationManager.authenticate(
-            UsernamePasswordAuthenticationToken.unauthenticated(email, password));
+        Authentication authentication =
+                authenticationManager.authenticate(
+                        UsernamePasswordAuthenticationToken.unauthenticated(email, password));
         sessionStrategy.onAuthentication(authentication, request, response);
         SecurityContext context = contexts.createEmptyContext();
         context.setAuthentication(authentication);
