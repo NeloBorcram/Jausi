@@ -856,12 +856,21 @@ main.content:has(.legal-page) {
 }
 .legal-hero h1 {
   margin: 0 0 6px;
-  font-size: 28px;
+  /* 28 px from 360 px width; smaller below, so the long word stays in one line. */
+  font-size: clamp(1rem, calc(28px - (360px - 100vw) * 0.22), 28px);
   line-height: 1.15;
   color: #fff;
   hyphens: manual;
-  /* "Datenschutzerklärung" does not fit next to the medallion on a phone. */
-  overflow-wrap: anywhere;
+}
+@media (max-width: 359.98px) {
+  /* Too narrow for title and medallion side by side: the medallion moves above the title. */
+  .legal-hero-inner {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+  .legal-medallion {
+    align-self: flex-end;
+  }
 }
 .legal-stand {
   display: inline-block;
@@ -914,6 +923,7 @@ details.legal-section {
   font-weight: 800;
   color: var(--legal-ink);
   hyphens: manual;
+  overflow-wrap: normal;
 }
 .legal-glance-row {
   display: flex;
@@ -989,6 +999,7 @@ details.legal-section summary h2 {
   font-weight: 800;
   color: var(--legal-ink);
   hyphens: manual;
+  overflow-wrap: normal;
 }
 details.legal-section summary::after {
   content: "+";
@@ -1051,5 +1062,15 @@ details.legal-section[open] summary::after {
   }
   details.legal-section summary::after {
     display: none;
+  }
+}
+@media (max-width: 359.98px) {
+  /* Section titles stay whole words: smaller type and tighter rows. */
+  details.legal-section summary {
+    gap: 10px;
+    padding: 8px 10px;
+  }
+  details.legal-section summary h2 {
+    font-size: 15px;
   }
 }
