@@ -607,7 +607,10 @@ for (const path of PATHS) {
         await page.keyboard.press("Tab");
         const ring = await page.evaluate(() => {
           const el = document.activeElement as HTMLElement;
-          const s = getComputedStyle(el);
+          // The language button draws its ring on its pill, not on the hit area.
+          const s = getComputedStyle(
+            el.querySelector<HTMLElement>(".language-pill") ?? el,
+          );
           const outline =
             s.outlineStyle !== "none" ? parseFloat(s.outlineWidth) : 0;
           const shadow = /(\d+(\.\d+)?)px\)?$/.exec(s.boxShadow)?.[1];

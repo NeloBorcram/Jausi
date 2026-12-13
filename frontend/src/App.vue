@@ -41,7 +41,7 @@ const showNav = computed(() => session.state.value !== "signedOut");
 const FORM_PAGES = ["login", "register"];
 const formPage = computed(() => FORM_PAGES.includes(String(route.name)));
 // Sub pages get a back button left of the logo (#172 part 4). Edit leads to its recipe,
-// detail and new to the archive, the avatar page to the account, also without browser history.
+// detail and new to the archive, the avatar, privacy and imprint pages to the account, also without browser history.
 const back = computed(() => {
   if (route.name === "recipe-edit")
     return {
@@ -55,7 +55,11 @@ const back = computed(() => {
       label: t("recipes.detail.back"),
       name: t("recipes.detail.backLabel"),
     };
-  if (route.name === "account-avatar")
+  if (
+    route.name === "account-avatar" ||
+    route.name === "privacy" ||
+    route.name === "imprint"
+  )
     return {
       to: { name: "account" },
       label: t("nav.backAccount"),
