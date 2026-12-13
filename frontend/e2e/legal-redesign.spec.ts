@@ -291,8 +291,8 @@ for (const { path, kind } of PAGES) {
           .trim();
         for (const h of headings) expect(dom, h).toContain(h);
         for (const t of texts) {
-          // The privacy "Stand" line became the hero chip.
-          if (path === "/privacy" && /^(Stand|As of):/.test(t)) continue;
+          // The "Stand" line is the hero chip on both pages.
+          if (/^(Stand|As of):/.test(t)) continue;
           expect(dom, t.slice(0, 60)).toContain(t);
         }
       });
