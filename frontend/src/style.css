@@ -133,6 +133,9 @@ a {
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  min-width: 44px;
+  min-height: 44px;
+  justify-content: center;
   font-size: 1.25rem;
   font-weight: 800;
   color: var(--text);
@@ -438,18 +441,6 @@ a {
     transform: translateY(-50%);
     margin: 0;
     white-space: nowrap;
-  }
-}
-/* Below 480 px the back button takes the place of the logo icon; the word mark stays from
-   400 px on, where it fits next to the button (below that it is only read aloud). */
-@media (max-width: 29.9375rem) {
-  .app-header--back .brand img {
-    display: none;
-  }
-}
-@media (max-width: 24.9375rem) {
-  .app-header--back .brand {
-    display: none;
   }
 }
 .app-header:has(.offline-badge),
