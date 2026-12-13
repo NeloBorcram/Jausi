@@ -54,7 +54,7 @@ erDiagram
 
 Weitere personenbezogene Daten fehlen (NFR-06). Sitzungen verwaltet der Anmeldebaustein des Frameworks.
 
-**Löschen** eines Kontos (US-26) entfernt in einer Transaktion per Kaskade alle Vorratseinträge, Rezepte und Rezeptzutaten sowie alle Sitzungen des Kontos; der Katalog bleibt. Das ist die bewusste Ausnahme von der [Modulregel](architecture.md#komponenten-und-verantwortlichkeiten), damit kein Rest übrig bleibt. In Sicherungen des Hosting-Anbieters bleiben die Daten bis zum Ablauf der Aufbewahrungsfrist; das gehört in die Datenschutzerklärung (US-31).
+**Löschen** eines Kontos (US-26) entfernt in einer Transaktion per Kaskade alle Vorratseinträge, Rezepte und Rezeptzutaten sowie alle Sitzungen des Kontos; der Katalog bleibt. Ausnahme von der [Modulregel](architecture.md#komponenten-und-verantwortlichkeiten), damit kein Rest bleibt. In Sicherungen des Hosting-Anbieters bleiben die Daten bis zum Ablauf der Aufbewahrungsfrist; das gehört in die Datenschutzerklärung (US-31).
 
 **Zutat** (`Ingredient`, Zutatenkatalog) · FR-01, US-01, US-04, US-13
 
@@ -64,7 +64,7 @@ Weitere personenbezogene Daten fehlen (NFR-06). Sitzungen verwaltet der Anmeldeb
 | name | Text | Pflicht, nicht leer, eindeutig ohne Beachtung der Groß-/Kleinschreibung und der Leerzeichen am Rand; genau eine Schreibweise je Zutat |
 | nameEn | Text | Englisch, Regeln wie `name` |
 
-Der Katalog gehört keinem Konto. Das Team pflegt ihn von Hand als Startdaten des Programms in [ingredients.csv](../data/seed/ingredients.csv); Nutzer können über die API nichts daran ändern. Regeln für neue Einträge: Bezeichnung wie im österreichischen Alltag (Erdäpfel, Topfen, aber Tomate), Singular außer bei üblichem Plural, nur unterscheiden, was beim Kochen nicht austauschbar ist. Für Entwicklung und Tests liegen unter [data/test](../data/test/) 24 Rezepte, ihre Rezeptzutaten und ein Vorrat für ein Testkonto mit der ID 1, je Tabelle eine CSV-Datei mit denselben Spalten wie hier; `normalizedName` berechnet die Anwendung beim Einspielen. Die Testdaten kommen nicht in Produktion. Eine Zutat, die in einem Vorratseintrag oder einer Rezeptzutat vorkommt, darf nicht gelöscht werden (Fremdschlüssel ohne Kaskade); ein Rezept zu löschen lässt seine Zutaten im Katalog (US-19 AK 2).
+Der Katalog gehört keinem Konto. Das Team pflegt ihn von Hand als Startdaten des Programms in [ingredients.csv](../data/seed/ingredients.csv); Nutzer können über die API nichts daran ändern. Regeln für neue Einträge: Bezeichnung wie im österreichischen Alltag (Erdäpfel, Topfen, aber Tomate), Singular außer bei üblichem Plural, nur unterscheiden, was beim Kochen nicht austauschbar ist. Für Entwicklung und Tests liegen unter [data/test](../data/test/) 24 Rezepte, ihre Rezeptzutaten und ein Vorrat für ein Testkonto mit der ID 1, je Tabelle eine CSV-Datei mit denselben Spalten wie hier; `normalizedName` berechnet die Anwendung beim Einspielen. Eine Zutat, die in einem Vorratseintrag oder einer Rezeptzutat vorkommt, darf nicht gelöscht werden (Fremdschlüssel ohne Kaskade); ein Rezept zu löschen lässt seine Zutaten im Katalog (US-19 AK 2).
 
 **Vorratseintrag** (`PantryItem`) · FR-02, US-01–03
 
@@ -84,6 +84,8 @@ Der zusammengesetzte Schlüssel stellt sicher, dass jede Zutat höchstens einmal
 | name | Text | Pflicht, nicht leer; gespeichert wie eingegeben, aber ohne Leerzeichen am Rand (Anzeige) |
 | normalizedName | Text | Pflicht; vom Server aus `name` abgeleitet: ohne Leerzeichen am Rand, in Kleinbuchstaben. **Unique-Schlüssel auf (accountId, normalizedName)**: ein Rezeptname höchstens einmal je Konto, ohne Beachtung der Groß-/Kleinschreibung (US-04 AK 3). Wird bei jeder Namensänderung neu berechnet. |
 | instructions | Text | Zubereitung: Pflicht, nicht leer und nicht nur Leerzeichen (Freitext) |
+| servings | Ganzzahl | Optional: Portionen, 1–99 |
+| preparationMinutes | Ganzzahl | Optional: Minuten, 1–1440 |
 
 Ein Rezept hat **mindestens eine** Rezeptzutat (US-04 AK 2). Diese Regel prüft die Anwendung beim Speichern, weil eine Datenbank sie nicht einfach erzwingen kann. Anlegen und Bearbeiten speichern Rezept und Rezeptzutaten in einer Transaktion. Löschen entfernt seine Rezeptzutaten mit (Kaskade).
 

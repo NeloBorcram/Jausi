@@ -9,6 +9,8 @@ export const TOMATENREIS: Recipe = {
     { ingredientId: 1, name: "Tomate", quantity: null },
   ],
   instructions: "Reis kochen, Tomaten unterheben.",
+  servings: null,
+  preparationMinutes: null,
 };
 
 export const EIERREIS: Recipe = {
@@ -16,6 +18,8 @@ export const EIERREIS: Recipe = {
   name: "Eierreis",
   ingredients: [{ ingredientId: 108, name: "Reis", quantity: null }],
   instructions: "Braten.",
+  servings: null,
+  preparationMinutes: null,
 };
 
 export function ok<T>(data: T): ApiResult<T> {
