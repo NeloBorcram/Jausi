@@ -8,8 +8,10 @@ const html = computed(() => renderLegal(legalText("imprint", locale.value)));
 </script>
 
 <template>
-  <h1>{{ t("pages.imprint.title") }}</h1>
-  <!-- html comes from the escaping renderer in src/legal; verified by legalPages.test.ts -->
-  <!-- eslint-disable-next-line vue/no-v-html -->
-  <div class="legal" v-html="html" />
+  <section class="surface">
+    <h1>{{ t("pages.imprint.title") }}</h1>
+    <!-- html comes from the escaping renderer in src/legal; verified by legalPages.test.ts -->
+    <!-- eslint-disable-next-line vue/no-v-html -->
+    <div class="legal" v-html="html" />
+  </section>
 </template>

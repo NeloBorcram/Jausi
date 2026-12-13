@@ -814,3 +814,12 @@ section.recipe-card {
 .notice.gone {
   visibility: hidden;
 }
+/* Legal pages: calm opaque card, text 16 px, at most 70 characters per line. */
+.legal {
+  font-size: 1rem;
+}
+.legal p,
+.legal ul,
+.legal ol {
+  max-width: 70ch;
+}
