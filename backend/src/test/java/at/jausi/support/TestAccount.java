@@ -1,9 +1,9 @@
 package at.jausi.support;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import java.util.Map;
 import java.util.UUID;
-
-import static org.assertj.core.api.Assertions.assertThat;
 
 /** An account registered through the API, with a client that is logged in as this account. */
 public record TestAccount(String email, String password, ApiClient client) {

@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import tools.jackson.databind.JsonNode;
 
 /** Recipe archive (US-04, US-05, US-06, US-19) per api/openapi.yaml. */
 @RestController
@@ -51,15 +52,22 @@ class RecipeController {
     }
 
     /** Request body of POST/PUT; fields may be missing and are validated in the service. */
-    record RecipeInput(String name, List<IngredientInput> ingredients, String instructions) {
-    }
+    record RecipeInput(
+            String name,
+            List<IngredientInput> ingredients,
+            String instructions,
+            JsonNode servings,
+            JsonNode preparationMinutes) {}
 
-    record IngredientInput(Long ingredientId, String quantity) {
-    }
+    record IngredientInput(Long ingredientId, String quantity) {}
 
-    record RecipeResponse(long id, String name, List<IngredientResponse> ingredients, String instructions) {
-    }
+    record RecipeResponse(
+            long id,
+            String name,
+            List<IngredientResponse> ingredients,
+            String instructions,
+            Integer servings,
+            Integer preparationMinutes) {}
 
-    record IngredientResponse(long ingredientId, String name, String quantity) {
-    }
+    record IngredientResponse(long ingredientId, String name, String quantity) {}
 }

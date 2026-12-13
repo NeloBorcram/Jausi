@@ -1,5 +1,7 @@
 package at.jausi.pantry;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import at.jausi.support.ApiClient;
 import at.jausi.support.ApiResponse;
 import at.jausi.support.ApiTest;
@@ -11,12 +13,10 @@ import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import tools.jackson.databind.JsonNode;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
 /**
- * US-01, US-02, US-03 (issues #1, #2, #3): /api/pantry per api/openapi.yaml.
- * Catalog ids from data/seed/ingredients.csv: 1 Tomate, 108 Reis, 188 Paprikapulver.
- * The recipe part of US-03 AK 1 is covered by the recipes and matching tests.
+ * US-01, US-02, US-03 (issues #1, #2, #3): /api/pantry per api/openapi.yaml. Catalog ids from
+ * data/seed/ingredients.csv: 1 Tomate, 108 Reis, 188 Paprikapulver. The recipe part of US-03 AK 1
+ * is covered by the recipes and matching tests.
  */
 @ApiTest
 class PantryTest {

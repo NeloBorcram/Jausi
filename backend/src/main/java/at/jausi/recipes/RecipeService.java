@@ -2,7 +2,6 @@ package at.jausi.recipes;
 
 import at.jausi.catalog.Ingredient;
 import at.jausi.catalog.IngredientCatalog;
-import at.jausi.web.Language;
 import at.jausi.recipes.RecipeController.IngredientInput;
 import at.jausi.recipes.RecipeController.IngredientResponse;
 import at.jausi.recipes.RecipeController.RecipeInput;
@@ -10,6 +9,7 @@ import at.jausi.recipes.RecipeController.RecipeResponse;
 import at.jausi.web.ApiError;
 import at.jausi.web.ApiException;
 import at.jausi.web.Input;
+import at.jausi.web.Language;
 import java.text.Collator;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -23,6 +23,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.JsonNode;
 
 /** Recipe use cases of one account: validation, persistence and the response with catalog names. */
 @Service
@@ -34,6 +35,8 @@ class RecipeService {
     static final int MAX_INSTRUCTIONS = 10_000;
     static final int MAX_QUANTITY = 50;
     static final int MAX_INGREDIENTS = 50;
+    static final int MAX_SERVINGS = 99;
+    static final int MAX_MINUTES = 1440;
 
     private final RecipeRepository recipes;
     private final IngredientCatalog catalog;
@@ -46,12 +49,16 @@ class RecipeService {
     @Transactional(readOnly = true)
     List<RecipeResponse> list(long accountId) {
         List<Recipe> archive = recipes.findByAccountId(accountId);
-        Set<Long> ids = archive.stream().flatMap(recipe -> recipe.getIngredients().stream())
-            .map(RecipeIngredient::getIngredientId).collect(Collectors.toSet());
+        Set<Long> ids =
+                archive.stream()
+                        .flatMap(recipe -> recipe.getIngredients().stream())
+                        .map(RecipeIngredient::getIngredientId)
+                        .collect(Collectors.toSet());
         Map<Long, String> names = namesOf(ids);
-        return archive.stream().map(recipe -> toResponse(recipe, names))
-            .sorted(Comparator.comparing(RecipeResponse::name, GERMAN))
-            .toList();
+        return archive.stream()
+                .map(recipe -> toResponse(recipe, names))
+                .sorted(Comparator.comparing(RecipeResponse::name, GERMAN))
+                .toList();
     }
 
     @Transactional(readOnly = true)
@@ -65,19 +72,25 @@ class RecipeService {
         validate(input);
         checkNameFree(accountId, input.name(), null);
         Recipe recipe = new Recipe(accountId, input.name(), input.instructions().strip());
+        recipe.setServings(number(input.servings()));
+        recipe.setPreparationMinutes(number(input.preparationMinutes()));
         fillIngredients(recipe, input);
         return save(recipe);
     }
 
     @Transactional
     RecipeResponse update(long accountId, long id, RecipeInput input) {
-        // Locked before anything is written, so that an overlapping delete cannot remove the row in between.
-        Recipe recipe = recipes.findForUpdateByIdAndAccountId(id, accountId)
-            .orElseThrow(RecipeService::notFound);
+        // Locked before anything is written, so that an overlapping delete cannot remove the row in
+        // between.
+        Recipe recipe =
+                recipes.findForUpdateByIdAndAccountId(id, accountId)
+                        .orElseThrow(RecipeService::notFound);
         validate(input);
         checkNameFree(accountId, input.name(), id);
         recipe.setName(input.name());
         recipe.setInstructions(input.instructions().strip());
+        recipe.setServings(number(input.servings()));
+        recipe.setPreparationMinutes(number(input.preparationMinutes()));
         recipe.removeAllIngredients();
         fillIngredients(recipe, input);
         return save(recipe);
@@ -91,8 +104,7 @@ class RecipeService {
     }
 
     private Recipe find(long accountId, long id) {
-        return recipes.findByIdAndAccountId(id, accountId)
-            .orElseThrow(RecipeService::notFound);
+        return recipes.findByIdAndAccountId(id, accountId).orElseThrow(RecipeService::notFound);
     }
 
     private static ApiException notFound() {
@@ -103,7 +115,8 @@ class RecipeService {
         try {
             recipes.saveAndFlush(recipe);
         } catch (DataIntegrityViolationException exception) {
-            // Safety net for concurrent requests: only the unique key (account_id, normalized_name) means a taken name.
+            // Safety net for concurrent requests: only the unique key (account_id, normalized_name)
+            // means a taken name.
             if (Input.violatesConstraint(exception, "recipe_account_name_uk")) {
                 throw nameExists();
             }
@@ -138,9 +151,31 @@ class RecipeService {
                 problems.add(new ApiError.FieldReason("ingredients", reason));
             }
         }
-        if (!problems.isEmpty()) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "VALIDATION", "Invalid input.", problems);
+        if (!validNumber(input.servings(), MAX_SERVINGS)) {
+            problems.add(new ApiError.FieldReason("servings", "OUT_OF_RANGE"));
         }
+        if (!validNumber(input.preparationMinutes(), MAX_MINUTES)) {
+            problems.add(new ApiError.FieldReason("preparationMinutes", "OUT_OF_RANGE"));
+        }
+        if (!problems.isEmpty()) {
+            throw new ApiException(
+                    HttpStatus.BAD_REQUEST, "VALIDATION", "Invalid input.", problems);
+        }
+    }
+
+    /** Missing and null are fine; anything else must be a whole number from 1 to max. */
+    private static boolean validNumber(JsonNode value, int max) {
+        if (value == null || value.isNull()) {
+            return true;
+        }
+        return value.isIntegralNumber()
+                && value.canConvertToInt()
+                && value.intValue() >= 1
+                && value.intValue() <= max;
+    }
+
+    private static Integer number(JsonNode value) {
+        return value == null || value.isNull() ? null : value.intValue();
     }
 
     private String ingredientProblem(List<IngredientInput> lines) {
@@ -175,28 +210,38 @@ class RecipeService {
 
     private void checkNameFree(long accountId, String name, Long ownId) {
         String normalized = Recipe.normalize(name);
-        boolean taken = ownId == null
-            ? recipes.existsByAccountIdAndNormalizedName(accountId, normalized)
-            : recipes.existsByAccountIdAndNormalizedNameAndIdNot(accountId, normalized, ownId);
+        boolean taken =
+                ownId == null
+                        ? recipes.existsByAccountIdAndNormalizedName(accountId, normalized)
+                        : recipes.existsByAccountIdAndNormalizedNameAndIdNot(
+                                accountId, normalized, ownId);
         if (taken) {
             throw nameExists();
         }
     }
 
     private static ApiException nameExists() {
-        return new ApiException(HttpStatus.CONFLICT, "CONFLICT", "A recipe with this name already exists.",
-            List.of(new ApiError.FieldReason("name", "ALREADY_EXISTS")));
+        return new ApiException(
+                HttpStatus.CONFLICT,
+                "CONFLICT",
+                "A recipe with this name already exists.",
+                List.of(new ApiError.FieldReason("name", "ALREADY_EXISTS")));
     }
 
     private static void fillIngredients(Recipe recipe, RecipeInput input) {
         for (IngredientInput line : input.ingredients()) {
-            String quantity = line.quantity() == null || line.quantity().isBlank() ? null : line.quantity().strip();
+            String quantity =
+                    line.quantity() == null || line.quantity().isBlank()
+                            ? null
+                            : line.quantity().strip();
             recipe.addIngredient(line.ingredientId(), quantity);
         }
     }
 
     private static Set<Long> idsOf(Recipe recipe) {
-        return recipe.getIngredients().stream().map(RecipeIngredient::getIngredientId).collect(Collectors.toSet());
+        return recipe.getIngredients().stream()
+                .map(RecipeIngredient::getIngredientId)
+                .collect(Collectors.toSet());
     }
 
     private Map<Long, String> namesOf(Set<Long> ids) {
@@ -205,15 +250,29 @@ class RecipeService {
         }
         Language language = Language.current();
         return catalog.findAll(ids).stream()
-            .collect(Collectors.toMap(Ingredient::getId, ingredient -> ingredient.getName(language)));
+                .collect(
+                        Collectors.toMap(
+                                Ingredient::getId, ingredient -> ingredient.getName(language)));
     }
 
     private static RecipeResponse toResponse(Recipe recipe, Map<Long, String> names) {
-        List<IngredientResponse> lines = recipe.getIngredients().stream()
-            .map(line -> new IngredientResponse(line.getIngredientId(), names.get(line.getIngredientId()),
-                line.getQuantity()))
-            .sorted(Comparator.comparing(IngredientResponse::name, Language.current().collator()))
-            .toList();
-        return new RecipeResponse(recipe.getId(), recipe.getName(), lines, recipe.getInstructions());
+        List<IngredientResponse> lines =
+                recipe.getIngredients().stream()
+                        .map(line ->
+                                new IngredientResponse(
+                                        line.getIngredientId(),
+                                        names.get(line.getIngredientId()),
+                                        line.getQuantity()))
+                        .sorted(
+                                Comparator.comparing(
+                                        IngredientResponse::name, Language.current().collator()))
+                        .toList();
+        return new RecipeResponse(
+                recipe.getId(),
+                recipe.getName(),
+                lines,
+                recipe.getInstructions(),
+                recipe.getServings(),
+                recipe.getPreparationMinutes());
     }
 }

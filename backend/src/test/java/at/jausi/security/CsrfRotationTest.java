@@ -1,5 +1,8 @@
 package at.jausi.security;
 
+import static at.jausi.support.TestAccount.credentials;
+import static org.assertj.core.api.Assertions.assertThat;
+
 import at.jausi.support.ApiClient;
 import at.jausi.support.ApiResponse;
 import at.jausi.support.ApiTest;
@@ -14,9 +17,6 @@ import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.web.server.LocalServerPort;
 
-import static at.jausi.support.TestAccount.credentials;
-import static org.assertj.core.api.Assertions.assertThat;
-
 /** The CSRF token is renewed on login (CsrfAuthenticationStrategy in SessionLogin). */
 @ApiTest
 class CsrfRotationTest {
@@ -29,7 +29,8 @@ class CsrfRotationTest {
         String before = device.csrfToken();
         assertThat(before).isNotBlank();
 
-        ApiResponse login = device.post("/api/session", credentials(account.email(), account.password()));
+        ApiResponse login =
+                device.post("/api/session", credentials(account.email(), account.password()));
         assertThat(login.status()).as(login.toString()).isEqualTo(200);
 
         String after = device.csrfToken();
@@ -41,14 +42,21 @@ class CsrfRotationTest {
         assertThat(delete(device.cookies(), after)).isEqualTo(204);
     }
 
-    private int delete(Map<String, String> cookies, String token) throws IOException, InterruptedException {
-        HttpRequest request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/api/session"))
-            .header("Accept", "application/json")
-            .header(ApiClient.CSRF_HEADER, token)
-            .header("Cookie", cookies.entrySet().stream()
-                .map(cookie -> cookie.getKey() + "=" + cookie.getValue())
-                .collect(Collectors.joining("; ")))
-            .DELETE().build();
-        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofString()).statusCode();
+    private int delete(Map<String, String> cookies, String token)
+            throws IOException, InterruptedException {
+        HttpRequest request =
+                HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/api/session"))
+                        .header("Accept", "application/json")
+                        .header(ApiClient.CSRF_HEADER, token)
+                        .header(
+                                "Cookie",
+                                cookies.entrySet().stream()
+                                        .map(cookie -> cookie.getKey() + "=" + cookie.getValue())
+                                        .collect(Collectors.joining("; ")))
+                        .DELETE()
+                        .build();
+        return HttpClient.newHttpClient()
+                .send(request, HttpResponse.BodyHandlers.ofString())
+                .statusCode();
     }
 }

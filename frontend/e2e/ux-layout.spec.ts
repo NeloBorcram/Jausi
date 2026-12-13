@@ -155,6 +155,17 @@ async function headerShare(page: Page): Promise<number> {
   return (box?.height ?? Infinity) / VIEWPORT_HEIGHT;
 }
 
+test("logged-out header and footer together take at most 30% of the viewport", async ({
+  page,
+}) => {
+  await page.goto("/login");
+  const header = await page.locator("header.app-header").boundingBox();
+  const footer = await page.locator("footer.app-footer").boundingBox();
+  expect(
+    (header!.height + footer!.height) / VIEWPORT_HEIGHT,
+  ).toBeLessThanOrEqual(0.3);
+});
+
 test("login page meets the layout criteria", async ({ page }) => {
   await page.goto("/login");
   await expect(page.getByRole("heading", { name: "Anmelden" })).toBeVisible();

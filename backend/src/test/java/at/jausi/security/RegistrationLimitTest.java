@@ -1,5 +1,8 @@
 package at.jausi.security;
 
+import static at.jausi.support.TestAccount.credentials;
+import static org.assertj.core.api.Assertions.assertThat;
+
 import at.jausi.support.ApiClient;
 import at.jausi.support.ApiResponse;
 import at.jausi.support.ApiTest;
@@ -28,16 +31,14 @@ import org.springframework.context.annotation.Primary;
 import org.springframework.test.context.TestPropertySource;
 import tools.jackson.databind.json.JsonMapper;
 
-import static at.jausi.support.TestAccount.credentials;
-import static org.assertj.core.api.Assertions.assertThat;
-
 /**
- * Registrierung begrenzen (issue #183): POST /api/account is limited per client address
- * (5 within 15 minutes) and in total (50 within 15 minutes), answered like the login lock (ADR-0007).
- * Every test starts in a fresh window, so registrations of earlier tests do not count.
+ * Registrierung begrenzen (issue #183): POST /api/account is limited per client address (5 within
+ * 15 minutes) and in total (50 within 15 minutes), answered like the login lock (ADR-0007). Every
+ * test starts in a fresh window, so registrations of earlier tests do not count.
  */
 @ApiTest
-@TestPropertySource(properties = {"jausi.registration-limit.per-client=5", "jausi.registration-limit.total=50"})
+@TestPropertySource(
+        properties = {"jausi.registration-limit.per-client=5", "jausi.registration-limit.total=50"})
 class RegistrationLimitTest {
     private static final Duration WINDOW = Duration.ofMinutes(15);
     private static final int PER_CLIENT = 5;
@@ -161,10 +162,11 @@ class RegistrationLimitTest {
         List<Future<ApiResponse>> results = new ArrayList<>();
         try {
             for (int i = 0; i < requests; i++) {
-                results.add(pool.submit(() -> {
-                    start.await();
-                    return registerFrom("198.51.100.8");
-                }));
+                results.add(
+                        pool.submit(() -> {
+                            start.await();
+                            return registerFrom("198.51.100.8");
+                        }));
             }
             start.countDown();
             int created = 0;
@@ -189,20 +191,30 @@ class RegistrationLimitTest {
         try {
             ApiClient client = new ApiClient(port);
             String token = client.csrfToken();
-            String cookies = client.cookies().entrySet().stream()
-                .map(cookie -> cookie.getKey() + "=" + cookie.getValue())
-                .collect(Collectors.joining("; "));
-            HttpResponse<String> response = HttpClient.newHttpClient().send(
-                HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/api/account"))
-                    .header("Accept", "application/json")
-                    .header("Content-Type", "application/json")
-                    .header("Cookie", cookies)
-                    .header(ApiClient.CSRF_HEADER, token)
-                    .header("X-Forwarded-For", clientAddress)
-                    .POST(HttpRequest.BodyPublishers.ofString(
-                        JSON.writeValueAsString(credentials(email, "secret123"))))
-                    .build(),
-                HttpResponse.BodyHandlers.ofString());
+            String cookies =
+                    client.cookies().entrySet().stream()
+                            .map(cookie -> cookie.getKey() + "=" + cookie.getValue())
+                            .collect(Collectors.joining("; "));
+            HttpResponse<String> response =
+                    HttpClient.newHttpClient()
+                            .send(
+                                    HttpRequest.newBuilder(
+                                                    URI.create(
+                                                            "http://localhost:"
+                                                                    + port
+                                                                    + "/api/account"))
+                                            .header("Accept", "application/json")
+                                            .header("Content-Type", "application/json")
+                                            .header("Cookie", cookies)
+                                            .header(ApiClient.CSRF_HEADER, token)
+                                            .header("X-Forwarded-For", clientAddress)
+                                            .POST(
+                                                    HttpRequest.BodyPublishers.ofString(
+                                                            JSON.writeValueAsString(
+                                                                    credentials(
+                                                                            email, "secret123"))))
+                                            .build(),
+                                    HttpResponse.BodyHandlers.ofString());
             return new ApiResponse(response.statusCode(), response.headers(), response.body());
         } catch (IOException e) {
             throw new UncheckedIOException(e);

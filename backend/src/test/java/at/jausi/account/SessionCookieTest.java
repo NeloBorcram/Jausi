@@ -1,5 +1,11 @@
 package at.jausi.account;
 
+import static at.jausi.support.SessionCookies.assertNotIssued;
+import static at.jausi.support.SessionCookies.assertRemoved;
+import static at.jausi.support.SessionCookies.assertValidFor30Minutes;
+import static at.jausi.support.TestAccount.credentials;
+import static org.assertj.core.api.Assertions.assertThat;
+
 import at.jausi.support.ApiClient;
 import at.jausi.support.ApiResponse;
 import at.jausi.support.ApiTest;
@@ -14,15 +20,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.jdbc.core.JdbcTemplate;
 
-import static at.jausi.support.SessionCookies.assertNotIssued;
-import static at.jausi.support.SessionCookies.assertRemoved;
-import static at.jausi.support.SessionCookies.assertValidFor30Minutes;
-import static at.jausi.support.TestAccount.credentials;
-import static org.assertj.core.api.Assertions.assertThat;
-
 /**
- * US-24 AK 4 (issue #96), docs/api.md "Sitzungscookie": the cookie outlives the browser and is valid
- * for 30 minutes after the last use, so every authenticated use issues it again.
+ * US-24 AK 4 (issue #96), docs/api.md "Sitzungscookie": the cookie outlives the browser and is
+ * valid for 30 minutes after the last use, so every authenticated use issues it again.
  */
 @ApiTest
 class SessionCookieTest {
@@ -35,8 +35,10 @@ class SessionCookieTest {
     void registrationIssuesCookieThatOutlivesTheBrowser() {
         ApiClient client = new ApiClient(port);
 
-        ApiResponse registration = client.post("/api/account",
-            credentials(TestAccount.uniqueEmail(), TestAccount.DEFAULT_PASSWORD));
+        ApiResponse registration =
+                client.post(
+                        "/api/account",
+                        credentials(TestAccount.uniqueEmail(), TestAccount.DEFAULT_PASSWORD));
 
         assertThat(registration.status()).as(registration.toString()).isEqualTo(201);
         assertValidFor30Minutes(registration, client);
@@ -47,7 +49,8 @@ class SessionCookieTest {
         TestAccount account = TestAccount.register(port);
         ApiClient device = new ApiClient(port);
 
-        ApiResponse login = device.post("/api/session", credentials(account.email(), account.password()));
+        ApiResponse login =
+                device.post("/api/session", credentials(account.email(), account.password()));
 
         assertThat(login.status()).as(login.toString()).isEqualTo(200);
         assertValidFor30Minutes(login, device);
@@ -80,10 +83,13 @@ class SessionCookieTest {
         ApiResponse response = client.get("/api/pantry");
 
         assertThat(response.status()).as(response.toString()).isEqualTo(200);
-        assertThat(jdbc.queryForObject("select expiry_time from spring_session where principal_name = ?",
-            Long.class, account.email()))
-            .as("server timeout counts from the last use")
-            .isGreaterThanOrEqualTo(before + Duration.ofMinutes(30).toMillis());
+        assertThat(
+                        jdbc.queryForObject(
+                                "select expiry_time from spring_session where principal_name = ?",
+                                Long.class,
+                                account.email()))
+                .as("server timeout counts from the last use")
+                .isGreaterThanOrEqualTo(before + Duration.ofMinutes(30).toMillis());
         assertValidFor30Minutes(response, client);
     }
 
@@ -130,7 +136,8 @@ class SessionCookieTest {
         ApiClient client = account.client();
         ApiClient other = account.loginOnNewDevice(port);
 
-        ApiResponse deletion = client.delete("/api/account", Map.of("password", account.password()));
+        ApiResponse deletion =
+                client.delete("/api/account", Map.of("password", account.password()));
 
         assertThat(deletion.status()).as(deletion.toString()).isEqualTo(204);
         assertRemoved(deletion, client);
@@ -148,16 +155,20 @@ class SessionCookieTest {
         String firstId = browser.cookies().get("SESSION");
         ApiClient oldCookies = browser.copy();
 
-        ApiResponse login = browser.post("/api/session", credentials(second.email(), second.password()));
+        ApiResponse login =
+                browser.post("/api/session", credentials(second.email(), second.password()));
 
         assertThat(login.status()).as(login.toString()).isEqualTo(200);
         assertValidFor30Minutes(login, browser);
         String secondId = browser.cookies().get("SESSION");
         assertThat(secondId).isNotEqualTo(firstId);
-        assertThat(jdbc.queryForList("select session_id from spring_session where principal_name = ?",
-            String.class, second.email()))
-            .as("the cookie carries the id of a stored session of the new account")
-            .contains(new String(Base64.getDecoder().decode(secondId), StandardCharsets.UTF_8));
+        assertThat(
+                        jdbc.queryForList(
+                                "select session_id from spring_session where principal_name = ?",
+                                String.class,
+                                second.email()))
+                .as("the cookie carries the id of a stored session of the new account")
+                .contains(new String(Base64.getDecoder().decode(secondId), StandardCharsets.UTF_8));
 
         ApiResponse use = browser.get("/api/session");
         assertThat(use.json().path("email").asString("")).isEqualTo(second.email());
@@ -172,8 +183,13 @@ class SessionCookieTest {
     /** Moves the account's only session into the past, as if it had not been used for this long. */
     private void idleFor(String email, Duration idle) {
         long lastAccess = System.currentTimeMillis() - idle.toMillis();
-        assertThat(jdbc.update("update spring_session set last_access_time = ?,"
-                + " expiry_time = ? + max_inactive_interval * 1000 where principal_name = ?",
-            lastAccess, lastAccess, email)).isEqualTo(1);
+        assertThat(
+                        jdbc.update(
+                                "update spring_session set last_access_time = ?,"
+                                        + " expiry_time = ? + max_inactive_interval * 1000 where principal_name = ?",
+                                lastAccess,
+                                lastAccess,
+                                email))
+                .isEqualTo(1);
     }
 }

@@ -1,5 +1,7 @@
 package at.jausi.pantry;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import at.jausi.support.ApiClient;
 import at.jausi.support.ApiResponse;
 import at.jausi.support.ApiTest;
@@ -15,9 +17,10 @@ import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import tools.jackson.databind.JsonNode;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
-/** Adding the same ingredient concurrently is idempotent: every request answers 200, one entry results. */
+/**
+ * Adding the same ingredient concurrently is idempotent: every request answers 200, one entry
+ * results.
+ */
 @ApiTest
 class PantryConcurrencyTest {
     private static final long RICE = 108;
@@ -34,10 +37,11 @@ class PantryConcurrencyTest {
             CountDownLatch start = new CountDownLatch(1);
             List<Future<ApiResponse>> results = new ArrayList<>();
             for (int i = 0; i < REQUESTS; i++) {
-                results.add(pool.submit(() -> {
-                    start.await();
-                    return client.put("/api/pantry/" + RICE, null);
-                }));
+                results.add(
+                        pool.submit(() -> {
+                            start.await();
+                            return client.put("/api/pantry/" + RICE, null);
+                        }));
             }
             start.countDown();
             for (Future<ApiResponse> result : results) {

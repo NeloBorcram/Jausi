@@ -20,8 +20,8 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Limits request bodies under /api to 256 KB, whether or not the endpoint reads them. A body
- * without Content-Length is buffered up to one byte over the limit and replayed.
- * Registered in the security filter chain, not as a bean.
+ * without Content-Length is buffered up to one byte over the limit and replayed. Registered in the
+ * security filter chain, not as a bean.
  */
 public final class RequestSizeLimitFilter extends OncePerRequestFilter {
     private static final int LIMIT = 256 * 1024;
@@ -39,8 +39,9 @@ public final class RequestSizeLimitFilter extends OncePerRequestFilter {
     }
 
     @Override
-    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
-            FilterChain chain) throws ServletException, IOException {
+    protected void doFilterInternal(
+            HttpServletRequest request, HttpServletResponse response, FilterChain chain)
+            throws ServletException, IOException {
         long length = request.getContentLengthLong();
         if (length > LIMIT) {
             reject(response);
@@ -68,37 +69,39 @@ public final class RequestSizeLimitFilter extends OncePerRequestFilter {
         BufferedBodyRequest(HttpServletRequest request, byte[] body) {
             super(request);
             ByteArrayInputStream bytes = new ByteArrayInputStream(body);
-            this.stream = new ServletInputStream() {
-                @Override
-                public int read() {
-                    return bytes.read();
-                }
+            this.stream =
+                    new ServletInputStream() {
+                        @Override
+                        public int read() {
+                            return bytes.read();
+                        }
 
-                @Override
-                public int read(byte[] target, int offset, int length) {
-                    return bytes.read(target, offset, length);
-                }
+                        @Override
+                        public int read(byte[] target, int offset, int length) {
+                            return bytes.read(target, offset, length);
+                        }
 
-                @Override
-                public int available() {
-                    return bytes.available();
-                }
+                        @Override
+                        public int available() {
+                            return bytes.available();
+                        }
 
-                @Override
-                public boolean isFinished() {
-                    return bytes.available() == 0;
-                }
+                        @Override
+                        public boolean isFinished() {
+                            return bytes.available() == 0;
+                        }
 
-                @Override
-                public boolean isReady() {
-                    return true;
-                }
+                        @Override
+                        public boolean isReady() {
+                            return true;
+                        }
 
-                @Override
-                public void setReadListener(ReadListener listener) {
-                    throw new IllegalStateException("The buffered body is read synchronously.");
-                }
-            };
+                        @Override
+                        public void setReadListener(ReadListener listener) {
+                            throw new IllegalStateException(
+                                    "The buffered body is read synchronously.");
+                        }
+                    };
         }
 
         @Override

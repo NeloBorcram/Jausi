@@ -1,5 +1,7 @@
 package at.jausi.account;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import at.jausi.support.ApiClient;
 import at.jausi.support.ApiResponse;
 import at.jausi.support.ApiTest;
@@ -10,19 +12,20 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.boot.test.web.server.LocalServerPort;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
 /** #174: PUT /api/account/avatar; the avatar belongs to the account of the session. */
 @ApiTest
 class AvatarTest {
     private static final String PATH = "/api/account/avatar";
-    private static final String[] FIGURES =
-        {"moehrchen", "apfi", "banani", "beeri", "brezi", "broc", "kaesi", "peri", "semmi"};
+    private static final String[] FIGURES = {
+        "moehrchen", "apfi", "banani", "beeri", "brezi", "broc", "kaesi", "peri", "semmi"
+    };
 
     @LocalServerPort int port;
 
     private static String avatarOf(ApiResponse response) {
-        return response.json().path("avatar").isNull() ? null : response.json().path("avatar").asString("");
+        return response.json().path("avatar").isNull()
+                ? null
+                : response.json().path("avatar").asString("");
     }
 
     @Test
@@ -71,8 +74,11 @@ class AvatarTest {
 
         ApiResponse session = device.get("/api/session");
         assertThat(avatarOf(session)).as(session.toString()).isEqualTo("broc");
-        ApiResponse login = new ApiClient(port).post("/api/session",
-            TestAccount.credentials(account.email(), account.password()));
+        ApiResponse login =
+                new ApiClient(port)
+                        .post(
+                                "/api/session",
+                                TestAccount.credentials(account.email(), account.password()));
         assertThat(avatarOf(login)).as(login.toString()).isEqualTo("broc");
     }
 
@@ -81,10 +87,17 @@ class AvatarTest {
         TwoAccounts accounts = TwoAccounts.register(port);
         accounts.owner().client().put(PATH, "{\"avatar\":\"peri\"}");
 
-        ApiResponse put = accounts.other().client().put(PATH,
-            "{\"avatar\":\"semmi\",\"email\":\"" + accounts.owner().email() + "\",\"accountId\":1,\"id\":1}");
+        ApiResponse put =
+                accounts.other()
+                        .client()
+                        .put(
+                                PATH,
+                                "{\"avatar\":\"semmi\",\"email\":\""
+                                        + accounts.owner().email()
+                                        + "\",\"accountId\":1,\"id\":1}");
 
-        // Extra fields never select an account: either rejected or ignored, never applied to the owner.
+        // Extra fields never select an account: either rejected or ignored, never applied to the
+        // owner.
         assertThat(put.status()).as(put.toString()).isIn(200, 400);
         assertThat(avatarOf(accounts.owner().client().get("/api/session"))).isEqualTo("peri");
         if (put.status() == 200) {
@@ -104,18 +117,19 @@ class AvatarTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {
-        "{\"avatar\":\"godzilla\"}",
-        "{\"avatar\":\"Apfi\"}",
-        "{\"avatar\":\"\"}",
-        "{\"avatar\":\"initial\"}",
-        "{\"avatar\":\"../apfi\"}",
-        "{\"avatar\":3}",
-        "{\"avatar\":[\"apfi\"]}",
-        "{}",
-        "\"apfi\"",
-        "{\"avatar\":"
-    })
+    @ValueSource(
+            strings = {
+                "{\"avatar\":\"godzilla\"}",
+                "{\"avatar\":\"Apfi\"}",
+                "{\"avatar\":\"\"}",
+                "{\"avatar\":\"initial\"}",
+                "{\"avatar\":\"../apfi\"}",
+                "{\"avatar\":3}",
+                "{\"avatar\":[\"apfi\"]}",
+                "{}",
+                "\"apfi\"",
+                "{\"avatar\":"
+            })
     void invalidValuesAreRejectedWith400AndChangeNothing(String body) {
         TestAccount account = TestAccount.register(port);
         account.client().put(PATH, "{\"avatar\":\"beeri\"}");

@@ -708,18 +708,40 @@ export interface components {
       ingredientId: number;
       quantity?: string | null;
     };
-    /** @description Valid according to the domain rules in docs/requirements.md. */
+    /**
+     * @description Valid according to the domain rules in docs/requirements.md.
+     * @example {
+     *       "name": "Kaiserschmarrn",
+     *       "ingredients": [
+     *         {
+     *           "ingredientId": 108,
+     *           "quantity": "200 g"
+     *         }
+     *       ],
+     *       "instructions": "Eier trennen und Teig anrühren.",
+     *       "servings": 4,
+     *       "preparationMinutes": 40
+     *     }
+     */
     RecipeInput: {
       name: string;
       /** @description More than 50 is TOO_MANY on field ingredients. */
       ingredients: components["schemas"]["RecipeIngredientInput"][];
       instructions: string;
+      /** @description Number of portions. Optional; missing or null means not set. PUT replaces the whole recipe, so a missing value clears it. Invalid values are VALIDATION on field servings (OUT_OF_RANGE). */
+      servings?: number | null;
+      /** @description Preparation time in minutes (at most 24 hours). Same rules as servings, field preparationMinutes. */
+      preparationMinutes?: number | null;
     };
     Recipe: {
       id: number;
       name: string;
       ingredients: components["schemas"]["RecipeIngredient"][];
       instructions: string;
+      /** @description Number of portions; null if not set */
+      servings: number | null;
+      /** @description Preparation time in minutes; null if not set */
+      preparationMinutes: number | null;
     };
     /**
      * @description Language-neutral error. The web app shows a translated message for `code` and, per field, for `reason` (NFR-04, ADR-0006). `message` is an English hint for developers only and is never shown to users. Unexpected server errors answer 500 in this format with code INTERNAL and no details.
@@ -763,6 +785,7 @@ export interface components {
             | "TOO_MANY"
             | "DUPLICATE"
             | "NOT_IN_CATALOG"
+            | "OUT_OF_RANGE"
             | "WRONG_PASSWORD"
             | "ALREADY_EXISTS";
         }[];

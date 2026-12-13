@@ -1,5 +1,7 @@
 package at.jausi.catalog;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import at.jausi.support.ApiResponse;
 import at.jausi.support.ApiTest;
 import at.jausi.support.TestAccount;
@@ -10,12 +12,10 @@ import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import tools.jackson.databind.JsonNode;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
 /**
- * GET /api/ingredients?search=: exact name first, then names starting with the text, then names with a
- * later word starting with it, then other names containing it; German alphabetical order within each
- * group; every match is returned (issue #97).
+ * GET /api/ingredients?search=: exact name first, then names starting with the text, then names
+ * with a later word starting with it, then other names containing it; German alphabetical order
+ * within each group; every match is returned (issue #97).
  */
 @ApiTest
 class IngredientSuggestionOrderTest {
@@ -34,13 +34,23 @@ class IngredientSuggestionOrderTest {
 
     @Test
     void startOfNameComesBeforeStartOfLaterWordBeforeMereContainsEachGroupAlphabetical() {
-        assertThat(names("to")).containsExactly(
-            // name starts with "to", German alphabetical order
-            "Toastbrot", "Tofu", "Tomate", "Tomatenmark", "Topfen", "Tortilla",
-            // a later word starts with "to", alphabetical
-            "Getrocknete Tomaten", "Passierte Tomaten",
-            // only contain "to", alphabetical
-            "Dosentomaten", "Pesto", "Risottoreis", "Süßkartoffel");
+        assertThat(names("to"))
+                .containsExactly(
+                        // name starts with "to", German alphabetical order
+                        "Toastbrot",
+                        "Tofu",
+                        "Tomate",
+                        "Tomatenmark",
+                        "Topfen",
+                        "Tortilla",
+                        // a later word starts with "to", alphabetical
+                        "Getrocknete Tomaten",
+                        "Passierte Tomaten",
+                        // only contain "to", alphabetical
+                        "Dosentomaten",
+                        "Pesto",
+                        "Risottoreis",
+                        "Süßkartoffel");
     }
 
     @Test
@@ -51,9 +61,10 @@ class IngredientSuggestionOrderTest {
 
     @Test
     void returnsEveryMatchOfASearchWithMoreThanTwentyHits() {
-        List<String> expected = names("").stream()
-            .filter(name -> name.toLowerCase(Locale.ROOT).contains("e"))
-            .toList();
+        List<String> expected =
+                names("").stream()
+                        .filter(name -> name.toLowerCase(Locale.ROOT).contains("e"))
+                        .toList();
         assertThat(expected).hasSizeGreaterThan(20);
 
         assertThat(names("e")).containsExactlyInAnyOrderElementsOf(expected);

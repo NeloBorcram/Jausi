@@ -18,7 +18,7 @@ Die Schritte 1 bis 8 stehen im Abschnitt „Geplanter vollständiger Demo-Anwend
 
 | Anforderung | Vorgehen | Bestanden, wenn |
 | --- | --- | --- |
-| NFR-01 | Alle Seiten durchgehen: Registrierung, Anmeldung, Vorrat, Archiv, Rezept anlegen, Details, Datenschutz, Impressum. Hochformat mit 360 Pixel Breite oder schmaler | Kein horizontales Scrollen; Vorrat und Archiv sind von der Hauptnavigation mit einem Tipp erreichbar; alle Texte deutsch |
+| NFR-01 | Alle Seiten durchgehen: Registrierung, Anmeldung, Vorrat, Archiv, Rezept anlegen, Details, Datenschutz, Impressum. Hochformat mit 360 Pixel Breite oder schmaler | Kein horizontales Scrollen; Vorrat und Archiv sind von der Hauptnavigation mit einem Tipp erreichbar; alle Texte deutsch; Kopfzeile, untere Leiste und (abgemeldet) Datenschutz/Impressum bleiben beim Scrollen sichtbar, auch in der installierten App |
 | NFR-10 | Rezeptdetails öffnen; Schriftgröße über die Entwicklerwerkzeuge oder Augenschein prüfen; Kontrast mit einem Prüfwerkzeug messen | Fließtext mindestens 16 Pixel; Kontrast mindestens 4,5:1 |
 | NFR-02 | Im Vorrat eine Zutat entfernen oder hinzufügen und die Zeit bis zur neuen Anzeige im Archiv stoppen, 5 Wiederholungen, größten Wert notieren | Höchstens 1 Sekunde |
 | NFR-07 | In Vorrat und Rezeptformular ein bis drei Buchstaben tippen und die Zeit bis zu den Vorschlägen stoppen, 5 Wiederholungen, größten Wert notieren | Höchstens 1 Sekunde nach jeder Eingabe |

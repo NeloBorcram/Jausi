@@ -12,10 +12,10 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 /**
- * Throttles logins (OWASP ASVS 6.3.1, issue #34). Two counters, both over a 15 minute window:
- * five attempts per normalized e-mail and client address, and twenty per e-mail across all
- * addresses (the address can be forged, so it is not relied on alone). Either one blocks
- * further attempts for 15 minutes.
+ * Throttles logins (OWASP ASVS 6.3.1, issue #34). Two counters, both over a 15 minute window: five
+ * attempts per normalized e-mail and client address, and twenty per e-mail across all addresses
+ * (the address can be forged, so it is not relied on alone). Either one blocks further attempts for
+ * 15 minutes.
  *
  * <p>An attempt is reserved <em>before</em> the password is checked ({@link #tryAcquire}), inside
  * {@link ConcurrentHashMap#compute}, so concurrent requests cannot exceed a limit. A successful
@@ -24,12 +24,13 @@ import org.springframework.stereotype.Component;
  * <p>The password check of account deletion has its own counter: five wrong passwords per account
  * within the same window, independent of the two login counters. It is reserved the same way.
  *
- * <p>State is in memory (single instance). Each map holds at most {@code jausi.login-attempts.max-entries} entries
- * (default {@value #DEFAULT_MAX_ENTRIES}). When the per-client map is full, only the per-e-mail
- * counter applies to new clients. A full per-account deletion map does not track further accounts. When the per-e-mail map is full, logins for e-mails that are
- * not tracked yet are refused (fail closed) until entries expire.
- * Callers must pass e-mails of at most 254 characters; client addresses are cut to
- * {@value #MAX_ADDRESS_LENGTH} characters. Together this bounds the key size.
+ * <p>State is in memory (single instance). Each map holds at most {@code
+ * jausi.login-attempts.max-entries} entries (default {@value #DEFAULT_MAX_ENTRIES}). When the
+ * per-client map is full, only the per-e-mail counter applies to new clients. A full per-account
+ * deletion map does not track further accounts. When the per-e-mail map is full, logins for e-mails
+ * that are not tracked yet are refused (fail closed) until entries expire. Callers must pass
+ * e-mails of at most 254 characters; client addresses are cut to {@value #MAX_ADDRESS_LENGTH}
+ * characters. Together this bounds the key size.
  */
 @Component
 public class LoginAttempts {
@@ -37,10 +38,13 @@ public class LoginAttempts {
     static final int MAX_PER_EMAIL = 20;
     static final int MAX_PER_DELETION = 5;
     static final int DEFAULT_MAX_ENTRIES = 100_000;
+
     /** Longest textual form of an IP address. */
     private static final int MAX_ADDRESS_LENGTH = 45;
+
     static final Duration WINDOW = Duration.ofMinutes(15);
     private static final Duration SWEEP_INTERVAL = Duration.ofMinutes(1);
+
     /** While the per-e-mail store is full, it is swept at most this often. */
     private static final Duration FULL_SWEEP_INTERVAL = Duration.ofSeconds(1);
 
@@ -52,7 +56,10 @@ public class LoginAttempts {
     private final int maxEntries;
     private final Object fullSweepLock = new Object();
     private Instant lastFullSweep;
-    /** Earliest expiry in the per-e-mail store as of the last full sweep; guarded by fullSweepLock. */
+
+    /**
+     * Earliest expiry in the per-e-mail store as of the last full sweep; guarded by fullSweepLock.
+     */
     private Instant earliestExpiry;
 
     LoginAttempts(Clock clock) {
@@ -60,7 +67,8 @@ public class LoginAttempts {
     }
 
     @Autowired
-    LoginAttempts(Clock clock, @Value("${jausi.login-attempts.max-entries:100000}") int maxEntries) {
+    LoginAttempts(
+            Clock clock, @Value("${jausi.login-attempts.max-entries:100000}") int maxEntries) {
         this.clock = clock;
         this.maxEntries = maxEntries;
         this.lastSweep = new AtomicReference<>(clock.instant());
@@ -69,8 +77,8 @@ public class LoginAttempts {
     /**
      * Reserves one login attempt.
      *
-     * @return 0 if the attempt may proceed (it is now counted), otherwise the seconds until
-     *     the next attempt is allowed (at least 1)
+     * @return 0 if the attempt may proceed (it is now counted), otherwise the seconds until the
+     *     next attempt is allowed (at least 1)
      */
     public long tryAcquire(String email, String clientIp) {
         Instant now = clock.instant();
@@ -103,7 +111,9 @@ public class LoginAttempts {
         popLast(perEmail, email, MAX_PER_EMAIL);
     }
 
-    /** Gives back exactly one reservation (the attempt was not a wrong password, e.g. an outage). */
+    /**
+     * Gives back exactly one reservation (the attempt was not a wrong password, e.g. an outage).
+     */
     public void cancel(String email, String clientIp) {
         popLast(perClient, clientKey(email, clientIp), MAX_PER_CLIENT);
         popLast(perEmail, email, MAX_PER_EMAIL);
@@ -132,7 +142,9 @@ public class LoginAttempts {
     }
 
     private static String clientKey(String email, String clientIp) {
-        return email + '\n' + clientIp.substring(0, Math.min(clientIp.length(), MAX_ADDRESS_LENGTH));
+        return email
+                + '\n'
+                + clientIp.substring(0, Math.min(clientIp.length(), MAX_ADDRESS_LENGTH));
     }
 
     /** Number of stored throttle entries (for tests). */
@@ -156,48 +168,53 @@ public class LoginAttempts {
     /** Reserves in one map; returns 0, the retry seconds, or {@link #FULL} for an untracked key. */
     private long reserve(ConcurrentHashMap<String, Entry> map, String key, int limit, Instant now) {
         long[] retry = {0};
-        map.compute(key, (k, existing) -> {
-            Entry entry = existing;
-            if (entry == null) {
-                if (map.size() >= maxEntries) {
-                    retry[0] = map == perEmail ? FULL : 0; // other maps: simply not tracked
-                    return null;
-                }
-                entry = new Entry();
-            }
-            entry.dropOlderThan(now.minus(WINDOW));
-            if (entry.blockedUntil != null) {
-                if (now.isBefore(entry.blockedUntil)) {
-                    retry[0] = remaining(entry, now);
+        map.compute(
+                key,
+                (k, existing) -> {
+                    Entry entry = existing;
+                    if (entry == null) {
+                        if (map.size() >= maxEntries) {
+                            retry[0] = map == perEmail ? FULL : 0; // other maps: simply not tracked
+                            return null;
+                        }
+                        entry = new Entry();
+                    }
+                    entry.dropOlderThan(now.minus(WINDOW));
+                    if (entry.blockedUntil != null) {
+                        if (now.isBefore(entry.blockedUntil)) {
+                            retry[0] = remaining(entry, now);
+                            return entry;
+                        }
+                        entry.blockedUntil = null;
+                    }
+                    entry.failures.addLast(now);
+                    if (entry.failures.size() >= limit) {
+                        entry.blockedUntil = now.plus(WINDOW);
+                    }
                     return entry;
-                }
-                entry.blockedUntil = null;
-            }
-            entry.failures.addLast(now);
-            if (entry.failures.size() >= limit) {
-                entry.blockedUntil = now.plus(WINDOW);
-            }
-            return entry;
-        });
+                });
         return retry[0];
     }
 
     /** Removes only the latest reservation of the key, never earlier failures. */
     private static void popLast(ConcurrentHashMap<String, Entry> map, String key, int limit) {
-        map.computeIfPresent(key, (k, entry) -> {
-            entry.failures.pollLast();
-            if (entry.blockedUntil != null && entry.failures.size() < limit) {
-                entry.blockedUntil = null;
-            }
-            return entry.failures.isEmpty() ? null : entry;
-        });
+        map.computeIfPresent(
+                key,
+                (k, entry) -> {
+                    entry.failures.pollLast();
+                    if (entry.blockedUntil != null && entry.failures.size() < limit) {
+                        entry.blockedUntil = null;
+                    }
+                    return entry.failures.isEmpty() ? null : entry;
+                });
     }
 
     /**
-     * Sweeps the full per-e-mail store, at most once per {@link #FULL_SWEEP_INTERVAL}, and remembers the
-     * earliest expiry for the Retry-After value.
+     * Sweeps the full per-e-mail store, at most once per {@link #FULL_SWEEP_INTERVAL}, and
+     * remembers the earliest expiry for the Retry-After value.
      *
-     * @return true if it swept now (so that free space may exist), false if a recent sweep is reused
+     * @return true if it swept now (so that free space may exist), false if a recent sweep is
+     *     reused
      */
     private boolean sweepFullStore(Instant now) {
         synchronized (fullSweepLock) {
@@ -251,11 +268,14 @@ public class LoginAttempts {
     private static void sweep(ConcurrentHashMap<String, Entry> map, Instant now) {
         Instant cutoff = now.minus(WINDOW);
         for (String key : map.keySet()) {
-            map.computeIfPresent(key, (k, entry) -> {
-                entry.dropOlderThan(cutoff);
-                boolean unblocked = entry.blockedUntil == null || !now.isBefore(entry.blockedUntil);
-                return unblocked && entry.failures.isEmpty() ? null : entry;
-            });
+            map.computeIfPresent(
+                    key,
+                    (k, entry) -> {
+                        entry.dropOlderThan(cutoff);
+                        boolean unblocked =
+                                entry.blockedUntil == null || !now.isBefore(entry.blockedUntil);
+                        return unblocked && entry.failures.isEmpty() ? null : entry;
+                    });
         }
     }
 

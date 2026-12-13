@@ -1,5 +1,11 @@
 package at.jausi.recipes;
 
+import static at.jausi.recipes.RecipeApi.body;
+import static at.jausi.recipes.RecipeApi.create;
+import static at.jausi.recipes.RecipeApi.ingredientId;
+import static at.jausi.recipes.RecipeApi.line;
+import static org.assertj.core.api.Assertions.assertThat;
+
 import at.jausi.support.ApiClient;
 import at.jausi.support.ApiResponse;
 import at.jausi.support.ApiTest;
@@ -14,12 +20,6 @@ import java.util.concurrent.TimeUnit;
 import java.util.function.Supplier;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.web.server.LocalServerPort;
-
-import static at.jausi.recipes.RecipeApi.body;
-import static at.jausi.recipes.RecipeApi.create;
-import static at.jausi.recipes.RecipeApi.ingredientId;
-import static at.jausi.recipes.RecipeApi.line;
-import static org.assertj.core.api.Assertions.assertThat;
 
 /** Deleting the same pantry item or recipe concurrently never ends in a server error. */
 @ApiTest
@@ -45,7 +45,13 @@ class ConcurrentDeleteTest {
     @Test
     void concurrentRecipeDeletesOfTheSameRecipeAnswer204Or404() throws Exception {
         ApiClient client = TestAccount.register(port).client();
-        long id = create(client, body("Tomatenreis", List.of(line(ingredientId(client, "Reis"), null)), "Kochen."));
+        long id =
+                create(
+                        client,
+                        body(
+                                "Tomatenreis",
+                                List.of(line(ingredientId(client, "Reis"), null)),
+                                "Kochen."));
 
         List<ApiResponse> responses = runConcurrently(() -> client.delete("/api/recipes/" + id));
 
@@ -62,10 +68,11 @@ class ConcurrentDeleteTest {
             CountDownLatch start = new CountDownLatch(1);
             List<Future<ApiResponse>> results = new ArrayList<>();
             for (int i = 0; i < REQUESTS; i++) {
-                results.add(pool.submit(() -> {
-                    start.await();
-                    return request.get();
-                }));
+                results.add(
+                        pool.submit(() -> {
+                            start.await();
+                            return request.get();
+                        }));
             }
             start.countDown();
             List<ApiResponse> responses = new ArrayList<>();

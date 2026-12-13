@@ -276,7 +276,7 @@ async function undoAndFocus(item: PantryItem): Promise<void> {
 /* Phones: keep the bar above the fixed navigation. */
 @media (max-width: 1023.98px) {
   .undo-dock {
-    bottom: calc(56px + var(--space-3) + env(safe-area-inset-bottom));
+    bottom: calc(var(--bottom-nav) + var(--space-3));
   }
 }
 .undo-bar button {

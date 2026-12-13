@@ -1,5 +1,10 @@
 package at.jausi.security;
 
+import static at.jausi.support.TestAccount.credentials;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+
 import at.jausi.support.ApiClient;
 import at.jausi.support.ApiResponse;
 import at.jausi.support.ApiTest;
@@ -32,14 +37,9 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import tools.jackson.databind.json.JsonMapper;
 
-import static at.jausi.support.TestAccount.credentials;
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
-
 /**
- * The password check of DELETE /api/account has its own limit: five wrong passwords per account within
- * 15 minutes, whatever the client address. It is independent of the login lock (ADR-0007).
+ * The password check of DELETE /api/account has its own limit: five wrong passwords per account
+ * within 15 minutes, whatever the client address. It is independent of the login lock (ADR-0007).
  */
 @ApiTest
 class AccountDeletionThrottlingTest {
@@ -83,7 +83,9 @@ class AccountDeletionThrottlingTest {
 
     private static void assertWrongPassword(ApiResponse response) {
         assertThat(response.status()).as(response.toString()).isEqualTo(400);
-        assertThat(response.hasFieldError("password", "WRONG_PASSWORD")).as(response.toString()).isTrue();
+        assertThat(response.hasFieldError("password", "WRONG_PASSWORD"))
+                .as(response.toString())
+                .isTrue();
     }
 
     private static void assertBlocked(ApiResponse response) {
@@ -96,7 +98,9 @@ class AccountDeletionThrottlingTest {
     }
 
     private static void assertAccountAndSessionKept(TestAccount account) {
-        assertThat(account.client().get("/api/session").status()).as("account and session kept").isEqualTo(200);
+        assertThat(account.client().get("/api/session").status())
+                .as("account and session kept")
+                .isEqualTo(200);
     }
 
     @Test
@@ -135,7 +139,9 @@ class AccountDeletionThrottlingTest {
     void failedLoginsDoNotBlockDeletion() {
         TestAccount account = TestAccount.register(port);
         failLogins(account, 5);
-        assertThat(login(account.email(), account.password()).status()).as("login is locked").isEqualTo(429);
+        assertThat(login(account.email(), account.password()).status())
+                .as("login is locked")
+                .isEqualTo(429);
 
         ApiResponse response = delete(account, account.password());
 
@@ -196,10 +202,11 @@ class AccountDeletionThrottlingTest {
         try {
             for (int i = 0; i < requests; i++) {
                 ApiClient client = account.client().copy();
-                Callable<ApiResponse> attempt = () -> {
-                    start.await();
-                    return client.delete("/api/account", Map.of("password", WRONG));
-                };
+                Callable<ApiResponse> attempt =
+                        () -> {
+                            start.await();
+                            return client.delete("/api/account", Map.of("password", WRONG));
+                        };
                 results.add(pool.submit(attempt));
             }
             start.countDown();
@@ -224,7 +231,8 @@ class AccountDeletionThrottlingTest {
     void infrastructureErrorsDuringThePasswordCheckAreNotCounted() {
         TestAccount account = TestAccount.register(port);
         Mockito.doThrow(new QueryTimeoutException("database unavailable"))
-            .when(passwordEncoder).matches(any(), anyString());
+                .when(passwordEncoder)
+                .matches(any(), anyString());
         try {
             for (int i = 0; i < 6; i++) {
                 ApiResponse response = delete(account, account.password());
@@ -245,10 +253,12 @@ class AccountDeletionThrottlingTest {
         failDeletions(account, 4);
         assertThat(delete(account, account.password()).status()).isEqualTo(204);
         ApiClient client = new ApiClient(port);
-        ApiResponse again = client.post("/api/account", credentials(account.email(), account.password()));
+        ApiResponse again =
+                client.post("/api/account", credentials(account.email(), account.password()));
         assertThat(again.status()).as(again.toString()).isEqualTo(201);
 
-        ApiResponse response = client.delete("/api/account", Map.of("password", account.password()));
+        ApiResponse response =
+                client.delete("/api/account", Map.of("password", account.password()));
 
         assertThat(response.status()).as(response.toString()).isEqualTo(204);
     }
@@ -258,7 +268,9 @@ class AccountDeletionThrottlingTest {
         TestAccount account = TestAccount.register(port);
         for (int i = 0; i < 6; i++) {
             ApiResponse response = delete(account, "q".repeat(73));
-            assertThat(response.hasFieldError("password", "TOO_LONG")).as(response.toString()).isTrue();
+            assertThat(response.hasFieldError("password", "TOO_LONG"))
+                    .as(response.toString())
+                    .isTrue();
         }
 
         ApiResponse response = delete(account, account.password());
@@ -277,24 +289,36 @@ class AccountDeletionThrottlingTest {
         assertThat(response.status()).as(response.toString()).isEqualTo(204);
     }
 
-    /** DELETE /api/account with the account's session, claiming to come from {@code clientAddress}. */
+    /**
+     * DELETE /api/account with the account's session, claiming to come from {@code clientAddress}.
+     */
     private ApiResponse deleteFrom(String clientAddress, TestAccount account, String password) {
         String token = account.client().csrfToken();
-        String cookies = account.client().cookies().entrySet().stream()
-            .map(cookie -> cookie.getKey() + "=" + cookie.getValue())
-            .collect(Collectors.joining("; "));
+        String cookies =
+                account.client().cookies().entrySet().stream()
+                        .map(cookie -> cookie.getKey() + "=" + cookie.getValue())
+                        .collect(Collectors.joining("; "));
         try {
-            HttpResponse<String> response = HttpClient.newHttpClient().send(
-                HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/api/account"))
-                    .header("Accept", "application/json")
-                    .header("Content-Type", "application/json")
-                    .header("Cookie", cookies)
-                    .header(ApiClient.CSRF_HEADER, token)
-                    .header("X-Forwarded-For", clientAddress)
-                    .method("DELETE", HttpRequest.BodyPublishers.ofString(
-                        JSON.writeValueAsString(Map.of("password", password))))
-                    .build(),
-                HttpResponse.BodyHandlers.ofString());
+            HttpResponse<String> response =
+                    HttpClient.newHttpClient()
+                            .send(
+                                    HttpRequest.newBuilder(
+                                                    URI.create(
+                                                            "http://localhost:"
+                                                                    + port
+                                                                    + "/api/account"))
+                                            .header("Accept", "application/json")
+                                            .header("Content-Type", "application/json")
+                                            .header("Cookie", cookies)
+                                            .header(ApiClient.CSRF_HEADER, token)
+                                            .header("X-Forwarded-For", clientAddress)
+                                            .method(
+                                                    "DELETE",
+                                                    HttpRequest.BodyPublishers.ofString(
+                                                            JSON.writeValueAsString(
+                                                                    Map.of("password", password))))
+                                            .build(),
+                                    HttpResponse.BodyHandlers.ofString());
             return new ApiResponse(response.statusCode(), response.headers(), response.body());
         } catch (IOException e) {
             throw new UncheckedIOException(e);

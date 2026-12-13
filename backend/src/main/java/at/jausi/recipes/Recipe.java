@@ -13,6 +13,8 @@ import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.Locale;
 import java.util.Set;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 /** Recipe in an account's archive together with its recipe ingredients (docs/datenmodell.md). */
 @Entity
@@ -34,12 +36,18 @@ public class Recipe {
     @Column(nullable = false)
     private String instructions;
 
+    @Column
+    @JdbcTypeCode(SqlTypes.SMALLINT)
+    private Integer servings;
+
+    @Column(name = "preparation_minutes")
+    private Integer preparationMinutes;
+
     @ElementCollection
     @CollectionTable(name = "recipe_ingredient", joinColumns = @JoinColumn(name = "recipe_id"))
     private Set<RecipeIngredient> ingredients = new LinkedHashSet<>();
 
-    protected Recipe() {
-    }
+    protected Recipe() {}
 
     public Recipe(Long accountId, String name, String instructions) {
         this.accountId = accountId;
@@ -61,7 +69,9 @@ public class Recipe {
         this.instructions = instructions;
     }
 
-    /** Adds an ingredient or replaces its quantity; each ingredient appears at most once per recipe. */
+    /**
+     * Adds an ingredient or replaces its quantity; each ingredient appears at most once per recipe.
+     */
     public void addIngredient(Long ingredientId, String quantity) {
         ingredients.removeIf(ingredient -> ingredient.getIngredientId().equals(ingredientId));
         ingredients.add(new RecipeIngredient(ingredientId, quantity));
@@ -69,6 +79,22 @@ public class Recipe {
 
     public void removeAllIngredients() {
         ingredients.clear();
+    }
+
+    public void setServings(Integer servings) {
+        this.servings = servings;
+    }
+
+    public void setPreparationMinutes(Integer preparationMinutes) {
+        this.preparationMinutes = preparationMinutes;
+    }
+
+    public Integer getServings() {
+        return servings;
+    }
+
+    public Integer getPreparationMinutes() {
+        return preparationMinutes;
     }
 
     public Long getId() {

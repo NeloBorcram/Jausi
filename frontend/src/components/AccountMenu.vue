@@ -186,7 +186,8 @@ onUnmounted(() => {
 .account-menu-button:hover .account-avatar {
   background: var(--violet-dark);
 }
-/* Under the header's buttons, over everything else; clicks on it close the menu. */
+/* Under the header's buttons, over everything else; clicks on it close the menu. It works
+   because the always sticky header is a stacking context of its own. */
 .account-menu-scrim {
   position: fixed;
   inset: 0;

@@ -20,23 +20,29 @@ class PantryService {
         this.catalog = catalog;
     }
 
-    /** All pantry items of the account, sorted alphabetically by ingredient name in the language (US-02). */
+    /**
+     * All pantry items of the account, sorted alphabetically by ingredient name in the language
+     * (US-02).
+     */
     @Transactional(readOnly = true)
     List<Ingredient> list(long accountId, Language language) {
-        List<Long> ids = items.findByAccountId(accountId).stream().map(PantryItem::getIngredientId).toList();
+        List<Long> ids =
+                items.findByAccountId(accountId).stream().map(PantryItem::getIngredientId).toList();
         if (ids.isEmpty()) {
             return List.of();
         }
         return catalog.findAll(ids).stream()
-            .sorted(Comparator.comparing(i -> i.getName(language), language.collator()))
-            .toList();
+                .sorted(Comparator.comparing(i -> i.getName(language), language.collator()))
+                .toList();
     }
 
     /** Puts a catalog ingredient into the pantry; adding it again changes nothing (US-01). */
     @Transactional
     Ingredient add(long accountId, long ingredientId) {
-        Ingredient ingredient = catalog.findAll(List.of(ingredientId)).stream().findFirst()
-            .orElseThrow(() -> ApiException.notFound("Ingredient not in catalog."));
+        Ingredient ingredient =
+                catalog.findAll(List.of(ingredientId)).stream()
+                        .findFirst()
+                        .orElseThrow(() -> ApiException.notFound("Ingredient not in catalog."));
         items.insertIfAbsent(accountId, ingredientId);
         return ingredient;
     }
