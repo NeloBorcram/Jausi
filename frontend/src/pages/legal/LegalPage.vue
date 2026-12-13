@@ -38,7 +38,6 @@ const glanceRows: { icon: IconName; tone: string }[] = [
   { icon: "lock", tone: "violet" },
   { icon: "check", tone: "green" },
   { icon: "trash", tone: "orange" },
-  { icon: "info", tone: "grey" },
 ];
 
 const WIDE = "(min-width: 800px)";

@@ -838,6 +838,7 @@ main.content:has(.legal-page) {
   background: var(--legal-hero-gradient);
   color: #fff;
   padding: 16px 0 44px;
+  min-height: 150px;
 }
 .legal-hero-inner,
 .legal-column {
@@ -856,18 +857,12 @@ main.content:has(.legal-page) {
 }
 .legal-hero h1 {
   margin: 0 0 6px;
-  /* 28 px from 360 px width; smaller below, so the long word stays in one line. */
-  font-size: clamp(1rem, calc(28px - (360px - 100vw) * 0.22), 28px);
+
+  font-size: clamp(1.125rem, 5.6vw, 1.6rem);
   line-height: 1.15;
   color: #fff;
   hyphens: manual;
   overflow-wrap: normal;
-}
-@media (min-width: 360px) and (max-width: 799.98px) {
-  /* Next to the 88 px medallion: smaller type instead of splitting the word. */
-  .legal-hero h1 {
-    font-size: clamp(14px, calc((100vw - 132px) / 14.2), 28px);
-  }
 }
 @media (max-width: 359.98px) {
   /* Too narrow for title and medallion side by side: the medallion moves above the title. */
@@ -893,8 +888,8 @@ main.content:has(.legal-page) {
   flex: none;
   display: grid;
   place-items: center;
-  width: 88px;
-  height: 88px;
+  width: 64px;
+  height: 64px;
   border: 4px solid #fff;
   border-radius: 50%;
   background: var(--legal-cream);
