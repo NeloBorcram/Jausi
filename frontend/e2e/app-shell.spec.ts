@@ -235,14 +235,17 @@ async function tabThrough(page: Page, label: string): Promise<void> {
       const result = await focusedBounds(page);
       if (result.skipped) continue;
       const where = `${label}, ${key} #${i + 1}, ${result.description}`;
+      // WCAG 2.4.11: not hidden behind the bars. A control taller than a touch target (a
+      // textarea) may reach under a bar; the browser does not scroll a partly visible one.
+      // So at least one touch target of it, or all of it if it is smaller, must be visible.
+      const height = result.rect.bottom - result.rect.top;
+      const visible =
+        Math.min(result.rect.bottom, result.bounds.bottom) -
+        Math.max(result.rect.top, result.bounds.top);
       expect(
-        result.rect.top,
-        `${where}: top hidden behind header`,
-      ).toBeGreaterThanOrEqual(result.bounds.top - TOLERANCE);
-      expect(
-        result.rect.bottom,
-        `${where}: bottom hidden behind bar or footer`,
-      ).toBeLessThanOrEqual(result.bounds.bottom + TOLERANCE);
+        visible,
+        `${where}: hidden behind header, bar or footer`,
+      ).toBeGreaterThanOrEqual(Math.min(height, 44) - TOLERANCE);
     }
   }
 }
