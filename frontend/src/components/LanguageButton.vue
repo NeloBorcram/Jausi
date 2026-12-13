@@ -138,8 +138,23 @@ onUnmounted(() => {
   font-size: 0.875rem;
   font-weight: 700;
 }
+/* The global button:hover rule would fill the whole 44 x 44 px hit area; only the pill darkens. */
+.language-button:hover:not(:disabled) {
+  background: none;
+}
 .language-button:hover .language-pill {
   background: #e4d8f3;
+}
+.language-button:active .language-pill {
+  background: #d8c8ee;
+}
+/* The focus ring follows the pill instead of the rectangular hit area. */
+.language-button:focus-visible {
+  outline: none;
+}
+.language-button:focus-visible .language-pill {
+  outline: 3px solid var(--violet);
+  outline-offset: 2px;
 }
 .language-chevron {
   width: 10px;
