@@ -144,11 +144,9 @@ test.describe("phone: bottom of the page", () => {
     await register(page, uniqueEmail());
     for (const path of ["/pantry", "/recipes", "/account"]) {
       await page.goto(path);
-      const bar = page
-        .getByRole("navigation")
-        .filter({
-          has: page.getByRole("link", { name: "Rezepte", exact: true }),
-        });
+      const bar = page.getByRole("navigation").filter({
+        has: page.getByRole("link", { name: "Rezepte", exact: true }),
+      });
       await expect(bar, path).toBeVisible();
       for (const name of ["Vorrat", "Rezepte"]) {
         const link = bar.getByRole("link", { name, exact: true });
