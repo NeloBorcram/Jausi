@@ -80,9 +80,9 @@ onMounted(async () => {
 });
 onBeforeUnmount(() => clearTimeout(noticeTimer));
 
-/** The row's subtitle, plus the offline note while the row is disabled. */
+/** The row's subtitle; while the row is disabled offline, the offline note says why instead. */
 function describedBy(subtitle: string): string {
-  return writesBlocked.value ? `${subtitle} write-blocked` : subtitle;
+  return writesBlocked.value ? "write-blocked" : subtitle;
 }
 
 function changeAvatar(): void {
