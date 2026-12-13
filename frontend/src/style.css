@@ -862,6 +862,8 @@ section.recipe-card {
   .header-back {
     gap: 0.1rem;
     padding: 0 6px;
+  }
+}
 
 /* Legal pages (mockup 175): gradient hero, overlapping cards, accordion below 800 px. */
 :root {
