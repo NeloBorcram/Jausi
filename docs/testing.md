@@ -145,5 +145,5 @@ Abdeckung ersetzt nicht die Rückverfolgbarkeit.
 ## Offene Punkte
 
 - Gerätetest und Messung von NFR-01, NFR-02, NFR-07, NFR-10, je Android und iPhone: [Vorlage](team/geraetetest.md).
-- Nach dem ersten Hosting prüfen, ob die Begrenzungen je Client-Adresse hinter dem Proxy zwischen Clients unterscheiden (sonst teilen alle einen Zähler).
+- Nach dem ersten Hosting prüfen, ob die Client-Adresse hinter dem Proxy stimmt (sonst teilen alle einen Zähler).
 - Mutation Testing einführen; Komponententests für die Matching-Anzeige.
