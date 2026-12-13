@@ -29,13 +29,11 @@ export const GLANCE = {
     "Wir speichern nur deine E-Mail, deinen Vorrat und deine Rezepte.",
     "Keine Weitergabe, kein Tracking.",
     "Du kannst dein Konto jederzeit selbst löschen.",
-    "Studienprojekt: Alle Angaben zum Verantwortlichen sind fiktiv.",
   ],
   en: [
     "We only store your email, your pantry and your recipes.",
     "No sharing, no tracking.",
     "You can delete your account yourself at any time.",
-    "Student project: All details about the controller are fictitious.",
   ],
 } as const;
 export const GLANCE_TITLE = { de: "Auf einen Blick", en: "At a glance" };
@@ -44,7 +42,6 @@ export const TILE_COLORS = [
   "rgb(107, 76, 154)",
   "rgb(63, 107, 18)",
   "rgb(194, 94, 0)",
-  "rgb(122, 111, 130)",
 ];
 
 /** Markdown of the real legal text, read from the sources. */

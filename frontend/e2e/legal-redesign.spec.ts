@@ -70,7 +70,11 @@ for (const { path, kind } of PAGES) {
           expect(h.image).toContain("rgb(138, 104, 184)");
           expect(h.h1Color).toBe("rgb(255, 255, 255)");
           if (width >= 800) expect(h.h1Size).toBe(38);
-          else expect(h.h1Size).toBeLessThan(28);
+          else
+            expect(h.h1Size).toBeCloseTo(
+              Math.min(25.6, Math.max(18, h.vw * 0.056)),
+              0,
+            );
           // One line: smaller type instead of splitting the word.
           expect(h.h1Height).toBeLessThan(h.h1Size * 1.3);
           expect(h.h1Text).toBe(H1[path][lang]);
@@ -139,7 +143,7 @@ for (const { path, kind } of PAGES) {
         }
       });
 
-      test("medallion sits top right, 88/96 px, white 4 px border, cream, alt empty", async ({
+      test("medallion sits top right, 64/96 px, white 4 px border, cream, alt empty", async ({
         page,
       }) => {
         for (const width of [360, 1280]) {
@@ -162,7 +166,7 @@ for (const { path, kind } of PAGES) {
               inside: r.right <= h.right && r.bottom <= h.bottom + 0.5,
             };
           });
-          const size = width >= 800 ? 96 : 88;
+          const size = width >= 800 ? 96 : 64;
           expect(m.w).toBe(size);
           expect(m.h).toBe(size);
           expect(m.radius === "50%" || parseFloat(m.radius) >= size / 2).toBe(
@@ -297,7 +301,7 @@ for (const { path, kind } of PAGES) {
 }
 
 for (const lang of ["de", "en"] as const) {
-  test(`/privacy ${lang}: glance card with four rows and coloured tiles`, async ({
+  test(`/privacy ${lang}: glance card with three rows and coloured tiles`, async ({
     page,
   }) => {
     await open(page, "/privacy", lang);
@@ -312,8 +316,8 @@ for (const lang of ["de", "en"] as const) {
       .evaluate((el) => el.classList.contains("legal-glance"));
     expect(first).toBe(true);
     const rows = glance.locator(".legal-glance-row");
-    await expect(rows).toHaveCount(4);
-    for (let i = 0; i < 4; i++) {
+    await expect(rows).toHaveCount(3);
+    for (let i = 0; i < 3; i++) {
       const row = rows.nth(i);
       await expect(row).toContainText(GLANCE[lang][i]);
       const tile = row.locator(".legal-icon");
