@@ -149,6 +149,7 @@ async function submit(): Promise<void> {
           type="text"
           inputmode="decimal"
           class="amount"
+          :placeholder="t('recipes.detail.amountPlaceholder')"
           :aria-invalid="tooLong.includes(row.name) ? 'true' : undefined"
         />
         <label :for="`unit-${row.ingredientId}`" class="visually-hidden">{{
@@ -159,6 +160,7 @@ async function submit(): Promise<void> {
           v-model="row.unit"
           type="text"
           class="unit"
+          :placeholder="t('recipes.detail.unitPlaceholder')"
           :aria-invalid="tooLong.includes(row.name) ? 'true' : undefined"
         />
         <span :id="`name-${row.ingredientId}`" class="name">{{

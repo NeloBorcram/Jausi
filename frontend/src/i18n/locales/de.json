@@ -264,7 +264,9 @@
         "head": "Rezept gespeichert",
         "ingredients": "Zutaten gespeichert",
         "preparation": "Zubereitung gespeichert"
-      }
+      },
+      "amountPlaceholder": "Menge",
+      "unitPlaceholder": "Einheit"
     },
     "delete": {
       "confirm": "Rezept wirklich löschen?",

@@ -264,7 +264,9 @@
         "head": "Recipe saved",
         "ingredients": "Ingredients saved",
         "preparation": "Preparation saved"
-      }
+      },
+      "amountPlaceholder": "Amount",
+      "unitPlaceholder": "Unit"
     },
     "delete": {
       "confirm": "Really delete this recipe?",
