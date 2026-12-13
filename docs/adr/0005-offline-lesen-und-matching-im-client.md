@@ -35,7 +35,7 @@ Die Frage ist, ob das ins MVP kommt und wo das Matching dann läuft. Diese Entsc
 
 Begründung: Die Daten für das Offline-Lesen müssen ohnehin im Browser liegen; das Matching braucht nur diese Daten. Eine zweite Implementierung auf dem Server bringt keinen fachlichen Gewinn. Je Konto sind es wenige Dutzend Rezepte, daher ist das Laden des ganzen Archivs unkritisch.
 
-**Nicht im MVP:** Installation auf dem Startbildschirm (Manifest, Icon). Offline-Lesen funktioniert auch im Browser-Tab. Ohne Installation kann Safari auf dem iPhone die lokale Kopie nach sieben Tagen ohne Nutzung löschen. Das betrifft nur die Kopie, nicht die Daten auf dem Server. Vorgemerkt in [mvp.md](../mvp.md) unter „Für später vorgemerkt“.
+**Installation:** Ein Manifest mit Icons erlaubt die Installation auf dem Startbildschirm. Offline-Lesen funktioniert auch im Browser-Tab. Ohne Installation kann Safari auf dem iPhone die lokale Kopie nach sieben Tagen ohne Nutzung löschen. Das betrifft nur die Kopie, nicht die Daten auf dem Server.
 
 ## Folgen
 
