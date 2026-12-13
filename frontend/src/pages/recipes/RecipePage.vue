@@ -12,6 +12,14 @@ import {
   useOfflineCopy,
   writesBlocked,
 } from "../../offline/offlineStatus";
+import apfi from "../../assets/figures/apfi.webp";
+import banani from "../../assets/figures/banani.webp";
+import beeri from "../../assets/figures/beeri.webp";
+import brezi from "../../assets/figures/brezi.webp";
+import broc from "../../assets/figures/broc.webp";
+import kaesi from "../../assets/figures/kaesi.webp";
+import peri from "../../assets/figures/peri.webp";
+import semmi from "../../assets/figures/semmi.webp";
 import { splitSteps } from "../../recipes/steps";
 import { useRecipeDetail } from "../../recipes/useRecipeDetail";
 
@@ -60,6 +68,9 @@ onUnmounted(onReconnect(loadAll));
 const missingCount = computed(() => matching.matched.value?.missingCount ?? 0);
 const hasStatus = computed(() => matching.matched.value?.missingCount != null);
 const allPresent = computed(() => matching.allPresent.value);
+// One figure per recipe, always the same one (source: docs/assets/maskottchen, scaled down).
+const figures = [apfi, banani, beeri, brezi, broc, kaesi, peri, semmi];
+const figure = computed(() => figures[id % figures.length]);
 const steps = computed(() => splitSteps(recipe.value?.instructions ?? ""));
 
 function markClass(ingredientId: number): string[] {
@@ -114,7 +125,7 @@ async function remove(): Promise<void> {
     <template v-if="recipe">
       <header class="recipe-head" data-testid="recipe-head">
         <div class="recipe-figure">
-          <img src="/jausi-mascot.png" alt="" width="68" height="68" />
+          <img :src="figure" alt="" width="58" height="58" />
         </div>
         <h1>{{ recipe.name }}</h1>
         <p
@@ -250,7 +261,7 @@ async function remove(): Promise<void> {
   box-shadow: 0 10px 28px rgb(74 50 112 / 35%);
 }
 .recipe-head h1 {
-  margin: 0 76px 0 0;
+  margin: 0 72px 0 0;
   color: #fff;
   font-size: 1.5rem;
   overflow-wrap: anywhere;
@@ -261,17 +272,17 @@ async function remove(): Promise<void> {
   right: 14px;
   display: grid;
   place-items: center;
-  width: 76px;
-  height: 76px;
+  width: 72px;
+  height: 72px;
   overflow: hidden;
-  border: 3px solid #fff;
+  border: 4px solid #fff;
   border-radius: 50%;
   background: var(--medallion-bg);
   box-shadow: 0 4px 12px rgb(48 33 61 / 30%);
 }
 .recipe-figure img {
-  width: 68px;
-  height: 68px;
+  width: 58px;
+  height: 58px;
   object-fit: contain;
 }
 .head-pill {
@@ -325,11 +336,20 @@ async function remove(): Promise<void> {
   flex: none;
   align-items: center;
   min-height: 44px;
-  padding: 0 var(--space-2);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--violet);
+  border-radius: 999px;
   background: none;
-  color: var(--violet-dark);
+  color: var(--violet);
   font-weight: 700;
-  text-decoration: underline;
+  text-decoration: none;
+}
+.ghost-edit:hover {
+  background: var(--border);
+}
+.ghost-edit:focus-visible {
+  outline: 3px solid var(--violet);
+  outline-offset: 2px;
 }
 .missing-pill {
   display: inline-block;
@@ -346,18 +366,15 @@ async function remove(): Promise<void> {
   padding: 0;
   list-style: none;
 }
-/* Fixed quantity column; without a quantity the name starts at the left edge. The tint of a
+/* Fixed quantity column (also empty). The tint of a
    missing row reaches 8px beyond the list (shadows), so the text stays aligned with the card. */
 .ingredients li {
   display: grid;
-  grid-template-columns: 64px minmax(0, 1fr) auto;
+  grid-template-columns: 5rem minmax(0, 1fr) auto;
   gap: var(--space-2);
   align-items: center;
   min-height: 44px;
   border-top: 1px solid var(--border);
-}
-.ingredients li:not(:has(> .quantity)) {
-  grid-template-columns: minmax(0, 1fr) auto;
 }
 .ingredients li.row-missing {
   border-top-color: transparent;
@@ -366,6 +383,10 @@ async function remove(): Promise<void> {
   box-shadow:
     -8px 0 0 var(--missing-row-bg),
     8px 0 0 var(--missing-row-bg);
+}
+/* The quantity column stays, empty or not: names and marks line up across rows. */
+.ingredient-name {
+  grid-column: 2;
 }
 .quantity,
 .ingredient-name {
@@ -439,8 +460,8 @@ async function remove(): Promise<void> {
     gap: var(--space-1);
   }
   .ghost-edit {
-    padding: 0 var(--space-1);
-    font-size: 0.9375rem;
+    padding: 0 10px;
+    font-size: 0.875rem;
   }
 }
 </style>
