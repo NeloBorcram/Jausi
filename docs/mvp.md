@@ -35,7 +35,6 @@ Nur per ausdrücklicher Teamentscheidung im Kurs.
 | Funktion | Bezug | Warum später |
 | --- | --- | --- |
 | Eigene App für Android und iPhone | architecture.md | Die Web-App deckt beide ab. |
-| Installation auf dem Startbildschirm | ADR-0005 | Offline-Lesen klappt auch im Browser-Tab. |
 | Daten exportieren | US-29 | Bis dahin erfüllt das Team Anfragen von Hand. |
 | Einkaufsliste ohne Internet | US-28 | Braucht erst die Einkaufsliste (US-12). |
 | Verbrauchsstatistik | US-27 | Braucht lange gesammelte Daten. |
