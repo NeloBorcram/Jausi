@@ -12,7 +12,7 @@ informiert: []
 
 Geplant war die Sperre nach fehlgeschlagenen Anmeldungen nur, wenn im Kurs Zeit bleibt; [mvp.md](../mvp.md) führte sie außerhalb des MVP. Umgesetzt wurde sie trotzdem mit [#46](https://github.com/NeloBorcram/Jausi/pull/46), ein Review fand danach eine Umgehung (behoben in [#51](https://github.com/NeloBorcram/Jausi/pull/51)). Dieser ADR hält die Abweichung vom Plan nachträglich fest.
 
-Roger entschied am 03.12.2026, die Sperre zu behalten, weil sie ein OWASP-Sicherheitsthema ist. Für den MVP gilt sie als angenommen; die Bestätigung durch das Team ist offen, Einspruch bis 07.12.2026 (T17). Nicht Teil der Entscheidung: Passwort zurücksetzen (US-25) und CAPTCHAs.
+Roger entschied am 03.12.2026, die Sperre zu behalten, weil sie ein OWASP-Sicherheitsthema ist. Das Team hat sie am 13.12.2026 ohne Einspruch bestätigt (T17). Nicht Teil der Entscheidung: Passwort zurücksetzen (US-25) und CAPTCHAs.
 
 ## Entscheidungskriterien
 
@@ -47,7 +47,7 @@ Die Sperre im Arbeitsspeicher bleibt als Sicherheitsmaßnahme im MVP:
 
 ## Bestätigung
 
-Backend-Tests zur Login-Sperre und zur Registrierungsgrenze laut [testing.md](../testing.md); Grenzen und Antwort 429 im [API-Vertrag](../../api/openapi.yaml). Offen: Bestätigung durch das Team (T17).
+Backend-Tests zur Login-Sperre und zur Registrierungsgrenze laut [testing.md](../testing.md); Grenzen und Antwort 429 im [API-Vertrag](../../api/openapi.yaml).
 
 ## Erneute Prüfung und Referenzen
 

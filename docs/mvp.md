@@ -5,9 +5,10 @@
 ## ✅ Im MVP enthalten
 
 - Konto mit E-Mail und Passwort: anlegen, an- und abmelden, löschen.
-- Anmeldesperre (offen: T17)
+- Anmeldesperre.
 - Datenschutzerklärung und Impressum, ohne Anmeldung erreichbar.
-- Fester Zutatenkatalog mit Vorschlägen beim Tippen.
+- Fester Zutatenkatalog mit Vorschlägen beim Tippen, auch über Synonyme („auch Hackfleisch“).
+- Avatar für das Konto: eine Figur wählen, sonst die Initiale.
 - Vorrat: Zutaten aus dem Katalog hinzufügen und entfernen.
 - Rezepte: anlegen, anzeigen, bearbeiten, nach Bestätigung löschen.
 - Matching: fehlende Zutaten je Rezept, Filter für vollständig passende Rezepte.
