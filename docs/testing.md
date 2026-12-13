@@ -27,9 +27,10 @@ Testdaten stammen aus `data/test/`, das Matching nutzt `matching-cases.csv`.
 ```bash
 cd frontend && npm ci && npm run format:check && npm run lint && npm run test:coverage
 cd ../backend && bash mvnw verify   # braucht Docker; Windows: .\mvnw.cmd verify
+bash mvnw spotless:apply   # Java-Formatierung beheben
 ```
 
-E2E: die App mit Datenbank starten ([implementation.md](implementation.md#datenbank)), dann in `frontend/` einmalig `npx playwright install chromium` und `npm run test:e2e`. Eine andere Adresse als Port 8080 setzt `E2E_BASE_URL`.
+E2E: die App mit Datenbank starten ([implementation.md](implementation.md#datenbank)), dann in `frontend/` `npx playwright install chromium` und `npm run test:e2e`. Eine andere Adresse als Port 8080 setzt `E2E_BASE_URL`.
 
 ## Qualitäts-Gates in der CI
 
@@ -37,11 +38,10 @@ Workflow [app-ci.yml](../.github/workflows/app-ci.yml), bei jedem Pull Request u
 
 | Gate | Wo | Schwelle | Status |
 | --- | --- | --- | --- |
-| Formatierung (Prettier) | Job „Build and verify“ | keine Abweichung | aktiv |
+| Formatierung (Prettier, Spotless) | Job „Build and verify“ | keine Abweichung | aktiv |
 | ESLint (Vue, TypeScript) | Job „Build and verify“ | keine Fehler | aktiv |
 | Typprüfung (`vue-tsc`) | Frontend-Build | keine Fehler | aktiv |
 | Vitest mit Coverage | Job „Build and verify“ | alle Tests grün, mindestens 80 % Zeilen | aktiv |
-| Formatierung (Spotless, google-java-format AOSP) | `./mvnw verify`, Phase `validate` | keine Abweichung; beheben mit `./mvnw spotless:apply` | aktiv |
 | JUnit-Tests, JaCoCo | `./mvnw verify` | alle Tests grün, mindestens 80 % Zeilen | aktiv |
 | E2E mit Playwright | Job „End-to-end tests“ | alle Tests grün, bei Fehler ein Wiederholungslauf | aktiv |
 | Barrierefreiheit (axe) | Teil der E2E-Tests | keine Verstöße der Stufe serious oder critical | aktiv |
