@@ -83,7 +83,6 @@
     },
     "privacy": {
       "title": "Privacy policy",
-      "stand": "As of {date}",
       "glance": {
         "title": "At a glance",
         "rows": [
@@ -100,6 +99,9 @@
       "title": "Page not found",
       "text": "This address does not exist in Jausi.",
       "toPantry": "Go to pantry"
+    },
+    "legal": {
+      "stand": "As of {date}"
     }
   },
   "ingredients": {
