@@ -14,17 +14,14 @@ import org.hibernate.annotations.Immutable;
 @Table(name = "ingredient_synonym")
 @IdClass(IngredientSynonym.Key.class)
 class IngredientSynonym {
-    @Id
-    private String language;
+    @Id private String language;
 
-    @Id
-    private String term;
+    @Id private String term;
 
     @Column(name = "ingredient_id", nullable = false)
     private Long ingredientId;
 
-    protected IngredientSynonym() {
-    }
+    protected IngredientSynonym() {}
 
     Long getIngredientId() {
         return ingredientId;
@@ -35,6 +32,5 @@ class IngredientSynonym {
     }
 
     /** Primary key: a term is unique per language. */
-    record Key(String language, String term) implements Serializable {
-    }
+    record Key(String language, String term) implements Serializable {}
 }

@@ -13,8 +13,7 @@ public class RecipeIngredient {
     @Column(name = "quantity")
     private String quantity;
 
-    protected RecipeIngredient() {
-    }
+    protected RecipeIngredient() {}
 
     public RecipeIngredient(Long ingredientId, String quantity) {
         this.ingredientId = ingredientId;
@@ -32,8 +31,8 @@ public class RecipeIngredient {
     @Override
     public boolean equals(Object other) {
         return other instanceof RecipeIngredient that
-            && Objects.equals(ingredientId, that.ingredientId)
-            && Objects.equals(quantity, that.quantity);
+                && Objects.equals(ingredientId, that.ingredientId)
+                && Objects.equals(quantity, that.quantity);
     }
 
     @Override

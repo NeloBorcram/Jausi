@@ -1,15 +1,5 @@
 package at.jausi.catalog;
 
-import at.jausi.TestcontainersConfiguration;
-import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.context.annotation.Import;
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.ResultActions;
-
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
@@ -20,13 +10,26 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/** US-13 (issue #4): GET /api/ingredients?search= per api/openapi.yaml, against the real catalog. */
+import at.jausi.TestcontainersConfiguration;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Import;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
+
+/**
+ * US-13 (issue #4): GET /api/ingredients?search= per api/openapi.yaml, against the real catalog.
+ */
 @SpringBootTest
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration.class)
 class IngredientSuggestionTest {
     /** Catalog size from data/seed/ingredients.csv (V2 migration). */
     private static final int CATALOG_SIZE = 218;
+
     /** "Eis" is not in the catalog; AK 3 adds it as a test row and removes it again. */
     private static final long EIS_ID = 900_101L;
 
@@ -43,89 +46,124 @@ class IngredientSuggestionTest {
 
     @Test
     void ak1SuggestsIngredientsContainingTheTextIgnoringCase() throws Exception {
-        search("RE").andExpect(status().isOk())
-            .andExpect(content().contentTypeCompatibleWith("application/json"))
-            .andExpect(jsonPath("$[*].name", hasItem("Reis")))
-            .andExpect(jsonPath("$[*].name", not(hasItem("Paprika"))))
-            .andExpect(jsonPath("$[?(@.name == 'Reis')].id", contains(108)));
+        search("RE")
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith("application/json"))
+                .andExpect(jsonPath("$[*].name", hasItem("Reis")))
+                .andExpect(jsonPath("$[*].name", not(hasItem("Paprika"))))
+                .andExpect(jsonPath("$[?(@.name == 'Reis')].id", contains(108)));
     }
 
     @Test
     void ak3SortsAllMatchesAlphabetically() throws Exception {
-        jdbc.update("insert into ingredient (id, name, name_en) values (?, 'Eis', 'Ice cream')", EIS_ID);
+        jdbc.update(
+                "insert into ingredient (id, name, name_en) values (?, 'Eis', 'Ice cream')",
+                EIS_ID);
         try {
-            search("eis").andExpect(status().isOk())
-                .andExpect(jsonPath("$[*].name", contains(
-                    "Eis", "Eisbergsalat", "Hühnerfleisch", "Kalbfleisch", "Lammfleisch",
-                    "Putenfleisch", "Reis", "Reisnudeln", "Rindfleisch", "Risottoreis",
-                    "Schweinefleisch", "Speisestärke")))
-                .andExpect(jsonPath("$[0].id").value(EIS_ID));
+            search("eis")
+                    .andExpect(status().isOk())
+                    .andExpect(
+                            jsonPath(
+                                    "$[*].name",
+                                    contains(
+                                            "Eis",
+                                            "Eisbergsalat",
+                                            "Hühnerfleisch",
+                                            "Kalbfleisch",
+                                            "Lammfleisch",
+                                            "Putenfleisch",
+                                            "Reis",
+                                            "Reisnudeln",
+                                            "Rindfleisch",
+                                            "Risottoreis",
+                                            "Schweinefleisch",
+                                            "Speisestärke")))
+                    .andExpect(jsonPath("$[0].id").value(EIS_ID));
         } finally {
             jdbc.update("delete from ingredient where id = ?", EIS_ID);
         }
     }
 
     /**
-     * Ranking: exact name, then names starting with the text, then names with a later word
-     * starting with it, then other names containing it; German order within each tier.
+     * Ranking: exact name, then names starting with the text, then names with a later word starting
+     * with it, then other names containing it; German order within each tier.
      */
     @Test
     void ranksNameStartsBeforeLaterWordStartsBeforeOtherMatches() throws Exception {
-        search("tom").andExpect(status().isOk())
-            .andExpect(jsonPath("$[*].name", contains(
-                "Tomate", "Tomatenmark",
-                "Getrocknete Tomaten", "Passierte Tomaten",
-                "Dosentomaten")))
-            .andExpect(jsonPath("$[0].id").value(1));
+        search("tom")
+                .andExpect(status().isOk())
+                .andExpect(
+                        jsonPath(
+                                "$[*].name",
+                                contains(
+                                        "Tomate",
+                                        "Tomatenmark",
+                                        "Getrocknete Tomaten",
+                                        "Passierte Tomaten",
+                                        "Dosentomaten")))
+                .andExpect(jsonPath("$[0].id").value(1));
     }
 
     @Test
     void ranksTheExactNameFirstIgnoringCase() throws Exception {
-        search("TOMATE").andExpect(status().isOk())
-            .andExpect(jsonPath("$[*].name", contains(
-                "Tomate", "Tomatenmark",
-                "Getrocknete Tomaten", "Passierte Tomaten",
-                "Dosentomaten")))
-            .andExpect(jsonPath("$[0].id").value(1));
+        search("TOMATE")
+                .andExpect(status().isOk())
+                .andExpect(
+                        jsonPath(
+                                "$[*].name",
+                                contains(
+                                        "Tomate",
+                                        "Tomatenmark",
+                                        "Getrocknete Tomaten",
+                                        "Passierte Tomaten",
+                                        "Dosentomaten")))
+                .andExpect(jsonPath("$[0].id").value(1));
     }
 
     @Test
     void ranksANameStartBeforeLaterWordStartsOfTheSameText() throws Exception {
-        search("tomaten").andExpect(status().isOk())
-            .andExpect(jsonPath("$[*].name", contains(
-                "Tomatenmark", "Getrocknete Tomaten", "Passierte Tomaten", "Dosentomaten")));
+        search("tomaten")
+                .andExpect(status().isOk())
+                .andExpect(
+                        jsonPath(
+                                "$[*].name",
+                                contains(
+                                        "Tomatenmark",
+                                        "Getrocknete Tomaten",
+                                        "Passierte Tomaten",
+                                        "Dosentomaten")));
     }
 
     @Test
     void returnsIdAndNameOfEachIngredient() throws Exception {
-        search("Paprikapulver").andExpect(status().isOk())
-            .andExpect(jsonPath("$", hasSize(1)))
-            .andExpect(jsonPath("$[0].id").value(188))
-            .andExpect(jsonPath("$[0].name").value("Paprikapulver"));
+        search("Paprikapulver")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].id").value(188))
+                .andExpect(jsonPath("$[0].name").value("Paprikapulver"));
     }
 
     @Test
     void withoutSearchTextReturnsTheWholeCatalogAlphabetically() throws Exception {
-        search(null).andExpect(status().isOk())
-            .andExpect(jsonPath("$", hasSize(CATALOG_SIZE)))
-            .andExpect(jsonPath("$[0].name").value("Ahornsirup"));
+        search(null)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(CATALOG_SIZE)))
+                .andExpect(jsonPath("$[0].name").value("Ahornsirup"));
     }
 
     @Test
     void withEmptySearchTextReturnsTheWholeCatalog() throws Exception {
-        search("").andExpect(status().isOk())
-            .andExpect(jsonPath("$", hasSize(CATALOG_SIZE)));
+        search("").andExpect(status().isOk()).andExpect(jsonPath("$", hasSize(CATALOG_SIZE)));
     }
 
     @Test
     void ak4WithoutMatchReturnsAnEmptyList() throws Exception {
-        search("Xyz").andExpect(status().isOk())
-            .andExpect(jsonPath("$", hasSize(0)));
+        search("Xyz").andExpect(status().isOk()).andExpect(jsonPath("$", hasSize(0)));
     }
 
     @Test
     void requiresASession() throws Exception {
         mvc.perform(get("/api/ingredients").param("search", "eis"))
-            .andExpect(status().isUnauthorized());
+                .andExpect(status().isUnauthorized());
     }
 }

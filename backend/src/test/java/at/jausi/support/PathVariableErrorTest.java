@@ -1,12 +1,15 @@
 package at.jausi.support;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import tools.jackson.databind.JsonNode;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
-/** Path variables that are not numbers (or overflow long) are a client error: 400 VALIDATION, no details. */
+/**
+ * Path variables that are not numbers (or overflow long) are a client error: 400 VALIDATION, no
+ * details.
+ */
 @ApiTest
 class PathVariableErrorTest {
     @LocalServerPort int port;
@@ -16,8 +19,10 @@ class PathVariableErrorTest {
         assertThat(response.errorCode()).as(response.toString()).isEqualTo("VALIDATION");
         JsonNode error = response.json().path("error");
         assertThat(error.has("message")).as(response.body()).isFalse();
-        assertThat(response.body()).doesNotContain("Exception").doesNotContain("at.jausi")
-            .doesNotContain("trace");
+        assertThat(response.body())
+                .doesNotContain("Exception")
+                .doesNotContain("at.jausi")
+                .doesNotContain("trace");
     }
 
     @Test

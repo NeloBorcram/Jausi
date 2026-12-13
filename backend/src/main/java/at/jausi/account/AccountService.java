@@ -15,7 +15,9 @@ class AccountService {
     private final PasswordEncoder passwordEncoder;
     private final FindByIndexNameSessionRepository<? extends Session> sessions;
 
-    AccountService(AccountRepository accounts, PasswordEncoder passwordEncoder,
+    AccountService(
+            AccountRepository accounts,
+            PasswordEncoder passwordEncoder,
             FindByIndexNameSessionRepository<? extends Session> sessions) {
         this.accounts = accounts;
         this.passwordEncoder = passwordEncoder;
@@ -31,7 +33,8 @@ class AccountService {
         try {
             return accounts.saveAndFlush(new Account(email, passwordEncoder.encode(password)));
         } catch (DataIntegrityViolationException exception) {
-            // Concurrent registration of the same e-mail: only the unique key means "already registered".
+            // Concurrent registration of the same e-mail: only the unique key means "already
+            // registered".
             if (Input.violatesConstraint(exception, "account_email_uk")) {
                 throw new EmailAlreadyRegisteredException();
             }
@@ -41,9 +44,10 @@ class AccountService {
 
     /**
      * Deletes the account after checking the password. Pantry items and recipes go by database
-     * cascade (docs/datenmodell.md). The sessions are removed separately by {@link #endSessions}, after
-     * this transaction has committed, so that no second connection is needed while it is open.
-     * Concurrent deletions wait for the row lock; an account that is already gone counts as deleted.
+     * cascade (docs/datenmodell.md). The sessions are removed separately by {@link #endSessions},
+     * after this transaction has committed, so that no second connection is needed while it is
+     * open. Concurrent deletions wait for the row lock; an account that is already gone counts as
+     * deleted.
      */
     @Transactional
     void delete(Account account, String password) {

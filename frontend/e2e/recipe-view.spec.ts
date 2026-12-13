@@ -429,3 +429,76 @@ test("320px at 200 % text: stacked rows, no broken words, round badges, no overl
   }));
   expect(scroll, "no side scroll").toBeLessThanOrEqual(client);
 });
+
+// Quantities with a unit word ("2 Packungen"): the unit never breaks inside the word, the
+// row stays as low as needed and the names stand in one column.
+const UNIT_QUANTITIES: [string, string][] = [
+  ["Apfel", "2 Packungen"],
+  ["Honig", "1 Bund"],
+  ["Butter", "250 ml"],
+  ["Zimt", "1 Prise"],
+  ["Walnuss", "3 Stk."],
+];
+for (const [width, zoom] of [
+  [320, 1],
+  [360, 1],
+  [1280, 1],
+  [320, 2],
+] as const) {
+  test(`quantities keep their words whole at ${width}px, text ${zoom * 100} %`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await register(page, uniqueEmail());
+    await createRecipe(page, "Vanillekipferl", UNIT_QUANTITIES, "Backen.");
+    await page.evaluate(
+      (percent) => {
+        document.documentElement.style.fontSize = percent;
+      },
+      `${zoom * 100}%`,
+    );
+    const words = await rows(page)
+      .locator(".quantity")
+      .evaluateAll((els) =>
+        els.map((el) => {
+          const node = el.firstChild as Text;
+          const broken: string[] = [];
+          for (const match of node.data.matchAll(/\S+/g)) {
+            const range = document.createRange();
+            range.setStart(node, match.index!);
+            range.setEnd(node, match.index! + match[0].length);
+            const tops = new Set(
+              [...range.getClientRects()].map((r) => Math.round(r.top)),
+            );
+            if (tops.size > 1) broken.push(match[0]);
+          }
+          const lineHeight = parseFloat(getComputedStyle(el).lineHeight);
+          return {
+            broken,
+            lines: Math.round(el.getBoundingClientRect().height / lineHeight),
+          };
+        }),
+      );
+    for (const w of words) {
+      expect(w.broken, "no word broken inside the quantity").toEqual([]);
+      expect(w.lines, "quantity lines").toBeLessThanOrEqual(zoom > 1 ? 2 : 1);
+    }
+    if (zoom === 1) {
+      const names = await rows(page)
+        .locator(".ingredient-name")
+        .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().x));
+      for (const x of names)
+        expect(x, "names in one column").toBeCloseTo(names[0], 0);
+      for (const row of await rows(page).all())
+        expect(
+          (await box(row)).height,
+          "row not higher than needed",
+        ).toBeLessThan(60);
+    }
+    const { scroll, client } = await page.evaluate(() => ({
+      scroll: document.documentElement.scrollWidth,
+      client: document.documentElement.clientWidth,
+    }));
+    expect(scroll, "no side scroll").toBeLessThanOrEqual(client);
+  });
+}

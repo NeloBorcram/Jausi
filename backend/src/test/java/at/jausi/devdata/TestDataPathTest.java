@@ -1,15 +1,18 @@
 package at.jausi.devdata;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-
-/** Resolution of the test data directory: plain file-system path with fallbacks for repo root and backend/. */
+/**
+ * Resolution of the test data directory: plain file-system path with fallbacks for repo root and
+ * backend/.
+ */
 class TestDataPathTest {
     @TempDir Path root;
 
@@ -89,10 +92,10 @@ class TestDataPathTest {
         Path working = Files.createDirectories(root.resolve("backend"));
 
         assertThatThrownBy(() -> TestDataLoader.resolveDirectory("nowhere/at/all", working))
-            .isInstanceOf(IllegalStateException.class)
-            .hasMessageContaining("nowhere")
-            .hasMessageContaining("data")
-            .hasMessageContaining(working.toString());
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("nowhere")
+                .hasMessageContaining("data")
+                .hasMessageContaining(working.toString());
     }
 
     @Test
@@ -101,6 +104,6 @@ class TestDataPathTest {
         Files.writeString(root.resolve("not-a-dir"), "x");
 
         assertThatThrownBy(() -> TestDataLoader.resolveDirectory("../not-a-dir", working))
-            .isInstanceOf(IllegalStateException.class);
+                .isInstanceOf(IllegalStateException.class);
     }
 }

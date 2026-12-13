@@ -50,12 +50,14 @@ function close(): void {
 </template>
 
 <style scoped>
-/* Fixed at the bottom; on phones above the navigation bar, so it covers no control.
-   Its height is --update-banner-height (style.css); the content keeps that room below. */
+/* Fixed at the bottom, above whatever is pinned there (navigation bar, footer), so it covers
+   no control. Its height is --update-banner-height (style.css); the content keeps that room
+   below. */
 .update-banner {
   position: fixed;
   inset: auto var(--space-3) var(--space-3) var(--space-3);
-  z-index: 20;
+  bottom: calc(var(--bottom-inset) + var(--space-3));
+  z-index: var(--z-banner);
   display: flex;
   align-items: center;
   gap: var(--space-3);
@@ -98,11 +100,6 @@ function close(): void {
   }
   .update-banner > button:not(.update-banner__close) {
     margin-right: auto;
-  }
-}
-@media (max-width: 1023.98px) {
-  .update-banner {
-    bottom: calc(56px + var(--space-3) + env(safe-area-inset-bottom));
   }
 }
 </style>

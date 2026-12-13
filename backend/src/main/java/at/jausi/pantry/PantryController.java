@@ -28,12 +28,14 @@ class PantryController {
     List<PantryItemResponse> list() {
         Language language = Language.current();
         return pantry.list(currentAccount.id(), language).stream()
-            .map(i -> PantryItemResponse.of(i, language)).toList();
+                .map(i -> PantryItemResponse.of(i, language))
+                .toList();
     }
 
     @PutMapping("/{ingredientId}")
     PantryItemResponse add(@PathVariable long ingredientId) {
-        return PantryItemResponse.of(pantry.add(currentAccount.id(), ingredientId), Language.current());
+        return PantryItemResponse.of(
+                pantry.add(currentAccount.id(), ingredientId), Language.current());
     }
 
     @DeleteMapping("/{ingredientId}")

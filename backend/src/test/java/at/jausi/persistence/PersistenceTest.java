@@ -1,5 +1,8 @@
 package at.jausi.persistence;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 import at.jausi.TestcontainersConfiguration;
 import at.jausi.account.Account;
 import at.jausi.account.AccountRepository;
@@ -23,9 +26,6 @@ import org.springframework.context.annotation.Import;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-
 /** Schema and catalog per docs/datenmodell.md, checked against real PostgreSQL (issue #16). */
 @SpringBootTest
 @Import(TestcontainersConfiguration.class)
@@ -43,17 +43,28 @@ class PersistenceTest {
     void migrationsV1AndV2AreApplied() {
         var applied = flyway.info().applied();
         assertThat(applied).extracting(info -> info.getVersion().getVersion()).contains("1", "2");
-        assertThat(applied).allMatch(info -> info.getState().isApplied() && !info.getState().isFailed());
-        assertThat(jdbc.queryForList(
-            "select table_name from information_schema.tables where table_schema = 'public'", String.class))
-            .contains("account", "ingredient", "pantry_item", "recipe", "recipe_ingredient",
-                "spring_session", "spring_session_attributes");
+        assertThat(applied)
+                .allMatch(info -> info.getState().isApplied() && !info.getState().isFailed());
+        assertThat(
+                        jdbc.queryForList(
+                                "select table_name from information_schema.tables where table_schema = 'public'",
+                                String.class))
+                .contains(
+                        "account",
+                        "ingredient",
+                        "pantry_item",
+                        "recipe",
+                        "recipe_ingredient",
+                        "spring_session",
+                        "spring_session_attributes");
     }
 
     @Test
     void catalogIsFullyLoaded() throws IOException {
-        List<String> lines = Files.readAllLines(INGREDIENTS_CSV, StandardCharsets.UTF_8).stream()
-            .filter(line -> !line.isBlank()).toList();
+        List<String> lines =
+                Files.readAllLines(INGREDIENTS_CSV, StandardCharsets.UTF_8).stream()
+                        .filter(line -> !line.isBlank())
+                        .toList();
         long expected = lines.size() - 1;
 
         assertThat(ingredients.count()).isEqualTo(expected);
@@ -63,10 +74,14 @@ class PersistenceTest {
 
     @Test
     void ingredientNameIsUniqueIgnoringCaseAndSurroundingWhitespace() {
-        assertThatThrownBy(() -> jdbc.update("insert into ingredient (id, name, name_en) values (900001, 'TOMATE', 'Duplicate tomato 1')"))
-            .isInstanceOf(DataIntegrityViolationException.class);
-        assertThatThrownBy(() -> jdbc.update("insert into ingredient (id, name, name_en) values (900002, ' Tomate ', 'Duplicate tomato 2')"))
-            .isInstanceOf(DataIntegrityViolationException.class);
+        assertThatThrownBy(() ->
+                        jdbc.update(
+                                "insert into ingredient (id, name, name_en) values (900001, 'TOMATE', 'Duplicate tomato 1')"))
+                .isInstanceOf(DataIntegrityViolationException.class);
+        assertThatThrownBy(() ->
+                        jdbc.update(
+                                "insert into ingredient (id, name, name_en) values (900002, ' Tomate ', 'Duplicate tomato 2')"))
+                .isInstanceOf(DataIntegrityViolationException.class);
     }
 
     @Test
@@ -76,12 +91,13 @@ class PersistenceTest {
         recipes.saveAndFlush(recipe(first, "Gulasch"));
 
         assertThatThrownBy(() -> recipes.saveAndFlush(recipe(first, "  gULASCH ")))
-            .isInstanceOf(DataIntegrityViolationException.class);
+                .isInstanceOf(DataIntegrityViolationException.class);
         Recipe sameNameOtherAccount = recipes.saveAndFlush(recipe(second, "Gulasch"));
 
         assertThat(sameNameOtherAccount.getId()).isNotNull();
         assertThat(recipes.findByAccountId(first.getId()))
-            .extracting(Recipe::getNormalizedName).containsExactly("gulasch");
+                .extracting(Recipe::getNormalizedName)
+                .containsExactly("gulasch");
     }
 
     @Test
@@ -111,13 +127,16 @@ class PersistenceTest {
         pantry.save(new PantryItem(account.getId(), 5L));
 
         assertThatThrownBy(() -> jdbc.update("delete from ingredient where id = 5"))
-            .isInstanceOf(DataIntegrityViolationException.class);
+                .isInstanceOf(DataIntegrityViolationException.class);
     }
 
     @Test
     void testDataIsNotLoadedWithoutProfileDev() {
-        assertThat(jdbc.queryForObject(
-            "select count(*) from recipe where name = 'Kaiserschmarrn'", Long.class)).isZero();
+        assertThat(
+                        jdbc.queryForObject(
+                                "select count(*) from recipe where name = 'Kaiserschmarrn'",
+                                Long.class))
+                .isZero();
     }
 
     private Recipe recipe(Account account, String name) {
@@ -126,7 +145,7 @@ class PersistenceTest {
 
     private long count(String table, String column, Long value) {
         return jdbc.queryForObject(
-            "select count(*) from " + table + " where " + column + " = ?", Long.class, value);
+                "select count(*) from " + table + " where " + column + " = ?", Long.class, value);
     }
 
     private static String newEmail() {

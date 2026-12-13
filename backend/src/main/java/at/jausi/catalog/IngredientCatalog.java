@@ -5,8 +5,8 @@ import at.jausi.web.Language;
 import java.text.Collator;
 import java.util.Collection;
 import java.util.Comparator;
-import java.util.List;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -27,12 +27,12 @@ public class IngredientCatalog {
     }
 
     /**
-     * Ingredient suggestions (US-13): all ingredients whose name contains the text or one of whose synonyms (#197) starts with it
-     * or has a word starting with it,
-     * ignoring case, ranked by the best matching term as exact term, term starting with the text, a
-     * later word starting with it, any other match; each tier in alphabetical order by name. Each
-     * ingredient appears once under its catalog name. Names, synonyms, search and order follow the language.
-     * A missing or blank text returns the whole catalog.
+     * Ingredient suggestions (US-13): all ingredients whose name contains the text or one of whose
+     * synonyms (#197) starts with it or has a word starting with it, ignoring case, ranked by the
+     * best matching term as exact term, term starting with the text, a later word starting with it,
+     * any other match; each tier in alphabetical order by name. Each ingredient appears once under
+     * its catalog name. Names, synonyms, search and order follow the language. A missing or blank
+     * text returns the whole catalog.
      */
     @Transactional(readOnly = true)
     public List<Ingredient> suggest(String text) {
@@ -40,11 +40,11 @@ public class IngredientCatalog {
     }
 
     /**
-     * A suggestion; {@code matchedSynonym} is set only when the ingredient was found through a synonym and its
-     * catalog name does not contain the text: the best ranked synonym (ties: first in seed order), else null.
+     * A suggestion; {@code matchedSynonym} is set only when the ingredient was found through a
+     * synonym and its catalog name does not contain the text: the best ranked synonym (ties: first
+     * in seed order), else null.
      */
-    public record Suggestion(Ingredient ingredient, String matchedSynonym) {
-    }
+    public record Suggestion(Ingredient ingredient, String matchedSynonym) {}
 
     /** Like {@link #suggest(String)}, with the matched synonym per result. */
     @Transactional(readOnly = true)
@@ -56,7 +56,10 @@ public class IngredientCatalog {
         }
         String needle = text.toLowerCase(Locale.ROOT);
         Map<Long, List<String>> terms = synonymsByIngredient(language);
-        return found.stream().map(i -> new Suggestion(i, hint(i.getName(language), terms.get(i.getId()), needle))).toList();
+        return found.stream()
+                .map(i ->
+                        new Suggestion(i, hint(i.getName(language), terms.get(i.getId()), needle)))
+                .toList();
     }
 
     private static String hint(String name, List<String> synonymTerms, String needle) {
@@ -83,11 +86,13 @@ public class IngredientCatalog {
             return ingredients.findAllSortedByName();
         }
         if (!all && Input.hasControlCharacters(text)) {
-            // No ingredient name contains control characters (and PostgreSQL rejects NUL in parameters).
+            // No ingredient name contains control characters (and PostgreSQL rejects NUL in
+            // parameters).
             return List.of();
         }
         Collator collator = language.collator();
-        Comparator<Ingredient> byName = Comparator.comparing((Ingredient i) -> i.getName(language), collator);
+        Comparator<Ingredient> byName =
+                Comparator.comparing((Ingredient i) -> i.getName(language), collator);
         if (all) {
             return ingredients.findAll().stream().sorted(byName).toList();
         }
@@ -104,18 +109,26 @@ public class IngredientCatalog {
             }
         }
         return ranks.keySet().stream()
-            .sorted(Comparator.comparingInt((Ingredient i) -> ranks.get(i)).thenComparing(byName))
-            .toList();
+                .sorted(
+                        Comparator.comparingInt((Ingredient i) -> ranks.get(i))
+                                .thenComparing(byName))
+                .toList();
     }
 
     /** Synonyms of the language by ingredient id. */
     private Map<Long, List<String>> synonymsByIngredient(Language language) {
         return synonyms.findByLanguage(language.tag()).stream()
-            .collect(Collectors.groupingBy(IngredientSynonym::getIngredientId,
-                Collectors.mapping(IngredientSynonym::getTerm, Collectors.toList())));
+                .collect(
+                        Collectors.groupingBy(
+                                IngredientSynonym::getIngredientId,
+                                Collectors.mapping(
+                                        IngredientSynonym::getTerm, Collectors.toList())));
     }
 
-    /** A synonym counts only when the text starts it or one of its words (rank 0 to 2), never inside a word. */
+    /**
+     * A synonym counts only when the text starts it or one of its words (rank 0 to 2), never inside
+     * a word.
+     */
     private static int synonymRank(String synonym, String needle) {
         int rank = rankOrMiss(synonym, needle);
         return rank <= 2 ? rank : NO_MATCH;
@@ -126,8 +139,8 @@ public class IngredientCatalog {
     }
 
     /**
-     * Rank of a matching name for the lower-case text: 0 exact name, 1 name starts with it,
-     * 2 a later word (after a space or hyphen) starts with it, 3 any other match.
+     * Rank of a matching name for the lower-case text: 0 exact name, 1 name starts with it, 2 a
+     * later word (after a space or hyphen) starts with it, 3 any other match.
      */
     private static int rank(String name, String needle) {
         String lower = name.toLowerCase(Locale.ROOT);

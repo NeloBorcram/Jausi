@@ -447,7 +447,12 @@ async function remove(): Promise<void> {
   font-size: 0.875rem;
   font-weight: 700;
 }
+/* One column grid for the whole list: the quantity column is as wide as the longest quantity
+   (at most 50 %), so units are not broken; the rows share it, names line up. */
 .ingredients {
+  display: grid;
+  grid-template-columns: fit-content(50%) minmax(0, 1fr) auto;
+  column-gap: var(--space-2);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -456,8 +461,8 @@ async function remove(): Promise<void> {
    missing row reaches 8px beyond the list (shadows), so the text stays aligned with the card. */
 .ingredients li {
   display: grid;
-  grid-template-columns: minmax(0, min(5rem, 30%)) minmax(0, 1fr) auto;
-  gap: var(--space-2);
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
   align-items: baseline;
   min-height: 44px;
   padding-block: 0.6rem;
@@ -481,11 +486,16 @@ async function remove(): Promise<void> {
   overflow-wrap: break-word;
   hyphens: manual;
 }
+/* Only an overlong quantity may break inside a word. */
+.quantity {
+  overflow-wrap: anywhere;
+}
 .quantity {
   color: var(--violet);
   font-weight: 800;
 }
 .mark {
+  justify-self: end;
   font-weight: 800;
 }
 .mark-ok {
@@ -540,8 +550,8 @@ async function remove(): Promise<void> {
   color: var(--danger);
 }
 @media (max-width: 400px) {
-  .ingredients li {
-    gap: var(--space-1);
+  .ingredients {
+    column-gap: var(--space-1);
   }
   .card.card-editing {
     padding-inline: 12px;
@@ -565,9 +575,13 @@ async function remove(): Promise<void> {
 /* Large text on a narrow card (container width in em of the card's own text size, so it
    follows the text size): stack the quantity below the name, smaller head title. */
 @container (max-width: 12em) {
+  .ingredients,
   .ingredients li {
     grid-template-columns: minmax(0, 1fr) auto;
     row-gap: 0;
+  }
+  .ingredients li {
+    grid-template-columns: subgrid;
   }
   .ingredients .ingredient-name {
     grid-row: 1;

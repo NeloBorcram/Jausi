@@ -20,21 +20,24 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Loads the test data from data/test in profile dev (test account with ID 1).
- * Writes across modules on purpose; never active in production.
+ * Loads the test data from data/test in profile dev (test account with ID 1). Writes across modules
+ * on purpose; never active in production.
  */
 @Component
 @Profile("dev")
 class TestDataLoader implements ApplicationRunner {
     static final long TEST_ACCOUNT_ID = 1L;
+
     /** Not a valid BCrypt hash: nobody can sign in with the test account. */
     private static final String LOCKED_HASH = "{bcrypt}locked";
+
     private static final Logger LOG = LoggerFactory.getLogger(TestDataLoader.class);
 
     private final JdbcTemplate jdbc;
     private final Path directory;
 
-    TestDataLoader(JdbcTemplate jdbc, @Value("${jausi.test-data.path:../data/test}") String configured) {
+    TestDataLoader(
+            JdbcTemplate jdbc, @Value("${jausi.test-data.path:../data/test}") String configured) {
         this.jdbc = jdbc;
         this.directory = resolveDirectory(configured, Path.of("").toAbsolutePath());
     }
@@ -42,39 +45,60 @@ class TestDataLoader implements ApplicationRunner {
     @Override
     @Transactional
     public void run(ApplicationArguments args) throws IOException {
-        Integer existing = jdbc.queryForObject(
-            "select count(*) from account where id = ?", Integer.class, TEST_ACCOUNT_ID);
+        Integer existing =
+                jdbc.queryForObject(
+                        "select count(*) from account where id = ?",
+                        Integer.class,
+                        TEST_ACCOUNT_ID);
         if (existing != null && existing > 0) {
             return;
         }
-        jdbc.update("insert into account (id, email, password_hash) values (?, ?, ?)",
-            TEST_ACCOUNT_ID, "test-account@jausi.invalid", LOCKED_HASH);
+        jdbc.update(
+                "insert into account (id, email, password_hash) values (?, ?, ?)",
+                TEST_ACCOUNT_ID,
+                "test-account@jausi.invalid",
+                LOCKED_HASH);
         for (Map<String, String> recipe : read("recipes.csv")) {
             String name = recipe.get("name").strip();
-            jdbc.update("insert into recipe (id, account_id, name, normalized_name, instructions) values (?, ?, ?, ?, ?)",
-                Long.valueOf(recipe.get("id")), Long.valueOf(recipe.get("accountId")), name,
-                Recipe.normalize(name), recipe.get("instructions"));
+            jdbc.update(
+                    "insert into recipe (id, account_id, name, normalized_name, instructions) values (?, ?, ?, ?, ?)",
+                    Long.valueOf(recipe.get("id")),
+                    Long.valueOf(recipe.get("accountId")),
+                    name,
+                    Recipe.normalize(name),
+                    recipe.get("instructions"));
         }
         for (Map<String, String> ingredient : read("recipe-ingredients.csv")) {
             String quantity = ingredient.get("quantity");
-            jdbc.update("insert into recipe_ingredient (recipe_id, ingredient_id, quantity) values (?, ?, ?)",
-                Long.valueOf(ingredient.get("recipeId")), Long.valueOf(ingredient.get("ingredientId")),
-                quantity == null || quantity.isBlank() ? null : quantity);
+            jdbc.update(
+                    "insert into recipe_ingredient (recipe_id, ingredient_id, quantity) values (?, ?, ?)",
+                    Long.valueOf(ingredient.get("recipeId")),
+                    Long.valueOf(ingredient.get("ingredientId")),
+                    quantity == null || quantity.isBlank() ? null : quantity);
         }
         for (Map<String, String> item : read("pantry-items.csv")) {
-            jdbc.update("insert into pantry_item (account_id, ingredient_id) values (?, ?)",
-                Long.valueOf(item.get("accountId")), Long.valueOf(item.get("ingredientId")));
+            jdbc.update(
+                    "insert into pantry_item (account_id, ingredient_id) values (?, ?)",
+                    Long.valueOf(item.get("accountId")),
+                    Long.valueOf(item.get("ingredientId")));
         }
         // Explicit IDs bypass the identity sequences; move them past the loaded rows.
         for (String table : List.of("account", "recipe")) {
-            jdbc.queryForObject("select setval(pg_get_serial_sequence('" + table + "', 'id'), "
-                + "(select max(id) from " + table + "))", Long.class);
+            jdbc.queryForObject(
+                    "select setval(pg_get_serial_sequence('"
+                            + table
+                            + "', 'id'), "
+                            + "(select max(id) from "
+                            + table
+                            + "))",
+                    Long.class);
         }
         LOG.info("Loaded test data from {}", directory);
     }
 
     private List<Map<String, String>> read(String file) throws IOException {
-        List<List<String>> rows = parseCsv(Files.readString(directory.resolve(file), StandardCharsets.UTF_8));
+        List<List<String>> rows =
+                parseCsv(Files.readString(directory.resolve(file), StandardCharsets.UTF_8));
         List<String> header = rows.getFirst();
         List<Map<String, String>> records = new ArrayList<>();
         for (List<String> row : rows.subList(1, rows.size())) {
@@ -88,21 +112,26 @@ class TestDataLoader implements ApplicationRunner {
     }
 
     /**
-     * Directory of the test data: the configured file-system path if it exists, else data/test, else ../data/test
-     * (relative to the working directory); fails with a message naming all tried paths if none exists.
+     * Directory of the test data: the configured file-system path if it exists, else data/test,
+     * else ../data/test (relative to the working directory); fails with a message naming all tried
+     * paths if none exists.
      */
     static Path resolveDirectory(String configured, Path workingDirectory) {
-        List<Path> candidates = List.of(
-            workingDirectory.resolve(configured),
-            workingDirectory.resolve("data/test"),
-            workingDirectory.resolve("../data/test"));
+        List<Path> candidates =
+                List.of(
+                        workingDirectory.resolve(configured),
+                        workingDirectory.resolve("data/test"),
+                        workingDirectory.resolve("../data/test"));
         for (Path candidate : candidates) {
             if (Files.isDirectory(candidate)) {
                 return candidate.normalize();
             }
         }
-        throw new IllegalStateException("Test data directory not found (working directory " + workingDirectory
-            + "); tried: " + candidates);
+        throw new IllegalStateException(
+                "Test data directory not found (working directory "
+                        + workingDirectory
+                        + "); tried: "
+                        + candidates);
     }
 
     /** CSV per RFC 4180: quoted fields, doubled quotes, line breaks inside a field. */
