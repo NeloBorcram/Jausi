@@ -229,7 +229,7 @@ test("recipe: missing ingredients are marked inline, not listed twice", async ({
   await expect(
     row("Paprika").getByText("fehlt", { exact: true }),
   ).toBeVisible();
-  await expect(row("Reis").getByText("✓ da", { exact: true })).toBeVisible();
+  await expect(row("Reis").getByText("✓", { exact: true })).toBeVisible();
   await expect(row("Reis").getByText("fehlt")).toHaveCount(0);
 });
 
@@ -240,11 +240,14 @@ test("recipe: with everything at hand the summary says so and no row is marked m
   await page.goto("/recipes");
   await page.getByRole("link", { name: "Tomatenreis", exact: true }).click();
   await expect(
-    page.getByText("Alles da – Mengen nicht geprüft", { exact: true }),
+    page.locator("[data-testid='recipe-head']").getByText("alles da"),
   ).toBeVisible();
   await expect(page.getByText("fehlt")).toHaveCount(0);
   await expect(
-    page.getByRole("listitem").filter({ hasText: "Tomate" }).getByText("✓ da"),
+    page
+      .getByRole("listitem")
+      .filter({ hasText: "Tomate" })
+      .getByText("✓", { exact: true }),
   ).toBeVisible();
 });
 
@@ -258,7 +261,7 @@ test("recipe: back link, 'Bearbeiten' as action, separated destructive 'Löschen
   await expect(headerBack(page, "Rezepte")).toBeVisible();
 
   const edit = page
-    .getByRole("link", { name: "Bearbeiten" })
+    .getByRole("link", { name: "Zutaten bearbeiten" })
     .or(page.getByRole("button", { name: "Bearbeiten" }));
   const remove = page.getByRole("button", { name: "Löschen" });
   await expect(edit).toBeVisible();

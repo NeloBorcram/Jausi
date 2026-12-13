@@ -53,7 +53,7 @@ for (const { width, textSize } of [
         .getByRole("textbox", { name: "Zubereitung", exact: true })
         .fill("Kochen.");
       await page.getByRole("button", { name: "Speichern" }).click();
-      await page.getByRole("link", { name: "Bearbeiten" }).click();
+      await page.getByRole("link", { name: "Zutaten bearbeiten" }).click();
 
       await expectMessageWraps(page, textSize);
     });

@@ -1,0 +1,312 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Locator, type Page } from "@playwright/test";
+import {
+  addIngredient,
+  chooseLanguage,
+  register,
+  uniqueEmail,
+} from "./helpers";
+
+// Issue #241 step 1: the recipe page as three cards (head, ingredients, preparation).
+// Editing still leads to /recipes/:id/edit; deleting stays at the bottom.
+
+const MIN_TARGET_PX = 44;
+const STEPS = "Reis kochen.\n\n  Paprika schneiden.  \nAlles mischen.";
+
+async function createRecipe(
+  page: Page,
+  name: string,
+  lines: [string, string][],
+  instructions = STEPS,
+): Promise<string> {
+  await page.goto("/recipes/new");
+  await page.getByLabel("Name", { exact: true }).fill(name);
+  for (const [ingredient, quantity] of lines) {
+    await addIngredient(page, ingredient);
+    await page.getByLabel(`Menge für ${ingredient}`).fill(quantity);
+  }
+  await page
+    .getByRole("textbox", { name: "Zubereitung", exact: true })
+    .fill(instructions);
+  await page.getByRole("button", { name: "Speichern" }).click();
+  await expect(page.getByRole("heading", { name, level: 1 })).toBeVisible();
+  return new URL(page.url()).pathname;
+}
+
+/** Pantry Reis; recipe Paprikareis with Reis (there), Ei and Paprika (missing). */
+async function prepare(page: Page): Promise<string> {
+  await register(page, uniqueEmail());
+  await addIngredient(page, "Reis");
+  return createRecipe(page, "Paprikareis", [
+    ["Reis", "200 g"],
+    ["Ei", "2 Stück"],
+    ["Paprika", "1 EL"],
+  ]);
+}
+
+const rows = (page: Page) => page.locator("ul.ingredients > li");
+const steps = (page: Page) => page.locator("ol.steps > li");
+
+async function box(target: Locator) {
+  const b = await target.boundingBox();
+  expect(b, "element has a box").not.toBeNull();
+  return b!;
+}
+
+test("order: head card, ingredients, preparation, delete at the bottom", async ({
+  page,
+}) => {
+  await prepare(page);
+  const h1 = await box(page.getByRole("heading", { level: 1 }));
+  const ingredients = await box(
+    page.getByRole("heading", { name: "Zutaten", level: 2 }),
+  );
+  const preparation = await box(
+    page.getByRole("heading", { name: "Zubereitung", level: 2 }),
+  );
+  const remove = await box(page.getByRole("button", { name: "Löschen" }));
+  expect(h1.y).toBeLessThan(ingredients.y);
+  expect(ingredients.y).toBeLessThan(preparation.y);
+  expect(preparation.y).toBeLessThan(remove.y);
+});
+
+test("head card: name white on a violet gradient, 16 px radius, status pill, decorative figure", async ({
+  page,
+}) => {
+  await prepare(page);
+  const head = page.locator("[data-testid='recipe-head']");
+  await expect(head).toBeVisible();
+  await expect(head.getByRole("heading", { level: 1 })).toHaveText(
+    "Paprikareis",
+  );
+  const style = await head.evaluate((el) => {
+    const s = getComputedStyle(el);
+    return {
+      image: s.backgroundImage,
+      radius: s.borderTopLeftRadius,
+      color: getComputedStyle(el.querySelector("h1")!).color,
+    };
+  });
+  expect(style.image).toContain("gradient");
+  expect(style.radius).toBe("16px");
+  expect(style.color).toBe("rgb(255, 255, 255)");
+  await expect(head.getByText("2 fehlen", { exact: true })).toBeVisible();
+  // No data for servings and minutes: no chips.
+  await expect(head.getByText(/Portion|Min\./)).toHaveCount(0);
+
+  const figure = head.locator("img[alt='']");
+  await expect(figure).toHaveCount(1);
+  const f = await box(figure);
+  const h = await box(head);
+  expect(f.x + f.width / 2, "figure sits right").toBeGreaterThan(
+    h.x + h.width / 2,
+  );
+  expect(f.y, "figure at the top").toBeLessThan(h.y + h.height / 2);
+  const title = await box(head.getByRole("heading", { level: 1 }));
+  expect(
+    title.x + title.width,
+    "name does not run under the figure",
+  ).toBeLessThanOrEqual(f.x + 1);
+});
+
+test("head card: everything at hand shows 'alles da', no missing pill", async ({
+  page,
+}) => {
+  await register(page, uniqueEmail());
+  await addIngredient(page, "Reis");
+  await createRecipe(page, "Reisbrei", [["Reis", "100 g"]]);
+  const head = page.locator("[data-testid='recipe-head']");
+  await expect(head.getByText("alles da")).toBeVisible();
+  await expect(page.getByText(/Zutaten? fehlen?/)).toHaveCount(0);
+  await expect(page.locator(".mark-missing")).toHaveCount(0);
+  await expect(rows(page).getByText("✓", { exact: true })).toHaveCount(1);
+});
+
+test("ingredients card: header with icon, title and ghost 'Bearbeiten', pill, rows", async ({
+  page,
+}) => {
+  const path = await prepare(page);
+  const card = page.getByRole("region", { name: "Zutaten" });
+  await expect(card.locator("svg[aria-hidden='true']").first()).toBeVisible();
+  await expect(
+    card.getByText("2 Zutaten fehlen", { exact: true }),
+  ).toBeVisible();
+
+  const edit = card.getByRole("link", { name: "Zutaten bearbeiten" });
+  await expect(edit).toHaveText("Bearbeiten");
+  expect((await box(edit)).height).toBeGreaterThanOrEqual(MIN_TARGET_PX);
+  // Ghost: no filled background.
+  expect(
+    await edit.evaluate((el) => getComputedStyle(el).backgroundColor),
+  ).toBe("rgba(0, 0, 0, 0)");
+  const title = await box(card.getByRole("heading", { name: "Zutaten" }));
+  expect((await box(edit)).x, "edit right of the title").toBeGreaterThan(
+    title.x + title.width,
+  );
+
+  await expect(rows(page)).toHaveCount(3);
+  const quantities = await rows(page)
+    .locator(".quantity")
+    .evaluateAll((els) =>
+      els.map((el) => {
+        const r = el.getBoundingClientRect();
+        const s = getComputedStyle(el);
+        return {
+          x: r.x,
+          w: r.width,
+          weight: Number(s.fontWeight),
+          color: s.color,
+        };
+      }),
+    );
+  expect(quantities).toHaveLength(3);
+  for (const q of quantities) {
+    expect(q.x, "quantity column starts at the same x").toBeCloseTo(
+      quantities[0].x,
+      0,
+    );
+    expect(q.w, "fixed column width").toBeCloseTo(quantities[0].w, 0);
+    expect(q.weight).toBeGreaterThanOrEqual(700);
+    expect(q.color, "violet, not body text").not.toBe("rgb(0, 0, 0)");
+  }
+  const nameBoxes = await rows(page)
+    .locator(".ingredient-name")
+    .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().x));
+  for (const x of nameBoxes)
+    expect(x).toBeGreaterThanOrEqual(quantities[0].x + quantities[0].w - 1);
+
+  const reis = rows(page).filter({ hasText: "Reis" });
+  await expect(reis.getByText("✓", { exact: true })).toBeVisible();
+  const ei = rows(page).filter({
+    has: page.getByText("Ei", { exact: true }),
+  });
+  await expect(ei.getByText("fehlt", { exact: true })).toBeVisible();
+  const bg = (row: Locator) =>
+    row.evaluate((el) => getComputedStyle(el).backgroundColor);
+  expect(await bg(ei), "missing row tinted").not.toBe("rgba(0, 0, 0, 0)");
+  expect(await bg(reis), "present row plain").toBe("rgba(0, 0, 0, 0)");
+
+  await edit.click();
+  await expect(page).toHaveURL(`${path}/edit`);
+});
+
+test("preparation card: numbered steps with round 32 px badges, trimmed, no empty steps", async ({
+  page,
+}) => {
+  const path = await prepare(page);
+  const card = page.getByRole("region", { name: "Zubereitung" });
+  await expect(steps(page)).toHaveText([
+    /Reis kochen\./,
+    /Paprika schneiden\./,
+    /Alles mischen\./,
+  ]);
+  const badges = steps(page).locator(".step-number");
+  await expect(badges).toHaveText(["1", "2", "3"]);
+  for (let i = 0; i < 3; i++) {
+    const badge = badges.nth(i);
+    const b = await box(badge);
+    expect(b.width).toBeCloseTo(32, 0);
+    expect(b.height).toBeCloseTo(32, 0);
+    expect(
+      await badge.evaluate((el) => getComputedStyle(el).borderTopLeftRadius),
+    ).toMatch(/^(50%|16px|999px|9999px)$/);
+  }
+  const edit = card.getByRole("link", { name: "Zubereitung bearbeiten" });
+  await expect(edit).toHaveText("Bearbeiten");
+  expect((await box(edit)).height).toBeGreaterThanOrEqual(MIN_TARGET_PX);
+  await edit.click();
+  await expect(page).toHaveURL(`${path}/edit`);
+});
+
+test("English: texts come from the language file", async ({ page }) => {
+  await prepare(page);
+  await chooseLanguage(page, "English");
+  await expect(
+    page.getByRole("heading", { name: "Ingredients", level: 2 }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Preparation", level: 2 }),
+  ).toBeVisible();
+  await expect(
+    page.getByText("2 ingredients missing", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    page
+      .locator("[data-testid='recipe-head']")
+      .getByText("2 missing", { exact: true }),
+  ).toBeVisible();
+  await expect(page.getByText("missing", { exact: true })).toHaveCount(2);
+  await expect(page.getByRole("link", { name: "Edit ingredients" })).toHaveText(
+    "Edit",
+  );
+  await expect(page.getByRole("link", { name: "Edit preparation" })).toHaveText(
+    "Edit",
+  );
+});
+
+for (const width of [320, 360, 390]) {
+  test(`layout at ${width}px: no overlap, no side scroll, targets >= 44 px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 740 });
+    await register(page, uniqueEmail());
+    await addIngredient(page, "Reis");
+    await createRecipe(
+      page,
+      "Donaudampfschifffahrtskapitänsmütze".repeat(2).slice(0, 60),
+      [
+        ["Reis", "x".repeat(30)],
+        ["Ei", "2 Stück"],
+        ["Paprika", "1 EL"],
+      ],
+      "Ein sehr langer Schritt ".repeat(12),
+    );
+    const { scroll, client } = await page.evaluate(() => ({
+      scroll: document.documentElement.scrollWidth,
+      client: document.documentElement.clientWidth,
+    }));
+    expect(scroll, "page width").toBeLessThanOrEqual(client);
+
+    for (const row of await rows(page).all()) {
+      const parts = [".quantity", ".ingredient-name", ".mark"];
+      const boxes = [];
+      for (const part of parts) boxes.push(await box(row.locator(part)));
+      const r = await box(row);
+      for (const b of boxes) {
+        expect(b.x).toBeGreaterThanOrEqual(r.x - 1);
+        expect(b.x + b.width).toBeLessThanOrEqual(r.x + r.width + 1);
+      }
+      for (let i = 1; i < boxes.length; i++) {
+        expect(boxes[i].x, "no overlap in the row").toBeGreaterThanOrEqual(
+          boxes[i - 1].x + boxes[i - 1].width - 1,
+        );
+      }
+    }
+    for (const badge of await page.locator(".step-number").all()) {
+      const b = await box(badge);
+      const text = await box(badge.locator("xpath=following-sibling::*[1]"));
+      expect(text.x, "step text right of its badge").toBeGreaterThanOrEqual(
+        b.x + b.width - 1,
+      );
+    }
+    for (const target of await page
+      .locator("main a:visible, main button:visible")
+      .all()) {
+      expect((await box(target)).height).toBeGreaterThanOrEqual(MIN_TARGET_PX);
+    }
+  });
+}
+
+for (const language of ["Deutsch", "English"] as const) {
+  test(`axe finds nothing on the recipe page (${language})`, async ({
+    page,
+  }) => {
+    await prepare(page);
+    if (language === "English") await chooseLanguage(page, "English");
+    await expect(page.locator("ol.steps > li").first()).toBeVisible();
+    const { violations } = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa"])
+      .analyze();
+    expect(violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
+  });
+}
