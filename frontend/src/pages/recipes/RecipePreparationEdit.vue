@@ -53,20 +53,26 @@ async function submit(): Promise<void> {
       t("recipes.detail.instructions")
     }}</label>
     <div class="field-frame">
-      <div class="gutter" data-testid="line-numbers" aria-hidden="true">
-        <span v-for="(number, index) in numbers" :key="index">{{
-          number
-        }}</span>
-      </div>
       <textarea
         id="preparation-text"
         ref="field"
         v-model="text"
-        wrap="off"
+        wrap="soft"
         maxlength="10000"
-        :style="{ '--lines': Math.max(3, lines.length) }"
         :aria-invalid="errors.length ? 'true' : undefined"
       ></textarea>
+      <div class="gutter-bg" aria-hidden="true"></div>
+      <!-- Numbers over the field; the hidden copy of each line gives a wrapped line its height. -->
+      <div class="gutter" data-testid="line-numbers" aria-hidden="true">
+        <div
+          v-for="(number, index) in numbers"
+          :key="index"
+          class="line"
+          :data-text="lines[index]"
+        >
+          <span class="number">{{ number }}</span>
+        </div>
+      </div>
     </div>
     <p class="hint">
       <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
@@ -94,39 +100,64 @@ async function submit(): Promise<void> {
 .field-frame {
   position: relative;
 }
-/* The numbers sit inside the field's frame, left of the text; one line high like the text. */
+/* The text field lies under a copy of its text (hidden) that carries the numbers: both wrap at
+   the same width, so every number stands at the first line of its step and the field never
+   scrolls sideways. */
 .gutter {
+  position: relative;
+  z-index: 1;
+  min-height: calc(3 * 1.5rem + 1.125rem + 2px);
+  padding: 0.5625rem 0.5rem 0.5625rem 2.625rem;
+  border: 1px solid transparent;
+  pointer-events: none;
+}
+.gutter-bg {
   position: absolute;
+  z-index: 1;
   top: 1px;
   bottom: 1px;
   left: 1px;
   width: 2.125rem;
-  padding: 0.5625rem 0.375rem 0 0;
-  overflow: hidden;
   border-right: 1px solid var(--border);
   border-radius: calc(var(--radius) - 1px) 0 0 calc(var(--radius) - 1px);
   background: #f3ecf8;
+  pointer-events: none;
+}
+.line {
+  position: relative;
+  min-height: 1.5rem;
+  line-height: 1.5rem;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+.line::after {
+  content: attr(data-text);
+  visibility: hidden;
+}
+.number {
+  position: absolute;
+  top: 0;
+  left: -2.625rem;
+  width: 2.125rem;
+  padding-right: 0.375rem;
   color: #5d4d70;
   font:
     0.875rem/1.5rem ui-monospace,
     monospace;
   text-align: right;
-  pointer-events: none;
-}
-.gutter span {
-  display: block;
-  height: 1.5rem;
 }
 textarea {
-  box-sizing: content-box;
-  width: calc(100% - 3.125rem - 2px);
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
   min-height: 0;
-  height: calc(var(--lines) * 1.5rem);
   padding: 0.5625rem 0.5rem 0.5625rem 2.625rem;
-  overflow-x: auto;
-  overflow-y: hidden;
+  overflow: hidden;
   line-height: 1.5rem;
-  white-space: pre;
+  overflow-wrap: break-word;
+  white-space: pre-wrap;
   resize: none;
 }
 .hint {
