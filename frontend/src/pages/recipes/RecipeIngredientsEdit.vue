@@ -280,7 +280,7 @@ async function submit(): Promise<void> {
    amount and unit share the next one, the remove button stays at the right. */
 @container (max-width: 12em) {
   .edit-row {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) 44px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 44px;
     row-gap: 4px;
   }
   .name {
@@ -291,7 +291,8 @@ async function submit(): Promise<void> {
     grid-row: 1 / 3;
     grid-column: 3;
   }
-  .edit-row input::placeholder {
+  .edit-row input::placeholder,
+  .search :deep(input::placeholder) {
     font-size: 0.75rem;
   }
   .amount {
