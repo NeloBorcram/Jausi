@@ -23,15 +23,22 @@ public class Account {
     private String passwordHash;
 
     /** Mascot figure code (see {@link #AVATARS}); null shows the initial. */
-    @Column
-    private String avatar;
+    @Column private String avatar;
 
     /** The allowed avatar codes (api/openapi.yaml, schema Avatar). */
-    public static final java.util.Set<String> AVATARS = java.util.Set.of(
-        "moehrchen", "apfi", "banani", "beeri", "brezi", "broc", "kaesi", "peri", "semmi");
+    public static final java.util.Set<String> AVATARS =
+            java.util.Set.of(
+                    "moehrchen",
+                    "apfi",
+                    "banani",
+                    "beeri",
+                    "brezi",
+                    "broc",
+                    "kaesi",
+                    "peri",
+                    "semmi");
 
-    protected Account() {
-    }
+    protected Account() {}
 
     /** The email must already be normalized; pass the password only as a hash. */
     public Account(String email, String passwordHash) {
@@ -39,7 +46,9 @@ public class Account {
         this.passwordHash = passwordHash;
     }
 
-    /** Normalizes an e-mail address the same way for registration and login: trimmed, lower case. */
+    /**
+     * Normalizes an e-mail address the same way for registration and login: trimmed, lower case.
+     */
     public static String normalizeEmail(String email) {
         return email == null ? null : email.strip().toLowerCase(Locale.ROOT);
     }

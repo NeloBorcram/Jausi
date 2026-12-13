@@ -1,5 +1,11 @@
 package at.jausi.recipes;
 
+import static at.jausi.recipes.RecipeApi.body;
+import static at.jausi.recipes.RecipeApi.create;
+import static at.jausi.recipes.RecipeApi.ingredientId;
+import static at.jausi.recipes.RecipeApi.line;
+import static org.assertj.core.api.Assertions.assertThat;
+
 import at.jausi.support.ApiClient;
 import at.jausi.support.ApiResponse;
 import at.jausi.support.ApiTest;
@@ -9,12 +15,6 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import tools.jackson.databind.JsonNode;
-
-import static at.jausi.recipes.RecipeApi.body;
-import static at.jausi.recipes.RecipeApi.create;
-import static at.jausi.recipes.RecipeApi.ingredientId;
-import static at.jausi.recipes.RecipeApi.line;
-import static org.assertj.core.api.Assertions.assertThat;
 
 /** US-04 "Rezept anlegen" (issue #5): POST /api/recipes. */
 @ApiTest
@@ -32,14 +32,20 @@ class RecipeCreateTest {
         long tomate = ingredientId(client, "Tomate");
         String name = uniqueName("Tomatenreis");
 
-        ApiResponse response = client.post("/api/recipes",
-            body(name, List.of(line(reis, "200 g"), line(tomate, null)), "Reis kochen, Tomaten unterheben."));
+        ApiResponse response =
+                client.post(
+                        "/api/recipes",
+                        body(
+                                name,
+                                List.of(line(reis, "200 g"), line(tomate, null)),
+                                "Reis kochen, Tomaten unterheben."));
 
         assertThat(response.status()).as(response.toString()).isEqualTo(201);
         JsonNode recipe = response.json();
         assertThat(recipe.path("id").asLong()).isPositive();
         assertThat(recipe.path("name").asString()).isEqualTo(name);
-        assertThat(recipe.path("instructions").asString()).isEqualTo("Reis kochen, Tomaten unterheben.");
+        assertThat(recipe.path("instructions").asString())
+                .isEqualTo("Reis kochen, Tomaten unterheben.");
         assertThat(recipe.path("ingredients")).hasSize(2);
 
         ApiResponse archive = client.get("/api/recipes");
@@ -52,7 +58,8 @@ class RecipeCreateTest {
         ApiClient client = TestAccount.register(port).client();
         long reis = ingredientId(client, "Reis");
 
-        ApiResponse response = client.post("/api/recipes", body(null, List.of(line(reis, null)), "Kochen."));
+        ApiResponse response =
+                client.post("/api/recipes", body(null, List.of(line(reis, null)), "Kochen."));
 
         assertThat(response.status()).as(response.toString()).isEqualTo(400);
         assertThat(response.errorCode()).isEqualTo("VALIDATION");
@@ -65,7 +72,8 @@ class RecipeCreateTest {
         ApiClient client = TestAccount.register(port).client();
         long reis = ingredientId(client, "Reis");
 
-        ApiResponse response = client.post("/api/recipes", body("   ", List.of(line(reis, null)), "Kochen."));
+        ApiResponse response =
+                client.post("/api/recipes", body("   ", List.of(line(reis, null)), "Kochen."));
 
         assertThat(response.status()).as(response.toString()).isEqualTo(400);
         assertThat(response.hasFieldError("name", "REQUIRED")).as(response.toString()).isTrue();
@@ -75,11 +83,14 @@ class RecipeCreateTest {
     void ak2_missingIngredientsAreRejectedNamingTheField() {
         ApiClient client = TestAccount.register(port).client();
 
-        ApiResponse response = client.post("/api/recipes", body(uniqueName("Leer"), List.of(), "Kochen."));
+        ApiResponse response =
+                client.post("/api/recipes", body(uniqueName("Leer"), List.of(), "Kochen."));
 
         assertThat(response.status()).as(response.toString()).isEqualTo(400);
         assertThat(response.errorCode()).isEqualTo("VALIDATION");
-        assertThat(response.hasFieldError("ingredients", "REQUIRED")).as(response.toString()).isTrue();
+        assertThat(response.hasFieldError("ingredients", "REQUIRED"))
+                .as(response.toString())
+                .isTrue();
     }
 
     @Test
@@ -87,11 +98,14 @@ class RecipeCreateTest {
         ApiClient client = TestAccount.register(port).client();
         long reis = ingredientId(client, "Reis");
 
-        ApiResponse response = client.post("/api/recipes",
-            body(uniqueName("Ohne"), List.of(line(reis, null)), null));
+        ApiResponse response =
+                client.post(
+                        "/api/recipes", body(uniqueName("Ohne"), List.of(line(reis, null)), null));
 
         assertThat(response.status()).as(response.toString()).isEqualTo(400);
-        assertThat(response.hasFieldError("instructions", "REQUIRED")).as(response.toString()).isTrue();
+        assertThat(response.hasFieldError("instructions", "REQUIRED"))
+                .as(response.toString())
+                .isTrue();
     }
 
     @Test
@@ -99,11 +113,14 @@ class RecipeCreateTest {
         ApiClient client = TestAccount.register(port).client();
         long reis = ingredientId(client, "Reis");
 
-        ApiResponse response = client.post("/api/recipes",
-            body(uniqueName("Leer"), List.of(line(reis, null)), "  "));
+        ApiResponse response =
+                client.post(
+                        "/api/recipes", body(uniqueName("Leer"), List.of(line(reis, null)), "  "));
 
         assertThat(response.status()).as(response.toString()).isEqualTo(400);
-        assertThat(response.hasFieldError("instructions", "REQUIRED")).as(response.toString()).isTrue();
+        assertThat(response.hasFieldError("instructions", "REQUIRED"))
+                .as(response.toString())
+                .isTrue();
     }
 
     @Test
@@ -114,8 +131,12 @@ class RecipeCreateTest {
 
         assertThat(response.status()).as(response.toString()).isEqualTo(400);
         assertThat(response.hasFieldError("name", "REQUIRED")).as(response.toString()).isTrue();
-        assertThat(response.hasFieldError("ingredients", "REQUIRED")).as(response.toString()).isTrue();
-        assertThat(response.hasFieldError("instructions", "REQUIRED")).as(response.toString()).isTrue();
+        assertThat(response.hasFieldError("ingredients", "REQUIRED"))
+                .as(response.toString())
+                .isTrue();
+        assertThat(response.hasFieldError("instructions", "REQUIRED"))
+                .as(response.toString())
+                .isTrue();
     }
 
     @Test
@@ -125,12 +146,19 @@ class RecipeCreateTest {
         String base = uniqueName("Tomatenreis");
         create(client, body(base, List.of(line(reis, null)), "Kochen."));
 
-        ApiResponse duplicate = client.post("/api/recipes",
-            body("  " + base.toLowerCase() + " ", List.of(line(reis, null)), "Anders."));
+        ApiResponse duplicate =
+                client.post(
+                        "/api/recipes",
+                        body(
+                                "  " + base.toLowerCase() + " ",
+                                List.of(line(reis, null)),
+                                "Anders."));
 
         assertThat(duplicate.status()).as(duplicate.toString()).isEqualTo(409);
         assertThat(duplicate.errorCode()).isEqualTo("CONFLICT");
-        assertThat(duplicate.hasFieldError("name", "ALREADY_EXISTS")).as(duplicate.toString()).isTrue();
+        assertThat(duplicate.hasFieldError("name", "ALREADY_EXISTS"))
+                .as(duplicate.toString())
+                .isTrue();
         assertThat(client.get("/api/recipes").json()).hasSize(1);
     }
 
@@ -141,7 +169,9 @@ class RecipeCreateTest {
         long reis = ingredientId(first, "Reis");
         create(first, body("Tomatenreis", List.of(line(reis, null)), "Kochen."));
 
-        ApiResponse response = second.post("/api/recipes", body("Tomatenreis", List.of(line(reis, null)), "Kochen."));
+        ApiResponse response =
+                second.post(
+                        "/api/recipes", body("Tomatenreis", List.of(line(reis, null)), "Kochen."));
 
         assertThat(response.status()).as(response.toString()).isEqualTo(201);
     }
@@ -151,12 +181,19 @@ class RecipeCreateTest {
         ApiClient client = TestAccount.register(port).client();
         long reis = ingredientId(client, "Reis");
 
-        ApiResponse response = client.post("/api/recipes",
-            body(uniqueName("Doppelt"), List.of(line(reis, "100 g"), line(reis, "200 g")), "Kochen."));
+        ApiResponse response =
+                client.post(
+                        "/api/recipes",
+                        body(
+                                uniqueName("Doppelt"),
+                                List.of(line(reis, "100 g"), line(reis, "200 g")),
+                                "Kochen."));
 
         assertThat(response.status()).as(response.toString()).isEqualTo(400);
         assertThat(response.errorCode()).isEqualTo("VALIDATION");
-        assertThat(response.hasFieldError("ingredients", "DUPLICATE")).as(response.toString()).isTrue();
+        assertThat(response.hasFieldError("ingredients", "DUPLICATE"))
+                .as(response.toString())
+                .isTrue();
         assertThat(client.get("/api/recipes").json()).isEmpty();
     }
 
@@ -164,18 +201,28 @@ class RecipeCreateTest {
     void ingredientNotInCatalogIsRejected() {
         ApiClient client = TestAccount.register(port).client();
 
-        ApiResponse response = client.post("/api/recipes",
-            body(uniqueName("Unbekannt"), List.of(line(999_999_999L, null)), "Kochen."));
+        ApiResponse response =
+                client.post(
+                        "/api/recipes",
+                        body(
+                                uniqueName("Unbekannt"),
+                                List.of(line(999_999_999L, null)),
+                                "Kochen."));
 
         assertThat(response.status()).as(response.toString()).isEqualTo(400);
         assertThat(response.errorCode()).isEqualTo("VALIDATION");
-        assertThat(response.hasFieldError("ingredients", "NOT_IN_CATALOG")).as(response.toString()).isTrue();
+        assertThat(response.hasFieldError("ingredients", "NOT_IN_CATALOG"))
+                .as(response.toString())
+                .isTrue();
     }
 
     @Test
     void createWithoutSessionIsUnauthenticated() {
-        ApiResponse response = new ApiClient(port).post("/api/recipes",
-            body("Tomatenreis", List.of(line(1, null)), "Kochen."));
+        ApiResponse response =
+                new ApiClient(port)
+                        .post(
+                                "/api/recipes",
+                                body("Tomatenreis", List.of(line(1, null)), "Kochen."));
 
         assertThat(response.status()).as(response.toString()).isEqualTo(401);
         assertThat(response.errorCode()).isEqualTo("UNAUTHENTICATED");

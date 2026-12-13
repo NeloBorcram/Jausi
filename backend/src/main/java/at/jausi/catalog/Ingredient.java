@@ -12,8 +12,7 @@ import org.hibernate.annotations.Immutable;
 @Immutable
 @Table(name = "ingredient")
 public class Ingredient {
-    @Id
-    private Long id;
+    @Id private Long id;
 
     @Column(nullable = false)
     private String name;
@@ -21,8 +20,7 @@ public class Ingredient {
     @Column(name = "name_en", nullable = false)
     private String nameEn;
 
-    protected Ingredient() {
-    }
+    protected Ingredient() {}
 
     public Long getId() {
         return id;

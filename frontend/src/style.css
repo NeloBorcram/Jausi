@@ -28,6 +28,24 @@
   /* Room the fixed update notice takes at the bottom: one line next to 44px buttons,
      its padding and its gap to the edge (src/pwa/UpdateBanner.vue). */
   --update-banner-height: calc(44px + 2 * var(--space-2) + var(--space-3));
+  /* Pinned app shell: the header and the signed-out footer stay on screen (sticky), the phone
+     navigation bar is fixed. The heights are tokens, so the scroll paddings below can keep
+     focused controls clear of them (WCAG 2.4.11). Header: 44px row, padding, border. */
+  --header-height: calc(
+    44px + 2 * var(--space-2) + 1px + env(safe-area-inset-top)
+  );
+  --footer-height: calc(44px + 2 * var(--space-1) + 1px);
+  --bottom-nav-height: calc(56px + env(safe-area-inset-bottom));
+  /* What is pinned at the bottom right now; the rules for html:has(...) below set the parts. */
+  --bottom-nav: 0px;
+  --footer: 0px;
+  --bottom-inset: calc(var(--bottom-nav) + var(--footer));
+  /* Stacking order. The header is above the update notice, so its menus and the account
+     sheet stay on top of it. */
+  --z-sticky: 5;
+  --z-bar: 10;
+  --z-banner: 20;
+  --z-header: 30;
   --radius-card: 14px;
   --shadow-card: 0 1px 2px rgb(48 33 61 / 6%), 0 8px 24px rgb(74 50 112 / 12%);
   font-family: system-ui, sans-serif;
@@ -118,25 +136,45 @@ div.surface {
 #app {
   display: flex;
   flex-direction: column;
+  /* dvh: the visible height on phones, so a short page still reaches the bottom edge. */
   min-height: 100vh;
+  min-height: 100dvh;
+}
+/* The window scrolls; the header and the footer are sticky, the bottom bar is fixed. Nothing
+   between them and the window may set overflow, or sticky stops working. */
+html {
+  scroll-padding-top: calc(var(--header-height) + var(--space-2));
+  scroll-padding-bottom: calc(var(--bottom-inset) + var(--space-2));
 }
 a {
   color: var(--violet);
 }
+/* Always pinned to the top, in every state; it is also the anchor of its popovers. */
 .app-header {
   --header-edge: var(--space-3);
   --header-gap: var(--space-3);
+  position: sticky;
+  top: 0;
+  z-index: var(--z-header);
+  min-height: var(--header-height);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0 var(--header-gap);
-  padding: var(--space-2) var(--header-edge);
+  padding: calc(var(--space-2) + env(safe-area-inset-top)) var(--header-edge)
+    var(--space-2);
   background: var(--surface);
   border-bottom: 1px solid var(--border);
 }
 .app-header--centered {
   justify-content: center;
+}
+/* Login and registration show only the logo (32px) in a slimmer header, 49px (#199). */
+html:has(.app-header--centered) {
+  --header-height: calc(
+    32px + 2 * var(--space-2) + 1px + env(safe-area-inset-top)
+  );
 }
 .brand {
   display: flex;
@@ -231,7 +269,7 @@ a {
   .main-nav--bar {
     position: fixed;
     inset: auto 0 0 0;
-    z-index: 10;
+    z-index: var(--z-bar);
     display: flex;
     flex-wrap: nowrap;
     justify-content: space-around;
@@ -244,42 +282,38 @@ a {
     flex-direction: column;
     justify-content: center;
     min-width: 44px;
-    min-height: 56px;
+    min-height: 56px; /* the part of --bottom-nav-height above the safe area */
     gap: 0.1rem;
     padding: 0.25rem;
     font-size: 0.8rem;
     border-radius: 0;
   }
+  html:has(.main-nav--bar) {
+    --bottom-nav: var(--bottom-nav-height);
+  }
+  /* The bar overlays the bottom of the footer box, so the footer links stay above it. */
   .app-footer.app-footer--above-bar {
-    padding-bottom: calc(1rem + 56px + env(safe-area-inset-bottom));
+    min-height: calc(var(--footer-height) + var(--bottom-nav));
+    padding-bottom: calc(var(--space-1) + var(--bottom-nav));
   }
   .content.content--above-bar {
-    padding-bottom: calc(1rem + 56px + env(safe-area-inset-bottom));
+    padding-bottom: calc(1rem + var(--bottom-nav));
   }
   .content.content--above-bar.content--update-banner {
     padding-bottom: calc(
-      1rem + 56px + env(safe-area-inset-bottom) + var(--update-banner-height)
-    );
-  }
-  /* Scrolling to a focused control stops above the fixed bar (WCAG 2.4.11). */
-  html:has(.main-nav--bar) {
-    scroll-padding-top: var(--space-2);
-    scroll-padding-bottom: calc(
-      56px + var(--space-2) + env(safe-area-inset-bottom)
+      1rem + var(--bottom-nav) + var(--update-banner-height)
     );
   }
   /* The undo bar sits above the navigation: its gap and height (about 60px) come on top. */
   html:has(.undo-bar) {
     scroll-padding-bottom: calc(
-      56px + var(--space-3) + 60px + var(--space-2) +
-        env(safe-area-inset-bottom)
+      var(--bottom-inset) + var(--space-3) + 60px + var(--space-2)
     );
   }
   /* The message of a failed undo (up to 5rem) stacks on top of the undo bar. */
   html:has(.undo-failed) {
     scroll-padding-bottom: calc(
-      56px + var(--space-3) + 60px + 5rem + var(--space-2) +
-        env(safe-area-inset-bottom)
+      var(--bottom-inset) + var(--space-3) + 60px + 5rem + var(--space-2)
     );
   }
 }
@@ -355,7 +389,6 @@ a {
    height or move the brand. Next to the centred logo the badge floats in the right edge. */
 @media (max-width: 1023.98px) {
   .app-header:not(:has(.account-menu)) {
-    position: relative;
     flex-wrap: nowrap;
   }
   .app-header:not(:has(.account-menu)) .connection {
@@ -461,16 +494,6 @@ a {
     display: none;
   }
 }
-.app-header:has(.offline-badge),
-.app-header:has(.header-back) {
-  position: sticky;
-  top: 0;
-  z-index: 10;
-}
-/* Must stay below the phone rules above: it overrides their smaller scroll-padding-top. */
-html:has(.offline-badge) {
-  scroll-padding-top: 10rem;
-}
 /* A message above the save button scrolls into view together with the button. */
 .above-save {
   scroll-margin-bottom: 5rem;
@@ -498,9 +521,21 @@ html:has(.offline-badge) {
 .placeholder {
   color: var(--text-muted);
 }
+/* Signed out: the legal links stay on screen, like the header (sticky, in the page flow). */
+html:has(.app-footer) {
+  --footer: var(--footer-height);
+}
 .app-footer {
-  padding: 1rem;
+  position: sticky;
+  bottom: 0;
+  z-index: var(--z-bar);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--footer-height);
+  padding: var(--space-1) var(--space-3);
   font-size: 0.9rem;
+  background: var(--surface);
   border-top: 1px solid var(--border);
 }
 .app-footer nav {
@@ -510,6 +545,9 @@ html:has(.offline-badge) {
   gap: 0.5rem 1.5rem;
 }
 .app-footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   color: var(--text-muted);
 }
 .ingredient-input {
@@ -670,6 +708,13 @@ button:disabled {
   margin: 0 0 var(--space-3);
   color: var(--text-muted);
 }
+/* A status line on the login page (expired session, failed sign-out): centred under the
+   welcome block and no wider than the card below it, so it lines up on wide screens too. */
+.auth-notice {
+  max-width: 400px;
+  margin: 0 auto var(--space-3);
+  text-align: center;
+}
 .auth-card {
   width: 100%;
   max-width: 400px;
@@ -822,4 +867,266 @@ section.recipe-card {
 /* A confirmation that timed out keeps its space: the content below must not jump. */
 .notice.gone {
   visibility: hidden;
+}
+/* Legal pages (mockup 175): gradient hero, overlapping cards, accordion below 800 px. */
+:root {
+  --legal-ink: #4a3470;
+  --legal-hero-gradient: linear-gradient(135deg, #4a3470, #6b4c9a 55%, #8a68b8);
+  --legal-card-border: #e3d9ee;
+  --legal-card-shadow: 0 2px 10px rgb(107 76 154 / 14%);
+  --legal-cream: #fff6e3;
+  --legal-violet: #6b4c9a;
+  --legal-green: #3f6b12;
+  --legal-orange: #c25e00;
+  --legal-grey: #7a6f82;
+  --legal-purple: #7b4fa8;
+  --legal-teal: #2d7f7a;
+}
+/* The hero spans the full width: the content frame of this page has no side padding. */
+main.content:has(.legal-page) {
+  max-width: none;
+  padding-top: 0;
+  padding-inline: 0;
+}
+.legal-hero {
+  background: var(--legal-hero-gradient);
+  color: #fff;
+  padding: 16px 0 44px;
+  min-height: 150px;
+}
+.legal-hero-inner,
+.legal-column {
+  max-width: 760px;
+  margin-inline: auto;
+  padding-inline: min(1rem, 5vw);
+}
+.legal-hero-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.legal-hero-text {
+  min-width: 0;
+}
+.legal-hero h1 {
+  margin: 0 0 6px;
+
+  font-size: clamp(1.125rem, 5.6vw, 1.6rem);
+  line-height: 1.15;
+  color: #fff;
+  hyphens: manual;
+  overflow-wrap: normal;
+}
+@media (max-width: 359.98px) {
+  /* Too narrow for title and medallion side by side: the medallion moves above the title. */
+  .legal-hero-inner {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+  .legal-medallion {
+    align-self: flex-end;
+  }
+}
+.legal-stand {
+  display: inline-block;
+  padding: 2px 12px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 16%);
+  border: 1px solid rgb(255 255 255 / 45%);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+}
+.legal-medallion {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border: 4px solid #fff;
+  border-radius: 50%;
+  background: var(--legal-cream);
+  box-shadow: 0 4px 12px rgb(48 33 61 / 30%);
+  overflow: hidden;
+}
+.legal-medallion img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.legal-column {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: -24px;
+  padding-bottom: 1rem;
+}
+.legal-glance,
+details.legal-section {
+  background: #fff;
+  border: 1px solid var(--legal-card-border);
+  border-radius: 16px;
+  box-shadow: var(--legal-card-shadow);
+}
+.legal-glance {
+  padding: 8px 16px;
+}
+.legal-glance h2 {
+  margin: 8px 0 4px;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--legal-ink);
+  hyphens: manual;
+  overflow-wrap: normal;
+}
+.legal-glance-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 0;
+  border-top: 1px solid var(--legal-card-border);
+}
+.legal-glance h2 + .legal-glance-row {
+  border-top: 0;
+}
+.legal-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--legal-violet);
+}
+.legal-icon svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.legal-icon--violet,
+.legal-icon--tone0 {
+  background: var(--legal-violet);
+}
+.legal-icon--green,
+.legal-icon--tone1 {
+  background: var(--legal-green);
+}
+.legal-icon--orange,
+.legal-icon--tone2 {
+  background: var(--legal-orange);
+}
+.legal-icon--grey {
+  background: var(--legal-grey);
+}
+.legal-icon--tone3 {
+  background: var(--legal-purple);
+}
+.legal-icon--tone4 {
+  background: var(--legal-teal);
+}
+details.legal-section summary {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 60px;
+  padding: 10px 16px;
+  border-radius: 16px;
+  cursor: pointer;
+  list-style: none;
+}
+details.legal-section summary::-webkit-details-marker {
+  display: none;
+}
+details.legal-section summary:focus-visible {
+  outline: 3px solid var(--violet);
+  outline-offset: -3px;
+}
+details.legal-section summary h2 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--legal-ink);
+  hyphens: manual;
+  overflow-wrap: normal;
+}
+details.legal-section summary::after {
+  content: "+";
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--violet);
+}
+details.legal-section[open] summary::after {
+  content: "−";
+}
+.legal-body {
+  padding: 0 16px 16px;
+  font-size: 16px;
+  line-height: 1.6;
+}
+.legal-glance .legal-note {
+  padding: 8px 0 8px;
+  border-top: 1px solid var(--legal-card-border);
+}
+.legal-body p,
+.legal-body ul,
+.legal-body ol {
+  max-width: 70ch;
+  margin: 0 0 0.65rem;
+}
+.legal-body ul,
+.legal-body ol {
+  padding-left: 1.25rem;
+}
+.legal-body li {
+  margin-bottom: 0.35rem;
+}
+.legal-body > :last-child {
+  margin-bottom: 0;
+}
+@media (min-width: 600px) {
+  details.legal-section .legal-body {
+    padding-left: 70px;
+  }
+}
+@media (min-width: 800px) {
+  .legal-hero {
+    padding: 44px 0 72px;
+  }
+  .legal-hero h1 {
+    font-size: 38px;
+    margin-bottom: 10px;
+  }
+  .legal-medallion {
+    width: 96px;
+    height: 96px;
+  }
+  details.legal-section summary {
+    cursor: default;
+  }
+  details.legal-section summary::after {
+    display: none;
+  }
+}
+@media (max-width: 359.98px) {
+  /* Section titles stay whole words: smaller type and tighter rows. */
+  details.legal-section summary {
+    gap: 10px;
+    padding: 8px 10px;
+  }
+  details.legal-section summary h2 {
+    font-size: 15px;
+  }
 }

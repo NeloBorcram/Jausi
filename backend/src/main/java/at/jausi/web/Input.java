@@ -4,12 +4,11 @@ import org.hibernate.exception.ConstraintViolationException;
 
 /** Small helpers for checking user input and database errors. */
 public final class Input {
-    private Input() {
-    }
+    private Input() {}
 
     /**
-     * Whether the text contains a C0 control character other than tab, line feed or carriage return.
-     * NUL in particular cannot be stored in PostgreSQL text columns.
+     * Whether the text contains a C0 control character other than tab, line feed or carriage
+     * return. NUL in particular cannot be stored in PostgreSQL text columns.
      */
     public static boolean hasControlCharacters(String text) {
         if (text == null) {
@@ -24,7 +23,10 @@ public final class Input {
         return false;
     }
 
-    /** Whether the text contains a control character at all, including tab, line feed and carriage return. */
+    /**
+     * Whether the text contains a control character at all, including tab, line feed and carriage
+     * return.
+     */
     public static boolean hasControlOrLineBreak(String text) {
         return text != null && text.chars().anyMatch(c -> c < 0x20);
     }

@@ -1,5 +1,11 @@
 package at.jausi.recipes;
 
+import static at.jausi.recipes.RecipeApi.body;
+import static at.jausi.recipes.RecipeApi.create;
+import static at.jausi.recipes.RecipeApi.ingredientId;
+import static at.jausi.recipes.RecipeApi.line;
+import static org.assertj.core.api.Assertions.assertThat;
+
 import at.jausi.support.ApiClient;
 import at.jausi.support.ApiResponse;
 import at.jausi.support.ApiTest;
@@ -8,12 +14,6 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import tools.jackson.databind.JsonNode;
-
-import static at.jausi.recipes.RecipeApi.body;
-import static at.jausi.recipes.RecipeApi.create;
-import static at.jausi.recipes.RecipeApi.ingredientId;
-import static at.jausi.recipes.RecipeApi.line;
-import static org.assertj.core.api.Assertions.assertThat;
 
 /** US-05 "Archiv und Rezept öffnen" (issue #6): GET /api/recipes and GET /api/recipes/{id}. */
 @ApiTest
@@ -30,7 +30,8 @@ class RecipeArchiveTest {
         ApiResponse response = client.get("/api/recipes");
 
         assertThat(response.status()).as(response.toString()).isEqualTo(200);
-        assertThat(RecipeApi.recipeNames(response.json())).containsExactly("Eierreis", "Tomatenreis");
+        assertThat(RecipeApi.recipeNames(response.json()))
+                .containsExactly("Eierreis", "Tomatenreis");
     }
 
     @Test
@@ -44,7 +45,7 @@ class RecipeArchiveTest {
         ApiResponse response = client.get("/api/recipes");
 
         assertThat(RecipeApi.recipeNames(response.json()))
-            .containsExactly("apfelreis", "Bohnenreis", "Zimtreis");
+                .containsExactly("apfelreis", "Bohnenreis", "Zimtreis");
     }
 
     @Test
@@ -52,7 +53,12 @@ class RecipeArchiveTest {
         ApiClient client = TestAccount.register(port).client();
         long reis = ingredientId(client, "Reis");
         long tomate = ingredientId(client, "Tomate");
-        create(client, body("Tomatenreis", List.of(line(reis, "200 g"), line(tomate, null)), "Reis kochen."));
+        create(
+                client,
+                body(
+                        "Tomatenreis",
+                        List.of(line(reis, "200 g"), line(tomate, null)),
+                        "Reis kochen."));
 
         ApiResponse response = client.get("/api/recipes");
 
@@ -67,8 +73,13 @@ class RecipeArchiveTest {
         ApiClient client = TestAccount.register(port).client();
         long reis = ingredientId(client, "Reis");
         long tomate = ingredientId(client, "Tomate");
-        long id = create(client, body("Tomatenreis",
-            List.of(line(reis, "200 g"), line(tomate, null)), "Reis kochen, Tomaten unterheben."));
+        long id =
+                create(
+                        client,
+                        body(
+                                "Tomatenreis",
+                                List.of(line(reis, "200 g"), line(tomate, null)),
+                                "Reis kochen, Tomaten unterheben."));
 
         ApiResponse response = client.get("/api/recipes/" + id);
 
@@ -76,7 +87,8 @@ class RecipeArchiveTest {
         JsonNode recipe = response.json();
         assertThat(recipe.path("id").asLong()).isEqualTo(id);
         assertThat(recipe.path("name").asString()).isEqualTo("Tomatenreis");
-        assertThat(recipe.path("instructions").asString()).isEqualTo("Reis kochen, Tomaten unterheben.");
+        assertThat(recipe.path("instructions").asString())
+                .isEqualTo("Reis kochen, Tomaten unterheben.");
         JsonNode ingredients = recipe.path("ingredients");
         assertThat(ingredients).hasSize(2);
         JsonNode rice = findIngredient(ingredients, reis);

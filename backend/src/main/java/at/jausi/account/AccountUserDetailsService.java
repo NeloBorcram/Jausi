@@ -17,8 +17,10 @@ class AccountUserDetailsService implements UserDetailsService {
 
     @Override
     public UserDetails loadUserByUsername(String email) {
-        Account account = accounts.findByEmail(Account.normalizeEmail(email))
-            .orElseThrow(() -> new UsernameNotFoundException("Unknown account"));
-        return new AccountPrincipal(account.getId(), account.getEmail(), account.getPasswordHash(), List.of());
+        Account account =
+                accounts.findByEmail(Account.normalizeEmail(email))
+                        .orElseThrow(() -> new UsernameNotFoundException("Unknown account"));
+        return new AccountPrincipal(
+                account.getId(), account.getEmail(), account.getPasswordHash(), List.of());
     }
 }

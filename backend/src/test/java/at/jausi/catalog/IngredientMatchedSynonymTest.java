@@ -1,5 +1,7 @@
 package at.jausi.catalog;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import at.jausi.support.ApiClient;
 import at.jausi.support.ApiResponse;
 import at.jausi.support.ApiTest;
@@ -7,22 +9,19 @@ import at.jausi.support.TestAccount;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import tools.jackson.databind.JsonNode;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
 /**
  * Hint for suggestions found through a synonym (follow-up of #197): a result carries the optional
- * field {@code matchedSynonym} only when it was found through a synonym and its catalog name does not
- * contain the search text. In every other case the field is absent (not null). With several fitting
- * synonyms the best ranked one is named: exact, then starting with the text, then a later word
- * starting with it; on a tie the first of the ingredient's synonyms in the seed order.
+ * field {@code matchedSynonym} only when it was found through a synonym and its catalog name does
+ * not contain the search text. In every other case the field is absent (not null). With several
+ * fitting synonyms the best ranked one is named: exact, then starting with the text, then a later
+ * word starting with it; on a tie the first of the ingredient's synonyms in the seed order.
  *
  * <p>Seed (data/seed/ingredients.csv): 77 Topfen / Quark, synonym Quark (de); 2 Erdäpfel, synonyms
- * Kartoffeln|Kartoffel; 97 Faschiertes, synonyms Hackfleisch|Hack; 29 Rote Rüben, synonym Rote Bete;
- * 11 Melanzani / Aubergine, synonyms Aubergine (de) and Eggplant (en).
+ * Kartoffeln|Kartoffel; 97 Faschiertes, synonyms Hackfleisch|Hack; 29 Rote Rüben, synonym Rote
+ * Bete; 11 Melanzani / Aubergine, synonyms Aubergine (de) and Eggplant (en).
  */
 @ApiTest
 class IngredientMatchedSynonymTest {
@@ -43,8 +42,10 @@ class IngredientMatchedSynonymTest {
     }
 
     private static JsonNode search(ApiClient client, String text) {
-        ApiResponse response = client.get("/api/ingredients?search="
-            + URLEncoder.encode(text, StandardCharsets.UTF_8));
+        ApiResponse response =
+                client.get(
+                        "/api/ingredients?search="
+                                + URLEncoder.encode(text, StandardCharsets.UTF_8));
         assertThat(response.status()).as(response.toString()).isEqualTo(200);
         return response.json();
     }
@@ -58,13 +59,18 @@ class IngredientMatchedSynonymTest {
         throw new AssertionError("ingredient " + id + " not in " + items);
     }
 
-    /** The synonym named for the ingredient, or null when the field is absent (it must never be JSON null). */
+    /**
+     * The synonym named for the ingredient, or null when the field is absent (it must never be JSON
+     * null).
+     */
     private static String hint(JsonNode items, long id) {
         JsonNode item = item(items, id);
         if (!item.has("matchedSynonym")) {
             return null;
         }
-        assertThat(item.get("matchedSynonym").isString()).as("matchedSynonym is a string: " + item).isTrue();
+        assertThat(item.get("matchedSynonym").isString())
+                .as("matchedSynonym is a string: " + item)
+                .isTrue();
         return item.get("matchedSynonym").asString();
     }
 
@@ -100,14 +106,18 @@ class IngredientMatchedSynonymTest {
         JsonNode found = search(german(), "Topfen");
         assertThat(hint(found, TOPFEN)).isNull();
         assertThat(hint(search(german(), "Tomat"), 1)).isNull();
-        assertThat(hint(search(german(), "Kartoffel"), 32)).as("Süßkartoffel contains the text").isNull();
+        assertThat(hint(search(german(), "Kartoffel"), 32))
+                .as("Süßkartoffel contains the text")
+                .isNull();
     }
 
     @Test
     void hitThroughNameAndSynonymHasNoHint() {
-        // "Rote" is in the name Rote Rüben and starts the synonym Rote Bete: the name already shows why.
+        // "Rote" is in the name Rote Rüben and starts the synonym Rote Bete: the name already shows
+        // why.
         assertThat(hint(search(german(), "Rote"), ROTE_RUEBEN)).isNull();
-        // English name Aubergine contains the text, although Eggplant is also a synonym of the ingredient.
+        // English name Aubergine contains the text, although Eggplant is also a synonym of the
+        // ingredient.
         assertThat(hint(search(english(), "Aubergine"), MELANZANI)).isNull();
         // Name Schlagobers contains "schlag" and the synonym Schlagsahne starts with it.
         assertThat(hint(search(german(), "schlag"), 74)).isNull();
@@ -115,7 +125,10 @@ class IngredientMatchedSynonymTest {
 
     @Test
     void emptySearchHasNoHintAndNoField() {
-        for (String path : new String[] {"/api/ingredients", "/api/ingredients?search=", "/api/ingredients?search=%20"}) {
+        for (String path :
+                new String[] {
+                    "/api/ingredients", "/api/ingredients?search=", "/api/ingredients?search=%20"
+                }) {
             JsonNode all = german().get(path).json();
             assertThat(all).as(path).isNotEmpty();
             for (JsonNode item : all) {
@@ -151,7 +164,9 @@ class IngredientMatchedSynonymTest {
         for (JsonNode item : search(german(), "Kartoff")) {
             assertThat(item.has("id")).isTrue();
             assertThat(item.path("name").asString()).isNotBlank();
-            assertThat(item.size()).as("id, name and at most matchedSynonym: " + item).isLessThanOrEqualTo(3);
+            assertThat(item.size())
+                    .as("id, name and at most matchedSynonym: " + item)
+                    .isLessThanOrEqualTo(3);
         }
     }
 }

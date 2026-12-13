@@ -47,8 +47,7 @@ public class Recipe {
     @CollectionTable(name = "recipe_ingredient", joinColumns = @JoinColumn(name = "recipe_id"))
     private Set<RecipeIngredient> ingredients = new LinkedHashSet<>();
 
-    protected Recipe() {
-    }
+    protected Recipe() {}
 
     public Recipe(Long accountId, String name, String instructions) {
         this.accountId = accountId;
@@ -70,7 +69,9 @@ public class Recipe {
         this.instructions = instructions;
     }
 
-    /** Adds an ingredient or replaces its quantity; each ingredient appears at most once per recipe. */
+    /**
+     * Adds an ingredient or replaces its quantity; each ingredient appears at most once per recipe.
+     */
     public void addIngredient(Long ingredientId, String quantity) {
         ingredients.removeIf(ingredient -> ingredient.getIngredientId().equals(ingredientId));
         ingredients.add(new RecipeIngredient(ingredientId, quantity));

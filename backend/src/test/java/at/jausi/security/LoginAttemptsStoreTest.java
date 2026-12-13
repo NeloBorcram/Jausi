@@ -1,5 +1,8 @@
 package at.jausi.security;
 
+import static at.jausi.support.TestAccount.credentials;
+import static org.assertj.core.api.Assertions.assertThat;
+
 import at.jausi.support.ApiClient;
 import at.jausi.support.ApiResponse;
 import at.jausi.support.ApiTest;
@@ -13,13 +16,10 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
 import org.springframework.test.context.TestPropertySource;
 
-import static at.jausi.support.TestAccount.credentials;
-import static org.assertj.core.api.Assertions.assertThat;
-
 /**
  * Issue #34: when the store of tracked e-mail addresses is full, logins for addresses that cannot
- * be tracked are refused (fail closed) until entries expire. The capacity is a property
- * (100,000 in production) so that a test can fill the store with three e-mails.
+ * be tracked are refused (fail closed) until entries expire. The capacity is a property (100,000 in
+ * production) so that a test can fill the store with three e-mails.
  */
 @ApiTest
 @TestPropertySource(properties = "jausi.login-attempts.max-entries=3")
@@ -39,14 +39,18 @@ class LoginAttemptsStoreTest {
     @Test
     void fullStoreRefusesUntrackedEmailUntilEntriesExpire() {
         for (int i = 0; i < 3; i++) {
-            ApiResponse failed = new ApiClient(port).post("/api/session",
-                credentials(TestAccount.uniqueEmail(), "wrong-password"));
+            ApiResponse failed =
+                    new ApiClient(port)
+                            .post(
+                                    "/api/session",
+                                    credentials(TestAccount.uniqueEmail(), "wrong-password"));
             assertThat(failed.status()).as(failed.toString()).isEqualTo(401);
         }
         TestAccount fourth = TestAccount.register(port);
 
-        ApiResponse refused = new ApiClient(port).post("/api/session",
-            credentials(fourth.email(), fourth.password()));
+        ApiResponse refused =
+                new ApiClient(port)
+                        .post("/api/session", credentials(fourth.email(), fourth.password()));
 
         assertThat(refused.status()).as(refused.toString()).isEqualTo(429);
         assertThat(refused.errorCode()).isEqualTo("TOO_MANY_ATTEMPTS");
@@ -56,8 +60,9 @@ class LoginAttemptsStoreTest {
 
         clock.advance(Duration.ofMinutes(15).plusSeconds(1));
 
-        ApiResponse allowed = new ApiClient(port).post("/api/session",
-            credentials(fourth.email(), fourth.password()));
+        ApiResponse allowed =
+                new ApiClient(port)
+                        .post("/api/session", credentials(fourth.email(), fourth.password()));
         assertThat(allowed.status()).as(allowed.toString()).isEqualTo(200);
     }
 }

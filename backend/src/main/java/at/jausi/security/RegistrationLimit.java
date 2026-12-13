@@ -19,37 +19,44 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.HandlerInterceptor;
 
 /**
- * Limits registrations (POST /api/account, ADR-0007): at most {@code jausi.registration-limit.per-client}
- * per client address and {@code jausi.registration-limit.total} in total within 15 minutes.
+ * Limits registrations (POST /api/account, ADR-0007): at most {@code
+ * jausi.registration-limit.per-client} per client address and {@code
+ * jausi.registration-limit.total} in total within 15 minutes.
  *
- * <p>Runs as an interceptor before the request body is read and validated, so invalid requests count
- * as well. A refused request is answered 429 TOO_MANY_ATTEMPTS with Retry-After and is not counted.
- * The client address is taken like for the login lock ({@link HttpServletRequest#getRemoteAddr()}).
+ * <p>Runs as an interceptor before the request body is read and validated, so invalid requests
+ * count as well. A refused request is answered 429 TOO_MANY_ATTEMPTS with Retry-After and is not
+ * counted. The client address is taken like for the login lock ({@link
+ * HttpServletRequest#getRemoteAddr()}).
  *
- * <p>State is in memory (single instance). The per-client map holds at most
- * {@code jausi.registration-limit.max-entries} addresses; when it is full, only the total limit
- * applies to new addresses. Each entry holds at most as many timestamps as its limit.
+ * <p>State is in memory (single instance). The per-client map holds at most {@code
+ * jausi.registration-limit.max-entries} addresses; when it is full, only the total limit applies to
+ * new addresses. Each entry holds at most as many timestamps as its limit.
  */
 @Component
 public class RegistrationLimit implements HandlerInterceptor {
     static final Duration WINDOW = Duration.ofMinutes(15);
     private static final Duration SWEEP_INTERVAL = Duration.ofMinutes(1);
+
     /** Longest textual form of an IP address. */
     private static final int MAX_ADDRESS_LENGTH = 45;
+
     private static final byte[] BODY =
-        "{\"error\":{\"code\":\"TOO_MANY_ATTEMPTS\",\"message\":\"Too many attempts.\"}}"
-            .getBytes(StandardCharsets.UTF_8);
+            "{\"error\":{\"code\":\"TOO_MANY_ATTEMPTS\",\"message\":\"Too many attempts.\"}}"
+                    .getBytes(StandardCharsets.UTF_8);
 
     private final Clock clock;
     private final int perClientLimit;
     private final int totalLimit;
     private final int maxEntries;
+
     /** Guarded by {@code this}. */
     private final Map<String, Deque<Instant>> perClient = new HashMap<>();
+
     private final Deque<Instant> total = new ArrayDeque<>();
     private Instant lastSweep;
 
-    RegistrationLimit(Clock clock,
+    RegistrationLimit(
+            Clock clock,
             @Value("${jausi.registration-limit.per-client:5}") int perClientLimit,
             @Value("${jausi.registration-limit.total:50}") int totalLimit,
             @Value("${jausi.registration-limit.max-entries:100000}") int maxEntries) {
@@ -61,7 +68,8 @@ public class RegistrationLimit implements HandlerInterceptor {
     }
 
     @Override
-    public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler)
+    public boolean preHandle(
+            HttpServletRequest request, HttpServletResponse response, Object handler)
             throws IOException {
         if (!"POST".equals(request.getMethod())) {
             return true;
@@ -87,8 +95,11 @@ public class RegistrationLimit implements HandlerInterceptor {
         Instant now = clock.instant();
         Instant cutoff = now.minus(WINDOW);
         sweepIfDue(now, cutoff);
-        String key = clientAddress == null ? ""
-            : clientAddress.substring(0, Math.min(clientAddress.length(), MAX_ADDRESS_LENGTH));
+        String key =
+                clientAddress == null
+                        ? ""
+                        : clientAddress.substring(
+                                0, Math.min(clientAddress.length(), MAX_ADDRESS_LENGTH));
         Deque<Instant> client = perClient.get(key);
         if (client != null) {
             dropOlderThan(client, cutoff);
