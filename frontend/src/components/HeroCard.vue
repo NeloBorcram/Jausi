@@ -24,11 +24,18 @@ export default defineComponent({
             "hero-card",
             `hero-card--${props.tone}`,
             `hero-card--${props.variant}`,
+            {
+              "hero-card--has-medallion": !!slots.medallion,
+              "hero-card--has-corner": !!slots.corner,
+            },
           ],
         },
         [
           slots.medallion
             ? h("div", { class: "hero-card__medallion" }, slots.medallion())
+            : null,
+          slots.corner
+            ? h("div", { class: "hero-card__corner" }, slots.corner())
             : null,
           h("h1", { class: "hero-card__title" }, slots.title?.()),
           slots.subtitle
@@ -91,7 +98,6 @@ export default defineComponent({
 }
 .hero-card__title {
   margin: 0;
-  padding-right: 92px;
   color: #fff;
   font-size: clamp(22px, 7vw, 30px);
   font-weight: 800;
@@ -99,7 +105,6 @@ export default defineComponent({
 }
 .hero-card__subtitle {
   margin: 4px 0 0;
-  padding-right: 92px;
   color: #fff;
   font-size: 17px;
 }
@@ -117,6 +122,18 @@ export default defineComponent({
 }
 .hero-card__actions {
   margin-top: 12px;
+}
+.hero-card--has-medallion .hero-card__subtitle,
+.hero-card--has-medallion .hero-card__title {
+  padding-right: 92px;
+}
+.hero-card--has-corner .hero-card__title {
+  padding-right: 60px;
+}
+.hero-card__corner {
+  position: absolute;
+  top: 12px;
+  right: 12px;
 }
 .hero-card--profile .hero-card__title,
 .hero-card--profile .hero-card__subtitle,
@@ -153,15 +170,12 @@ export default defineComponent({
   height: 124px;
 }
 @media (max-width: 339.98px) {
-  .hero-card--list .hero-card__medallion,
-  .hero-card--detail .hero-card__medallion {
+  .hero-card__medallion {
     position: static;
     margin-bottom: 8px;
   }
-  .hero-card--list .hero-card__title,
-  .hero-card--list .hero-card__subtitle,
-  .hero-card--detail .hero-card__title,
-  .hero-card--detail .hero-card__subtitle {
+  .hero-card--has-medallion .hero-card__title,
+  .hero-card--has-medallion .hero-card__subtitle {
     padding-right: 0;
   }
 }

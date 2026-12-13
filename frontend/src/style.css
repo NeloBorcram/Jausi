@@ -1065,3 +1065,22 @@ section.recipe-card {
   background: var(--color-yellow);
   color: var(--color-violet-dark);
 }
+
+/* Button layout: stacked full-width buttons on phones, side by side from 480 px. */
+.ui-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12px);
+}
+.ui-btn--block {
+  width: 100%;
+}
+@media (min-width: 480px) {
+  .ui-actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .ui-btn--block {
+    width: auto;
+  }
+}

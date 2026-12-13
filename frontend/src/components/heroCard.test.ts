@@ -75,7 +75,7 @@ describe("HeroCard css", () => {
     expect(css).toMatch(
       /hero-card--has-medallion[^{]*hero-card__title\{[^}]*padding-right:92px/,
     );
-    expect(css).not.toMatch(/\.hero-card__title\{[^}]*padding-right/);
+    expect(css).not.toMatch(/[}>]\.hero-card__title\{[^}]*padding-right/);
   });
   it("moves the medallion above the title under 340 px for every variant", () => {
     expect(css).toMatch(
