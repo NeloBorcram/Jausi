@@ -60,6 +60,12 @@ const back = computed(() => {
       label: t("nav.backAccount"),
       name: t("nav.backAccountLabel"),
     };
+  if (route.name === "privacy" || route.name === "imprint")
+    return {
+      to: { name: "account" },
+      label: t("nav.backAccount"),
+      name: t("nav.backAccountLabel"),
+    };
   return null;
 });
 // Word mark in two colours; the name itself comes from i18n and stays one word.
@@ -167,7 +173,7 @@ onUnmounted(() => {
       />
     </div>
   </header>
-  <!-- Without the footer, the content itself ends above the bottom bar. -->
+  <!-- Signed in, the legal links live in the account menu and page; the content ends above the bottom bar. -->
   <main
     class="content"
     tabindex="-1"
@@ -178,7 +184,11 @@ onUnmounted(() => {
   >
     <RouterView />
   </main>
-  <footer class="app-footer" :class="{ 'app-footer--above-bar': showNav }">
+  <footer
+    v-if="!showAccount"
+    class="app-footer"
+    :class="{ 'app-footer--above-bar': showNav }"
+  >
     <nav :aria-label="t('nav.legal')">
       <RouterLink :to="{ name: 'privacy' }">{{ t("nav.privacy") }}</RouterLink>
       <RouterLink :to="{ name: 'imprint' }">{{ t("nav.imprint") }}</RouterLink>
