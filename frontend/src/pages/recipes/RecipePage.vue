@@ -1,8 +1,17 @@
 <script setup lang="ts">
 import OfflineHint from "../../offline/OfflineHint.vue";
-import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
+import {
+  computed,
+  nextTick,
+  onMounted,
+  onUnmounted,
+  reactive,
+  ref,
+  watch,
+} from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
+import LeaveDialog from "../../components/LeaveDialog.vue";
 import WriteAlert from "../../components/WriteAlert.vue";
 import { alertText } from "../../i18n";
 import { useRecipeMatching } from "../../matching/useMatching";
@@ -21,7 +30,12 @@ import kaesi from "../../assets/figures/kaesi.webp";
 import peri from "../../assets/figures/peri.webp";
 import semmi from "../../assets/figures/semmi.webp";
 import { splitSteps } from "../../recipes/steps";
+import { useLeaveGuard } from "../../recipes/useLeaveGuard";
 import { useRecipeDetail } from "../../recipes/useRecipeDetail";
+import { useSectionSave } from "../../recipes/useSectionSave";
+import RecipeHeadCard from "./RecipeHeadCard.vue";
+import RecipeIngredientsEdit from "./RecipeIngredientsEdit.vue";
+import RecipePreparationEdit from "./RecipePreparationEdit.vue";
 
 const { t, locale } = useI18n();
 const router = useRouter();
@@ -38,7 +52,6 @@ const {
   confirmDelete,
 } = useRecipeDetail(id);
 const matching = useRecipeMatching(id);
-const toEdit = { name: "recipe-edit", params: { id } };
 // Recipe or pantry comes from the local copy: show its time, allow no changes (US-30).
 const shownSince = computed(
   () => offlineSince.value ?? matching.offlineSince.value,
@@ -72,6 +85,37 @@ const allPresent = computed(() => matching.allPresent.value);
 const figures = [apfi, banani, beeri, brezi, broc, kaesi, peri, semmi];
 const figure = computed(() => figures[id % figures.length]);
 const steps = computed(() => splitSteps(recipe.value?.instructions ?? ""));
+
+// Every area edits in place (#241); each one saves on its own and keeps the others as they are.
+type Section = "head" | "ingredients" | "preparation";
+const editing = reactive<Record<Section, boolean>>({
+  head: false,
+  ingredients: false,
+  preparation: false,
+});
+const unsaved = reactive<Record<Section, boolean>>({
+  head: false,
+  ingredients: false,
+  preparation: false,
+});
+const anyUnsaved = computed(() => Object.values(unsaved).some(Boolean));
+const sections = useSectionSave(id, recipe, anyUnsaved);
+const leave = useLeaveGuard(anyUnsaved);
+const headCard = ref<InstanceType<typeof RecipeHeadCard> | null>(null);
+const ingredientsButton = ref<HTMLButtonElement | null>(null);
+const preparationButton = ref<HTMLButtonElement | null>(null);
+
+/** Closes a section (saved or cancelled); the focus returns to the button that opened it. */
+async function close(section: Section): Promise<void> {
+  editing[section] = false;
+  unsaved[section] = false;
+  await nextTick();
+  if (section === "head") headCard.value?.focusEdit();
+  else if (section === "ingredients") ingredientsButton.value?.focus();
+  else preparationButton.value?.focus();
+  // Other ingredients can change what is missing.
+  if (section === "ingredients") void matching.load();
+}
 
 function markClass(ingredientId: number): string[] {
   return ["mark", isMissing(ingredientId) ? "mark-missing" : "mark-ok"];
@@ -123,43 +167,65 @@ async function remove(): Promise<void> {
       </p>
     </template>
     <template v-if="recipe">
-      <header class="recipe-head" data-testid="recipe-head">
-        <div class="recipe-figure">
-          <img :src="figure" alt="" width="58" height="58" />
-        </div>
-        <h1>{{ recipe.name }}</h1>
-        <p
-          v-if="hasStatus"
-          class="head-pill"
-          :class="{ 'head-pill-ok': allPresent }"
-        >
-          {{
-            allPresent
-              ? t("recipes.detail.headAllPresent")
-              : t("recipes.detail.headMissing", { count: missingCount })
-          }}
-        </p>
-      </header>
-      <section class="card" aria-labelledby="ingredients-title">
+      <RecipeHeadCard
+        ref="headCard"
+        :recipe="recipe"
+        :figure="figure"
+        :has-status="hasStatus"
+        :all-present="allPresent"
+        :missing-count="missingCount"
+        :editing="editing.head"
+        :can-edit="!writesBlocked"
+        :saving="sections.saving.value"
+        :save="sections.save"
+        @edit="editing.head = true"
+        @close="close('head')"
+        @dirty="unsaved.head = $event"
+      />
+      <section
+        class="card"
+        :class="{ 'card-editing': editing.ingredients }"
+        aria-labelledby="ingredients-title"
+        data-testid="ingredients-card"
+      >
         <div class="card-head">
           <!-- Icon: shopping basket, drawn after Lucide (https://lucide.dev, ISC). -->
           <svg class="card-icon" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M3 9h18l-2 11H5zM8 9l3-5M16 9l-3-5" />
           </svg>
-          <h2 id="ingredients-title">{{ t("recipes.detail.ingredients") }}</h2>
-          <RouterLink
-            v-if="!writesBlocked"
+          <h2 id="ingredients-title">
+            {{
+              editing.ingredients
+                ? t("recipes.detail.editIngredients")
+                : t("recipes.detail.ingredients")
+            }}
+          </h2>
+          <button
+            v-if="!writesBlocked && !editing.ingredients"
+            ref="ingredientsButton"
+            type="button"
             class="ghost-edit"
-            :to="toEdit"
             :aria-label="t('recipes.detail.editIngredients')"
+            @click="editing.ingredients = true"
           >
-            <template #default>{{ t("recipes.detail.edit") }}</template>
-          </RouterLink>
+            {{ t("recipes.detail.edit") }}
+          </button>
         </div>
-        <p v-if="hasStatus && !allPresent" class="missing-pill">
+        <RecipeIngredientsEdit
+          v-if="editing.ingredients"
+          :recipe="recipe"
+          :saving="sections.saving.value"
+          :save="sections.save"
+          @close="close('ingredients')"
+          @dirty="unsaved.ingredients = $event"
+        />
+        <p
+          v-if="!editing.ingredients && hasStatus && !allPresent"
+          class="missing-pill"
+        >
           {{ t("matching.missingSummary", { count: missingCount }) }}
         </p>
-        <ul class="ingredients">
+        <ul v-if="!editing.ingredients" class="ingredients">
           <li
             v-for="line in recipe.ingredients"
             :key="line.ingredientId"
@@ -189,30 +255,57 @@ async function remove(): Promise<void> {
           </li>
         </ul>
       </section>
-      <section class="card" aria-labelledby="preparation-title">
+      <section
+        class="card"
+        :class="{ 'card-editing': editing.preparation }"
+        aria-labelledby="preparation-title"
+        data-testid="preparation-card"
+      >
         <div class="card-head">
           <!-- Icon: utensils, drawn after Lucide (https://lucide.dev, ISC). -->
           <svg class="card-icon" viewBox="0 0 24 24" aria-hidden="true">
             <ellipse cx="8" cy="7" rx="3.5" ry="5" />
             <path d="M8 12v9M17 3v18M14 3v5a3 3 0 0 0 6 0V3" />
           </svg>
-          <h2 id="preparation-title">{{ t("recipes.detail.instructions") }}</h2>
-          <RouterLink
-            v-if="!writesBlocked"
+          <h2 id="preparation-title">
+            {{
+              editing.preparation
+                ? t("recipes.detail.editPreparation")
+                : t("recipes.detail.instructions")
+            }}
+          </h2>
+          <button
+            v-if="!writesBlocked && !editing.preparation"
+            ref="preparationButton"
+            type="button"
             class="ghost-edit"
-            :to="toEdit"
             :aria-label="t('recipes.detail.editPreparation')"
+            @click="editing.preparation = true"
           >
-            <template #default>{{ t("recipes.detail.edit") }}</template>
-          </RouterLink>
+            {{ t("recipes.detail.edit") }}
+          </button>
         </div>
-        <ol class="steps">
+        <RecipePreparationEdit
+          v-if="editing.preparation"
+          :recipe="recipe"
+          :saving="sections.saving.value"
+          :save="sections.save"
+          @close="close('preparation')"
+          @dirty="unsaved.preparation = $event"
+        />
+        <ol v-else class="steps">
           <li v-for="(step, index) in steps" :key="index">
             <span class="step-number">{{ index + 1 }}</span>
             <span class="step-text">{{ step }}</span>
           </li>
         </ol>
       </section>
+      <WriteAlert v-if="sections.signedOut.value">
+        {{ t("recipes.form.signedOut") }}
+        <a href="/login" target="_blank" rel="noopener">{{
+          t("recipes.form.signIn")
+        }}</a>
+      </WriteAlert>
       <OfflineHint v-if="writesBlocked">
         {{ t("offline.recipeBlocked") }}
       </OfflineHint>
@@ -247,58 +340,14 @@ async function remove(): Promise<void> {
       </WriteAlert>
     </template>
   </template>
+  <LeaveDialog
+    :open="leave.asking.value"
+    @stay="leave.stay"
+    @discard="leave.discard"
+  />
 </template>
 
 <style scoped>
-/* Head card (#241): violet gradient, figure in a medallion at the top right. */
-.recipe-head {
-  position: relative;
-  margin: 30px 0 var(--space-3);
-  padding: 18px var(--space-3) var(--space-3);
-  border-radius: 16px;
-  background: linear-gradient(135deg, var(--violet), var(--violet-light));
-  color: #fff;
-  box-shadow: 0 10px 28px rgb(74 50 112 / 35%);
-}
-.recipe-head h1 {
-  margin: 0 72px 0 0;
-  color: #fff;
-  font-size: 1.5rem;
-  overflow-wrap: anywhere;
-}
-.recipe-figure {
-  position: absolute;
-  top: -26px;
-  right: 14px;
-  display: grid;
-  place-items: center;
-  width: 72px;
-  height: 72px;
-  overflow: hidden;
-  border: 4px solid #fff;
-  border-radius: 50%;
-  background: var(--medallion-bg);
-  box-shadow: 0 4px 12px rgb(48 33 61 / 30%);
-}
-.recipe-figure img {
-  width: 58px;
-  height: 58px;
-  object-fit: contain;
-}
-.head-pill {
-  display: inline-block;
-  margin: 12px 0 0;
-  padding: 2px 12px;
-  border-radius: 999px;
-  background: var(--missing-pill-bg);
-  color: var(--missing-text);
-  font-size: 0.875rem;
-  font-weight: 700;
-}
-.head-pill-ok {
-  background: var(--ok-pill-bg);
-  color: var(--ok-text);
-}
 /* Cards for ingredients and preparation. */
 .card {
   margin: var(--space-3) 0;
@@ -307,6 +356,11 @@ async function remove(): Promise<void> {
   border-radius: 16px;
   background: #fff;
   box-shadow: 0 6px 18px rgb(107 76 154 / 14%);
+}
+/* A section open for editing: violet frame, narrower padding for the one-line rows. */
+.card-editing {
+  padding-inline: 12px;
+  border: 1.5px solid var(--violet);
 }
 .card-head {
   display: flex;
@@ -336,6 +390,7 @@ async function remove(): Promise<void> {
   flex: none;
   align-items: center;
   min-height: 44px;
+  margin: 0;
   padding: 0 var(--space-3);
   border: 1px solid var(--violet);
   border-radius: 999px;
@@ -452,6 +507,9 @@ async function remove(): Promise<void> {
 @media (max-width: 359px) {
   .card {
     padding-inline: var(--space-3);
+  }
+  .card.card-editing {
+    padding-inline: 12px;
   }
   .card-head h2 {
     font-size: 1rem;

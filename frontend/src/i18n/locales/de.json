@@ -247,7 +247,19 @@
       "ingredientMissing": "fehlt",
       "notFound": "Rezept nicht gefunden",
       "notFoundText": "Dieses Rezept gibt es nicht (mehr).",
-      "toArchive": "Zum Archiv"
+      "toArchive": "Zum Archiv",
+      "editHead": "Rezept bearbeiten",
+      "servingsChip": "{count} Portion | {count} Portionen",
+      "minutesChip": "{count} Min.",
+      "servings": "Portionen",
+      "servingsLess": "Eine Portion weniger",
+      "servingsMore": "Eine Portion mehr",
+      "minutes": "Zeit in Minuten",
+      "minutesUnit": "Min.",
+      "amountFor": "Menge für {name}",
+      "unitFor": "Einheit für {name}",
+      "quantityTooLong": "{name}: Menge und Einheit zusammen höchstens {max} Zeichen.",
+      "preparationHint": "Jede Zeile wird ein nummerierter Schritt."
     },
     "delete": {
       "confirm": "Rezept wirklich löschen?",
@@ -298,7 +310,9 @@
       "name": "Name",
       "ingredients": "Zutaten",
       "instructions": "Zubereitung",
-      "other": "Eingabe"
+      "other": "Eingabe",
+      "servings": "Portionen",
+      "preparationMinutes": "Zeit in Minuten"
     },
     "fieldMessage": "{field}: {reason}"
   },
