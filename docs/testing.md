@@ -90,7 +90,7 @@ Zusätzliche Tests, die keiner Story gehören:
 | Thema | Tests |
 | --- | --- |
 | Fremdzugriff, CSRF, fehlende Anmeldung | BE `SecurityRulesTest`, `*IsolationTest`, eigene Tests ohne CSRF-Token für Vorrat, Rezept löschen und Konto löschen |
-| Login-Sperre (#46, [ADR-0007](adr/0007-login-sperre.md)) | BE `LoginThrottlingTest`, `LoginLimitsTest` (30 gleichzeitige Versuche), `LoginAttemptsAccountingTest`, `LoginAttemptsStoreTest`, `LoginAttemptsFloodTest`, `LoginEntryBoundsTest`, `LoginInfrastructureErrorTest`; FE `account/loginThrottle.test.ts`; Löschen: `AccountDeletionThrottlingTest` |
+| Login-Sperre (#46, [ADR-0007](adr/0007-login-sperre.md)) | BE `Login*Test` (7 Klassen, 30 gleichzeitige Versuche in `LoginLimitsTest`); FE `account/loginThrottle.test.ts`; Löschen: `AccountDeletionThrottlingTest` |
 | Längengrenzen E-Mail und Passwort (#34) | BE `AccountLimitsTest`, `AccountDeletionLimitsTest`, `LegacyPasswordDeletionTest` |
 | Längengrenzen Rezept (T14) | BE `RecipeLimitsTest`; FE `recipes/recipeLimits.test.ts` |
 | Fehlerformat, ungültige Pfadvariablen | BE `UnexpectedErrorTest`, `PathVariableErrorTest` |
@@ -115,13 +115,13 @@ Abdeckung ersetzt nicht die Rückverfolgbarkeit.
 | --- | --- | --- |
 | Zehn Befunde, u. a. Offline-Kopie zwischen Konten, N+1 | Audit, zweites Modell | behoben (#59, #61), Restrisiko in ADR-0005 |
 | Direktaufruf von `/register` leitete auf `/login` | E2E-Test (zuerst `test.fixme`) | behoben (#50), Test aktiv |
-| Zu lange E-Mail-Adresse: 500 statt 400 | Review | behoben (#46), `AccountLimitsTest` |
-| Login-Sperre umgehbar, Speicher füllbar | Review | behoben (#46, #51), `LoginLimitsTest`, `LoginAttemptsFloodTest` |
-| Fehlende Rezept-Längengrenzen, doppeltes Hinzufügen zum Vorrat, 500 bei ungültigen Pfadvariablen | Review | behoben (#51), `RecipeLimitsTest`, `PantryConcurrencyTest`, `PathVariableErrorTest` |
-| Leere Archivliste bei Ladefehlern, 401 ohne lokales Abmelden, 403 bei erneuter Anmeldung | Review | behoben, `SessionTest` |
+| Zu lange E-Mail-Adresse: 500 statt 400 | Review | behoben (#46) |
+| Login-Sperre umgehbar, Speicher füllbar | Review | behoben (#46, #51) |
+| Fehlende Rezept-Längengrenzen, doppeltes Hinzufügen zum Vorrat, 500 bei ungültigen Pfadvariablen | Review | behoben (#51) |
+| Leere Archivliste bei Ladefehlern, 401 ohne lokales Abmelden, 403 bei erneuter Anmeldung | Review | behoben |
 | Gleichzeitige Registrierung derselben E-Mail: 500 statt 409 | Review | behoben, `AccountRegistrationConcurrencyTest` |
 | Veralteter Vorschlag bei Enter, falsches Rückgängig, leere Navigation bei unbekannter Sitzung | Review | behoben (#70–#72), E2E `ux-*` |
-| Ausnahme bei Antwort ohne JSON, überschriebene lokale Kopie | Review | behoben, `client.test.ts`, `usePantry.test.ts` |
+| Ausnahme bei Antwort ohne JSON, überschriebene lokale Kopie | Review | behoben |
 | Kopfzeile offline unruhig | Probelauf | behoben (#159, #160) |
 | Offline-Hinweis ohne Namen für Hilfstechnik, „Stand …“ fehlte | Review | behoben (#164), E2E `offline-popover-a11y.spec` |
 | Kopfzeile am Handy offline instabil | UX-Prüfung | behoben (#165), E2E `offline-header-layout.spec` |
@@ -143,7 +143,6 @@ Abdeckung ersetzt nicht die Rückverfolgbarkeit.
 | Registrierungsbegrenzung | [AI-Code-Review, S9](ai-code-review.md#3-sicherheit) |
 
 ## Offene Punkte
-
 
 - Gerätetest und Messung von NFR-01, NFR-02, NFR-07, NFR-10, je Android und iPhone: [Vorlage](team/geraetetest.md).
 - Mutation Testing einführen; Komponententests für die Matching-Anzeige.
