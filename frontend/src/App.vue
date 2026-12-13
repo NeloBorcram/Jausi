@@ -8,6 +8,7 @@ import { isPageHeld } from "./api/client";
 import OfflineBadge from "./offline/OfflineBadge.vue";
 import UpdateBanner from "./pwa/UpdateBanner.vue";
 import { needRefresh } from "./pwa/updatePrompt";
+import AppIcon from "./components/AppIcon.vue";
 import AccountMenu from "./components/AccountMenu.vue";
 import LanguageButton from "./components/LanguageButton.vue";
 
@@ -143,17 +144,11 @@ onUnmounted(() => {
     >
       <template v-if="showNav">
         <RouterLink :to="{ name: 'pantry' }">
-          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <path d="M4 10h16l-1.5 10h-13z" />
-            <path d="M8 10V7a4 4 0 0 1 8 0v3" />
-          </svg>
+          <AppIcon name="basket" />
           <span>{{ t("nav.pantry") }}</span>
         </RouterLink>
         <RouterLink :to="{ name: 'archive' }" v-bind="recipeSubPage">
-          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z" />
-            <path d="M9 9h6M9 13h6" />
-          </svg>
+          <AppIcon name="book" />
           <span>{{ t("nav.recipes") }}</span>
         </RouterLink>
       </template>

@@ -13,6 +13,7 @@ import { useI18n } from "vue-i18n";
 import { useAccountDeletion } from "../../account/useAccountDeletion";
 import WriteAlert from "../../components/WriteAlert.vue";
 import AccountAvatar from "../../components/AccountAvatar.vue";
+import AppIcon from "../../components/AppIcon.vue";
 import { signOutAndLeave } from "../../account/signOut";
 import { useSession, type AccountOutcome } from "../../account/useSession";
 import { alertText, errorText } from "../../i18n";
@@ -77,6 +78,11 @@ onMounted(async () => {
   }
 });
 onBeforeUnmount(() => clearTimeout(noticeTimer));
+
+/** The row's subtitle, plus the offline note while the row is disabled. */
+function describedBy(subtitle: string): string {
+  return writesBlocked.value ? `${subtitle} write-blocked` : subtitle;
+}
 
 function changeAvatar(): void {
   void router.push({ name: "account-avatar" });
@@ -144,62 +150,150 @@ async function confirmDeletion(): Promise<void> {
 
 <template>
   <div class="account-page">
-    <h1>{{ t("pages.account.title") }}</h1>
     <p v-if="notice" role="status" class="notice" :class="{ gone: noticeGone }">
       {{ t(notice) }}
     </p>
     <section class="account-head">
-      <AccountAvatar
-        :initial="initial"
-        :avatar="session.avatar.value"
-        style="--avatar-size: 88px"
-      />
+      <h1 class="visually-hidden">{{ t("pages.account.title") }}</h1>
+      <div class="account-medallion">
+        <AccountAvatar
+          :initial="initial"
+          :avatar="session.avatar.value"
+          style="--avatar-size: 104px"
+        />
+        <RouterLink
+          class="avatar-badge"
+          :to="{ name: 'account-avatar' }"
+          aria-hidden="true"
+          tabindex="-1"
+        >
+          <AppIcon name="pencil" :size="18" />
+        </RouterLink>
+      </div>
       <p class="account-email">{{ session.email.value }}</p>
+      <span class="account-chip">
+        <i aria-hidden="true"></i>
+        {{ t("account.signedIn") }}
+      </span>
     </section>
     <OfflineHint v-if="writesBlocked" id="write-blocked" role="status">
       {{ t("account.offlineNote") }}
     </OfflineHint>
     <p v-if="formError" role="alert">{{ formError }}</p>
 
-    <section aria-labelledby="settings-heading" class="surface settings">
+    <section aria-labelledby="settings-heading" class="group">
       <h2 id="settings-heading">{{ t("account.settings") }}</h2>
-      <button
-        ref="avatarButton"
-        type="button"
-        class="row"
-        :disabled="writesBlocked"
-        :aria-describedby="writesBlocked ? 'write-blocked' : undefined"
-        @click="changeAvatar"
-      >
-        {{ t("account.changeAvatar") }}
-      </button>
-      <button type="button" class="row" :disabled="busy" @click="logout">
-        {{ t("account.logout") }}
-      </button>
+      <div class="card">
+        <button
+          ref="avatarButton"
+          type="button"
+          class="row"
+          :aria-describedby="describedBy('avatar-sub')"
+          :disabled="writesBlocked"
+          @click="changeAvatar"
+        >
+          <span class="tile tile-violet">
+            <AppIcon name="smile" :size="22" />
+          </span>
+          <span class="row-text">
+            <span id="avatar-title" class="row-title">{{
+              t("account.changeAvatar")
+            }}</span>
+            <span id="avatar-sub" class="row-sub" aria-hidden="true">{{
+              t("account.avatarHint")
+            }}</span>
+          </span>
+          <AppIcon class="chev" name="chevron-right" :size="20" />
+        </button>
+        <button
+          type="button"
+          class="row"
+          aria-describedby="logout-sub"
+          :disabled="busy"
+          @click="logout"
+        >
+          <span class="tile tile-orange">
+            <AppIcon name="log-out" :size="22" />
+          </span>
+          <span class="row-text">
+            <span id="logout-title" class="row-title">{{
+              t("account.logout")
+            }}</span>
+            <span id="logout-sub" class="row-sub" aria-hidden="true">{{
+              t("account.logoutHint")
+            }}</span>
+          </span>
+          <AppIcon class="chev" name="chevron-right" :size="20" />
+        </button>
+      </div>
     </section>
 
-    <nav class="surface legal-links" :aria-label="t('nav.legal')">
-      <RouterLink class="row" :to="{ name: 'privacy' }">{{
-        t("nav.privacy")
-      }}</RouterLink>
-      <RouterLink class="row" :to="{ name: 'imprint' }">{{
-        t("nav.imprint")
-      }}</RouterLink>
-    </nav>
+    <section aria-labelledby="legal-heading" class="group">
+      <h2 id="legal-heading">{{ t("nav.legal") }}</h2>
+      <nav class="card" aria-labelledby="legal-heading">
+        <RouterLink
+          class="row"
+          :to="{ name: 'privacy' }"
+          aria-describedby="privacy-sub"
+        >
+          <span class="tile tile-green">
+            <AppIcon name="shield" :size="22" />
+          </span>
+          <span class="row-text">
+            <span id="privacy-title" class="row-title">{{
+              t("nav.privacy")
+            }}</span>
+            <span id="privacy-sub" class="row-sub" aria-hidden="true">{{
+              t("account.privacyHint")
+            }}</span>
+          </span>
+          <AppIcon class="chev" name="chevron-right" :size="20" />
+        </RouterLink>
+        <RouterLink
+          class="row"
+          :to="{ name: 'imprint' }"
+          aria-describedby="imprint-sub"
+        >
+          <span class="tile tile-violet">
+            <AppIcon name="file-text" :size="22" />
+          </span>
+          <span class="row-text">
+            <span id="imprint-title" class="row-title">{{
+              t("nav.imprint")
+            }}</span>
+            <span id="imprint-sub" class="row-sub" aria-hidden="true">{{
+              t("account.imprintHint")
+            }}</span>
+          </span>
+          <AppIcon class="chev" name="chevron-right" :size="20" />
+        </RouterLink>
+      </nav>
+    </section>
 
     <section class="danger">
       <button
         type="button"
-        class="destructive row"
+        class="row"
         aria-controls="danger-panel"
+        :aria-describedby="describedBy('delete-sub')"
         :aria-expanded="dangerOpen ? 'true' : 'false'"
         :disabled="writesBlocked"
-        :aria-describedby="writesBlocked ? 'write-blocked' : undefined"
         @click="dangerOpen = !dangerOpen"
       >
-        {{ t("account.deleteTrigger") }}
+        <span class="tile tile-red">
+          <AppIcon name="trash" :size="22" />
+        </span>
+        <span class="row-text">
+          <span id="delete-title" class="row-title">{{
+            t("account.deleteTrigger")
+          }}</span>
+          <span id="delete-sub" class="row-sub" aria-hidden="true">{{
+            t("account.deleteHint")
+          }}</span>
+        </span>
+        <AppIcon class="chev" name="chevron-right" :size="20" />
       </button>
-      <div v-if="dangerOpen" id="danger-panel" class="surface">
+      <div v-if="dangerOpen" id="danger-panel" class="danger-panel">
         <template v-if="deletion.step.value === 'idle'">
           <p>{{ t("account.deleteIntro") }}</p>
           <button
@@ -289,79 +383,222 @@ async function confirmDeletion(): Promise<void> {
 .account-page {
   max-width: 560px;
   margin: 0 auto;
+  padding-top: var(--space-3);
 }
-/* Style B: a violet head with the avatar and the address below it. */
+/* Head card: gradient with a fine dot pattern (mockup 175-konto). */
 .account-head {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-4) var(--space-3);
-  border-radius: var(--radius-card);
-  background: var(--violet);
+  padding: 26px var(--space-3) 20px;
+  border-radius: 20px;
+  background-color: #6b4c9a;
+  background-image: linear-gradient(135deg, #4a3470, #6b4c9a 60%, #7d5aae);
+  box-shadow: 0 8px 24px rgb(74 52 112 / 25%);
   color: #fff;
+  text-align: center;
+  overflow: hidden;
+}
+.account-head::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(
+    rgb(255 255 255 / 16%) 1.4px,
+    transparent 1.5px
+  );
+  background-size: 22px 22px;
+  pointer-events: none;
+}
+.account-medallion {
+  position: relative;
+  z-index: 1;
+  width: 104px;
+  height: 104px;
+  margin-bottom: 10px;
+}
+.account-head :deep(.account-avatar) {
+  box-shadow: 0 4px 14px rgb(0 0 0 / 25%);
 }
 .account-head :deep(.account-avatar:not(.figure)) {
-  border: 3px solid #fff;
+  border: 4px solid #fff;
+  background: var(--violet-dark);
 }
 .account-head :deep(.account-avatar.figure) {
-  --ring-width: 3px;
+  --ring-width: 4px;
   --ring-color: #fff;
 }
-.account-head :deep(.account-avatar:not(.figure)) {
-  background: var(--violet-dark);
+/* Visible 36 px, hit area 44 px through the pseudo element (the inset is measured from the
+   padding box, inside the 3 px border); not in the tab order, the
+   "Avatar ändern" row is the keyboard route. */
+.avatar-badge {
+  position: absolute;
+  right: -2px;
+  bottom: 2px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 3px solid #6b4c9a;
+  border-radius: 50%;
+  background: #ffd95a;
+  color: #4a3270;
+}
+.avatar-badge::before {
+  content: "";
+  position: absolute;
+  inset: -7px;
 }
 /* A long address wraps instead of widening the page. */
 .account-email {
+  position: relative;
+  z-index: 1;
   margin: 0;
   max-width: 100%;
-  text-align: center;
+  font-size: 17px;
+  font-weight: 700;
   overflow-wrap: anywhere;
 }
-.settings h2 {
-  margin: 0 0 var(--space-2);
-  font-size: 1rem;
+.account-chip {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 3px 12px 3px 8px;
+  border: 1px solid rgb(255 255 255 / 40%);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 18%);
+  font-size: 14px;
+  font-weight: 700;
+}
+.account-chip i {
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #88c13f;
+}
+.group {
+  margin: 22px 0 0;
+}
+.group h2 {
+  margin: 0 4px 8px;
+  color: var(--violet-dark);
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.card {
+  overflow: hidden;
+  border: 1px solid #e3d9ee;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 2px 10px rgb(107 76 154 / 14%);
 }
 .row {
   display: flex;
   align-items: center;
+  gap: 12px;
   width: 100%;
-  min-height: 48px;
+  min-height: 64px;
   margin: 0;
+  padding: 10px 14px 10px 12px;
   border: 0;
-  border-radius: var(--radius);
+  border-radius: 0;
   background: none;
+  color: var(--text);
+  font: inherit;
   text-align: left;
-}
-/* Links look like the buttons next to them: same edge, size and weight. */
-a.row {
-  box-sizing: border-box;
-  padding: 0 var(--space-3);
-  color: var(--violet-dark);
-  font-size: 1rem;
-  font-weight: 600;
   text-decoration: none;
+  cursor: pointer;
 }
-.settings .row + .row,
-.legal-links .row + .row {
-  border-top: 1px solid var(--border);
+.card .row,
+.danger .row {
+  border-radius: 0;
 }
+.row:hover:not(:disabled) {
+  background: #f6effb;
+}
+.row:focus-visible {
+  outline-offset: -3px;
+}
+.row + .row {
+  border-top: 1px solid #efe7f6;
+}
+.tile {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+}
+.tile-violet {
+  background: #f1e9f7;
+  color: #6b4c9a;
+}
+.tile-green {
+  background: #eaf3dc;
+  color: #3f6b12;
+}
+.tile-orange {
+  background: #fff0e4;
+  color: #8a3f0c;
+}
+.tile-red {
+  background: #fdecea;
+  color: #b42318;
+}
+.row-text {
+  flex: 1;
+  min-width: 0;
+}
+.row-title,
+.row-sub {
+  display: block;
+}
+.row-title {
+  color: #4a3270;
+  font-size: 16px;
+  font-weight: 700;
+}
+.row-sub {
+  color: #5d5462;
+  font-size: 14px;
+  line-height: 1.3;
+}
+.chev {
+  flex: none;
+  color: #8f7fa6;
+}
+/* Danger zone: dashed frame, 22 px below the legal card; the steps open inside it. */
 .danger {
-  margin: var(--space-4) 0;
+  margin: 22px 0 var(--space-4);
+  border: 1.5px dashed #e4b5b0;
+  border-radius: 16px;
+  background: #fff;
+  overflow: hidden;
 }
-/* Same error red as "Löschen" on the recipe page; AA contrast on the card. */
+.danger .row-title {
+  color: #b42318;
+}
+.danger-panel {
+  padding: var(--space-3);
+  border-top: 1px dashed #e4b5b0;
+}
+.danger-panel > :first-child {
+  margin-top: 0;
+}
+.danger-panel > :last-child {
+  margin-bottom: 0;
+}
 .destructive {
   border-color: var(--danger);
   color: var(--danger);
-}
-.danger .row {
-  padding: 0 var(--space-3);
-  background: var(--surface);
-  border: 1px solid var(--danger);
-  border-radius: var(--radius-card);
-}
-.danger .surface {
-  margin: var(--space-2) 0 0;
 }
 .destructive.filled {
   background: var(--danger);

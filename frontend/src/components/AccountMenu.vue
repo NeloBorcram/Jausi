@@ -4,6 +4,7 @@ import { RouterLink, useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { signOutAndLeave } from "../account/signOut";
 import AccountAvatar from "./AccountAvatar.vue";
+import AppIcon from "./AppIcon.vue";
 
 /**
  * #173: the account menu at the avatar in the header. A disclosure with links and one
@@ -144,16 +145,30 @@ onUnmounted(() => {
         <span class="account-menu-email">{{ email }}</span>
       </div>
       <RouterLink :to="{ name: 'account' }" @click="close(false)">
-        {{ t("nav.account") }}
+        <span class="menu-tile menu-tile-violet">
+          <AppIcon name="user" :size="18" />
+        </span>
+        <span>{{ t("nav.account") }}</span>
       </RouterLink>
       <RouterLink :to="{ name: 'privacy' }" @click="close(false)">
-        {{ t("nav.privacy") }}
+        <span class="menu-tile menu-tile-green">
+          <AppIcon name="shield" :size="18" />
+        </span>
+        <span>{{ t("nav.privacy") }}</span>
       </RouterLink>
       <RouterLink :to="{ name: 'imprint' }" @click="close(false)">
-        {{ t("nav.imprint") }}
+        <span class="menu-tile menu-tile-violet">
+          <AppIcon name="file-text" :size="18" />
+        </span>
+        <span>{{ t("nav.imprint") }}</span>
       </RouterLink>
       <hr />
-      <button type="button" @click="signOut">{{ t("account.logout") }}</button>
+      <button type="button" @click="signOut">
+        <span class="menu-tile menu-tile-orange">
+          <AppIcon name="log-out" :size="18" />
+        </span>
+        <span>{{ t("account.logout") }}</span>
+      </button>
     </div>
   </div>
 </template>
@@ -229,6 +244,7 @@ onUnmounted(() => {
 .account-menu-panel button {
   display: flex;
   align-items: center;
+  gap: 12px;
   box-sizing: border-box;
   width: 100%;
   min-height: 48px;
@@ -248,6 +264,26 @@ onUnmounted(() => {
 .account-menu-panel a:hover,
 .account-menu-panel button:hover:not(:disabled) {
   background: #efe7f8;
+}
+.menu-tile {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+}
+.menu-tile-violet {
+  background: #f1e9f7;
+  color: #6b4c9a;
+}
+.menu-tile-green {
+  background: #eaf3dc;
+  color: #3f6b12;
+}
+.menu-tile-orange {
+  background: #fff0e4;
+  color: #8a3f0c;
 }
 .account-menu-panel hr {
   margin: var(--space-1) 0;
