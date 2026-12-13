@@ -345,7 +345,7 @@ for (const [width, zoom] of [
     for (const name of ["Zutaten", "Zubereitung"]) {
       const card = page.getByRole("region", { name });
       const title = card.getByRole("heading", { name, level: 2 });
-      const edit = card.getByRole("link", { name: /bearbeiten/ });
+      const edit = card.getByRole("button", { name: /bearbeiten/ });
       const t = await box(title);
       const e = await box(edit);
       const lineHeight = await title.evaluate((el) =>
