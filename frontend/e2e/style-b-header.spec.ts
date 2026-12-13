@@ -249,8 +249,8 @@ test.describe("back button", () => {
   });
 });
 
-// Layout rules (UX 11.12.): below 480 px the back button takes the place of the logo and
-// the logo icon is hidden; from 480 px the back button stands left of the logo. Everywhere:
+// Layout rules (UX 11.12., logo rule changed 13.12.): the logo icon is always visible, also
+// on pages with a back button, which stands left of the logo. Everywhere:
 // one line, no horizontal scroll, and nothing in the header moves on the same page while
 // loading or when switching between online and offline.
 
@@ -345,42 +345,24 @@ async function expectOneLineNoScroll(page: Page, what: string) {
 
 test.describe("back button placement", () => {
   for (const lang of ["de", "en"] as const) {
-    test(`below 480 px in place of the logo, from 480 px left of the logo (${lang})`, async ({
-      page,
-    }) => {
+    test(`left of the always visible logo (${lang})`, async ({ page }) => {
       await register(page, uniqueEmail());
       const detail = await createRecipe(page);
       if (lang === "en") await chooseLanguage(page, "English");
       const word = lang === "de" ? "Rezepte" : "Recipes";
       for (const width of WIDTHS) {
         await page.setViewportSize({ width, height: 720 });
-        await page.goto("/recipes");
-        await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-        const logoMain = (await boxOf(logoIcon(page)))!;
         await page.goto(detail);
         const back = headerBack(page, word);
         await expect(back, `${width}`).toBeVisible();
         const b = (await boxOf(back))!;
         expect(b.width, `${width}: width`).toBeGreaterThanOrEqual(44);
         expect(b.height, `${width}: height`).toBeGreaterThanOrEqual(44);
-        if (width < 480) {
-          await expect(
-            logoIcon(page),
-            `${width}: logo icon hidden`,
-          ).toBeHidden();
-          // At the logo's place: starts where the logo starts on a main page.
-          expect(
-            Math.abs(b.x - logoMain.x),
-            `${width}: at the logo's place`,
-          ).toBeLessThanOrEqual(8);
-        } else {
-          const logo = await boxOf(logoIcon(page));
-          expect(logo, `${width}: logo visible`).not.toBeNull();
-          expect(
-            b.x + b.width,
-            `${width}: left of the logo`,
-          ).toBeLessThanOrEqual(logo!.x);
-        }
+        const logo = await boxOf(logoIcon(page));
+        expect(logo, `${width}: logo visible`).not.toBeNull();
+        expect(b.x + b.width, `${width}: left of the logo`).toBeLessThanOrEqual(
+          logo!.x,
+        );
         await expectOneLineNoScroll(page, `${lang} ${width}`);
       }
     });
@@ -489,7 +471,7 @@ test.describe("header is still: loading and online/offline", () => {
 
 test.describe("fixed case: recipe pages at 320 px offline", () => {
   for (const lang of ["de", "en"] as const) {
-    test(`back button at the logo's place, one line, nothing moves (${lang})`, async ({
+    test(`back button left of the logo, one line, nothing moves (${lang})`, async ({
       page,
       context,
     }) => {
@@ -510,7 +492,7 @@ test.describe("fixed case: recipe pages at 320 px offline", () => {
         await context.setOffline(true);
         await expect(badge(page, lang)).toBeVisible();
         await expect(back).toHaveText(`‹ ${word}`);
-        await expect(logoIcon(page)).toBeHidden();
+        await expect(logoIcon(page)).toBeVisible();
         await expect(langButton(page, lang)).toBeVisible();
         await expect(avatar(page, lang).first()).toBeVisible();
         expect(await headerPositions(page, lang, back), path).toEqual(online);
