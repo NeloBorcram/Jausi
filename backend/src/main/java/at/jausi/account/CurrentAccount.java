@@ -27,8 +27,7 @@ public class CurrentAccount {
             throw new AuthenticationCredentialsNotFoundException("No session");
         }
         // The session is bound to the account id: a session of a deleted account stays useless even
-        // if
-        // someone registers the same e-mail address again.
+        // if someone registers the same e-mail address again.
         if (!(authentication.getPrincipal() instanceof AccountPrincipal principal)) {
             throw new AuthenticationCredentialsNotFoundException("Session without account id");
         }

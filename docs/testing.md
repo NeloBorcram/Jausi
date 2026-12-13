@@ -146,4 +146,3 @@ Abdeckung ersetzt nicht die Rückverfolgbarkeit.
 
 - Gerätetest und Messung von NFR-01, NFR-02, NFR-07, NFR-10, je Android und iPhone: [Vorlage](team/geraetetest.md).
 - Mutation Testing einführen; Komponententests für die Matching-Anzeige.
-- Aufgabenstellung von Phase 4 abgleichen, sobald sie veröffentlicht ist.
