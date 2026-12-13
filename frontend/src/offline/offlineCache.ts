@@ -109,6 +109,16 @@ function save(key: string, data: unknown, now: Date): void {
   }
 }
 
+/** Recipes saved before contract 0.7.0 lack servings and preparationMinutes; they read as null. */
+function normalize(key: string, data: unknown[]): unknown[] {
+  if (key !== RECIPES_KEY) return data;
+  return data.map((item) =>
+    typeof item === "object" && item !== null
+      ? { servings: null, preparationMinutes: null, ...item }
+      : item,
+  );
+}
+
 function read<T>(key: string): CachedCopy<T> | null {
   try {
     const raw = storage()?.getItem(key);
@@ -138,7 +148,7 @@ function read<T>(key: string): CachedCopy<T> | null {
       storage()?.removeItem(key);
       return null;
     }
-    return { data: data as T, savedAt: time };
+    return { data: normalize(key, data) as T, savedAt: time };
   } catch {
     return null;
   }
