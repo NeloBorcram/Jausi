@@ -276,4 +276,31 @@ async function submit(): Promise<void> {
 .edit-error {
   margin: var(--space-2) 0 0;
 }
+/* Large text on a narrow card (em of the card's own text size): the name gets its own line,
+   amount and unit share the next one, the remove button stays at the right. */
+@container (max-width: 12em) {
+  .edit-row {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) 44px;
+    row-gap: 4px;
+  }
+  .name {
+    grid-row: 1;
+    grid-column: 1 / 3;
+  }
+  .remove {
+    grid-row: 1 / 3;
+    grid-column: 3;
+  }
+  .edit-row input::placeholder {
+    font-size: 0.75rem;
+  }
+  .amount {
+    grid-row: 2;
+    grid-column: 1;
+  }
+  .unit {
+    grid-row: 2;
+    grid-column: 2;
+  }
+}
 </style>

@@ -332,6 +332,7 @@ defineExpose({ focusEdit: () => editButton.value?.focus() });
   color: #fff;
 }
 .head-edit {
+  max-width: 100%;
   min-height: 44px;
   margin: 0 0 0 auto;
   padding: 0 var(--space-3);
@@ -414,5 +415,19 @@ label {
   padding: 6px 10px;
   border-radius: 8px;
   background: #fff;
+}
+/* Large text on a narrow card (em of the card's own text size): smaller title, below the figure. */
+@container (max-width: 12em) {
+  .head-edit {
+    padding: 0 10px;
+    font-size: 0.875rem;
+    white-space: nowrap;
+  }
+  .recipe-head h1 {
+    margin: 32px 0 0;
+    font-size: 1rem;
+    overflow-wrap: break-word;
+    hyphens: manual;
+  }
 }
 </style>

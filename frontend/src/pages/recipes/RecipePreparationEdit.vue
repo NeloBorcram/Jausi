@@ -100,32 +100,32 @@ async function submit(): Promise<void> {
   top: 1px;
   bottom: 1px;
   left: 1px;
-  width: 34px;
-  padding: 9px 6px 0 0;
+  width: 2.125rem;
+  padding: 0.5625rem 0.375rem 0 0;
   overflow: hidden;
   border-right: 1px solid var(--border);
   border-radius: calc(var(--radius) - 1px) 0 0 calc(var(--radius) - 1px);
   background: #f3ecf8;
   color: #5d4d70;
   font:
-    14px/24px ui-monospace,
+    0.875rem/1.5rem ui-monospace,
     monospace;
   text-align: right;
   pointer-events: none;
 }
 .gutter span {
   display: block;
-  height: 24px;
+  height: 1.5rem;
 }
 textarea {
   box-sizing: content-box;
-  width: calc(100% - 52px);
+  width: calc(100% - 3.125rem - 2px);
   min-height: 0;
-  height: calc(var(--lines) * 24px);
-  padding: 9px 8px 9px 42px;
+  height: calc(var(--lines) * 1.5rem);
+  padding: 0.5625rem 0.5rem 0.5625rem 2.625rem;
   overflow-x: auto;
   overflow-y: hidden;
-  line-height: 24px;
+  line-height: 1.5rem;
   white-space: pre;
   resize: none;
 }

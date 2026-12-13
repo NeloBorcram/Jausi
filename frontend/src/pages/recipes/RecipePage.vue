@@ -383,6 +383,13 @@ async function remove(): Promise<void> {
   padding-inline: 12px;
   border: 1.5px solid var(--violet);
 }
+/* The longer title of an open section may wrap between words instead of widening the card. */
+.card-editing .card-head h2 {
+  flex: 1 1 8em;
+  min-width: 0;
+  overflow-wrap: break-word;
+  white-space: normal;
+}
 .card-head {
   display: flex;
   flex-wrap: wrap;
@@ -573,12 +580,6 @@ async function remove(): Promise<void> {
   .ingredients .quantity {
     grid-row: 2;
     grid-column: 1 / -1;
-  }
-  .recipe-head h1 {
-    margin: 32px 0 0;
-    font-size: 1rem;
-    overflow-wrap: break-word;
-    hyphens: manual;
   }
 }
 </style>
