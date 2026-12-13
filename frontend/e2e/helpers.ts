@@ -466,6 +466,8 @@ export async function previewCircle(page: Page) {
  * per section in place (#241), so the old form page is no longer linked and is reached by URL.
  */
 export async function openEditPage(page: Page): Promise<void> {
+  // The recipe page is reached first (a save just before may still be on its way).
+  await page.waitForURL(/\/recipes\/\d+\/?$/);
   const url = new URL(page.url());
   await page.goto(`${url.pathname.replace(/\/$/, "")}/edit`);
 }

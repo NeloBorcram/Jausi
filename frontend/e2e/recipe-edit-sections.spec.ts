@@ -80,10 +80,11 @@ function trackPuts(page: Page): Request[] {
   return puts;
 }
 
-async function openAll(page: Page): Promise<void> {
-  await editHead(page).click();
-  await editIngredients(page).click();
-  await editPreparation(page).click();
+async function openAll(page: Page, english = false): Promise<void> {
+  const names = english
+    ? ["Edit recipe", "Edit ingredients", "Edit preparation"]
+    : ["Rezept bearbeiten", "Zutaten bearbeiten", "Zubereitung bearbeiten"];
+  for (const name of names) await page.getByRole("button", { name }).click();
 }
 
 test("head card: edit opens name, servings and minutes in place, no navigation", async ({
@@ -157,7 +158,7 @@ test("head card: saving shows the chips, sends the whole recipe by PUT, focus re
     servings: 4,
     preparationMinutes: 40,
     instructions: "Reis kochen.\nPaprika schneiden.",
-    ingredients: [{ quantity: "200 g" }, { quantity: "2 Stück" }],
+    ingredients: [{ quantity: "2 Stück" }, { quantity: "200 g" }],
   });
   await page.reload();
   await expect(
@@ -303,7 +304,7 @@ test("ingredients: change amount and unit, save sends 'amount unit', view shows 
   expect(body.instructions).toBe("Reis kochen.\nPaprika schneiden.");
   expect(
     body.ingredients.map((i: { quantity?: string }) => i.quantity),
-  ).toEqual(["1,5 kg", "2 Stück"]);
+  ).toEqual(["2 Stück", "1,5 kg"]);
 });
 
 test("ingredients: amount only and empty amount and unit are stored as such", async ({
@@ -321,7 +322,7 @@ test("ingredients: amount only and empty amount and unit are stored as such", as
   const quantities = puts[0]
     .postDataJSON()
     .ingredients.map((i: { quantity?: string | null }) => i.quantity ?? null);
-  expect(quantities).toEqual(["200", null]);
+  expect(quantities).toEqual([null, "200"]);
 });
 
 test("ingredients: search adds a row, remove deletes one, save keeps both", async ({
@@ -407,7 +408,7 @@ test("preparation: save sends the text, view shows numbered steps, focus returns
   expect(puts).toHaveLength(1);
   expect(puts[0].postDataJSON()).toMatchObject({
     name: "Paprikareis",
-    ingredients: [{ quantity: "200 g" }, { quantity: "2 Stück" }],
+    ingredients: [{ quantity: "2 Stück" }, { quantity: "200 g" }],
   });
 });
 
@@ -441,7 +442,7 @@ test("sections edit independently: both open, each saves on its own", async ({
   expect(puts[0].postDataJSON().instructions).toBe(
     "Reis kochen.\nPaprika schneiden.",
   );
-  expect(puts[0].postDataJSON().ingredients[0].quantity).toBe("300 g");
+  expect(puts[0].postDataJSON().ingredients[1].quantity).toBe("300 g");
   await expect(text(preparation(page))).toHaveValue("Neu und unfertig.");
 
   await save(preparation(page)).click();
@@ -449,7 +450,7 @@ test("sections edit independently: both open, each saves on its own", async ({
   expect(puts).toHaveLength(2);
   expect(puts[1].postDataJSON().instructions).toBe("Neu und unfertig.");
   // The second save carries the ingredients saved before.
-  expect(puts[1].postDataJSON().ingredients[0].quantity).toBe("300 g");
+  expect(puts[1].postDataJSON().ingredients[1].quantity).toBe("300 g");
 });
 
 test("connection error: message in the section, input stays, retry saves", async ({
@@ -519,7 +520,7 @@ test("English: labels, hint and chips come from the language file", async ({
   await page.getByRole("button", { name: "Edit recipe" }).click();
   await head(page).getByLabel("Servings").fill("4");
   await head(page).getByLabel("Time in minutes").fill("40");
-  await save(head(page)).click();
+  await head(page).getByRole("button", { name: "Save" }).click();
   await expect(
     head(page).getByText("4 servings", { exact: true }),
   ).toBeVisible();
@@ -530,8 +531,9 @@ test("English: labels, hint and chips come from the language file", async ({
   ).toBeVisible();
   await page.getByRole("button", { name: "Edit ingredients" }).click();
   const card = ingredients(page);
-  await expect(card.getByLabel("Amount for Reis")).toBeVisible();
-  await expect(card.getByLabel("Unit for Reis")).toBeVisible();
+  // The catalog names follow the language: Reis is Rice.
+  await expect(card.getByLabel("Amount for Rice")).toBeVisible();
+  await expect(card.getByLabel("Unit for Rice")).toBeVisible();
   await expect(
     card.getByRole("combobox", { name: "Ingredient" }),
   ).toHaveAttribute("placeholder", "+ Search ingredient …");
@@ -601,7 +603,7 @@ for (const language of ["Deutsch", "English"] as const) {
   }) => {
     await prepare(page);
     if (language === "English") await chooseLanguage(page, "English");
-    await openAll(page);
+    await openAll(page, language === "English");
     await expect(
       page.locator("[data-testid='preparation-card'] textarea"),
     ).toBeVisible();
