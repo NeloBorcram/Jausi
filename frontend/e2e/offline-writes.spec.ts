@@ -363,7 +363,12 @@ for (const [label, failure] of [
     const handler = (route: Route) => failure(route);
     await page.route(/\/api\/recipes\/\d+$/, handler);
     const failed = page.waitForRequest(/\/api\/recipes\/\d+$/);
-    await openEditPage(page);
+    // In the app, as the link on the page was: a fresh page load would only look again
+    // after the 30 s background check.
+    await page.evaluate((target) => {
+      history.pushState({}, "", target);
+      dispatchEvent(new PopStateEvent("popstate"));
+    }, `${path}/edit`);
     await failed;
     await expect(page).toHaveURL(`${path}/edit`);
     // Loads stay badge-only.
