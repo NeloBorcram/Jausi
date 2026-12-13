@@ -66,7 +66,7 @@ Sitzungen verwaltet der Anmeldebaustein des Frameworks.
 
 Der Katalog gehört keinem Konto. Das Team pflegt ihn von Hand als Startdaten des Programms in [ingredients.csv](../data/seed/ingredients.csv); Nutzer können über die API nichts daran ändern. Regeln für neue Einträge: Bezeichnung wie im österreichischen Alltag (Erdäpfel, Topfen, aber Tomate), Singular außer bei üblichem Plural, nur unterscheiden, was beim Kochen nicht austauschbar ist. Für Entwicklung und Tests liegen unter [data/test](../data/test/) 24 Rezepte, ihre Rezeptzutaten und ein Vorrat für ein Testkonto mit der ID 1, je Tabelle eine CSV-Datei mit denselben Spalten wie hier; `normalizedName` berechnet die Anwendung beim Einspielen. Eine Zutat, die in einem Vorratseintrag oder einer Rezeptzutat vorkommt, darf nicht gelöscht werden (Fremdschlüssel ohne Kaskade); ein Rezept zu löschen lässt seine Zutaten im Katalog (US-19 AK 2).
 
-**Zutatensynonym** (`IngredientSynonym`, über den MVP-Umfang hinaus, siehe [implementation.md](implementation.md#funktionen-über-den-mvp-umfang-hinaus)): zusätzliche Suchbegriffe je Zutat und Sprache.
+**Zutatensynonym** (`IngredientSynonym`): zusätzliche Suchbegriffe je Zutat und Sprache.
 
 **Vorratseintrag** (`PantryItem`) · FR-02, US-01–03
 

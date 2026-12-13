@@ -90,12 +90,12 @@ Ohne Backend: in `frontend/` `npm run dev:mock` starten (Windows `npm.cmd`). Pri
 
 ## Funktionen über den MVP-Umfang hinaus
 
-Der Umfang in [requirements.md](requirements.md) und [mvp.md](mvp.md) bleibt unverändert. Zusätzlich umgesetzt:
+Umgesetzt, aber weder in [requirements.md](requirements.md) noch in [mvp.md](mvp.md) genannt:
 
-- Avatar am Konto (`PUT /api/account/avatar`); widerspricht „ohne Name, Bild oder Einstellungen“ in [requirements.md](requirements.md#fachliche-regeln).
-- Zutatensynonyme in der Suche (`matchedSynonym`).
 - Portionen und Zubereitungszeit am Rezept.
 - Rückgängig nach dem Entfernen aus dem Vorrat.
+
+Der Avatar am Konto (`PUT /api/account/avatar`) steht in [mvp.md](mvp.md), widerspricht aber „ohne Name, Bild oder Einstellungen“ in [requirements.md](requirements.md#fachliche-regeln).
 
 ## Azure und Releases
 
