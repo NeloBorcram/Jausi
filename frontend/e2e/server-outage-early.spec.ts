@@ -1,5 +1,11 @@
 import { expect, test, type Route } from "@playwright/test";
-import { addIngredient, offlineBadge, register, uniqueEmail } from "./helpers";
+import {
+  addIngredient,
+  offlineBadge,
+  register,
+  uniqueEmail,
+  openEditPage,
+} from "./helpers";
 
 // #161: the server goes down while a recipe is being edited. The badge has to appear within
 // the background probe interval without any user action, and the typed input has to survive
@@ -26,7 +32,7 @@ test("server outage while editing a recipe: badge without a user action, input s
   await expect(
     page.getByRole("heading", { name: "Reisgericht", level: 1 }),
   ).toBeVisible();
-  await page.getByRole("link", { name: "Bearbeiten" }).click();
+  await openEditPage(page);
   const name = page.getByLabel("Name", { exact: true });
   await expect(name).toHaveValue("Reisgericht");
   await name.fill("Reispfanne");

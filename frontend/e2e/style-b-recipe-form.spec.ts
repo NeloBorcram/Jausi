@@ -6,6 +6,7 @@ import {
   offlineBadge,
   register,
   uniqueEmail,
+  openEditPage,
 } from "./helpers";
 
 // #172 part 3 / #185: recipe form in three style-B section cards.
@@ -250,7 +251,7 @@ test.describe("structure", () => {
     await expect(
       page.getByRole("heading", { name: "Omelett", level: 1 }),
     ).toBeVisible();
-    await page.getByRole("link", { name: "Bearbeiten" }).click();
+    await openEditPage(page);
     await expect(page).toHaveURL(/\/recipes\/\d+\/edit$/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
       T.h1.edit.de,

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { addIngredient, register, uniqueEmail } from "./helpers";
+import { addIngredient, register, uniqueEmail, openEditPage } from "./helpers";
 
 // Removing an ingredient row of the recipe form with the keyboard keeps the keyboard
 // position, like removing a pantry row: next row's remove button, else the previous one,
@@ -21,7 +21,7 @@ async function openEditForm(page: Page): Promise<void> {
     .getByRole("textbox", { name: "Zubereitung", exact: true })
     .fill("Kochen.");
   await page.getByRole("button", { name: "Speichern" }).click();
-  await page.getByRole("link", { name: "Bearbeiten" }).click();
+  await openEditPage(page);
   await expect(page).toHaveURL(/\/edit$/);
   await expect(page.locator(".recipe-ingredient-line")).toHaveCount(3);
 }

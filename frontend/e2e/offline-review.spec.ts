@@ -14,6 +14,7 @@ import {
   PASSWORD,
   register,
   uniqueEmail,
+  openEditPage,
 } from "./helpers";
 
 // US-30, UX review of the offline behaviour (findings P1 to P5) and its rework.
@@ -128,7 +129,7 @@ for (const [width, height] of [
       const save = page.getByRole("button", { name: "Speichern" });
       if (mode === "edit") {
         await save.click();
-        await page.getByRole("link", { name: "Bearbeiten" }).click();
+        await openEditPage(page);
         await page
           .getByRole("textbox", { name: "Zubereitung", exact: true })
           .fill("Lange kochen.");

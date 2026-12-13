@@ -1,5 +1,5 @@
 import { expect, test, type Locator } from "@playwright/test";
-import { addIngredient, register, uniqueEmail } from "./helpers";
+import { addIngredient, register, uniqueEmail, openEditPage } from "./helpers";
 
 // At 320 px the remove button of an ingredient row never stands on a line of its own,
 // also with a long ingredient name (NFR-01, WCAG 1.4.10).
@@ -29,7 +29,7 @@ test("the remove button shares its line with the name or the quantity", async ({
     .getByRole("textbox", { name: "Zubereitung", exact: true })
     .fill("Backen.");
   await page.getByRole("button", { name: "Speichern" }).click();
-  await page.getByRole("link", { name: "Bearbeiten" }).click();
+  await openEditPage(page);
   await expect(page).toHaveURL(/\/edit$/);
 
   for (const name of NAMES) {

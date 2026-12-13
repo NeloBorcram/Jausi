@@ -5,7 +5,13 @@ import {
   type BrowserContext,
   type Page,
 } from "@playwright/test";
-import { addIngredient, offlineBadge, register, uniqueEmail } from "./helpers";
+import {
+  addIngredient,
+  offlineBadge,
+  register,
+  uniqueEmail,
+  openEditPage,
+} from "./helpers";
 
 // Another account signs in on the same browser while a recipe form with input stays open,
 // without any 401 before: saving must not store the input in that account.
@@ -29,7 +35,7 @@ async function openCreateForm(page: Page): Promise<string> {
 async function openChangedEditForm(page: Page): Promise<string> {
   await openCreateForm(page);
   await page.getByRole("button", { name: "Speichern" }).click();
-  await page.getByRole("link", { name: "Bearbeiten" }).click();
+  await openEditPage(page);
   await expect(page).toHaveURL(/\/recipes\/\d+\/edit$/);
   await page.getByLabel("Name", { exact: true }).fill("Bauernomelett");
   return "Bauernomelett";

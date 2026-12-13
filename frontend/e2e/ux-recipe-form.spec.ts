@@ -4,6 +4,7 @@ import {
   expectTrashButton,
   register,
   uniqueEmail,
+  openEditPage,
 } from "./helpers";
 
 // Compact ingredient rows in the recipe form at phone width: one line per ingredient
@@ -35,7 +36,7 @@ async function openEditFormWithIngredients(page: Page): Promise<void> {
   await expect(
     page.getByRole("heading", { name: "Omelett", level: 1 }),
   ).toBeVisible();
-  await page.getByRole("link", { name: "Bearbeiten" }).click();
+  await openEditPage(page);
   await expect(page).toHaveURL(/\/recipes\/\d+\/edit$/);
   await expect(page.getByLabel("Name", { exact: true })).toHaveValue("Omelett");
 }

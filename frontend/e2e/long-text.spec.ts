@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { addIngredient, register, uniqueEmail } from "./helpers";
+import { addIngredient, register, uniqueEmail, openEditPage } from "./helpers";
 
 // Long text and large text must wrap instead of widening the page (issue #101,
 // NFR-01, WCAG 1.4.4 and 1.4.10).
@@ -217,7 +217,7 @@ test.describe("recipe form at 320px", () => {
       .getByRole("textbox", { name: "Zubereitung", exact: true })
       .fill("Backen.");
     await page.getByRole("button", { name: "Speichern" }).click();
-    await page.getByRole("link", { name: "Bearbeiten" }).click();
+    await openEditPage(page);
     await expect(page.getByLabel("Menge für Roggenmehl")).toBeVisible();
     expect.soft(await lineCount(name), "edit: lines of the name").toBe(1);
     await expectNoSideScroll(page, "recipe edit");

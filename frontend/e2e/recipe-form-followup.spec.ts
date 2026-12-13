@@ -4,6 +4,7 @@ import {
   chooseLanguage,
   register,
   uniqueEmail,
+  openEditPage,
 } from "./helpers";
 
 // Recipe form follow-ups: (1) no message stays in the old language after a language
@@ -106,7 +107,7 @@ for (const where of ["new", "edit"] as const) {
         .getByRole("textbox", { name: "Zubereitung", exact: true })
         .fill("Backen.");
       await page.getByRole("button", { name: "Speichern" }).click();
-      await page.getByRole("link", { name: "Bearbeiten" }).click();
+      await openEditPage(page);
       await expect(page).toHaveURL(/\/edit$/);
     }
     const url = page.url();

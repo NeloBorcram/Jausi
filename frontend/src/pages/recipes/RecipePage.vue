@@ -1,8 +1,17 @@
 <script setup lang="ts">
 import OfflineHint from "../../offline/OfflineHint.vue";
-import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
+import {
+  computed,
+  nextTick,
+  onMounted,
+  onUnmounted,
+  reactive,
+  ref,
+  watch,
+} from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
+import LeaveDialog from "../../components/LeaveDialog.vue";
 import WriteAlert from "../../components/WriteAlert.vue";
 import { alertText } from "../../i18n";
 import { useRecipeMatching } from "../../matching/useMatching";
@@ -12,7 +21,21 @@ import {
   useOfflineCopy,
   writesBlocked,
 } from "../../offline/offlineStatus";
+import apfi from "../../assets/figures/apfi.webp";
+import banani from "../../assets/figures/banani.webp";
+import beeri from "../../assets/figures/beeri.webp";
+import brezi from "../../assets/figures/brezi.webp";
+import broc from "../../assets/figures/broc.webp";
+import kaesi from "../../assets/figures/kaesi.webp";
+import peri from "../../assets/figures/peri.webp";
+import semmi from "../../assets/figures/semmi.webp";
+import { splitSteps } from "../../recipes/steps";
+import { useLeaveGuard } from "../../recipes/useLeaveGuard";
 import { useRecipeDetail } from "../../recipes/useRecipeDetail";
+import { useSectionSave } from "../../recipes/useSectionSave";
+import RecipeHeadCard from "./RecipeHeadCard.vue";
+import RecipeIngredientsEdit from "./RecipeIngredientsEdit.vue";
+import RecipePreparationEdit from "./RecipePreparationEdit.vue";
 
 const { t, locale } = useI18n();
 const router = useRouter();
@@ -29,7 +52,6 @@ const {
   confirmDelete,
 } = useRecipeDetail(id);
 const matching = useRecipeMatching(id);
-const toEdit = { name: "recipe-edit", params: { id } };
 // Recipe or pantry comes from the local copy: show its time, allow no changes (US-30).
 const shownSince = computed(
   () => offlineSince.value ?? matching.offlineSince.value,
@@ -55,16 +77,58 @@ watch(locale, () => void loadAll());
 // Back online: reload, so the banner and the recipe follow the connection (US-30).
 onUnmounted(onReconnect(loadAll));
 
-function markClass(ingredientId: number): string[] {
-  return ["mark", isMissing(ingredientId) ? "mark-missing" : "mark-ok"];
+// The status shows only when the matching delivered a count.
+const missingCount = computed(() => matching.matched.value?.missingCount ?? 0);
+const hasStatus = computed(() => matching.matched.value?.missingCount != null);
+const allPresent = computed(() => matching.allPresent.value);
+// One figure per recipe, always the same one (source: docs/assets/maskottchen, scaled down).
+const figures = [apfi, banani, beeri, brezi, broc, kaesi, peri, semmi];
+const figure = computed(() => figures[id % figures.length]);
+const steps = computed(() => splitSteps(recipe.value?.instructions ?? ""));
+
+// Every area edits in place (#241); each one saves on its own and keeps the others as they are.
+type Section = "head" | "ingredients" | "preparation";
+const editing = reactive<Record<Section, boolean>>({
+  head: false,
+  ingredients: false,
+  preparation: false,
+});
+const unsaved = reactive<Record<Section, boolean>>({
+  head: false,
+  ingredients: false,
+  preparation: false,
+});
+const anyUnsaved = computed(() => Object.values(unsaved).some(Boolean));
+const sections = useSectionSave(id, recipe, anyUnsaved);
+const leave = useLeaveGuard(anyUnsaved);
+const headCard = ref<InstanceType<typeof RecipeHeadCard> | null>(null);
+const ingredientsButton = ref<HTMLButtonElement | null>(null);
+const preparationButton = ref<HTMLButtonElement | null>(null);
+
+/** Screen reader message after a save, in the area that was saved. */
+const status = ref("");
+function announce(section: Section): void {
+  status.value = "";
+  // A changed text is read out again even when the same area is saved twice.
+  void nextTick(() => {
+    status.value = t(`recipes.detail.saved.${section}`);
+  });
 }
 
-function markText(ingredientId: number): string {
-  return t(
-    isMissing(ingredientId)
-      ? "recipes.detail.ingredientMissing"
-      : "recipes.detail.ingredientPresent",
-  );
+/** Closes a section (saved or cancelled); the focus returns to the button that opened it. */
+async function close(section: Section): Promise<void> {
+  editing[section] = false;
+  unsaved[section] = false;
+  await nextTick();
+  if (section === "head") headCard.value?.focusEdit();
+  else if (section === "ingredients") ingredientsButton.value?.focus();
+  else preparationButton.value?.focus();
+  // Other ingredients can change what is missing.
+  if (section === "ingredients") void matching.load();
+}
+
+function markClass(ingredientId: number): string[] {
+  return ["mark", isMissing(ingredientId) ? "mark-missing" : "mark-ok"];
 }
 
 function isMissing(ingredientId: number): boolean {
@@ -113,44 +177,159 @@ async function remove(): Promise<void> {
       </p>
     </template>
     <template v-if="recipe">
-      <h1>{{ recipe.name }}</h1>
-      <template v-if="matching.matched.value?.missingCount != null">
-        <p v-if="matching.allPresent.value" class="summary summary-ok">
-          {{ t("matching.allPresentSummary") }}
-        </p>
-        <p v-else class="summary summary-missing">
-          {{
-            t("matching.missingSummary", {
-              count: matching.matched.value.missingCount,
-            })
-          }}
-        </p>
-      </template>
-      <div class="surface">
-        <h2>{{ t("recipes.detail.ingredients") }}</h2>
-        <ul class="ingredients">
-          <li v-for="line in recipe.ingredients" :key="line.ingredientId">
+      <RecipeHeadCard
+        ref="headCard"
+        :recipe="recipe"
+        :figure="figure"
+        :has-status="hasStatus"
+        :all-present="allPresent"
+        :missing-count="missingCount"
+        :editing="editing.head"
+        :can-edit="!writesBlocked"
+        :saving="sections.saving.value"
+        :save="sections.save"
+        @edit="editing.head = true"
+        @saved="announce('head')"
+        @close="close('head')"
+        @dirty="unsaved.head = $event"
+      />
+      <section
+        class="card surface"
+        :class="{ 'card-editing': editing.ingredients }"
+        aria-labelledby="ingredients-title"
+        data-testid="ingredients-card"
+      >
+        <div class="card-head">
+          <!-- Icon: shopping basket, drawn after Lucide (https://lucide.dev, ISC). -->
+          <svg class="card-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 9h18l-2 11H5zM8 9l3-5M16 9l-3-5" />
+          </svg>
+          <h2 id="ingredients-title">
+            {{
+              editing.ingredients
+                ? t("recipes.detail.editIngredients")
+                : t("recipes.detail.ingredients")
+            }}
+          </h2>
+          <button
+            v-if="!writesBlocked && !editing.ingredients"
+            ref="ingredientsButton"
+            type="button"
+            class="ghost-edit"
+            :aria-label="t('recipes.detail.editIngredients')"
+            @click="editing.ingredients = true"
+          >
+            {{ t("recipes.detail.edit") }}
+          </button>
+        </div>
+        <RecipeIngredientsEdit
+          v-if="editing.ingredients"
+          :recipe="recipe"
+          :saving="sections.saving.value"
+          :save="sections.save"
+          @saved="announce('ingredients')"
+          @close="close('ingredients')"
+          @dirty="unsaved.ingredients = $event"
+        />
+        <div
+          v-if="!editing.ingredients && hasStatus && !allPresent"
+          class="missing-pill"
+        >
+          {{ t("matching.missingSummary", { count: missingCount }) }}
+        </div>
+        <ul v-if="!editing.ingredients" class="ingredients">
+          <li
+            v-for="line in recipe.ingredients"
+            :key="line.ingredientId"
+            :class="{
+              'row-missing': hasStatus && isMissing(line.ingredientId),
+            }"
+          >
             <span v-if="line.quantity" class="quantity">{{
               line.quantity
             }}</span>
             <span class="ingredient-name">{{ line.name }}</span>
-            <template v-if="matching.matched.value?.missingCount != null">
-              <span :class="markClass(line.ingredientId)">{{
-                markText(line.ingredientId)
-              }}</span>
+            <template v-if="hasStatus">
+              <span :class="markClass(line.ingredientId)">
+                <template v-if="isMissing(line.ingredientId)">{{
+                  t("recipes.detail.ingredientMissing")
+                }}</template>
+                <template v-else>
+                  <span aria-hidden="true">{{
+                    t("recipes.detail.ingredientPresent")
+                  }}</span>
+                  <span class="visually-hidden">{{
+                    t("recipes.detail.inPantry")
+                  }}</span>
+                </template>
+              </span>
             </template>
           </li>
         </ul>
-        <h2>{{ t("recipes.detail.instructions") }}</h2>
-        <p class="recipe-instructions">{{ recipe.instructions }}</p>
-      </div>
+      </section>
+      <section
+        class="card surface"
+        :class="{ 'card-editing': editing.preparation }"
+        aria-labelledby="preparation-title"
+        data-testid="preparation-card"
+      >
+        <div class="card-head">
+          <!-- Icon: utensils, drawn after Lucide (https://lucide.dev, ISC). -->
+          <svg class="card-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <ellipse cx="8" cy="7" rx="3.5" ry="5" />
+            <path d="M8 12v9M17 3v18M14 3v5a3 3 0 0 0 6 0V3" />
+          </svg>
+          <h2 id="preparation-title">
+            {{
+              editing.preparation
+                ? t("recipes.detail.editPreparation")
+                : t("recipes.detail.instructions")
+            }}
+          </h2>
+          <button
+            v-if="!writesBlocked && !editing.preparation"
+            ref="preparationButton"
+            type="button"
+            class="ghost-edit"
+            :aria-label="t('recipes.detail.editPreparation')"
+            @click="editing.preparation = true"
+          >
+            {{ t("recipes.detail.edit") }}
+          </button>
+        </div>
+        <RecipePreparationEdit
+          v-if="editing.preparation"
+          :recipe="recipe"
+          :saving="sections.saving.value"
+          :save="sections.save"
+          @saved="announce('preparation')"
+          @close="close('preparation')"
+          @dirty="unsaved.preparation = $event"
+        />
+        <ol v-else class="steps">
+          <li v-for="(step, index) in steps" :key="index">
+            <span class="step-number">{{ index + 1 }}</span>
+            <span class="step-text">{{ step }}</span>
+          </li>
+        </ol>
+      </section>
+      <p role="status" class="visually-hidden">{{ status }}</p>
+      <WriteAlert v-if="sections.otherAccount.value">
+        {{ t("recipes.form.otherAccount") }}
+        <a href="/login" target="_blank" rel="noopener">{{
+          t("recipes.form.signIn")
+        }}</a>
+      </WriteAlert>
+      <WriteAlert v-if="sections.signedOut.value">
+        {{ t("recipes.form.signedOut") }}
+        <a href="/login" target="_blank" rel="noopener">{{
+          t("recipes.form.signIn")
+        }}</a>
+      </WriteAlert>
       <OfflineHint v-if="writesBlocked">
         {{ t("offline.recipeBlocked") }}
       </OfflineHint>
       <div v-else-if="!confirmingDelete" class="actions">
-        <RouterLink class="action-primary" :to="toEdit">{{
-          t("recipes.detail.edit")
-        }}</RouterLink>
         <button
           ref="deleteButton"
           type="button"
@@ -181,64 +360,182 @@ async function remove(): Promise<void> {
       </WriteAlert>
     </template>
   </template>
+  <LeaveDialog
+    :open="leave.asking.value"
+    @stay="leave.stay"
+    @discard="leave.discard"
+  />
 </template>
 
 <style scoped>
-/* Keep the line breaks of the instructions (US-05 AK 2). */
-.recipe-instructions {
-  white-space: pre-wrap;
+/* Cards for ingredients and preparation. */
+.card {
+  container-type: inline-size;
+  margin: var(--space-3) 0;
+  padding: var(--space-2) 20px var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 6px 18px rgb(107 76 154 / 14%);
 }
-.summary {
+/* A section open for editing: violet frame, narrower padding for the one-line rows. */
+.card-editing {
+  padding-inline: 12px;
+  border: 1.5px solid var(--violet);
+}
+/* The longer title of an open section may wrap between words instead of widening the card. */
+.card-editing .card-head h2 {
+  flex: 1 1 8em;
+  min-width: 0;
+  overflow-wrap: break-word;
+  white-space: normal;
+}
+.card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  color: var(--violet-dark);
+}
+/* The title never breaks inside the word; the button moves below it when both do not fit. */
+.card-head h2 {
+  flex: 1 0 auto;
+  margin: 0;
+  font-size: 1.125rem;
+  hyphens: none;
+  overflow-wrap: normal;
+  white-space: nowrap;
+}
+.card-icon {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.ghost-edit {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  min-height: 44px;
+  margin: 0 0 0 auto;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--violet);
+  border-radius: 999px;
+  background: none;
+  color: var(--violet);
+  font-weight: 700;
+  text-decoration: none;
+}
+.ghost-edit:hover {
+  background: var(--border);
+}
+.ghost-edit:focus-visible {
+  outline: 3px solid var(--violet);
+  outline-offset: 2px;
+}
+.missing-pill {
   display: inline-block;
-  padding: 0.2rem 0.8rem;
-  border-radius: 1rem;
+  margin: 0 0 var(--space-2);
+  padding: 2px 12px;
+  border-radius: 999px;
+  background: var(--missing-pill-bg);
+  color: var(--missing-text);
+  font-size: 0.875rem;
   font-weight: 700;
 }
-.summary-ok {
-  background: #e3f1cc;
-  color: #2f5a0a;
-}
-.summary-missing {
-  background: #fbe3c7;
-  color: #5a3300;
-}
+/* One column grid for the whole list: the quantity column is as wide as the longest quantity
+   (at most 50 %), so units are not broken; the rows share it, names line up. */
 .ingredients {
+  display: grid;
+  grid-template-columns: fit-content(50%) minmax(0, 1fr) auto;
+  column-gap: var(--space-2);
+  margin: 0;
   padding: 0;
   list-style: none;
 }
-/* Quantity right before the name; without a quantity the name starts at the left edge. */
+/* Fixed quantity column (also empty). The tint of a
+   missing row reaches 8px beyond the list (shadows), so the text stays aligned with the card. */
 .ingredients li {
-  display: flex;
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
   align-items: baseline;
-  gap: min(var(--space-2), 3vw);
-  padding: var(--space-2) 0;
-  border-bottom: 1px solid var(--border);
+  min-height: 44px;
+  padding-block: 0.6rem;
+  border-top: 1px solid var(--border);
+}
+.ingredients li.row-missing {
+  border-top-color: transparent;
+  border-radius: 10px;
+  background: var(--missing-row-bg);
+  box-shadow:
+    -8px 0 0 var(--missing-row-bg),
+    8px 0 0 var(--missing-row-bg);
+}
+/* The quantity column stays, empty or not: names and marks line up across rows. */
+.ingredient-name {
+  grid-column: 2;
 }
 .quantity,
 .ingredient-name {
   min-width: 0;
+  overflow-wrap: break-word;
+  hyphens: manual;
+}
+/* Only an overlong quantity may break inside a word. */
+.quantity {
   overflow-wrap: anywhere;
-  hyphens: auto;
 }
 .quantity {
-  flex: 0 1 auto;
-  max-width: 40%;
-  font-weight: 700;
-}
-.ingredient-name {
-  flex: 1 1 0;
+  color: var(--violet);
+  font-weight: 800;
 }
 .mark {
-  flex: none;
-}
-.mark {
-  font-weight: 700;
+  justify-self: end;
+  font-weight: 800;
 }
 .mark-ok {
-  color: #2f5a0a;
+  color: var(--ok-text);
 }
 .mark-missing {
-  color: var(--danger);
+  color: var(--missing-text);
+}
+.steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.steps li {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 6px 0;
+  min-height: 44px;
+}
+.step-number {
+  display: grid;
+  flex: 0 0 32px;
+  place-items: center;
+  box-sizing: border-box;
+  width: 32px;
+  height: 32px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--violet);
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1;
+}
+.step-text {
+  flex: 1;
+  min-width: 0;
+  padding-top: 3px;
+  overflow-wrap: anywhere;
 }
 .actions {
   display: flex;
@@ -247,20 +544,55 @@ async function remove(): Promise<void> {
   gap: var(--space-4);
   margin: var(--space-3) 0;
 }
-.action-primary {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 var(--space-3);
-  border-radius: 999px;
-  background: var(--violet);
-  color: #fff;
-  font-weight: 700;
-  text-decoration: none;
-}
 .destructive {
   margin: 0;
   border-color: var(--danger);
   color: var(--danger);
+}
+@media (max-width: 400px) {
+  .ingredients {
+    column-gap: var(--space-1);
+  }
+  .card.card-editing {
+    padding-inline: 12px;
+  }
+  .card-head h2 {
+    font-size: 1rem;
+  }
+  .card-head {
+    gap: var(--space-1);
+  }
+  .ghost-edit {
+    padding: 0 10px;
+  }
+}
+@media (max-width: 359px) {
+  .card {
+    padding-inline: var(--space-3);
+  }
+}
+/* Large text on a narrow card (container width in em of the card's own text size, so it
+   follows the text size): stack the quantity below the name, smaller head title. */
+@container (max-width: 12em) {
+  .ingredients,
+  .ingredients li {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 0;
+  }
+  .ingredients li {
+    grid-template-columns: subgrid;
+  }
+  .ingredients .ingredient-name {
+    grid-row: 1;
+    grid-column: 1;
+  }
+  .ingredients .mark {
+    grid-row: 1;
+    grid-column: 2;
+  }
+  .ingredients .quantity {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
 }
 </style>
