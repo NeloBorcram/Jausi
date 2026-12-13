@@ -310,3 +310,69 @@ for (const language of ["Deutsch", "English"] as const) {
     expect(violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
   });
 }
+
+// Card titles stay on one line and nothing overlaps, also with 200 % text (button wraps below).
+for (const [width, zoom] of [
+  [320, 1],
+  [360, 1],
+  [390, 1],
+  [400, 1],
+  [320, 2],
+] as const) {
+  test(`card head at ${width}px, text ${zoom * 100} %: one-line title, no overlap`, async ({
+    page,
+  }) => {
+    await prepare(page);
+    await page.setViewportSize({ width, height: 740 });
+    await page.evaluate(
+      (percent) => {
+        document.documentElement.style.fontSize = percent;
+      },
+      `${zoom * 100}%`,
+    );
+    expect(
+      await page.evaluate(
+        () => getComputedStyle(document.documentElement).fontSize,
+      ),
+      "text size applied",
+    ).toBe(`${16 * zoom}px`);
+    for (const name of ["Zutaten", "Zubereitung"]) {
+      const card = page.getByRole("region", { name });
+      const title = card.getByRole("heading", { name, level: 2 });
+      const edit = card.getByRole("link", { name: /bearbeiten/ });
+      const t = await box(title);
+      const e = await box(edit);
+      const lineHeight = await title.evaluate((el) =>
+        parseFloat(getComputedStyle(el).lineHeight),
+      );
+      expect(t.height, `${name} on one line`).toBeLessThanOrEqual(
+        lineHeight * 1.5,
+      );
+      const sideBySide = e.y < t.y + t.height;
+      if (sideBySide) {
+        expect(e.x, "button right of title").toBeGreaterThanOrEqual(
+          t.x + t.width - 1,
+        );
+      } else {
+        expect(e.y, "button below title").toBeGreaterThanOrEqual(
+          t.y + t.height - 1,
+        );
+      }
+      const c = await box(card);
+      expect(e.x + e.width, "button inside card").toBeLessThanOrEqual(
+        c.x + c.width + 1,
+      );
+    }
+    // Names keep room to read: at least a few characters wide, never one letter per line.
+    for (const name of await page.locator(".ingredient-name").all()) {
+      expect((await box(name)).width, "ingredient name width").toBeGreaterThan(
+        1.5 * 16 * zoom,
+      );
+    }
+    const { scroll, client } = await page.evaluate(() => ({
+      scroll: document.documentElement.scrollWidth,
+      client: document.documentElement.clientWidth,
+    }));
+    expect(scroll).toBeLessThanOrEqual(client);
+  });
+}
