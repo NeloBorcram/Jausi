@@ -188,9 +188,7 @@ test("signed-out footer stays pinned at the bottom", async ({ page }) => {
 type FocusBounds = { top: number; bottom: number };
 
 /** Checks that the focused element lies between the header and the bottom bar or footer. */
-async function focusedBounds(
-  page: Page,
-): Promise<
+async function focusedBounds(page: Page): Promise<
   | { skipped: true }
   | {
       skipped: false;
