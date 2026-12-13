@@ -78,7 +78,10 @@ function onInput(event: Event): void {
 .action-bar--rezepte .action-bar__icon {
   color: #6b4c9a;
 }
-.action-bar__input {
+.action-bar input.action-bar__input {
+  appearance: none;
+  display: block;
+  width: auto;
   flex: 1;
   min-width: 0;
   min-height: 0;
@@ -89,7 +92,7 @@ function onInput(event: Event): void {
   background: transparent;
   font-size: 16px;
 }
-.action-bar__input::placeholder {
+.action-bar input.action-bar__input::placeholder {
   color: #6b6072;
   opacity: 1;
 }

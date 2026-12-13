@@ -118,8 +118,6 @@ export default defineComponent({
 .hero-card__actions {
   margin-top: 12px;
 }
-.hero-card--text .hero-card__title,
-.hero-card--text .hero-card__subtitle,
 .hero-card--profile .hero-card__title,
 .hero-card--profile .hero-card__subtitle,
 .hero-card--profile-lg .hero-card__title,
