@@ -352,7 +352,7 @@ label {
 .head-numbers {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 var(--space-3);
+  gap: 0 12px;
   align-items: flex-end;
 }
 .stepper {
@@ -397,7 +397,7 @@ label {
   appearance: none;
 }
 .stepper .servings {
-  width: 52px;
+  width: 48px;
 }
 .stepper .minutes {
   width: 72px;
