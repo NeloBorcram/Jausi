@@ -14,7 +14,8 @@ const archiveHint = hintWith(ARCHIVE_BLOCKED);
 const recipeHint = hintWith(RECIPE_BLOCKED);
 const create = (page: Page) =>
   page.getByRole("link", { name: "Rezept anlegen" });
-const edit = (page: Page) => page.getByRole("link", { name: "Bearbeiten" });
+const edit = (page: Page) =>
+  page.getByRole("link", { name: "Zutaten bearbeiten" });
 const remove = (page: Page) =>
   page.getByRole("button", { name: "Löschen", exact: true });
 

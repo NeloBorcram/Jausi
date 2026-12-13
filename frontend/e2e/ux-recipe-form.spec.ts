@@ -35,7 +35,7 @@ async function openEditFormWithIngredients(page: Page): Promise<void> {
   await expect(
     page.getByRole("heading", { name: "Omelett", level: 1 }),
   ).toBeVisible();
-  await page.getByRole("link", { name: "Bearbeiten" }).click();
+  await page.getByRole("link", { name: "Zutaten bearbeiten" }).click();
   await expect(page).toHaveURL(/\/recipes\/\d+\/edit$/);
   await expect(page.getByLabel("Name", { exact: true })).toHaveValue("Omelett");
 }

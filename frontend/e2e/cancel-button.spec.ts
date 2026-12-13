@@ -50,7 +50,9 @@ async function openEdit(page: Page, lang: Lang) {
   await page.getByRole("button", { name: "Speichern" }).click();
   if (lang === "en") await chooseLanguage(page, "English");
   await page
-    .getByRole("link", { name: lang === "de" ? "Bearbeiten" : "Edit" })
+    .getByRole("link", {
+      name: lang === "de" ? "Zutaten bearbeiten" : "Edit ingredients",
+    })
     .click();
   await expect(page).toHaveURL(/\/edit$/);
   await expect(cancelOf(page, lang)).toBeVisible();
