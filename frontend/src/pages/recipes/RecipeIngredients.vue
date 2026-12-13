@@ -5,7 +5,11 @@ import IngredientInput from "../../components/IngredientInput.vue";
 import TrashIcon from "../../components/TrashIcon.vue";
 import kaesi from "../../assets/kaesi.webp";
 import type { Ingredient } from "../../components/useIngredientSuggestions";
-import { MAX_INGREDIENTS, type RecipeForm } from "../../recipes/useRecipeForm";
+import {
+  MAX_INGREDIENTS,
+  MAX_QUANTITY_LENGTH,
+  type RecipeForm,
+} from "../../recipes/useRecipeForm";
 
 /**
  * Ingredient group of the recipe form (create and edit): search field plus one compact row
@@ -152,7 +156,7 @@ function onQuantity(ingredientId: number, event: Event): void {
           <input
             :id="`quantity-${line.ingredientId}`"
             type="text"
-            maxlength="50"
+            :maxlength="MAX_QUANTITY_LENGTH"
             class="recipe-ingredient-quantity"
             :placeholder="t('recipes.form.quantityPlaceholder')"
             :value="line.quantity"
