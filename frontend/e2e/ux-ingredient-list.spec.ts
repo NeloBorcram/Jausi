@@ -2,30 +2,30 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 import { addIngredient, register, uniqueEmail } from "./helpers";
 
 // Ingredient list of the recipe view (US-05): the quantity stands right before the name; without
-// a quantity there is no "–" and the name starts at the left edge (no empty column). The
-// matching status stands at the right (US-09).
+// a quantity there is no "–" and the name stays in the fixed quantity column (rs2 mockup, #241).
+// The matching status stands at the right (US-09), "✓" when the ingredient is at hand.
 
 const SMALL = { width: 320, height: 640 };
 const PHONE = { width: 360, height: 740 };
 const LONG_QUANTITY = "ungefähr ein halbes Päckchen, weich";
 const UNBROKEN_QUANTITY = "x".repeat(50);
 
-type Line = { name: string; quantity?: string; status: "✓ da" | "fehlt" };
+type Line = { name: string; quantity?: string; status: "✓" | "fehlt" };
 
 const LINES: Line[] = [
-  { name: "Reis", quantity: "40 g", status: "✓ da" },
+  { name: "Reis", quantity: "40 g", status: "✓" },
   { name: "Salz", status: "fehlt" },
   { name: "Butter", quantity: LONG_QUANTITY, status: "fehlt" },
 ];
 const WIDE_LINES: Line[] = [
   { name: "Sonnenblumenkerne", quantity: UNBROKEN_QUANTITY, status: "fehlt" },
-  { name: "Getrocknete Tomaten", quantity: LONG_QUANTITY, status: "✓ da" },
+  { name: "Getrocknete Tomaten", quantity: LONG_QUANTITY, status: "✓" },
   { name: "Ei", status: "fehlt" },
 ];
 
 async function openRecipe(page: Page, lines: Line[]): Promise<void> {
   await register(page, uniqueEmail());
-  const present = lines.filter((line) => line.status === "✓ da");
+  const present = lines.filter((line) => line.status === "✓");
   for (const { name } of present) await addIngredient(page, name);
   await expect(
     page
@@ -84,9 +84,11 @@ async function expectReadingOrder(page: Page, line: Line): Promise<void> {
 
 /**
  * Each row: quantity (if any) at the left, right before the name, on the name's first line;
- * without a quantity no "–" and the name at the left edge; the status at the right.
+ * without a quantity no "–" and the name in the same column as the others; the status at the right.
  */
 async function expectRows(page: Page, lines: Line[]): Promise<void> {
+  // Names stand in the fixed quantity column: all at the same x.
+  let nameColumn: number | undefined;
   for (const line of lines) {
     const { row, quantity, name, status } = parts(page, line);
     await expect(row, `${line.name}: no dash`).not.toContainText("–");
@@ -107,12 +109,12 @@ async function expectRows(page: Page, lines: Line[]): Promise<void> {
         Math.abs(q.y - n.y),
         `${line.name}: quantity beside name`,
       ).toBeLessThan(8);
-    } else {
-      expect(
-        n.x - r.x,
-        `${line.name}: name at the left, no empty column`,
-      ).toBeLessThanOrEqual(1);
     }
+    nameColumn ??= n.x;
+    expect(n.x, `${line.name}: name in the fixed column`).toBeCloseTo(
+      nameColumn,
+      0,
+    );
     expect(
       n.x + n.width,
       `${line.name}: name left of status`,
