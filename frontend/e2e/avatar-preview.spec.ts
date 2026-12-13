@@ -608,7 +608,7 @@ test.describe("offline", () => {
 
 test.describe("header on the avatar page", () => {
   for (const lang of LANGS) {
-    test(`back button '‹ Konto' below 480 px in place of the logo, from 480 px left of it (${lang})`, async ({
+    test(`back button '‹ Konto' left of the always visible logo (${lang})`, async ({
       page,
     }) => {
       await fresh(page, lang);
@@ -625,14 +625,11 @@ test.describe("header on the avatar page", () => {
         expect(b.width, `${width}`).toBeGreaterThanOrEqual(44);
         expect(b.height, `${width}`).toBeGreaterThanOrEqual(44);
         const logo = page.getByRole("banner").locator(".brand img");
-        if (width < 480)
-          await expect(logo, `${width}: logo hidden`).toBeHidden();
-        else {
-          const l = (await logo.boundingBox())!;
-          expect(b.x + b.width, `${width}: left of logo`).toBeLessThanOrEqual(
-            l.x,
-          );
-        }
+        await expect(logo, `${width}: logo visible`).toBeVisible();
+        const l = (await logo.boundingBox())!;
+        expect(b.x + b.width, `${width}: left of logo`).toBeLessThanOrEqual(
+          l.x,
+        );
         const scroll = await page.evaluate(() => ({
           page: document.documentElement.scrollWidth > window.innerWidth,
           header:
