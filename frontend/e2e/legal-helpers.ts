@@ -1,6 +1,7 @@
 import type { Locator, Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 
 /**
  * Contract of the redesigned legal pages (/privacy, /imprint), mockup 175:
@@ -49,7 +50,13 @@ export const TILE_COLORS = [
 /** Markdown of the real legal text, read from the sources. */
 export function legalMarkdown(kind: string, lang: "de" | "en"): string {
   return readFileSync(
-    join(__dirname, "..", "src", "legal", `${kind}.${lang}.md`),
+    join(
+      dirname(fileURLToPath(import.meta.url)),
+      "..",
+      "src",
+      "legal",
+      `${kind}.${lang}.md`,
+    ),
     "utf8",
   );
 }
