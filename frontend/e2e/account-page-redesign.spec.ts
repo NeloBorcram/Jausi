@@ -5,11 +5,12 @@ import { chooseLanguage, register, uniqueEmail } from "./helpers";
 
 // Account page redesign with icon concept (13.12.2026), spec konto-seite-icons.md, mockup 175-konto.
 // Contract for the implementation (no class names needed, rows are found by role and text):
-// - Head card: gradient background, avatar 104 px, yellow pencil badge 36 px (#ffd95a) as link
-//   named "Avatar ändern"/"Change avatar", address 17 px/700 white, chip "Angemeldet"/"Signed in".
+// - Head card: gradient background, avatar 104 px, yellow pencil badge 36 px (#ffd95a) as link to
+//   the avatar page with aria-hidden and tabindex=-1 (visual second target), address 17 px/700 white,
+//   chip "Angemeldet"/"Signed in".
 // - Groups with h2: Settings (change avatar, sign out), Legal (privacy, imprint) as white cards.
-// - Row: link or button, min 64 px, tile 40x40 radius 12 with svg[aria-hidden=true] as first child,
-//   title 16 px/700, subtitle 14 px, chevron svg at the right, name = title + subtitle.
+// - Row: link or button, name = title, description = subtitle, min 64 px, tile 40x40 radius 12 with svg[aria-hidden=true] as first child,
+//   title 16 px/700, subtitle 14 px, chevron svg at the right.
 // - Danger zone: dashed border, 22 px below the legal card, trash tile, dialog as before.
 // - Bottom navigation and account menu show icons before the text.
 
@@ -61,8 +62,9 @@ function row(page: Page, lang: Lang, key: RowKey): Locator {
     .filter({ hasText: new RegExp(`^\\s*${title}`) })
     .last();
 }
-function badge(page: Page, lang: Lang): Locator {
-  return main(page).getByRole("link", { name: T[lang].avatar[0], exact: true });
+function badge(page: Page): Locator {
+  // Visual second target only: hidden from the accessibility tree, not in the tab order.
+  return main(page).locator('a[href$="/account/avatar"][aria-hidden="true"]');
 }
 function email(page: Page, addr: string): Locator {
   return main(page).getByText(addr, { exact: true });
@@ -138,14 +140,15 @@ for (const lang of ["de", "en"] as const) {
           w: 104,
           h: 104,
         });
-        const b = badge(page, lang);
+        const b = badge(page);
         await expect(b).toBeVisible();
         expect(await size(b), `${width}: badge`).toEqual({ w: 36, h: 36 });
         expect((await css(b, ["background-color"]))[0]).toBe(
           "rgb(255, 217, 90)",
         );
         await expect(b).toHaveAttribute("href", /\/account\/avatar$/);
-        await expect(b.locator("svg[aria-hidden='true']")).toHaveCount(1);
+        await expect(b).toHaveAttribute("tabindex", "-1");
+        await expect(b.locator("svg")).toHaveCount(1);
         const [fs, fw, color, wrap] = await css(email(page, addr), [
           "font-size",
           "font-weight",
@@ -161,6 +164,34 @@ for (const lang of ["de", "en"] as const) {
         await expect(head.getByText(t.chip, { exact: true })).toBeVisible();
         await noHScroll(page, `${width}`);
       }
+    });
+
+    test(`pencil badge: touch target at least 44 px, tap opens the avatar page`, async ({
+      page,
+    }) => {
+      await signedIn(page, lang);
+      await page.setViewportSize({ width: 360, height: 800 });
+      const box = (await badge(page).boundingBox())!;
+      expect(box.width, "visible size").toBe(36);
+      const cx = box.x + box.width / 2;
+      const cy = box.y + box.height / 2;
+      for (const [dx, dy] of [
+        [21, 0],
+        [-21, 0],
+        [0, 21],
+        [0, -21],
+      ]) {
+        const hit = await page.evaluate(
+          ([x, y]) =>
+            !!document
+              .elementFromPoint(x, y)
+              ?.closest('a[href$="/account/avatar"][aria-hidden="true"]'),
+          [cx + dx, cy + dy],
+        );
+        expect(hit, `hit area at ${dx},${dy}`).toBe(true);
+      }
+      await page.mouse.click(cx + 21, cy + 21);
+      await expect(page).toHaveURL(/\/account\/avatar$/);
     });
 
     test(`75-character address wraps without horizontal scroll`, async ({
@@ -190,9 +221,8 @@ for (const lang of ["de", "en"] as const) {
           const [title, sub] = t[key];
           await expect(r, `${width} ${key}`).toBeVisible();
           expect(["A", "BUTTON"]).toContain(await r.evaluate((e) => e.tagName));
-          await expect(r).toHaveAccessibleName(
-            new RegExp(`^${title}\\s+${sub}$`),
-          );
+          await expect(r).toHaveAccessibleName(title, { exact: true });
+          await expect(r).toHaveAccessibleDescription(sub);
           expect(
             (await size(r)).h,
             `${key}: min height`,
@@ -275,9 +305,9 @@ for (const lang of ["de", "en"] as const) {
     test(`tab order and axe`, async ({ page }) => {
       await signedIn(page, lang);
       await page.setViewportSize({ width: 360, height: 800 });
-      await badge(page, lang).focus();
+      await row(page, lang, "avatar").focus();
       const seen: string[] = [];
-      for (let i = 0; i < 6; i++) {
+      for (let i = 0; i < 5; i++) {
         seen.push(
           await page.evaluate(
             () => document.activeElement?.textContent?.trim() ?? "",
@@ -286,7 +316,6 @@ for (const lang of ["de", "en"] as const) {
         await page.keyboard.press("Tab");
       }
       const order = [
-        "", // badge shows only an icon
         t.avatar[0],
         t.logout[0],
         t.privacy[0],
@@ -296,7 +325,7 @@ for (const lang of ["de", "en"] as const) {
       order.forEach((start, i) =>
         expect(seen[i], `tab stop ${i}`).toMatch(new RegExp(`^${start}`)),
       );
-      expect(seen[0]).toBe("");
+      await expect(badge(page)).toHaveAttribute("tabindex", "-1");
       const result = await new AxeBuilder({ page }).analyze();
       expect(result.violations).toEqual([]);
     });
