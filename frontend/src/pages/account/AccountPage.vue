@@ -13,6 +13,7 @@ import { useI18n } from "vue-i18n";
 import { useAccountDeletion } from "../../account/useAccountDeletion";
 import WriteAlert from "../../components/WriteAlert.vue";
 import AccountAvatar from "../../components/AccountAvatar.vue";
+import EmailText from "../../components/EmailText.vue";
 import AppIcon from "../../components/AppIcon.vue";
 import { signOutAndLeave } from "../../account/signOut";
 import { useSession, type AccountOutcome } from "../../account/useSession";
@@ -170,7 +171,9 @@ async function confirmDeletion(): Promise<void> {
           <AppIcon name="pencil" :size="18" />
         </RouterLink>
       </div>
-      <p class="account-email">{{ session.email.value }}</p>
+      <p class="account-email">
+        <EmailText :value="session.email.value ?? ''" />
+      </p>
       <span class="account-chip">
         <i aria-hidden="true"></i>
         {{ t("account.signedIn") }}
@@ -458,6 +461,7 @@ async function confirmDeletion(): Promise<void> {
   max-width: 100%;
   font-size: 17px;
   font-weight: 700;
+  /* Emergency brake for parts without a break opportunity; breaks normally come from <wbr>. */
   overflow-wrap: anywhere;
 }
 .account-chip {
