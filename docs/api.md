@@ -59,7 +59,3 @@ Format und Codes stehen in der Spezifikation. Die API liefert nur Codes (`code`,
 | US-26 | `DELETE /api/account` | `Account` mit allen abhängigen Daten und Sitzungen |
 | US-30 | kein eigener Endpunkt: lokale Kopie aus `GET /api/pantry` und `GET /api/recipes` | lokal im Browser |
 | US-31 | kein Endpunkt: statische Seiten der Web-App | – |
-
-## Offene Punkte
-
-Offene Detailfragen liegen bei den Story-Issues: Längengrenzen und Reihenfolge der Zutaten bei US-04, Angaben zur Datenschutzerklärung bei US-31 ([teamfragen.md](team/teamfragen.md#entschieden), T13, T14). Technisch offen und abhängig vom Stack ([ADR-0003](adr/0003-technologie-stack.md)): Sortierung mit Umlauten.
