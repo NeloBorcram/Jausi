@@ -74,7 +74,7 @@ Workflow [app-ci.yml](../.github/workflows/app-ci.yml), bei jedem Pull Request u
 
 | NFR | Prüfung | Status |
 | --- | --- | --- |
-| NFR-01 360 px | E2E mit 360 px Breite; `ux-layout.spec` (kein horizontales Scrollen, Ziele ≥ 44 px), `ux-nav.spec`; kein Test auf echten Geräten | 🟡 |
+| NFR-01 360 px | E2E mit 360 px Breite; `ux-layout.spec` (kein horizontales Scrollen, Ziele ≥ 44 px), `ux-nav.spec`, `app-shell.spec`; kein Test auf echten Geräten | 🟡 |
 | NFR-02 Matching ≤ 1 s | FE `matching/matching.performance.test.ts`: Maximum weit unter 1 s auf dem Entwicklungsrechner, nicht Testgerät | 🟡 |
 | NFR-03 Daten bleiben erhalten | BE `PersistenceTest`, `PantryTest.us01Ak3…`; E2E Zweitkontext und Neuladen; kein Neustart-Test | 🟡 |
 | NFR-04 Fehlermeldungen | BE `…ak2_*` (Feld im Fehler); FE Offline-Tests je Composable, `api/client.test.ts`; E2E Löschabfrage | 🟡 |

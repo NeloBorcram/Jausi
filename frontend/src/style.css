@@ -19,6 +19,24 @@
   /* Room the fixed update notice takes at the bottom: one line next to 44px buttons,
      its padding and its gap to the edge (src/pwa/UpdateBanner.vue). */
   --update-banner-height: calc(44px + 2 * var(--space-2) + var(--space-3));
+  /* Pinned app shell: the header and the signed-out footer stay on screen (sticky), the phone
+     navigation bar is fixed. The heights are tokens, so the scroll paddings below can keep
+     focused controls clear of them (WCAG 2.4.11). Header: 44px row, padding, border. */
+  --header-height: calc(
+    44px + 2 * var(--space-2) + 1px + env(safe-area-inset-top)
+  );
+  --footer-height: calc(44px + 2 * var(--space-1) + 1px);
+  --bottom-nav-height: calc(56px + env(safe-area-inset-bottom));
+  /* What is pinned at the bottom right now; the rules for html:has(...) below set the parts. */
+  --bottom-nav: 0px;
+  --footer: 0px;
+  --bottom-inset: calc(var(--bottom-nav) + var(--footer));
+  /* Stacking order. The header is above the update notice, so its menus and the account
+     sheet stay on top of it. */
+  --z-sticky: 5;
+  --z-bar: 10;
+  --z-banner: 20;
+  --z-header: 30;
   --radius-card: 14px;
   --shadow-card: 0 1px 2px rgb(48 33 61 / 6%), 0 8px 24px rgb(74 50 112 / 12%);
   font-family: system-ui, sans-serif;
@@ -109,20 +127,34 @@ div.surface {
 #app {
   display: flex;
   flex-direction: column;
+  /* dvh: the visible height on phones, so a short page still reaches the bottom edge. */
   min-height: 100vh;
+  min-height: 100dvh;
+}
+/* The window scrolls; the header and the footer are sticky, the bottom bar is fixed. Nothing
+   between them and the window may set overflow, or sticky stops working. */
+html {
+  scroll-padding-top: calc(var(--header-height) + var(--space-2));
+  scroll-padding-bottom: calc(var(--bottom-inset) + var(--space-2));
 }
 a {
   color: var(--violet);
 }
+/* Always pinned to the top, in every state; it is also the anchor of its popovers. */
 .app-header {
   --header-edge: var(--space-3);
   --header-gap: var(--space-3);
+  position: sticky;
+  top: 0;
+  z-index: var(--z-header);
+  min-height: var(--header-height);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0 var(--header-gap);
-  padding: var(--space-2) var(--header-edge);
+  padding: calc(var(--space-2) + env(safe-area-inset-top)) var(--header-edge)
+    var(--space-2);
   background: var(--surface);
   border-bottom: 1px solid var(--border);
 }
@@ -222,7 +254,7 @@ a {
   .main-nav--bar {
     position: fixed;
     inset: auto 0 0 0;
-    z-index: 10;
+    z-index: var(--z-bar);
     display: flex;
     flex-wrap: nowrap;
     justify-content: space-around;
@@ -235,42 +267,38 @@ a {
     flex-direction: column;
     justify-content: center;
     min-width: 44px;
-    min-height: 56px;
+    min-height: 56px; /* the part of --bottom-nav-height above the safe area */
     gap: 0.1rem;
     padding: 0.25rem;
     font-size: 0.8rem;
     border-radius: 0;
   }
+  html:has(.main-nav--bar) {
+    --bottom-nav: var(--bottom-nav-height);
+  }
+  /* The bar overlays the bottom of the footer box, so the footer links stay above it. */
   .app-footer.app-footer--above-bar {
-    padding-bottom: calc(1rem + 56px + env(safe-area-inset-bottom));
+    min-height: calc(var(--footer-height) + var(--bottom-nav));
+    padding-bottom: calc(var(--space-1) + var(--bottom-nav));
   }
   .content.content--above-bar {
-    padding-bottom: calc(1rem + 56px + env(safe-area-inset-bottom));
+    padding-bottom: calc(1rem + var(--bottom-nav));
   }
   .content.content--above-bar.content--update-banner {
     padding-bottom: calc(
-      1rem + 56px + env(safe-area-inset-bottom) + var(--update-banner-height)
-    );
-  }
-  /* Scrolling to a focused control stops above the fixed bar (WCAG 2.4.11). */
-  html:has(.main-nav--bar) {
-    scroll-padding-top: var(--space-2);
-    scroll-padding-bottom: calc(
-      56px + var(--space-2) + env(safe-area-inset-bottom)
+      1rem + var(--bottom-nav) + var(--update-banner-height)
     );
   }
   /* The undo bar sits above the navigation: its gap and height (about 60px) come on top. */
   html:has(.undo-bar) {
     scroll-padding-bottom: calc(
-      56px + var(--space-3) + 60px + var(--space-2) +
-        env(safe-area-inset-bottom)
+      var(--bottom-inset) + var(--space-3) + 60px + var(--space-2)
     );
   }
   /* The message of a failed undo (up to 5rem) stacks on top of the undo bar. */
   html:has(.undo-failed) {
     scroll-padding-bottom: calc(
-      56px + var(--space-3) + 60px + 5rem + var(--space-2) +
-        env(safe-area-inset-bottom)
+      var(--bottom-inset) + var(--space-3) + 60px + 5rem + var(--space-2)
     );
   }
 }
@@ -346,7 +374,6 @@ a {
    height or move the brand. Next to the centred logo the badge floats in the right edge. */
 @media (max-width: 1023.98px) {
   .app-header:not(:has(.account-menu)) {
-    position: relative;
     flex-wrap: nowrap;
   }
   .app-header:not(:has(.account-menu)) .connection {
@@ -452,16 +479,6 @@ a {
     display: none;
   }
 }
-.app-header:has(.offline-badge),
-.app-header:has(.header-back) {
-  position: sticky;
-  top: 0;
-  z-index: 10;
-}
-/* Must stay below the phone rules above: it overrides their smaller scroll-padding-top. */
-html:has(.offline-badge) {
-  scroll-padding-top: 10rem;
-}
 /* A message above the save button scrolls into view together with the button. */
 .above-save {
   scroll-margin-bottom: 5rem;
@@ -489,9 +506,21 @@ html:has(.offline-badge) {
 .placeholder {
   color: var(--text-muted);
 }
+/* Signed out: the legal links stay on screen, like the header (sticky, in the page flow). */
+html:has(.app-footer) {
+  --footer: var(--footer-height);
+}
 .app-footer {
-  padding: 1rem;
+  position: sticky;
+  bottom: 0;
+  z-index: var(--z-bar);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--footer-height);
+  padding: var(--space-1) var(--space-3);
   font-size: 0.9rem;
+  background: var(--surface);
   border-top: 1px solid var(--border);
 }
 .app-footer nav {
@@ -501,6 +530,9 @@ html:has(.offline-badge) {
   gap: 0.5rem 1.5rem;
 }
 .app-footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   color: var(--text-muted);
 }
 .ingredient-input {

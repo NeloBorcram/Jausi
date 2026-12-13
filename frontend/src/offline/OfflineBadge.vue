@@ -219,7 +219,7 @@ onUnmounted(() => {
   background: #e3f1cc;
   color: #2f5a0a;
 }
-/* Popover over the content below the header (the header is positioned while offline). It
+/* Popover over the content below the header (the header is sticky, so it is the anchor). It
    takes no room in the header and stays inside the window. */
 .panel {
   position: absolute;
