@@ -77,6 +77,18 @@ Schwere: hoch, mittel, niedrig.
 | D6 | Sitzungsprüfung im Rezeptformular mit vier verzahnten Zuständen | `useRecipeForm.ts:90`, `:222`, `:293` | echt | mittel | Schwer nachvollziehbar; ein eigenes Composable mit Zustandsdiagramm würde helfen. | [#185](https://github.com/NeloBorcram/Jausi/issues/185) |
 | D7 | Eigener CSV-Parser und Markdown-Renderer statt Bibliothek | `TestDataLoader.java`, `legal/index.ts:78` | irrelevant | – | Klein, getestet; spart Abhängigkeiten nach den Regeln in AGENTS.md. | bewusst akzeptiert |
 
+### 6. Zweiter Durchgang Backend (13.12.2026)
+
+| Fund | Bewertung | Folge |
+| --- | --- | --- |
+| Voller Speicher der Login-Sperre durch einen einzelnen Client | irrelevant | bewusst akzeptiert, [ADR-0007](adr/0007-login-sperre.md) |
+| Grund `INVALID` beim Avatar fehlte im Vertrag | echt, niedrig | behoben in `openapi.yaml` |
+| Avatar-Liste dreifach gepflegt | echt, niedrig | `AccountAvatarsTest` prüft sie gegeneinander |
+| Ungenutzte Methode `suggest(String)` | echt, niedrig | entfernt |
+| Katalog nicht zwischengespeichert, Konto-Abfrage je Anfrage | irrelevant | Datenmenge zu klein |
+| BCrypt innerhalb der Transaktion bei der Registrierung | irrelevant | kurze Blockade, kein Fehler |
+| Login-Sperre aufwendig zu warten | irrelevant | bewusst akzeptiert; Tests sichern sie |
+
 ## Zusammenfassung
 
 | Bewertung | Anzahl |

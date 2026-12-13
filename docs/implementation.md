@@ -85,6 +85,7 @@ Ohne Backend: in `frontend/` `npm run dev:mock` starten (Windows `npm.cmd`). Pri
 - Das JAR braucht PostgreSQL. Der Modus `dev` (`application-dev.yml`) verbindet mit der Compose-Datenbank, sonst gilt `SPRING_DATASOURCE_*`.
 - `TestDataLoader` lädt `data/test/` nur mit `dev`, einmalig beim Start; das Testkonto ist gesperrt.
 - Flyway legt Schema und Zutatenkatalog an; `scripts/generate-ingredient-catalog.py` erzeugt die Katalog-Migrationen aus `data/seed/ingredients.csv`.
+- Neue Migrationen tragen einen Zeitstempel als Version (`V<jjjjmmtthhmm>__…`); eine kleinere Nummer als eine angewendete Version scheitert in Flyway.
 - Backend-Tests starten PostgreSQL per Testcontainers und brauchen ein laufendes Docker.
 - Quelle der Sitzungstabellen in `V1__schema.sql` (Migration wegen Prüfsumme unverändert): [Spring Session](https://github.com/spring-projects/spring-session/blob/main/spring-session-jdbc/src/main/resources/org/springframework/session/jdbc/schema-postgresql.sql).
 
