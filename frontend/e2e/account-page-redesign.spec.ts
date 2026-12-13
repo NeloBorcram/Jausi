@@ -90,19 +90,25 @@ async function size(l: Locator) {
   };
 }
 /** Marks the first ancestor (or the element itself) matching the predicate source and returns it. */
+let probeCount = 0;
 async function ancestor(l: Locator, predicate: string): Promise<Locator> {
-  const found = await l.evaluate((el, src) => {
-    const fn = new Function("el", "cs", `return (${src})(el, cs)`);
-    for (let n: Element | null = el; n; n = n.parentElement) {
-      if (fn(n, getComputedStyle(n))) {
-        n.setAttribute("data-probe", "1");
-        return true;
+  // One marker value per call, so earlier results stay addressable and do not collide.
+  const id = String(++probeCount);
+  const found = await l.evaluate(
+    (el, [src, mark]) => {
+      const fn = new Function("el", "cs", `return (${src})(el, cs)`);
+      for (let n: Element | null = el; n; n = n.parentElement) {
+        if (fn(n, getComputedStyle(n))) {
+          n.setAttribute("data-probe", mark!);
+          return true;
+        }
       }
-    }
-    return false;
-  }, predicate);
+      return false;
+    },
+    [predicate, id] as const,
+  );
   expect(found, `ancestor matching ${predicate}`).toBe(true);
-  return l.page().locator('[data-probe="1"]');
+  return l.page().locator(`[data-probe="${id}"]`);
 }
 async function noHScroll(page: Page, what: string) {
   const s = await page.evaluate(() => ({
@@ -287,7 +293,9 @@ for (const lang of ["de", "en"] as const) {
         "border-top-style",
         "border-top-width",
       ]);
-      expect([style, width]).toEqual(["dashed", "1.5px"]);
+      // 1.5 px is the design value; at device pixel ratio 1 Chrome computes it as 1px.
+      expect(style).toBe("dashed");
+      expect(width).toMatch(/^1(\.5)?px$/);
       const legal = await ancestor(row(page, lang, "imprint"), WHITE_CARD);
       const lb = (await legal.boundingBox())!;
       const zb = (await zone.boundingBox())!;
