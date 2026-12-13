@@ -284,6 +284,7 @@
       "TOO_MANY": "Too many entries.",
       "DUPLICATE": "Given twice.",
       "NOT_IN_CATALOG": "Ingredient not in the catalog",
+      "OUT_OF_RANGE": "Value out of the allowed range",
       "WRONG_PASSWORD": "Wrong password",
       "ALREADY_EXISTS": "Already exists."
     },

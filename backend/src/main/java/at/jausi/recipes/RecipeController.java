@@ -2,6 +2,7 @@ package at.jausi.recipes;
 
 import at.jausi.account.CurrentAccount;
 import java.util.List;
+import tools.jackson.databind.JsonNode;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -51,13 +52,15 @@ class RecipeController {
     }
 
     /** Request body of POST/PUT; fields may be missing and are validated in the service. */
-    record RecipeInput(String name, List<IngredientInput> ingredients, String instructions) {
+    record RecipeInput(String name, List<IngredientInput> ingredients, String instructions, JsonNode servings,
+                       JsonNode preparationMinutes) {
     }
 
     record IngredientInput(Long ingredientId, String quantity) {
     }
 
-    record RecipeResponse(long id, String name, List<IngredientResponse> ingredients, String instructions) {
+    record RecipeResponse(long id, String name, List<IngredientResponse> ingredients, String instructions,
+                          Integer servings, Integer preparationMinutes) {
     }
 
     record IngredientResponse(long ingredientId, String name, String quantity) {
