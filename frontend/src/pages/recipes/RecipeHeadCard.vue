@@ -262,6 +262,7 @@ defineExpose({ focusEdit: () => editButton.value?.focus() });
 <style scoped>
 /* Head card (#241): violet gradient, figure in a medallion at the top right. */
 .recipe-head {
+  container-type: inline-size;
   position: relative;
   margin: 30px 0 var(--space-3);
   padding: 18px var(--space-3) var(--space-3);

@@ -382,3 +382,50 @@ for (const [width, zoom] of [
     expect(scroll).toBeLessThanOrEqual(client);
   });
 }
+
+// 320 px with 200 % text: stacked ingredient rows, no word broken, round badges.
+test("320px at 200 % text: stacked rows, no broken words, round badges, no overlap", async ({
+  page,
+}) => {
+  await prepare(page);
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = "200%";
+  });
+  const lines = (target: Locator) =>
+    target.evaluate((el) => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      return new Set([...range.getClientRects()].map((r) => Math.round(r.top)))
+        .size;
+    });
+  expect(await lines(page.locator("h1")), "title on one line").toBe(1);
+  for (const part of [".ingredient-name", ".quantity"]) {
+    for (const el of await rows(page).locator(part).all())
+      expect(await lines(el), `${part} on one line`).toBe(1);
+  }
+  for (const row of await rows(page).all()) {
+    const q = await box(row.locator(".quantity"));
+    const n = await box(row.locator(".ingredient-name"));
+    const m = await box(row.locator(".mark"));
+    expect(q.y, "quantity below the name").toBeGreaterThanOrEqual(
+      n.y + n.height - 1,
+    );
+    expect(m.x, "status right of the name").toBeGreaterThanOrEqual(
+      n.x + n.width - 1,
+    );
+  }
+  for (const badge of await page.locator(".step-number").all()) {
+    const b = await box(badge);
+    expect(b.width).toBeCloseTo(32, 0);
+    expect(b.height).toBeCloseTo(32, 0);
+    expect(
+      await badge.evaluate((el) => getComputedStyle(el).borderTopLeftRadius),
+    ).toBe("50%");
+  }
+  const { scroll, client } = await page.evaluate(() => ({
+    scroll: document.documentElement.scrollWidth,
+    client: document.documentElement.clientWidth,
+  }));
+  expect(scroll, "no side scroll").toBeLessThanOrEqual(client);
+});
