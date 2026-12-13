@@ -789,7 +789,7 @@ section.recipe-card {
 .notice.gone {
   visibility: hidden;
 }
-/* Header buttons as in the mockup: round pill with a violet edge, ring-style avatar. */
+/* Header buttons as in the mockup: round pill with a violet edge, avatar ring. */
 .app-header .language-pill {
   border: 1px solid var(--violet);
   background: #fff;
@@ -797,14 +797,6 @@ section.recipe-card {
 .app-header .account-menu-button .account-avatar {
   --avatar-size: 44px;
   --ring-width: 1.5px;
-}
-.app-header .account-menu-button .account-avatar:not(.figure) {
-  background: #f1e9f7;
-  border: 1.5px solid var(--violet);
-  color: var(--violet-dark);
-}
-.app-header .account-menu-button:hover .account-avatar:not(.figure) {
-  background: #e4d8f3;
 }
 /* 320 px: the pill gets tighter so back chip, logo, language button and avatar fit. */
 @media (max-width: 22.4375rem) {
