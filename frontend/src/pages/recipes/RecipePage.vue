@@ -194,7 +194,7 @@ async function remove(): Promise<void> {
         @dirty="unsaved.head = $event"
       />
       <section
-        class="card"
+        class="card surface"
         :class="{ 'card-editing': editing.ingredients }"
         aria-labelledby="ingredients-title"
         data-testid="ingredients-card"
@@ -231,12 +231,12 @@ async function remove(): Promise<void> {
           @close="close('ingredients')"
           @dirty="unsaved.ingredients = $event"
         />
-        <p
+        <div
           v-if="!editing.ingredients && hasStatus && !allPresent"
           class="missing-pill"
         >
           {{ t("matching.missingSummary", { count: missingCount }) }}
-        </p>
+        </div>
         <ul v-if="!editing.ingredients" class="ingredients">
           <li
             v-for="line in recipe.ingredients"
@@ -268,7 +268,7 @@ async function remove(): Promise<void> {
         </ul>
       </section>
       <section
-        class="card"
+        class="card surface"
         :class="{ 'card-editing': editing.preparation }"
         aria-labelledby="preparation-title"
         data-testid="preparation-card"
@@ -384,17 +384,20 @@ async function remove(): Promise<void> {
 }
 .card-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
   min-height: 44px;
   color: var(--violet-dark);
 }
+/* The title never breaks inside the word; the button moves below it when both do not fit. */
 .card-head h2 {
-  flex: 1;
-  min-width: 0;
+  flex: 1 0 auto;
   margin: 0;
   font-size: 1.125rem;
   hyphens: none;
+  overflow-wrap: normal;
+  white-space: nowrap;
 }
 .card-icon {
   flex: none;
@@ -410,7 +413,7 @@ async function remove(): Promise<void> {
   flex: none;
   align-items: center;
   min-height: 44px;
-  margin: 0;
+  margin: 0 0 0 auto;
   padding: 0 var(--space-3);
   border: 1px solid var(--violet);
   border-radius: 999px;
@@ -445,10 +448,11 @@ async function remove(): Promise<void> {
    missing row reaches 8px beyond the list (shadows), so the text stays aligned with the card. */
 .ingredients li {
   display: grid;
-  grid-template-columns: 5rem minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, min(5rem, 30%)) minmax(0, 1fr) auto;
   gap: var(--space-2);
-  align-items: center;
+  align-items: baseline;
   min-height: 44px;
+  padding-block: 0.6rem;
   border-top: 1px solid var(--border);
 }
 .ingredients li.row-missing {
@@ -481,7 +485,6 @@ async function remove(): Promise<void> {
 }
 .mark-missing {
   color: var(--missing-text);
-  font-size: 0.875rem;
 }
 .steps {
   margin: 0;
@@ -524,9 +527,9 @@ async function remove(): Promise<void> {
   border-color: var(--danger);
   color: var(--danger);
 }
-@media (max-width: 359px) {
-  .card {
-    padding-inline: var(--space-3);
+@media (max-width: 400px) {
+  .ingredients li {
+    gap: var(--space-1);
   }
   .card.card-editing {
     padding-inline: 12px;
@@ -540,6 +543,11 @@ async function remove(): Promise<void> {
   .ghost-edit {
     padding: 0 10px;
     font-size: 0.875rem;
+  }
+}
+@media (max-width: 359px) {
+  .card {
+    padding-inline: var(--space-3);
   }
 }
 </style>
