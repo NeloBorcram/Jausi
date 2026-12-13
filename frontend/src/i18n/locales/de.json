@@ -82,7 +82,17 @@
       "title": "Rezept bearbeiten"
     },
     "privacy": {
-      "title": "Datenschutzerklärung"
+      "title": "Datenschutzerklärung",
+      "stand": "Stand {date}",
+      "glance": {
+        "title": "Auf einen Blick",
+        "rows": [
+          "Wir speichern nur deine E-Mail, deinen Vorrat und deine Rezepte.",
+          "Keine Weitergabe, kein Tracking.",
+          "Du kannst dein Konto jederzeit selbst löschen.",
+          "Studienprojekt: Alle Angaben zum Verantwortlichen sind fiktiv."
+        ]
+      }
     },
     "imprint": {
       "title": "Impressum"

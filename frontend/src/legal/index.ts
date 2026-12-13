@@ -82,7 +82,7 @@ export function renderLegal(markdown: string): string {
 
   const flush = () => {
     if (paragraph.length > 0) {
-      blocks.push(`<p>${paragraph.map(renderInline).join("<br>")}</p>`);
+      blocks.push(`<p>${paragraph.map(renderInline).join("<br>\n")}</p>`);
       paragraph = [];
     }
     if (list) {
@@ -113,4 +113,46 @@ export function renderLegal(markdown: string): string {
   }
   flush();
   return blocks.join("\n");
+}
+
+/** A legal text split into the lead-in, the "Stand" date and one entry per `##` section. */
+export interface LegalDocument {
+  /** Markdown before the first `##` section, without the "Stand:" line. */
+  preamble: string;
+  /** Date of the "Stand:" / "As of:" line at the top, if there is one. */
+  stand: string | null;
+  sections: { title: string; markdown: string }[];
+}
+
+const standLine = /^(?:Stand|As of):\s*(.+)$/;
+
+/**
+ * Splits the Markdown of a legal text at its `##` headings. A leading "Stand:" line is
+ * returned as `stand` (the page shows it as a chip); all other text is kept as is.
+ */
+export function splitLegal(markdown: string): LegalDocument {
+  const lines = markdown.split(/\r?\n/);
+  let stand: string | null = null;
+  const preamble: string[] = [];
+  const sections: { title: string; lines: string[] }[] = [];
+  for (const line of lines) {
+    const heading = /^##\s+(.+)$/.exec(line);
+    if (heading) {
+      sections.push({ title: heading[1]!.trim(), lines: [] });
+    } else if (sections.length > 0) {
+      sections[sections.length - 1]!.lines.push(line);
+    } else {
+      const match = standLine.exec(line.trim());
+      if (match && stand === null) stand = match[1]!.trim();
+      else preamble.push(line);
+    }
+  }
+  return {
+    preamble: preamble.join("\n").trim(),
+    stand,
+    sections: sections.map((s) => ({
+      title: s.title.replace(/\*\*/g, ""),
+      markdown: s.lines.join("\n").trim(),
+    })),
+  };
 }
