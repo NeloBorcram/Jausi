@@ -128,7 +128,7 @@ async function remove(): Promise<void> {
           <img :src="figure" alt="" width="58" height="58" />
         </div>
         <h1>{{ recipe.name }}</h1>
-        <p
+        <div
           v-if="hasStatus"
           class="head-pill"
           :class="{ 'head-pill-ok': allPresent }"
@@ -138,9 +138,9 @@ async function remove(): Promise<void> {
               ? t("recipes.detail.headAllPresent")
               : t("recipes.detail.headMissing", { count: missingCount })
           }}
-        </p>
+        </div>
       </header>
-      <section class="card" aria-labelledby="ingredients-title">
+      <section class="card surface" aria-labelledby="ingredients-title">
         <div class="card-head">
           <!-- Icon: shopping basket, drawn after Lucide (https://lucide.dev, ISC). -->
           <svg class="card-icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -156,9 +156,9 @@ async function remove(): Promise<void> {
             <template #default>{{ t("recipes.detail.edit") }}</template>
           </RouterLink>
         </div>
-        <p v-if="hasStatus && !allPresent" class="missing-pill">
+        <div v-if="hasStatus && !allPresent" class="missing-pill">
           {{ t("matching.missingSummary", { count: missingCount }) }}
-        </p>
+        </div>
         <ul class="ingredients">
           <li
             v-for="line in recipe.ingredients"
@@ -189,7 +189,7 @@ async function remove(): Promise<void> {
           </li>
         </ul>
       </section>
-      <section class="card" aria-labelledby="preparation-title">
+      <section class="card surface" aria-labelledby="preparation-title">
         <div class="card-head">
           <!-- Icon: utensils, drawn after Lucide (https://lucide.dev, ISC). -->
           <svg class="card-icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -310,17 +310,20 @@ async function remove(): Promise<void> {
 }
 .card-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
   min-height: 44px;
   color: var(--violet-dark);
 }
+/* The title never breaks inside the word; the button moves below it when both do not fit. */
 .card-head h2 {
-  flex: 1;
-  min-width: 0;
+  flex: 1 0 auto;
   margin: 0;
   font-size: 1.125rem;
   hyphens: none;
+  overflow-wrap: normal;
+  white-space: nowrap;
 }
 .card-icon {
   flex: none;
@@ -332,6 +335,7 @@ async function remove(): Promise<void> {
   stroke-linecap: round;
 }
 .ghost-edit {
+  margin-left: auto;
   display: inline-flex;
   flex: none;
   align-items: center;
@@ -370,10 +374,11 @@ async function remove(): Promise<void> {
    missing row reaches 8px beyond the list (shadows), so the text stays aligned with the card. */
 .ingredients li {
   display: grid;
-  grid-template-columns: 5rem minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, min(5rem, 30%)) minmax(0, 1fr) auto;
   gap: var(--space-2);
-  align-items: center;
+  align-items: baseline;
   min-height: 44px;
+  padding-block: 0.6rem;
   border-top: 1px solid var(--border);
 }
 .ingredients li.row-missing {
@@ -406,7 +411,6 @@ async function remove(): Promise<void> {
 }
 .mark-missing {
   color: var(--missing-text);
-  font-size: 0.875rem;
 }
 .steps {
   margin: 0;
@@ -449,9 +453,9 @@ async function remove(): Promise<void> {
   border-color: var(--danger);
   color: var(--danger);
 }
-@media (max-width: 359px) {
-  .card {
-    padding-inline: var(--space-3);
+@media (max-width: 400px) {
+  .ingredients li {
+    gap: var(--space-1);
   }
   .card-head h2 {
     font-size: 1rem;
@@ -462,6 +466,11 @@ async function remove(): Promise<void> {
   .ghost-edit {
     padding: 0 10px;
     font-size: 0.875rem;
+  }
+}
+@media (max-width: 359px) {
+  .card {
+    padding-inline: var(--space-3);
   }
 }
 </style>
