@@ -9,6 +9,7 @@ import {
   setOfflineStorage,
 } from "../offline/offlineCache";
 import { memoryStorage } from "../offline/testStorage";
+import { idOf } from "./testPantry";
 import { usePantry, type PantryItem } from "./usePantry";
 
 // US-01, US-02, US-03 (issues #1, #2, #3): pantry page logic against a mocked API client.
@@ -49,12 +50,6 @@ const notFound: ApiResult<never> = {
   status: 404,
   error: { code: "NOT_FOUND", fields: [] },
 };
-
-function idOf(options: unknown): number {
-  return Number(
-    (options as { params: { ingredientId: number } }).params.ingredientId,
-  );
-}
 
 function calls(method: string): unknown[][] {
   return requestMock.mock.calls.filter((call) => call[0] === method);
