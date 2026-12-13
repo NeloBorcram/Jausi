@@ -35,7 +35,7 @@ test("logo icon visible, no overlap, same height, targets >= 44 px", async ({
     ["/recipes", false],
     [detail, true],
     ["/recipes/new", true],
-    ["/account", true],
+    ["/account", false],
     ["/account/avatar", true],
   ];
   for (const width of WIDTHS) {
