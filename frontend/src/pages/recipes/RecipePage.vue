@@ -370,7 +370,7 @@ async function remove(): Promise<void> {
    missing row reaches 8px beyond the list (shadows), so the text stays aligned with the card. */
 .ingredients li {
   display: grid;
-  grid-template-columns: 64px minmax(0, 1fr) auto;
+  grid-template-columns: 5rem minmax(0, 1fr) auto;
   gap: var(--space-2);
   align-items: center;
   min-height: 44px;
@@ -460,8 +460,8 @@ async function remove(): Promise<void> {
     gap: var(--space-1);
   }
   .ghost-edit {
-    padding: 0 12px;
-    font-size: 0.9375rem;
+    padding: 0 10px;
+    font-size: 0.875rem;
   }
 }
 </style>
