@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import AppIcon from "./AppIcon.vue";
+
 defineProps<{
   modelValue: string;
   placeholder: string;
@@ -7,9 +9,133 @@ defineProps<{
   shortLabel?: string;
   longLabel?: string;
 }>();
-defineEmits<{ "update:modelValue": [value: string] }>();
+const emit = defineEmits<{
+  "update:modelValue": [value: string];
+  action: [];
+}>();
+
+function onInput(event: Event): void {
+  emit("update:modelValue", (event.target as HTMLInputElement).value);
+}
 </script>
 
 <template>
-  <div />
+  <div class="action-bar" :class="`action-bar--${variant}`">
+    <span class="action-bar__icon"><AppIcon name="search" :size="22" /></span>
+    <input
+      class="action-bar__input"
+      type="search"
+      :value="modelValue"
+      :placeholder="placeholder"
+      :aria-label="placeholder"
+      @input="onInput"
+      @keydown.enter.prevent="emit('action')"
+    />
+    <button
+      type="button"
+      class="action-bar__button"
+      :class="{ 'action-bar__button--round': variant === 'vorrat' }"
+      :aria-label="actionLabel"
+      @click="emit('action')"
+    >
+      <AppIcon name="plus" :size="20" :stroke-width="2.6" />
+      <template v-if="variant === 'rezepte'">
+        <span class="action-bar__label action-bar__label--short">{{
+          shortLabel
+        }}</span>
+        <span class="action-bar__label action-bar__label--long">{{
+          longLabel
+        }}</span>
+      </template>
+    </button>
+  </div>
 </template>
+
+<style scoped>
+.action-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 60px;
+  padding: 6px 6px 6px 16px;
+  border: 1.5px solid #7a6f82;
+  border-radius: 999px;
+  background: #fff;
+  /* prettier-ignore */
+  box-shadow: 0 2px 10px rgba(107,76,154,.14);
+}
+.action-bar:focus-within {
+  outline: 3px solid #6b4c9a;
+  outline-offset: 2px;
+}
+.action-bar__icon {
+  display: inline-flex;
+  flex: none;
+}
+.action-bar--vorrat .action-bar__icon {
+  color: #3f6b12;
+}
+.action-bar--rezepte .action-bar__icon {
+  color: #6b4c9a;
+}
+.action-bar__input {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  outline: none;
+  background: transparent;
+  font-size: 16px;
+}
+.action-bar__input::placeholder {
+  color: #6b6072;
+  opacity: 1;
+}
+.action-bar__button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 48px;
+  min-height: 48px;
+  margin: 0;
+  padding: 0 18px;
+  border: none;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #6b4c9a, #4a3270);
+  color: #fff;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+.action-bar__button:hover:not(:disabled) {
+  background: linear-gradient(135deg, #4a3270, #4a3270);
+}
+.action-bar__button--round {
+  width: 48px;
+  padding: 0;
+}
+.action-bar__label--long {
+  display: none;
+}
+@media (min-width: 480px) {
+  .action-bar__label--short {
+    display: none;
+  }
+  .action-bar__label--long {
+    display: inline;
+  }
+}
+@media (max-width: 339.98px) {
+  .action-bar__label {
+    display: none;
+  }
+  .action-bar__button {
+    width: 48px;
+    padding: 0;
+  }
+}
+</style>

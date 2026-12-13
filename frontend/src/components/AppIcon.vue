@@ -69,6 +69,7 @@ export default defineComponent({
   props: {
     name: { type: String as () => IconName, required: true },
     size: { type: Number, default: 24 },
+    strokeWidth: { type: Number, default: 2 },
   },
   setup(props) {
     return () => {
@@ -82,7 +83,7 @@ export default defineComponent({
           height: props.size,
           fill: "none",
           stroke: "currentColor",
-          "stroke-width": 2,
+          "stroke-width": props.strokeWidth,
           "stroke-linecap": "round",
           "stroke-linejoin": "round",
           "aria-hidden": "true",
