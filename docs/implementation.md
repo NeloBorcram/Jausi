@@ -94,6 +94,17 @@ CSRF nach SPA-Muster von Spring Security; das Konto liefert `CurrentAccount`.
 - Backend-Tests starten PostgreSQL per Testcontainers und brauchen ein laufendes Docker.
 - Quelle der Sitzungstabellen in `V1__schema.sql` (Migration wegen Prüfsumme unverändert): [Spring Session](https://github.com/spring-projects/spring-session/blob/main/spring-session-jdbc/src/main/resources/org/springframework/session/jdbc/schema-postgresql.sql).
 
+## Funktionen über den MVP-Umfang hinaus
+
+Der Umfang aus [requirements.md](requirements.md) und [mvp.md](mvp.md) bleibt unverändert. Vier Funktionen sind trotzdem umgesetzt und gelten als Erweiterung des Umfangs.
+
+| Funktion | Wo | Abweichung |
+| --- | --- | --- |
+| Avatar am Konto (neun Figuren) | `PUT /api/account/avatar`, [Datenmodell](datenmodell.md#entitäten) | Widerspricht „ohne Name, Bild oder Einstellungen“ in [requirements.md](requirements.md#fachliche-regeln). |
+| Synonyme für Zutaten (Suche, z. B. „Paradeiser“) | `ingredient_synonym`, `matchedSynonym` im [API-Vertrag](../api/openapi.yaml) | Ergänzt US-13; nicht in den Anforderungen. |
+| Portionen und Zubereitungszeit am Rezept | Felder `servings`, `preparationMinutes` | Nicht in den Anforderungen. |
+| Rückgängig nach dem Entfernen aus dem Vorrat | Web-App | Nicht in den Anforderungen. |
+
 ## Azure und Releases
 
 - **Infrastruktur** in Germany West Central: `infra/app/bootstrap.bicep` legt die Ressourcengruppe an. `main.bicep` beschreibt einen gemeinsamen F1-Plan (kostenlos, Standard) oder B1-Plan (optional), Staging- und Produktions-App und je eine OIDC-Identität.

@@ -66,6 +66,16 @@ Weitere personenbezogene Daten fehlen (NFR-06). Sitzungen verwaltet der Anmeldeb
 
 Der Katalog gehört keinem Konto. Das Team pflegt ihn von Hand als Startdaten des Programms in [ingredients.csv](../data/seed/ingredients.csv); Nutzer können über die API nichts daran ändern. Regeln für neue Einträge: Bezeichnung wie im österreichischen Alltag (Erdäpfel, Topfen, aber Tomate), Singular außer bei üblichem Plural, nur unterscheiden, was beim Kochen nicht austauschbar ist. Für Entwicklung und Tests liegen unter [data/test](../data/test/) 24 Rezepte, ihre Rezeptzutaten und ein Vorrat für ein Testkonto mit der ID 1, je Tabelle eine CSV-Datei mit denselben Spalten wie hier; `normalizedName` berechnet die Anwendung beim Einspielen. Eine Zutat, die in einem Vorratseintrag oder einer Rezeptzutat vorkommt, darf nicht gelöscht werden (Fremdschlüssel ohne Kaskade); ein Rezept zu löschen lässt seine Zutaten im Katalog (US-19 AK 2).
 
+**Zutatensynonym** (`IngredientSynonym`, über den MVP-Umfang hinaus, siehe [implementation.md](implementation.md#funktionen-über-den-mvp-umfang-hinaus))
+
+| Attribut | Typ | Schlüssel und Regeln |
+| --- | --- | --- |
+| ingredientId | ID | Fremdschlüssel auf Zutat |
+| language | Text | `de` oder `en` |
+| term | Text | Zusätzlicher Suchbegriff, ohne Leerzeichen am Rand, je Sprache eindeutig ohne Beachtung der Groß-/Kleinschreibung. Die Suche zeigt immer den Katalognamen. |
+
+Gepflegt in [ingredients.csv](../data/seed/ingredients.csv) wie der Katalog.
+
 **Vorratseintrag** (`PantryItem`) · FR-02, US-01–03
 
 | Attribut | Typ | Schlüssel und Regeln |
