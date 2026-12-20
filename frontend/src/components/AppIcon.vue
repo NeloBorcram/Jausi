@@ -50,7 +50,7 @@ const ICONS: Record<IconName, string[]> = {
     "M16 17l5-5-5-5",
     "M21 12H9",
   ],
-  trash: ["M4 7h16", "M9 7V4h6v3", "M6 7l1 13h10l1-13", "M10 11v5", "M14 11v5"],
+  trash: ["M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"],
   pencil: ["M4 20l1-4L16 5l3 3L8 19z", "M14 7l3 3"],
   plus: ["M12 5v14", "M5 12h14"],
   search: ["M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z", "M21 21l-4.5-4.5"],
