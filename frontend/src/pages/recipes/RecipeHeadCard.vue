@@ -278,8 +278,8 @@ defineExpose({ focusEdit: () => editButton.value?.focus() });
 .recipe-head h1 {
   margin: 0;
   color: #fff;
-  font-size: 1.5rem;
-  overflow-wrap: anywhere;
+  font-size: clamp(22px, 7vw, 30px);
+  overflow-wrap: break-word;
 }
 .recipe-head-editing h1 {
   margin-bottom: var(--space-2);
@@ -411,13 +411,5 @@ label {
   padding: 6px 10px;
   border-radius: 8px;
   background: #fff;
-}
-/* Large text on a narrow card (em of the card's own text size): smaller title, words stay whole. */
-@container (max-width: 12em) {
-  .recipe-head h1 {
-    font-size: 0.75rem;
-    overflow-wrap: break-word;
-    hyphens: manual;
-  }
 }
 </style>

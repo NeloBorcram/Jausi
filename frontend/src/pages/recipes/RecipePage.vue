@@ -400,8 +400,8 @@ async function remove(): Promise<void> {
 }
 .card-icon {
   flex: none;
-  width: 22px;
-  height: 22px;
+  width: 1.375em;
+  height: 1.375em;
   fill: none;
   stroke: currentcolor;
   stroke-width: 2;
