@@ -138,7 +138,6 @@ class AccountController {
         // BCrypt only accepts 72 bytes; longer passwords can never be correct (see Credentials).
         // No password is checked, so the attempt is not counted.
         if (password == null
-                || password.length() > MAX_PASSWORD_BYTES
                 || password.getBytes(StandardCharsets.UTF_8).length > MAX_PASSWORD_BYTES) {
             throw loginFailed();
         }

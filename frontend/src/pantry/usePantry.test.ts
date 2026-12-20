@@ -9,6 +9,7 @@ import {
   setOfflineStorage,
 } from "../offline/offlineCache";
 import { memoryStorage } from "../offline/testStorage";
+import { idOf } from "./testPantry";
 import { usePantry, type PantryItem } from "./usePantry";
 
 // US-01, US-02, US-03 (issues #1, #2, #3): pantry page logic against a mocked API client.
@@ -49,12 +50,6 @@ const notFound: ApiResult<never> = {
   status: 404,
   error: { code: "NOT_FOUND", fields: [] },
 };
-
-function idOf(options: unknown): number {
-  return Number(
-    (options as { params: { ingredientId: number } }).params.ingredientId,
-  );
-}
 
 function calls(method: string): unknown[][] {
   return requestMock.mock.calls.filter((call) => call[0] === method);
@@ -186,6 +181,26 @@ describe("pantry: adding (US-01)", () => {
     expect(pantry.items.value).toEqual([{ ingredientId: 108, name: "Reis" }]);
     expect(pantry.isEmpty.value).toBe(false);
     expect(pantry.failure.value).toBeNull();
+  });
+
+  it("AK 1: sorts the added item in the language of the interface", async () => {
+    i18n.global.locale.value = "en";
+    const compare = vi.spyOn(String.prototype, "localeCompare");
+    try {
+      stored = [REIS];
+      const pantry = usePantry();
+      await pantry.load();
+
+      await pantry.add(TOMATE);
+
+      // The fake server sorts without a language; only the pantry passes one.
+      const languages = compare.mock.calls.map((call) => call[1]);
+      expect(languages).toContain("en");
+      expect(languages).not.toContain("de");
+    } finally {
+      compare.mockRestore();
+      i18n.global.locale.value = "de";
+    }
   });
 
   it("AK 1: keeps the list alphabetical when adding", async () => {

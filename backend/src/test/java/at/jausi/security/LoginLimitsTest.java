@@ -6,13 +6,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import at.jausi.support.ApiClient;
 import at.jausi.support.ApiResponse;
 import at.jausi.support.ApiTest;
+import at.jausi.support.MutableClock;
 import at.jausi.support.TestAccount;
-import java.io.IOException;
-import java.io.UncheckedIOException;
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
@@ -41,56 +36,20 @@ class LoginLimitsTest {
     static class ControlledTime {
         @Bean
         @Primary
-        LoginThrottlingTest.MutableClock testClock() {
-            return new LoginThrottlingTest.MutableClock();
+        MutableClock testClock() {
+            return new MutableClock();
         }
     }
 
     @LocalServerPort int port;
-    @Autowired LoginThrottlingTest.MutableClock clock;
+    @Autowired MutableClock clock;
     @Autowired LoginAttempts attempts;
 
     /** One login request that claims to come from {@code clientAddress} (X-Forwarded-For). */
     private ApiResponse loginFrom(String clientAddress, String email, String password) {
-        try {
-            HttpClient http = HttpClient.newHttpClient();
-            URI base = URI.create("http://localhost:" + port);
-            HttpResponse<String> first =
-                    http.send(
-                            HttpRequest.newBuilder(base.resolve("/api/session"))
-                                    .header("Accept", "application/json")
-                                    .GET()
-                                    .build(),
-                            HttpResponse.BodyHandlers.ofString());
-            String token =
-                    first.headers().allValues("set-cookie").stream()
-                            .filter(cookie -> cookie.startsWith(ApiClient.CSRF_COOKIE + "="))
-                            .map(cookie ->
-                                    cookie.split(";")[0].substring(
-                                            ApiClient.CSRF_COOKIE.length() + 1))
-                            .findFirst()
-                            .orElseThrow();
-            HttpResponse<String> response =
-                    http.send(
-                            HttpRequest.newBuilder(base.resolve("/api/session"))
-                                    .header("Accept", "application/json")
-                                    .header("Content-Type", "application/json")
-                                    .header("Cookie", ApiClient.CSRF_COOKIE + "=" + token)
-                                    .header(ApiClient.CSRF_HEADER, token)
-                                    .header("X-Forwarded-For", clientAddress)
-                                    .POST(
-                                            HttpRequest.BodyPublishers.ofString(
-                                                    JSON.writeValueAsString(
-                                                            credentials(email, password))))
-                                    .build(),
-                            HttpResponse.BodyHandlers.ofString());
-            return new ApiResponse(response.statusCode(), response.headers(), response.body());
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            throw new IllegalStateException(e);
-        }
+        return new ApiClient(port)
+                .header("X-Forwarded-For", clientAddress)
+                .post("/api/session", credentials(email, password));
     }
 
     private static String address(int number) {

@@ -6,6 +6,7 @@ import {
   offlinePopover,
   register,
   uniqueEmail,
+  mainNav,
 } from "./helpers";
 
 // #164: the offline popover is usable with assistive technology and names the copy's time.
@@ -19,10 +20,6 @@ const EXPLANATION =
   "Offline heißt: keine Verbindung zum Server. Du kannst alles lesen, aber nichts ändern.";
 /** The date format of the former headline, e.g. "Stand: 05.12.2026, 21:45". */
 const COPY_DATE = /Stand: \d{2}\.\d{2}\.\d{4}, \d{2}:\d{2}/;
-
-function mainNav(page: Page) {
-  return page.getByRole("navigation", { name: "Hauptnavigation" });
-}
 
 function popover(page: Page) {
   return page.getByRole("note", { name: "Offline – nur lesen" });

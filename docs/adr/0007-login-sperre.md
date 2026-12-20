@@ -12,7 +12,7 @@ informiert: []
 
 Geplant war die Sperre nach fehlgeschlagenen Anmeldungen nur, wenn im Kurs Zeit bleibt; [mvp.md](../mvp.md) führte sie außerhalb des MVP. Umgesetzt wurde sie trotzdem mit [#46](https://github.com/NeloBorcram/Jausi/pull/46), ein Review fand danach eine Umgehung (behoben in [#51](https://github.com/NeloBorcram/Jausi/pull/51)). Dieser ADR hält die Abweichung vom Plan nachträglich fest.
 
-Roger entschied am 03.12.2026, die Sperre zu behalten, weil sie ein OWASP-Sicherheitsthema ist. Für den MVP gilt sie als angenommen; die Bestätigung durch das Team ist offen, Einspruch bis 07.12.2026 (T17). Nicht Teil der Entscheidung: Passwort zurücksetzen (US-25) und CAPTCHAs.
+Roger entschied am 03.12.2026, die Sperre zu behalten, weil sie ein OWASP-Sicherheitsthema ist. Das Team hat sie am 13.12.2026 ohne Einspruch bestätigt (T17). Nicht Teil der Entscheidung: Passwort zurücksetzen (US-25) und CAPTCHAs.
 
 ## Entscheidungskriterien
 
@@ -35,7 +35,7 @@ Die Sperre im Arbeitsspeicher bleibt als Sicherheitsmaßnahme im MVP:
 - 5 Fehlversuche je E-Mail-Adresse und Client-Adresse oder 20 je E-Mail-Adresse insgesamt innerhalb von 15 Minuten sperren weitere Versuche für 15 Minuten (Antwort 429).
 - Der zweite Zähler gilt, weil sich Client-Adressen fälschen lassen.
 - Roger entschied am 05.12.2026 für den MVP: Beim Konto-Löschen sperren 5 falsche Passwörter je Konto innerhalb von 15 Minuten das Löschen für 15 Minuten, unabhängig von der Login-Sperre.
-- Ist der Speicher voll, lehnt Jausi Anmeldungen für neue E-Mail-Adressen ab, bis Einträge verfallen.
+- Ist der Speicher voll, lehnt Jausi Anmeldungen für neue E-Mail-Adressen ab, bis Einträge verfallen. Auch ein einzelner Client kann ihn mit erfundenen E-Mail-Adressen füllen; das nimmt das Team für den MVP hin.
 - Die Registrierung ist ebenso begrenzt: 5 je Client-Adresse und 50 insgesamt innerhalb von 15 Minuten (Antwort 429). Auch ungültige Anfragen zählen.
 
 **Abwägung:** Wer eine fremde E-Mail-Adresse kennt, kann dieses Konto mit 20 Fehlversuchen für 15 Minuten aussperren. Die Gegenmaßnahme aus dem OWASP Cheat Sheet, Anmelden über „Passwort vergessen“ trotz Sperre, fehlt, weil US-25 nicht im MVP ist. Für ein Studienprojekt mit einer Instanz wiegt der Schutz vor dem Raten von Passwörtern schwerer.
@@ -47,7 +47,7 @@ Die Sperre im Arbeitsspeicher bleibt als Sicherheitsmaßnahme im MVP:
 
 ## Bestätigung
 
-Backend-Tests zur Login-Sperre und zur Registrierungsgrenze laut [testing.md](../testing.md); Grenzen und Antwort 429 im [API-Vertrag](../../api/openapi.yaml). Offen: Bestätigung durch das Team (T17).
+Backend-Tests zur Login-Sperre und zur Registrierungsgrenze laut [testing.md](../testing.md); Grenzen und Antwort 429 im [API-Vertrag](../../api/openapi.yaml).
 
 ## Erneute Prüfung und Referenzen
 

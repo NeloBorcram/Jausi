@@ -173,7 +173,7 @@ async function undoAndFocus(item: PantryItem): Promise<void> {
     <div
       v-if="!writesBlocked"
       role="status"
-      :class="lastRemoved ? 'undo-bar' : 'undo-idle'"
+      :class="lastRemoved ? 'undo-bar' : 'undo-idle visually-hidden'"
     >
       <template v-if="lastRemoved">
         <span>{{ t("pantry.removed", { name: lastRemoved.name }) }}</span>
@@ -244,13 +244,6 @@ async function undoAndFocus(item: PantryItem): Promise<void> {
   margin: var(--space-1);
   padding: 0;
   border-color: var(--border-strong);
-}
-.undo-idle {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
 }
 .undo-dock {
   position: sticky;

@@ -1,26 +1,17 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { addIngredient, register, uniqueEmail, headerBack } from "./helpers";
+import {
+  addIngredient,
+  register,
+  uniqueEmail,
+  headerBack,
+  createRecipe,
+} from "./helpers";
 
 // UX package "matching": archive cards with a status badge, filter toggle,
 // inline missing marks on the recipe page. Matching logic itself is covered
 // in src/matching; these tests prove the visible result.
 
 const MIN_TARGET_PX = 44;
-
-async function createRecipe(
-  page: Page,
-  name: string,
-  ingredients: string[],
-): Promise<void> {
-  await page.goto("/recipes/new");
-  await page.getByLabel("Name", { exact: true }).fill(name);
-  for (const ingredient of ingredients) await addIngredient(page, ingredient);
-  await page
-    .getByRole("textbox", { name: "Zubereitung", exact: true })
-    .fill("Kochen.");
-  await page.getByRole("button", { name: "Speichern" }).click();
-  await expect(page.getByRole("heading", { name, level: 1 })).toBeVisible();
-}
 
 async function fillPantry(page: Page, ingredients: string[]): Promise<void> {
   for (const ingredient of ingredients) await addIngredient(page, ingredient);
@@ -229,7 +220,7 @@ test("recipe: missing ingredients are marked inline, not listed twice", async ({
   await expect(
     row("Paprika").getByText("fehlt", { exact: true }),
   ).toBeVisible();
-  await expect(row("Reis").getByText("✓ da", { exact: true })).toBeVisible();
+  await expect(row("Reis").getByText("✓", { exact: true })).toBeVisible();
   await expect(row("Reis").getByText("fehlt")).toHaveCount(0);
 });
 
@@ -240,11 +231,14 @@ test("recipe: with everything at hand the summary says so and no row is marked m
   await page.goto("/recipes");
   await page.getByRole("link", { name: "Tomatenreis", exact: true }).click();
   await expect(
-    page.getByText("Alles da – Mengen nicht geprüft", { exact: true }),
+    page.locator("[data-testid='recipe-head']").getByText("alles da"),
   ).toBeVisible();
   await expect(page.getByText("fehlt")).toHaveCount(0);
   await expect(
-    page.getByRole("listitem").filter({ hasText: "Tomate" }).getByText("✓ da"),
+    page
+      .getByRole("listitem")
+      .filter({ hasText: "Tomate" })
+      .getByText("✓", { exact: true }),
   ).toBeVisible();
 });
 
@@ -258,7 +252,7 @@ test("recipe: back link, 'Bearbeiten' as action, separated destructive 'Löschen
   await expect(headerBack(page, "Rezepte")).toBeVisible();
 
   const edit = page
-    .getByRole("link", { name: "Bearbeiten" })
+    .getByRole("link", { name: "Zutaten bearbeiten" })
     .or(page.getByRole("button", { name: "Bearbeiten" }));
   const remove = page.getByRole("button", { name: "Löschen" });
   await expect(edit).toBeVisible();

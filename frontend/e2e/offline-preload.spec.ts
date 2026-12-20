@@ -5,17 +5,12 @@ import {
   PASSWORD,
   register,
   uniqueEmail,
+  xsrf,
+  waitForServiceWorker,
 } from "./helpers";
 
 // #171: after login the copy of archive and pantry is written in the background,
 // without the user opening the archive or the pantry first.
-
-async function xsrf(page: Page): Promise<Record<string, string>> {
-  const cookie = (await page.context().cookies()).find(
-    (c) => c.name === "XSRF-TOKEN",
-  );
-  return cookie ? { "X-XSRF-TOKEN": decodeURIComponent(cookie.value) } : {};
-}
 
 async function ingredientId(page: Page, name: string): Promise<number> {
   const response = await page.request.get(
@@ -60,18 +55,6 @@ async function fillThroughApi(page: Page): Promise<void> {
     },
   });
   expect(post.ok(), "POST /recipes").toBe(true);
-}
-
-async function waitForServiceWorker(page: Page): Promise<void> {
-  await page.evaluate(() => navigator.serviceWorker.ready);
-  if (await page.evaluate(() => navigator.serviceWorker.controller === null)) {
-    await page.reload();
-  }
-  await expect
-    .poll(() =>
-      page.evaluate(() => navigator.serviceWorker.controller !== null),
-    )
-    .toBe(true);
 }
 
 test("#171: archive, recipe detail and pantry are readable offline without opening them after login", async ({
@@ -211,7 +194,7 @@ test("#171: an edited recipe name is in the copy without reopening the archive",
   await prepareWithCopy(page, ["Tomatenreis"]);
 
   await page.getByRole("link", { name: "Tomatenreis" }).click();
-  await page.getByRole("link", { name: "Bearbeiten" }).click();
+  await page.getByRole("link", { name: "Zutaten bearbeiten" }).click();
   await page
     .getByLabel("Name", { exact: true })
     .fill("Tomatenreis mit Kräutern");

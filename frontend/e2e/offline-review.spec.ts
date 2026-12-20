@@ -14,6 +14,7 @@ import {
   PASSWORD,
   register,
   uniqueEmail,
+  mainNav,
 } from "./helpers";
 
 // US-30, UX review of the offline behaviour (findings P1 to P5) and its rework.
@@ -32,10 +33,6 @@ const dropped = (route: Route) => route.abort("failed");
 const proxy = (status: number) => (route: Route) =>
   route.fulfill({ status, body: "<html>Proxy error</html>" });
 const badGateway = proxy(502);
-
-function mainNav(page: Page) {
-  return page.getByRole("navigation", { name: "Hauptnavigation" });
-}
 
 for (const [form, path, button, message] of [
   ["login", "/login", "Anmelden", NOT_LOGGED_IN],
@@ -128,7 +125,7 @@ for (const [width, height] of [
       const save = page.getByRole("button", { name: "Speichern" });
       if (mode === "edit") {
         await save.click();
-        await page.getByRole("link", { name: "Bearbeiten" }).click();
+        await page.getByRole("link", { name: "Zutaten bearbeiten" }).click();
         await page
           .getByRole("textbox", { name: "Zubereitung", exact: true })
           .fill("Lange kochen.");

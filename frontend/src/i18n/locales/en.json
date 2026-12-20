@@ -82,15 +82,26 @@
       "title": "Edit recipe"
     },
     "privacy": {
-      "title": "Privacy policy"
+      "title": "Privacy policy",
+      "glance": {
+        "title": "At a glance",
+        "rows": [
+          "We only store your email, your pantry and your recipes.",
+          "No sharing, no tracking.",
+          "You can delete your account yourself at any time."
+        ]
+      }
     },
     "imprint": {
-      "title": "Legal notice"
+      "title": "Imprint"
     },
     "notFound": {
       "title": "Page not found",
       "text": "This address does not exist in Jausi.",
       "toPantry": "Go to pantry"
+    },
+    "legal": {
+      "stand": "As of {date}"
     }
   },
   "ingredients": {
@@ -238,7 +249,12 @@
       "backLabel": "Back to Recipes",
       "backRecipeLabel": "Back to recipe",
       "backRecipe": "Recipe",
-      "ingredientPresent": "✓ have it",
+      "editIngredients": "Edit ingredients",
+      "editPreparation": "Edit preparation",
+      "headMissing": "{count} missing | {count} missing",
+      "headAllPresent": "all there",
+      "inPantry": "in pantry",
+      "ingredientPresent": "✓",
       "ingredientMissing": "missing",
       "notFound": "Recipe not found",
       "notFoundText": "This recipe does not exist (anymore).",
@@ -255,7 +271,6 @@
     "filterFullyMatching": "Only recipes with all ingredients",
     "noFullMatch": "No recipes with all ingredients",
     "allPresent": "All ingredients there – quantities not checked",
-    "allPresentSummary": "Have everything – quantities not checked",
     "missingSummary": "{count} ingredient missing | {count} ingredients missing",
     "allThere": "have everything",
     "allThereBadge": "can cook",
@@ -286,7 +301,8 @@
       "NOT_IN_CATALOG": "Ingredient not in the catalog",
       "OUT_OF_RANGE": "Value out of the allowed range",
       "WRONG_PASSWORD": "Wrong password",
-      "ALREADY_EXISTS": "Already exists."
+      "ALREADY_EXISTS": "Already exists.",
+      "INVALID": "Invalid value"
     },
     "field": {
       "email": "Email address",

@@ -8,6 +8,7 @@ import {
   PASSWORD,
   register,
   uniqueEmail,
+  mainNav,
 } from "./helpers";
 
 // US-30: the compact offline badge in the header (UX findings B6, B7, B9).
@@ -19,10 +20,6 @@ const ACCOUNT_REASON =
   "Offline: Avatar ändern und Konto löschen sind gerade nicht möglich.";
 /** The date format of the former headline, e.g. "Stand: 03.12.2026, 08:15". */
 const COPY_DATE = /Stand: \d{2}\.\d{2}\.\d{4}, \d{2}:\d{2}/;
-
-function mainNav(page: Page) {
-  return page.getByRole("navigation", { name: "Hauptnavigation" });
-}
 
 async function expectNoHorizontalScroll(page: Page): Promise<void> {
   expect(
@@ -192,7 +189,7 @@ test("greyed-out save and delete buttons say why", async ({
     page.getByRole("heading", { name: "Reisgericht", level: 1 }),
   ).toBeVisible();
 
-  await page.getByRole("link", { name: "Bearbeiten" }).click();
+  await page.getByRole("link", { name: "Zutaten bearbeiten" }).click();
   await expect(save).toBeEnabled();
   await context.setOffline(true);
   await expect(save).toBeDisabled();

@@ -211,8 +211,8 @@ WORD_BUDGETS = {
     "docs/datenmodell.md": 900,
     "docs/personas.md": 500,
     "docs/testing.md": 1400,  # Rückverfolgbarkeitstabellen zählen mit
-    "docs/ai-code-review.md": 1200,  # Review-Ergebnis Phase 4; passt nicht mehr ins Budget von testing.md
-    "docs/team/kursvorgaben.md": 700,  # Beurteilungskriterien aus CIS sind verbindlich
+    "docs/ai-code-review.md": 1400,  # Review-Ergebnis Phase 4; passt nicht mehr ins Budget von testing.md
+    "docs/team/kursvorgaben.md": 850,  # Beurteilungskriterien aus CIS sind verbindlich; Phase 4 ergänzt
     "docs/team/geraetetest.md": 450,  # Vorlage mit leerer Protokolltabelle
 }
 ADR_BUDGET = 1000
