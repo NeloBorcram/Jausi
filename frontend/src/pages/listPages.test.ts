@@ -15,8 +15,9 @@ describe("pantry page", () => {
     expect(pantrySfc).toContain("broc.webp");
     expect(pantrySfc).toContain("<ActionBar");
   });
-  it("has no basket/trash icon per row", () => {
-    expect(pantrySfc).not.toContain("TrashIcon");
+  it("has no basket tile per row (only the remove button)", () => {
+    expect(pantrySfc).not.toContain("basket");
+    expect(pantrySfc).toContain("TrashIcon");
   });
 });
 
@@ -38,7 +39,12 @@ describe("archive page", () => {
 
 describe("texts", () => {
   const get = (o: unknown, path: string) =>
-    path.split(".").reduce((x: any, k) => x?.[k], o);
+    path
+      .split(".")
+      .reduce<unknown>(
+        (x, k) => (x as Record<string, unknown> | undefined)?.[k],
+        o,
+      );
   it.each([
     "pantry.subtitle",
     "pantry.addButton",
@@ -73,7 +79,7 @@ describe("ActionBar extras", () => {
       createSSRApp({
         render: () =>
           h(
-            ActionBar,
+            ActionBar as never,
             {
               placeholder: "p",
               actionLabel: "act",

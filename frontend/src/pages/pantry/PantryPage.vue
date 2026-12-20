@@ -10,6 +10,9 @@ import {
 } from "vue";
 import { useI18n } from "vue-i18n";
 import OfflineHint from "../../offline/OfflineHint.vue";
+import ActionBar from "../../components/ActionBar.vue";
+import HeroCard from "../../components/HeroCard.vue";
+import brocImage from "../../assets/avatars/broc.webp";
 import IngredientInput from "../../components/IngredientInput.vue";
 import TrashIcon from "../../components/TrashIcon.vue";
 import WriteAlert from "../../components/WriteAlert.vue";
@@ -104,16 +107,36 @@ async function undoAndFocus(item: PantryItem): Promise<void> {
 </script>
 
 <template>
-  <h1>{{ t("pages.pantry.title") }}</h1>
+  <HeroCard tone="green" variant="list">
+    <template #title>{{ t("pages.pantry.title") }}</template>
+    <template #subtitle>{{ t("pantry.subtitle") }}</template>
+    <template v-if="items.length" #chip>{{
+      t("pantry.count", items.length)
+    }}</template>
+    <template #medallion>
+      <img :src="brocImage" alt="" width="62" height="62" />
+    </template>
+  </HeroCard>
   <!-- Hidden, not removed, while offline: it keeps what was typed. -->
-  <IngredientInput
+  <ActionBar
     v-show="!writesBlocked"
-    ref="addField"
-    class="pantry-add"
+    class="pantry-bar"
+    variant="vorrat"
+    model-value=""
     :placeholder="t('pantry.add')"
-    :refusal="alreadyThere"
-    :save="save"
-  />
+    :action-label="t('pantry.addButton')"
+    @action="addField?.submit()"
+  >
+    <template #field>
+      <IngredientInput
+        ref="addField"
+        class="pantry-add"
+        :placeholder="t('pantry.add')"
+        :refusal="alreadyThere"
+        :save="save"
+      />
+    </template>
+  </ActionBar>
   <OfflineHint v-if="writesBlocked">
     {{ t("offline.writeBlocked") }}
   </OfflineHint>
@@ -131,7 +154,6 @@ async function undoAndFocus(item: PantryItem): Promise<void> {
     <p v-if="!writesBlocked">{{ t("pantry.emptyAdd") }}</p>
   </template>
   <template v-else-if="items.length">
-    <p class="pantry-count">{{ t("pantry.count", items.length) }}</p>
     <div ref="list" role="group" :aria-label="t('pantry.list')">
       <template v-for="group in groups" :key="group.letter">
         <h2 :id="`${headingId}-${group.letter}`" class="pantry-letter">
@@ -139,7 +161,7 @@ async function undoAndFocus(item: PantryItem): Promise<void> {
         </h2>
         <ul
           :aria-labelledby="`${headingId}-${group.letter}`"
-          class="pantry-rows surface"
+          class="pantry-rows"
         >
           <li
             v-for="item in group.items"
@@ -186,6 +208,44 @@ async function undoAndFocus(item: PantryItem): Promise<void> {
 </template>
 
 <style scoped>
+.pantry-bar {
+  margin: 14px 0;
+}
+.pantry-add {
+  flex: 1;
+  min-width: 0;
+}
+.pantry-add :deep(input) {
+  width: 100%;
+  min-height: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  outline: none;
+  background: transparent;
+  font-size: 16px;
+}
+.pantry-add :deep(input::placeholder) {
+  color: #6b6072;
+  opacity: 1;
+}
+/* Suggestions and messages open under the bar, not inside the pill. */
+.pantry-add :deep(.ingredient-suggestions) {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  left: 0;
+  z-index: 5;
+  box-shadow: 0 8px 24px rgba(74, 52, 112, 0.2);
+}
+.pantry-add :deep(.ingredient-input > p) {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 16px;
+  right: 16px;
+  z-index: 4;
+  margin: 0;
+}
 /* The field is named by a label for screen readers; sighted users see the placeholder. */
 .pantry-add :deep(label) {
   position: absolute;
@@ -201,28 +261,39 @@ async function undoAndFocus(item: PantryItem): Promise<void> {
   color: var(--text-muted);
 }
 .pantry-letter {
-  margin: var(--space-3) 0 var(--space-1);
-  color: var(--violet);
-  font-size: 0.85rem;
+  margin: 14px 0 6px;
+  color: #3f6b12;
+  font-size: 15px;
+  font-weight: 800;
 }
 .pantry-rows {
+  display: grid;
+  gap: 8px;
   margin: 0;
   padding: 0;
   list-style: none;
+  background: none;
+  border: none;
+  box-shadow: none;
 }
 .pantry-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 44px;
+  min-height: 64px;
   padding-left: var(--space-3);
+  border: 1px solid #e3ecd5;
+  border-radius: 16px;
+  background: #fff;
+  /* prettier-ignore */
+  box-shadow: 0 4px 12px rgba(63,107,18,.09);
+  font-size: 17px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
 }
 /* Rows without a remove button (offline) need the right inset the button would otherwise provide. */
 .pantry-row:not(:has(> button)) {
   padding-right: var(--space-3);
-}
-.pantry-row + .pantry-row {
-  border-top: 1px solid var(--border);
 }
 .pantry-row span {
   min-width: 0;
@@ -241,9 +312,18 @@ async function undoAndFocus(item: PantryItem): Promise<void> {
   justify-content: center;
   width: 44px;
   height: 44px;
-  margin: var(--space-1);
+  margin: var(--space-1) 10px var(--space-1) var(--space-1);
   padding: 0;
-  border-color: var(--border-strong);
+  border: none;
+  border-radius: 12px;
+  background: #f1e9f7;
+  color: #6b4c9a;
+}
+@media (min-width: 720px) {
+  .pantry-rows {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
 }
 .undo-dock {
   position: sticky;

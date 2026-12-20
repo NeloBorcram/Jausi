@@ -8,6 +8,8 @@ defineProps<{
   variant: "vorrat" | "rezepte";
   shortLabel?: string;
   longLabel?: string;
+  /** Name of the clear button; it shows only while the field has text. */
+  clearLabel?: string;
 }>();
 const emit = defineEmits<{
   "update:modelValue": [value: string];
@@ -22,15 +24,26 @@ function onInput(event: Event): void {
 <template>
   <div class="action-bar" :class="`action-bar--${variant}`">
     <span class="action-bar__icon"><AppIcon name="search" :size="22" /></span>
-    <input
-      class="action-bar__input"
-      type="search"
-      :value="modelValue"
-      :placeholder="placeholder"
-      :aria-label="placeholder"
-      @input="onInput"
-      @keydown.enter.prevent="emit('action')"
-    />
+    <slot name="field">
+      <input
+        class="action-bar__input"
+        type="search"
+        :value="modelValue"
+        :placeholder="placeholder"
+        :aria-label="placeholder"
+        @input="onInput"
+        @keydown.enter.prevent="emit('action')"
+      />
+    </slot>
+    <button
+      v-if="clearLabel && modelValue"
+      type="button"
+      class="action-bar__clear"
+      :aria-label="clearLabel"
+      @click="emit('update:modelValue', '')"
+    >
+      <AppIcon name="x" :size="20" />
+    </button>
     <button
       type="button"
       class="action-bar__button"
@@ -53,6 +66,7 @@ function onInput(event: Event): void {
 
 <style scoped>
 .action-bar {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -95,6 +109,21 @@ function onInput(event: Event): void {
 .action-bar input.action-bar__input::placeholder {
   color: #6b6072;
   opacity: 1;
+}
+.action-bar__clear {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 12px;
+  background: #f1e9f7;
+  color: #4a3270;
+  cursor: pointer;
 }
 .action-bar__button {
   display: inline-flex;

@@ -193,16 +193,18 @@
     "list": "Zutaten im Vorrat",
     "remove": "{name} entfernen",
     "alreadyThere": "{name} ist schon im Vorrat",
-    "add": "+ Zutat hinzufügen …",
+    "add": "Zutat hinzufügen …",
     "count": "{count} Zutat | {count} Zutaten",
     "removed": "{name} entfernt",
-    "undo": "Rückgängig"
+    "undo": "Rückgängig",
+    "subtitle": "Das hast du zu Hause.",
+    "addButton": "Zutat hinzufügen"
   },
   "recipes": {
     "archive": {
       "empty": "Noch keine Rezepte",
       "createTip": "Tippe auf „Rezept anlegen“, um dein erstes Rezept zu speichern.",
-      "create": "+ Rezept anlegen",
+      "create": "Rezept anlegen",
       "ingredientCount": "{count} Zutat | {count} Zutaten",
       "missingList": "Es fehlt: {names}",
       "missingMore": "+{count}",
@@ -211,7 +213,18 @@
       "filterFull": "Alles da ({count})",
       "filterFullNoCount": "Alles da",
       "clearFilter": "Filter aufheben",
-      "loading": "Wird geladen …"
+      "loading": "Wird geladen …",
+      "subtitle": "Was kochen wir heute?",
+      "count": "{count} Rezept | {count} Rezepte",
+      "searchPlaceholder": "Rezept suchen …",
+      "createShort": "Neu",
+      "clearSearch": "Suche löschen",
+      "results": "{count} Treffer für „{query}“ | {count} Treffer für „{query}“",
+      "noMatchTitle": "Kein Rezept gefunden.",
+      "noMatchFor": "Zu „{query}“ gibt es kein Rezept.",
+      "resetSearch": "Suche zurücksetzen",
+      "filterAllName": "Alle",
+      "filterFullName": "Alles da"
     },
     "form": {
       "sectionBasics": "Grunddaten",

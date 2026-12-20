@@ -193,16 +193,18 @@
     "list": "Ingredients in your pantry",
     "remove": "Remove {name}",
     "alreadyThere": "{name} is already in your pantry",
-    "add": "+ Add ingredient …",
+    "add": "Add ingredient …",
     "count": "{count} ingredient | {count} ingredients",
     "removed": "{name} removed",
-    "undo": "Undo"
+    "undo": "Undo",
+    "subtitle": "Here is what you have at home.",
+    "addButton": "Add ingredient"
   },
   "recipes": {
     "archive": {
       "empty": "No recipes yet",
       "createTip": "Tap “Add recipe” to save your first recipe.",
-      "create": "+ Add recipe",
+      "create": "Add recipe",
       "ingredientCount": "{count} ingredient | {count} ingredients",
       "missingList": "Missing: {names}",
       "missingMore": "+{count}",
@@ -211,7 +213,18 @@
       "filterFull": "Can cook ({count})",
       "filterFullNoCount": "Can cook",
       "clearFilter": "Clear filter",
-      "loading": "Loading …"
+      "loading": "Loading …",
+      "subtitle": "What shall we cook today?",
+      "count": "{count} recipe | {count} recipes",
+      "searchPlaceholder": "Search recipes …",
+      "createShort": "New",
+      "clearSearch": "Clear search",
+      "results": "{count} result for “{query}” | {count} results for “{query}”",
+      "noMatchTitle": "No recipe found.",
+      "noMatchFor": "No recipe matches “{query}”.",
+      "resetSearch": "Reset search",
+      "filterAllName": "All",
+      "filterFullName": "Can cook"
     },
     "form": {
       "sectionBasics": "Basics",
