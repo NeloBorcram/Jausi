@@ -97,7 +97,8 @@ paths:
       summary: Choose the avatar of the logged-in account
       description: >-
         Always changes the account of the session; the body cannot name another account.
-        null means the initial instead of a figure.
+        null means the initial instead of a figure. A value that is not an Avatar is VALIDATION on
+        field avatar (INVALID); a missing field is REQUIRED.
       requestBody:
         required: true
         content:
@@ -527,7 +528,7 @@ components:
                   field: { type: string }
                   reason:
                     type: string
-                    enum: [REQUIRED, INVALID_EMAIL, INVALID_CHARACTERS, TOO_SHORT, TOO_LONG, TOO_MANY, DUPLICATE, NOT_IN_CATALOG, OUT_OF_RANGE, WRONG_PASSWORD, ALREADY_EXISTS]
+                    enum: [REQUIRED, INVALID_EMAIL, INVALID_CHARACTERS, TOO_SHORT, TOO_LONG, TOO_MANY, DUPLICATE, NOT_IN_CATALOG, OUT_OF_RANGE, WRONG_PASSWORD, ALREADY_EXISTS, INVALID]
       example:
         error:
           code: VALIDATION

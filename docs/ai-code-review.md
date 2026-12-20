@@ -77,6 +77,34 @@ Schwere: hoch, mittel, niedrig.
 | D6 | Sitzungsprüfung im Rezeptformular mit vier verzahnten Zuständen | `useRecipeForm.ts:90`, `:222`, `:293` | echt | mittel | Schwer nachvollziehbar; ein eigenes Composable mit Zustandsdiagramm würde helfen. | [#185](https://github.com/NeloBorcram/Jausi/issues/185) |
 | D7 | Eigener CSV-Parser und Markdown-Renderer statt Bibliothek | `TestDataLoader.java`, `legal/index.ts:78` | irrelevant | – | Klein, getestet; spart Abhängigkeiten nach den Regeln in AGENTS.md. | bewusst akzeptiert |
 
+### 6. Zweiter Durchgang Backend (13.12.2026)
+
+| Fund | Bewertung | Folge |
+| --- | --- | --- |
+| Voller Speicher der Login-Sperre durch einen einzelnen Client | irrelevant | bewusst akzeptiert, [ADR-0007](adr/0007-login-sperre.md) |
+| Grund `INVALID` beim Avatar fehlte im Vertrag | echt, niedrig | behoben in `openapi.yaml` |
+| Avatar-Liste dreifach gepflegt | echt, niedrig | `AccountAvatarsTest` prüft sie gegeneinander |
+| Ungenutzte Methode `suggest(String)` | echt, niedrig | entfernt |
+| Katalog nicht zwischengespeichert, Konto-Abfrage je Anfrage | irrelevant | Datenmenge zu klein |
+| BCrypt innerhalb der Transaktion bei der Registrierung | irrelevant | kurze Blockade, kein Fehler |
+| Login-Sperre aufwendig zu warten | irrelevant | bewusst akzeptiert; Tests sichern sie |
+
+### 7. Durchgang Duplikate (13.12.2026)
+
+Geprüft wurden Backend, Frontend, Tests, `scripts/` und `infra/`; zuerst nur lesend, danach bereinigt. Der Durchgang ersetzt nicht die Checkliste oben, sondern vertieft Punkt 5.
+
+| Fund | Bewertung | Folge |
+| --- | --- | --- |
+| Konstanten und Rundung der Wartezeit doppelt in Login-Sperre und Registrierungsgrenze | echt, niedrig | gemeinsame Klasse `RateLimits` |
+| Vorrat laden mit Offline-Kopie in drei Stellen | echt, niedrig | `loadPantry()` |
+| Vier Backend-Tests bauten HTTP-Anfragen von Hand, obwohl `ApiClient` den Header kann | echt, niedrig | ersetzt, `MutableClock` nach `support/` |
+| E2E-Helfer (`xsrf`, `createRecipe`, `mainNav`, `waitForServiceWorker`) in bis zu neun Specs kopiert | echt, niedrig | nach `helpers.ts` |
+| Formular-Limits als feste Zahlen in den Vorlagen; `FIGURES.name` ungenutzt; Visually-hidden-CSS mehrfach | echt, niedrig | Konstanten, Feld entfernt, globale Klasse |
+| Sortierung je Schicht anders (Datenbank, Java-Collator, `localeCompare`); der Vorrat sortierte nach dem Hinzufügen fest deutsch | echt, niedrig | Vorrat behoben; Rest akzeptiert, weil Rezeptnamen freier Text sind und die Unterschiede klein bleiben |
+| Gleiche Texte unter mehreren i18n-Schlüsseln; Login- und Registrierungsseite ähnlich | irrelevant | bewusst akzeptiert |
+
+Tests wurden dabei nicht abgeschwächt: Verschoben wurden nur Hilfsfunktionen, die Prüfungen blieben gleich.
+
 ## Zusammenfassung
 
 | Bewertung | Anzahl |
