@@ -1,11 +1,13 @@
 package at.jausi.security;
 
+import static at.jausi.security.RateLimits.SWEEP_INTERVAL;
+import static at.jausi.security.RateLimits.WINDOW;
+
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
-import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayDeque;
 import java.util.Deque;
@@ -34,11 +36,6 @@ import org.springframework.web.servlet.HandlerInterceptor;
  */
 @Component
 public class RegistrationLimit implements HandlerInterceptor {
-    static final Duration WINDOW = Duration.ofMinutes(15);
-    private static final Duration SWEEP_INTERVAL = Duration.ofMinutes(1);
-
-    /** Longest textual form of an IP address. */
-    private static final int MAX_ADDRESS_LENGTH = 45;
 
     private static final byte[] BODY =
             "{\"error\":{\"code\":\"TOO_MANY_ATTEMPTS\",\"message\":\"Too many attempts.\"}}"
@@ -95,11 +92,7 @@ public class RegistrationLimit implements HandlerInterceptor {
         Instant now = clock.instant();
         Instant cutoff = now.minus(WINDOW);
         sweepIfDue(now, cutoff);
-        String key =
-                clientAddress == null
-                        ? ""
-                        : clientAddress.substring(
-                                0, Math.min(clientAddress.length(), MAX_ADDRESS_LENGTH));
+        String key = RateLimits.clientAddress(clientAddress);
         Deque<Instant> client = perClient.get(key);
         if (client != null) {
             dropOlderThan(client, cutoff);
@@ -133,7 +126,7 @@ public class RegistrationLimit implements HandlerInterceptor {
 
     private static long secondsUntilFree(Deque<Instant> times, Instant now) {
         Instant free = times.peekFirst().plus(WINDOW);
-        return Math.max(1, (Duration.between(now, free).toMillis() + 999) / 1000);
+        return RateLimits.secondsUntil(now, free);
     }
 
     private void sweepIfDue(Instant now, Instant cutoff) {

@@ -5,6 +5,7 @@ import {
   setOfflineStorage,
 } from "../offline/offlineCache";
 import { memoryStorage } from "../offline/testStorage";
+import { idOf, names } from "./testPantry";
 import { usePantry, type PantryItem } from "./usePantry";
 
 // US-03 AK 2 + undo bar: removal stays immediate (no confirmation); afterwards the removed item
@@ -30,16 +31,9 @@ let stored: Ingredient[];
 let failPut: ApiResult<never> | null;
 const offline: ApiResult<never> = { ok: false, kind: "offline" };
 
-function idOf(options: unknown): number {
-  return Number(
-    (options as { params: { ingredientId: number } }).params.ingredientId,
-  );
-}
 function calls(method: string): unknown[][] {
   return requestMock.mock.calls.filter((call) => call[0] === method);
 }
-const names = (p: { items: { value: PantryItem[] } }) =>
-  p.items.value.map((i) => i.name);
 
 beforeEach(() => {
   vi.useFakeTimers();

@@ -25,8 +25,11 @@ import type { Ingredient } from "../components/useIngredientSuggestions";
 import { toFailure, type Failure } from "./failure";
 import type { Recipe, RecipeInput } from "./types";
 
-/** Most ingredients one recipe may have (api/openapi.yaml, maxItems). */
+/** Limits of the recipe form; the server enforces the same ones (api/openapi.yaml, RecipeInput). */
 export const MAX_INGREDIENTS = 50;
+export const MAX_NAME_LENGTH = 100;
+export const MAX_INSTRUCTIONS_LENGTH = 10_000;
+export const MAX_QUANTITY_LENGTH = 50;
 
 export type FormLine = {
   ingredientId: number;

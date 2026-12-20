@@ -5,6 +5,7 @@ import {
   setOfflineStorage,
 } from "../offline/offlineCache";
 import { memoryStorage } from "../offline/testStorage";
+import { idOf, names } from "./testPantry";
 import { usePantry, type PantryItem } from "./usePantry";
 
 // The undo restores exactly the item whose message the user saw when clicking, even when a later
@@ -31,17 +32,10 @@ let stored: Ingredient[];
 let held: Map<number, () => void>;
 let holdIds: Set<number>;
 
-function idOf(options: unknown): number {
-  return Number(
-    (options as { params: { ingredientId: number } }).params.ingredientId,
-  );
-}
 const putIds = () =>
   requestMock.mock.calls
     .filter((call) => call[0] === "put")
     .map((call) => idOf(call[2]));
-const names = (p: { items: { value: PantryItem[] } }) =>
-  p.items.value.map((i) => i.name);
 
 beforeEach(() => {
   vi.useFakeTimers();

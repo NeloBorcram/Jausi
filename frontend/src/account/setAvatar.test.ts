@@ -1,6 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { request, type ApiResult } from "../api/client";
 import { FIGURES, figureSrc } from "./avatars";
+import spec from "../../../api/openapi.yaml?raw";
+import de from "../i18n/locales/de.json";
+import en from "../i18n/locales/en.json";
 import { resetSession, setKnownEmailStore, useSession } from "./useSession";
 
 // #174: the avatar shows at once, is kept on the device and is taken back when saving fails.
@@ -119,6 +122,20 @@ describe("the avatar of the session", () => {
 });
 
 describe("figures", () => {
+  it("match the avatar enum of the API and have names in both languages", () => {
+    const enumLine = /Avatar:[^\n]*\n[^\n]*\n\s*enum: \[([^\]]*)\]/.exec(spec)!;
+    const codes = enumLine[1]!
+      .split(",")
+      .map((code) => code.trim())
+      .filter((code) => code !== "null");
+    expect(FIGURES.map((f) => f.code).sort()).toEqual([...codes].sort());
+    for (const f of FIGURES) {
+      for (const messages of [de, en]) {
+        expect(messages.avatar.figures).toHaveProperty(f.code);
+      }
+    }
+  });
+
   it("are nine with distinct codes and pictures", () => {
     expect(FIGURES).toHaveLength(9);
     expect(new Set(FIGURES.map((f) => f.code)).size).toBe(9);

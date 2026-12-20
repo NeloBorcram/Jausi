@@ -1,23 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
-import { addIngredient, register, uniqueEmail } from "./helpers";
+import { addIngredient, register, uniqueEmail, createRecipe } from "./helpers";
 import de from "../src/i18n/locales/de.json" with { type: "json" };
 
 const NO_FULL_MATCH = de.matching.noFullMatch;
-
-async function createRecipe(
-  page: Page,
-  name: string,
-  ingredients: string[],
-): Promise<void> {
-  await page.goto("/recipes/new");
-  await page.getByLabel("Name", { exact: true }).fill(name);
-  for (const ingredient of ingredients) await addIngredient(page, ingredient);
-  await page
-    .getByRole("textbox", { name: "Zubereitung", exact: true })
-    .fill("Kochen.");
-  await page.getByRole("button", { name: "Speichern" }).click();
-  await expect(page.getByRole("heading", { name, level: 1 })).toBeVisible();
-}
 
 async function fillPantry(page: Page, ingredients: string[]): Promise<void> {
   for (const ingredient of ingredients) await addIngredient(page, ingredient);
