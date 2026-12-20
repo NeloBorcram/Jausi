@@ -1,3 +1,5 @@
+Stand: 03.12.2026
+
 **Hinweis: Alle Angaben zu Betreiber, Anschrift und Kontakt sind fiktiv.** Jausi ist ein Studienprojekt, keine echte Firma. Vor einem öffentlichen Betrieb werden die Angaben durch echte ersetzt.
 
 ## Medieninhaber und Betreiber
@@ -21,5 +23,3 @@ Rezepte und Vorräte geben Nutzerinnen und Nutzer selbst ein; für diese Inhalte
 ## Datenschutz
 
 Welche Daten Jausi speichert, steht in der Datenschutzerklärung. Du erreichst sie über den Link „Datenschutz“ unten auf jeder Seite.
-
-Stand: 03.12.2026

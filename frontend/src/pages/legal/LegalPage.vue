@@ -71,8 +71,8 @@ function keepOpen(event: Event): void {
       <div class="legal-hero-inner">
         <div class="legal-hero-text">
           <h1>{{ t(`pages.${kind}.title`) }}</h1>
-          <span v-if="kind === 'privacy' && doc.stand" class="legal-stand">{{
-            t("pages.privacy.stand", { date: doc.stand })
+          <span v-if="doc.stand" class="legal-stand">{{
+            t("pages.legal.stand", { date: doc.stand })
           }}</span>
         </div>
         <div class="legal-medallion">

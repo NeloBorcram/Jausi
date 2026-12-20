@@ -1,3 +1,5 @@
+As of: 03.12.2026
+
 **Note: All details on the operator, address and contact are fictitious.** Jausi is a student project, not a real company. Before any public operation, the details will be replaced with real ones.
 
 ## Media owner and operator
@@ -21,5 +23,3 @@ Users enter recipes and pantries themselves; we accept no liability for this con
 ## Data protection
 
 The privacy policy describes which data Jausi stores. You can reach it via the “Privacy” link at the bottom of every page.
-
-As of: 03.12.2026

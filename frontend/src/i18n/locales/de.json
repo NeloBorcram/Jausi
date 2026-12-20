@@ -83,7 +83,6 @@
     },
     "privacy": {
       "title": "Datenschutzerklärung",
-      "stand": "Stand {date}",
       "glance": {
         "title": "Auf einen Blick",
         "rows": [
@@ -100,6 +99,9 @@
       "title": "Seite nicht gefunden",
       "text": "Diese Adresse gibt es in Jausi nicht.",
       "toPantry": "Zum Vorrat"
+    },
+    "legal": {
+      "stand": "Stand {date}"
     }
   },
   "ingredients": {
