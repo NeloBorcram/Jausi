@@ -65,34 +65,38 @@ Für schnelle Frontend-Arbeit zwei Terminals nutzen:
 | Java-Fehler | `JAVA_HOME` auf ein JDK setzen |
 | Windows: Start bricht mit „Unable to establish loopback connection“ ab | Ordner `C:\tmp\jdk-uds` anlegen und `$env:JAVA_TOOL_OPTIONS = '-Djdk.net.unixdomain.tmpdir=C:\tmp\jdk-uds'` setzen |
 | Datenbank lehnt das Passwort ab | Das Volume behält das erste Passwort; `docker compose --profile database down -v`, dann neu starten |
-| Port 8080 belegt | alten Server beenden oder `--server.port=8081` an den JAR-Start hängen (dann auch den Vite-Proxy anpassen) |
-
-CI nutzt `.nvmrc` (`.node-version` hat denselben Wert) und JDK 21.
+| Port 8080 belegt | alten Server beenden oder `--server.port=8081` an den JAR-Start hängen |
 
 ### Frontend mit Mock-Server
 
 Ohne Backend: in `frontend/` `npm run dev:mock` starten (Windows `npm.cmd`). Prism liefert Testdaten aus `api/openapi.yaml` auf Port 4010, Vite leitet `/api` dorthin. `Ctrl+C` beendet beide.
 
-Texte der Oberfläche stehen in `frontend/src/i18n/locales/`, Deutsch in `de.json`. Ein Test prüft, dass jeder verwendete Schlüssel und Fehlercode eine deutsche Übersetzung hat.
-
 ## Struktur und Abhängigkeiten
 
 | Teil | Inhalt |
 | --- | --- |
-| `frontend/` | Vue 3.5.46, TypeScript 5.9.3, Vite, vue-router, vue-i18n; Typen aus dem API-Vertrag mit openapi-typescript, Mock mit Prism. TypeScript 7 war mit vue-tsc nicht kompatibel. |
+| `frontend/` | Vue 3.5.46, TypeScript 5.9.3, Vite, vue-router, vue-i18n; Typen aus dem API-Vertrag mit openapi-typescript, Mock mit Prism. |
 | `backend/` | Java-21-Ziel, Spring Boot 4.2.0, Starter: MVC, Security (Sitzung, CSRF), Actuator (nur Health), Validation; Data JPA, Flyway, Session JDBC mit PostgreSQL; Testcontainers. |
 | Prüfwerkzeuge | Prettier, ESLint, Spotless, Vitest, JUnit mit JaCoCo, Playwright mit axe-core ([testing.md](testing.md)). |
 | `compose.yml` | PostgreSQL-Container für die Entwicklung (`dev`). |
 
-CSRF nach SPA-Muster von Spring Security; das Konto liefert `CurrentAccount`.
-
 ## Datenbank
 
 - Das JAR braucht PostgreSQL. Der Modus `dev` (`application-dev.yml`) verbindet mit der Compose-Datenbank, sonst gilt `SPRING_DATASOURCE_*`.
-- `TestDataLoader` lädt `data/test/` nur mit `dev`, einmalig beim Start; das Testkonto ist gesperrt. Der Pfad wird im Repository-Stamm und in `backend/` gefunden.
+- `TestDataLoader` lädt `data/test/` nur mit `dev`, einmalig beim Start; das Testkonto ist gesperrt.
 - Flyway legt Schema und Zutatenkatalog an; `scripts/generate-ingredient-catalog.py` erzeugt die Katalog-Migrationen aus `data/seed/ingredients.csv`.
+- Migrationen versionieren wir per Zeitstempel (`V202612131000__name`); kleinere Versionen scheitern.
 - Backend-Tests starten PostgreSQL per Testcontainers und brauchen ein laufendes Docker.
 - Quelle der Sitzungstabellen in `V1__schema.sql` (Migration wegen Prüfsumme unverändert): [Spring Session](https://github.com/spring-projects/spring-session/blob/main/spring-session-jdbc/src/main/resources/org/springframework/session/jdbc/schema-postgresql.sql).
+
+## Funktionen über den MVP-Umfang hinaus
+
+Umgesetzt, aber weder in [requirements.md](requirements.md) noch in [mvp.md](mvp.md) genannt:
+
+- Portionen und Zubereitungszeit am Rezept.
+- Rückgängig nach dem Entfernen aus dem Vorrat.
+
+Der Avatar am Konto (`PUT /api/account/avatar`) steht in [mvp.md](mvp.md), widerspricht aber „ohne Name, Bild oder Einstellungen“ in [requirements.md](requirements.md#fachliche-regeln).
 
 ## Azure und Releases
 

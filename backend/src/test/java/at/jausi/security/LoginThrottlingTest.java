@@ -6,12 +6,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import at.jausi.support.ApiClient;
 import at.jausi.support.ApiResponse;
 import at.jausi.support.ApiTest;
+import at.jausi.support.MutableClock;
 import at.jausi.support.TestAccount;
-import java.time.Clock;
 import java.time.Duration;
-import java.time.Instant;
-import java.time.ZoneId;
-import java.time.ZoneOffset;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.TestConfiguration;
@@ -35,30 +32,6 @@ class LoginThrottlingTest {
         @Primary
         MutableClock testClock() {
             return new MutableClock();
-        }
-    }
-
-    /** A clock that only moves when a test advances it. */
-    static final class MutableClock extends Clock {
-        private volatile Instant now = Instant.parse("2026-12-03T10:00:00Z");
-
-        void advance(Duration duration) {
-            now = now.plus(duration);
-        }
-
-        @Override
-        public ZoneId getZone() {
-            return ZoneOffset.UTC;
-        }
-
-        @Override
-        public Clock withZone(ZoneId zone) {
-            return this;
-        }
-
-        @Override
-        public Instant instant() {
-            return now;
         }
     }
 

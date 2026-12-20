@@ -7,6 +7,7 @@ import {
   offlinePopover,
   register,
   uniqueEmail,
+  xsrf,
 } from "./helpers";
 
 // Permanently pinned app shell: the header is always sticky at the top, the signed-out
@@ -16,13 +17,6 @@ const PHONE = { width: 360, height: 740 };
 const DESKTOP = { width: 1280, height: 800 };
 const TOLERANCE = 0.5;
 const MIN_TARGET_PX = 44;
-
-async function xsrf(page: Page): Promise<Record<string, string>> {
-  const cookie = (await page.context().cookies()).find(
-    (c) => c.name === "XSRF-TOKEN",
-  );
-  return cookie ? { "X-XSRF-TOKEN": decodeURIComponent(cookie.value) } : {};
-}
 
 /** Puts many catalog ingredients into the pantry through the API, so the page scrolls. */
 async function fillPantry(page: Page, count = 40): Promise<void> {
@@ -235,14 +229,17 @@ async function tabThrough(page: Page, label: string): Promise<void> {
       const result = await focusedBounds(page);
       if (result.skipped) continue;
       const where = `${label}, ${key} #${i + 1}, ${result.description}`;
+      // WCAG 2.4.11: not hidden behind the bars. A control taller than a touch target (a
+      // textarea) may reach under a bar; the browser does not scroll a partly visible one.
+      // So at least one touch target of it, or all of it if it is smaller, must be visible.
+      const height = result.rect.bottom - result.rect.top;
+      const visible =
+        Math.min(result.rect.bottom, result.bounds.bottom) -
+        Math.max(result.rect.top, result.bounds.top);
       expect(
-        result.rect.top,
-        `${where}: top hidden behind header`,
-      ).toBeGreaterThanOrEqual(result.bounds.top - TOLERANCE);
-      expect(
-        result.rect.bottom,
-        `${where}: bottom hidden behind bar or footer`,
-      ).toBeLessThanOrEqual(result.bounds.bottom + TOLERANCE);
+        visible,
+        `${where}: hidden behind header, bar or footer`,
+      ).toBeGreaterThanOrEqual(Math.min(height, 44) - TOLERANCE);
     }
   }
 }

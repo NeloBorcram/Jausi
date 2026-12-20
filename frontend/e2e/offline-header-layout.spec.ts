@@ -1,5 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
-import { offlineBadge, offlinePopover, register, uniqueEmail } from "./helpers";
+import {
+  offlineBadge,
+  offlinePopover,
+  register,
+  uniqueEmail,
+  mainNav,
+} from "./helpers";
 
 // #160: the main navigation keeps its place when the offline badge appears.
 // #159: the explanation is a popover at the badge, not part of the header flow.
@@ -7,10 +13,6 @@ import { offlineBadge, offlinePopover, register, uniqueEmail } from "./helpers";
 const EXPLANATION =
   "Offline heißt: keine Verbindung zum Server. Du kannst alles lesen, aber nichts ändern.";
 const WIDTHS = [1280, 360];
-
-function mainNav(page: Page) {
-  return page.getByRole("navigation", { name: "Hauptnavigation" });
-}
 
 async function navBoxes(page: Page) {
   const out: { x: number; width: number }[] = [];

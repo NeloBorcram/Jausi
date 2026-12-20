@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { register, uniqueEmail } from "./helpers";
+import { register, uniqueEmail, xsrf } from "./helpers";
 
 // Issue #210: the archive lists numbers in recipe names by value ("Rezept 2" before "Rezept 10")
 // and umlauts next to their base letter, in German and English.
@@ -20,13 +20,6 @@ const EXPECTED = [
   "Rezept 10",
   "Zwetschkenknödel",
 ];
-
-async function xsrf(page: Page): Promise<Record<string, string>> {
-  const cookie = (await page.context().cookies()).find(
-    (c) => c.name === "XSRF-TOKEN",
-  );
-  return cookie ? { "X-XSRF-TOKEN": decodeURIComponent(cookie.value) } : {};
-}
 
 async function prepare(page: Page): Promise<void> {
   await register(page, uniqueEmail());

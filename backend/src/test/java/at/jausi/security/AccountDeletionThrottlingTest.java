@@ -8,13 +8,8 @@ import static org.mockito.ArgumentMatchers.anyString;
 import at.jausi.support.ApiClient;
 import at.jausi.support.ApiResponse;
 import at.jausi.support.ApiTest;
+import at.jausi.support.MutableClock;
 import at.jausi.support.TestAccount;
-import java.io.IOException;
-import java.io.UncheckedIOException;
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
@@ -24,7 +19,6 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
-import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -51,13 +45,13 @@ class AccountDeletionThrottlingTest {
     static class ControlledTime {
         @Bean
         @Primary
-        LoginThrottlingTest.MutableClock testClock() {
-            return new LoginThrottlingTest.MutableClock();
+        MutableClock testClock() {
+            return new MutableClock();
         }
     }
 
     @LocalServerPort int port;
-    @Autowired LoginThrottlingTest.MutableClock clock;
+    @Autowired MutableClock clock;
     @MockitoSpyBean PasswordEncoder passwordEncoder;
 
     private static ApiResponse delete(TestAccount account, String password) {
@@ -293,38 +287,9 @@ class AccountDeletionThrottlingTest {
      * DELETE /api/account with the account's session, claiming to come from {@code clientAddress}.
      */
     private ApiResponse deleteFrom(String clientAddress, TestAccount account, String password) {
-        String token = account.client().csrfToken();
-        String cookies =
-                account.client().cookies().entrySet().stream()
-                        .map(cookie -> cookie.getKey() + "=" + cookie.getValue())
-                        .collect(Collectors.joining("; "));
-        try {
-            HttpResponse<String> response =
-                    HttpClient.newHttpClient()
-                            .send(
-                                    HttpRequest.newBuilder(
-                                                    URI.create(
-                                                            "http://localhost:"
-                                                                    + port
-                                                                    + "/api/account"))
-                                            .header("Accept", "application/json")
-                                            .header("Content-Type", "application/json")
-                                            .header("Cookie", cookies)
-                                            .header(ApiClient.CSRF_HEADER, token)
-                                            .header("X-Forwarded-For", clientAddress)
-                                            .method(
-                                                    "DELETE",
-                                                    HttpRequest.BodyPublishers.ofString(
-                                                            JSON.writeValueAsString(
-                                                                    Map.of("password", password))))
-                                            .build(),
-                                    HttpResponse.BodyHandlers.ofString());
-            return new ApiResponse(response.statusCode(), response.headers(), response.body());
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            throw new IllegalStateException(e);
-        }
+        return account.client()
+                .copy()
+                .header("X-Forwarded-For", clientAddress)
+                .delete("/api/account", Map.of("password", password));
     }
 }

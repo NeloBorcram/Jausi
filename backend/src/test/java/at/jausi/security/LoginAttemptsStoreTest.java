@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import at.jausi.support.ApiClient;
 import at.jausi.support.ApiResponse;
 import at.jausi.support.ApiTest;
+import at.jausi.support.MutableClock;
 import at.jausi.support.TestAccount;
 import java.time.Duration;
 import org.junit.jupiter.api.Test;
@@ -28,13 +29,13 @@ class LoginAttemptsStoreTest {
     static class ControlledTime {
         @Bean
         @Primary
-        LoginThrottlingTest.MutableClock testClock() {
-            return new LoginThrottlingTest.MutableClock();
+        MutableClock testClock() {
+            return new MutableClock();
         }
     }
 
     @LocalServerPort int port;
-    @Autowired LoginThrottlingTest.MutableClock clock;
+    @Autowired MutableClock clock;
 
     @Test
     void fullStoreRefusesUntrackedEmailUntilEntriesExpire() {

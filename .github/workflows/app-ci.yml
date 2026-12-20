@@ -1,7 +1,7 @@
 name: App CI
 on:
   pull_request:
-    branches: [main, develop]
+    branches: [main, develop, branding]
   push:
     branches: [main]
 permissions:
@@ -106,7 +106,7 @@ jobs:
           cp -r frontend/dist/. backend/target/classes/static/
           cd backend
           chmod +x mvnw
-          ./mvnw -B -q -DskipTests -Dspotless.check.skip=true package
+          ./mvnw -B -q -DskipTests package
           nohup java -jar target/jausi-0.0.1-SNAPSHOT.jar > ../app.log 2>&1 &
           for i in $(seq 1 60); do
             curl -fs http://localhost:8080/actuator/health > /dev/null && exit 0
