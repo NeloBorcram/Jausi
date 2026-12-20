@@ -471,3 +471,46 @@ export async function openEditPage(page: Page): Promise<void> {
   const url = new URL(page.url());
   await page.goto(`${url.pathname.replace(/\/$/, "")}/edit`);
 }
+
+/** The XSRF header for requests made with page.request, from the cookie of the signed-in page. */
+export async function xsrf(page: Page): Promise<Record<string, string>> {
+  const cookie = (await page.context().cookies()).find(
+    (c) => c.name === "XSRF-TOKEN",
+  );
+  return cookie ? { "X-XSRF-TOKEN": decodeURIComponent(cookie.value) } : {};
+}
+
+/** Waits until the service worker controls the page (reloads once if it does not yet). */
+export async function waitForServiceWorker(page: Page): Promise<void> {
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  if (await page.evaluate(() => navigator.serviceWorker.controller === null)) {
+    await page.reload();
+  }
+  await expect
+    .poll(() =>
+      page.evaluate(() => navigator.serviceWorker.controller !== null),
+    )
+    .toBe(true);
+}
+
+/** The main navigation of the header (German UI). */
+export function mainNav(page: Page) {
+  return page.getByRole("navigation", { name: "Hauptnavigation" });
+}
+
+/** Creates a recipe through the form and returns its path; the user must be signed in. */
+export async function createRecipe(
+  page: Page,
+  name: string,
+  ingredients: string[],
+): Promise<string> {
+  await page.goto("/recipes/new");
+  await page.getByLabel("Name", { exact: true }).fill(name);
+  for (const ingredient of ingredients) await addIngredient(page, ingredient);
+  await page
+    .getByRole("textbox", { name: "Zubereitung", exact: true })
+    .fill("Kochen.");
+  await page.getByRole("button", { name: "Speichern" }).click();
+  await expect(page.getByRole("heading", { name, level: 1 })).toBeVisible();
+  return new URL(page.url()).pathname;
+}

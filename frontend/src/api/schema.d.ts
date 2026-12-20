@@ -119,7 +119,7 @@ export interface paths {
     get?: never;
     /**
      * Choose the avatar of the logged-in account
-     * @description Always changes the account of the session; the body cannot name another account. null means the initial instead of a figure.
+     * @description Always changes the account of the session; the body cannot name another account. null means the initial instead of a figure. A value that is not an Avatar is VALIDATION on field avatar (INVALID); a missing field is REQUIRED.
      */
     put: {
       parameters: {
@@ -787,7 +787,8 @@ export interface components {
             | "NOT_IN_CATALOG"
             | "OUT_OF_RANGE"
             | "WRONG_PASSWORD"
-            | "ALREADY_EXISTS";
+            | "ALREADY_EXISTS"
+            | "INVALID";
         }[];
       };
     };

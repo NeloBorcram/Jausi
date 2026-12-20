@@ -8,6 +8,7 @@ import {
   register,
   uniqueEmail,
   openEditPage,
+  mainNav,
 } from "./helpers";
 
 // US-30: a failed write leaves a message at the place of the action. It stays after the
@@ -52,10 +53,6 @@ async function reconnected(page: Page): Promise<void> {
 async function expectMessage(page: Page, text: string): Promise<void> {
   await expect(page.getByRole("alert")).toHaveText([text]);
   await expect(page.getByRole("alert")).toBeInViewport();
-}
-
-function mainNav(page: Page) {
-  return page.getByRole("navigation", { name: "Hauptnavigation" });
 }
 
 function pantryRows(page: Page) {

@@ -2,6 +2,7 @@ package at.jausi.security;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import at.jausi.support.MutableClock;
 import java.time.Duration;
 import org.junit.jupiter.api.Test;
 
@@ -16,7 +17,7 @@ class LoginAttemptsFloodTest {
 
     @Test
     void refusalsForUntrackedEmailsStayCheapWhenTheStoreIsFull() {
-        LoginThrottlingTest.MutableClock clock = new LoginThrottlingTest.MutableClock();
+        MutableClock clock = new MutableClock();
         LoginAttempts attempts = new LoginAttempts(clock, CAPACITY);
         for (int i = 0; i < CAPACITY; i++) {
             assertThat(attempts.tryAcquire("tracked" + i + "@example.org", "203.0.113.1")).isZero();

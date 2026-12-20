@@ -7,36 +7,11 @@ import {
   PASSWORD,
   register,
   uniqueEmail,
+  waitForServiceWorker,
+  createRecipe,
 } from "./helpers";
 
-async function createRecipe(
-  page: Page,
-  name: string,
-  ingredients: string[],
-): Promise<void> {
-  await page.goto("/recipes/new");
-  await page.getByLabel("Name", { exact: true }).fill(name);
-  for (const ingredient of ingredients) await addIngredient(page, ingredient);
-  await page
-    .getByRole("textbox", { name: "Zubereitung", exact: true })
-    .fill("Kochen.");
-  await page.getByRole("button", { name: "Speichern" }).click();
-  await expect(page.getByRole("heading", { name, level: 1 })).toBeVisible();
-}
-
 /** Waits until the service worker controls the page, reloading once if needed. */
-async function waitForServiceWorker(page: Page): Promise<void> {
-  await page.evaluate(() => navigator.serviceWorker.ready);
-  if (await page.evaluate(() => navigator.serviceWorker.controller === null)) {
-    await page.reload();
-  }
-  await expect
-    .poll(() =>
-      page.evaluate(() => navigator.serviceWorker.controller !== null),
-    )
-    .toBe(true);
-}
-
 /** Registers, fills pantry (Reis, Tomate) and archive (Tomatenreis, Eierreis) and warms the copy. */
 async function prepareOnline(page: Page): Promise<void> {
   await register(page, uniqueEmail());

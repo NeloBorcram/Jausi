@@ -27,26 +27,13 @@ public class IngredientCatalog {
     }
 
     /**
-     * Ingredient suggestions (US-13): all ingredients whose name contains the text or one of whose
-     * synonyms (#197) starts with it or has a word starting with it, ignoring case, ranked by the
-     * best matching term as exact term, term starting with the text, a later word starting with it,
-     * any other match; each tier in alphabetical order by name. Each ingredient appears once under
-     * its catalog name. Names, synonyms, search and order follow the language. A missing or blank
-     * text returns the whole catalog.
-     */
-    @Transactional(readOnly = true)
-    public List<Ingredient> suggest(String text) {
-        return suggest(text, Language.current());
-    }
-
-    /**
      * A suggestion; {@code matchedSynonym} is set only when the ingredient was found through a
      * synonym and its catalog name does not contain the text: the best ranked synonym (ties: first
      * in seed order), else null.
      */
     public record Suggestion(Ingredient ingredient, String matchedSynonym) {}
 
-    /** Like {@link #suggest(String)}, with the matched synonym per result. */
+    /** Like {@link #suggest(String, Language)}, with the matched synonym per result. */
     @Transactional(readOnly = true)
     public List<Suggestion> suggestWithHints(String text) {
         Language language = Language.current();
@@ -78,7 +65,14 @@ public class IngredientCatalog {
         return best;
     }
 
-    /** Suggestions for the text in the given language; see {@link #suggest(String)}. */
+    /**
+     * Ingredient suggestions (US-13): all ingredients whose name contains the text or one of whose
+     * synonyms (#197) starts with it or has a word starting with it, ignoring case, ranked by the
+     * best matching term as exact term, term starting with the text, a later word starting with it,
+     * any other match; each tier in alphabetical order by name. Each ingredient appears once under
+     * its catalog name. Names, synonyms, search and order follow the language. A missing or blank
+     * text returns the whole catalog.
+     */
     @Transactional(readOnly = true)
     public List<Ingredient> suggest(String text, Language language) {
         boolean all = text == null || text.isBlank();
