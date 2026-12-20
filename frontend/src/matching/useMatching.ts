@@ -2,11 +2,10 @@ import { computed, ref, type Ref } from "vue";
 import { request } from "../api/client";
 import {
   isUnreachable,
-  readPantry,
   readRecipes,
-  savePantry,
   saveRecipes,
 } from "../offline/offlineCache";
+import { loadPantry } from "../pantry/loadPantry";
 import type { Failure } from "../recipes/failure";
 import { failed, loadRecipe, type Loaded } from "../recipes/loadRecipe";
 import { i18n } from "../i18n";
@@ -54,19 +53,11 @@ export type RecipeMatching = {
 };
 
 /** Loads the pantry as a set of ingredient IDs; offline from the local copy (US-30). */
-async function loadPantry(): Promise<Loaded<Set<number>>> {
-  const result = await request("get", "/pantry");
-  if (result.ok) {
-    savePantry(result.data, new Date());
-    return { data: ids(result.data), savedAt: null, failure: null };
-  }
-  const copy = isUnreachable(result) ? readPantry() : null;
-  if (copy === null) return failed(result);
-  return { data: ids(copy.data), savedAt: copy.savedAt, failure: null };
-}
-
-function ids(items: { ingredientId: number }[]): Set<number> {
-  return new Set(items.map((item) => item.ingredientId));
+async function loadPantryIds(): Promise<Loaded<Set<number>>> {
+  const loaded = await loadPantry();
+  if (loaded.failure) return loaded;
+  const ids = new Set(loaded.data.map((item) => item.ingredientId));
+  return { data: ids, savedAt: loaded.savedAt, failure: null };
 }
 
 /** Loads the archive; offline from the local copy (US-30). */
@@ -145,7 +136,10 @@ export function useArchiveMatching(): ArchiveMatching {
 
   async function load(): Promise<void> {
     loading.value = true;
-    const [recipes, pantry] = await Promise.all([loadRecipes(), loadPantry()]);
+    const [recipes, pantry] = await Promise.all([
+      loadRecipes(),
+      loadPantryIds(),
+    ]);
     if (recipes.failure) {
       failure.value = recipes.failure;
     } else {
@@ -182,7 +176,7 @@ export function useRecipeMatching(id: number): RecipeMatching {
   async function load(source?: Promise<Loaded<Recipe>>): Promise<void> {
     const [recipe, pantry] = await Promise.all([
       source ?? loadRecipe(id),
-      loadPantry(),
+      loadPantryIds(),
     ]);
     if (recipe.failure) {
       failure.value = recipe.failure;

@@ -7,10 +7,6 @@ import at.jausi.support.ApiClient;
 import at.jausi.support.ApiResponse;
 import at.jausi.support.ApiTest;
 import at.jausi.support.TestAccount;
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -39,29 +35,10 @@ class LoginEntryBoundsTest {
     }
 
     /** One login request with the given X-Forwarded-For header. */
-    private ApiResponse loginFrom(String forwardedFor, String email, String password)
-            throws Exception {
-        String token = new ApiClient(port).csrfToken();
-        HttpResponse<String> response =
-                HttpClient.newHttpClient()
-                        .send(
-                                HttpRequest.newBuilder(
-                                                URI.create(
-                                                        "http://localhost:"
-                                                                + port
-                                                                + "/api/session"))
-                                        .header("Accept", "application/json")
-                                        .header("Content-Type", "application/json")
-                                        .header("Cookie", ApiClient.CSRF_COOKIE + "=" + token)
-                                        .header(ApiClient.CSRF_HEADER, token)
-                                        .header("X-Forwarded-For", forwardedFor)
-                                        .POST(
-                                                HttpRequest.BodyPublishers.ofString(
-                                                        JSON.writeValueAsString(
-                                                                credentials(email, password))))
-                                        .build(),
-                                HttpResponse.BodyHandlers.ofString());
-        return new ApiResponse(response.statusCode(), response.headers(), response.body());
+    private ApiResponse loginFrom(String forwardedFor, String email, String password) {
+        return new ApiClient(port)
+                .header("X-Forwarded-For", forwardedFor)
+                .post("/api/session", credentials(email, password));
     }
 
     /** Keys of every map held by the login lock. */

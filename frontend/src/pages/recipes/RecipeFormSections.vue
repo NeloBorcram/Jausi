@@ -2,7 +2,11 @@
 import { ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { request } from "../../api/client";
-import type { RecipeForm } from "../../recipes/useRecipeForm";
+import {
+  MAX_INSTRUCTIONS_LENGTH,
+  MAX_NAME_LENGTH,
+  type RecipeForm,
+} from "../../recipes/useRecipeForm";
 import RecipeIngredients from "./RecipeIngredients.vue";
 
 /**
@@ -47,7 +51,7 @@ defineExpose({
         id="recipe-name"
         v-model="name"
         type="text"
-        maxlength="100"
+        :maxlength="MAX_NAME_LENGTH"
         :aria-invalid="form.errorFor('name') ? 'true' : undefined"
         :aria-describedby="
           form.errorFor('name') ? 'recipe-name-error' : undefined
@@ -89,7 +93,7 @@ defineExpose({
         id="recipe-instructions"
         v-model="instructions"
         rows="8"
-        maxlength="10000"
+        :maxlength="MAX_INSTRUCTIONS_LENGTH"
         :aria-invalid="form.errorFor('instructions') ? 'true' : undefined"
         :aria-describedby="
           form.errorFor('instructions')

@@ -7,6 +7,7 @@ import {
   offlinePopover,
   register,
   uniqueEmail,
+  xsrf,
 } from "./helpers";
 
 // Permanently pinned app shell: the header is always sticky at the top, the signed-out
@@ -16,13 +17,6 @@ const PHONE = { width: 360, height: 740 };
 const DESKTOP = { width: 1280, height: 800 };
 const TOLERANCE = 0.5;
 const MIN_TARGET_PX = 44;
-
-async function xsrf(page: Page): Promise<Record<string, string>> {
-  const cookie = (await page.context().cookies()).find(
-    (c) => c.name === "XSRF-TOKEN",
-  );
-  return cookie ? { "X-XSRF-TOKEN": decodeURIComponent(cookie.value) } : {};
-}
 
 /** Puts many catalog ingredients into the pantry through the API, so the page scrolls. */
 async function fillPantry(page: Page, count = 40): Promise<void> {

@@ -1,5 +1,8 @@
 package at.jausi.security;
 
+import static at.jausi.security.RateLimits.SWEEP_INTERVAL;
+import static at.jausi.security.RateLimits.WINDOW;
+
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -29,8 +32,8 @@ import org.springframework.stereotype.Component;
  * per-client map is full, only the per-e-mail counter applies to new clients. A full per-account
  * deletion map does not track further accounts. When the per-e-mail map is full, logins for e-mails
  * that are not tracked yet are refused (fail closed) until entries expire. Callers must pass
- * e-mails of at most 254 characters; client addresses are cut to {@value #MAX_ADDRESS_LENGTH}
- * characters. Together this bounds the key size.
+ * e-mails of at most 254 characters; client addresses are cut to 45 characters (see {@link
+ * RateLimits}) characters. Together this bounds the key size.
  */
 @Component
 public class LoginAttempts {
@@ -38,12 +41,6 @@ public class LoginAttempts {
     static final int MAX_PER_EMAIL = 20;
     static final int MAX_PER_DELETION = 5;
     static final int DEFAULT_MAX_ENTRIES = 100_000;
-
-    /** Longest textual form of an IP address. */
-    private static final int MAX_ADDRESS_LENGTH = 45;
-
-    static final Duration WINDOW = Duration.ofMinutes(15);
-    private static final Duration SWEEP_INTERVAL = Duration.ofMinutes(1);
 
     /** While the per-e-mail store is full, it is swept at most this often. */
     private static final Duration FULL_SWEEP_INTERVAL = Duration.ofSeconds(1);
@@ -142,9 +139,7 @@ public class LoginAttempts {
     }
 
     private static String clientKey(String email, String clientIp) {
-        return email
-                + '\n'
-                + clientIp.substring(0, Math.min(clientIp.length(), MAX_ADDRESS_LENGTH));
+        return email + '\n' + RateLimits.clientAddress(clientIp);
     }
 
     /** Number of stored throttle entries (for tests). */
@@ -244,14 +239,14 @@ public class LoginAttempts {
         if (first == null) {
             return 1;
         }
-        return Math.max(1, (Duration.between(now, first).toMillis() + 999) / 1000);
+        return RateLimits.secondsUntil(now, first);
     }
 
     private static long remaining(Entry entry, Instant now) {
         if (entry == null || entry.blockedUntil == null || !now.isBefore(entry.blockedUntil)) {
             return 0;
         }
-        return Math.max(1, (Duration.between(now, entry.blockedUntil).toMillis() + 999) / 1000);
+        return RateLimits.secondsUntil(now, entry.blockedUntil);
     }
 
     /** Drops expired entries, at most once per interval; each removal is atomic per key. */

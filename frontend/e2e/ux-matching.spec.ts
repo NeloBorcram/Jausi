@@ -1,26 +1,17 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { addIngredient, register, uniqueEmail, headerBack } from "./helpers";
+import {
+  addIngredient,
+  register,
+  uniqueEmail,
+  headerBack,
+  createRecipe,
+} from "./helpers";
 
 // UX package "matching": archive cards with a status badge, filter toggle,
 // inline missing marks on the recipe page. Matching logic itself is covered
 // in src/matching; these tests prove the visible result.
 
 const MIN_TARGET_PX = 44;
-
-async function createRecipe(
-  page: Page,
-  name: string,
-  ingredients: string[],
-): Promise<void> {
-  await page.goto("/recipes/new");
-  await page.getByLabel("Name", { exact: true }).fill(name);
-  for (const ingredient of ingredients) await addIngredient(page, ingredient);
-  await page
-    .getByRole("textbox", { name: "Zubereitung", exact: true })
-    .fill("Kochen.");
-  await page.getByRole("button", { name: "Speichern" }).click();
-  await expect(page.getByRole("heading", { name, level: 1 })).toBeVisible();
-}
 
 async function fillPantry(page: Page, ingredients: string[]): Promise<void> {
   for (const ingredient of ingredients) await addIngredient(page, ingredient);
