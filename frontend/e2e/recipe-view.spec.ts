@@ -53,6 +53,18 @@ async function box(target: Locator) {
   return b!;
 }
 
+/** Edit buttons are quiet icon buttons: 44x44 px, pencil svg, named only by aria-label. */
+async function expectIconButton(edit: Locator): Promise<void> {
+  await expect(edit).toBeVisible();
+  const b = await box(edit);
+  expect(b.width, "icon button width").toBeGreaterThanOrEqual(MIN_TARGET_PX);
+  expect(b.height, "icon button height").toBeGreaterThanOrEqual(MIN_TARGET_PX);
+  expect(b.width, "icon button is square").toBeCloseTo(b.height, 0);
+  await expect(edit.locator("svg[aria-hidden='true']")).toHaveCount(1);
+  await expect(edit).toHaveText("");
+  await expect(edit).toHaveAttribute("aria-label", /(bearbeiten|Edit )/);
+}
+
 test("order: head card, ingredients, preparation, delete at the bottom", async ({
   page,
 }) => {
@@ -70,7 +82,7 @@ test("order: head card, ingredients, preparation, delete at the bottom", async (
   expect(preparation.y).toBeLessThan(remove.y);
 });
 
-test("head card: name white on a violet gradient, 16 px radius, status pill, decorative figure", async ({
+test("head card: name white on a violet gradient, 16 px radius, status pill, no mascot", async ({
   page,
 }) => {
   await prepare(page);
@@ -94,19 +106,8 @@ test("head card: name white on a violet gradient, 16 px radius, status pill, dec
   // No data for servings and minutes: no chips.
   await expect(head.getByText(/Portion|Min\./)).toHaveCount(0);
 
-  const figure = head.locator("img[alt='']");
-  await expect(figure).toHaveCount(1);
-  const f = await box(figure);
-  const h = await box(head);
-  expect(f.x + f.width / 2, "figure sits right").toBeGreaterThan(
-    h.x + h.width / 2,
-  );
-  expect(f.y, "figure at the top").toBeLessThan(h.y + h.height / 2);
-  const title = await box(head.getByRole("heading", { level: 1 }));
-  expect(
-    title.x + title.width,
-    "name does not run under the figure",
-  ).toBeLessThanOrEqual(f.x + 1);
+  // No mascot on the recipe page: the head card has no image at all.
+  await expect(head.locator("img, figure, .recipe-figure")).toHaveCount(0);
 });
 
 test("head card: everything at hand shows 'alles da', no missing pill", async ({
@@ -122,7 +123,7 @@ test("head card: everything at hand shows 'alles da', no missing pill", async ({
   await expect(rows(page).getByText("✓", { exact: true })).toHaveCount(1);
 });
 
-test("ingredients card: header with icon, title and ghost 'Bearbeiten', pill, rows", async ({
+test("ingredients card: header with icon, title and icon button, pill, rows", async ({
   page,
 }) => {
   await prepare(page);
@@ -133,12 +134,7 @@ test("ingredients card: header with icon, title and ghost 'Bearbeiten', pill, ro
   ).toBeVisible();
 
   const edit = card.getByRole("button", { name: "Zutaten bearbeiten" });
-  await expect(edit).toHaveText("Bearbeiten");
-  expect((await box(edit)).height).toBeGreaterThanOrEqual(MIN_TARGET_PX);
-  // Ghost: no filled background.
-  expect(
-    await edit.evaluate((el) => getComputedStyle(el).backgroundColor),
-  ).toBe("rgba(0, 0, 0, 0)");
+  await expectIconButton(edit);
   const title = await box(card.getByRole("heading", { name: "Zutaten" }));
   expect((await box(edit)).x, "edit right of the title").toBeGreaterThan(
     title.x + title.width,
@@ -215,8 +211,7 @@ test("preparation card: numbered steps with round 32 px badges, trimmed, no empt
     ).toMatch(/^(50%|16px|999px|9999px)$/);
   }
   const edit = card.getByRole("button", { name: "Zubereitung bearbeiten" });
-  await expect(edit).toHaveText("Bearbeiten");
-  expect((await box(edit)).height).toBeGreaterThanOrEqual(MIN_TARGET_PX);
+  await expectIconButton(edit);
   // Editing opens the section in place, no navigation (#241 step 2).
   const url = page.url();
   await edit.click();
@@ -242,12 +237,9 @@ test("English: texts come from the language file", async ({ page }) => {
       .getByText("2 missing", { exact: true }),
   ).toBeVisible();
   await expect(page.getByText("missing", { exact: true })).toHaveCount(2);
-  await expect(
-    page.getByRole("button", { name: "Edit ingredients" }),
-  ).toHaveText("Edit");
-  await expect(
-    page.getByRole("button", { name: "Edit preparation" }),
-  ).toHaveText("Edit");
+  for (const name of ["Edit recipe", "Edit ingredients", "Edit preparation"]) {
+    await expectIconButton(page.getByRole("button", { name }));
+  }
 });
 
 for (const width of [320, 360, 390]) {
@@ -502,3 +494,53 @@ for (const [width, zoom] of [
     expect(scroll, "no side scroll").toBeLessThanOrEqual(client);
   });
 }
+
+// The head card keeps its edit button as an icon and shows no mascot at every width.
+for (const [width, zoom] of [
+  [1280, 1],
+  [360, 1],
+  [320, 1],
+  [320, 2],
+] as const) {
+  test(`head card at ${width}px, text ${zoom * 100} %: icon edit button, no mascot, no side scroll`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 740 });
+    await prepare(page);
+    await page.evaluate(
+      (percent) => {
+        document.documentElement.style.fontSize = percent;
+      },
+      `${zoom * 100}%`,
+    );
+    const head = page.locator("[data-testid='recipe-head']");
+    await expect(head.locator("img, figure, .recipe-figure")).toHaveCount(0);
+    const edit = head.getByRole("button", { name: "Rezept bearbeiten" });
+    await expectIconButton(edit);
+    const h = await box(head);
+    const e = await box(edit);
+    expect(e.x + e.width, "button inside head card").toBeLessThanOrEqual(
+      h.x + h.width + 1,
+    );
+    const title = await box(head.getByRole("heading", { level: 1 }));
+    const sideBySide = e.y < title.y + title.height;
+    if (sideBySide) {
+      expect(
+        title.x + title.width,
+        "title does not run under the button",
+      ).toBeLessThanOrEqual(e.x + 1);
+    }
+    const { scroll, client } = await page.evaluate(() => ({
+      scroll: document.documentElement.scrollWidth,
+      client: document.documentElement.clientWidth,
+    }));
+    expect(scroll, "no side scroll").toBeLessThanOrEqual(client);
+  });
+}
+
+test("the edit buttons show no visible label 'Bearbeiten'", async ({
+  page,
+}) => {
+  await prepare(page);
+  await expect(page.getByText("Bearbeiten", { exact: true })).toHaveCount(0);
+});
