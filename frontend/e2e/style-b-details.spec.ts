@@ -8,8 +8,8 @@ import { addIngredient, register, uniqueEmail } from "./helpers";
  *   corner radius of at least 8 px and are at least 44 px high.
  * - "Konto löschen" has the same text and border colour (error red) as "Löschen" on the
  *   recipe page, with AA contrast against its own background.
- * - Recipe page: an ingredient without quantity shows no "–" and its name starts at the left
- *   of the row (no empty quantity column); with a quantity, the quantity stands before the name.
+ * - Recipe page: an ingredient without quantity shows no "–"; the quantity column is fixed (rs2 mockup), so
+ *   its name lines up with the names of rows that have a quantity, which stand after the quantity.
  */
 
 /** Registers, adds Reis to the pantry and creates a recipe: Reis without, Ei with quantity. */
@@ -95,7 +95,7 @@ for (const width of [360, 1280]) {
       const recipe = await prepare(page);
       await page.goto(recipe);
       await expectRoundButton(
-        page.getByRole("link", { name: "Bearbeiten" }),
+        page.getByRole("link", { name: "Zutaten bearbeiten" }),
         "Bearbeiten",
       );
       await expectRoundButton(
@@ -135,7 +135,7 @@ for (const width of [360, 1280]) {
         .toBeGreaterThanOrEqual(4.5);
     });
 
-    test("ingredient list: no dash, no empty quantity column", async ({
+    test("ingredient list: no dash, fixed quantity column", async ({
       page,
     }) => {
       const recipe = await prepare(page);
@@ -145,18 +145,6 @@ for (const width of [360, 1280]) {
 
       const plain = rows.filter({ hasText: "Reis" });
       await expect(plain).not.toContainText("–");
-      const start = await plain.evaluate((li) => {
-        const name = li.querySelector(".ingredient-name")!;
-        const range = document.createRange();
-        range.selectNodeContents(name);
-        return (
-          range.getBoundingClientRect().left - li.getBoundingClientRect().left
-        );
-      });
-      expect(start, "name starts at the left of the row").toBeLessThanOrEqual(
-        4,
-      );
-
       const withQuantity = rows.filter({
         has: page.getByText("Ei", { exact: true }),
       });
@@ -177,6 +165,16 @@ for (const width of [360, 1280]) {
           sameLine: Math.abs(q.top - name.top) < 4,
         };
       });
+      const nameLeft = (row: Locator) =>
+        row.evaluate((li) => {
+          const range = document.createRange();
+          range.selectNodeContents(li.querySelector(".ingredient-name")!);
+          return range.getBoundingClientRect().left;
+        });
+      expect(
+        await nameLeft(plain),
+        "names line up in the fixed quantity column",
+      ).toBeCloseTo(await nameLeft(withQuantity), 0);
       expect(order.sameLine, "quantity on the line of the name").toBe(true);
       expect(
         order.quantityRight,

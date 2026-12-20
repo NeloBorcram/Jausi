@@ -49,7 +49,7 @@ async function fillCreateForm(page: Page): Promise<void> {
 async function openEditForm(page: Page): Promise<void> {
   await fillCreateForm(page);
   await save(page);
-  await page.getByRole("link", { name: "Bearbeiten" }).click();
+  await page.getByRole("link", { name: "Zutaten bearbeiten" }).click();
   await expect(page).toHaveURL(/\/recipes\/\d+\/edit$/);
   await expect(removeButton(page, "Reis")).toBeVisible();
 }

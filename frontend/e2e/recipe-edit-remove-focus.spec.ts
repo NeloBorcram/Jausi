@@ -21,7 +21,7 @@ async function openEditForm(page: Page): Promise<void> {
     .getByRole("textbox", { name: "Zubereitung", exact: true })
     .fill("Kochen.");
   await page.getByRole("button", { name: "Speichern" }).click();
-  await page.getByRole("link", { name: "Bearbeiten" }).click();
+  await page.getByRole("link", { name: "Zutaten bearbeiten" }).click();
   await expect(page).toHaveURL(/\/edit$/);
   await expect(page.locator(".recipe-ingredient-line")).toHaveCount(3);
 }

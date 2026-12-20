@@ -106,7 +106,7 @@ for (const where of ["new", "edit"] as const) {
         .getByRole("textbox", { name: "Zubereitung", exact: true })
         .fill("Backen.");
       await page.getByRole("button", { name: "Speichern" }).click();
-      await page.getByRole("link", { name: "Bearbeiten" }).click();
+      await page.getByRole("link", { name: "Zutaten bearbeiten" }).click();
       await expect(page).toHaveURL(/\/edit$/);
     }
     const url = page.url();
