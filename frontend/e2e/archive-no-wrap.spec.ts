@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { register, uniqueEmail } from "./helpers";
+import { register, uniqueEmail, xsrf } from "./helpers";
 
 // Archive at 320 px in German and English: filter buttons and card chips stay on one line,
 // also with two-digit counts; the "missing" list has no space before its commas (NFR-01).
@@ -29,13 +29,6 @@ const TEXTS = {
     missingPrefix: "Missing: ",
   },
 } as const;
-
-async function xsrf(page: Page): Promise<Record<string, string>> {
-  const cookie = (await page.context().cookies()).find(
-    (c) => c.name === "XSRF-TOKEN",
-  );
-  return cookie ? { "X-XSRF-TOKEN": decodeURIComponent(cookie.value) } : {};
-}
 
 async function ingredientId(page: Page, name: string): Promise<number> {
   const response = await page.request.get(

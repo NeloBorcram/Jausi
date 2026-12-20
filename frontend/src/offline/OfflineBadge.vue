@@ -117,7 +117,11 @@ onUnmounted(() => {
   <!-- Permanent live region: only its content changes, so screen readers announce it. -->
   <div
     role="status"
-    :class="writesBlocked || reconnected ? 'connection' : 'connection-idle'"
+    :class="
+      writesBlocked || reconnected
+        ? 'connection'
+        : 'connection-idle visually-hidden'
+    "
   >
     <button
       v-if="writesBlocked"
@@ -179,13 +183,6 @@ onUnmounted(() => {
 <style scoped>
 .connection {
   margin-left: auto;
-}
-.connection-idle {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
 }
 .offline-badge,
 .reconnected {

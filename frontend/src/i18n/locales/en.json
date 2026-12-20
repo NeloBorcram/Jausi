@@ -301,7 +301,8 @@
       "NOT_IN_CATALOG": "Ingredient not in the catalog",
       "OUT_OF_RANGE": "Value out of the allowed range",
       "WRONG_PASSWORD": "Wrong password",
-      "ALREADY_EXISTS": "Already exists."
+      "ALREADY_EXISTS": "Already exists.",
+      "INVALID": "Invalid value"
     },
     "field": {
       "email": "Email address",

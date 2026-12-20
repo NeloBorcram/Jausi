@@ -8,17 +8,17 @@ import moehrchen from "../assets/avatars/moehrchen.webp";
 import peri from "../assets/avatars/peri.webp";
 import semmi from "../assets/avatars/semmi.webp";
 
-/** The nine mascot figures: code of the API, picture and display name (the same in DE and EN). */
+/** The nine mascot figures: code of the API and picture; names and sayings are in the language files. */
 export const FIGURES = [
-  { code: "moehrchen", name: "Möhrchen", src: moehrchen },
-  { code: "apfi", name: "Apfi", src: apfi },
-  { code: "banani", name: "Banani", src: banani },
-  { code: "beeri", name: "Beeri", src: beeri },
-  { code: "brezi", name: "Brezi", src: brezi },
-  { code: "broc", name: "Broc", src: broc },
-  { code: "kaesi", name: "Käsi", src: kaesi },
-  { code: "peri", name: "Peri", src: peri },
-  { code: "semmi", name: "Semmi", src: semmi },
+  { code: "moehrchen", src: moehrchen },
+  { code: "apfi", src: apfi },
+  { code: "banani", src: banani },
+  { code: "beeri", src: beeri },
+  { code: "brezi", src: brezi },
+  { code: "broc", src: broc },
+  { code: "kaesi", src: kaesi },
+  { code: "peri", src: peri },
+  { code: "semmi", src: semmi },
 ] as const;
 
 /** Picture of a figure code; undefined for null (the initial) or an unknown code. */

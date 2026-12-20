@@ -2,6 +2,7 @@ package at.jausi.security;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import at.jausi.support.MutableClock;
 import java.time.Duration;
 import org.junit.jupiter.api.Test;
 
@@ -11,7 +12,7 @@ class LoginAttemptsAccountingTest {
 
     @Test
     void refusalByThePerEmailLimitKeepsEarlierFailuresOfTheClient() {
-        LoginThrottlingTest.MutableClock clock = new LoginThrottlingTest.MutableClock();
+        MutableClock clock = new MutableClock();
         LoginAttempts attempts = new LoginAttempts(clock);
         for (int i = 1; i <= 16; i++) {
             assertThat(attempts.tryAcquire(EMAIL, "198.51.100." + i)).isZero();

@@ -57,7 +57,7 @@ Workflow [app-ci.yml](../.github/workflows/app-ci.yml), bei jedem Pull Request u
 | --- | --- | --- | --- |
 | US-01 Zutat hinzufügen | 1–3 | BE `PantryTest.us01*`; FE `pantry/usePantry.test.ts`; E2E `pantry.spec`, `ux-forms.spec`, `ux-pantry.spec` | ✅ |
 | US-02 Vorrat anzeigen | 1–2 | BE `PantryTest.us02*`; FE `usePantry.test.ts`; E2E `acceptance.spec` › US-02 AK 2, `ux-pantry.spec`, `ux-status.spec` | ✅ |
-| US-03 Zutat entfernen | 1–2 | BE `PantryTest.us03*`; FE `usePantry.test.ts`; E2E `acceptance.spec` › US-03 AK 2, `ux-pantry.spec` | ✅ |
+| US-03 Zutat entfernen | 1–2 | BE `PantryTest.us03*`, `RecipePantryIndependenceTest`; FE `usePantry.test.ts`; E2E `acceptance.spec` › US-03 AK 2, `ux-pantry.spec` | ✅ |
 | US-13 Zutatenvorschläge | 1–4 | BE `IngredientSuggestionTest.ak1…, ak3…, ak4…`; FE `components/useIngredientSuggestions.test.ts` (AK 2 nur FE); E2E `ux-forms.spec` › Enter | ✅ |
 | US-04 Rezept anlegen | 1–4 | BE `RecipeCreateTest.ak1…ak4`; FE `recipes/useRecipeForm.test.ts`; E2E `recipes.spec`, `ux-forms.spec` | ✅ |
 | US-05 Archiv, Rezept öffnen | 1–3 | BE `RecipeArchiveTest`; FE `useMatching.test.ts`, `useRecipeDetail.test.ts`; E2E `acceptance.spec` › US-05 AK 3, `ux-matching.spec`, `ux-status.spec` | ✅ |
@@ -145,4 +145,5 @@ Abdeckung ersetzt nicht die Rückverfolgbarkeit.
 ## Offene Punkte
 
 - Gerätetest und Messung von NFR-01, NFR-02, NFR-07, NFR-10, je Android und iPhone: [Vorlage](team/geraetetest.md).
+- Nach dem ersten Hosting prüfen, ob die Client-Adresse hinter dem Proxy stimmt (sonst teilen alle einen Zähler).
 - Mutation Testing einführen; Komponententests für die Matching-Anzeige.

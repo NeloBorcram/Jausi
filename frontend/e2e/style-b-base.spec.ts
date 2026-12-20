@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
-import { addIngredient, register, uniqueEmail } from "./helpers";
+import { addIngredient, register, uniqueEmail, createRecipe } from "./helpers";
 
 /*
  * Style B base (#172, part 1): background, cards, offline hint, missing chip, desktop readability.
@@ -21,22 +21,6 @@ const LONG_NAME =
   "Ofengemüse mit Kartoffeln, Karotten und Kräuterquark vom Blech";
 const SHORT_NAME = "Eierreis";
 const PAGES = ["/pantry", "/recipes", "recipe", "/account"] as const;
-
-async function createRecipe(
-  page: Page,
-  name: string,
-  ingredients: string[],
-): Promise<string> {
-  await page.goto("/recipes/new");
-  await page.getByLabel("Name", { exact: true }).fill(name);
-  for (const ingredient of ingredients) await addIngredient(page, ingredient);
-  await page
-    .getByRole("textbox", { name: "Zubereitung", exact: true })
-    .fill("Kochen.");
-  await page.getByRole("button", { name: "Speichern" }).click();
-  await expect(page.getByRole("heading", { name, level: 1 })).toBeVisible();
-  return new URL(page.url()).pathname;
-}
 
 /** Registers and fills pantry (Reis) and archive (one long, one short recipe, both missing Ei). */
 async function prepare(page: Page): Promise<string> {
