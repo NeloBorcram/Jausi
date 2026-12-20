@@ -6,6 +6,7 @@ import { alertText, fieldErrorText } from "../../i18n";
 import type { Failure } from "../../recipes/failure";
 import type { Recipe, RecipeInput } from "../../recipes/types";
 import type { SaveResult } from "../../recipes/useSectionSave";
+import AppIcon from "../../components/AppIcon.vue";
 import SectionActions from "./SectionActions.vue";
 
 /**
@@ -14,7 +15,6 @@ import SectionActions from "./SectionActions.vue";
  */
 const props = defineProps<{
   recipe: Recipe;
-  figure: string;
   /** Status pill ("all there" / "n missing") only when the matching delivered a count. */
   hasStatus: boolean;
   allPresent: boolean;
@@ -114,9 +114,6 @@ defineExpose({ focusEdit: () => editButton.value?.focus() });
     :class="{ 'recipe-head-editing': editing }"
     data-testid="recipe-head"
   >
-    <div class="recipe-figure">
-      <img :src="figure" alt="" width="58" height="58" />
-    </div>
     <form v-if="editing" novalidate @submit.prevent="submit()">
       <h1>{{ t("recipes.detail.editHead") }}</h1>
       <label for="head-name">{{ t("recipes.form.name") }}</label>
@@ -225,7 +222,20 @@ defineExpose({ focusEdit: () => editButton.value?.focus() });
       <SectionActions :saving="saving" on-dark @cancel="emit('close')" />
     </form>
     <template v-else>
-      <h1>{{ recipe.name }}</h1>
+      <div class="head-top">
+        <h1>{{ recipe.name }}</h1>
+        <button
+          v-if="canEdit"
+          ref="editButton"
+          type="button"
+          class="head-edit"
+          :aria-label="t('recipes.detail.editHead')"
+          :title="t('recipes.detail.editHead')"
+          @click="emit('edit')"
+        >
+          <AppIcon name="pencil" :size="22" />
+        </button>
+      </div>
       <div class="head-row">
         <span
           v-if="hasStatus"
@@ -244,16 +254,6 @@ defineExpose({ focusEdit: () => editButton.value?.focus() });
         <span v-if="recipe.preparationMinutes" class="head-chip">{{
           t("recipes.detail.minutesChip", { count: recipe.preparationMinutes })
         }}</span>
-        <button
-          v-if="canEdit"
-          ref="editButton"
-          type="button"
-          class="head-edit"
-          :aria-label="t('recipes.detail.editHead')"
-          @click="emit('edit')"
-        >
-          {{ t("recipes.detail.edit") }}
-        </button>
       </div>
     </template>
   </header>
@@ -264,7 +264,7 @@ defineExpose({ focusEdit: () => editButton.value?.focus() });
 .recipe-head {
   container-type: inline-size;
   position: relative;
-  margin: 30px 0 var(--space-3);
+  margin: var(--space-3) 0;
   padding: 18px var(--space-3) var(--space-3);
   border-radius: 16px;
   background: linear-gradient(135deg, var(--violet), var(--violet-light));
@@ -276,7 +276,7 @@ defineExpose({ focusEdit: () => editButton.value?.focus() });
   outline-offset: -6px;
 }
 .recipe-head h1 {
-  margin: 0 72px 0 0;
+  margin: 0;
   color: #fff;
   font-size: 1.5rem;
   overflow-wrap: anywhere;
@@ -284,25 +284,6 @@ defineExpose({ focusEdit: () => editButton.value?.focus() });
 .recipe-head-editing h1 {
   margin-bottom: var(--space-2);
   font-size: 1.25rem;
-}
-.recipe-figure {
-  position: absolute;
-  top: -26px;
-  right: 14px;
-  display: grid;
-  place-items: center;
-  width: 72px;
-  height: 72px;
-  overflow: hidden;
-  border: 4px solid #fff;
-  border-radius: 50%;
-  background: var(--medallion-bg);
-  box-shadow: 0 4px 12px rgb(48 33 61 / 30%);
-}
-.recipe-figure img {
-  width: 58px;
-  height: 58px;
-  object-fit: contain;
 }
 .head-row {
   display: flex;
@@ -331,19 +312,34 @@ defineExpose({ focusEdit: () => editButton.value?.focus() });
   background: rgb(255 255 255 / 14%);
   color: #fff;
 }
+.head-top {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+}
+.head-top h1 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+/* Icon button on the violet card: 44 x 44, pencil in white, named by its aria-label. */
 .head-edit {
-  max-width: 100%;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
   min-height: 44px;
-  margin: 0 0 0 auto;
-  padding: 0 var(--space-3);
-  border: 1.5px solid #fff;
-  background: transparent;
+  margin: 0;
+  padding: 0;
+  border: 1px solid rgb(255 255 255 / 50%);
+  border-radius: 12px;
+  background: rgb(255 255 255 / 18%);
   color: #fff;
-  font-weight: 700;
 }
 .head-edit:hover:not(:disabled) {
-  background: rgb(255 255 255 / 85%);
-  color: var(--violet-dark);
+  background: rgb(255 255 255 / 30%);
+  color: #fff;
 }
 .head-edit:focus-visible {
   outline-color: #fff;
@@ -416,16 +412,10 @@ label {
   border-radius: 8px;
   background: #fff;
 }
-/* Large text on a narrow card (em of the card's own text size): smaller title, below the figure. */
+/* Large text on a narrow card (em of the card's own text size): smaller title, words stay whole. */
 @container (max-width: 12em) {
-  .head-edit {
-    padding: 0 10px;
-    font-size: 0.875rem;
-    white-space: nowrap;
-  }
   .recipe-head h1 {
-    margin: 32px 0 0;
-    font-size: 1rem;
+    font-size: 0.75rem;
     overflow-wrap: break-word;
     hyphens: manual;
   }

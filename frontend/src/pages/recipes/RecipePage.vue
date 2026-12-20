@@ -11,6 +11,7 @@ import {
 } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
+import AppIcon from "../../components/AppIcon.vue";
 import LeaveDialog from "../../components/LeaveDialog.vue";
 import WriteAlert from "../../components/WriteAlert.vue";
 import { alertText } from "../../i18n";
@@ -21,14 +22,6 @@ import {
   useOfflineCopy,
   writesBlocked,
 } from "../../offline/offlineStatus";
-import apfi from "../../assets/figures/apfi.webp";
-import banani from "../../assets/figures/banani.webp";
-import beeri from "../../assets/figures/beeri.webp";
-import brezi from "../../assets/figures/brezi.webp";
-import broc from "../../assets/figures/broc.webp";
-import kaesi from "../../assets/figures/kaesi.webp";
-import peri from "../../assets/figures/peri.webp";
-import semmi from "../../assets/figures/semmi.webp";
 import { splitSteps } from "../../recipes/steps";
 import { useLeaveGuard } from "../../recipes/useLeaveGuard";
 import { useRecipeDetail } from "../../recipes/useRecipeDetail";
@@ -81,9 +74,6 @@ onUnmounted(onReconnect(loadAll));
 const missingCount = computed(() => matching.matched.value?.missingCount ?? 0);
 const hasStatus = computed(() => matching.matched.value?.missingCount != null);
 const allPresent = computed(() => matching.allPresent.value);
-// One figure per recipe, always the same one (source: docs/assets/maskottchen, scaled down).
-const figures = [apfi, banani, beeri, brezi, broc, kaesi, peri, semmi];
-const figure = computed(() => figures[id % figures.length]);
 const steps = computed(() => splitSteps(recipe.value?.instructions ?? ""));
 
 // Every area edits in place (#241); each one saves on its own and keeps the others as they are.
@@ -180,7 +170,6 @@ async function remove(): Promise<void> {
       <RecipeHeadCard
         ref="headCard"
         :recipe="recipe"
-        :figure="figure"
         :has-status="hasStatus"
         :all-present="allPresent"
         :missing-count="missingCount"
@@ -217,9 +206,10 @@ async function remove(): Promise<void> {
             type="button"
             class="ghost-edit"
             :aria-label="t('recipes.detail.editIngredients')"
+            :title="t('recipes.detail.editIngredients')"
             @click="editing.ingredients = true"
           >
-            {{ t("recipes.detail.edit") }}
+            <AppIcon name="pencil" :size="22" />
           </button>
         </div>
         <RecipeIngredientsEdit
@@ -292,9 +282,10 @@ async function remove(): Promise<void> {
             type="button"
             class="ghost-edit"
             :aria-label="t('recipes.detail.editPreparation')"
+            :title="t('recipes.detail.editPreparation')"
             @click="editing.preparation = true"
           >
-            {{ t("recipes.detail.edit") }}
+            <AppIcon name="pencil" :size="22" />
           </button>
         </div>
         <RecipePreparationEdit
@@ -416,19 +407,20 @@ async function remove(): Promise<void> {
   stroke-width: 2;
   stroke-linecap: round;
 }
+/* Icon button: pencil on a soft violet tile, 44 x 44, named by its aria-label. */
 .ghost-edit {
-  display: inline-flex;
+  display: inline-grid;
   flex: none;
-  align-items: center;
+  place-items: center;
+  width: 44px;
+  height: 44px;
   min-height: 44px;
   margin: 0 0 0 auto;
-  padding: 0 var(--space-3);
-  border: 1px solid var(--violet);
-  border-radius: 999px;
-  background: none;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: #f1e9f7;
   color: var(--violet);
-  font-weight: 700;
-  text-decoration: none;
 }
 .ghost-edit:hover {
   background: var(--border);
@@ -561,9 +553,6 @@ async function remove(): Promise<void> {
   }
   .card-head {
     gap: var(--space-1);
-  }
-  .ghost-edit {
-    padding: 0 10px;
   }
 }
 @media (max-width: 359px) {
