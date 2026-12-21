@@ -94,9 +94,8 @@ test("tapping the badge explains read-only and the date of the copy; Escape and 
 
   await badge.click();
   await expect(explanation).toBeVisible();
-  await page
-    .getByRole("heading", { name: "Vorrat", level: 1 })
-    .click({ position: { x: 1, y: 1 } });
+  // Outside the popover: the hero card starts right under the header and is covered by it at the corner.
+  await page.mouse.click(8, 600);
   await expect(explanation).toBeHidden();
   await expect(badge).toHaveAttribute("aria-expanded", "false");
 });
