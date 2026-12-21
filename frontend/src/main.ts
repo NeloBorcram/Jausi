@@ -12,6 +12,7 @@ import {
   watchServerWhileVisible,
 } from "./offline/offlineStatus";
 import { createAppRouter, setDocumentTitle } from "./router";
+import { isChunkLoadError, reloadForStaleChunk } from "./staleChunk";
 import { registerUpdatePrompt } from "./pwa/updatePrompt";
 import { registerSW } from "virtual:pwa-register";
 import "./style.css";
@@ -35,9 +36,15 @@ onUnauthenticated(() => {
       const current = router.currentRoute.value;
       // The not-found view helps signed-out visitors as well.
       if (current.meta.public || current.name === "not-found") return;
-      await router.push(
-        expired ? loginRedirect(current.fullPath) : { name: "login" },
-      );
+      const target = expired
+        ? loginRedirect(current.fullPath)
+        : { name: "login" };
+      await router.push(target).catch((error: unknown) => {
+        // The login page file is gone (new build): load /login afresh.
+        if (isChunkLoadError(error)) {
+          reloadForStaleChunk(router.resolve(target).fullPath);
+        }
+      });
     })
     .finally(() => {
       redirecting = false;
