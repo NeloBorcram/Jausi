@@ -1,7 +1,7 @@
 # Qualitätssicherung und Tests
 
 **Kurzfassung:** Jausi wird auf drei Ebenen getestet: Unit-Tests im Frontend, API-Integrationstests im Backend, E2E-Tests im Browser.
-Die CI führt alle Ebenen bei jedem Pull Request aus. Offen: Zeitmessung auf dem Testgerät, Mutation Testing.
+Die CI führt alle Ebenen bei jedem Pull Request aus. Gerätetest und Mutation Testing waren vorgesehen, sind in Phase 4 nicht verlangt und wurden nicht protokolliert durchgeführt. Die App wurde nur informell auf einem Handy im privaten Netz (Tailscale) ausprobiert, ohne Messwerte; Ausbau möglich.
 
 ## Teststrategie und Testpyramide
 
@@ -50,7 +50,7 @@ Workflow [app-ci.yml](../.github/workflows/app-ci.yml), bei jedem Pull Request u
 | E2E mit Playwright | Job „End-to-end tests“ | alle Tests grün, bei Fehler ein Wiederholungslauf | aktiv |
 | Barrierefreiheit (axe) | Teil der E2E-Tests | keine Verstöße der Stufe serious oder critical | aktiv |
 | Dokumentationsprüfung | eigener Workflow | Links, Budgets, Begriffe | aktiv |
-| Mutation Testing | – | – | geplant |
+| Mutation Testing | – | – | nicht durchgeführt |
 | Zeitmessung NFR-02, NFR-07 | Vitest- und JUnit-Test | höchstens 1 s je Lauf bzw. Anfrage | aktiv |
 
 ## Rückverfolgbarkeit
@@ -155,6 +155,6 @@ Die AI-Fehlbefunde sind ausdrücklich aufgeführt.
 
 ## Offene Punkte
 
-- Gerätetest und Messung von NFR-01, NFR-02, NFR-07, NFR-10, je Android und iPhone: [Vorlage](team/geraetetest.md).
+- Als Ausbau: Gerätetest und Messung von NFR-01, NFR-02, NFR-07, NFR-10, je Android und iPhone: [Vorlage](team/geraetetest.md).
 - Nach dem ersten Hosting prüfen, ob die Client-Adresse hinter dem Proxy stimmt (sonst teilen alle einen Zähler).
-- Mutation Testing einführen; Komponententests für die Matching-Anzeige.
+- Als Ausbau: Mutation Testing; Komponententests für die Matching-Anzeige.
