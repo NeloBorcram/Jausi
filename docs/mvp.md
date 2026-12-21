@@ -69,13 +69,14 @@ Deckt AF-1 bis AF-3 und AF-6 ab.
 
 ## Geplante spätere Produktabnahme
 
-Offen: US-31 AK 3, [Gerätetest](team/geraetetest.md), Review, Teambestätigung.
+Offen: US-31 AK 3. Gerätetest: nicht verlangt, nicht protokolliert ([testing.md](testing.md)).
 
-- [ ] Alle Must-Stories erfüllen ihre Akzeptanzkriterien.
-- [ ] Nichtfunktionale Must-Anforderungen sind geprüft; Ergebnisse und Testgerät dokumentiert.
+- [ ] Alle Must-Stories erfüllen ihre Akzeptanzkriterien (US-31 AK 3 offen).
+- [ ] Nichtfunktionale Must-Anforderungen sind geprüft; nicht durchgeführt, Handy nur informell über Tailscale ausprobiert.
 - [x] Matching-Tests decken vollständige, teilweise und fehlende Übereinstimmung sowie leeren Vorrat ab (`matching.test.ts`).
-- [ ] Ein anderes Teammitglied hat die Umsetzung geprüft.
-- [ ] Die gepflegten Dokumente sind aktuell; bekannte Einschränkungen sind dokumentiert.
+- [ ] Ein anderes Teammitglied hat die Umsetzung geprüft: App angesehen, Code-Review nicht belegt.
+- [x] Teambestätigung: laut Rückmeldung im Dezember 2026, nicht protokolliert.
+- [ ] Die gepflegten Dokumente sind aktuell; bekannte Einschränkungen sind dokumentiert; nicht durchgeführt.
 - [x] Installation, Start und Tests sind im README beschrieben.
 
 ## Entscheidungen der Teamprüfung

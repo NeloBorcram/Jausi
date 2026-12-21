@@ -188,7 +188,7 @@ Wir konnten das nur bemerken, weil wir das Produkt kennen; bei Sicherheit, Vertr
 
 Bewertung und Reflexion in diesem Dokument stammen von uns; die AI half nur beim Strukturieren und Formulieren.
 
-**Intensität der AI-Nutzung:** Der Code in `main` wurde nahezu vollständig von AI erzeugt (Vibe-Coding); von Hand geschriebener Code ist minimal bis nicht vorhanden [Schätzung]. Wir lasen den Code aber immer wieder, um ihn zu verstehen, und entschieden, prüften und korrigierten gezielt (Interaktionen 3 und 4). Teile der Hosting-Konfiguration entstanden von Hand auf einem separaten Branch und sind nicht in `main`.
+**Intensität der AI-Nutzung:** Der Code in `main` wurde nahezu vollständig von AI erzeugt (Vibe-Coding); von Hand geschriebener Code ist minimal bis nicht vorhanden [Schätzung]. Für Roger gilt: Am Anfang entstanden noch kleinere Frontend-Anpassungen von Hand, dann blieben die Hände bewusst weg, um zu testen, was mit AI möglich ist (der Kurs heißt Principles of AI-based Software Engineering). Die Rohfassungen mancher Dokumente, etwa in Phase 1, schrieb das Team selbst. Wir lasen den Code aber immer wieder und entschieden, prüften und korrigierten gezielt (Interaktionen 3 und 4). Teile der Hosting-Konfiguration entstanden von Hand auf einem separaten Branch und sind nicht in `main`.
 
 Daraus folgt, wer was übernimmt.
 
