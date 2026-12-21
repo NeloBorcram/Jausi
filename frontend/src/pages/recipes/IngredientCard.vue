@@ -330,17 +330,24 @@ const activeId = computed(() =>
   outline: 3px solid var(--violet);
   outline-offset: 2px;
 }
-/* Large text on a narrow card (em of the card's own text): less padding and a smaller name
-   keep a word like "Roggenmehl" whole next to the remove button. */
+/* Large text on a narrow card (em of the card's own text): less side padding, the name keeps
+   its size. A word that really does not fit breaks as an emergency brake. */
 @container (max-width: 12em) {
   .ic-grid {
     column-gap: 4px;
-    padding-inline: 6px;
+    padding-inline: 12px;
+  }
+  /* Equal columns, so the label "Menge" stays whole. */
+  .ic-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ic-label {
+    font-size: 0.6875rem;
+    white-space: nowrap;
   }
   .ic-name {
-    font-size: 0.6875rem;
-    font-weight: 700;
     hyphens: none;
+    overflow-wrap: anywhere;
   }
 }
 </style>
