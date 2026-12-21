@@ -417,9 +417,9 @@ async function remove(): Promise<void> {
   min-height: 44px;
   margin: 0 0 0 auto;
   padding: 0;
-  border: 0;
+  border: 1px solid #e4d8ef;
   border-radius: 12px;
-  background: #f1e9f7;
+  background: #fbf8fd;
   color: var(--violet);
 }
 .ghost-edit:hover {

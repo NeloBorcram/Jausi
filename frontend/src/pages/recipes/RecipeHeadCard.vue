@@ -265,13 +265,16 @@ defineExpose({ focusEdit: () => editButton.value?.focus() });
   container-type: inline-size;
   position: relative;
   margin: var(--space-3) 0;
-  padding: 18px var(--space-3) var(--space-3);
+  /* Same side padding and border as the cards below, so the pencil buttons line up. */
+  padding: 18px 20px var(--space-3);
+  border: 1px solid transparent;
   border-radius: 16px;
   background: linear-gradient(135deg, var(--violet), var(--violet-light));
   color: #fff;
   box-shadow: 0 10px 28px rgb(74 50 112 / 35%);
 }
 .recipe-head-editing {
+  padding-inline: var(--space-3);
   outline: 2px solid #fff;
   outline-offset: -6px;
 }
@@ -411,5 +414,10 @@ label {
   padding: 6px 10px;
   border-radius: 8px;
   background: #fff;
+}
+@media (max-width: 359px) {
+  .recipe-head {
+    padding-inline: var(--space-3);
+  }
 }
 </style>
