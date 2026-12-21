@@ -166,7 +166,7 @@ async function undoAndFocus(item: PantryItem): Promise<void> {
           <li
             v-for="item in group.items"
             :key="item.ingredientId"
-            class="pantry-row"
+            class="surface pantry-row"
           >
             <span>{{ item.name }}</span>
             <button
@@ -281,7 +281,7 @@ async function undoAndFocus(item: PantryItem): Promise<void> {
   align-items: center;
   justify-content: space-between;
   min-height: 64px;
-  padding-left: var(--space-3);
+  padding: 0 0 0 var(--space-3);
   border: 1px solid #e3ecd5;
   border-radius: 16px;
   background: #fff;

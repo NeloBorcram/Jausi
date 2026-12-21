@@ -104,7 +104,7 @@ for (const width of [360, 1280]) {
       );
       await page.goto("/recipes");
       await expectRoundButton(
-        page.getByRole("link", { name: "+ Rezept anlegen" }),
+        page.getByRole("link", { name: "Rezept anlegen" }),
         "+ Rezept anlegen",
       );
       await page.goto("/account");

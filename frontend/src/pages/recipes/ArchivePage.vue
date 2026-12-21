@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from "vue";
-import { useRouter } from "vue-router";
 import ActionBar from "../../components/ActionBar.vue";
 import AppIcon from "../../components/AppIcon.vue";
 import HeroCard from "../../components/HeroCard.vue";
@@ -22,7 +21,6 @@ import {
 } from "../../offline/offlineStatus";
 
 const { t, locale } = useI18n();
-const router = useRouter();
 const search = ref("");
 const notice = takeNotice();
 const {
@@ -137,7 +135,7 @@ function ingredientCountText(item: Item): string {
     :short-label="t('recipes.archive.createShort')"
     :long-label="t('recipes.archive.create')"
     :clear-label="t('recipes.archive.clearSearch')"
-    @action="router.push({ name: 'recipe-create' })"
+    :to="{ name: 'recipe-create' }"
   />
   <p v-if="alertText(failure)" role="alert">{{ alertText(failure) }}</p>
   <template v-if="failure?.kind === 'offline' && !hasRecipes">

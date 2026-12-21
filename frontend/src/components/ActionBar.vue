@@ -1,7 +1,9 @@
 <script setup lang="ts">
+import { computed } from "vue";
+import { RouterLink, type RouteLocationRaw } from "vue-router";
 import AppIcon from "./AppIcon.vue";
 
-defineProps<{
+const props = defineProps<{
   modelValue: string;
   placeholder: string;
   actionLabel: string;
@@ -10,7 +12,15 @@ defineProps<{
   longLabel?: string;
   /** Name of the clear button; it shows only while the field has text. */
   clearLabel?: string;
+  /** The action leads to another page: the button is then a link. */
+  to?: RouteLocationRaw;
 }>();
+// The visible text must be part of the accessible name (WCAG 2.5.3): "Neu" alone would not be.
+const actionName = computed(() =>
+  props.variant === "rezepte" && props.shortLabel
+    ? `${props.shortLabel}, ${props.actionLabel}`
+    : props.actionLabel,
+);
 const emit = defineEmits<{
   "update:modelValue": [value: string];
   action: [];
@@ -44,12 +54,13 @@ function onInput(event: Event): void {
     >
       <AppIcon name="x" :size="20" />
     </button>
-    <button
-      type="button"
+    <component
+      :is="to ? RouterLink : 'button'"
+      v-bind="to ? { to } : { type: 'button' }"
       class="action-bar__button"
       :class="{ 'action-bar__button--round': variant === 'vorrat' }"
-      :aria-label="actionLabel"
-      @click="emit('action')"
+      :aria-label="actionName"
+      @click="!to && emit('action')"
     >
       <AppIcon name="plus" :size="20" :stroke-width="2.6" />
       <template v-if="variant === 'rezepte'">
@@ -60,7 +71,7 @@ function onInput(event: Event): void {
           longLabel
         }}</span>
       </template>
-    </button>
+    </component>
   </div>
 </template>
 
@@ -141,6 +152,7 @@ function onInput(event: Event): void {
   color: #fff;
   font: inherit;
   font-weight: 800;
+  text-decoration: none;
   cursor: pointer;
 }
 .action-bar__button:hover:not(:disabled) {
