@@ -180,6 +180,10 @@ test("phone sub page reserves 52 px below the header; button stays when scrollin
       document.body.style.minHeight = "3000px";
       window.scrollTo(0, 600);
     });
+    // The button fades out and slides 8 px while scrolling down (150 ms); measure at rest.
+    await page.waitForTimeout(400);
+    await page.evaluate(() => window.scrollBy(0, -20));
+    await page.waitForTimeout(400);
     const after = (await back.boundingBox())!;
     expect(after.y, `${path}: stays`).toBeCloseTo(before.y, 0);
     expect(after.x).toBeCloseTo(before.x, 0);
