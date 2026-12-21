@@ -200,21 +200,23 @@ const activeId = computed(() =>
             role="group"
             :aria-label="t('recipes.form.unitSuggestions')"
           >
-            <!-- mousedown keeps the focus in the field, so the pills stay until one is chosen. -->
-            <button
-              v-for="(pill, index) in pills"
-              :id="pillId(pill.key)"
-              :key="pill.key"
-              type="button"
-              class="ic-pill"
-              tabindex="-1"
-              :class="{ 'ic-pill-active': index === active }"
-              :aria-pressed="unit.trim() === pill.label ? 'true' : 'false'"
-              @mousedown.prevent
-              @click="choose(pill.label)"
-            >
-              {{ pill.label }}
-            </button>
+            <div class="ic-pills-in">
+              <!-- mousedown keeps the focus in the field, so the pills stay until one is chosen. -->
+              <button
+                v-for="(pill, index) in pills"
+                :id="pillId(pill.key)"
+                :key="pill.key"
+                type="button"
+                class="ic-pill"
+                tabindex="-1"
+                :class="{ 'ic-pill-active': index === active }"
+                :aria-pressed="unit.trim() === pill.label ? 'true' : 'false'"
+                @mousedown.prevent
+                @click="choose(pill.label)"
+              >
+                {{ pill.label }}
+              </button>
+            </div>
           </div>
         </div>
         <button
@@ -252,7 +254,7 @@ const activeId = computed(() =>
   column-gap: var(--space-2);
   row-gap: 0;
   align-items: center;
-  padding: 14px 12px 16px;
+  padding: 14px 12px 12px;
 }
 .ic-name {
   grid-area: name;
@@ -348,14 +350,14 @@ const activeId = computed(() =>
 .ic-pills {
   min-height: 0;
   overflow: hidden;
-  /* Room for the focus ring of a pill inside the clipped box. */
+  /* Room beside the pills, so the clipped box does not cut a focus ring. */
   margin-inline: -6px;
 }
 .ic-pills-in {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  padding: 10px 6px 6px;
+  padding: 8px 6px 0;
 }
 .ic-pill {
   min-width: 44px;
@@ -378,7 +380,7 @@ const activeId = computed(() =>
 }
 .ic-pill-active {
   outline: 3px solid var(--violet);
-  outline-offset: 2px;
+  outline-offset: -3px;
 }
 /* Large text on a narrow card (em of the card's own text): less side padding, the name keeps
    its size. A word that really does not fit breaks as an emergency brake. */
