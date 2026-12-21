@@ -108,7 +108,7 @@ onBeforeUnmount(() => document.removeEventListener("keydown", onKey));
 </script>
 
 <template>
-  <div ref="root" class="avatar-page">
+  <div ref="root" class="avatar-page back-clear">
     <h1>{{ t("pages.avatar.title") }}</h1>
     <div
       class="preview"

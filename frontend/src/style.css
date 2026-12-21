@@ -1438,6 +1438,55 @@ details.legal-section[open] summary::after {
 main.content.content--back:has(.legal-page) {
   padding-top: 56px;
 }
+/* Error and not-found states start 62px below the header at every width, so they never sit
+   under the button, beside the column too (same rule as the legal pages). */
+main.content.content--back:has(.back-clear) {
+  padding-top: 62px;
+}
+/* Not-found card (nothing was done wrong, so orange, not red): the notice card of the
+   login page in a warm tone, tile and button on one column. */
+.not-found-card {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  max-width: 480px;
+  margin: 0 auto;
+  padding: var(--space-3);
+  color: var(--color-orange);
+}
+.not-found-tile {
+  width: 44px;
+  height: 44px;
+}
+.not-found-card h1,
+.not-found-card p {
+  margin: 0;
+  max-width: 100%;
+  color: var(--color-orange);
+  overflow-wrap: anywhere;
+}
+.not-found-card h1 {
+  font-size: 1.25rem;
+}
+.not-found-button {
+  box-sizing: border-box;
+  min-height: 44px;
+  margin-top: var(--space-1);
+  padding: 0 var(--space-3);
+  border-color: var(--color-orange);
+  color: var(--color-orange);
+  text-align: center;
+}
+.not-found-button:hover:not(:disabled) {
+  background: var(--color-orange-tile);
+}
+@media (max-width: 29.99rem) {
+  .not-found-button {
+    align-self: stretch;
+  }
+}
 @media (min-width: 80rem) {
   .back-button {
     left: calc(50% - 496px);

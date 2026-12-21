@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { nextTick, onMounted, onUnmounted, ref } from "vue";
+import { computed, nextTick, onMounted, onUnmounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
 import LeaveDialog from "../../components/LeaveDialog.vue";
+import NotFoundCard from "../../components/NotFoundCard.vue";
 import WriteAlert from "../../components/WriteAlert.vue";
 import { alertText } from "../../i18n";
 import { readRecipes } from "../../offline/offlineCache";
@@ -40,6 +41,11 @@ const stopReloading = onReconnect(load);
 onUnmounted(stopReloading);
 onMounted(load);
 
+const notFound = computed(() => {
+  const failure = form.failure.value;
+  return failure?.kind === "error" && failure.error.code === "NOT_FOUND";
+});
+
 const leave = useLeaveGuard(form.dirty);
 const ingredients = ref<InstanceType<typeof RecipeFormSections> | null>(null);
 const FOCUS_IDS: Record<string, string> = {
@@ -66,9 +72,20 @@ async function submit(): Promise<void> {
 </script>
 
 <template>
-  <div class="recipe-form-page">
+  <NotFoundCard
+    v-if="notFound"
+    :title="alertText(form.failure.value) ?? ''"
+    :to="CANCEL"
+    :button-label="t('errors.notFoundBack')"
+    alert
+  />
+  <div v-else class="recipe-form-page">
     <h1>{{ t("pages.recipeEdit.title") }}</h1>
-    <p v-if="!loaded && alertText(form.failure.value)" role="alert">
+    <p
+      v-if="!loaded && alertText(form.failure.value)"
+      role="alert"
+      class="back-clear"
+    >
       {{ alertText(form.failure.value) }}
     </p>
     <template v-if="nothingStored">
