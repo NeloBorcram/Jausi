@@ -91,12 +91,13 @@ Ohne Backend: in `frontend/` `npm run dev:mock` starten (Windows `npm.cmd`). Pri
 
 ## Funktionen über den MVP-Umfang hinaus
 
-Umgesetzt, aber weder in [requirements.md](requirements.md) noch in [mvp.md](mvp.md) genannt:
+Umgesetzt, aber nicht im [MVP](mvp.md):
 
 - Portionen und Zubereitungszeit am Rezept.
 - Rückgängig nach dem Entfernen aus dem Vorrat.
+- Suche im Archiv (US-07), Abfrage bei ungespeicherten Änderungen (US-32).
 
-Der Avatar am Konto (`PUT /api/account/avatar`) steht in [mvp.md](mvp.md), widerspricht aber „ohne Name, Bild oder Einstellungen“ in [requirements.md](requirements.md#fachliche-regeln).
+Der Avatar (`PUT /api/account/avatar`) steht in [mvp.md](mvp.md), widerspricht aber „ohne Name, Bild oder Einstellungen“ in [requirements.md](requirements.md#fachliche-regeln).
 
 ## Azure und Releases
 

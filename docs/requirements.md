@@ -512,7 +512,7 @@ Ein Klick öffnet eine Story mit ihren Akzeptanzkriterien (AK) im Format Gegeben
 **AK 2**
 - **Gegeben** kein Rezeptname enthält den Suchbegriff
 - **Wenn** die Person sucht
-- **Dann** erscheint der Hinweis „Keine Rezepte gefunden“.
+- **Dann** erscheint der Hinweis „Kein Rezept gefunden.“
 
 </details>
 
@@ -955,7 +955,7 @@ Ein Klick öffnet eine Story mit ihren Akzeptanzkriterien (AK) im Format Gegeben
 | NFR-05 | Das Matching ist ohne Oberfläche testbar. Automatisierte Tests prüfen vollständige, teilweise und fehlende Übereinstimmung sowie leeren Vorrat. | Must |
 | NFR-06 | Personenbezogen sind nur E-Mail-Adresse und Passwort. Passwörter nie im Klartext, Übertragung verschlüsselt, Zugriff nur aufs eigene Konto. Server und Datenbank in der EU. Nur technisch notwendige Cookies (Anmeldung), kein Tracking, keine Werbung, daher kein Cookie-Banner. Vorrats- und Rezeptdaten gehen an keinen AI-Dienst. Prüfung: Eingabefelder, Datenflüsse, gesetzte Cookies, Zugriffsversuch auf fremdes Konto. | Must |
 | NFR-07 | Zutatenvorschläge (US-13): Mit dem Referenzdatensatz erscheinen sie in höchstens einer Sekunde nach jeder Eingabe auf dem Testgerät. | Should |
-| NFR-08 | Suche (US-07), falls umgesetzt: Mit dem Referenzdatensatz erscheinen Ergebnisse in höchstens einer Sekunde auf dem Testgerät. | Should |
+| NFR-08 | Suche (US-07): Mit dem Referenzdatensatz erscheinen Ergebnisse in höchstens einer Sekunde auf dem Testgerät. | Should |
 | NFR-09 | Ohne Verbindung oder bei Serverausfall sind Vorrat, Archiv mit Matching und Rezeptdetails lesbar (US-30). Nach dem MVP ist auch die Einkaufsliste abhakbar; Haken werden bei Verbindung übertragen (US-28). Prüfung im Flugmodus und bei abgeschaltetem Server. | Must |
 | NFR-10 | Rezepte sind beim Kochen gut lesbar: Fließtext mindestens 16 Pixel, Kontrast mindestens 4,5:1 (WCAG 2.1 AA). Prüfung auf dem Testgerät mit Kontrast-Prüfwerkzeug. | Should |
 
