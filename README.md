@@ -83,7 +83,8 @@ In der Projektdokumentation verwenden wir ausschließlich Vornamen. Die Verantwo
 
 ## Lokal starten
 
-Nötig: Java 21, Node 24, Docker; `POSTGRES_PASSWORD` frei wählen.
+Nötig: Java 21, Node 24, Docker (auch beim Bauen); `POSTGRES_PASSWORD` frei wählen.
+Node am einfachsten mit [nvm](https://github.com/nvm-sh/nvm#installing-and-updating) oder [nvm-windows](https://github.com/nvm-windows/nvm/releases); mit vorhandenem Node 24 entfallen die `nvm`-Zeilen.
 
 Windows (PowerShell, mit nvm-windows):
 
@@ -110,7 +111,7 @@ export SPRING_PROFILES_ACTIVE=dev
 java -jar backend/target/jausi-0.0.1-SNAPSHOT.jar
 ```
 
-`dev` lädt Testdaten. Dann [localhost:8080](http://localhost:8080) öffnen. Stop: `Ctrl+C`, `docker compose --profile database down`. [Einrichtung](docs/implementation.md#einrichtung-für-das-team).
+`dev` legt Testrezepte in einem nicht anmeldbaren Konto an; ein eigenes Konto anlegen. Der Build dauert einige Minuten. Dann [localhost:8080](http://localhost:8080) öffnen. Stop: `Ctrl+C`, `docker compose --profile database down`. [Einrichtung](docs/implementation.md#einrichtung-für-das-team).
 
 ## Projektstand
 
