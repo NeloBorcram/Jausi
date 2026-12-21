@@ -442,7 +442,10 @@ test.describe("keyboard and screen reader", () => {
     });
     // Tab starts at the top of the page, not behind the radio that had the focus.
     await page.evaluate(() => {
-      getSelection()?.collapse(document.body, 0);
+      const start = document.createElement("span");
+      start.tabIndex = -1;
+      document.body.prepend(start);
+      start.focus();
     });
     const seen: string[] = [];
     for (let i = 0; i < 25 && !seen.includes("apply"); i++) {
