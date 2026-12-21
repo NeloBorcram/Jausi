@@ -2,7 +2,7 @@
 
 **Kurzfassung:** AI beschleunigte klar umrissene, prüfbare Aufgaben spürbar, etwa die Matching-Funktion und das Grundgerüst.
 Bei Fakten, Konventionen, Randzuständen und Optik mussten wir selbst prüfen; dort entstanden unsere Problemfälle.
-Die Automatik fand im Verhältnis wenige Fehler, die ein Mensch beim Ausprobieren sofort sah.
+Viele Fehler fielen erst beim Ausprobieren auf, die CI meldete vor allem veraltete Tests und Formatierung [Eindruck].
 Gemessen sind nur Repo- und CI-Zahlen; Zeit und Kosten sind Schätzungen oder Eindrücke.
 Wir würden AI wieder einsetzen, aber nur dort, wo wir das Ergebnis beurteilen und prüfen können.
 
