@@ -235,23 +235,6 @@ html:has(.app-header--centered) {
 .header-end {
   display: contents;
 }
-.header-back {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.2rem;
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0 14px;
-  font-weight: 700;
-  white-space: nowrap;
-  color: var(--violet-dark);
-  background: #efe6f7;
-  text-decoration: none;
-  border-radius: 999px;
-}
-.header-back:hover {
-  text-decoration: underline;
-}
 .main-nav {
   display: flex;
   flex-wrap: wrap;
@@ -1097,14 +1080,6 @@ section.recipe-card {
   --avatar-size: 44px;
   --ring-width: 1.5px;
 }
-/* 320 px: the pill gets tighter so back chip, logo, language button and avatar fit. */
-@media (max-width: 22.4375rem) {
-  .header-back {
-    gap: 0.1rem;
-    padding: 0 6px;
-  }
-}
-
 /* Legal pages (mockup 175): gradient hero, overlapping cards, accordion below 800 px. */
 :root {
   --legal-ink: #4a3470;
@@ -1365,5 +1340,40 @@ details.legal-section[open] summary::after {
   }
   details.legal-section summary h2 {
     font-size: 15px;
+  }
+}
+
+/* Floating round back button (#243, mockup 175-rezeptseite-icons): 44px, below the header,
+   stays put while scrolling. Phones: left 12px, 72px from the top, sub pages reserve 52px.
+   From 1280px it sits beside the content column. */
+.back-button {
+  position: fixed;
+  top: calc(var(--header-height) + 11px);
+  left: 12px;
+  z-index: var(--z-sticky);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  box-sizing: border-box;
+  color: #4a3270;
+  background: #fff;
+  border: 1.5px solid #cdbfe0;
+  border-radius: 50%;
+  box-shadow: 0 4px 14px rgb(74 50 112 / 28%);
+  text-decoration: none;
+}
+.back-button:hover {
+  background: #f6f0fb;
+}
+@media (max-width: 79.99rem) {
+  main.content.content--back {
+    padding-top: 52px;
+  }
+}
+@media (min-width: 80rem) {
+  .back-button {
+    left: calc(50% - 496px);
   }
 }

@@ -9,6 +9,7 @@ import OfflineBadge from "./offline/OfflineBadge.vue";
 import UpdateBanner from "./pwa/UpdateBanner.vue";
 import { needRefresh } from "./pwa/updatePrompt";
 import AccountMenu from "./components/AccountMenu.vue";
+import BackButton from "./components/BackButton.vue";
 import LanguageButton from "./components/LanguageButton.vue";
 
 const { t } = useI18n();
@@ -39,39 +40,26 @@ const showNav = computed(() => session.state.value !== "signedOut");
 // This holds while the session is still loading too, so the logo does not jump.
 const FORM_PAGES = ["login", "register"];
 const formPage = computed(() => FORM_PAGES.includes(String(route.name)));
-// Sub pages get a back button left of the logo (#172 part 4). Edit leads to its recipe,
-// detail and new to the archive, the avatar, privacy and imprint pages to the account, also without browser history.
+// Sub pages get a round floating back button below the header (#243). Edit leads to its
+// recipe, detail and new to the archive, the avatar, privacy and imprint pages to the
+// account, also without browser history.
 const back = computed(() => {
   if (route.name === "recipe-edit")
     return {
       to: { name: "recipe", params: { id: route.params.id } },
-      label: t("recipes.detail.backRecipe"),
       name: t("recipes.detail.backRecipeLabel"),
     };
   if (route.name === "recipe" || route.name === "recipe-create")
-    return {
-      to: { name: "archive" },
-      label: t("recipes.detail.back"),
-      name: t("recipes.detail.backLabel"),
-    };
+    return { to: { name: "archive" }, name: t("recipes.detail.backLabel") };
   if (
     route.name === "account-avatar" ||
     route.name === "privacy" ||
     route.name === "imprint"
   )
-    return {
-      to: { name: "account" },
-      label: t("nav.backAccount"),
-      name: t("nav.backAccountLabel"),
-    };
-  if (route.name === "privacy" || route.name === "imprint")
-    return {
-      to: { name: "account" },
-      label: t("nav.backAccount"),
-      name: t("nav.backAccountLabel"),
-    };
+    return { to: { name: "account" }, name: t("nav.backAccountLabel") };
   return null;
 });
+const showBack = computed(() => showAccount.value && back.value !== null);
 // Word mark in two colours; the name itself comes from i18n and stays one word.
 const mark = computed(() => {
   const name = t("app.name");
@@ -113,23 +101,15 @@ onUnmounted(() => {
 </script>
 
 <template>
+  <!-- First in the document, so it is the first Tab stop; it floats (fixed), not in the header. -->
+  <BackButton v-if="showBack && back" :to="back.to" :label="back.name" />
   <header
     class="app-header"
     :class="{
       'app-header--centered': logoOnly,
-      'app-header--back': showAccount && back,
     }"
   >
     <div class="header-start">
-      <RouterLink
-        v-if="showAccount && back"
-        :to="back.to"
-        class="header-back"
-        :aria-label="back.name"
-      >
-        <span aria-hidden="true">{{ t("nav.backArrow") }}</span>
-        {{ back.label }}
-      </RouterLink>
       <RouterLink
         :to="{ name: 'pantry' }"
         class="brand"
@@ -187,6 +167,7 @@ onUnmounted(() => {
     tabindex="-1"
     :class="{
       'content--above-bar': showAccount,
+      'content--back': showBack,
       'content--update-banner': needRefresh,
     }"
   >

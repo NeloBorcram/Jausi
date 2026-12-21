@@ -4,7 +4,6 @@
     "documentTitle": "{page} – Jausi"
   },
   "nav": {
-    "backArrow": "‹",
     "main": "Hauptnavigation",
     "legal": "Rechtliches",
     "pantry": "Vorrat",
@@ -13,8 +12,7 @@
     "privacy": "Datenschutz",
     "imprint": "Impressum",
     "accountMenu": "Konto-Menü",
-    "backAccount": "Konto",
-    "backAccountLabel": "Zurück zum Konto"
+    "backAccountLabel": "Zurück zu Konto"
   },
   "status": {
     "offline": "Offline",
@@ -245,10 +243,8 @@
       "instructions": "Zubereitung",
       "edit": "Bearbeiten",
       "delete": "Löschen",
-      "back": "Rezepte",
       "backLabel": "Zurück zu Rezepte",
       "backRecipeLabel": "Zurück zum Rezept",
-      "backRecipe": "Rezept",
       "editIngredients": "Zutaten bearbeiten",
       "editPreparation": "Zubereitung bearbeiten",
       "headMissing": "{count} fehlt | {count} fehlen",
