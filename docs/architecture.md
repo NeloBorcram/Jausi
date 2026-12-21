@@ -73,19 +73,19 @@ Containersicht nach C4. **Modulregel:** Jedes Modul schreibt nur seine eigenen T
 
 ## Risiken und Schwachstellen (AI-Review)
 
-AI hat die Architektur kritisch geprüft; Verantwortliche nach Rolle ([T8](team/teamfragen.md#entschieden)).
+AI hat die Architektur kritisch geprüft; Zuständigkeit nach Bereich ([T8](team/teamfragen.md#entschieden)).
 
-| Risiko | Auswirkung | Gegenmaßnahme | Verantwortlich |
+| Risiko | Auswirkung | Gegenmaßnahme | Bereich |
 | --- | --- | --- | --- |
-| **Nur lesend offline**, auch im Supermarkt | Ohne Netz kein Ändern des Vorrats (AF-4) | Lokale Kopie zum Lesen; Offline-Hinweis, Eingabe bleibt im Formular (US-30, NFR-04) | Manuel |
-| **Lokale Kopie auf geteilten Geräten** oder vom Browser gelöscht | Andere lesen mit; iPhone löscht sie ohne Installation nach sieben Tagen | Löschen bei Abmeldung, neuer Anmeldung, Ablauf; höchstens 7 Tage; Restrisiko in ADR-0005 | Manuel |
-| **Zugriff auf fremde Konten** durch vergessene Konto-Prüfung | Fremde Daten offen; Verstoß gegen NFR-06 und DSGVO | Konto nur aus der Sitzung; Test mit zweitem Konto; Punkt im Review | Roger |
-| **Ein Server, eine Datenbank, ein Abonnement** | Ausfall trifft alle Konten; endet das Guthaben, steht Jausi | Sicherung, Wiederherstellen üben; zweite Person mit Zugriff | Manuel |
-| **Infrastruktur-Aufwand** (Bicep, zwei Umgebungen, Freigabe) | Bindet Zeit für Must-Stories; Azure-Quote blockiert | Zuerst lokal entwickeln (T7, T9) | Manuel |
-| **Wenig Erfahrung mit dem Stack** | Lernen kostet Tage | Kleine Stories, Reviews zu zweit (ADR-0003) | Roger |
-| **Zutatenkatalog zu klein** für den Referenzdatensatz | NFR-02/NFR-07 brauchen mindestens 200 Zutaten | Katalogumfang danach ausrichten | Manuela |
-| **E-Mail-Adresse ungeprüft, kein Zurücksetzen im MVP** | Passwort vergessen heißt Konto verloren; fremde Adressen registrierbar | Für den Kurs hinnehmen; E-Mail-Dienst mit US-25 | Alex |
-| **Modulgrenzen verwässern** unter Zeitdruck | NFR-05 nicht mehr erfüllbar | Matching mit Tests zuerst; Abhängigkeiten im Review prüfen | Roger |
+| **Nur lesend offline**, auch im Supermarkt | Ohne Netz kein Ändern des Vorrats (AF-4) | Lokale Kopie zum Lesen; Offline-Hinweis, Eingabe bleibt im Formular (US-30, NFR-04) | Offline |
+| **Lokale Kopie auf geteilten Geräten** oder vom Browser gelöscht | Andere lesen mit; iPhone löscht sie ohne Installation nach sieben Tagen | Löschen bei Abmeldung, neuer Anmeldung, Ablauf; höchstens 7 Tage; Restrisiko in ADR-0005 | Offline |
+| **Zugriff auf fremde Konten** durch vergessene Konto-Prüfung | Fremde Daten offen; Verstoß gegen NFR-06 und DSGVO | Konto nur aus der Sitzung; Test mit zweitem Konto; Punkt im Review | Sicherheit |
+| **Ein Server, eine Datenbank, ein Abonnement** | Ausfall trifft alle Konten; endet das Guthaben, steht Jausi | Sicherung, Wiederherstellen üben; zweite Person mit Zugriff | Hosting |
+| **Infrastruktur-Aufwand** (Bicep, zwei Umgebungen, Freigabe) | Bindet Zeit für Must-Stories; Azure-Quote blockiert | Zuerst lokal entwickeln (T7, T9) | Infrastruktur |
+| **Neuer Stack** | Lernen kostet Tage | Kleine Stories, Reviews zu zweit (ADR-0003) | Stack |
+| **Zutatenkatalog zu klein** für den Referenzdatensatz | NFR-02/NFR-07 brauchen mindestens 200 Zutaten | Katalogumfang danach ausrichten | Katalog |
+| **E-Mail-Adresse ungeprüft, kein Zurücksetzen im MVP** | Passwort vergessen heißt Konto verloren; fremde Adressen registrierbar | Für den Kurs hinnehmen; E-Mail-Dienst mit US-25 | E-Mail |
+| **Modulgrenzen verwässern** unter Zeitdruck | NFR-05 nicht mehr erfüllbar | Matching mit Tests zuerst; Abhängigkeiten im Review prüfen | Modulgrenzen |
 
 ## Ebene 1 · Architekturstil
 
