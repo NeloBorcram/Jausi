@@ -409,16 +409,16 @@ function ingredientCountText(item: Item): string {
 .card--chip-below .badge:last-child {
   margin-bottom: var(--space-2);
 }
-/* 360 px and narrower: 17 px keeps a 25-letter word whole in the system font (#101). */
+/* 360 px and narrower: 16 px keeps a 25-letter word whole in the system font (#101). */
 @container (max-width: 21rem) {
   .card-link {
-    font-size: 17px;
+    font-size: 16px;
   }
 }
 /* Narrow cards (320 px screens): less side padding, so the title keeps more of the width. */
 @container (max-width: 19rem) {
   .card-link {
-    padding: 0.6rem calc(min(1rem, 5vw) + 28px) 0.2rem min(1rem, 5vw);
+    padding: 0.6rem calc(min(1rem, 5vw) + 22px) 0.2rem min(1rem, 5vw);
   }
   .badge {
     margin-left: min(1rem, 5vw);
