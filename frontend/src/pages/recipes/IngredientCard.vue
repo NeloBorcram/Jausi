@@ -78,7 +78,13 @@ function onFocusIn(event: FocusEvent): void {
   else close();
 }
 function onFocusOut(event: FocusEvent): void {
-  if (inGroup(event.relatedTarget)) return;
+  const next = event.relatedTarget;
+  if (inGroup(next)) return;
+  // Into another field: close at once. Elsewhere (Save, a tap on the page) after a moment.
+  if (next instanceof HTMLInputElement || next instanceof HTMLTextAreaElement) {
+    close();
+    return;
+  }
   clearTimeout(closing);
   closing = setTimeout(close, 250);
 }
@@ -118,99 +124,113 @@ const activeId = computed(() =>
     @focusin="onFocusIn"
     @focusout="onFocusOut"
   >
-    <span :id="`name-${ingredientId}`" class="ic-name recipe-ingredient-name">{{
-      name
-    }}</span>
-    <div class="ic-fields">
-      <div class="ic-field">
-        <span class="ic-label" aria-hidden="true">{{
-          t("recipes.form.amount")
-        }}</span>
-        <label :for="`amount-${ingredientId}`" class="visually-hidden">{{
-          t("recipes.detail.amountFor", { name })
-        }}</label>
-        <input
-          :id="`amount-${ingredientId}`"
-          type="text"
-          inputmode="decimal"
-          autocomplete="off"
-          :maxlength="MAX_QUANTITY_LENGTH"
-          :value="amount"
-          :placeholder="t('recipes.form.amountPlaceholder')"
-          :aria-invalid="invalid ? 'true' : undefined"
-          @input="
-            emit('update:amount', ($event.target as HTMLInputElement).value)
-          "
-          @keydown.enter.prevent
-        />
-      </div>
-      <div class="ic-field ic-unit">
-        <span class="ic-label" aria-hidden="true">{{
-          t("recipes.form.unit")
-        }}</span>
-        <label :for="`unit-${ingredientId}`" class="visually-hidden">{{
-          t("recipes.detail.unitFor", { name })
-        }}</label>
-        <input
-          :id="`unit-${ingredientId}`"
-          ref="unitField"
-          type="text"
-          role="combobox"
-          autocomplete="off"
-          aria-autocomplete="none"
-          :aria-expanded="open"
-          :aria-controls="open ? pillsId : undefined"
-          :aria-activedescendant="activeId"
-          :maxlength="MAX_QUANTITY_LENGTH"
-          :value="unit"
-          :placeholder="t('recipes.form.unitPlaceholder')"
-          :aria-invalid="invalid ? 'true' : undefined"
-          @input="
-            emit('update:unit', ($event.target as HTMLInputElement).value)
-          "
-          @keydown="onUnitKey"
-        />
-        <AppIcon class="ic-chevron" name="chevron-down" :size="20" />
+    <div class="ic-box">
+      <div class="ic-grid">
+        <p :id="`name-${ingredientId}`" class="ic-name recipe-ingredient-name">
+          {{ name }}
+        </p>
+        <div class="ic-fields">
+          <div class="ic-field">
+            <span class="ic-label" aria-hidden="true">{{
+              t("recipes.form.amount")
+            }}</span>
+            <label :for="`amount-${ingredientId}`" class="visually-hidden">{{
+              t("recipes.detail.amountFor", { name })
+            }}</label>
+            <input
+              :id="`amount-${ingredientId}`"
+              type="text"
+              inputmode="decimal"
+              autocomplete="off"
+              :maxlength="MAX_QUANTITY_LENGTH"
+              :value="amount"
+              :placeholder="t('recipes.form.amountPlaceholder')"
+              :aria-invalid="invalid ? 'true' : undefined"
+              @input="
+                emit('update:amount', ($event.target as HTMLInputElement).value)
+              "
+              @keydown.enter.prevent
+            />
+          </div>
+          <div class="ic-field ic-unit">
+            <span class="ic-label" aria-hidden="true">{{
+              t("recipes.form.unit")
+            }}</span>
+            <label :for="`unit-${ingredientId}`" class="visually-hidden">{{
+              t("recipes.detail.unitFor", { name })
+            }}</label>
+            <input
+              :id="`unit-${ingredientId}`"
+              ref="unitField"
+              type="text"
+              role="combobox"
+              autocomplete="off"
+              aria-autocomplete="none"
+              :aria-expanded="open"
+              :aria-controls="open ? pillsId : undefined"
+              :aria-activedescendant="activeId"
+              :maxlength="MAX_QUANTITY_LENGTH"
+              :value="unit"
+              :placeholder="t('recipes.form.unitPlaceholder')"
+              :aria-invalid="invalid ? 'true' : undefined"
+              @input="
+                emit('update:unit', ($event.target as HTMLInputElement).value)
+              "
+              @keydown="onUnitKey"
+            />
+            <AppIcon class="ic-chevron" name="chevron-down" :size="20" />
+          </div>
+        </div>
+        <div
+          v-if="open"
+          :id="pillsId"
+          ref="pillBox"
+          class="ic-pills"
+          role="group"
+          :aria-label="t('recipes.form.unitSuggestions')"
+        >
+          <!-- mousedown keeps the focus in the field, so the pills stay until one is chosen. -->
+          <button
+            v-for="(pill, index) in pills"
+            :id="pillId(pill.key)"
+            :key="pill.key"
+            type="button"
+            class="ic-pill"
+            tabindex="-1"
+            :class="{ 'ic-pill-active': index === active }"
+            :aria-pressed="unit.trim() === pill.label ? 'true' : 'false'"
+            @mousedown.prevent
+            @click="choose(pill.label)"
+          >
+            {{ pill.label }}
+          </button>
+        </div>
+        <button
+          type="button"
+          class="ic-remove"
+          :aria-label="t('recipes.form.remove', { name })"
+          @click="emit('remove')"
+        >
+          <TrashIcon />
+        </button>
       </div>
     </div>
-    <div
-      v-if="open"
-      :id="pillsId"
-      ref="pillBox"
-      class="ic-pills"
-      role="group"
-      :aria-label="t('recipes.form.unitSuggestions')"
-    >
-      <!-- mousedown keeps the focus in the field, so the pills stay until one is chosen. -->
-      <button
-        v-for="(pill, index) in pills"
-        :id="pillId(pill.key)"
-        :key="pill.key"
-        type="button"
-        class="ic-pill"
-        :class="{ 'ic-pill-active': index === active }"
-        :aria-pressed="unit.trim() === pill.label ? 'true' : 'false'"
-        @mousedown.prevent
-        @click="choose(pill.label)"
-      >
-        {{ pill.label }}
-      </button>
-    </div>
-    <button
-      type="button"
-      class="ic-remove"
-      :aria-label="t('recipes.form.remove', { name })"
-      @click="emit('remove')"
-    >
-      <TrashIcon />
-    </button>
   </li>
 </template>
 
 <style scoped>
 /* A small card: name and remove button on top, fields below, pills under the fields. */
 .ingredient-card {
+  margin: 0 0 var(--space-2);
+  border: 1px solid #e3d9ee;
+  border-radius: 14px;
+  background: #fff;
+  list-style: none;
+}
+.ic-box {
   container-type: inline-size;
+}
+.ic-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 44px;
   grid-template-areas:
@@ -220,18 +240,14 @@ const activeId = computed(() =>
   column-gap: var(--space-2);
   row-gap: 10px;
   align-items: center;
-  margin: 0 0 var(--space-2);
-  padding: 14px 16px 16px;
-  border: 1px solid #e3d9ee;
-  border-radius: 14px;
-  background: #fff;
-  list-style: none;
+  padding: 14px 12px 16px;
 }
 .ic-name {
   grid-area: name;
+  margin: 0;
   min-width: 0;
   color: var(--violet-dark);
-  font-size: 1.125rem;
+  font-size: 0.9375rem;
   font-weight: 800;
   line-height: 1.25;
   hyphens: auto;
@@ -293,7 +309,7 @@ const activeId = computed(() =>
 }
 .ic-pill {
   min-width: 44px;
-  min-height: 40px;
+  min-height: 44px;
   margin: 0;
   padding: 0 16px;
   border: 0;
@@ -314,10 +330,17 @@ const activeId = computed(() =>
   outline: 3px solid var(--violet);
   outline-offset: 2px;
 }
-/* Large text on a narrow card (em of the card's own text): amount and unit stack. */
+/* Large text on a narrow card (em of the card's own text): less padding and a smaller name
+   keep a word like "Roggenmehl" whole next to the remove button. */
 @container (max-width: 12em) {
-  .ic-fields {
-    grid-template-columns: minmax(0, 1fr);
+  .ic-grid {
+    column-gap: 4px;
+    padding-inline: 6px;
+  }
+  .ic-name {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    hyphens: none;
   }
 }
 </style>
