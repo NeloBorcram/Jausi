@@ -94,6 +94,8 @@ export const routes: RouteRecordRaw[] = [
   },
 ];
 
+import { isChunkLoadError, reloadForStaleChunk } from "./staleChunk";
+
 export function createAppRouter(history: RouterHistory = createWebHistory()) {
   const router = createRouter({ history, routes });
   const { state } = useSession();
@@ -104,6 +106,10 @@ export function createAppRouter(history: RouterHistory = createWebHistory()) {
       : true,
   );
   router.afterEach((to) => setDocumentTitle(to.meta.titleKey));
+  // A page file missing after a new build: a full page load gets the new files.
+  router.onError((error, to) => {
+    if (isChunkLoadError(error)) reloadForStaleChunk(to.fullPath);
+  });
   return router;
 }
 
