@@ -23,8 +23,8 @@ Zuerst das Ergebnis: geplanter MVP gegen erreichten Stand.
 | Suche (Should, nicht im MVP) | umgesetzt am 21.12. (#268); Unit-Tests, kein E2E, keine Zeitmessung | [testing.md](testing.md#rückverfolgbarkeit) |
 | Hosting auf Azure | nicht erreicht (das Azure-Kontingent war 0, das Abo ließ keine Ressourcen zu); lokal lauffähig | [hosting.md](hosting.md), #27 |
 | Rechtstexte | bewusst fiktiv | #36 |
-| Gerätetest auf dem Smartphone | manuell ausprobiert, nicht protokolliert [Eindruck] | [geraetetest.md](team/geraetetest.md) |
-| Mutation Testing (Prüfung, ob die Tests absichtlich eingebaute Fehler finden) | geplant, nicht gemacht | [testing.md](testing.md) |
+| Gerätetest auf dem Smartphone | informell auf einem Handy über das private Netz (Tailscale) ausprobiert, nicht protokolliert, keine Messwerte [Eindruck] | [geraetetest.md](team/geraetetest.md) |
+| Mutation Testing (Prüfung, ob die Tests absichtlich eingebaute Fehler finden) | vorgesehen, in Phase 4 nicht verlangt, nicht durchgeführt | [testing.md](testing.md) |
 
 Darüber hinaus entstanden Branding, Avatare, Portionen, Zubereitungszeit und Rückgängig im Vorrat.
 
