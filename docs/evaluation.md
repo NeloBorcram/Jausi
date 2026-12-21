@@ -1,17 +1,15 @@
 # Evaluation und Reflexion
 
-**Kurzfassung:** AI beschleunigte klar umrissene, prüfbare Aufgaben spürbar, etwa die Matching-Funktion und das Grundgerüst.
-Bei Fakten, Konventionen, Randzuständen und Optik mussten wir selbst prüfen; dort entstanden unsere Problemfälle.
-Viele Fehler fielen erst beim Ausprobieren auf, die CI meldete vor allem veraltete Tests und Formatierung [Eindruck].
-Gemessen sind nur Repo- und CI-Zahlen; Zeit und Kosten sind Schätzungen oder Eindrücke.
-Wir würden AI wieder einsetzen, aber nur dort, wo wir das Ergebnis beurteilen und prüfen können.
+> [!NOTE]
+> **Kurzfassung:** AI beschleunigte klar umrissene, prüfbare Aufgaben spürbar, etwa die Matching-Funktion und das Grundgerüst.
+> Bei Fakten, Konventionen, Randzuständen und Optik mussten wir selbst prüfen; dort entstanden unsere Problemfälle.
+> Viele Fehler fielen erst beim Ausprobieren auf, die CI meldete vor allem veraltete Tests und Formatierung [Eindruck].
+> Gemessen sind nur Repo- und CI-Zahlen; Zeit und Kosten sind Schätzungen oder Eindrücke.
+> Wir würden AI wieder einsetzen, aber nur dort, wo wir das Ergebnis beurteilen und prüfen können.
+>
+> Legende: **[gemessen]** aus Repo oder CI, **[Schätzung]** aus der Erinnerung, **[Eindruck]** subjektiv. Wir setzen sie nur, wo es zählt; ohne Zeichen ist der Satz im Repo belegt.
 
-Legende: **[gemessen]** aus Repo oder CI, **[Schätzung]** aus der Erinnerung, **[Eindruck]** subjektiv. Wir setzen sie nur, wo es zählt; ohne Zeichen ist der Satz im Repo belegt.
-
-**Inhalt:**
-1 Projektergebnis · 2 Werkzeuge und Modelle · 3 Fünf Interaktionen · 4 Erfolg und Problem
-5 Zeit und Kosten · 6 Qualität und rote CI-Läufe · 7 Risiken und Grenzen · 8 Mensch und AI
-9 Lessons Learned · 10 Reproduzierbarkeit und Grenzen
+**Inhalt:** [1 Projektergebnis](#1-projektergebnis) · [2 Werkzeuge und Modelle](#2-werkzeuge-und-modelle) · [3 Fünf Interaktionen](#3-fünf-interaktionen) · [4 Erfolg und Problem](#4-erfolg-und-problem-im-vergleich) · [5 Zeit und Kosten](#5-zeit-und-kosten) · [6 Qualität und rote CI-Läufe](#6-qualität-und-rote-ci-läufe) · [7 Risiken und Grenzen](#7-risiken-und-grenzen) · [8 Mensch und AI](#8-mensch-und-ai) · [9 Lessons Learned](#9-lessons-learned) · [10 Reproduzierbarkeit und Grenzen](#10-reproduzierbarkeit-und-grenzen)
 
 ## 1 Projektergebnis
 
@@ -24,7 +22,7 @@ Zuerst das Ergebnis: geplanter MVP gegen erreichten Stand.
 | Suche (Should, nicht im MVP) | umgesetzt am 21.12. (#268); Unit-Tests, kein E2E, keine Zeitmessung | [testing.md](testing.md#rückverfolgbarkeit) |
 | Hosting auf Azure | nicht erreicht (Quote 0); lokal lauffähig | [hosting.md](hosting.md), #27 |
 | Rechtstexte | bewusst fiktiv | #36 |
-| Gerätetest auf dem Smartphone | manuell ausprobiert, nicht protokolliert [Aussage des Teams] | [geraetetest.md](team/geraetetest.md) |
+| Gerätetest auf dem Smartphone | manuell ausprobiert, nicht protokolliert [Eindruck] | [geraetetest.md](team/geraetetest.md) |
 | Mutation Testing | geplant, nicht gemacht | [testing.md](testing.md) |
 
 Darüber hinaus entstanden Branding, Avatare, Portionen, Zubereitungszeit und Rückgängig im Vorrat.
@@ -46,6 +44,14 @@ Einträge je Sitzung stehen im [AI-Protokoll](team/ai-protokoll.md).
 Fünf Fälle zeigen, wo AI half und wo nicht: vier problematische und ein Erfolgsfall, verteilt auf Architektur (1), Implementierung (2, 3, 5) und Testing (4).
 Aus den Anforderungen haben wir keinen analysiert. „Nicht erhalten“ heißt: Der Prompt ist nicht auffindbar; wir rekonstruieren ihn nicht.
 
+| Nr | Phase | Fall | Ausgang | Kernaussage |
+| --- | --- | --- | --- | --- |
+| 1 | Architektur | Hosting-Empfehlung | Problem | falsche Fakten, ungeprüft übernommen |
+| 2 | Implementierung | Matching in zwei Durchgängen | Erfolg | klare Aufgabe, klare Prüfung |
+| 3 | Implementierung | Deutsche Bezeichner | Problem | unausgesprochene Regel fehlte |
+| 4 | Testing | Falsche Navigation | Problem | grüne Tests übersahen einen Randzustand |
+| 5 | Implementierung | Frontend-Design | Problem | Zusage ohne Einhaltung |
+
 ### Interaktion 1: Hosting-Empfehlung (problematisch)
 
 | Feld | Inhalt |
@@ -55,8 +61,8 @@ Aus den Anforderungen haben wir keinen analysiert. „Nicht erhalten“ heißt: 
 | Prompt | Sinngemäß „Hosting-Angebote für uns recherchieren“; Wortlaut nicht erhalten. |
 | Result | Lange, optimistische Liste mit Preisen; sechs Aussagen widerlegt, eine erfunden („Nicht alle im Team haben eine Kreditkarte“). |
 | Evaluation | Wie viele Aussagen wir prüften, haben wir nicht gezählt; „fast nichts stimmte“ ist ein Eindruck, belegt sind sechs. |
-| Human Intervention | Ein „Sonderangebot“ ließ sich nicht finden [Erinnerung]; danach prüften wir alles selbst an den Quellen. |
-| Lessons Learned | Preise nur an der Quelle prüfen; im Kundenprojekt wäre ein falscher Preis ein vertragliches Risiko [Einschätzung]. |
+| Human Intervention | Ein „Sonderangebot“ ließ sich nicht finden; danach prüften wir alles selbst an den Quellen [Schätzung]. |
+| Lessons Learned | Preise nur an der Quelle prüfen; im Kundenprojekt wäre ein falscher Preis ein vertragliches Risiko [Eindruck]. |
 
 ### Interaktion 2: Matching in zwei Durchgängen (Erfolgsfall)
 
@@ -78,7 +84,7 @@ Aus den Anforderungen haben wir keinen analysiert. „Nicht erhalten“ heißt: 
 | Tool und Modell | Claude und Codex ([ai-usage.md](ai-usage.md#phase-3--implementierung)); Umbenennen mit Claude Code. |
 | Prompt | Die Sprache im Code war nicht festgelegt; Wortlaut nicht erhalten. |
 | Result | Die AI übernahm deutsche Fachbegriffe (`berechneMatching`, `/api/vorrat`) und fragte nicht nach. |
-| Evaluation | Aufgefallen erst am 02.12.2026 beim Lesen des Codes; spätes Umbenennen wäre aufwendig geworden [Einschätzung]. |
+| Evaluation | Aufgefallen erst am 02.12.2026 beim Lesen des Codes; spätes Umbenennen wäre aufwendig geworden [Eindruck]. |
 | Human Intervention | Wir lasen den Code selbst; Entscheidung: Code englisch ([ADR-0006](adr/0006-sprache-im-code-und-mehrsprachigkeit.md)), Umbenennung per PR #29. |
 | Lessons Learned | Konventionen vorab festlegen und den erzeugten Code selbst lesen. |
 
@@ -102,15 +108,15 @@ Aus den Anforderungen haben wir keinen analysiert. „Nicht erhalten“ heißt: 
 | Tool und Modell | Claude (Opus 5.5, Sonnet 5.5): eine Sitzung für Mockups, eine für die Umsetzung. |
 | Prompt | Der Auftrag stammt aus einem älteren Chat, der bei einer Migration verloren ging. |
 | Result | Das erste Design gefiel nicht; abgenommene Mockups (#140–#144) wurden mehrfach nicht eingehalten (Avatar-Seite #174, nachgezogen in #224). |
-| Evaluation | Aufgefallen bei der Demo-Vorschau [Erinnerung]; die AI sagte Treue zu und hielt sie nicht ein [Eindruck]. |
-| Human Intervention | Wir verglichen von Hand [Eindruck: Zeitaufwand] und führten am 13.12. eine Mockup-Regel ein. |
+| Evaluation | Aufgefallen bei der Demo-Vorschau [Schätzung]. Die AI sagte Treue zu und hielt sie nicht ein [Eindruck]. |
+| Human Intervention | Wir verglichen von Hand und führten am 13.12. eine Mockup-Regel ein; das kostete Zeit [Eindruck]. |
 | Lessons Learned | Abnahme am sichtbaren Vergleich statt an der Zusage; Entwurf und Umsetzung getrennt abnehmen. |
 
 ## 4 Erfolg und Problem im Vergleich
 
 Der Erfolgsfall (Interaktion 2) hatte einen festen Vertrag, Testdaten und eine klare Prüfung; ein Test hätte jeden Fehler gefunden.
 In den vier Problemfällen fehlte genau das: Bei Fakten, unausgesprochenen Regeln, Randzuständen und Optik gab es keine automatische Prüfung, und wir fanden die Fehler selbst.
-Je klarer Anforderung und Prüfung, desto besser die AI [Eindruck]; der Vergleich stützt sich auf einen Erfolgsfall.
+Je klarer Anforderung und Prüfung, desto besser die AI; der Vergleich stützt sich auf einen Erfolgsfall [Eindruck].
 
 ## 5 Zeit und Kosten
 
@@ -123,7 +129,7 @@ Arbeitszeit, Prompting und Prüfaufwand haben wir nicht erfasst; die Tabelle tre
 | Eindruck | Ohne AI erst nach etwa einem halben Jahr oder gar nicht auf diesem Stand; hängt vom Können ab |
 | Eindruck | Zeitgewinn bei Features, Design, Grafiken und beim Arbeiten vom Handy; Test-zuerst hätten wir sonst nicht betrieben |
 
-**Versteckte Kosten** (Umfang nicht gemessen [Eindruck: spürbar]):
+**Versteckte Kosten:** Sie waren spürbar, ihr Umfang ist nicht gemessen [Eindruck].
 - rote CI-Läufe (Abschnitt 6)
 - 9 Fehlbefunde unter 27 Review-Funden, die geprüft werden mussten
 - von Hand verglichene Mockups
@@ -131,18 +137,20 @@ Arbeitszeit, Prompting und Prüfaufwand haben wir nicht erfasst; die Tabelle tre
 **Kosten:** keine zusätzlichen, wir nutzten ein vorhandenes Abo.
 - Abo etwa 100 bis 120 EUR im Monat (gerechnet mit 120)
 - Verbrauch etwa 40 % des Wochenkontingents in der intensivsten Woche, sonst etwa 20 %
-- rechnerisch rund 12 und 6 EUR [Schätzung, nicht ausgewertet]; gemessen an der gesparten Zeit gering [Eindruck]
+- rechnerisch rund 12 und 6 EUR, nicht ausgewertet [Schätzung]
+- gemessen an der gesparten Zeit gering [Eindruck]
 
 ## 6 Qualität und rote CI-Läufe
 
 Das [Review](ai-code-review.md) fand 27 Punkte (11 echt, 9 falsch, 7 irrelevant), keinen Logikfehler im Kernablauf, aber toten und doppelten Code (behoben in #184, #185).
-Die Testzahlen stehen unten; danach die CI, die zeigt, wie viel Pflege die Tests kosteten.
+Die Zahlen vom 21.12. (`main`) zeigen den Umfang der Tests und, über die CI, ihren Pflegeaufwand.
 
-- **Tests am 21.12.** (`main`, CI-Lauf 50830516034): 910 Frontend, 324 Backend, 1050 E2E, Frontend-Zeilenabdeckung 81,5 % [gemessen]
-- **Ältere Zahlen** vom 11.12. in [testing.md](testing.md#messwerte); ihre Zählweise ist ungeklärt
-- **Rote Läufe:** 66 von 1153 beider Workflows (5,7 %), „App CI“ allein 56 von 564 [gemessen, Stand 21.12.]; „55 von 418“ war eine ältere Abfrage nur dieses Workflows
+- **Frontend:** 910 Tests, Zeilenabdeckung 81,5 % [gemessen]
+- **Backend:** 324 Tests [gemessen]
+- **E2E:** 1050 Tests [gemessen]
+- **Rote Läufe:** 66 von 1153 beider Workflows (5,7 %), „App CI“ allein 56 von 564 [gemessen]
 - **„Rot“ heißt:** Ein Prüflauf der CI schlug fehl. 46 Läufe liefen auf Branches vor dem Merge, 20 auf `main`; dass jeder Fehler behoben wurde, ist nicht für alle belegt
-- **Median eines grünen Laufs:** 7,4 Minuten (letzte 40, nicht neu gemessen)
+- **Grüne Läufe:** Median 7,4 Minuten [gemessen]
 
 ```mermaid
 pie showData title 66 rote CI-Läufe nach Ursache (Stand 21.12.)
@@ -155,7 +163,6 @@ pie showData title 66 rote CI-Läufe nach Ursache (Stand 21.12.)
 ```
 
 43 Läufe (65 %) hatten fehlgeschlagene E2E-Tests; „veraltet“ bei großzügiger Zählung bis etwa 42 % [Schätzung].
-Die Einordnung stützt sich nur auf den nächsten Commit; flaky Tests und Laufzeiten sind nicht ausgewertet.
 
 ## 7 Risiken und Grenzen
 
@@ -169,12 +176,12 @@ Fünf Risiken halten wir für die wichtigsten:
 
 Außerdem ging bei mehreren Fehlern in einer Nachricht einer unter [Eindruck].
 
-**Drei Beispiele aus der Abgabewoche (21.12.): AI-Angaben nicht ungeprüft übernehmen**
+### Drei Beispiele aus der Abgabewoche (21.12.): AI-Angaben nicht ungeprüft übernehmen
 - `testing.md` führte die Suche (US-07) als „nicht umgesetzt“, der erste Entwurf dieser Auswertung übernahm das; sie existiert. Der Abgleich ergab sieben falsche oder veraltete Stellen (#278).
 - Verschiedene AI-Sitzungen beantworteten unterschiedlich, wann der Abmelde-Hinweis erscheint; geklärt haben es der Code (`LoginPage.vue`) und ein Browser-Test.
 - Beim Entwurf der Kosten ergänzte die AI eine Obergrenze von etwa 180 EUR, obwohl keine Kosten entstanden waren; wir strichen sie.
 
-Wir konnten das nur bemerken, weil wir das Produkt kennen; bei Sicherheit, Verträgen oder Zahlen für Kunden wären die Folgen größer [Einschätzung].
+Wir konnten das nur bemerken, weil wir das Produkt kennen; bei Sicherheit, Verträgen oder Zahlen für Kunden wären die Folgen größer [Eindruck].
 
 ## 8 Mensch und AI
 
@@ -193,7 +200,7 @@ AI ist sinnvoll, wenn Aufgabe und Prüfung klar sind und wir das Ergebnis beurte
 
 
 1. **Prüfen setzt Sachkenntnis voraus.** Wir fanden die Fehler nur, weil wir das Produkt kennen (Interaktionen 3 und 4, Beispiele vom 21.12.). Künftig nehmen nur Personen AI-Ergebnisse ab, die den Gegenstand verstehen.
-2. **Die Qualität der Tests ist die Qualität der Anforderungen.** Klare Anforderungen ließen die AI sich selbst testen (Interaktion 2); was nicht gefordert war, blieb trotz grüner Tests fehlerhaft (Interaktionen 4 und 5). Künftig investieren wir früher in Requirements und Randfälle, was es nach unserem Eindruck deutlich beschleunigt hätte [Eindruck].
+2. **Die Qualität der Tests ist die Qualität der Anforderungen.** Klare Anforderungen ließen die AI sich selbst testen (Interaktion 2); was nicht gefordert war, blieb trotz grüner Tests fehlerhaft (Interaktionen 4 und 5). Künftig investieren wir früher in Requirements und Randfälle; das hätte es deutlich beschleunigt [Eindruck].
 3. **Konventionen vorab festlegen.** Die deutsche Benennung entstand, weil die Sprache fehlte (Interaktion 3). Sprache, Stack und Struktur kommen künftig in Auftrag, Projektregeln oder ADR.
 4. **Abnahme am sichtbaren Ergebnis.** Die Mockups wurden zugesagt, aber nicht eingehalten (Interaktion 5). Wir legen Bild neben Bild und begründen jede Abweichung.
 5. **Fakten an der Quelle prüfen.** Die Hosting-Liste enthielt widerlegte und erfundene Angaben (Interaktion 1). Preise, Verfügbarkeit und Verträge prüfen wir nur an Originalquellen.
@@ -202,6 +209,10 @@ AI ist sinnvoll, wenn Aufgabe und Prüfung klar sind und wir das Ergebnis beurte
 
 ## 10 Reproduzierbarkeit und Grenzen
 
-Regeln für AI-Code stehen in `AGENTS.md`, wiederkehrende Prompts in `.agents/skills/`, Testbefehle in [testing.md](testing.md#tests-ausführen).
-Die Prompts der Interaktionen 1 bis 5 sind nicht erhalten oder nur sinngemäß bekannt; künftig sichern wir Aufträge und Chats.
-Zeit- und Kostenangaben sind Schätzungen. Die CI-Zahlen stammen vom 21.12.2026 (nur lesend per GitHub-API), die Testzahlen aus dem Lauf 50830516034.
+- **Regeln und Befehle:** AI-Code folgt `AGENTS.md`, wiederkehrende Prompts liegen in `.agents/skills/`, Testbefehle in [testing.md](testing.md#tests-ausführen).
+- **Prompts:** Die der Interaktionen 1 bis 5 sind nicht erhalten oder nur sinngemäß bekannt; künftig sichern wir Aufträge und Chats.
+- **Zeit und Kosten** sind Schätzungen.
+- **Testzahlen:** aus dem CI-Lauf 50830516034 auf `main` (21.12.2026); ältere Zahlen vom 11.12. stehen in [testing.md](testing.md#messwerte), ihre Zählweise ist ungeklärt.
+- **CI-Zahlen:** Stand 21.12.2026, nur lesend per GitHub-API abgefragt. „55 von 418“ in früheren Fassungen war eine ältere Abfrage nur von „App CI“.
+- **Median grüner Läufe:** letzte 40 Läufe, nicht neu gemessen.
+- **Einordnung der roten Läufe:** nur nach dem nächsten Commit; flaky Tests und Laufzeiten sind nicht ausgewertet.
