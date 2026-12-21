@@ -16,11 +16,22 @@ const MIN_DOWN = 8;
 const hidden = ref(false);
 let lastY = 0;
 let frame = 0;
+let focusAt = -Infinity;
+
+// Scrolling caused by moving the keyboard focus (the browser scrolls the target into view)
+// is not a gesture and must not toggle the button.
+function onFocusIn() {
+  focusAt = performance.now();
+}
 
 function update() {
   frame = 0;
   const y = window.scrollY;
   if (y < 0) return; // rubber band / overscroll
+  if (performance.now() - focusAt < 200 && y >= NEAR_TOP) {
+    lastY = y;
+    return;
+  }
   if (y < NEAR_TOP) {
     hidden.value = false;
     lastY = y;
@@ -40,10 +51,12 @@ function onScroll() {
 onMounted(() => {
   lastY = Math.max(0, window.scrollY);
   window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("focusin", onFocusIn);
 });
 
 onBeforeUnmount(() => {
   window.removeEventListener("scroll", onScroll);
+  window.removeEventListener("focusin", onFocusIn);
   if (frame) cancelAnimationFrame(frame);
 });
 
