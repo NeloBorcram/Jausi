@@ -4,6 +4,14 @@
 
 Die Bilder und Figurenbeschreibungen wurden mit Google Gemini erzeugt und von Roger am 09.11.2026 eingebracht (siehe [AI-Einsatz](ai-usage.md)).
 
+## Herkunft und Rechte
+
+- Alle Bilder (Maskottchen, Figuren, Icon-Entwürfe) entstanden allein mit Google Gemini, über ein Gemini-Pro-Abo (Studierendenangebot).
+- Wir beanspruchen kein Urheberrecht und vergeben keine eigene Lizenz an den Bildern. Sie dienen dem Semesterprojekt.
+- Die Nutzungsbedingungen von Gemini haben wir nicht rechtlich geprüft; der Punkt steht unter „Offene Punkte“.
+- Zur Einordnung, nicht geprüft für unser Abo: Nach den [Gemini-API-Bedingungen](https://ai.google.dev/gemini-api/terms) beansprucht Google kein Eigentum an erzeugten Inhalten, behält sich aber vor, gleiche oder ähnliche Inhalte für andere zu erzeugen. Das sind die API-, nicht die App-Bedingungen.
+- Die Linien-Icons der Oberfläche sind in Lucide (ISC, [lucide.dev](https://lucide.dev)) gezeichnet; Code von dort ist nicht übernommen.
+
 ## Logo-Entwürfe
 
 ![Logo mit Möhrchen](assets/maskottchen/logo-moehrchen.png)
