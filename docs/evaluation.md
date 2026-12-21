@@ -175,7 +175,6 @@ AI ist sinnvoll, wenn Aufgabe und Prüfung klar sind und wir das Ergebnis beurte
 
 ## 9 Lessons Learned
 
-*Entwurf; die Formulierung von Punkt 2 und 6 ist bestätigt, die Auswahl der Punkte noch offen.*
 
 1. **Prüfen setzt Sachkenntnis voraus.** Wir fanden die Fehler nur, weil wir das Produkt kennen (Interaktionen 3 und 4, Beispiele vom 21.12.). Künftig nehmen nur Personen AI-Ergebnisse ab, die den Gegenstand verstehen.
 2. **Die Qualität der Tests ist die Qualität der Anforderungen.** Klare Anforderungen ließen die AI sich selbst testen (Interaktion 2); was nicht gefordert war, blieb trotz grüner Tests fehlerhaft (Interaktionen 4 und 5). Künftig investieren wir früher in Requirements und Randfälle, was es nach unserem Eindruck deutlich beschleunigt hätte [Eindruck].
