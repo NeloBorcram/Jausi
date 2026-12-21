@@ -544,3 +544,106 @@ test("the edit buttons show no visible label 'Bearbeiten'", async ({
   await prepare(page);
   await expect(page.getByText("Bearbeiten", { exact: true })).toHaveCount(0);
 });
+
+// The three pencil buttons line up on the right edge (cards are equally wide).
+for (const width of [1280, 360, 320]) {
+  test(`pencil buttons align on the right edge at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 740 });
+    await prepare(page);
+    const items = [
+      {
+        card: page.locator("[data-testid='recipe-head']"),
+        name: "Rezept bearbeiten",
+      },
+      {
+        card: page.getByRole("region", { name: "Zutaten" }),
+        name: "Zutaten bearbeiten",
+      },
+      {
+        card: page.getByRole("region", { name: "Zubereitung" }),
+        name: "Zubereitung bearbeiten",
+      },
+    ];
+    const gaps: number[] = [];
+    const rights: number[] = [];
+    const cardWidths: number[] = [];
+    for (const { card, name } of items) {
+      const c = await box(card);
+      const b = await box(card.getByRole("button", { name }));
+      gaps.push(c.x + c.width - (b.x + b.width));
+      rights.push(b.x + b.width);
+      cardWidths.push(c.width);
+    }
+    for (let i = 1; i < 3; i++) {
+      expect(cardWidths[i], "cards equally wide").toBeCloseTo(cardWidths[0], 0);
+      expect(
+        Math.abs(gaps[i] - gaps[0]),
+        `gap to card edge ${gaps.join("/")}`,
+      ).toBeLessThanOrEqual(1);
+      expect(
+        Math.abs(rights[i] - rights[0]),
+        `right edge ${rights.join("/")}`,
+      ).toBeLessThanOrEqual(1);
+    }
+  });
+}
+
+type Rgba = [number, number, number, number];
+function parseColor(value: string): Rgba {
+  const m = value.match(/[\d.]+/g)!.map(Number);
+  return [m[0], m[1], m[2], m[3] ?? 1];
+}
+function luminance([r, g, b]: Rgba): number {
+  const f = (v: number) => {
+    const s = v / 255;
+    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+}
+function contrast(a: Rgba, b: Rgba): number {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+test("pencil buttons on the white cards are subtle: light fill, violet icon, contrast >= 3:1", async ({
+  page,
+}) => {
+  await prepare(page);
+  const lightest = luminance([246, 241, 250, 1]); // #f6f1fa
+  for (const [region, name] of [
+    ["Zutaten", "Zutaten bearbeiten"],
+    ["Zubereitung", "Zubereitung bearbeiten"],
+  ]) {
+    const edit = page
+      .getByRole("region", { name: region })
+      .getByRole("button", { name });
+    const s = await edit.evaluate((el) => {
+      const c = getComputedStyle(el);
+      return {
+        background: c.backgroundColor,
+        color: c.color,
+        border: c.borderTopWidth,
+      };
+    });
+    const bg = parseColor(s.background);
+    const fill: Rgba = bg[3] === 0 ? [255, 255, 255, 1] : bg;
+    expect(
+      bg[3] === 0 ? parseFloat(s.border) : 1,
+      `${name}: a transparent fill needs a border`,
+    ).toBeGreaterThan(0);
+    expect(
+      luminance(fill),
+      `${name}: fill at least as light as #f6f1fa`,
+    ).toBeGreaterThanOrEqual(lightest - 0.0005);
+    expect(s.color, `${name}: icon colour`).toBe("rgb(107, 76, 154)");
+    expect(
+      contrast(parseColor(s.color), fill),
+      `${name}: icon contrast`,
+    ).toBeGreaterThanOrEqual(3);
+    const b = await box(edit);
+    expect(b.width).toBeGreaterThanOrEqual(MIN_TARGET_PX);
+    expect(b.height).toBeGreaterThanOrEqual(MIN_TARGET_PX);
+  }
+});
