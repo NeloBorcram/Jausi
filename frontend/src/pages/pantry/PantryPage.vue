@@ -319,12 +319,6 @@ async function undoAndFocus(item: PantryItem): Promise<void> {
   background: #f1e9f7;
   color: #6b4c9a;
 }
-@media (min-width: 720px) {
-  .pantry-rows {
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-  }
-}
 .undo-dock {
   position: sticky;
   bottom: var(--space-3);
