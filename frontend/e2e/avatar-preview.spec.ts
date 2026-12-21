@@ -441,7 +441,9 @@ test.describe("keyboard and screen reader", () => {
       (document.activeElement as HTMLElement | null)?.blur();
     });
     // Tab starts at the top of the page, not behind the radio that had the focus.
-    await page.mouse.click(1, 1);
+    await page.evaluate(() => {
+      getSelection()?.collapse(document.body, 0);
+    });
     const seen: string[] = [];
     for (let i = 0; i < 25 && !seen.includes("apply"); i++) {
       await page.keyboard.press("Tab");

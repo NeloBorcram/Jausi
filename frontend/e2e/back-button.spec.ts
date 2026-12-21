@@ -204,6 +204,12 @@ test("first Tab stop is the back button; Enter goes to the target", async ({
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/recipes$/);
   await page.goto("/account/avatar");
+  // The avatar page focuses the chosen tile on opening; from the start of the document
+  // (no focus) the back button is the first stop.
+  await page.evaluate(() => {
+    (document.activeElement as HTMLElement | null)?.blur();
+    getSelection()?.collapse(document.body, 0);
+  });
   await page.keyboard.press("Tab");
   await expect(headerBack(page, "Konto")).toBeFocused();
   await page.keyboard.press("Enter");
