@@ -40,7 +40,7 @@ test("logo icon visible, no overlap, same height, targets >= 44 px", async ({
   ];
   for (const width of WIDTHS) {
     await page.setViewportSize({ width, height: 720 });
-    for (const [path, hasBack] of paths) {
+    for (const [path] of paths) {
       await page.goto(path);
       const what = `${width} ${path}`;
       const header = page.getByRole("banner");
@@ -86,7 +86,7 @@ test("logo icon visible, no overlap, same height, targets >= 44 px", async ({
         ["lang", m.lang],
         ["avatar", m.avatar],
       ];
-      if (hasBack) expect(m.back, `${what}: back chip`).not.toBeNull();
+      expect(m.back, `${what}: no back chip in the header`).toBeNull();
       for (const [n, b] of parts) {
         if (!b) continue;
         expect(b.h, `${what}: ${n} height`).toBeGreaterThanOrEqual(44);
@@ -102,18 +102,6 @@ test("logo icon visible, no overlap, same height, targets >= 44 px", async ({
           const overlap = a.x < b.x + b.w - 0.5 && b.x < a.x + a.w - 0.5;
           expect(overlap, `${what}: ${na} overlaps ${nb}`).toBe(false);
         }
-      }
-      if (m.back && m.logo) {
-        expect(
-          m.back.x + m.back.w,
-          `${what}: back left of logo`,
-        ).toBeLessThanOrEqual(m.logo.x + 0.5);
-      }
-      if (width === 320 && path === detail) {
-        expect(
-          Math.abs(m.back!.w - 91),
-          "back chip about 91 px",
-        ).toBeLessThanOrEqual(6);
       }
     }
   }

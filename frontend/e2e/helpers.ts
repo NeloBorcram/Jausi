@@ -133,28 +133,29 @@ export async function chooseLanguage(
   await (await languageOption(page, name)).click();
 }
 
-/** Accessible names of the header back button per visible word (#172 part 4). */
+/** Accessible names of the floating round back button per target word (replaces the header chip). */
 export const HEADER_BACK_LABEL = {
   Rezepte: "Zurück zu Rezepte",
   Rezept: "Zurück zum Rezept",
   Recipes: "Back to Recipes",
   Recipe: "Back to recipe",
-  Konto: "Zurück zum Konto",
-  Account: "Back to account",
+  Konto: "Zurück zu Konto",
+  Account: "Back to Account",
 } as const;
 
 /**
- * The back button in the header (#172 part 4): visible "‹ Rezepte" or "‹ Rezept", with an
- * aria-label like "Zurück zu Rezepte" that contains the visible word (label in name). The
- * label tells it apart from the main navigation link "Rezepte".
+ * The floating round back button (icon only, below the header, not in it). Its accessible
+ * name names the target, e.g. "Zurück zu Rezepte", and tells it apart from the main
+ * navigation link "Rezepte".
  */
 export function headerBack(
   page: Page,
   visible: keyof typeof HEADER_BACK_LABEL,
 ): Locator {
-  return page
-    .getByRole("banner")
-    .getByRole("link", { name: HEADER_BACK_LABEL[visible], exact: true });
+  return page.getByRole("link", {
+    name: HEADER_BACK_LABEL[visible],
+    exact: true,
+  });
 }
 
 /** The avatar button in the header that opens the account menu (#173). */
