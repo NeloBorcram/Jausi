@@ -46,6 +46,7 @@ async function signedInWithLongPantry(page: Page): Promise<void> {
   await fillPantry(page);
   await page.goto("/pantry");
   await expect(page.getByRole("heading", { name: "Vorrat" })).toBeVisible();
+  await expect(page.locator(".pantry-row").first()).toBeVisible();
 }
 
 /** Waits until scrolling and layout have settled (two animation frames). */
