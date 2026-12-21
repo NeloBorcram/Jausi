@@ -212,7 +212,8 @@ WORD_BUDGETS = {
     "docs/personas.md": 500,
     "docs/testing.md": 1550,  # Rückverfolgbarkeitstabellen, Abschnitt AI-Code-Review und AI-Tests zählen mit
     "docs/ai-code-review.md": 1400,  # Review-Ergebnis Phase 4; passt nicht mehr ins Budget von testing.md
-    "docs/team/kursvorgaben.md": 850,  # Beurteilungskriterien aus CIS sind verbindlich; Phase 4 ergänzt
+    "docs/evaluation.md": 3600,  # Phase 5: fünf Interaktionen mit je sieben Feldern, Vergleich, Zeit, Risiken, Lessons Learned
+    "docs/team/kursvorgaben.md": 1000,  # Beurteilungskriterien aus CIS sind verbindlich; Phase 4 ergänzt
     "docs/team/geraetetest.md": 450,  # Vorlage mit leerer Protokolltabelle
 }
 ADR_BUDGET = 1000
