@@ -131,7 +131,11 @@ onUnmounted(() => {
         <span aria-hidden="true">{{ t("nav.backArrow") }}</span>
         {{ back.label }}
       </RouterLink>
-      <RouterLink :to="{ name: 'pantry' }" class="brand">
+      <RouterLink
+        :to="{ name: 'pantry' }"
+        class="brand"
+        :aria-label="t('app.name')"
+      >
         <img src="/favicon.svg" alt="" width="32" height="32" />
         <!-- Vue drops the line breaks between the parts: one word "Jausi". -->
         <span class="brand-name">

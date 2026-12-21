@@ -47,7 +47,7 @@ Schwere: hoch, mittel, niedrig.
 
 | Nr | Fund | Ort | Bewertung | Schwere | Begründung | Folge |
 | --- | --- | --- | --- | --- | --- | --- |
-| S1 | Sicherheitsfund, intern gemeldet | – | echt | mittel | Details nicht öffentlich; Behebung über das Team. | intern gemeldet |
+| S1 | Sicherheitsfund, intern gemeldet | – | echt | mittel | Details bewusst nicht in diesem öffentlichen Repository. | intern an das Team gemeldet; Stand der Behebung hier nicht dokumentiert |
 | S2 | XSS durch `v-html` auf den Rechtsseiten | `PrivacyPage.vue:14`, `ImprintPage.vue:14` | falsch | – | Quelle sind mitgelieferte Dateien; `renderLegal` maskiert HTML und erlaubt nur http(s)- und mailto-Links. | – |
 | S3 | Offene Weiterleitung über `returnTo` | `returnTo.ts:9` | falsch | – | Nur Pfade derselben Herkunft; `//`, Backslash und fremde Origins werden abgelehnt. | – |
 | S4 | CSRF-Cookie ohne HttpOnly | `SecurityConfiguration.java:77` | falsch | – | SPA-Muster aus der Spring-Doku; die Web-App muss das Token lesen. | – |

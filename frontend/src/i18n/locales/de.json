@@ -83,7 +83,6 @@
     },
     "privacy": {
       "title": "Datenschutzerklärung",
-      "stand": "Stand {date}",
       "glance": {
         "title": "Auf einen Blick",
         "rows": [
@@ -100,6 +99,9 @@
       "title": "Seite nicht gefunden",
       "text": "Diese Adresse gibt es in Jausi nicht.",
       "toPantry": "Zum Vorrat"
+    },
+    "legal": {
+      "stand": "Stand {date}"
     }
   },
   "ingredients": {
@@ -253,7 +255,12 @@
       "backLabel": "Zurück zu Rezepte",
       "backRecipeLabel": "Zurück zum Rezept",
       "backRecipe": "Rezept",
-      "ingredientPresent": "✓ da",
+      "editIngredients": "Zutaten bearbeiten",
+      "editPreparation": "Zubereitung bearbeiten",
+      "headMissing": "{count} fehlt | {count} fehlen",
+      "headAllPresent": "alles da",
+      "inPantry": "im Vorrat",
+      "ingredientPresent": "✓",
       "ingredientMissing": "fehlt",
       "notFound": "Rezept nicht gefunden",
       "notFoundText": "Dieses Rezept gibt es nicht (mehr).",
@@ -270,7 +277,6 @@
     "filterFullyMatching": "Nur Rezepte mit allen Zutaten",
     "noFullMatch": "Keine Rezepte mit allen Zutaten vorhanden",
     "allPresent": "Alle Zutaten vorhanden – Mengen nicht geprüft",
-    "allPresentSummary": "Alles da – Mengen nicht geprüft",
     "missingSummary": "{count} Zutat fehlt | {count} Zutaten fehlen",
     "allThere": "alles da",
     "allThereBadge": "alles da",

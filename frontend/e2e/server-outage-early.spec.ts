@@ -26,7 +26,7 @@ test("server outage while editing a recipe: badge without a user action, input s
   await expect(
     page.getByRole("heading", { name: "Reisgericht", level: 1 }),
   ).toBeVisible();
-  await page.getByRole("link", { name: "Bearbeiten" }).click();
+  await page.getByRole("link", { name: "Zutaten bearbeiten" }).click();
   const name = page.getByLabel("Name", { exact: true });
   await expect(name).toHaveValue("Reisgericht");
   await name.fill("Reispfanne");

@@ -194,7 +194,7 @@ test("#171: an edited recipe name is in the copy without reopening the archive",
   await prepareWithCopy(page, ["Tomatenreis"]);
 
   await page.getByRole("link", { name: "Tomatenreis" }).click();
-  await page.getByRole("link", { name: "Bearbeiten" }).click();
+  await page.getByRole("link", { name: "Zutaten bearbeiten" }).click();
   await page
     .getByLabel("Name", { exact: true })
     .fill("Tomatenreis mit Kräutern");

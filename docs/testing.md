@@ -134,6 +134,12 @@ Abdeckung ersetzt nicht die Rückverfolgbarkeit.
 | Falsche Navigation, Tests grün | Tests prüfen nur Formuliertes | [Mensch prüft die App](ai-usage.md) |
 | Falsche Hosting-Aussagen | veraltetes Wissen | [Quellen geprüft](hosting.md#kritische-prüfung-der-ai-empfehlungen) |
 
+## AI-Code-Review
+
+Systematischer Review von `main` nach den fünf Kurspunkten (Bugs, Fehlerbehandlung und Validierung, Sicherheit, Wartbarkeit, Komplexität und Duplikate): [ai-code-review.md](ai-code-review.md).
+Jeder Fund ist nachgeprüft und als echt (11), falsch (9) oder irrelevant (7) bewertet; die Folge steht je Fund in der Tabelle.
+Die AI-Fehlbefunde sind ausdrücklich aufgeführt.
+
 ## Bewertete offene Befunde
 
 | Befund | Bewertung |

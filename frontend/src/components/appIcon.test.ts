@@ -25,10 +25,18 @@ const NAMES: IconName[] = [
   "globe",
 ];
 
-function render(props: { name: string; size?: number }): Promise<string> {
+function render(props: {
+  name: string;
+  size?: number;
+  strokeWidth?: number;
+}): Promise<string> {
   return renderToString(
     createSSRApp({
-      render: () => h(AppIcon, props as { name: IconName; size?: number }),
+      render: () =>
+        h(
+          AppIcon,
+          props as { name: IconName; size?: number; strokeWidth?: number },
+        ),
     }),
   );
 }
@@ -76,6 +84,18 @@ describe("size", () => {
     const html = await render({ name: "plus", size: 20 });
     expect(html).toContain('width="20"');
     expect(html).toContain('height="20"');
+  });
+});
+
+describe("strokeWidth", () => {
+  it("keeps 2 by default", async () => {
+    expect(await render({ name: "plus" })).toContain('stroke-width="2"');
+  });
+
+  it.each([3, 2.6])("sets stroke-width %s from the prop", async (w) => {
+    const html = await render({ name: "check", strokeWidth: w });
+    expect(html).toContain(`stroke-width="${w}"`);
+    expect(html).not.toContain('stroke-width="2"');
   });
 });
 

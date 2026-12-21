@@ -20,26 +20,27 @@ test("create, view, edit and delete a recipe (US-04, US-05, US-06, US-19)", asyn
   await expect(
     page.getByRole("heading", { name: "Tomatenreis", level: 1 }),
   ).toBeVisible();
-  // The ingredient list directly follows its heading; the matching section has its own list.
+  // The ingredients are the list inside the "Zutaten" card.
   const ingredients = page
-    .getByRole("heading", { name: "Zutaten", exact: true })
-    .locator("xpath=following-sibling::ul[1]");
+    .getByRole("region", { name: "Zutaten" })
+    .locator("ul.ingredients");
   await expect(
     ingredients.getByRole("listitem").filter({ hasText: "Reis" }),
   ).toBeVisible();
   await expect(
     ingredients.getByRole("listitem").filter({ hasText: "Tomate" }),
   ).toBeVisible();
-  const instructions = page.locator(".recipe-instructions");
-  await expect(instructions).toHaveText("Reis kochen.\nTomaten dazugeben.");
-  // The line break is rendered, not collapsed (US-05 AK 2).
-  await expect(instructions).toHaveCSS("white-space", "pre-wrap");
+  // Each line of the instructions is its own numbered step (US-05 AK 2, issue #241).
+  await expect(page.locator("ol.steps > li")).toHaveText([
+    /Reis kochen\./,
+    /Tomaten dazugeben\./,
+  ]);
 
   await headerBack(page, "Rezepte").click();
   await expect(page.getByRole("link", { name: "Tomatenreis" })).toBeVisible();
 
   await page.getByRole("link", { name: "Tomatenreis" }).click();
-  await page.getByRole("link", { name: "Bearbeiten" }).click();
+  await page.getByRole("link", { name: "Zutaten bearbeiten" }).click();
   await page
     .getByLabel("Name", { exact: true })
     .fill("Tomatenreis mit Kräutern");
