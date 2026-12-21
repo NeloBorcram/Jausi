@@ -1,0 +1,17 @@
+# Hosted demo on Render (HTTPS only). The database is given as separate parts because Render
+# provides host, port and name individually, not a JDBC URL.
+spring:
+  datasource:
+    url: jdbc:postgresql://${DB_HOST}:${DB_PORT:5432}/${DB_NAME}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+server:
+  servlet:
+    session:
+      cookie:
+        secure: true
+jausi:
+  test-data:
+    path: /app/data/test
+    email: ${DEMO_EMAIL:demo@jausi.invalid}
+    password: ${DEMO_PASSWORD:}

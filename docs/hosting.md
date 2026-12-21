@@ -35,6 +35,10 @@ Azure for Students gibt 100 USD pro Jahr ohne Kreditkarte; Microsoft wartet die 
 
 **Nach dem Semester:** Netcup VPS Lite 1 (2 Kerne, 4 GB RAM) mit **Coolify**. Dafür braucht es eine Person für Updates, Sicherung, Ausfälle und Datenschutz.
 
+## Demo auf Render (vorläufig)
+
+Bis die Azure-Quote steht, läuft die Demo gratis auf Render (Dockerfile, `render.yaml`, Profile `render` und `demo`). Nicht vom Team bestätigt. Konto, Rezepte und Vorrat stammen aus `data/test/`; die Zugangsdaten stehen nur in Render. Der Dienst schläft nach 15 Minuten, die Datenbank läuft nach 30 Tagen ab.
+
 ## Kritische Prüfung der AI-Empfehlungen
 
 Der Vergleich entstand mit Claude (Opus 5.5). Sechs Aussagen hielten Rogers Prüfung nicht stand:

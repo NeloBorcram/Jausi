@@ -16,15 +16,17 @@ import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Profile;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Loads the test data from data/test in profile dev (test account with ID 1). Writes across modules
- * on purpose; never active in production.
+ * on purpose; never active in production. Profile demo does the same for a hosted demo and gives
+ * the account a sign-in password from jausi.test-data.password (still locked if it is blank).
  */
 @Component
-@Profile("dev")
+@Profile({"dev", "demo"})
 class TestDataLoader implements ApplicationRunner {
     static final long TEST_ACCOUNT_ID = 1L;
 
@@ -34,11 +36,21 @@ class TestDataLoader implements ApplicationRunner {
     private static final Logger LOG = LoggerFactory.getLogger(TestDataLoader.class);
 
     private final JdbcTemplate jdbc;
+    private final PasswordEncoder passwordEncoder;
+    private final String email;
+    private final String password;
     private final Path directory;
 
     TestDataLoader(
-            JdbcTemplate jdbc, @Value("${jausi.test-data.path:../data/test}") String configured) {
+            JdbcTemplate jdbc,
+            PasswordEncoder passwordEncoder,
+            @Value("${jausi.test-data.path:../data/test}") String configured,
+            @Value("${jausi.test-data.email:test-account@jausi.invalid}") String email,
+            @Value("${jausi.test-data.password:}") String password) {
         this.jdbc = jdbc;
+        this.passwordEncoder = passwordEncoder;
+        this.email = email;
+        this.password = password;
         this.directory = resolveDirectory(configured, Path.of("").toAbsolutePath());
     }
 
@@ -56,8 +68,8 @@ class TestDataLoader implements ApplicationRunner {
         jdbc.update(
                 "insert into account (id, email, password_hash) values (?, ?, ?)",
                 TEST_ACCOUNT_ID,
-                "test-account@jausi.invalid",
-                LOCKED_HASH);
+                email,
+                password.isBlank() ? LOCKED_HASH : passwordEncoder.encode(password));
         for (Map<String, String> recipe : read("recipes.csv")) {
             String name = recipe.get("name").strip();
             jdbc.update(

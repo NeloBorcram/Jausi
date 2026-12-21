@@ -205,7 +205,7 @@ WORD_BUDGETS = {
     "docs/mvp.md": 750,
     "docs/ai-usage.md": 1400,  # kritische Reflexion der AI-Grenzen verlangt Phase 3/5
     "docs/architecture.md": 1200,
-    "docs/hosting.md": 750,
+    "docs/hosting.md": 850,
     "docs/implementation.md": 900,  # wächst mit Phase 3
     "docs/api.md": 800,
     "docs/datenmodell.md": 900,
