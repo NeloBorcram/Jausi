@@ -29,7 +29,7 @@ Zu Studierenden liegt keine Erhebung vor.
 
 ## Zielgruppe
 
-Alle Nutzer wollen drei Dinge wissen: **Was habe ich da? Was kann ich damit kochen? Was muss ich nachkaufen?** Drei fiktive [Personas](docs/personas.md) zeigen unterschiedliche Motivationen:
+Alle Nutzer wollen drei Dinge wissen: **Was habe ich da? Was kann ich damit kochen? Was muss ich nachkaufen?** Drei fiktive [Personas](docs/personas.md):
 
 | Persona | Motivation |
 | --- | --- |
@@ -55,7 +55,7 @@ Zutaten kommen aus einem vom Team gepflegten Katalog; eigene Zutaten folgen spä
 
 ## Funktionsumfang (MVP)
 
-Der MVP umfasst Konto, Vorrat, Rezeptarchiv und Matching mit fehlenden Zutaten. Er läuft im Smartphone-Browser, ist offline lesbar und speichert Daten DSGVO-konform auf einem EU-Server. Mengenvergleich, eigene Zutaten, Einkaufsliste und eine eigene App kommen später. AI unterstützt die Projektarbeit; eine AI-Funktion in der App ist nicht vorgesehen. Details: [MVP-Scope](docs/mvp.md).
+Der MVP umfasst Konto, Vorrat, Rezeptarchiv und Matching mit fehlenden Zutaten. Er läuft im Smartphone-Browser, ist offline lesbar und speichert Daten DSGVO-konform auf einem EU-Server. Mengenvergleich, eigene Zutaten, Einkaufsliste und eine eigene App kommen später. Die App enthält keine AI-Funktion. Details: [MVP-Scope](docs/mvp.md).
 
 ## Wegweiser
 
@@ -79,11 +79,11 @@ Ergänzend: [Personas](docs/personas.md), [Branding](docs/branding.md), [Datensc
 
 Manuela, Alex, Manuel und Roger.
 
-In der Projektdokumentation verwenden wir ausschließlich Vornamen. Das Team verantwortet die Anforderungen; AI liefert Vorschläge.
+In der Projektdokumentation verwenden wir ausschließlich Vornamen.
 
 ## Mit Docker starten
 
-Nötig ist nur Docker. Der erste Start baut die App (einige Minuten).
+Nötig ist nur Docker. Der erste Start dauert einige Minuten.
 
 ```bash
 docker compose up
@@ -95,12 +95,12 @@ Dann [localhost:8080](http://localhost:8080) öffnen. Mit Demo-Konto (erfundene 
 docker compose --profile demo up
 ```
 
-Anmeldung `demo@jausi.invalid`, Passwort `demo-passwort-2026` (nur lokal). Stop: `docker compose down`.
+Demo-Login: `demo@jausi.invalid`, `demo-passwort-2026` (nur lokal). Stop: `docker compose down` (mit `--profile demo` auch den Demo-Dienst, `-v` setzt die Daten zurück). Port 8080 belegt? In `compose.yml` bei `app` links `8080` ändern.
 
 ## Lokal starten
 
 Nötig: Java 21, Node 24, Docker (auch beim Bauen); `POSTGRES_PASSWORD` frei wählen.
-Node am einfachsten mit [nvm](https://github.com/nvm-sh/nvm#installing-and-updating) oder [nvm-windows](https://github.com/nvm-windows/nvm/releases); mit vorhandenem Node 24 entfallen die `nvm`-Zeilen.
+Node per [nvm](https://github.com/nvm-sh/nvm#installing-and-updating) oder [nvm-windows](https://github.com/nvm-windows/nvm/releases); mit Node 24 entfallen die `nvm`-Zeilen.
 
 Windows (PowerShell, mit nvm-windows):
 

@@ -32,7 +32,7 @@ class DemoDataLoaderTest {
                         credentials(DemoDataLoader.DEMO_EMAIL, DemoDataLoader.DEMO_PASSWORD));
         assertThat(login.status()).as(login.toString()).isEqualTo(200);
         assertThat(demoCount("recipe")).isEqualTo(7);
-        assertThat(demoCount("pantry_item")).isEqualTo(13);
+        assertThat(demoCount("pantry_item")).isEqualTo(14);
     }
 
     @Test

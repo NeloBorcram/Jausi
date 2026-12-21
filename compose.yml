@@ -18,6 +18,8 @@ services:
   app:
     build: .
     image: jausi-app:lokal
+    # Baut bei jedem Start neu (Docker-Cache macht das schnell), nie ein alter Stand.
+    pull_policy: build
     environment: &app-env
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/jausi
       SPRING_DATASOURCE_USERNAME: jausi
