@@ -210,7 +210,7 @@ WORD_BUDGETS = {
     "docs/api.md": 800,
     "docs/datenmodell.md": 900,
     "docs/personas.md": 500,
-    "docs/testing.md": 1400,  # Rückverfolgbarkeitstabellen zählen mit
+    "docs/testing.md": 1550,  # Rückverfolgbarkeitstabellen, Abschnitt AI-Code-Review und AI-Tests zählen mit
     "docs/ai-code-review.md": 1400,  # Review-Ergebnis Phase 4; passt nicht mehr ins Budget von testing.md
     "docs/team/kursvorgaben.md": 850,  # Beurteilungskriterien aus CIS sind verbindlich; Phase 4 ergänzt
     "docs/team/geraetetest.md": 450,  # Vorlage mit leerer Protokolltabelle

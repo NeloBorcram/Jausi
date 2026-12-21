@@ -543,7 +543,7 @@ async function remove(): Promise<void> {
 }
 @media (max-width: 400px) {
   .ingredients {
-    column-gap: var(--space-1);
+    column-gap: var(--space-2);
   }
   .card.card-editing {
     padding-inline: 12px;
