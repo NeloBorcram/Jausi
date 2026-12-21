@@ -6,6 +6,7 @@ import mascotUrl from "../../assets/moehrchen-tasche.webp";
 import { afterLoginTarget } from "../../account/returnTo";
 import { takeLoginFocus } from "../../account/signOut";
 import { useSession } from "../../account/useSession";
+import AppIcon from "../../components/AppIcon.vue";
 import PasswordInput from "../../components/PasswordInput.vue";
 import WriteAlert from "../../components/WriteAlert.vue";
 import { alertText, errorText } from "../../i18n";
@@ -60,7 +61,6 @@ async function submit(): Promise<void> {
 </script>
 
 <template>
-  <p v-if="notice" role="status" class="auth-notice">{{ t(notice) }}</p>
   <div class="auth-welcome">
     <!-- Decorative: the heading below says what the page is. -->
     <img class="auth-mascot" :src="mascotUrl" alt="" width="320" height="320" />
@@ -68,8 +68,11 @@ async function submit(): Promise<void> {
     <h1 id="login-title">{{ t("pages.login.title") }}</h1>
     <p class="auth-subtitle">{{ t("pages.login.subtitle") }}</p>
   </div>
-  <p v-if="expired" role="status" class="auth-notice">
-    {{ t("pages.login.expired") }}
+  <p v-if="notice || expired" role="status" class="auth-notice">
+    <span class="ui-tile auth-notice-tile">
+      <AppIcon name="log-out" :size="22" />
+    </span>
+    <span>{{ notice ? t(notice) : t("pages.login.expired") }}</span>
   </p>
   <form
     class="surface auth-card"

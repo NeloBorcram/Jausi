@@ -683,7 +683,7 @@ test("expired-session hint is centred on the card on wide and narrow screens", a
     expect(
       await hint.evaluate((el) => getComputedStyle(el).textAlign),
       `text-align ${where}`,
-    ).toBe("center");
+    ).toBe("left");
     expect(box.width, `width ${where}`).toBeLessThanOrEqual(card.width + 1);
     expect(
       Math.abs(centre(box) - centre(card)),
