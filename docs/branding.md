@@ -1,6 +1,6 @@
-# Branding und Maskottchen (Idee)
+# Branding und Maskottchen
 
-**Status:** Idee. Logo und Figuren sollen als Idee erhalten bleiben; ob und wo sie verwendet werden, ist offen. Das hat das Team am 13.11.2026 bestätigt. Sie sind keine Anforderungen und gehören nicht zum MVP-Scope.
+**Status:** In der App verwendet. Das Möhrchen-Logo steht in der Kopfzeile und als Favicon (Variante 3), Figuren erscheinen als Avatare, dazu auf Anmelden und Registrieren. Das Branding ist keine Anforderung und nicht Teil des MVP-Scopes.
 
 Die Bilder und Figurenbeschreibungen wurden mit Google Gemini erzeugt und von Roger am 09.11.2026 eingebracht (siehe [AI-Einsatz](ai-usage.md)).
 
@@ -36,7 +36,7 @@ Erzeugt mit Google Gemini am 10.12.2026 durch Roger. Prompt kurz: Kawaii-Möhrch
 
 ![Vier Icon-Varianten](assets/maskottchen/icon-varianten.webp)
 
-*Vier Icon-Varianten auf violettem Grund; welche das Favicon wird, ist offen.*
+*Vier Icon-Varianten auf violettem Grund; als Favicon dient Variante 3.*
 
 ![Möhrchen mit violetter Tasche](assets/maskottchen/moehrchen-tasche.webp)
 
@@ -60,4 +60,3 @@ Einzelbilder der übrigen Figuren, erzeugt mit Google Gemini am 10./11.12.2026 d
 
 - **Namenskonflikt Apfel:** Die AI-Beschreibung nennt den Apfel „Anton“, das Bild „Apfi“. Hier wird „Apfi“ verwendet, passend zum Namensmuster (Semmi, Käsi, Banani).
 - **Nutzungsrechte:** Die Nutzungsbedingungen von Gemini sind vor einer Verwendung über das Semesterprojekt hinaus zu prüfen.
-- **Verwendung:** Ob die Figuren in der App erscheinen und welche das Logo bildet, entscheidet das Team, sobald es um das Design geht.
