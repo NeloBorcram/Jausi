@@ -22,7 +22,8 @@ async function fillForm(page: Page, name: string): Promise<void> {
     .getByRole("textbox", { name: "Zubereitung", exact: true })
     .fill("Alles in die Pfanne.");
   await addIngredient(page, "Ei");
-  await page.getByLabel("Menge für Ei (optional)").fill("2 Stück");
+  await page.getByLabel("Menge für Ei").fill("2");
+  await page.getByLabel("Einheit für Ei").fill("Stück");
 }
 
 async function openCreateForm(page: Page): Promise<string> {
@@ -77,9 +78,8 @@ async function saveAndExpectNothingStored(
   await expect(
     page.getByRole("textbox", { name: "Zubereitung", exact: true }),
   ).toHaveValue("Alles in die Pfanne.");
-  await expect(page.getByLabel("Menge für Ei (optional)")).toHaveValue(
-    "2 Stück",
-  );
+  await expect(page.getByLabel("Menge für Ei")).toHaveValue("2");
+  await expect(page.getByLabel("Einheit für Ei")).toHaveValue("Stück");
   const stored = await other.request.get("/api/recipes");
   expect(stored.status()).toBe(200);
   expect(await stored.json(), "recipes of the other account").toEqual([]);

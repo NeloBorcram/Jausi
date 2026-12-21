@@ -20,7 +20,8 @@ async function openForm(page: Page): Promise<string> {
     .getByRole("textbox", { name: "Zubereitung", exact: true })
     .fill("Alles in die Pfanne.");
   await addIngredient(page, "Ei");
-  await page.getByLabel("Menge für Ei (optional)").fill("2 Stück");
+  await page.getByLabel("Menge für Ei").fill("2");
+  await page.getByLabel("Einheit für Ei").fill("Stück");
   return email;
 }
 
@@ -67,9 +68,8 @@ async function expectSignedInAgain(page: Page): Promise<void> {
   await expect(
     page.getByRole("textbox", { name: "Zubereitung", exact: true }),
   ).toHaveValue("Alles in die Pfanne.");
-  await expect(page.getByLabel("Menge für Ei (optional)")).toHaveValue(
-    "2 Stück",
-  );
+  await expect(page.getByLabel("Menge für Ei")).toHaveValue("2");
+  await expect(page.getByLabel("Einheit für Ei")).toHaveValue("Stück");
 }
 
 test("message after a save: gone after signing in elsewhere and returning", async ({

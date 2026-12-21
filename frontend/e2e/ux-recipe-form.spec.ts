@@ -41,13 +41,22 @@ async function openEditFormWithIngredients(page: Page): Promise<void> {
   await expect(page.getByLabel("Name", { exact: true })).toHaveValue("Omelett");
 }
 
+/**
+ * Redesign "Menge und Einheit" (UX decision): every ingredient is a small card with the name
+ * and the remove button (44 px) on top, below it the labelled fields Amount and Unit side by
+ * side. Replaces the earlier one-line row (name, input, button).
+ */
 async function expectCompactRows(page: Page): Promise<void> {
   const group = page.getByRole("group", { name: "Zutaten" });
   await expect(group.getByRole("listitem")).toHaveCount(INGREDIENTS.length);
 
   for (const name of INGREDIENTS) {
-    const input = page.getByRole("textbox", {
-      name: `Menge für ${name} (optional)`,
+    const amount = page.getByRole("textbox", {
+      name: `Menge für ${name}`,
+      exact: true,
+    });
+    const unit = page.getByRole("combobox", {
+      name: `Einheit für ${name}`,
       exact: true,
     });
     const button = page.getByRole("button", {
@@ -57,46 +66,40 @@ async function expectCompactRows(page: Page): Promise<void> {
     const row = group
       .getByRole("listitem")
       .filter({ has: button })
-      .filter({ has: input });
+      .filter({ has: amount });
     await expect(row).toHaveCount(1);
     const label = row.getByText(name, { exact: true });
     await expect(label).toBeVisible();
-
-    await expect(input).toHaveAttribute("placeholder", "Menge");
-    await expectTrashButton(button);
     await expect(row).toHaveCSS("list-style-type", "none");
+    await expectTrashButton(button);
 
-    const nameBox = (await label.boundingBox())!;
-    const inputBox = (await input.boundingBox())!;
-    const buttonBox = (await button.boundingBox())!;
-
-    expect(buttonBox.width, `${name}: button width`).toBeGreaterThanOrEqual(
-      MIN_TARGET_PX,
+    const [n, a, u, d, r] = [
+      (await label.boundingBox())!,
+      (await amount.boundingBox())!,
+      (await unit.boundingBox())!,
+      (await button.boundingBox())!,
+      (await row.boundingBox())!,
+    ];
+    expect(d.width).toBeGreaterThanOrEqual(MIN_TARGET_PX);
+    expect(d.height).toBeGreaterThanOrEqual(MIN_TARGET_PX);
+    // Top: name left, remove button right. Below: amount left of unit, same line.
+    expect(d.x, `${name}: button right of the name`).toBeGreaterThanOrEqual(
+      n.x + n.width,
     );
-    expect(buttonBox.height, `${name}: button height`).toBeGreaterThanOrEqual(
-      MIN_TARGET_PX,
+    expect(a.y, `${name}: fields below the name`).toBeGreaterThanOrEqual(
+      n.y + n.height,
     );
-
-    // One line: every pair of boxes overlaps vertically.
-    const overlaps = (
-      a: { y: number; height: number },
-      b: { y: number; height: number },
-    ) => a.y < b.y + b.height && b.y < a.y + a.height;
-    expect(overlaps(nameBox, inputBox), `${name}: name and input`).toBe(true);
-    expect(overlaps(inputBox, buttonBox), `${name}: input and button`).toBe(
-      true,
+    expect(Math.abs(a.y - u.y), `${name}: same line`).toBeLessThanOrEqual(2);
+    expect(u.x, `${name}: unit right of amount`).toBeGreaterThanOrEqual(
+      a.x + a.width,
     );
-    expect(overlaps(nameBox, buttonBox), `${name}: name and button`).toBe(true);
-
-    // Order from left to right: name, input, button.
-    expect(
-      inputBox.x,
-      `${name}: input right of the name`,
-    ).toBeGreaterThanOrEqual(nameBox.x + nameBox.width);
-    expect(
-      buttonBox.x,
-      `${name}: button right of the input`,
-    ).toBeGreaterThanOrEqual(inputBox.x + inputBox.width);
+    expect(a.height).toBeGreaterThanOrEqual(48);
+    expect(u.height).toBeGreaterThanOrEqual(48);
+    // Everything lies inside the small card.
+    for (const box of [a, u, d]) {
+      expect(box.x).toBeGreaterThanOrEqual(r.x);
+      expect(box.x + box.width).toBeLessThanOrEqual(r.x + r.width + 0.5);
+    }
   }
 
   const scroll = await page.evaluate(() => ({
@@ -115,14 +118,14 @@ async function expectSearchPlaceholder(page: Page): Promise<void> {
 }
 
 test.describe("compact ingredient rows in the recipe form", () => {
-  test("create page: one compact row per ingredient at 360 px", async ({
+  test("create page: one small card per ingredient at 360 px", async ({
     page,
   }) => {
     await openCreateFormWithIngredients(page);
     await expectCompactRows(page);
   });
 
-  test("edit page: one compact row per ingredient at 360 px", async ({
+  test("edit page: one small card per ingredient at 360 px", async ({
     page,
   }) => {
     await openEditFormWithIngredients(page);
@@ -177,7 +180,7 @@ async function watchSaving(page: Page) {
 
 const quantityInput = (page: Page, name: string) =>
   page.getByRole("textbox", {
-    name: `Menge für ${name} (optional)`,
+    name: `Menge für ${name}`,
     exact: true,
   });
 

@@ -34,7 +34,7 @@ test("the remove button shares its line with the name or the quantity", async ({
 
   for (const name of NAMES) {
     const label = page.getByText(name, { exact: true });
-    const quantity = page.getByLabel(`Menge für ${name} (optional)`);
+    const quantity = page.getByLabel(`Menge für ${name}`);
     const button = page.getByRole("button", { name: `${name} entfernen` });
     await expect(button).toBeVisible();
     expect
