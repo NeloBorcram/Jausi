@@ -104,7 +104,8 @@ Der Vergleich stützt sich auf einen Erfolgsfall. Je klarer Anforderung und Prü
 | Art | Aussage | Quelle |
 | --- | --- | --- |
 | gemessen | 325 Commits auf `main` in 68 Tagen, 191 gemergte PRs (23.11. bis 21.12.) | Git, GitHub |
-| gemessen | 66 rote von 1153 CI-Läufen beider Workflows (5,7 %); „App CI“ allein 56 von 564; Median grüner Lauf 7,4 Minuten | GitHub Actions, 21.12. |
+| gemessen | 66 rote von 1153 CI-Läufen beider Workflows (5,7 %); „App CI“ allein 56 von 564 (frühere Angabe 55 von 418: ältere Abfrage nur dieses Workflows) | GitHub Actions, Stand 21.12. |
+| gemessen | Median eines grünen Laufs 7,4 Minuten (letzte 40, nicht neu gemessen) | GitHub Actions |
 | gemessen | Lauf auf `main` am 21.12. (`3c0f848`): 910 Frontend-, 324 Backend-, 1050 E2E-Tests; Frontend-Zeilenabdeckung 81,5 % | CI-Log |
 | gemessen | 27 Review-Funde: 11 echt, 9 falsch, 7 irrelevant | [ai-code-review.md](ai-code-review.md) |
 | Schätzung | Aufwand etwa 40 bis 50 Stunden: drei bis sechs Wochenenden, meist zwei Sitzungen zu je vier Stunden | Erinnerung |
@@ -129,7 +130,7 @@ pie showData title 66 rote CI-Läufe nach Ursache (Stand 21.12.)
 
 **Versteckte Kosten.** Belegt sind die roten Läufe, 9 geprüfte Fehlbefunde in den Review-Funden und mehrfach nicht eingehaltene Mockups. Ein Teil der gesparten Zeit ging ins Prüfen und Nachbessern; wie viel, wissen wir nicht [Eindruck: spürbar].
 **Qualität.** Das [Review](ai-code-review.md) fand keinen Logikfehler im Kernablauf, aber toten und doppelten Code (behoben in #184, #185) [belegt].
-**Kosten.** Keine zusätzlichen Kosten dank eines vorhandenen Abos; Verbrauch in der intensivsten Woche etwa 40 %, sonst etwa 20 % des Wochenkontingents [Schätzung, nicht ausgewertet]. Gemessen an der gesparten Zeit gering [Eindruck].
+**Kosten.** Keine zusätzlichen Kosten; wir nutzten ein vorhandenes Abo (etwa 100 bis 120 EUR im Monat, gerechnet mit 120). Verbrauch in der intensivsten Woche etwa 40 %, sonst etwa 20 % des Wochenkontingents, rechnerisch rund 12 und 6 EUR [Schätzung, nicht ausgewertet; die Nutzungsanzeige im Konto könnte es belegen]. Gemessen an der gesparten Zeit gering [Eindruck].
 
 ## 5 Risiken, Mensch und AI
 
@@ -173,13 +174,15 @@ Darüber hinaus entstanden Branding, Avatare, Portionen, Zubereitungszeit und R�
 
 ## 7 Lessons Learned
 
-1. **Prüfen setzt Sachkenntnis voraus:** AI-Ergebnisse nehmen nur Personen ab, die den Gegenstand verstehen.
-2. **Die Qualität der Tests ist die Qualität der Anforderungen:** mehr Requirements Engineering und früh festgehaltene Randfälle hätten es nach unserem Eindruck deutlich beschleunigt [Eindruck, nicht gemessen].
-3. **Ein Mensch testet zusätzlich wie ein Tester;** grüne Tests allein genügen nicht.
-4. **Testumfang gezielt wählen:** pro Änderung die betroffenen Komponenten und Schnittstellen prüfen statt alles bei jedem Lauf [Eindruck]; viele rote Läufe waren Pflege veralteter Tests nach Layoutänderungen (Abschnitt 4).
-5. **Fehler einzeln melden** und rückbestätigen lassen, sonst gehen sie unter.
-6. **Aufträge und Chats sichern:** der Frontend-Auftrag ging verloren, Reproduzierbarkeit braucht gesicherte Prompts.
-7. **Vorgaben vorab statt nachträglich:** Sprache, Stack, Mockup-Abgleich und Randzustände gehören in Auftrag und Regeln.
+*Entwurf; die Formulierung von Punkt 2 und 6 ist bestätigt, die Auswahl der Punkte noch offen.*
+
+1. **Prüfen setzt Sachkenntnis voraus.** Wir fanden die Fehler nur, weil wir das Produkt kennen; AI-Ergebnisse nehmen nur Personen ab, die den Gegenstand verstehen.
+2. **Die Qualität der Tests ist die Qualität der Anforderungen.** Wo Anforderungen klar und prüfbar sind, arbeitet die AI stark und testet sich selbst; was nicht gefordert war (Randzustände, Optik), blieb trotz grüner Tests fehlerhaft. Mit mehr Requirements Engineering wäre es nach unserem Eindruck deutlich schneller gegangen [Eindruck, nicht gemessen].
+3. **Konventionen vorab festlegen:** Sprache, Stack und Struktur gehören in Auftrag, Projektregeln oder ADR.
+4. **Abnahme am sichtbaren Ergebnis, nicht an der Zusage:** Bild neben Bild, Abweichungen einzeln begründet.
+5. **Fakten an der Quelle prüfen:** Preise, Verfügbarkeit und Vertragsangaben nur an Originalquellen.
+6. **Testumfang gezielt wählen.** Wir würden schlanker testen: pro Änderung die betroffenen Komponenten und Schnittstellen, nicht alles bei jedem Lauf [Eindruck]. Viele Fehler fanden wir erst beim manuellen Ausprobieren. Die CI-Auswertung (Abschnitt 4) stützt das teilweise: Viele rote Läufe waren Pflege veralteter Tests; die Laufzeit haben wir nicht ausgewertet.
+7. **Fehler einzeln melden und nachverfolgen:** Mehrere Fehler in einer Nachricht gehen unter.
 
 ## 8 Reproduzierbarkeit und Grenzen
 
