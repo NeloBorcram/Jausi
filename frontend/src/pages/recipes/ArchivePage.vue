@@ -282,8 +282,9 @@ function ingredientCountText(item: Item): string {
 }
 .card-arrow {
   position: absolute;
+  top: 50%;
   right: var(--space-3);
-  bottom: 0.7rem;
+  transform: translateY(-50%);
   display: inline-flex;
   color: #6b4c9a;
   pointer-events: none;
@@ -316,7 +317,7 @@ function ingredientCountText(item: Item): string {
   display: block;
   min-height: 44px;
   /* The bottom space keeps a name of several lines apart from the line below. */
-  padding: 0.6rem var(--space-3) 0.4rem;
+  padding: 0.6rem calc(var(--space-3) + 28px) 0.2rem var(--space-3);
   color: #4a3270;
   font-size: 18px;
   font-weight: 700;
@@ -324,13 +325,6 @@ function ingredientCountText(item: Item): string {
   /* A word longer than the card breaks instead of leaving it. */
   overflow-wrap: anywhere;
   hyphens: auto;
-}
-/* Keeps the first line free for the chip (its width is set by useChipPlacement). */
-.card-link::before {
-  content: "";
-  float: right;
-  width: var(--chip-space, 7rem);
-  height: 1lh;
 }
 .card--measuring .card-link {
   overflow-wrap: normal;
@@ -343,9 +337,9 @@ function ingredientCountText(item: Item): string {
   inset: 0;
 }
 .badge {
-  position: absolute;
-  top: 0.7rem;
-  right: var(--space-3);
+  display: block;
+  width: fit-content;
+  margin: 0.125rem var(--space-3) var(--space-2);
   padding: 0.1rem 0.6rem;
   border-radius: 1rem;
   font-size: 0.85rem;
@@ -424,13 +418,13 @@ function ingredientCountText(item: Item): string {
 /* Narrow cards (320 px screens): less side padding, so the title keeps more of the width. */
 @container (max-width: 19rem) {
   .card-link {
-    padding: 0.6rem min(1rem, 5vw) 0.4rem;
+    padding: 0.6rem calc(min(1rem, 5vw) + 28px) 0.2rem min(1rem, 5vw);
   }
   .badge {
-    right: min(1rem, 5vw);
-  }
-  .card--chip-below .badge {
     margin-left: min(1rem, 5vw);
+  }
+  .card-arrow {
+    right: min(1rem, 5vw);
   }
 }
 /* Very little room, e.g. large text: the names give way so that "+n" stays. */
