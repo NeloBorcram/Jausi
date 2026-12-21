@@ -609,9 +609,10 @@ test.describe("#173 offline", () => {
             : "Sign-out didn’t reach the server. You’ve been signed out on this device anyway.",
       });
       await expect(status).toHaveCount(1);
-      // At the top of /login: above the h1.
+      // A card between the welcome block and the sign-in card.
+      await expect(status).toBeVisible();
       expect((await box(status)).y).toBeLessThan(
-        (await box(page.getByRole("heading", { level: 1 }))).y,
+        (await box(page.locator("main form.auth-card"))).y,
       );
     });
   }
