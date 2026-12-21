@@ -47,6 +47,10 @@ export type SessionProblem = "signedOut" | "otherAccount";
 export type RecipeForm = {
   name: Ref<string>;
   instructions: Ref<string>;
+  /** Optional number of portions; "" while the field is empty. */
+  servings: Ref<number | "">;
+  /** Optional preparation time in minutes; "" while the field is empty. */
+  minutes: Ref<number | "">;
   lines: Ref<FormLine[]>;
   /** true after the same ingredient was added again (US-04 AK 4). */
   duplicateHint: Ref<boolean>;
@@ -71,7 +75,7 @@ export type RecipeForm = {
   save: () => Promise<Recipe | null>;
   /** true while the form differs from its last loaded or saved state. */
   dirty: ComputedRef<boolean>;
-  /** Field to focus after a failed save: first of name, ingredients, instructions with an error. */
+  /** Field to focus after a failed save: first of name, servings, time, ingredients, instructions with an error. */
   firstErrorField: ComputedRef<string | undefined>;
 };
 
@@ -79,6 +83,8 @@ export type RecipeForm = {
 export function useRecipeForm(id?: number): RecipeForm {
   const name = ref("");
   const instructions = ref("");
+  const servings = ref<number | "">("");
+  const minutes = ref<number | "">("");
   const lines = ref<FormLine[]>([]);
   const duplicateHint = ref(false);
   const duplicateName = ref("");
@@ -131,6 +137,8 @@ export function useRecipeForm(id?: number): RecipeForm {
     return JSON.stringify([
       name.value,
       instructions.value,
+      servings.value,
+      minutes.value,
       lines.value.map((line) => [line.ingredientId, line.quantity]),
     ]);
   }
@@ -147,6 +155,8 @@ export function useRecipeForm(id?: number): RecipeForm {
   // An error is outdated as soon as its field is edited.
   watch(name, () => clearErrors("name"));
   watch(instructions, () => clearErrors("instructions"));
+  watch(servings, () => clearErrors("servings"));
+  watch(minutes, () => clearErrors("preparationMinutes"));
 
   async function load(): Promise<void> {
     if (id === undefined) return;
@@ -160,6 +170,8 @@ export function useRecipeForm(id?: number): RecipeForm {
     failure.value = null;
     name.value = result.data.name;
     instructions.value = result.data.instructions;
+    servings.value = result.data.servings ?? "";
+    minutes.value = result.data.preparationMinutes ?? "";
     lines.value = result.data.ingredients.map((line) => ({
       ingredientId: line.ingredientId,
       name: line.name,
@@ -207,7 +219,10 @@ export function useRecipeForm(id?: number): RecipeForm {
   }
 
   function body(): RecipeInput {
+    // PUT replaces the whole recipe: values that are set are sent back, empty ones are left out.
     return {
+      ...(servings.value === "" ? {} : { servings: servings.value }),
+      ...(minutes.value === "" ? {} : { preparationMinutes: minutes.value }),
       name: name.value,
       ingredients: lines.value.map((line) =>
         line.quantity.trim() === ""
@@ -329,7 +344,13 @@ export function useRecipeForm(id?: number): RecipeForm {
   }
 
   /** Fields in page order; the first one with an error gets the focus. */
-  const FIELD_ORDER = ["name", "ingredients", "instructions"];
+  const FIELD_ORDER = [
+    "name",
+    "servings",
+    "preparationMinutes",
+    "ingredients",
+    "instructions",
+  ];
   const firstErrorField = computed(() =>
     FIELD_ORDER.find((field) =>
       fieldErrors.value.some((error) => error.field === field),
@@ -341,6 +362,8 @@ export function useRecipeForm(id?: number): RecipeForm {
     firstErrorField,
     name,
     instructions,
+    servings,
+    minutes,
     lines,
     duplicateHint,
     duplicateName,

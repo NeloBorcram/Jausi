@@ -48,9 +48,8 @@ test("320 px at 200 % text: edit rows stacked, no overlap, no side scroll", asyn
     expect(unit.x, "unit right of amount").toBeGreaterThanOrEqual(
       amount.x + amount.width - 1,
     );
-    expect(remove.x, "remove right of the fields").toBeGreaterThanOrEqual(
-      unit.x + unit.width - 1,
-    );
+    // Card layout: the remove button sits at the top right, next to the name.
+    expect(remove.y, "remove on the name line").toBeLessThanOrEqual(amount.y);
     expect(label.x + label.width, "name left of remove").toBeLessThanOrEqual(
       remove.x + 1,
     );

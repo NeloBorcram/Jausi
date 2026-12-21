@@ -7,13 +7,17 @@ import {
   MAX_NAME_LENGTH,
   type RecipeForm,
 } from "../../recipes/useRecipeForm";
+import AppIcon from "../../components/AppIcon.vue";
+import RecipeCreateHead from "./RecipeCreateHead.vue";
 import RecipeIngredients from "./RecipeIngredients.vue";
 
 /**
- * The three numbered style-B cards of the recipe form (create and edit, #172 part 3):
- * basics, ingredients and preparation. Every error shows below its field in its card.
+ * The cards of the recipe form. Edit (#172 part 3): three numbered style-B cards, basics,
+ * ingredients and preparation. Create: the violet head card (name, servings, time) and the
+ * cards Ingredients and Preparation with icon tiles, like the recipe page. Every error shows
+ * below its field in its card.
  */
-const props = defineProps<{ form: RecipeForm }>();
+const props = defineProps<{ form: RecipeForm; create?: boolean }>();
 // The fields are refs of the form; binding them directly does not replace the prop.
 const { name, instructions } = props.form;
 const { t, locale } = useI18n();
@@ -38,7 +42,12 @@ defineExpose({
 </script>
 
 <template>
-  <section class="surface recipe-card" aria-labelledby="recipe-section-basics">
+  <RecipeCreateHead v-if="create" :form="form" />
+  <section
+    v-else
+    class="surface recipe-card"
+    aria-labelledby="recipe-section-basics"
+  >
     <h2 id="recipe-section-basics" class="recipe-card-title">
       <span class="recipe-card-number" aria-hidden="true">{{ 1 }}</span>
       <span class="recipe-card-label">{{
@@ -65,21 +74,27 @@ defineExpose({
 
   <section
     class="surface recipe-card"
+    :class="{ 'recipe-card--white': create }"
     aria-labelledby="recipe-section-ingredients"
   >
     <RecipeIngredients
       ref="ingredients"
       :form="form"
       heading-id="recipe-section-ingredients"
+      :tile="create"
     />
   </section>
 
   <section
     class="surface recipe-card"
+    :class="{ 'recipe-card--white': create }"
     aria-labelledby="recipe-section-preparation"
   >
     <h2 id="recipe-section-preparation" class="recipe-card-title">
-      <span class="recipe-card-number" aria-hidden="true">{{ 3 }}</span>
+      <span v-if="create" class="recipe-card-tile" aria-hidden="true">
+        <AppIcon name="fork" :size="24" />
+      </span>
+      <span v-else class="recipe-card-number" aria-hidden="true">{{ 3 }}</span>
       <span class="recipe-card-label">{{
         t("recipes.form.instructions")
       }}</span>
@@ -94,11 +109,17 @@ defineExpose({
         v-model="instructions"
         rows="8"
         :maxlength="MAX_INSTRUCTIONS_LENGTH"
+        :placeholder="
+          create ? t('recipes.form.instructionsPlaceholder') : undefined
+        "
         :aria-invalid="form.errorFor('instructions') ? 'true' : undefined"
         :aria-describedby="
-          form.errorFor('instructions')
-            ? 'recipe-instructions-error'
-            : undefined
+          [
+            form.errorFor('instructions') ? 'recipe-instructions-error' : '',
+            create ? 'recipe-instructions-hint' : '',
+          ]
+            .join(' ')
+            .trim() || undefined
         "
       ></textarea>
       <p
@@ -107,6 +128,9 @@ defineExpose({
         role="alert"
       >
         {{ form.errorFor("instructions") }}
+      </p>
+      <p v-if="create" id="recipe-instructions-hint" class="recipe-hint">
+        {{ t("recipes.detail.preparationHint") }}
       </p>
     </div>
   </section>

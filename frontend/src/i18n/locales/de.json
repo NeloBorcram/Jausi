@@ -74,7 +74,7 @@
       "title": "Rezept"
     },
     "recipeCreate": {
-      "title": "Rezept anlegen"
+      "title": "Neues Rezept"
     },
     "recipeEdit": {
       "title": "Rezept bearbeiten"
@@ -235,9 +235,6 @@
       "name": "Name",
       "ingredients": "Zutaten",
       "noIngredients": "Noch keine Zutaten ausgewählt.",
-      "quantity": "Menge (optional)",
-      "quantityFor": "Menge für {name} (optional)",
-      "quantityPlaceholder": "Menge",
       "searchPlaceholder": "+ Zutat suchen …",
       "remove": "{name} entfernen",
       "instructions": "Zubereitung",
@@ -255,7 +252,20 @@
       "leaveTitle": "Ungespeicherte Änderungen",
       "leaveText": "Wenn du die Seite verlässt, gehen deine Änderungen verloren.",
       "leaveStay": "Weiter bearbeiten",
-      "leaveDiscard": "Verwerfen"
+      "leaveDiscard": "Verwerfen",
+      "namePlaceholder": "z. B. Apfelrotkraut",
+      "servings": "Portionen",
+      "minutes": "Zeit in Min.",
+      "optional": "(optional)",
+      "servingsPlaceholder": "4",
+      "minutesPlaceholder": "45",
+      "instructionsPlaceholder": "Zwiebel in Butter anschwitzen …",
+      "amount": "Menge",
+      "unit": "Einheit",
+      "amountPlaceholder": "2",
+      "unitPlaceholder": "z. B. g",
+      "unitHint": "Menge und Einheit sind optional. Einheit wählen oder selbst tippen.",
+      "unitSuggestions": "Einheiten"
     },
     "detail": {
       "ingredients": "Zutaten",
@@ -290,15 +300,25 @@
         "head": "Rezept gespeichert",
         "ingredients": "Zutaten gespeichert",
         "preparation": "Zubereitung gespeichert"
-      },
-      "amountPlaceholder": "Menge",
-      "unitPlaceholder": "Einheit"
+      }
     },
     "delete": {
       "confirm": "Rezept wirklich löschen?",
       "yes": "Ja, löschen",
       "no": "Abbrechen",
       "done": "Rezept gelöscht."
+    },
+    "units": {
+      "g": "g",
+      "kg": "kg",
+      "ml": "ml",
+      "l": "l",
+      "piece": "Stk.",
+      "tbsp": "EL",
+      "tsp": "TL",
+      "pinch": "Prise",
+      "pack": "Packung",
+      "bunch": "Bund"
     }
   },
   "matching": {

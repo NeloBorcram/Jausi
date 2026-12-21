@@ -9,7 +9,11 @@ import {
   openEditPage,
 } from "./helpers";
 
-// #172 part 3 / #185: recipe form in three style-B section cards.
+// #172 part 3 / #185: recipe form in style-B cards. Since the "Anlegen angleichen" redesign
+// (UX decision: create looks like the recipe page) /recipes/new has a violet head card
+// (name, servings, time) plus the cards Ingredients and Preparation, without numbers;
+// /recipes/:id/edit keeps the three numbered cards. The new structure is in
+// recipe-create-redesign.spec.ts.
 // Every measurable line of the UX requirement for /recipes/new and /recipes/:id/edit.
 // Decision 11.12.: after adding an ingredient the focus stays in the search.
 
@@ -20,8 +24,13 @@ const T = {
     de: ["Grunddaten", "Zutaten", "Zubereitung"],
     en: ["Basics", "Ingredients", "Preparation"],
   },
+  // Create page: card 0 is the head card (no region), then these two regions.
+  createRegions: {
+    de: [null, "Zutaten", "Zubereitung"],
+    en: [null, "Ingredients", "Preparation"],
+  },
   h1: {
-    new: { de: "Rezept anlegen", en: "Add recipe" },
+    new: { de: "Neues Rezept", en: "New recipe" },
     edit: { de: "Rezept bearbeiten", en: "Edit recipe" },
   },
   empty: {
@@ -51,7 +60,16 @@ const TEN = [
   "Zucker",
 ];
 
+/** Cards of the CREATE page: 0 = violet head card, 1 = ingredients, 2 = preparation. */
 function section(page: Page, n: 0 | 1 | 2, lang: Lang = "de"): Locator {
+  const name = T.createRegions[lang][n];
+  return name === null
+    ? page.locator("[data-testid='recipe-head']")
+    : page.getByRole("region", { name, exact: true });
+}
+
+/** Cards of the EDIT page: the three numbered cards. */
+function editSection(page: Page, n: 0 | 1 | 2, lang: Lang = "de"): Locator {
   return page.getByRole("region", { name: T.sections[lang][n], exact: true });
 }
 
@@ -107,89 +125,27 @@ async function noHorizontalScroll(page: Page) {
 }
 
 async function cardBoxes(page: Page) {
-  return page.locator("main section").evaluateAll((els) =>
-    els.map((el) => {
-      const r = el.getBoundingClientRect();
-      const s = getComputedStyle(el);
-      return {
-        x: r.x,
-        y: r.y,
-        width: r.width,
-        height: r.height,
-        padding: parseFloat(s.paddingLeft),
-        bg: s.backgroundColor,
-        radius: parseFloat(s.borderTopLeftRadius),
-        shadow: s.boxShadow,
-      };
-    }),
-  );
+  return page
+    .locator("main section, main [data-testid='recipe-head']")
+    .evaluateAll((els) =>
+      els.map((el) => {
+        const r = el.getBoundingClientRect();
+        const s = getComputedStyle(el);
+        return {
+          x: r.x,
+          y: r.y,
+          width: r.width,
+          height: r.height,
+          padding: parseFloat(s.paddingLeft),
+          bg: s.backgroundColor,
+          radius: parseFloat(s.borderTopLeftRadius),
+          shadow: s.boxShadow,
+        };
+      }),
+    );
 }
 
 test.describe("structure", () => {
-  for (const lang of ["de", "en"] as const) {
-    test(`three numbered section cards with H2 under the H1 (${lang})`, async ({
-      page,
-    }) => {
-      await openNew(page);
-      await switchTo(page, lang);
-      await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-        T.h1.new[lang],
-      );
-      await expect(page.locator("main section")).toHaveCount(3);
-      const h1 = (await page.getByRole("heading", { level: 1 }).boundingBox())!;
-      for (const n of [0, 1, 2] as const) {
-        const sec = section(page, n, lang);
-        await expect(sec).toHaveCount(1);
-        const h2 = sec.getByRole("heading", { level: 2 });
-        await expect(h2).toHaveAccessibleName(T.sections[lang][n]);
-        // aria-labelledby points to its own H2.
-        const labelled = await sec.evaluate((el) => {
-          const id = el.getAttribute("aria-labelledby");
-          const h = id ? document.getElementById(id) : null;
-          return h?.tagName === "H2" && el.contains(h);
-        });
-        expect(labelled, "aria-labelledby on own H2").toBe(true);
-        const num = sec
-          .locator('[aria-hidden="true"]')
-          .filter({ hasText: String(n + 1) })
-          .first();
-        await expect(num).toBeVisible();
-        const c = await num.evaluate((el) => {
-          const s = getComputedStyle(el);
-          const r = el.getBoundingClientRect();
-          return {
-            w: r.width,
-            h: r.height,
-            radius: parseFloat(s.borderTopLeftRadius),
-            bg: s.backgroundColor,
-            color: s.color,
-          };
-        });
-        expect(c.w).toBeGreaterThanOrEqual(28);
-        expect(c.w).toBeLessThanOrEqual(32);
-        expect(c.h).toBeCloseTo(c.w, 0);
-        expect(c.radius).toBeGreaterThanOrEqual(c.w / 2 - 1);
-        const [r, g, b] = c.bg.match(/\d+/g)!.map(Number);
-        expect(b > g && r > g, `violet: ${c.bg}`).toBe(true);
-        expect(c.color).toBe("rgb(255, 255, 255)");
-        const box = (await sec.boundingBox())!;
-        expect(box.y).toBeGreaterThanOrEqual(h1.y + h1.height);
-      }
-      const card = await cardBoxes(page);
-      expect(card[0].bg).not.toBe("rgba(0, 0, 0, 0)");
-      expect(card[0].radius).toBeGreaterThan(0);
-      expect(card[0].shadow).not.toBe("none");
-      // Contents in the right card.
-      await expect(section(page, 0, lang).locator("#recipe-name")).toHaveCount(
-        1,
-      );
-      await expect(section(page, 1, lang).getByRole("combobox")).toHaveCount(1);
-      await expect(
-        section(page, 2, lang).locator("#recipe-instructions"),
-      ).toHaveCount(1);
-    });
-  }
-
   test("save and cancel below the last card, not inside a card", async ({
     page,
   }) => {
@@ -257,13 +213,13 @@ test.describe("structure", () => {
       T.h1.edit.de,
     );
     for (const n of [0, 1, 2] as const)
-      await expect(section(page, n)).toHaveCount(1);
+      await expect(editSection(page, n)).toHaveCount(1);
     await switchTo(page, "en");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
       T.h1.edit.en,
     );
     for (const n of [0, 1, 2] as const)
-      await expect(section(page, n, "en")).toHaveCount(1);
+      await expect(editSection(page, n, "en")).toHaveCount(1);
   });
 });
 
@@ -273,15 +229,17 @@ test.describe("measures", () => {
       await page.setViewportSize({ width, height: 844 });
       await openNew(page);
       const cards = await cardBoxes(page);
-      expect(cards).toHaveLength(3);
+      expect(cards).toHaveLength(3); // head card + two cards
       const pad = width === 320 ? [16, 16] : [20, 24];
       const gap = width === 320 ? [16, 16] : [20, 24];
       for (let i = 0; i < 3; i++) {
         expect(cards[i].width).toBeCloseTo(width - 32, 0);
         expect(cards[i].x).toBeCloseTo(16, 0);
-        expect(cards[i].padding).toBeGreaterThanOrEqual(pad[0]);
-        expect(cards[i].padding).toBeLessThanOrEqual(pad[1]);
         if (i > 0) {
+          expect(cards[i].padding).toBeGreaterThanOrEqual(pad[0]);
+          expect(cards[i].padding).toBeLessThanOrEqual(pad[1]);
+        }
+        if (i > 1) {
           const g = cards[i].y - (cards[i - 1].y + cards[i - 1].height);
           expect(g, `gap ${i}`).toBeGreaterThanOrEqual(gap[0]);
           expect(g, `gap ${i}`).toBeLessThanOrEqual(gap[1]);
@@ -301,10 +259,8 @@ test.describe("measures", () => {
         expect(c.width).toBeLessThanOrEqual(640);
         if (width === 1280) expect(c.width).toBeGreaterThanOrEqual(600);
         expect(c.x + c.width / 2).toBeCloseTo(width / 2, 0);
-        expect(c.padding).toBeGreaterThanOrEqual(20);
-        expect(c.padding).toBeLessThanOrEqual(24);
       }
-      const g = cards[1].y - (cards[0].y + cards[0].height);
+      const g = cards[2].y - (cards[1].y + cards[1].height);
       expect(g).toBeGreaterThanOrEqual(20);
       expect(g).toBeLessThanOrEqual(24);
     });
@@ -331,7 +287,7 @@ test.describe("measures", () => {
   });
 
   for (const width of [320, 480, 1280]) {
-    test(`save ≥ 48 px high, ${width === 320 ? "full width" : "auto width on the left"} at ${width} px`, async ({
+    test(`save ≥ 48 px high, ${width === 320 ? "full width" : "auto width on the right"} at ${width} px`, async ({
       page,
     }) => {
       await page.setViewportSize({ width, height: 800 });
@@ -342,14 +298,17 @@ test.describe("measures", () => {
       if (width === 320) {
         expect(b.width).toBeCloseTo(card.width, 0);
       } else {
+        // Redesign: side by side from 480 px, "Save" on the right (rule 4).
         expect(b.width).toBeLessThan(card.width / 2);
-        expect(b.x).toBeCloseTo(card.x, 0);
+        expect(b.x + b.width).toBeCloseTo(card.x + card.width, 0);
       }
     });
   }
 
+  // Redesign "Menge und Einheit": small card per ingredient; amount (2/5) and unit (3/5)
+  // side by side, labelled; remove button 44 px next to the (wrapping) name.
   for (const width of [320, 1280]) {
-    test(`ingredient row at ${width} px: quantity 96–120, remove 44×44, long name wraps in line 1`, async ({
+    test(`ingredient card at ${width} px: amount and unit side by side, remove 44×44, long name wraps`, async ({
       page,
     }) => {
       await page.setViewportSize({ width, height: 800 });
@@ -361,7 +320,11 @@ test.describe("measures", () => {
       await search(page).press("Enter");
       for (const name of ["Tomate", LONG]) {
         const qty = page.getByRole("textbox", {
-          name: `Menge für ${name} (optional)`,
+          name: `Menge für ${name}`,
+          exact: true,
+        });
+        const unit = page.getByRole("combobox", {
+          name: `Einheit für ${name}`,
           exact: true,
         });
         const del = page.getByRole("button", {
@@ -369,18 +332,22 @@ test.describe("measures", () => {
           exact: true,
         });
         const label = section(page, 1).getByText(name, { exact: true });
-        const q = (await qty.boundingBox())!;
-        const d = (await del.boundingBox())!;
-        const l = (await label.boundingBox())!;
-        expect(q.width, `${name} quantity width`).toBeGreaterThanOrEqual(96);
-        expect(q.width, `${name} quantity width`).toBeLessThanOrEqual(120);
+        const [q, u, d, l] = [
+          (await qty.boundingBox())!,
+          (await unit.boundingBox())!,
+          (await del.boundingBox())!,
+          (await label.boundingBox())!,
+        ];
         expect(d.width).toBeGreaterThanOrEqual(44);
         expect(d.height).toBeGreaterThanOrEqual(44);
-        expect(l.x + l.width, "name left of quantity").toBeLessThanOrEqual(q.x);
-        expect(q.x + q.width).toBeLessThanOrEqual(d.x);
-        // Quantity and remove sit in the first line of the name.
-        expect(q.y).toBeLessThan(l.y + 30);
-        expect(Math.abs(q.y - d.y)).toBeLessThanOrEqual(4);
+        expect(q.height).toBeGreaterThanOrEqual(48);
+        expect(l.x + l.width, "name left of remove").toBeLessThanOrEqual(d.x);
+        expect(q.y, "fields below the name").toBeGreaterThanOrEqual(
+          l.y + l.height - 1,
+        );
+        expect(Math.abs(q.y - u.y)).toBeLessThanOrEqual(2);
+        expect(q.x + q.width, "no overlap").toBeLessThanOrEqual(u.x);
+        expect(q.width / (q.width + u.width), "2/5 : 3/5").toBeCloseTo(0.4, 1);
         const clipped = await label.evaluate(
           (el) =>
             el.scrollWidth > el.clientWidth + 1 ||
@@ -443,7 +410,7 @@ test.describe("measures", () => {
   }) => {
     await page.setViewportSize({ width: 1280, height: 720 });
     await openNew(page);
-    const c1 = (await section(page, 0).boundingBox())!;
+    const c1 = (await section(page, 0).boundingBox())!; // head card
     expect(c1.y + c1.height).toBeLessThanOrEqual(720);
     const h2 = (await section(page, 1)
       .getByRole("heading", { level: 2 })
@@ -461,14 +428,13 @@ test.describe("measures", () => {
     await page.getByRole("option", { name: LONG }).first().waitFor();
     await search(page).press("Enter");
     const q = (await page
-      .getByRole("textbox", { name: `Menge für ${LONG} (optional)` })
+      .getByRole("textbox", { name: `Menge für ${LONG}` })
       .boundingBox())!;
     const d = (await page
       .getByRole("button", { name: `${LONG} entfernen` })
       .boundingBox())!;
-    expect(q.width).toBeGreaterThanOrEqual(96);
-    expect(q.width).toBeLessThanOrEqual(120);
-    expect(Math.abs(q.y - d.y)).toBeLessThanOrEqual(4);
+    expect(q.width).toBeGreaterThanOrEqual(80);
+    expect(q.y).toBeGreaterThan(d.y - 4); // card layout: fields below name and button
     await noHorizontalScroll(page);
   });
 });
@@ -545,8 +511,10 @@ test.describe("behaviour", () => {
         expect(
           await err.evaluate(
             (el, i) =>
-              el.closest("section") ===
-              document.querySelectorAll("main section")[i],
+              el.closest("section, [data-testid='recipe-head']") ===
+              document.querySelectorAll(
+                "main section, main [data-testid='recipe-head']",
+              )[i],
             n,
           ),
         ).toBe(true);
@@ -572,9 +540,7 @@ test.describe("behaviour", () => {
     await openNew(page);
     await nameField(page).fill("Omelett");
     await addIngredient(page, "Tomate");
-    await page
-      .getByRole("textbox", { name: "Menge für Tomate (optional)" })
-      .fill("2");
+    await page.getByRole("textbox", { name: "Menge für Tomate" }).fill("2");
     await instructions(page).fill("Alles in die Pfanne.");
     await switchTo(page, "en");
     for (const n of [0, 1, 2] as const)
@@ -582,7 +548,7 @@ test.describe("behaviour", () => {
     await expect(nameField(page)).toHaveValue("Omelett");
     await expect(instructions(page)).toHaveValue("Alles in die Pfanne.");
     await expect(
-      page.getByRole("textbox", { name: "Quantity of Tomato (optional)" }),
+      page.getByRole("textbox", { name: "Amount for Tomato" }),
     ).toHaveValue("2");
     await expect(
       page.getByRole("button", { name: "Remove Tomato", exact: true }),
@@ -637,14 +603,14 @@ test.describe("behaviour", () => {
 });
 
 test.describe("keyboard and screen reader", () => {
-  test("tab order: name → search → quantity → remove → preparation → save → cancel", async ({
+  test("tab order: name → servings → time → search → amount → unit → remove → preparation → save → cancel", async ({
     page,
   }) => {
     await openNew(page);
     await addIngredient(page, "Tomate");
     await nameField(page).focus();
     const seen: string[] = [];
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < 9; i++) {
       await page.keyboard.press("Tab");
       seen.push(
         await page.evaluate(() => {
@@ -656,16 +622,23 @@ test.describe("keyboard and screen reader", () => {
       );
     }
     const quantityId = await page
-      .getByRole("textbox", { name: "Menge für Tomate (optional)" })
+      .getByRole("textbox", { name: "Menge für Tomate" })
+      .getAttribute("id");
+    const unitId = await page
+      .getByRole("combobox", { name: "Einheit für Tomate" })
       .getAttribute("id");
     const searchId = await search(page).getAttribute("id");
-    expect(seen.slice(0, 3)).toEqual([
+    // Redesign: servings and time (optional) sit in the head card after the name.
+    expect(seen.slice(0, 2)).toEqual(["recipe-servings", "recipe-minutes"]);
+    // The unit is one tab stop (combobox: the pills are chosen with the arrow keys).
+    expect(seen.slice(2, 6)).toEqual([
       searchId,
       quantityId,
+      unitId,
       "Tomate entfernen",
     ]);
-    expect(seen[3]).toBe("recipe-instructions");
-    expect(seen.slice(4)).toEqual(["Speichern", "Abbrechen"]);
+    expect(seen[6]).toBe("recipe-instructions");
+    expect(seen.slice(7)).toEqual(["Speichern", "Abbrechen"]);
   });
 
   for (const lang of ["de", "en"] as const) {
