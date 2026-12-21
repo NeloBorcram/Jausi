@@ -21,11 +21,15 @@ async function expireSession(page: Page): Promise<void> {
  * The login page file is gone for the script already running. A new page load (reload,
  * full navigation) gets the new files, so it works again.
  */
-async function loginChunkGone(page: Page): Promise<void> {
+async function loginChunkGone(
+  page: Page,
+  options: { always?: boolean } = {},
+): Promise<void> {
   let stale = true;
   await page.route(LOGIN_CHUNK, (route) =>
     stale ? route.fulfill({ status: 404, body: "" }) : route.continue(),
   );
+  if (options.always) return;
   page.on("domcontentloaded", () => {
     stale = false;
   });
@@ -37,6 +41,33 @@ const loginLink = (page: Page) =>
 async function expectLoginPage(page: Page): Promise<void> {
   await expect(page).toHaveURL(/\/login(\?.*)?$/);
   await expect(page.getByRole("heading", { name: "Anmelden" })).toBeVisible();
+}
+
+/**
+ * After the 401 the user ends on the login page: the app moves there by itself (with the
+ * page they came from and the hint "expired"); if the page still stands, the header link
+ * "Anmelden" is the way.
+ */
+async function expectEndsOnLoginPage(
+  page: Page,
+  returnTo: string,
+): Promise<void> {
+  const moved = await expect(page)
+    .toHaveURL(/\/login(\?.*)?$/, { timeout: 7000 })
+    .then(
+      () => true,
+      () => false,
+    );
+  if (!moved) {
+    await expect(loginLink(page)).toBeVisible();
+    await loginLink(page).click();
+  }
+  await expectLoginPage(page);
+  if (moved) {
+    const url = new URL(page.url());
+    expect(url.searchParams.get("returnTo")).toBe(returnTo);
+    expect(url.searchParams.get("expired")).toBe("1");
+  }
 }
 
 /** Registers, then loads the page afresh, so no login page file is loaded yet. */
@@ -55,16 +86,14 @@ async function addAfterExpiry(page: Page, name: string): Promise<void> {
   await expect(page.getByRole("alert")).toHaveText("Bitte melde dich an.");
 }
 
-test("pantry: after a 401 the header link leads to the login page", async ({
+test("pantry: after a 401 the user ends on the login page", async ({
   page,
 }) => {
   await signedInOn(page, "/pantry");
   await expect(page.getByRole("heading", { name: "Vorrat" })).toBeVisible();
   await loginChunkGone(page);
   await addAfterExpiry(page, "Reis");
-  await expect(loginLink(page)).toBeVisible();
-  await loginLink(page).click();
-  await expectLoginPage(page);
+  await expectEndsOnLoginPage(page, "/pantry");
 });
 
 test("pantry: after a 401 the app does not stay on the protected page", async ({
@@ -84,7 +113,7 @@ test("pantry: after a 401 the app does not stay on the protected page", async ({
   await expectLoginPage(page);
 });
 
-test("archive: after a 401 the header link leads to the login page", async ({
+test("archive: after a 401 the user ends on the login page", async ({
   page,
 }) => {
   await signedInOn(page, "/recipes");
@@ -95,12 +124,10 @@ test("archive: after a 401 the header link leads to the login page", async ({
   await expireSession(page);
   // The pantry loads its list on opening: that request answers 401.
   await page.getByRole("link", { name: "Vorrat" }).first().click();
-  await expect(loginLink(page)).toBeVisible();
-  await loginLink(page).click();
-  await expectLoginPage(page);
+  await expectEndsOnLoginPage(page, "/pantry");
 });
 
-test("recipe page (sub page): after a 401 the header link leads to the login page", async ({
+test("recipe page (sub page): after a 401 the user ends on the login page", async ({
   page,
 }) => {
   await register(page, uniqueEmail());
@@ -112,12 +139,10 @@ test("recipe page (sub page): after a 401 the header link leads to the login pag
   await loginChunkGone(page);
   await expireSession(page);
   await page.getByRole("link", { name: "Vorrat" }).first().click();
-  await expect(loginLink(page)).toBeVisible();
-  await loginLink(page).click();
-  await expectLoginPage(page);
+  await expectEndsOnLoginPage(page, "/pantry");
 });
 
-test("with a local copy: after a 401 the header link leads to the login page", async ({
+test("with a local copy: after a 401 the user ends on the login page", async ({
   page,
 }) => {
   await register(page, uniqueEmail());
@@ -130,7 +155,33 @@ test("with a local copy: after a 401 the header link leads to the login page", a
   ).toBeVisible();
   await loginChunkGone(page);
   await addAfterExpiry(page, "Ei");
-  await expect(loginLink(page)).toBeVisible();
-  await loginLink(page).click();
-  await expectLoginPage(page);
+  await expectEndsOnLoginPage(page, "/pantry");
+});
+
+test("login file stays gone: one automatic load, then stable with message and header link", async ({
+  page,
+}) => {
+  await signedInOn(page, "/pantry");
+  await expect(page.getByRole("heading", { name: "Vorrat" })).toBeVisible();
+  // Even a new page load cannot get the login page file.
+  await loginChunkGone(page, { always: true });
+  let loads = 0;
+  page.on("domcontentloaded", () => {
+    loads += 1;
+  });
+  const input = page.getByRole("combobox", { name: "Zutat" });
+  await input.fill("Reis");
+  await page
+    .getByRole("option", { name: "Reis", exact: true })
+    .first()
+    .waitFor();
+  await expireSession(page);
+  await input.press("Enter");
+  // Wait longer than a reload loop would need to show itself.
+  await page.waitForTimeout(4000);
+  expect(loads, "full page loads after the 401").toBeLessThanOrEqual(2);
+  const settled = loads;
+  await page.waitForTimeout(2000);
+  expect(loads, "no further loads once settled").toBe(settled);
+  await expect(page.getByRole("banner")).toBeVisible();
 });
