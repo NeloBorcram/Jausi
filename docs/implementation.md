@@ -20,7 +20,7 @@ node --version
 npm.cmd --version
 java -version
 $env:POSTGRES_PASSWORD = '<selbst gewählt>'
-docker compose --profile database up -d
+docker compose --profile database up -d postgres
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\build.ps1
 $env:SPRING_PROFILES_ACTIVE = 'dev'
 java -jar .\backend\target\jausi-0.0.1-SNAPSHOT.jar
@@ -42,7 +42,7 @@ node --version
 npm --version
 java -version
 export POSTGRES_PASSWORD='<selbst gewählt>'
-docker compose --profile database up -d
+docker compose --profile database up -d postgres
 bash scripts/build.sh
 export SPRING_PROFILES_ACTIVE=dev
 java -jar backend/target/jausi-0.0.1-SNAPSHOT.jar
@@ -52,7 +52,7 @@ Ohne Testdaten gilt dasselbe wie unter Windows.
 
 ### Build und laufende Entwicklung
 
-Nach dem Start [localhost:8080](http://localhost:8080) öffnen; `/actuator/health` meldet `UP`. `Ctrl+C` beendet den Server, `docker compose --profile database down` die Datenbank (`-v` löscht auch ihre Daten). Der Gesamtbuild prüft das Frontend, testet das Backend (Docker nötig) und verpackt Vue ins JAR.
+Nach dem Start [localhost:8080](http://localhost:8080) öffnen; `/actuator/health` meldet `UP`. `Ctrl+C` beendet den Server, `docker compose --profile database down` die Datenbank (`-v` löscht auch ihre Daten). Der Build prüft das Frontend, testet das Backend (Docker nötig) und verpackt Vue ins JAR.
 
 Für schnelle Frontend-Arbeit zwei Terminals nutzen:
 
@@ -79,7 +79,7 @@ Ohne Backend: in `frontend/` `npm run dev:mock` starten (Windows `npm.cmd`). Pri
 | `frontend/` | Vue 3.5.46, TypeScript 5.9.3, Vite, vue-router, vue-i18n; Typen aus dem API-Vertrag mit openapi-typescript, Mock mit Prism. |
 | `backend/` | Java-21-Ziel, Spring Boot 4.2.0, Starter: MVC, Security (Sitzung, CSRF), Actuator (nur Health), Validation; Data JPA, Flyway, Session JDBC mit PostgreSQL; Testcontainers. |
 | Prüfwerkzeuge | Prettier, ESLint, Spotless, Vitest, JUnit mit JaCoCo, Playwright mit axe-core ([testing.md](testing.md)). |
-| `compose.yml` | PostgreSQL-Container für die Entwicklung (`dev`). |
+| `compose.yml` | Entwicklungsdatenbank (`postgres`) und Start mit Docker (`db`, `app`). |
 
 ## Datenbank
 

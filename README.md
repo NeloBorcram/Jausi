@@ -17,7 +17,7 @@
 
 ## Problem
 
-Menschen, die unkompliziert kochen möchten, allen voran Studierende, verlieren leicht den Überblick über ihre Lebensmittel. Jausi beantwortet die Frage **„Was kann ich heute mit meinem Vorrat kochen?“** und hilft, Zutaten zu nutzen und Einkäufe zu vermeiden.
+Menschen, die unkompliziert kochen möchten, allen voran Studierende, verlieren den Überblick über ihre Lebensmittel. Jausi beantwortet die Frage **„Was kann ich heute mit meinem Vorrat kochen?“** und hilft, Zutaten zu nutzen und Einkäufe zu vermeiden.
 
 **Warum das relevant ist:**
 
@@ -55,7 +55,7 @@ Zutaten kommen aus einem vom Team gepflegten Katalog; eigene Zutaten folgen spä
 
 ## Funktionsumfang (MVP)
 
-Der MVP umfasst Konto, Vorrat, Rezeptarchiv und Matching mit fehlenden Zutaten. Er läuft im Smartphone-Browser, ist offline lesbar und speichert Daten DSGVO-konform auf einem EU-Server. Mengenvergleich, eigene Zutaten, Einkaufsliste und eine eigene App kommen später. Die App enthält keine AI-Funktion. Details: [MVP-Scope](docs/mvp.md).
+Der MVP umfasst Konto, Vorrat, Rezeptarchiv und Matching mit fehlenden Zutaten. Er läuft im Smartphone-Browser, ist offline lesbar und speichert DSGVO-konform in der EU. Mengenvergleich, eigene Zutaten, Einkaufsliste und eigene App kommen später; keine AI-Funktion in der App. Details: [MVP-Scope](docs/mvp.md).
 
 ## Wegweiser
 
@@ -72,6 +72,7 @@ Der MVP umfasst Konto, Vorrat, Rezeptarchiv und Matching mit fehlenden Zutaten. 
 | Phase 2: API-Design | [api.md](docs/api.md), [openapi.yaml](api/openapi.yaml) |
 | Phase 3: Implementierung, Einrichtung, Azure | [implementation.md](docs/implementation.md) |
 | Phase 4: Tests, Review | [testing.md](docs/testing.md), [ai-code-review.md](docs/ai-code-review.md) |
+| Phase 5: Evaluation und Reflexion | [evaluation.md](docs/evaluation.md) |
 
 Ergänzend: [Personas](docs/personas.md), [Branding](docs/branding.md), [Datenschutzerklärung und Impressum](frontend/src/legal/). Team-interne Dokumente: [docs/team/](docs/team/). Backlog: [Issues](https://github.com/NeloBorcram/Jausi/issues).
 
@@ -83,7 +84,7 @@ In der Projektdokumentation verwenden wir ausschließlich Vornamen.
 
 ## Mit Docker starten
 
-Nötig ist nur Docker. Der erste Start dauert einige Minuten.
+Nötig ist nur Docker; der erste Start dauert.
 
 ```bash
 docker compose up
@@ -95,7 +96,7 @@ Dann [localhost:8080](http://localhost:8080) öffnen. Mit Demo-Konto (erfundene 
 docker compose --profile demo up
 ```
 
-Demo-Login: `demo@jausi.invalid`, `demo-passwort-2026` (nur lokal). Stop: `docker compose down` (`--profile demo` räumt auch den Demo-Dienst auf, `-v` setzt Daten zurück). Port 8080 belegt? In `compose.yml` bei `app` `127.0.0.1:8080:8080` in `127.0.0.1:8081:8080` ändern (erste Zahl: Port am Rechner), dann localhost:8081 öffnen.
+Demo-Login: `demo@jausi.invalid`, `demo-passwort-2026` (nur lokal). Stop: `docker compose down` (`--profile demo` räumt auch den Demo-Dienst auf, `-v` setzt Daten zurück). Port 8080 belegt? In `compose.yml` bei `app` `127.0.0.1:8080:8080` in `127.0.0.1:8081:8080` ändern (erste Zahl: Rechner-Port), dann localhost:8081 öffnen.
 
 ## Lokal starten
 
@@ -109,7 +110,7 @@ $nodeVersion = (Get-Content .nvmrc -Raw).Trim()
 nvm install $nodeVersion
 nvm use $nodeVersion
 $env:POSTGRES_PASSWORD = '<selbst gewählt>'
-docker compose --profile database up -d
+docker compose --profile database up -d postgres
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\build.ps1
 $env:SPRING_PROFILES_ACTIVE = 'dev'
 java -jar .\backend\target\jausi-0.0.1-SNAPSHOT.jar
@@ -121,14 +122,14 @@ macOS/Linux (bash):
 nvm install
 nvm use
 export POSTGRES_PASSWORD='<selbst gewählt>'
-docker compose --profile database up -d
+docker compose --profile database up -d postgres
 bash scripts/build.sh
 export SPRING_PROFILES_ACTIVE=dev
 java -jar backend/target/jausi-0.0.1-SNAPSHOT.jar
 ```
 
-`dev` legt Testrezepte in einem nicht anmeldbaren Konto an; ein eigenes Konto anlegen. Der Build dauert einige Minuten. Dann [localhost:8080](http://localhost:8080) öffnen. Stop: `Ctrl+C`, `docker compose --profile database down`. [Einrichtung](docs/implementation.md#einrichtung-für-das-team).
+`dev` legt Testrezepte in einem nicht anmeldbaren Konto an; ein eigenes Konto anlegen. Dann [localhost:8080](http://localhost:8080) öffnen. Stop: `Ctrl+C`, `docker compose --profile database down`. [Einrichtung](docs/implementation.md#einrichtung-für-das-team).
 
 ## Projektstand
 
-Stand je Phase und Abgaben: [kursvorgaben.md](docs/team/kursvorgaben.md). Teamentscheidungen: [teamfragen.md](docs/team/teamfragen.md).
+Phasen und Abgaben: [kursvorgaben.md](docs/team/kursvorgaben.md). Teamentscheidungen: [teamfragen.md](docs/team/teamfragen.md).
