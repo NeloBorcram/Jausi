@@ -86,9 +86,8 @@ const BACK = {
 /** Every link or button in the whole page that looks like a back link. */
 function anyBackLike(page: Page): Locator {
   return page
-    .getByRole("link")
-    .filter({ hasText: /‹|Zurück|Back/ })
-    .or(page.getByRole("button").filter({ hasText: /‹|Zurück|Back/ }));
+    .getByRole("link", { name: /Zurück|Back to/ })
+    .or(page.getByRole("button", { name: /Zurück|Back to/ }));
 }
 
 test.describe("word mark (from 400 px, #199)", () => {
@@ -139,11 +138,13 @@ test.describe("back button", () => {
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await expect(header(page).getByText("‹"), path).toHaveCount(0);
     }
-    // Signed in, the legal pages have no footer; the way back is "‹ Konto".
+    // Signed in, the legal pages have no footer; the way back is the floating button,
+    // never a chip in the header.
     for (const path of ["/privacy", "/imprint"]) {
       await page.goto(path);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-      await expect(header(page).getByText("‹"), path).toHaveCount(1);
+      await expect(header(page).getByText("‹"), path).toHaveCount(0);
+      await expect(headerBack(page, "Konto"), path).toBeVisible();
     }
   });
 
@@ -164,15 +165,18 @@ test.describe("back button", () => {
     for (const c of cases) {
       await page.goto(c.path);
       const back = headerBack(page, c.name);
-      await expect(back, c.path).toHaveText(`‹ ${c.name}`);
+      await expect(back, c.path).toHaveText("");
+      await expect(
+        header(page).getByRole("link", { name: /Zurück/ }),
+      ).toHaveCount(0);
       await expect(back, c.path).toHaveAccessibleName(
         HEADER_BACK_LABEL[c.name],
       );
       // Label in name: the visible word is part of the accessible name.
       expect(HEADER_BACK_LABEL[c.name], c.path).toContain(c.name);
       await expect(
-        back.locator('[aria-hidden="true"]').filter({ hasText: "‹" }),
-        `${c.path}: arrow aria-hidden`,
+        back.locator("svg[aria-hidden='true']"),
+        `${c.path}: icon aria-hidden`,
       ).toHaveCount(1);
       // Exactly one back link on the page: the one in the header.
       await expect(
@@ -206,12 +210,10 @@ test.describe("back button", () => {
     const detail = await createRecipe(page);
     await page.goto(detail);
     await chooseLanguage(page, "English");
-    await expect(headerBack(page, BACK.list.en)).toHaveText("‹ Recipes");
     await expect(headerBack(page, BACK.list.en)).toHaveAccessibleName(
       "Back to Recipes",
     );
     await page.goto(`${detail}/edit`);
-    await expect(headerBack(page, BACK.recipe.en)).toHaveText("‹ Recipe");
     await expect(headerBack(page, BACK.recipe.en)).toHaveAccessibleName(
       "Back to recipe",
     );
@@ -344,54 +346,20 @@ async function expectOneLineNoScroll(page: Page, what: string) {
 }
 
 test.describe("back button placement", () => {
-  for (const lang of ["de", "en"] as const) {
-    test(`left of the always visible logo (${lang})`, async ({ page }) => {
-      await register(page, uniqueEmail());
-      const detail = await createRecipe(page);
-      if (lang === "en") await chooseLanguage(page, "English");
-      const word = lang === "de" ? "Rezepte" : "Recipes";
-      for (const width of WIDTHS) {
-        await page.setViewportSize({ width, height: 720 });
-        await page.goto(detail);
-        const back = headerBack(page, word);
-        await expect(back, `${width}`).toBeVisible();
-        const b = (await boxOf(back))!;
-        expect(b.width, `${width}: width`).toBeGreaterThanOrEqual(44);
-        expect(b.height, `${width}: height`).toBeGreaterThanOrEqual(44);
-        const logo = await boxOf(logoIcon(page));
-        expect(logo, `${width}: logo visible`).not.toBeNull();
-        expect(b.x + b.width, `${width}: left of the logo`).toBeLessThanOrEqual(
-          logo!.x,
-        );
-        await expectOneLineNoScroll(page, `${lang} ${width}`);
-      }
-    });
-  }
-
-  test("text >= 14 px with AA contrast, header fixed when scrolling", async ({
+  test("round 44 px button below the header, fixed when scrolling", async ({
     page,
   }) => {
     await register(page, uniqueEmail());
     const detail = await createRecipe(page);
     await page.goto(detail);
     const back = headerBack(page, BACK.list.de);
+    const hb = (await header(page).boundingBox())!;
     const box = (await back.boundingBox())!;
-    const style = await back.evaluate((el) => {
-      const s = getComputedStyle(el);
-      let bg = "rgb(255, 255, 255)";
-      for (let e: Element | null = el; e; e = e.parentElement) {
-        const c = getComputedStyle(e).backgroundColor;
-        if (c !== "rgba(0, 0, 0, 0)" && c !== "transparent") {
-          bg = c;
-          break;
-        }
-      }
-      return { color: s.color, size: parseFloat(s.fontSize), bg };
-    });
-    expect(style.size).toBeGreaterThanOrEqual(14);
-    expect(contrast(style.color, style.bg)).toBeGreaterThanOrEqual(4.5);
+    expect(box.width).toBeCloseTo(44, 0);
+    expect(box.height).toBeCloseTo(44, 0);
+    expect(box.y, "below the header").toBeGreaterThanOrEqual(hb.y + hb.height);
     await page.evaluate(() => window.scrollTo(0, 400));
-    expect((await back.boundingBox())!.y, "fixed header").toBeCloseTo(box.y, 0);
+    expect((await back.boundingBox())!.y, "fixed").toBeCloseTo(box.y, 0);
   });
 });
 
@@ -471,7 +439,7 @@ test.describe("header is still: loading and online/offline", () => {
 
 test.describe("fixed case: recipe pages at 320 px offline", () => {
   for (const lang of ["de", "en"] as const) {
-    test(`back button left of the logo, one line, nothing moves (${lang})`, async ({
+    test(`floating back button, header one line, nothing moves (${lang})`, async ({
       page,
       context,
     }) => {
@@ -491,7 +459,6 @@ test.describe("fixed case: recipe pages at 320 px offline", () => {
         const online = await headerPositions(page, lang, back);
         await context.setOffline(true);
         await expect(badge(page, lang)).toBeVisible();
-        await expect(back).toHaveText(`‹ ${word}`);
         await expect(logoIcon(page)).toBeVisible();
         await expect(langButton(page, lang)).toBeVisible();
         await expect(avatar(page, lang).first()).toBeVisible();

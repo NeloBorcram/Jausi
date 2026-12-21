@@ -489,12 +489,12 @@ test("signed out: footer with both links is there", async ({ page }) => {
   await expect(footer.getByRole("link", { name: "Impressum" })).toBeVisible();
 });
 
-test("signed in: back link ‹ Konto in the header", async ({ page }) => {
+test("signed in: floating back button to Konto", async ({ page }) => {
   await register(page, uniqueEmail());
   await page.goto("/privacy");
   await expect(hero(page)).toHaveCount(1);
   await expect(headerBack(page, "Konto")).toBeVisible();
-  await expect(headerBack(page, "Konto")).toHaveText("‹ Konto");
+  await expect(page.getByRole("banner").getByText("‹")).toHaveCount(0);
   await page.goto("/imprint");
   await expect(headerBack(page, "Konto")).toBeVisible();
 });

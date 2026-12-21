@@ -245,13 +245,13 @@ test.describe("flow", () => {
     });
   }
 
-  test("the header back button '‹ Konto' leads to the account page", async ({
+  test("the floating back button 'Zurück zu Konto' leads to the account page", async ({
     page,
   }) => {
     await fresh(page);
     await pickWithMouse(page, "Peri");
     const back = headerBack(page, "Konto");
-    await expect(back).toHaveText("‹ Konto");
+    await expect(back).toHaveAccessibleName("Zurück zu Konto");
     await back.click();
     await expect(page).toHaveURL(/\/account$/);
     await expect(headerAvatar(page).locator("img")).toHaveCount(0);
@@ -458,7 +458,7 @@ test.describe("keyboard and screen reader", () => {
           el.textContent ??
           ""
         ).trim();
-        if (text === "Zurück zum Konto") return "back";
+        if (text === "Zurück zu Konto") return "back";
         if (text === "Konto-Menü") return "menu";
         if (text === "Abbrechen") return "cancel";
         if (text === "Übernehmen") return "apply";
@@ -608,7 +608,7 @@ test.describe("offline", () => {
 
 test.describe("header on the avatar page", () => {
   for (const lang of LANGS) {
-    test(`back button '‹ Konto' left of the always visible logo (${lang})`, async ({
+    test(`floating back button next to a fixed logo (${lang})`, async ({
       page,
     }) => {
       await fresh(page, lang);
@@ -617,18 +617,17 @@ test.describe("header on the avatar page", () => {
         await page.setViewportSize({ width, height: 800 });
         const back = headerBack(page, word);
         await expect(back, `${width}`).toBeVisible();
-        await expect(back).toHaveText(`‹ ${word}`);
         await expect(back).toHaveAccessibleName(
-          lang === "de" ? "Zurück zum Konto" : "Back to account",
+          lang === "de" ? "Zurück zu Konto" : "Back to Account",
         );
         const b = (await back.boundingBox())!;
-        expect(b.width, `${width}`).toBeGreaterThanOrEqual(44);
-        expect(b.height, `${width}`).toBeGreaterThanOrEqual(44);
+        expect(b.width, `${width}`).toBeCloseTo(44, 0);
+        expect(b.height, `${width}`).toBeCloseTo(44, 0);
         const logo = page.getByRole("banner").locator(".brand img");
         await expect(logo, `${width}: logo visible`).toBeVisible();
         const l = (await logo.boundingBox())!;
-        expect(b.x + b.width, `${width}: left of logo`).toBeLessThanOrEqual(
-          l.x,
+        expect(b.y, `${width}: below the header`).toBeGreaterThanOrEqual(
+          l.y + l.height,
         );
         const scroll = await page.evaluate(() => ({
           page: document.documentElement.scrollWidth > window.innerWidth,
@@ -637,12 +636,6 @@ test.describe("header on the avatar page", () => {
             document.querySelector("header")!.clientWidth,
         }));
         expect(scroll, `${width}`).toEqual({ page: false, header: false });
-        const avatar = (await headerAvatar(page, lang).boundingBox())!;
-        expect(avatar.width).toBe(44);
-        expect(
-          avatar.x + avatar.width,
-          `${width}: avatar inside`,
-        ).toBeLessThanOrEqual(width);
       }
     });
   }
