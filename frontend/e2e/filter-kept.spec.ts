@@ -29,7 +29,7 @@ async function openRecipeFromFilteredArchive(page: Page): Promise<void> {
   await createRecipe(page, "Eierspeise", "Ei");
 
   await page.goto("/recipes");
-  await page.getByRole("button", { name: "Alles da (1)" }).click();
+  await page.getByRole("button", { name: "Alles da 1" }).click();
   await page.getByRole("link", { name: "Milchreis", exact: true }).click();
   await expect(
     page.getByRole("heading", { name: "Milchreis", level: 1 }),
@@ -42,9 +42,9 @@ async function expectFilteredArchive(page: Page): Promise<void> {
     page.getByRole("link", { name: "Milchreis", exact: true }),
   ).toBeVisible();
   await expect(
-    page.getByRole("button", { name: "Alles da (1)" }),
+    page.getByRole("button", { name: "Alles da 1" }),
   ).toHaveAttribute("aria-pressed", "true");
-  await expect(page.getByRole("button", { name: "Alle (2)" })).toHaveAttribute(
+  await expect(page.getByRole("button", { name: "Alle 2" })).toHaveAttribute(
     "aria-pressed",
     "false",
   );

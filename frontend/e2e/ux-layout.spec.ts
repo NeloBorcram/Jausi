@@ -59,6 +59,8 @@ async function measure(page: Page): Promise<string[]> {
       ].filter((el) => {
         if (!visible(el)) return false;
         const t = (el as HTMLInputElement).type;
+        // The field inside the action bar is borderless: the 60 px pill is the field.
+        if (el.matches("input") && el.closest(".action-bar")) return false;
         return !["hidden", "checkbox", "radio"].includes(t);
       });
 

@@ -38,7 +38,8 @@ describe("ActionBar markup", () => {
   });
   it("names the action button for assistive tech", async () => {
     const html = await render({});
-    expect(html).toMatch(/<button[^>]*aria-label="Rezept anlegen"/);
+    // The visible short text "Neu" must be part of the name (axe label-content-name-mismatch).
+    expect(html).toMatch(/<button[^>]*aria-label="Neu, Rezept anlegen"/);
   });
   it("rezepte: short and long label, short is Neu", async () => {
     const html = await render({});

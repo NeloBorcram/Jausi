@@ -25,11 +25,11 @@ test("US-08 AK 1: filter shows only fully matching recipes", async ({
   await expect(page.getByRole("link", { name: "Tomatenreis" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Eierreis" })).toBeVisible();
 
-  await page.getByRole("button", { name: "Alles da (1)" }).click();
+  await page.getByRole("button", { name: "Alles da 1" }).click();
   await expect(page.getByRole("link", { name: "Tomatenreis" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Eierreis" })).toHaveCount(0);
 
-  await page.getByRole("button", { name: "Alle (2)" }).click();
+  await page.getByRole("button", { name: "Alle 2" }).click();
   await expect(page.getByRole("link", { name: "Tomatenreis" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Eierreis" })).toBeVisible();
 });
@@ -41,7 +41,7 @@ test("US-08 AK 3: no fully matching recipe shows a hint", async ({ page }) => {
 
   await page.goto("/recipes");
   await expect(page.getByRole("link", { name: "Eierreis" })).toBeVisible();
-  await page.getByRole("button", { name: "Alles da (0)" }).click();
+  await page.getByRole("button", { name: "Alles da 0" }).click();
   await expect(page.getByText(NO_FULL_MATCH)).toBeVisible();
   await expect(page.getByRole("link", { name: "Eierreis" })).toHaveCount(0);
 });

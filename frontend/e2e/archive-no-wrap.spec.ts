@@ -11,8 +11,8 @@ const ALL_RECIPES = FULL_RECIPES + 3;
 
 const TEXTS = {
   de: {
-    filterAll: `Alle (${ALL_RECIPES})`,
-    filterFull: `Alles da (${FULL_RECIPES})`,
+    filterAll: `Alle ${ALL_RECIPES}`,
+    filterFull: `Alles da ${FULL_RECIPES}`,
     chipOk: "✓ alles da",
     chipOkName: "alles da",
     chipOne: "1 fehlt",
@@ -20,8 +20,8 @@ const TEXTS = {
     missingPrefix: "Es fehlt: ",
   },
   en: {
-    filterAll: `All (${ALL_RECIPES})`,
-    filterFull: `Can cook (${FULL_RECIPES})`,
+    filterAll: `All ${ALL_RECIPES}`,
+    filterFull: `Can cook ${FULL_RECIPES}`,
     chipOk: "✓ can cook",
     chipOkName: "can cook",
     chipOne: "1 missing",
@@ -123,10 +123,10 @@ for (const locale of ["de", "en"] as const) {
       await expect(page.locator(".card")).toHaveCount(ALL_RECIPES);
     });
 
-    test("filter buttons: one line each, side by side, same width, readable", async ({
+    test("filter pills: one line each, side by side, no sideways scrolling, readable", async ({
       page,
     }) => {
-      const group = page.locator(".toggle");
+      const group = page.locator(".filter-pills");
       const all = group.getByRole("button").nth(0);
       const full = group.getByRole("button").nth(1);
       for (const [button, label] of [
@@ -148,7 +148,16 @@ for (const locale of ["de", "en"] as const) {
       const a = (await all.boundingBox())!;
       const f = (await full.boundingBox())!;
       expect(Math.abs(a.y - f.y), "same row").toBeLessThan(1);
-      expect(Math.abs(a.width - f.width), "same width").toBeLessThan(1);
+      // Pills have the width of their content (design rule 10: never scroll sideways).
+      expect(f.x, "in reading order").toBeGreaterThan(a.x);
+      expect(
+        await page.evaluate(
+          () =>
+            document.documentElement.scrollWidth <=
+            document.documentElement.clientWidth,
+        ),
+        "no sideways scrolling",
+      ).toBe(true);
     });
 
     test("chips: one line each, in every state", async ({ page }) => {

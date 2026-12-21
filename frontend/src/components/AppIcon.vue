@@ -20,9 +20,11 @@ export type IconName =
   | "chevron-down"
   | "fork"
   | "check"
-  | "globe";
+  | "globe"
+  | "x";
 
 const ICONS: Record<IconName, string[]> = {
+  x: ["M6 6l12 12", "M18 6L6 18"],
   basket: ["M3 9h18l-2 11H5z", "M8 9l3-5", "M16 9l-3-5"],
   book: [
     "M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z",
