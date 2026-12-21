@@ -17,6 +17,8 @@ export type IconName =
   | "search"
   | "chevron-left"
   | "chevron-right"
+  | "chevron-down"
+  | "fork"
   | "check"
   | "globe"
   | "x";
@@ -58,6 +60,13 @@ const ICONS: Record<IconName, string[]> = {
   search: ["M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z", "M21 21l-4.5-4.5"],
   "chevron-left": ["M15 5l-7 7 7 7"],
   "chevron-right": ["M9 5l7 7-7 7"],
+  "chevron-down": ["M5 9l7 7 7-7"],
+  // Fork and knife (drawn after Lucide "utensils", https://lucide.dev, ISC).
+  fork: [
+    "M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2",
+    "M7 2v20",
+    "M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7",
+  ],
   check: ["M5 12.5l4.5 4.5L19 7"],
   globe: [
     "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z",

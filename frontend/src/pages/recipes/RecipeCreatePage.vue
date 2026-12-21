@@ -20,6 +20,8 @@ const leave = useLeaveGuard(form.dirty);
 const ingredients = ref<InstanceType<typeof RecipeFormSections> | null>(null);
 const FOCUS_IDS: Record<string, string> = {
   name: "recipe-name",
+  servings: "recipe-servings",
+  preparationMinutes: "recipe-minutes",
   instructions: "recipe-instructions",
 };
 
@@ -43,9 +45,8 @@ async function submit(): Promise<void> {
 
 <template>
   <div class="recipe-form-page">
-    <h1>{{ t("pages.recipeCreate.title") }}</h1>
     <form class="recipe-form" novalidate @submit.prevent="submit()">
-      <RecipeFormSections ref="ingredients" :form="form" />
+      <RecipeFormSections ref="ingredients" :form="form" create />
 
       <WriteAlert
         v-if="alertText(form.failure.value, 'save')"
@@ -75,7 +76,7 @@ async function submit(): Promise<void> {
         <OfflineHint v-if="writesBlocked" id="write-blocked">
           {{ t("offline.writeBlocked") }}
         </OfflineHint>
-        <p class="recipe-form-buttons">
+        <p class="recipe-form-buttons recipe-form-buttons--end">
           <button
             type="submit"
             :disabled="form.saving.value || writesBlocked"
