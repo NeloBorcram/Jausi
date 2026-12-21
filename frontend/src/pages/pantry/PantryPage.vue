@@ -314,7 +314,7 @@ async function undoAndFocus(item: PantryItem): Promise<void> {
   height: 44px;
   margin: var(--space-1) 10px var(--space-1) var(--space-1);
   padding: 0;
-  border: none;
+  border: 1px solid #d9c8ec;
   border-radius: 12px;
   background: #f1e9f7;
   color: #6b4c9a;

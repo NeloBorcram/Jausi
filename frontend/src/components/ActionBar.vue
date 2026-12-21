@@ -148,7 +148,8 @@ function onInput(event: Event): void {
   padding: 0 18px;
   border: none;
   border-radius: 999px;
-  background: linear-gradient(135deg, #6b4c9a, #4a3270);
+  background-color: #6b4c9a;
+  background-image: linear-gradient(135deg, #6b4c9a, #4a3270);
   color: #fff;
   font: inherit;
   font-weight: 800;
@@ -156,7 +157,8 @@ function onInput(event: Event): void {
   cursor: pointer;
 }
 .action-bar__button:hover:not(:disabled) {
-  background: linear-gradient(135deg, #4a3270, #4a3270);
+  background-color: #4a3270;
+  background-image: none;
 }
 .action-bar__button--round {
   width: 48px;
