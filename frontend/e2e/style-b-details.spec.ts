@@ -71,7 +71,7 @@ for (const width of [360, 1280]) {
       );
       await page.goto("/recipes");
       await expectRoundButton(
-        page.getByRole("link", { name: "+ Rezept anlegen" }),
+        page.getByRole("link", { name: "Rezept anlegen" }),
         "+ Rezept anlegen",
       );
       // "Abmelden" and "Konto löschen" are rows with an icon tile since the account page

@@ -48,7 +48,7 @@ test("pantry shows rows, a count line and the add field as '+ Zutat hinzufügen'
 
   await expect(rows(page)).toHaveText([/Butter/, /Reis/, /Tomate/]);
   await expect(page.getByText("3 Zutaten", { exact: true })).toBeVisible();
-  await expect(page.getByPlaceholder(/^\+ Zutat hinzufügen/)).toBeVisible();
+  await expect(page.getByPlaceholder(/^Zutat hinzufügen/)).toBeVisible();
   // The old text buttons are gone: the remove control is an icon with an accessible name.
   await expect(
     page.getByRole("button", { name: "Entfernen", exact: true }),
@@ -276,7 +276,8 @@ test("'hinzugefügt' is announced only after the pantry saved the ingredient", a
 
 const MIN_NAME_INSET_PX = 12;
 const MAX_NAME_INSET_PX = 24;
-const MAX_EDGE_GAP_PX = 4;
+// The 44 px tile sits centred in the 64 px row of the brand design: 10 px from the edge.
+const MAX_EDGE_GAP_PX = 12;
 const OFFLINE_ITEMS = ["Butter", "Reis", "Tomate"];
 // The longest catalog names: two words, hyphenated and a single long word.
 const LONG_NAMES = [

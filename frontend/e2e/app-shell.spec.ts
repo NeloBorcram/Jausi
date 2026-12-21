@@ -46,6 +46,7 @@ async function signedInWithLongPantry(page: Page): Promise<void> {
   await fillPantry(page);
   await page.goto("/pantry");
   await expect(page.getByRole("heading", { name: "Vorrat" })).toBeVisible();
+  await expect(page.locator(".pantry-row").first()).toBeVisible();
 }
 
 /** Waits until scrolling and layout have settled (two animation frames). */
@@ -118,6 +119,8 @@ test("header stays pinned and keeps its token height", async ({
     await page.setViewportSize(viewport);
     await page.goto("/pantry");
     await expect(page.getByRole("heading", { name: "Vorrat" })).toBeVisible();
+    // The hero shows before the list: wait for the rows, or the page is too short to scroll.
+    await expect(page.locator(".pantry-row").first()).toBeVisible();
     await expectPinned(`pantry, ${viewport.width}`);
 
     await page.goto("/recipes/new");
@@ -126,6 +129,7 @@ test("header stays pinned and keeps its token height", async ({
 
     await page.goto("/pantry");
     await expect(page.getByRole("heading", { name: "Vorrat" })).toBeVisible();
+    await expect(page.locator(".pantry-row").first()).toBeVisible();
     await context.setOffline(true);
     await expect(offlineBadge(page)).toBeVisible();
     await expectPinned(`offline, ${viewport.width}`);

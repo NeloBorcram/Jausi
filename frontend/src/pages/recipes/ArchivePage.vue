@@ -1,5 +1,12 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from "vue";
+import ActionBar from "../../components/ActionBar.vue";
+import AppIcon from "../../components/AppIcon.vue";
+import HeroCard from "../../components/HeroCard.vue";
+import StateCard from "../../components/StateCard.vue";
+import carrotImage from "../../assets/avatars/moehrchen.webp";
+import cheeseImage from "../../assets/avatars/kaesi.webp";
+import { searchRecipes, splitHighlight } from "../../recipes/searchRecipes";
 import { useI18n } from "vue-i18n";
 import { alertText } from "../../i18n";
 import { useKeptFilter } from "../../matching/useKeptFilter";
@@ -14,6 +21,7 @@ import {
 } from "../../offline/offlineStatus";
 
 const { t, locale } = useI18n();
+const search = ref("");
 const notice = takeNotice();
 const {
   items,
@@ -27,6 +35,14 @@ const {
   load,
 } = useArchiveMatching();
 useKeptFilter(fullyMatchingOnly);
+const searching = computed(() => search.value.trim() !== "");
+// Search and filter combine: the cards and the pill counts show what both leave.
+const found = computed(() => searchRecipes(visible.value, search.value));
+const searched = computed(() => searchRecipes(items.value, search.value));
+const countText = (n: number) => (n > 99 ? "99+" : String(n));
+const noSearchHit = computed(
+  () => searching.value && searched.value.length === 0,
+);
 const cardList = ref<HTMLUListElement | null>(null);
 useChipPlacement(cardList, () => visible.value);
 useOfflineCopy(() => offlineSince.value);
@@ -46,14 +62,7 @@ const filterActive = computed(
     items.value.every((item) => item.missingCount !== null),
 );
 const fullCount = computed(
-  () => items.value.filter((item) => item.missingCount === 0).length,
-);
-
-// Without the pantry nothing is known about full matches, so no count is claimed.
-const fullLabel = computed(() =>
-  pantryUnknown.value
-    ? t("recipes.archive.filterFullNoCount")
-    : t("recipes.archive.filterFull", { count: fullCount.value }),
+  () => searched.value.filter((item) => item.missingCount === 0).length,
 );
 
 type Item = (typeof items.value)[number];
@@ -102,16 +111,32 @@ function ingredientCountText(item: Item): string {
 </script>
 
 <template>
-  <h1>{{ t("pages.archive.title") }}</h1>
+  <HeroCard tone="violet" variant="list">
+    <template #title>{{ t("pages.archive.title") }}</template>
+    <template #subtitle>{{ t("recipes.archive.subtitle") }}</template>
+    <template v-if="hasRecipes" #chip>{{
+      t("recipes.archive.count", items.length)
+    }}</template>
+    <template #medallion>
+      <img :src="carrotImage" alt="" width="62" height="62" />
+    </template>
+  </HeroCard>
   <p v-if="notice" role="status">{{ t(notice) }}</p>
   <OfflineHint v-if="writesBlocked">
     {{ t("offline.archiveBlocked") }}
   </OfflineHint>
-  <p v-else>
-    <RouterLink class="cta" :to="{ name: 'recipe-create' }">{{
-      t("recipes.archive.create")
-    }}</RouterLink>
-  </p>
+  <ActionBar
+    v-else
+    v-model="search"
+    class="archive-bar"
+    variant="rezepte"
+    :placeholder="t('recipes.archive.searchPlaceholder')"
+    :action-label="t('recipes.archive.create')"
+    :short-label="t('recipes.archive.createShort')"
+    :long-label="t('recipes.archive.create')"
+    :clear-label="t('recipes.archive.clearSearch')"
+    :to="{ name: 'recipe-create' }"
+  />
   <p v-if="alertText(failure)" role="alert">{{ alertText(failure) }}</p>
   <template v-if="failure?.kind === 'offline' && !hasRecipes">
     <p>{{ t("offline.nothingStored") }}</p>
@@ -123,26 +148,63 @@ function ingredientCountText(item: Item): string {
   <p v-else-if="archiveEmpty">{{ t("recipes.archive.empty") }}</p>
   <template v-else-if="hasRecipes">
     <div
-      class="toggle"
+      class="filter-pills archive-filters"
       role="group"
       :aria-label="t('recipes.archive.filterLabel')"
     >
       <button
         type="button"
+        class="filter-pills__pill"
         :aria-pressed="!filterActive"
         @click="fullyMatchingOnly = false"
       >
-        {{ t("recipes.archive.filterAll", { count: items.length }) }}
+        <AppIcon v-if="!filterActive" name="check" :size="18" />
+        {{ t("recipes.archive.filterAllName") }}
+        <span class="filter-pills__count">{{
+          countText(searched.length)
+        }}</span>
       </button>
       <button
         type="button"
+        class="filter-pills__pill"
         :aria-pressed="filterActive"
         :disabled="pantryUnknown"
         @click="fullyMatchingOnly = true"
       >
-        {{ fullLabel }}
+        <AppIcon v-if="filterActive" name="check" :size="18" />
+        {{ t("recipes.archive.filterFullName") }}
+        <span v-if="!pantryUnknown" class="filter-pills__count">{{
+          countText(fullCount)
+        }}</span>
       </button>
     </div>
+    <i18n-t
+      v-if="searching && !noSearchHit"
+      keypath="recipes.archive.results"
+      tag="p"
+      role="status"
+      class="archive-results"
+      scope="global"
+      :plural="found.length"
+    >
+      <template #count
+        ><strong>{{ found.length }}</strong></template
+      >
+      <template #query>{{ search.trim() }}</template>
+    </i18n-t>
+    <StateCard
+      v-if="noSearchHit"
+      info
+      :figure="cheeseImage"
+      :title="t('recipes.archive.noMatchTitle')"
+      :text="t('recipes.archive.noMatchFor', { query: search.trim() })"
+    >
+      <template #actions>
+        <button type="button" class="btn-secondary" @click="search = ''">
+          {{ t("recipes.archive.resetSearch") }}
+        </button>
+      </template>
+    </StateCard>
     <div v-if="noFullMatch" role="status">
       <p>{{ t("matching.noFullMatch") }}</p>
       <button type="button" @click="fullyMatchingOnly = false">
@@ -150,12 +212,20 @@ function ingredientCountText(item: Item): string {
       </button>
     </div>
     <ul ref="cardList" class="cards">
-      <li v-for="item in visible" :key="item.recipe.id" class="card">
+      <li v-for="item in found" :key="item.recipe.id" class="card">
         <!-- The break opportunity lets a long first word move below the reserved space while
              it is measured (useChipPlacement). -->
         <RouterLink class="card-link" :to="toRecipe(item.recipe.id)"
-          ><wbr />{{ item.recipe.name }}</RouterLink
+          ><wbr /><template
+            v-for="(part, i) in splitHighlight(item.recipe.name, search)"
+            :key="i"
+            ><mark v-if="part.hit" class="archive-mark">{{ part.text }}</mark
+            ><template v-else>{{ part.text }}</template></template
+          ></RouterLink
         >
+        <span class="card-arrow" aria-hidden="true"
+          ><AppIcon name="chevron-right" :size="22"
+        /></span>
         <!-- The check mark is decoration: the name of the badge is its text alone. -->
         <span v-if="item.missingCount !== null" :class="badgeClass(item)"
           ><span v-if="item.missingCount === 0" aria-hidden="true">{{
@@ -194,57 +264,52 @@ function ingredientCountText(item: Item): string {
 </template>
 
 <style scoped>
-.cta {
+.archive-bar {
+  margin: 14px 0;
+}
+.archive-filters {
+  margin: 12px 0 6px;
+}
+.archive-results {
+  margin: 8px 0 6px;
+  color: #5d5462;
+  font-size: 15px;
+}
+.archive-mark {
+  border-radius: 4px;
+  background: #ffefa6;
+  color: inherit;
+}
+.card-arrow {
+  position: absolute;
+  top: 50%;
+  right: var(--space-3);
+  transform: translateY(-50%);
   display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 var(--space-3);
-  border-radius: 999px;
-  background: var(--violet);
-  color: #fff;
-  font-weight: 700;
-  text-decoration: none;
-}
-.cta:hover {
-  background: var(--violet-dark);
-}
-.toggle {
-  display: flex;
-  margin-bottom: var(--space-3);
-}
-/* Same width side by side; the smaller inner space keeps "Alles da (12)" on one line at
-   320 px. */
-.toggle button {
-  flex: 1 1 0;
-  margin: 0;
-  padding: 0 var(--space-2);
-  border-radius: 0;
-}
-.toggle button:first-child {
-  border-radius: var(--radius) 0 0 var(--radius);
-}
-.toggle button:last-child {
-  border-radius: 0 var(--radius) var(--radius) 0;
-}
-.toggle button[aria-pressed="true"] {
-  background: var(--violet);
-  color: #fff;
+  color: #6b4c9a;
+  pointer-events: none;
 }
 .cards {
   display: grid;
   /* A long word breaks instead of widening the column (#101). */
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
-  margin: 0;
+  margin: 12px 0 0;
   padding: 0;
   list-style: none;
+}
+@media (min-width: 720px) {
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 .card {
   container-type: inline-size;
   position: relative;
   padding: 0;
-  border: 1px solid #ece4ee;
-  border-radius: var(--radius-card);
+  min-height: 76px;
+  border: 1px solid #e3d9ee;
+  border-radius: 16px;
   background: var(--surface);
   box-shadow: var(--shadow-card);
 }
@@ -252,20 +317,14 @@ function ingredientCountText(item: Item): string {
   display: block;
   min-height: 44px;
   /* The bottom space keeps a name of several lines apart from the line below. */
-  padding: 0.6rem var(--space-3) 0.4rem;
-  color: var(--text);
+  padding: 0.6rem calc(var(--space-3) + 28px) 0.2rem var(--space-3);
+  color: #4a3270;
+  font-size: 18px;
   font-weight: 700;
   text-decoration: none;
   /* A word longer than the card breaks instead of leaving it. */
   overflow-wrap: anywhere;
   hyphens: auto;
-}
-/* Keeps the first line free for the chip (its width is set by useChipPlacement). */
-.card-link::before {
-  content: "";
-  float: right;
-  width: var(--chip-space, 7rem);
-  height: 1lh;
 }
 .card--measuring .card-link {
   overflow-wrap: normal;
@@ -278,9 +337,9 @@ function ingredientCountText(item: Item): string {
   inset: 0;
 }
 .badge {
-  position: absolute;
-  top: 0.7rem;
-  right: var(--space-3);
+  display: block;
+  width: fit-content;
+  margin: 0.125rem var(--space-3) var(--space-2);
   padding: 0.1rem 0.6rem;
   border-radius: 1rem;
   font-size: 0.85rem;
@@ -288,17 +347,18 @@ function ingredientCountText(item: Item): string {
   pointer-events: none;
 }
 .badge-ok {
-  background: #e3f1cc;
-  color: #2f5a0a;
+  background: #e1f0cc;
+  color: #2f5a0c;
 }
 .badge-missing {
-  background: #fbe3c7;
-  color: #5a3300;
+  background: #ffe4d0;
+  color: #8a3f0c;
 }
 .secondary {
   display: block;
-  padding: 0 var(--space-3) var(--space-2);
-  color: var(--text-muted);
+  padding: 0 calc(var(--space-3) + 28px) var(--space-2) var(--space-3);
+  color: #5d5462;
+  font-size: 14px;
   pointer-events: none;
 }
 /* One line: long names are shortened, "+n" stays. */
@@ -349,16 +409,29 @@ function ingredientCountText(item: Item): string {
 .card--chip-below .badge:last-child {
   margin-bottom: var(--space-2);
 }
+/* 360 px and narrower: 16 px keeps a 25-letter word whole in the system font (#101). */
+@container (max-width: 21rem) {
+  .card-link {
+    padding-right: var(--space-3);
+    font-size: 16px;
+  }
+  /* The arrow moves down to the row of the status pill, so the name keeps the full width. */
+  .card-arrow {
+    top: auto;
+    bottom: 0.6rem;
+    transform: none;
+  }
+}
 /* Narrow cards (320 px screens): less side padding, so the title keeps more of the width. */
 @container (max-width: 19rem) {
   .card-link {
-    padding: 0.6rem min(1rem, 5vw) 0.4rem;
+    padding: 0.6rem min(1rem, 5vw) 0.2rem min(1rem, 5vw);
   }
   .badge {
-    right: min(1rem, 5vw);
-  }
-  .card--chip-below .badge {
     margin-left: min(1rem, 5vw);
+  }
+  .card-arrow {
+    right: min(1rem, 5vw);
   }
 }
 /* Very little room, e.g. large text: the names give way so that "+n" stays. */

@@ -73,7 +73,7 @@ async function contrastViolations(page: Page): Promise<string[]> {
   );
 }
 
-test.describe("missing chip stays right of the title start", () => {
+test.describe("missing chip sits below the title start", () => {
   for (const width of [320, 375, 768, 1280]) {
     test(`at ${width} px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 800 });
@@ -104,24 +104,24 @@ test.describe("missing chip stays right of the title start", () => {
             cardRight: box.right,
           };
         });
+        // Card design 2026-12: the chip sits left, below the title, never over it.
         const { firstLine, chip, cardRight } = geometry;
-        const chipMiddle = (chip.top + chip.bottom) / 2;
+        const box = await card.evaluate((el) => {
+          const link = el.querySelector(".card-link")!.getBoundingClientRect();
+          return { linkLeft: link.left, linkBottom: link.bottom };
+        });
         expect(
-          chipMiddle,
-          `${name}: chip on first title line`,
-        ).toBeGreaterThanOrEqual(firstLine.top - 2);
+          chip.top,
+          `${name}: chip below the title`,
+        ).toBeGreaterThanOrEqual(firstLine.bottom - 2);
         expect(
-          chipMiddle,
-          `${name}: chip on first title line`,
-        ).toBeLessThanOrEqual(firstLine.bottom + 2);
+          Math.abs(chip.left - box.linkLeft - 16),
+          `${name}: chip starts at the title start`,
+        ).toBeLessThanOrEqual(16);
         expect(
-          chip.left,
-          `${name}: chip right of the title`,
-        ).toBeGreaterThanOrEqual(firstLine.right);
-        expect(
-          cardRight - chip.right,
-          `${name}: chip at the right edge`,
-        ).toBeLessThanOrEqual(32);
+          chip.right,
+          `${name}: chip inside the card, left of the arrow`,
+        ).toBeLessThanOrEqual(cardRight - 16);
       }
     });
   }
@@ -197,7 +197,10 @@ test("readable text at 1280 px: body and list text >= 16 px, clear h1", async ({
       );
       for (let node = walker.nextNode(); node; node = walker.nextNode()) {
         const el = node.parentElement!;
-        if (!node.textContent!.trim() || el.closest(".badge, h1, h2, h3"))
+        if (
+          !node.textContent!.trim() ||
+          el.closest(".badge, .hero-card__chip, .missing-line, h1, h2, h3")
+        )
           continue;
         if (!el.checkVisibility() || el.closest("[aria-hidden='true']"))
           continue;

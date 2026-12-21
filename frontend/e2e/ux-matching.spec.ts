@@ -119,8 +119,8 @@ test("archive: filter is a two-option toggle with counts", async ({ page }) => {
   await prepare(page);
   await page.goto("/recipes");
 
-  const all = page.getByRole("button", { name: "Alle (2)" });
-  const fully = page.getByRole("button", { name: "Alles da (1)" });
+  const all = page.getByRole("button", { name: "Alle 2" });
+  const fully = page.getByRole("button", { name: "Alles da 1" });
   await expect(all).toHaveAttribute("aria-pressed", "true");
   await expect(fully).toHaveAttribute("aria-pressed", "false");
   await expect(page.getByRole("checkbox")).toHaveCount(0);
@@ -152,7 +152,7 @@ test("archive: a filter without hits offers 'Filter aufheben'", async ({
   await createRecipe(page, "Eierreis", ["Reis", "Ei"]);
   await page.goto("/recipes");
 
-  await page.getByRole("button", { name: "Alles da (0)" }).click();
+  await page.getByRole("button", { name: "Alles da 0" }).click();
   await expect(
     page.getByText("Keine Rezepte mit allen Zutaten vorhanden"),
   ).toBeVisible();
@@ -160,7 +160,7 @@ test("archive: a filter without hits offers 'Filter aufheben'", async ({
   await expect(
     page.getByRole("link", { name: "Eierreis", exact: true }),
   ).toBeVisible();
-  await expect(page.getByRole("button", { name: "Alle (1)" })).toHaveAttribute(
+  await expect(page.getByRole("button", { name: "Alle 1" })).toHaveAttribute(
     "aria-pressed",
     "true",
   );
@@ -172,8 +172,8 @@ test("archive: '+ Rezept anlegen' is a prominent call to action", async ({
   await prepare(page);
   await page.goto("/recipes");
   const create = page
-    .getByRole("link", { name: "+ Rezept anlegen" })
-    .or(page.getByRole("button", { name: "+ Rezept anlegen" }));
+    .getByRole("link", { name: "Rezept anlegen" })
+    .or(page.getByRole("button", { name: "Rezept anlegen" }));
   await expectProminent(create);
   await create.click();
   await expect(page).toHaveURL(/\/recipes\/new$/);
@@ -320,7 +320,7 @@ test("archive: without the pantry the disabled filter shows no count", async ({
   await expect(
     page.getByRole("link", { name: "Eierreis", exact: true }),
   ).toBeVisible();
-  await expect(page.getByRole("button", { name: "Alle (1)" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Alle 1" })).toBeVisible();
   const fully = page.getByRole("button", { name: "Alles da", exact: true });
   await expect(fully).toBeVisible();
   await expect(fully).toBeDisabled();
