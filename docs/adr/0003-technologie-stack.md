@@ -32,7 +32,7 @@ Selbsteinschätzungen; die AI trägt nichts ein.
 - **NFR-05:** Matching als reine Logik mit automatisierten Tests.
 - **NFR-06:** Passwort-Hashing, Sitzung und CSRF-Schutz vom Framework statt selbst zusammengesetzt.
 - **Kenntnisse und Lernaufwand:** Der Kurs verlangt Technologien, die das Team versteht.
-- **Ein Programm** liefert Oberfläche und API aus; läuft auf Azure App Service laut Hosting-Vorschlag.
+- **Ein Programm** liefert Oberfläche und API aus; ist für Azure App Service laut Hosting-Vorschlag vorgesehen (derzeit nicht gehostet).
 
 ## Erwogene Optionen
 

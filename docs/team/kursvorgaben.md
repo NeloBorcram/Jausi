@@ -10,7 +10,7 @@ Termine laut Kursplan; Phase 4 laut Roger.
 | [2 – Architecture & Design](#phase-2--architecture--design) | 09.11.2026 | ✅ am 13.11.2026 | Deliverables vorhanden; Teamentscheidungen am 02.12.2026 getroffen (ADR-0002 bis ADR-0005) |
 | [3 – AI-assisted/driven Implementation](#phase-3--ai-assisteddriven-implementation) | 23.11.2026 | ✅ am 23.11.2026, am 02.12.2026 mit Moodle abgeglichen | alle Must-Stories gemergt; offen: echte Angaben in den Rechtstexten ([#36](https://github.com/NeloBorcram/Jausi/issues/36)), Azure-Deployment ([#27](https://github.com/NeloBorcram/Jausi/issues/27)) |
 | [4 – Quality Assurance & Testing](#phase-4--quality-assurance--testing) | 21.12.2026 | ✅ 11.12.2026 (Roger), mit Moodle abgeglichen | Tests und Review dokumentiert; offen: Gerätetest |
-| [5 – Evaluation & Reflection](#phase-5--evaluation--reflection) | 21.12.2026 | ✅ mit Moodle abgeglichen | Entwurf von docs/evaluation.md liegt als PR vor; Bewertung durch das Team offen |
+| [5 – Evaluation & Reflection](#phase-5--evaluation--reflection) | 21.12.2026 | ✅ mit Moodle abgeglichen | [docs/evaluation.md](../evaluation.md) liegt in `main` (#279); Bewertung durch das Team offen |
 
 ## Beurteilung
 

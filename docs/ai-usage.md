@@ -1,10 +1,10 @@
 # AI-Einsatz und Reflexion
 
-**Kurzfassung:** AI hat Anforderungen erzeugt und geprüft (Phase 1), Architektur entworfen und auf Risiken geprüft (Phase 2) und das MVP umgesetzt (Phase 3).
+**Kurzfassung:** AI hat Anforderungen erzeugt und geprüft (Phase 1), Architektur entworfen und auf Risiken geprüft (Phase 2) und das MVP umgesetzt (Phase 3). Phase 4 und 5: [testing.md](testing.md), [evaluation.md](evaluation.md).
 Je Phase stehen unten Einsatz, ausgewählte Prompts, Ergebnis und was das Team korrigiert oder abgelehnt hat.
 Entscheidungen trifft das Team; jeder Einsatz steht im [Protokoll](#protokoll).
 Eine AI-Funktion in der App ist nicht vorgesehen.
-**Werkzeuge:** Codex, Claude Sonnet 5.5 und Claude Opus 5.5 (Chat und Claude Code), Google Gemini für Logo-Entwürfe.
+**Werkzeuge:** Codex, Claude Sonnet 5.5, Opus 5.5, Haiku 5.5 (Chat und Claude Code), Fable 5.2 im Audit, Google Gemini für Logo-Entwürfe.
 
 ## Phase 1 · Anforderungen
 

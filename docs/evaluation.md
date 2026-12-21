@@ -139,7 +139,7 @@ Arbeitszeit, Prompting und Prüfaufwand haben wir nicht erfasst; die Tabelle tre
 
 ## 6 Qualität und rote CI-Läufe
 
-Das [Review](ai-code-review.md) fand 27 Punkte (11 echt, 9 falsch, 7 irrelevant), keinen Logikfehler im Kernablauf, aber toten und doppelten Code (behoben in #184, #185).
+Das [Review](ai-code-review.md) fand 27 Punkte (11 echt, 9 falsch, 7 irrelevant), keinen Logikfehler im Kernablauf, aber toten und doppelten Code (teils behoben in #184, der Rest als Issue #185).
 Die Zahlen vom 21.12. (`main`) zeigen den Umfang der Tests und, über die CI, ihren Pflegeaufwand.
 
 - **Frontend:** 910 Tests, Zeilenabdeckung 81,5 % [gemessen]
