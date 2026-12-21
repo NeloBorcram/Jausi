@@ -1,11 +1,63 @@
 services:
+  # Lokaler Start ohne Java und Node: `docker compose up` (siehe README).
+  # Das feste Passwort gilt nur für diese lokale Datenbank ohne Port nach außen.
+  db:
+    image: postgres:17.7-alpine
+    environment:
+      POSTGRES_DB: jausi
+      POSTGRES_USER: jausi
+      POSTGRES_PASSWORD: jausi-lokal
+    volumes:
+      - jausi-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U jausi"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  app:
+    build: .
+    image: jausi-app:lokal
+    # Baut bei jedem Start neu (Docker-Cache macht das schnell), nie ein alter Stand.
+    pull_policy: build
+    environment: &app-env
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/jausi
+      SPRING_DATASOURCE_USERNAME: jausi
+      SPRING_DATASOURCE_PASSWORD: jausi-lokal
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # Nur mit `docker compose --profile demo up`: legt das Demo-Konto an (Spring-Profil
+  # "demo") und beendet sich. Ein zweiter Start erzeugt kein Duplikat. Der Container
+  # startet die App kurz auf Port 8081 (nicht veröffentlicht), um dieselbe Konfiguration zu nutzen.
+  demo-daten:
+    profiles: ["demo"]
+    image: jausi-app:lokal
+    pull_policy: never
+    restart: "no"
+    environment:
+      <<: *app-env
+      SPRING_PROFILES_ACTIVE: demo
+      SERVER_PORT: "8081"
+      JAUSI_DEMO_EXIT_AFTER_LOAD: "true"
+    healthcheck:
+      disable: true
+    depends_on:
+      app:
+        condition: service_healthy
+
   postgres:
     image: postgres:17.7-alpine
     profiles: ["database"]
     environment:
       POSTGRES_DB: jausi
       POSTGRES_USER: jausi
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD locally}
+      # Leer erlaubt, damit `docker compose up` ohne Variable geht; der Container
+      # mit Profil "database" startet ohne gesetztes Passwort nicht.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
     ports:
       - "127.0.0.1:5432:5432"
     volumes:
@@ -17,3 +69,4 @@ services:
       retries: 10
 volumes:
   postgres-data:
+  jausi-db-data:

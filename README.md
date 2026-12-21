@@ -11,13 +11,13 @@
 > [!NOTE]
 > **Auf einen Blick**
 > - **Was:** App, die einen persönlichen Lebensmittelvorrat mit einem Rezeptarchiv verbindet und zeigt, welche Gerichte mit vorhandenen Zutaten möglich sind.
-> - **Für wen:** Menschen, die unkompliziert mit dem kochen möchten, was sie daheim haben, allen voran Studierende.
-> - **Wo:** im Browser des Smartphones, in der Küche und beim Einkaufen; mit Konto auf jedem Gerät. Eine eigene App ist für die Zeit nach dem Kurs vorgemerkt.
+> - **Für wen:** Menschen, die mit dem kochen wollen, was daheim ist, allen voran Studierende.
+> - **Wo:** im Smartphone-Browser, mit Konto auf jedem Gerät; eine eigene App kommt später.
 > - **Stand:** siehe [Projektstand](#projektstand).
 
 ## Problem
 
-Menschen, die unkompliziert kochen möchten, allen voran Studierende, verlieren leicht den Überblick über ihre Lebensmittel. Jausi beantwortet die Frage **„Was kann ich heute mit meinem Vorrat kochen?“** und unterstützt dabei, vorhandene Zutaten zu nutzen und unnötige Einkäufe zu vermeiden.
+Menschen, die unkompliziert kochen möchten, allen voran Studierende, verlieren leicht den Überblick über ihre Lebensmittel. Jausi beantwortet die Frage **„Was kann ich heute mit meinem Vorrat kochen?“** und hilft, Zutaten zu nutzen und Einkäufe zu vermeiden.
 
 **Warum das relevant ist:**
 
@@ -25,17 +25,17 @@ Menschen, die unkompliziert kochen möchten, allen voran Studierende, verlieren 
 - In einer Umfrage der Verbraucherzentrale NRW wünschte sich rund **ein Drittel** der Befragten Rezepte zur Resteverwertung ([Verbraucherzentrale NRW](https://www.verbraucherzentrale.nrw/pressemitteilungen/neue-umfrage-fortschritte-bei-vermeidung-von-lebensmittelabfaellen-111819)).
 - Laut einer Studie der ZHAW verschwenden **jüngere Menschen** mehr Lebensmittel als ältere ([ZHAW](https://www.zhaw.ch/de/medien/medienmitteilungen/detailansicht-medienmitteilung/event-news/frauen-ernaehren-sich-nachhaltiger-aeltere-verschwenden-weniger-nahrungsmittel/)).
 
-Eine Erhebung speziell zu Studierenden liegt dem Team nicht vor.
+Zu Studierenden fehlt eine Erhebung.
 
 ## Zielgruppe
 
-Alle Nutzer wollen drei Dinge wissen: **Was habe ich da? Was kann ich damit kochen? Was muss ich nachkaufen?** Drei fiktive [Personas](docs/personas.md) zeigen unterschiedliche Motivationen:
+Nutzer wollen wissen: **Was habe ich da? Was kann ich damit kochen? Was muss ich nachkaufen?** Drei fiktive [Personas](docs/personas.md):
 
 | Persona | Motivation |
 | --- | --- |
-| 🎓 **Lena, 22, Studentin** (primär) | will schnell entscheiden, was es heute gibt, und nur das Nötigste kaufen |
-| 🌱 **Andrea, 38, berufstätig** | will vorhandene Lebensmittel aufbrauchen statt sie wegzuwerfen |
-| 🍳 **Jonas, 19, Lehrling** | kocht erst seit Kurzem und will sein kleines Repertoire nutzen |
+| 🎓 **Lena, 22, Studentin** (primär) | entscheidet schnell, kauft nur das Nötigste |
+| 🌱 **Andrea, 38, berufstätig** | will Vorhandenes aufbrauchen |
+| 🍳 **Jonas, 19, Lehrling** | kocht neu, nutzt sein kleines Repertoire |
 
 ## So funktioniert Jausi
 
@@ -51,11 +51,11 @@ flowchart LR
     M --> F["🛒 Fehlende Zutaten<br/>je Rezept"]
 ```
 
-Zutaten werden beim Tippen aus einem fest vorgegebenen Zutatenkatalog vorgeschlagen. Das Team pflegt ihn von Hand; eigene Zutaten anzulegen ist eine spätere Erweiterung. Das Matching prüft nur, **ob** eine Zutat vorhanden ist, nicht die Menge.
+Zutaten kommen aus einem vom Team gepflegten Katalog; eigene Zutaten folgen später. Das Matching prüft nur, **ob** eine Zutat vorhanden ist, nicht die Menge.
 
 ## Funktionsumfang (MVP)
 
-Der MVP umfasst Konto, Vorrat, Rezeptarchiv und Matching mit fehlenden Zutaten. Er läuft im Smartphone-Browser, ist offline lesbar und speichert Daten DSGVO-konform auf einem EU-Server. Mengenvergleich, eigene Zutaten, Einkaufsliste und eine eigene App kommen später. AI unterstützt die Projektarbeit; eine AI-Funktion in der App ist nicht vorgesehen. Details: [MVP-Scope](docs/mvp.md).
+Der MVP umfasst Konto, Vorrat, Rezeptarchiv und Matching mit fehlenden Zutaten. Er läuft im Smartphone-Browser, ist offline lesbar und speichert Daten DSGVO-konform auf einem EU-Server. Mengenvergleich, eigene Zutaten, Einkaufsliste und eine eigene App kommen später. Die App enthält keine AI-Funktion. Details: [MVP-Scope](docs/mvp.md).
 
 ## Wegweiser
 
@@ -79,12 +79,28 @@ Ergänzend: [Personas](docs/personas.md), [Branding](docs/branding.md), [Datensc
 
 Manuela, Alex, Manuel und Roger.
 
-In der Projektdokumentation verwenden wir ausschließlich Vornamen. Die Verantwortung für die Anforderungen liegt beim Team; AI liefert Vorschläge und unterstützt deren Prüfung.
+In der Projektdokumentation verwenden wir ausschließlich Vornamen.
+
+## Mit Docker starten
+
+Nötig ist nur Docker. Der erste Start dauert einige Minuten.
+
+```bash
+docker compose up
+```
+
+Dann [localhost:8080](http://localhost:8080) öffnen. Mit Demo-Konto (erfundene Daten):
+
+```bash
+docker compose --profile demo up
+```
+
+Demo-Login: `demo@jausi.invalid`, `demo-passwort-2026` (nur lokal). Stop: `docker compose down` (`--profile demo` räumt auch den Demo-Dienst auf, `-v` setzt Daten zurück). Port 8080 belegt? In `compose.yml` bei `app` `127.0.0.1:8080:8080` in `127.0.0.1:8081:8080` ändern (erste Zahl: Port am Rechner), dann localhost:8081 öffnen.
 
 ## Lokal starten
 
 Nötig: Java 21, Node 24, Docker (auch beim Bauen); `POSTGRES_PASSWORD` frei wählen.
-Node am einfachsten mit [nvm](https://github.com/nvm-sh/nvm#installing-and-updating) oder [nvm-windows](https://github.com/nvm-windows/nvm/releases); mit vorhandenem Node 24 entfallen die `nvm`-Zeilen.
+Node per [nvm](https://github.com/nvm-sh/nvm#installing-and-updating) oder [nvm-windows](https://github.com/nvm-windows/nvm/releases); mit Node 24 entfallen die `nvm`-Zeilen.
 
 Windows (PowerShell, mit nvm-windows):
 
