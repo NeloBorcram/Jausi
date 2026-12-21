@@ -66,6 +66,7 @@ Für schnelle Frontend-Arbeit zwei Terminals nutzen:
 | Windows: Start bricht mit „Unable to establish loopback connection“ ab | Ordner `C:\tmp\jdk-uds` anlegen und `$env:JAVA_TOOL_OPTIONS = '-Djdk.net.unixdomain.tmpdir=C:\tmp\jdk-uds'` setzen |
 | Datenbank lehnt das Passwort ab | Das Volume behält das erste Passwort; `docker compose --profile database down -v`, dann neu starten |
 | Port 8080 belegt | alten Server beenden oder `--server.port=8081` an den JAR-Start hängen |
+| Port 5432 belegt (`up` scheitert) | anderen PostgreSQL beenden |
 
 ### Frontend mit Mock-Server
 

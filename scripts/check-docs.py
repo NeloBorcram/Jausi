@@ -200,13 +200,13 @@ def check_terms(req):
 
 # Wortbudgets laut Schreibregeln in AGENTS.md; Codeblöcke zählen nicht.
 WORD_BUDGETS = {
-    "README.md": 700,
+    "README.md": 730,  # Startanleitung für Fremde: nvm, Docker beim Bauen, Testdaten
     "docs/requirements.md": 6200,  # Akzeptanzkriterien aller Stories bleiben vollständig
     "docs/mvp.md": 750,
     "docs/ai-usage.md": 1400,  # kritische Reflexion der AI-Grenzen verlangt Phase 3/5
     "docs/architecture.md": 1200,
     "docs/hosting.md": 750,
-    "docs/implementation.md": 900,  # wächst mit Phase 3
+    "docs/implementation.md": 910,  # wächst mit Phase 3
     "docs/api.md": 800,
     "docs/datenmodell.md": 900,
     "docs/personas.md": 500,
