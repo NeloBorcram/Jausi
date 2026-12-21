@@ -56,6 +56,8 @@ const pillBox = ref<HTMLElement | null>(null);
  */
 const open = computed(() => openPills.value === uid);
 const anyOpen = computed(() => openPills.value !== null);
+/** Closed because the focus went into another field: no fade, the pills are gone at once. */
+const instant = ref(false);
 let closing: ReturnType<typeof setTimeout> | undefined;
 function close(): void {
   clearTimeout(closing);
@@ -75,6 +77,7 @@ function inGroup(el: EventTarget | null): boolean {
 }
 function onFocusIn(event: FocusEvent): void {
   clearTimeout(closing);
+  instant.value = false;
   if (inGroup(event.target)) openPills.value = uid;
   else close();
 }
@@ -83,6 +86,7 @@ function onFocusOut(event: FocusEvent): void {
   if (inGroup(next)) return;
   // Into another field: close at once. Elsewhere (Save, a tap on the page) after a moment.
   if (next instanceof HTMLInputElement || next instanceof HTMLTextAreaElement) {
+    instant.value = true;
     close();
     return;
   }
@@ -186,7 +190,7 @@ const activeId = computed(() =>
           class="ic-pills-wrap"
           :class="{
             'ic-pills-open': open,
-            'ic-pills-instant': !open && anyOpen,
+            'ic-pills-instant': !open && (anyOpen || instant),
           }"
         >
           <div
