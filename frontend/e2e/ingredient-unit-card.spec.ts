@@ -74,6 +74,31 @@ async function openSurface(
   return page.locator("[data-testid='ingredients-card']");
 }
 
+/** Waits until the page layout stops moving (the pills fade in and out over 180 ms). */
+async function settled(page: Page): Promise<void> {
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) => {
+        let last = -1;
+        let same = 0;
+        const tick = () => {
+          const h = document.documentElement.scrollHeight;
+          const m = document.querySelector("main")?.getBoundingClientRect();
+          const key = h + (m ? m.height : 0);
+          same = key === last ? same + 1 : 0;
+          last = key;
+          if (same >= 5) resolve();
+          else requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      }),
+  );
+}
+async function focusUnit(page: Page, card: Locator, n: string) {
+  await unit(card, n).focus();
+  await settled(page);
+}
+
 const amount = (card: Locator, n: string) => card.getByLabel(`Menge für ${n}`);
 const unit = (card: Locator, n: string) => card.getByLabel(`Einheit für ${n}`);
 const pill = (card: Locator, text: string) =>
@@ -158,6 +183,7 @@ for (const surface of ["create", "page-edit"] as const) {
         ),
       ).toBeVisible();
       await card.getByLabel(/^Unit for/).focus();
+      await settled(page);
       for (const p of PILLS_EN) await expect(pill(card, p)).toBeVisible();
     });
 
@@ -165,10 +191,10 @@ for (const surface of ["create", "page-edit"] as const) {
       page,
     }) => {
       const card = await openSurface(page, surface, [["Butter", ""]]);
-      await unit(card, "Butter").focus();
+      await focusUnit(page, card, "Butter");
       for (const p of PILLS_DE) await expect(pill(card, p)).toBeVisible();
       await amount(card, "Butter").fill("30");
-      await unit(card, "Butter").focus();
+      await focusUnit(page, card, "Butter");
       await pill(card, "g").click();
       await expect(unit(card, "Butter")).toHaveValue("g");
       await expect(pill(card, "g")).toHaveAttribute("aria-pressed", "true");
@@ -214,7 +240,7 @@ for (const surface of ["create", "page-edit"] as const) {
       await amount(card, "Reis").fill("250");
       await unit(card, "Reis").fill("ml");
       await amount(card, "Ei").fill("2");
-      await unit(card, "Ei").focus();
+      await focusUnit(page, card, "Ei");
       await pill(card, "Stk.").click();
       await amount(card, "Salz").fill("etwas");
       const writes = trackWrites(page);
@@ -263,7 +289,7 @@ for (const surface of ["create", "page-edit"] as const) {
           ["Apfel", ""],
           ["Butter", ""],
         ]);
-        await unit(card, "Apfel").focus(); // pills open: still no overflow
+        await focusUnit(page, card, "Apfel"); // pills open: still no overflow
         for (const n of ["Apfel", "Butter"]) {
           const [a, u, d, it] = [
             (await amount(card, n).boundingBox())!,
@@ -301,7 +327,7 @@ for (const surface of ["create", "page-edit"] as const) {
       await page.evaluate(() => {
         document.documentElement.style.fontSize = "200%";
       });
-      await unit(card, "Getrocknete Tomaten").focus();
+      await focusUnit(page, card, "Getrocknete Tomaten");
       const [a, u] = [
         (await amount(card, "Getrocknete Tomaten").boundingBox())!,
         (await unit(card, "Getrocknete Tomaten").boundingBox())!,
@@ -323,7 +349,7 @@ for (const surface of ["create", "page-edit"] as const) {
       page,
     }) => {
       const card = await openSurface(page, surface, [["Reis", ""]]);
-      await unit(card, "Reis").focus();
+      await focusUnit(page, card, "Reis");
       const tags = await new AxeBuilder({ page })
         .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
         .analyze();
@@ -392,6 +418,6 @@ test("page edit: the matching pill is marked for a loaded unit", async ({
   page,
 }) => {
   const card = await openSurface(page, "page-edit", [["Milch", "250 ml"]]);
-  await unit(card, "Milch").focus();
+  await focusUnit(page, card, "Milch");
   await expect(pill(card, "ml")).toHaveAttribute("aria-pressed", "true");
 });
