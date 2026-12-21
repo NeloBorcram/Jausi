@@ -1,5 +1,7 @@
 # Gerätetest (Vorlage)
 
+> Nicht verlangt und nicht protokolliert durchgeführt; die App wurde nur informell auf einem Handy über das private Netz (Tailscale) ausprobiert, Messwerte liegen nicht vor. Die Vorlage bleibt als möglicher Ausbau.
+
 Manuelle Prüfung auf einem echten Smartphone für die Demo aus [mvp.md](../mvp.md) und die Anforderungen NFR-01, NFR-02, NFR-07 und NFR-10 aus [requirements.md](../requirements.md). Je einmal Android und iPhone. Ergebnisse stehen in der Tabelle am Ende.
 
 ## Vorbereitung

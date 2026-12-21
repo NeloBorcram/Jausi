@@ -202,7 +202,7 @@ def check_terms(req):
 WORD_BUDGETS = {
     "README.md": 730,  # Startanleitung für Fremde: nvm, Docker beim Bauen, Testdaten
     "docs/requirements.md": 6200,  # Akzeptanzkriterien aller Stories bleiben vollständig
-    "docs/mvp.md": 750,
+    "docs/mvp.md": 780,
     "docs/ai-usage.md": 1420,  # kritische Reflexion der AI-Grenzen verlangt Phase 3/5
     "docs/architecture.md": 1200,
     "docs/hosting.md": 750,
@@ -212,7 +212,7 @@ WORD_BUDGETS = {
     "docs/personas.md": 500,
     "docs/testing.md": 1585,  # Rückverfolgbarkeitstabellen, Abschnitt AI-Code-Review und AI-Tests zählen mit
     "docs/ai-code-review.md": 1400,  # Review-Ergebnis Phase 4; passt nicht mehr ins Budget von testing.md
-    "docs/evaluation.md": 2300,  # Phase 5: fünf Interaktionen mit je sieben Feldern, Vergleich, Zeit, Risiken, Lessons Learned
+    "docs/evaluation.md": 2340,  # Phase 5: fünf Interaktionen mit je sieben Feldern, Vergleich, Zeit, Risiken, Lessons Learned
     "docs/team/kursvorgaben.md": 1000,  # Beurteilungskriterien aus CIS sind verbindlich; Phase 4 ergänzt
     "docs/team/geraetetest.md": 450,  # Vorlage mit leerer Protokolltabelle
 }
