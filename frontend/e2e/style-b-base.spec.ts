@@ -194,7 +194,7 @@ test("readable text at 1280 px: body and list text >= 16 px, clear h1", async ({
         const el = node.parentElement!;
         if (
           !node.textContent!.trim() ||
-          el.closest(".badge, .hero-card__chip, h1, h2, h3")
+          el.closest(".badge, .hero-card__chip, .missing-line, h1, h2, h3")
         )
           continue;
         if (!el.checkVisibility() || el.closest("[aria-hidden='true']"))

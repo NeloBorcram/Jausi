@@ -415,6 +415,12 @@ function ingredientCountText(item: Item): string {
 .card--chip-below .badge:last-child {
   margin-bottom: var(--space-2);
 }
+/* 360 px and narrower: 17 px keeps a 25-letter word whole in the system font (#101). */
+@container (max-width: 21rem) {
+  .card-link {
+    font-size: 17px;
+  }
+}
 /* Narrow cards (320 px screens): less side padding, so the title keeps more of the width. */
 @container (max-width: 19rem) {
   .card-link {
