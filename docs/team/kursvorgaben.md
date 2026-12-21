@@ -9,7 +9,7 @@ Termine laut Kursplan; Phase 4 laut Roger.
 | [1 – Project Definition & Requirements](#phase-1--project-definition--requirements) | 14.10.2026 | ✅ am 13.11.2026 | abgeschlossen, vom Team bestätigt |
 | [2 – Architecture & Design](#phase-2--architecture--design) | 09.11.2026 | ✅ am 13.11.2026 | Deliverables vorhanden; Teamentscheidungen am 02.12.2026 getroffen (ADR-0002 bis ADR-0005) |
 | [3 – AI-assisted/driven Implementation](#phase-3--ai-assisteddriven-implementation) | 23.11.2026 | ✅ am 23.11.2026, am 02.12.2026 mit Moodle abgeglichen | alle Must-Stories gemergt; offen: echte Angaben in den Rechtstexten ([#36](https://github.com/NeloBorcram/Jausi/issues/36)), Azure-Deployment ([#27](https://github.com/NeloBorcram/Jausi/issues/27)) |
-| [4 – Quality Assurance & Testing](#phase-4--quality-assurance--testing) | 21.12.2026 | ✅ 11.12.2026 (Roger), 13.12.2026 mit Moodle abgeglichen (laut Commit 0e22a94, Wortlaut nicht gegengeprüft) | Tests und Review dokumentiert; offen: Gerätetest |
+| [4 – Quality Assurance & Testing](#phase-4--quality-assurance--testing) | 21.12.2026 | ✅ 11.12.2026 (Roger), mit Moodle abgeglichen | Tests und Review dokumentiert; offen: Gerätetest |
 | [5 – Evaluation & Reflection](#phase-5--evaluation--reflection) | 21.12.2026 | ⏳ noch nicht veröffentlicht | – |
 
 ## Beurteilung
@@ -86,7 +86,8 @@ Systematische Tests verlangt der Kurs erst in Phase 4; AGENTS.md gilt trotzdem.
 | Review-Ergebnisse | systematischer AI-Code-Review mit Bewertung | [ai-code-review.md](../ai-code-review.md) |
 
 - Tests rückführbar auf Akzeptanzkriterien; Erfolgs-, Fehler- und Grenzfälle; mind. ein MVP-Anwendungsfall komplett.
-- AI erzeugt Tests und Review; Ergebnisse unabhängig geprüft, mind. ein falsches oder unvollständiges AI-Ergebnis analysiert.
+- AI erzeugt Testfälle (auch für Randfälle) und Review; Independent Validation: AI-Tests dürfen falsche Annahmen des AI-Codes nicht wiederholen; aussagekräftige Assertions; mind. ein falsches oder unvollständiges AI-Ergebnis mit Ursachenanalyse.
+- Fehler im Code korrigieren statt Tests anpassen; Tests nicht an einen Rechner gebunden.
 - Review prüft Bugs, Fehlerbehandlung, Validierung, Sicherheit, Wartbarkeit, Komplexität und Duplikate.
 - Testabdeckung oder andere Metriken ausgewertet, nicht mit Qualität gleichgesetzt; Tests reproduzierbar.
 - Definition of Done: kritische Fehler behoben und ihre Ursachen dokumentiert; das Team kann erklären, warum die Tests geeignet sind.
