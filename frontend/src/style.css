@@ -1124,12 +1124,18 @@ main.content:has(.legal-page) {
 .legal-hero h1 {
   margin: 0 0 6px;
 
-  /* The width cap keeps "Datenschutzerklärung" inside the screen at 200 % text (no side scroll). */
-  font-size: min(clamp(1.125rem, 5.6vw, 1.6rem), 5.6vw);
+  font-size: clamp(1.125rem, 5.6vw, 1.6rem);
   line-height: 1.15;
   color: #fff;
   hyphens: manual;
-  overflow-wrap: normal;
+  /* Breaks a word only when it cannot fit at all (200 % text at 360 px); the type keeps its size. */
+  overflow-wrap: break-word;
+}
+@media (max-width: 799.98px) {
+  /* A little more room for the title, so "Datenschutzerklärung" stays one line at 360 px. */
+  .legal-hero-inner {
+    gap: 6px;
+  }
 }
 @media (max-width: 359.98px) {
   /* Too narrow for title and medallion side by side: the medallion moves above the title. */
