@@ -96,6 +96,9 @@ function trackWrites(page: Page): Request[] {
   });
   return w;
 }
+// The backend returns ingredients alphabetically, not in insertion order: compare as a set.
+const sorted = (list: (string | null)[]) =>
+  [...list].sort((a, b) => String(a).localeCompare(String(b)));
 const quantities = (r: Request) =>
   r
     .postDataJSON()
@@ -186,17 +189,20 @@ for (const surface of ["create", "page-edit"] as const) {
         await expect(pill(card, p)).toHaveAttribute("aria-pressed", "false");
     });
 
-    test("keyboard: Menge -> Einheit -> pills -> remove button of the next step", async ({
+    test("keyboard: Menge -> Einheit (one tab stop, arrow keys pick a pill, Enter takes it) -> remove", async ({
       page,
     }) => {
       const card = await openSurface(page, surface, [["Mehl", ""]]);
       await amount(card, "Mehl").focus();
       await page.keyboard.press("Tab");
       await expect(unit(card, "Mehl")).toBeFocused();
-      await page.keyboard.press("Tab");
-      await expect(pill(card, "g")).toBeFocused();
+      await page.keyboard.press("ArrowDown");
       await page.keyboard.press("Enter");
       await expect(unit(card, "Mehl")).toHaveValue("g");
+      await page.keyboard.press("Tab");
+      await expect(
+        card.getByRole("button", { name: "Mehl entfernen", exact: true }),
+      ).toBeFocused();
     });
 
     test("save joins 'amount unit' into quantity", async ({ page }) => {
@@ -224,7 +230,9 @@ for (const surface of ["create", "page-edit"] as const) {
         await card.getByRole("button", { name: "Speichern" }).click();
       }
       await expect.poll(() => writes.length).toBe(1);
-      expect(quantities(writes[0])).toEqual(["250 ml", "2 Stk.", "etwas"]);
+      expect(sorted(quantities(writes[0]))).toEqual(
+        sorted(["250 ml", "2 Stk.", "etwas"]),
+      );
     });
 
     test("amount and unit both empty: quantity empty/null", async ({
@@ -290,8 +298,8 @@ for (const surface of ["create", "page-edit"] as const) {
       const card = await openSurface(page, surface, [
         ["Getrocknete Tomaten", ""],
       ]);
-      await page.addStyleTag({
-        content: "html { font-size: 200% !important; }",
+      await page.evaluate(() => {
+        document.documentElement.style.fontSize = "200%";
       });
       await unit(card, "Getrocknete Tomaten").focus();
       const [a, u] = [
@@ -365,13 +373,9 @@ test("page edit: existing quantities are split and survive an unchanged save", a
   ).toBeVisible();
   // Saving unchanged must not alter any quantity (no PUT is fine as well).
   for (const w of writes)
-    expect(quantities(w)).toEqual([
-      "2 Packungen",
-      "250 ml",
-      "1 Bund",
-      "etwas Salz",
-      null,
-    ]);
+    expect(sorted(quantities(w))).toEqual(
+      sorted(["2 Packungen", "250 ml", "1 Bund", "etwas Salz", null]),
+    );
   await page.reload();
   const stored = await page.evaluate(async () => {
     const id = location.pathname.split("/").pop();
@@ -379,13 +383,9 @@ test("page edit: existing quantities are split and survive an unchanged save", a
       (i: { quantity?: string | null }) => i.quantity ?? null,
     );
   });
-  expect(stored).toEqual([
-    "2 Packungen",
-    "250 ml",
-    "1 Bund",
-    "etwas Salz",
-    null,
-  ]);
+  expect(sorted(stored)).toEqual(
+    sorted(["2 Packungen", "250 ml", "1 Bund", "etwas Salz", null]),
+  );
 });
 
 test("page edit: the matching pill is marked for a loaded unit", async ({

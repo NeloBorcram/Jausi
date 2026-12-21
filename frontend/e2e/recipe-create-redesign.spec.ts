@@ -243,8 +243,8 @@ for (const [width, scale] of [
   }) => {
     await open(page, width);
     if (scale === 2) {
-      await page.addStyleTag({
-        content: "html { font-size: 200% !important; }",
+      await page.evaluate(() => {
+        document.documentElement.style.fontSize = "200%";
       });
     }
     await addIngredient(page, "Tomate");

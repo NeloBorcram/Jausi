@@ -27,7 +27,7 @@ async function prepare(page: Page): Promise<void> {
 }
 
 for (const width of [360, 320]) {
-  test(`long names at ${width}px: wrap cleanly, no overlap with unit or remove`, async ({
+  test(`long names at ${width}px: wrap cleanly, no overlap with the fields or remove`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 740 });
@@ -46,7 +46,8 @@ for (const width of [360, 320]) {
         .getByRole("button", { name: `${name} entfernen` })
         .boundingBox())!;
       if (width === 360) expect(label.width).toBeGreaterThanOrEqual(100);
-      expect(label.x).toBeGreaterThanOrEqual(unit.x + unit.width - 1);
+      // Card layout: name and remove button on top, the fields below the name.
+      expect(unit.y).toBeGreaterThanOrEqual(label.y + label.height - 1);
       expect(remove.x).toBeGreaterThanOrEqual(label.x + label.width - 1);
       expect(remove.x + remove.width).toBeLessThanOrEqual(
         frame.x + frame.width,
@@ -70,7 +71,7 @@ test("row fields have programmatic names, axe finds nothing (DE and EN)", async 
     card.getByRole("textbox", { name: "Menge für Paprikapulver" }),
   ).toBeVisible();
   await expect(
-    card.getByRole("textbox", { name: "Einheit für Paprikapulver" }),
+    card.getByRole("combobox", { name: "Einheit für Paprikapulver" }),
   ).toBeVisible();
   await expect(
     card.getByRole("button", { name: "Paprikapulver entfernen" }),

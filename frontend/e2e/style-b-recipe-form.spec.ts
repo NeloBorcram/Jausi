@@ -603,14 +603,14 @@ test.describe("behaviour", () => {
 });
 
 test.describe("keyboard and screen reader", () => {
-  test("tab order: name → servings → time → search → quantity → remove → preparation → save → cancel", async ({
+  test("tab order: name → servings → time → search → amount → unit → remove → preparation → save → cancel", async ({
     page,
   }) => {
     await openNew(page);
     await addIngredient(page, "Tomate");
     await nameField(page).focus();
     const seen: string[] = [];
-    for (let i = 0; i < 8; i++) {
+    for (let i = 0; i < 9; i++) {
       await page.keyboard.press("Tab");
       seen.push(
         await page.evaluate(() => {
@@ -624,16 +624,21 @@ test.describe("keyboard and screen reader", () => {
     const quantityId = await page
       .getByRole("textbox", { name: "Menge für Tomate" })
       .getAttribute("id");
+    const unitId = await page
+      .getByRole("combobox", { name: "Einheit für Tomate" })
+      .getAttribute("id");
     const searchId = await search(page).getAttribute("id");
     // Redesign: servings and time (optional) sit in the head card after the name.
     expect(seen.slice(0, 2)).toEqual(["recipe-servings", "recipe-minutes"]);
-    expect(seen.slice(2, 5)).toEqual([
+    // The unit is one tab stop (combobox: the pills are chosen with the arrow keys).
+    expect(seen.slice(2, 6)).toEqual([
       searchId,
       quantityId,
+      unitId,
       "Tomate entfernen",
     ]);
-    expect(seen[5]).toBe("recipe-instructions");
-    expect(seen.slice(6)).toEqual(["Speichern", "Abbrechen"]);
+    expect(seen[6]).toBe("recipe-instructions");
+    expect(seen.slice(7)).toEqual(["Speichern", "Abbrechen"]);
   });
 
   for (const lang of ["de", "en"] as const) {

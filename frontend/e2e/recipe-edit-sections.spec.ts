@@ -219,7 +219,7 @@ test("head card: empty name is refused in the card, cancel discards and refocuse
   );
 });
 
-test("ingredients: one row per ingredient with amount 60, unit 72, name >= 100 px at 15 px, remove 44x44", async ({
+test("ingredients: one small card per ingredient: amount 2/5 and unit 3/5 side by side, name >= 100 px, remove 44x44", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 360, height: 800 });
@@ -239,22 +239,18 @@ test("ingredients: one row per ingredient with amount 60, unit 72, name >= 100 p
     const remove = await box(
       card.getByRole("button", { name: `${name} entfernen` }),
     );
-    expect(amount.width).toBeCloseTo(60, 0);
-    expect(unit.width).toBeCloseTo(72, 0);
+    expect(amount.width / (amount.width + unit.width)).toBeCloseTo(0.4, 1);
+    expect(amount.height).toBeGreaterThanOrEqual(48);
     expect(label.width).toBeGreaterThanOrEqual(100);
     expect(remove.width).toBeCloseTo(44, 0);
     expect(remove.height).toBeCloseTo(44, 0);
-    // One line: same vertical centre, left to right, no overlap.
+    // Card: name and remove on top, amount and unit below on one line, no overlap.
     expect(unit.y + unit.height / 2).toBeCloseTo(
       amount.y + amount.height / 2,
       0,
     );
-    expect(remove.y + remove.height / 2).toBeCloseTo(
-      amount.y + amount.height / 2,
-      0,
-    );
+    expect(amount.y).toBeGreaterThanOrEqual(label.y + label.height - 1);
     expect(unit.x).toBeGreaterThanOrEqual(amount.x + amount.width - 1);
-    expect(label.x).toBeGreaterThanOrEqual(unit.x + unit.width - 1);
     expect(remove.x).toBeGreaterThanOrEqual(label.x + label.width - 1);
     expect(
       await card
@@ -575,7 +571,7 @@ for (const width of [320, 360, 390]) {
       }
     }
     for (const name of ["Reis", "Ei"]) {
-      const parts = [
+      const [amount, unit, label, remove] = [
         await box(quantityField(ingredients(page), name)),
         await box(unitField(ingredients(page), name)),
         await box(ingredients(page).getByText(name, { exact: true })),
@@ -583,11 +579,15 @@ for (const width of [320, 360, 390]) {
           ingredients(page).getByRole("button", { name: `${name} entfernen` }),
         ),
       ];
-      for (let i = 1; i < parts.length; i++) {
-        expect(parts[i].x, "no overlap in the row").toBeGreaterThanOrEqual(
-          parts[i - 1].x + parts[i - 1].width - 1,
-        );
-      }
+      expect(unit.x, "amount left of unit").toBeGreaterThanOrEqual(
+        amount.x + amount.width - 1,
+      );
+      expect(amount.y, "fields below the name").toBeGreaterThanOrEqual(
+        label.y + label.height - 1,
+      );
+      expect(remove.x, "remove right of the name").toBeGreaterThanOrEqual(
+        label.x + label.width - 1,
+      );
     }
     for (const target of await page
       .locator("main a:visible, main button:visible")
