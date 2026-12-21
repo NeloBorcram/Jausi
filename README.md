@@ -77,12 +77,7 @@ Ergänzend: [Personas](docs/personas.md), [Branding](docs/branding.md), [Datensc
 
 ## Team
 
-| Teammitglied | E-Mail |
-| --- | --- |
-| Manuela | se26m005@technikum-wien.at |
-| Alex | se26m018@technikum-wien.at |
-| Manuel | se26m026@technikum-wien.at |
-| Roger | se26m063@technikum-wien.at |
+Manuela, Alex, Manuel und Roger.
 
 In der Projektdokumentation verwenden wir ausschließlich Vornamen. Die Verantwortung für die Anforderungen liegt beim Team; AI liefert Vorschläge und unterstützt deren Prüfung.
 
