@@ -117,6 +117,9 @@ function onInput(event: Event): void {
   background: transparent;
   font-size: 16px;
 }
+.action-bar input.action-bar__input::-webkit-search-cancel-button {
+  appearance: none;
+}
 .action-bar input.action-bar__input::placeholder {
   color: #6b6072;
   opacity: 1;
