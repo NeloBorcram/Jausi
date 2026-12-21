@@ -1379,6 +1379,11 @@ details.legal-section[open] summary::after {
     padding-top: 52px;
   }
 }
+/* The full-width hero of the legal pages starts below the button (72 + 44 = 116 px), also
+   beside the column. */
+main.content.content--back:has(.legal-page) {
+  padding-top: 56px;
+}
 @media (min-width: 80rem) {
   .back-button {
     left: calc(50% - 496px);

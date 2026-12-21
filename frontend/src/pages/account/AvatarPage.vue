@@ -211,7 +211,7 @@ onBeforeUnmount(() => document.removeEventListener("keydown", onKey));
   }
 }
 h1 {
-  margin: 0 0 var(--space-2);
+  margin: 4px 0 var(--space-2);
   font-size: 1.4rem;
 }
 .preview {
