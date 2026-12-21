@@ -273,7 +273,7 @@
       "ingredientMissing": "missing",
       "notFound": "Recipe not found",
       "notFoundText": "This recipe does not exist (anymore).",
-      "toArchive": "Go to archive",
+      "toArchive": "Back to recipes",
       "editHead": "Edit recipe",
       "servingsChip": "{count} serving | {count} servings",
       "minutesChip": "{count} min",
@@ -312,6 +312,7 @@
     "missingIngredients": "Missing ingredients"
   },
   "errors": {
+    "notFoundBack": "Back",
     "code": {
       "VALIDATION": "Please check your input.",
       "UNAUTHENTICATED": "Please sign in.",

@@ -12,6 +12,7 @@ import {
 import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
 import AppIcon from "../../components/AppIcon.vue";
+import NotFoundCard from "../../components/NotFoundCard.vue";
 import LeaveDialog from "../../components/LeaveDialog.vue";
 import WriteAlert from "../../components/WriteAlert.vue";
 import { alertText } from "../../i18n";
@@ -149,17 +150,15 @@ async function remove(): Promise<void> {
 </script>
 
 <template>
-  <template v-if="notFound">
-    <h1>{{ t("recipes.detail.notFound") }}</h1>
-    <p>{{ t("recipes.detail.notFoundText") }}</p>
-    <p>
-      <RouterLink :to="{ name: 'archive' }">{{
-        t("recipes.detail.toArchive")
-      }}</RouterLink>
-    </p>
-  </template>
+  <NotFoundCard
+    v-if="notFound"
+    :title="t('recipes.detail.notFound')"
+    :text="t('recipes.detail.notFoundText')"
+    :to="{ name: 'archive' }"
+    :button-label="t('recipes.detail.toArchive')"
+  />
   <template v-else>
-    <p v-if="alert" role="alert">{{ alert }}</p>
+    <p v-if="alert" role="alert" class="back-clear">{{ alert }}</p>
     <template v-if="failure?.kind === 'offline' && !recipe">
       <p>{{ t("offline.nothingStored") }}</p>
       <p>

@@ -273,7 +273,7 @@
       "ingredientMissing": "fehlt",
       "notFound": "Rezept nicht gefunden",
       "notFoundText": "Dieses Rezept gibt es nicht (mehr).",
-      "toArchive": "Zum Archiv",
+      "toArchive": "Zurück zum Archiv",
       "editHead": "Rezept bearbeiten",
       "servingsChip": "{count} Portion | {count} Portionen",
       "minutesChip": "{count} Min.",
@@ -312,6 +312,7 @@
     "missingIngredients": "Fehlende Zutaten"
   },
   "errors": {
+    "notFoundBack": "Zurück",
     "code": {
       "VALIDATION": "Bitte prüfe deine Eingaben.",
       "UNAUTHENTICATED": "Bitte melde dich an.",
