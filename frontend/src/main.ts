@@ -18,14 +18,6 @@ import { registerSW } from "virtual:pwa-register";
 import "./style.css";
 
 const router = createAppRouter();
-// Vite reports a failed preload of a page file; a full load of the current page gets the
-// new files.
-window.addEventListener("vite:preloadError", (event) => {
-  const { fullPath } = router.currentRoute.value;
-  if (reloadForStaleChunk(fullPath || window.location.pathname)) {
-    event.preventDefault();
-  }
-});
 const session = useSession();
 let redirecting = false;
 onUnauthenticated(() => {

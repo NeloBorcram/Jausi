@@ -1,10 +1,15 @@
 import { describe, expect, it, vi } from "vitest";
-import { isChunkLoadError, reloadForStaleChunk } from "./staleChunk";
+import {
+  clearStaleChunkMarker,
+  isChunkLoadError,
+  reloadForStaleChunk,
+} from "./staleChunk";
 
 function memoryStorage(): Storage {
   const data = new Map<string, string>();
   return {
     getItem: (k: string) => data.get(k) ?? null,
+    removeItem: (k: string) => void data.delete(k),
     setItem: (k: string, v: string) => void data.set(k, v),
   } as unknown as Storage;
 }
@@ -48,9 +53,16 @@ describe("reloadForStaleChunk", () => {
     expect(reloadForStaleChunk("/login", o)).toBe(true);
     expect(assign).toHaveBeenCalledTimes(2);
   });
-  it("allows a different target", () => {
+  it("also blocks a different target within the window", () => {
     const o = { storage: memoryStorage(), assign: vi.fn(), now: () => 5 };
     expect(reloadForStaleChunk("/a", o)).toBe(true);
+    expect(reloadForStaleChunk("/b", o)).toBe(false);
+  });
+  it("allows a new load after the marker is cleared", () => {
+    const storage = memoryStorage();
+    const o = { storage, assign: vi.fn(), now: () => 5 };
+    expect(reloadForStaleChunk("/a", o)).toBe(true);
+    clearStaleChunkMarker(storage);
     expect(reloadForStaleChunk("/b", o)).toBe(true);
   });
 });

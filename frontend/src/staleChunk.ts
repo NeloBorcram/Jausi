@@ -18,28 +18,38 @@ export function isChunkLoadError(error: unknown): boolean {
   );
 }
 
-interface Marker {
-  target: string;
-  at: number;
-}
-
-function readMarker(storage: Storage): Marker | null {
+function readMarker(storage: Storage): number | null {
   try {
     const parsed: unknown = JSON.parse(storage.getItem(MARKER_KEY) ?? "null");
-    if (typeof parsed !== "object" || parsed === null) return null;
-    const { target, at } = parsed as Partial<Marker>;
-    return typeof target === "string" && typeof at === "number"
-      ? { target, at }
-      : null;
+    return typeof parsed === "number" ? parsed : null;
   } catch {
     return null;
   }
 }
 
+function sessionStore(): Storage | null {
+  try {
+    return window.sessionStorage;
+  } catch {
+    return null;
+  }
+}
+
+/** A page loaded and showed: a later failure may load afresh again. */
+export function clearStaleChunkMarker(
+  storage: Storage | null = sessionStore(),
+) {
+  try {
+    storage?.removeItem(MARKER_KEY);
+  } catch {
+    // Without storage there is no marker either.
+  }
+}
+
 /**
- * Loads the target with a full page load, at most once per target within ten seconds
- * (no reload loop). Returns whether the load was started; false means: handle the error
- * as usual.
+ * Loads the target with a full page load, at most once per ten seconds, whatever the target
+ * (no reload loop, also when the target changes). The marker stays until a navigation
+ * succeeds. Returns whether the load was started; false means: handle the error as usual.
  */
 export function reloadForStaleChunk(
   target: string,
@@ -51,20 +61,13 @@ export function reloadForStaleChunk(
 ): boolean {
   const now = (options.now ?? Date.now)();
   const assign = options.assign ?? ((url) => window.location.assign(url));
-  let storage: Storage | null = null;
-  try {
-    storage = options.storage ?? window.sessionStorage;
-  } catch {
-    storage = null;
-  }
+  const storage = options.storage ?? sessionStore();
   // Without a marker the guard cannot work, so no automatic load.
   if (storage === null) return false;
   const last = readMarker(storage);
-  if (last !== null && last.target === target && now - last.at < WINDOW_MS) {
-    return false;
-  }
+  if (last !== null && now - last < WINDOW_MS) return false;
   try {
-    storage.setItem(MARKER_KEY, JSON.stringify({ target, at: now }));
+    storage.setItem(MARKER_KEY, JSON.stringify(now));
   } catch {
     return false;
   }
