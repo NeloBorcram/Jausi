@@ -22,6 +22,10 @@ Testdaten stammen aus `data/test/`, das Matching nutzt `matching-cases.csv`.
 
 **Backend ohne isolierte Unit-Tests:** Seine Regeln stecken in Datenbank-Constraints und Sicherheitskonfiguration, die nur Tests über HTTP erreichen.
 
+### AI-erzeugte Tests und unabhängige Prüfung
+
+Claude Code erzeugte die Tests je Story aus den Akzeptanzkriterien, in einem eigenen Durchgang vor dem Code ([ai-usage.md](ai-usage.md)). So wiederholen sie keine Annahmen des Codes. Review und Audit liefen mit eigenem Kontext, teils mit zweitem Modell ([Gefundene Fehler](#gefundene-fehler)). Grenzen: [Fehlerhafte AI-Ergebnisse](#fehlerhafte-ai-ergebnisse).
+
 ### Tests ausführen
 
 ```bash
