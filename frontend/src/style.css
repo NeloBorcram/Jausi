@@ -811,6 +811,27 @@ section.recipe-card {
 .recipe-field > p {
   margin: var(--space-1) 0 0;
 }
+/* Create form: white cards like on the recipe page, icon tile instead of a number. */
+section.recipe-card--white {
+  border-color: #e3d9ee;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 6px 18px rgb(107 76 154 / 14%);
+}
+.recipe-card-tile {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: #f0e9f7;
+  color: var(--violet);
+}
+.recipe-hint {
+  color: var(--text-muted);
+  font-size: 0.9375rem;
+}
 .recipe-field textarea {
   min-height: calc(8 * 1.5rem);
   resize: vertical;
@@ -857,6 +878,12 @@ section.recipe-card {
   .recipe-form-buttons button[type="submit"],
   .recipe-form-buttons a {
     width: auto;
+  }
+}
+/* Create form: Save is first in the DOM and sits on the right when the buttons share a line. */
+@media (min-width: 480px) {
+  .recipe-form-buttons--end {
+    flex-direction: row-reverse;
   }
 }
 /* A long heading word wraps instead of widening the card (large text). */

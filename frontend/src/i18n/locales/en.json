@@ -74,7 +74,7 @@
       "title": "Recipe"
     },
     "recipeCreate": {
-      "title": "Add recipe"
+      "title": "New recipe"
     },
     "recipeEdit": {
       "title": "Edit recipe"
@@ -222,9 +222,6 @@
       "name": "Name",
       "ingredients": "Ingredients",
       "noIngredients": "No ingredients selected yet.",
-      "quantity": "Quantity (optional)",
-      "quantityFor": "Quantity of {name} (optional)",
-      "quantityPlaceholder": "Quantity",
       "searchPlaceholder": "+ Search ingredient …",
       "remove": "Remove {name}",
       "instructions": "Preparation",
@@ -242,7 +239,20 @@
       "leaveTitle": "Unsaved changes",
       "leaveText": "If you leave this page, your changes will be lost.",
       "leaveStay": "Keep editing",
-      "leaveDiscard": "Discard"
+      "leaveDiscard": "Discard",
+      "namePlaceholder": "e.g. red cabbage",
+      "servings": "Servings",
+      "minutes": "Time in min.",
+      "optional": "(optional)",
+      "servingsPlaceholder": "4",
+      "minutesPlaceholder": "45",
+      "instructionsPlaceholder": "Sauté the onion in butter …",
+      "amount": "Amount",
+      "unit": "Unit",
+      "amountPlaceholder": "2",
+      "unitPlaceholder": "e.g. g",
+      "unitHint": "Amount and unit are optional. Pick a unit or type your own.",
+      "unitSuggestions": "Units"
     },
     "detail": {
       "ingredients": "Ingredients",
@@ -277,15 +287,25 @@
         "head": "Recipe saved",
         "ingredients": "Ingredients saved",
         "preparation": "Preparation saved"
-      },
-      "amountPlaceholder": "Amount",
-      "unitPlaceholder": "Unit"
+      }
     },
     "delete": {
       "confirm": "Really delete this recipe?",
       "yes": "Yes, delete",
       "no": "Cancel",
       "done": "Recipe deleted."
+    },
+    "units": {
+      "g": "g",
+      "kg": "kg",
+      "ml": "ml",
+      "l": "l",
+      "piece": "pcs",
+      "tbsp": "tbsp",
+      "tsp": "tsp",
+      "pinch": "pinch",
+      "pack": "pack",
+      "bunch": "bunch"
     }
   },
   "matching": {

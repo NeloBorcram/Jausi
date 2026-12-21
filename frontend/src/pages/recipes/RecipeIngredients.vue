@@ -1,32 +1,39 @@
 <script setup lang="ts">
-import { computed, nextTick, ref } from "vue";
+import { computed, nextTick, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import IngredientInput from "../../components/IngredientInput.vue";
-import TrashIcon from "../../components/TrashIcon.vue";
+import AppIcon from "../../components/AppIcon.vue";
 import kaesi from "../../assets/kaesi.webp";
 import type { Ingredient } from "../../components/useIngredientSuggestions";
 import {
-  MAX_INGREDIENTS,
   MAX_QUANTITY_LENGTH,
-  type RecipeForm,
-} from "../../recipes/useRecipeForm";
+  joinQuantity,
+  splitQuantity,
+} from "../../recipes/quantity";
+import { MAX_INGREDIENTS, type RecipeForm } from "../../recipes/useRecipeForm";
+import IngredientCardList, { type CardRow } from "./IngredientCardList.vue";
 
 /**
- * Ingredient group of the recipe form (create and edit): search field plus one compact row
- * per ingredient with name, quantity and a remove button. The legend is the H2 of the card,
+ * Ingredient group of the recipe form (create and edit): search field plus one small card
+ * per ingredient (IngredientCard) with name, amount, unit and a remove button. The legend is the H2 of the card,
  * so the group and the card share one visible name.
  */
 const props = defineProps<{
   form: RecipeForm;
   /** Id of the card heading, which is also the legend of this group. */
   headingId?: string;
+  /** Create form: icon tile before the title instead of a number. */
+  tile?: boolean;
 }>();
 const { t } = useI18n();
 
 const ingredientInput = ref<InstanceType<typeof IngredientInput> | null>(null);
 defineExpose({
   focus: () => ingredientInput.value?.focus(),
-  flagUnchosen: () => ingredientInput.value?.flagUnchosen() ?? false,
+  /** true when the form must not be saved yet: unchosen search text or a too long quantity. */
+  flagUnchosen: () =>
+    (ingredientInput.value?.flagUnchosen() ?? false) ||
+    tooLong.value.length > 0,
 });
 
 /**
@@ -66,7 +73,7 @@ function unchosenError(text: string, unknown: boolean): string {
   });
 }
 
-const rows = ref<HTMLUListElement | null>(null);
+const cards = ref<InstanceType<typeof IngredientCardList> | null>(null);
 
 /**
  * true when the suggestions would end below the window: they open above the field instead,
@@ -89,27 +96,63 @@ function placeSuggestions(event: Event): void {
   above.value = box.bottom + height + 8 > bottom && box.top - height - 8 > top;
 }
 
-/** Keeps the keyboard position after a row disappears: the next row, else the previous. */
+/**
+ * The form holds one quantity text per line; the cards show it as amount and unit. The two
+ * parts are kept here, so typing a unit into an empty line stays in the unit field.
+ */
+const parts = ref(new Map<number, { amount: string; unit: string }>());
+watch(
+  () => props.form.lines.value.map((line) => line.ingredientId),
+  () => {
+    for (const line of props.form.lines.value) {
+      if (!parts.value.has(line.ingredientId)) {
+        parts.value.set(line.ingredientId, splitQuantity(line.quantity));
+      }
+    }
+  },
+  { immediate: true },
+);
+const rows = computed<CardRow[]>(() =>
+  props.form.lines.value.map((line) => ({
+    ingredientId: line.ingredientId,
+    name: line.name,
+    ...(parts.value.get(line.ingredientId) ?? { amount: "", unit: "" }),
+  })),
+);
+const tooLong = computed(() =>
+  rows.value
+    .filter(
+      (row) =>
+        (joinQuantity(row.amount, row.unit) ?? "").length > MAX_QUANTITY_LENGTH,
+    )
+    .map((row) => row.name),
+);
+
+function changeAmount(id: number, value: string): void {
+  change(id, "amount", value);
+}
+function changeUnit(id: number, value: string): void {
+  change(id, "unit", value);
+}
+function change(ingredientId: number, field: "amount" | "unit", value: string) {
+  const current = parts.value.get(ingredientId) ?? { amount: "", unit: "" };
+  const next = { ...current, [field]: value };
+  parts.value.set(ingredientId, next);
+  props.form.setQuantity(
+    ingredientId,
+    joinQuantity(next.amount, next.unit) ?? "",
+  );
+}
+
+/** Keeps the keyboard position after a card disappears: the next card, else the previous. */
 async function removeAndFocus(ingredientId: number): Promise<void> {
   const index = props.form.lines.value.findIndex(
     (line) => line.ingredientId === ingredientId,
   );
   props.form.removeIngredient(ingredientId);
+  parts.value.delete(ingredientId);
   await nextTick();
-  // The next row now sits at the removed one's index; after the last row that is the previous one.
-  const buttons = rows.value?.querySelectorAll<HTMLElement>(
-    ".recipe-ingredient-remove",
-  );
-  const button = buttons?.[Math.min(index, buttons.length - 1)];
-  if (button) button.focus();
-  else ingredientInput.value?.focus();
-}
-
-function onQuantity(ingredientId: number, event: Event): void {
-  props.form.setQuantity(
-    ingredientId,
-    (event.target as HTMLInputElement).value,
-  );
+  if (!cards.value?.focusRemove(index)) ingredientInput.value?.focus();
 }
 </script>
 
@@ -117,7 +160,12 @@ function onQuantity(ingredientId: number, event: Event): void {
   <fieldset class="recipe-ingredients">
     <legend>
       <h2 :id="headingId" class="recipe-card-title">
-        <span class="recipe-card-number" aria-hidden="true">{{ 2 }}</span>
+        <span v-if="tile" class="recipe-card-tile" aria-hidden="true">
+          <AppIcon name="basket" :size="24" />
+        </span>
+        <span v-else class="recipe-card-number" aria-hidden="true">{{
+          2
+        }}</span>
         <span class="recipe-card-label">{{
           t("recipes.form.ingredients")
         }}</span>
@@ -141,39 +189,15 @@ function onQuantity(ingredientId: number, event: Event): void {
       <img :src="kaesi" alt="" width="72" height="72" />
       <p>{{ t("recipes.form.noIngredients") }}</p>
     </div>
-    <ul v-else ref="rows" class="recipe-ingredient-lines">
-      <li
-        v-for="line in form.lines.value"
-        :key="line.ingredientId"
-        class="recipe-ingredient-line"
-      >
-        <span class="recipe-ingredient-name">{{ line.name }}</span>
-        <label :for="`quantity-${line.ingredientId}`" class="visually-hidden">{{
-          t("recipes.form.quantityFor", { name: line.name })
-        }}</label>
-        <!-- Together, so the remove button never wraps to a line of its own. -->
-        <span class="recipe-ingredient-controls">
-          <input
-            :id="`quantity-${line.ingredientId}`"
-            type="text"
-            :maxlength="MAX_QUANTITY_LENGTH"
-            class="recipe-ingredient-quantity"
-            :placeholder="t('recipes.form.quantityPlaceholder')"
-            :value="line.quantity"
-            @input="onQuantity(line.ingredientId, $event)"
-            @keydown.enter.prevent
-          />
-          <button
-            type="button"
-            class="recipe-ingredient-remove"
-            :aria-label="t('recipes.form.remove', { name: line.name })"
-            @click="removeAndFocus(line.ingredientId)"
-          >
-            <TrashIcon />
-          </button>
-        </span>
-      </li>
-    </ul>
+    <IngredientCardList
+      v-else
+      ref="cards"
+      :rows="rows"
+      :too-long="tooLong"
+      @amount="changeAmount"
+      @unit="changeUnit"
+      @remove="removeAndFocus"
+    />
   </fieldset>
 </template>
 
@@ -243,57 +267,5 @@ function onQuantity(ingredientId: number, event: Event): void {
   flex: 1 1 8rem;
   min-width: 0;
   margin: 0;
-}
-.recipe-ingredient-lines {
-  margin: var(--space-3) 0 0;
-  padding: 0;
-  list-style: none;
-}
-/* Name on the left, quantity and remove on the right in its first line; a long name wraps. */
-.recipe-ingredient-line {
-  position: relative;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: var(--space-2);
-  padding: var(--space-1) 0;
-  border-bottom: 1px solid var(--border);
-  list-style: none;
-}
-/* The hidden quantity label sits at the top edge of its row, above the field. */
-.recipe-ingredient-line .visually-hidden {
-  top: 0;
-  left: 0;
-}
-/* At least 6em: with large text, quantity and remove move to a second line instead of
-   squeezing the name into one word per line. */
-.recipe-ingredient-name {
-  flex: 1 1 6em;
-  min-width: 0;
-  /* Centred on the 44 px controls while it fits one line. */
-  padding: 10px 0;
-  overflow-wrap: break-word;
-}
-.recipe-ingredient-controls {
-  display: flex;
-  flex: none;
-  margin-left: auto;
-  align-items: center;
-  gap: var(--space-1);
-}
-.recipe-ingredient-line .recipe-ingredient-quantity {
-  width: 96px;
-  margin: 0;
-}
-.recipe-ingredient-remove {
-  display: inline-flex;
-  flex: 0 0 44px;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  margin: 0;
-  padding: 0;
-  border-color: var(--border-strong);
 }
 </style>

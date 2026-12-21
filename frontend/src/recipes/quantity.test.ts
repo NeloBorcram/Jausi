@@ -4,7 +4,7 @@ import { joinQuantity, splitQuantity } from "./quantity";
 // #241 step 2: the API stores one free text per ingredient (quantity, max 50 characters).
 // The edit row has an amount field and a unit field; they map to that text as
 // "<amount> <unit>". The amount is the leading number (also 1,5 / 1.5 / 1/2 / 2-3 / 1 1/2),
-// everything after it is the unit.
+// everything after it is the unit; other text is the amount.
 
 describe("splitQuantity", () => {
   it.each([
@@ -22,12 +22,20 @@ describe("splitQuantity", () => {
     expect(splitQuantity(text)).toEqual({ amount, unit });
   });
 
-  it("text without a leading number goes completely into the unit field", () => {
-    expect(splitQuantity("etwas")).toEqual({ amount: "", unit: "etwas" });
-    expect(splitQuantity("nach Geschmack")).toEqual({
-      amount: "",
-      unit: "nach Geschmack",
+  it("text without a leading number goes completely into the amount field", () => {
+    expect(splitQuantity("etwas")).toEqual({ amount: "etwas", unit: "" });
+    expect(splitQuantity("etwas Salz")).toEqual({
+      amount: "etwas Salz",
+      unit: "",
     });
+    expect(splitQuantity("nach Geschmack")).toEqual({
+      amount: "nach Geschmack",
+      unit: "",
+    });
+  });
+
+  it("a unicode fraction is the amount", () => {
+    expect(splitQuantity("½ TL")).toEqual({ amount: "½", unit: "TL" });
   });
 
   it("null and blank give two empty fields", () => {
@@ -44,7 +52,8 @@ describe("joinQuantity", () => {
 
   it("one part alone stays as it is", () => {
     expect(joinQuantity("250", "")).toBe("250");
-    expect(joinQuantity("", "etwas")).toBe("etwas");
+    expect(joinQuantity("etwas", "")).toBe("etwas");
+    expect(joinQuantity("", "Messerspitze")).toBe("Messerspitze");
   });
 
   it("both empty means no quantity (null)", () => {

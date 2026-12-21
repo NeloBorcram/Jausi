@@ -1,0 +1,323 @@
+<script setup lang="ts">
+import { computed, onBeforeUnmount, ref, useId } from "vue";
+import { useI18n } from "vue-i18n";
+import AppIcon from "../../components/AppIcon.vue";
+import TrashIcon from "../../components/TrashIcon.vue";
+import { MAX_QUANTITY_LENGTH } from "../../recipes/quantity";
+import { openPills } from "./openPills";
+
+/**
+ * One ingredient as a small card, shared by the recipe form and "Zutaten bearbeiten": name
+ * and remove button on top, below it the labelled fields Menge (2/5) and Einheit (3/5).
+ * Einheit is a free field with suggestion pills while it has the focus (combobox: arrow keys
+ * highlight a pill, Enter takes it). The API stores one text; the parents join the two fields.
+ */
+defineProps<{
+  ingredientId: number;
+  name: string;
+  amount: string;
+  unit: string;
+  /** Amount and unit together are too long. */
+  invalid?: boolean;
+}>();
+const emit = defineEmits<{
+  "update:amount": [value: string];
+  "update:unit": [value: string];
+  remove: [];
+}>();
+const { t } = useI18n();
+
+const UNITS = [
+  "g",
+  "kg",
+  "ml",
+  "l",
+  "piece",
+  "tbsp",
+  "tsp",
+  "pinch",
+  "pack",
+  "bunch",
+] as const;
+const pills = computed(() =>
+  UNITS.map((key) => ({ key, label: t(`recipes.units.${key}`) })),
+);
+
+const uid = useId();
+const pillsId = `${uid}-pills`;
+const pillId = (key: string) => `${uid}-pill-${key}`;
+const unitField = ref<HTMLInputElement | null>(null);
+const pillBox = ref<HTMLElement | null>(null);
+
+/**
+ * Pills show while the unit field or one of the pills has the focus; only one card at a time.
+ * They close a moment after the focus left, so a click on Save right below is not lost when
+ * the page moves up under the pointer.
+ */
+const open = computed(() => openPills.value === uid);
+let closing: ReturnType<typeof setTimeout> | undefined;
+function close(): void {
+  clearTimeout(closing);
+  if (openPills.value === uid) openPills.value = null;
+  active.value = -1;
+}
+onBeforeUnmount(close);
+/** Index of the pill highlighted with the arrow keys, -1 for none. */
+const active = ref(-1);
+
+function inGroup(el: EventTarget | null): boolean {
+  return (
+    el !== null &&
+    (el === unitField.value ||
+      (el instanceof Node && !!pillBox.value?.contains(el)))
+  );
+}
+function onFocusIn(event: FocusEvent): void {
+  clearTimeout(closing);
+  if (inGroup(event.target)) openPills.value = uid;
+  else close();
+}
+function onFocusOut(event: FocusEvent): void {
+  if (inGroup(event.relatedTarget)) return;
+  clearTimeout(closing);
+  closing = setTimeout(close, 250);
+}
+
+function choose(label: string): void {
+  emit("update:unit", label);
+}
+function onUnitKey(event: KeyboardEvent): void {
+  if (event.key === "Escape") {
+    if (open.value) event.preventDefault();
+    close();
+    return;
+  }
+  if (event.key === "Enter") {
+    event.preventDefault();
+    if (open.value && active.value >= 0)
+      choose(pills.value[active.value].label);
+    return;
+  }
+  if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+  event.preventDefault();
+  openPills.value = uid;
+  const step = event.key === "ArrowDown" ? 1 : -1;
+  const count = pills.value.length;
+  active.value = (active.value + step + count) % count;
+}
+const activeId = computed(() =>
+  open.value && active.value >= 0
+    ? pillId(pills.value[active.value].key)
+    : undefined,
+);
+</script>
+
+<template>
+  <li
+    class="ingredient-card recipe-ingredient-line"
+    @focusin="onFocusIn"
+    @focusout="onFocusOut"
+  >
+    <span :id="`name-${ingredientId}`" class="ic-name recipe-ingredient-name">{{
+      name
+    }}</span>
+    <div class="ic-fields">
+      <div class="ic-field">
+        <span class="ic-label" aria-hidden="true">{{
+          t("recipes.form.amount")
+        }}</span>
+        <label :for="`amount-${ingredientId}`" class="visually-hidden">{{
+          t("recipes.detail.amountFor", { name })
+        }}</label>
+        <input
+          :id="`amount-${ingredientId}`"
+          type="text"
+          inputmode="decimal"
+          autocomplete="off"
+          :maxlength="MAX_QUANTITY_LENGTH"
+          :value="amount"
+          :placeholder="t('recipes.form.amountPlaceholder')"
+          :aria-invalid="invalid ? 'true' : undefined"
+          @input="
+            emit('update:amount', ($event.target as HTMLInputElement).value)
+          "
+          @keydown.enter.prevent
+        />
+      </div>
+      <div class="ic-field ic-unit">
+        <span class="ic-label" aria-hidden="true">{{
+          t("recipes.form.unit")
+        }}</span>
+        <label :for="`unit-${ingredientId}`" class="visually-hidden">{{
+          t("recipes.detail.unitFor", { name })
+        }}</label>
+        <input
+          :id="`unit-${ingredientId}`"
+          ref="unitField"
+          type="text"
+          role="combobox"
+          autocomplete="off"
+          aria-autocomplete="none"
+          :aria-expanded="open"
+          :aria-controls="open ? pillsId : undefined"
+          :aria-activedescendant="activeId"
+          :maxlength="MAX_QUANTITY_LENGTH"
+          :value="unit"
+          :placeholder="t('recipes.form.unitPlaceholder')"
+          :aria-invalid="invalid ? 'true' : undefined"
+          @input="
+            emit('update:unit', ($event.target as HTMLInputElement).value)
+          "
+          @keydown="onUnitKey"
+        />
+        <AppIcon class="ic-chevron" name="chevron-down" :size="20" />
+      </div>
+    </div>
+    <div
+      v-if="open"
+      :id="pillsId"
+      ref="pillBox"
+      class="ic-pills"
+      role="group"
+      :aria-label="t('recipes.form.unitSuggestions')"
+    >
+      <!-- mousedown keeps the focus in the field, so the pills stay until one is chosen. -->
+      <button
+        v-for="(pill, index) in pills"
+        :id="pillId(pill.key)"
+        :key="pill.key"
+        type="button"
+        class="ic-pill"
+        :class="{ 'ic-pill-active': index === active }"
+        :aria-pressed="unit.trim() === pill.label ? 'true' : 'false'"
+        @mousedown.prevent
+        @click="choose(pill.label)"
+      >
+        {{ pill.label }}
+      </button>
+    </div>
+    <button
+      type="button"
+      class="ic-remove"
+      :aria-label="t('recipes.form.remove', { name })"
+      @click="emit('remove')"
+    >
+      <TrashIcon />
+    </button>
+  </li>
+</template>
+
+<style scoped>
+/* A small card: name and remove button on top, fields below, pills under the fields. */
+.ingredient-card {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px;
+  grid-template-areas:
+    "name remove"
+    "fields fields"
+    "pills pills";
+  column-gap: var(--space-2);
+  row-gap: 10px;
+  align-items: center;
+  margin: 0 0 var(--space-2);
+  padding: 14px 16px 16px;
+  border: 1px solid #e3d9ee;
+  border-radius: 14px;
+  background: #fff;
+  list-style: none;
+}
+.ic-name {
+  grid-area: name;
+  min-width: 0;
+  color: var(--violet-dark);
+  font-size: 1.125rem;
+  font-weight: 800;
+  line-height: 1.25;
+  hyphens: auto;
+  overflow-wrap: break-word;
+}
+.ic-remove {
+  grid-area: remove;
+  display: grid;
+  place-items: center;
+  align-self: start;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid #dccdea;
+  border-radius: 12px;
+  background: #efe7f6;
+  color: #6b5a7d;
+}
+.ic-fields {
+  grid-area: fields;
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  gap: 12px;
+}
+.ic-field {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.ic-label {
+  color: #5d5462;
+  font-size: 0.8125rem;
+  font-weight: 800;
+}
+.ic-field input {
+  min-width: 0;
+  min-height: 48px;
+  margin: 0;
+  border-radius: 12px;
+}
+.ic-unit input {
+  padding-right: 36px;
+}
+.ic-chevron {
+  position: absolute;
+  right: 12px;
+  bottom: 14px;
+  color: var(--violet);
+  pointer-events: none;
+}
+.ic-pills {
+  grid-area: pills;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ic-pill {
+  min-width: 44px;
+  min-height: 40px;
+  margin: 0;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: #efe7f6;
+  color: var(--violet-dark);
+  font-weight: 800;
+}
+.ic-pill[aria-pressed="true"] {
+  background: var(--violet);
+  color: #fff;
+}
+.ic-pill:hover:not([aria-pressed="true"]) {
+  background: #e4d8ef;
+  color: var(--violet-dark);
+}
+.ic-pill-active {
+  outline: 3px solid var(--violet);
+  outline-offset: 2px;
+}
+/* Large text on a narrow card (em of the card's own text): amount and unit stack. */
+@container (max-width: 12em) {
+  .ic-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+</style>
