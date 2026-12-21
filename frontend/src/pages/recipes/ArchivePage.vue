@@ -129,7 +129,7 @@ function ingredientCountText(item: Item): string {
     v-else
     v-model="search"
     class="archive-bar"
-    variant="rezepte"
+    variant="recipes"
     :placeholder="t('recipes.archive.searchPlaceholder')"
     :action-label="t('recipes.archive.create')"
     :short-label="t('recipes.archive.createShort')"

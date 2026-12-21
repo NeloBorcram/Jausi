@@ -121,7 +121,7 @@ async function undoAndFocus(item: PantryItem): Promise<void> {
   <ActionBar
     v-show="!writesBlocked"
     class="pantry-bar"
-    variant="vorrat"
+    variant="pantry"
     model-value=""
     :placeholder="t('pantry.add')"
     :action-label="t('pantry.addButton')"
