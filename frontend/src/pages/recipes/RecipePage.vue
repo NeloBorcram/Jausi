@@ -362,8 +362,10 @@ async function remove(): Promise<void> {
 /* Cards for ingredients and preparation. */
 .card {
   container-type: inline-size;
+  position: relative;
   margin: var(--space-3) 0;
-  padding: var(--space-2) 20px var(--space-3);
+  /* The pencil tile sits 16 px from the top and the right edge (border included). */
+  padding: 15px 20px var(--space-3);
   border: 1px solid var(--border);
   border-radius: 16px;
   background: #fff;
@@ -387,7 +389,13 @@ async function remove(): Promise<void> {
   align-items: center;
   gap: var(--space-2);
   min-height: 44px;
+  /* Below the 44 px tile there is room before a line or the content follows. */
+  margin-bottom: 10px;
   color: var(--violet-dark);
+}
+/* Room for the pencil tile, which is placed at the corner of the card. */
+.card-head:has(.ghost-edit) {
+  padding-right: 50px;
 }
 /* The title never breaks inside the word; the button moves below it when both do not fit. */
 .card-head h2 {
@@ -409,13 +417,16 @@ async function remove(): Promise<void> {
 }
 /* Icon button: pencil on a soft violet tile, 44 x 44, named by its aria-label. */
 .ghost-edit {
+  position: absolute;
+  top: 15px;
+  right: 15px;
   display: inline-grid;
   flex: none;
   place-items: center;
   width: 44px;
   height: 44px;
   min-height: 44px;
-  margin: 0 0 0 auto;
+  margin: 0;
   padding: 0;
   border: 1px solid #e4d8ef;
   border-radius: 12px;
@@ -563,6 +574,14 @@ async function remove(): Promise<void> {
 /* Large text on a narrow card (container width in em of the card's own text size, so it
    follows the text size): stack the quantity below the name, smaller head title. */
 @container (max-width: 12em) {
+  /* The nowrap title cannot make room: the pencil tile moves below it, at the right. */
+  .card-head:has(.ghost-edit) {
+    padding-right: 0;
+  }
+  .ghost-edit {
+    position: static;
+    margin-left: auto;
+  }
   .ingredients,
   .ingredients li {
     grid-template-columns: minmax(0, 1fr) auto;

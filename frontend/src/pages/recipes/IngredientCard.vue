@@ -55,6 +55,7 @@ const pillBox = ref<HTMLElement | null>(null);
  * the page moves up under the pointer.
  */
 const open = computed(() => openPills.value === uid);
+const anyOpen = computed(() => openPills.value !== null);
 let closing: ReturnType<typeof setTimeout> | undefined;
 function close(): void {
   clearTimeout(closing);
@@ -167,7 +168,7 @@ const activeId = computed(() =>
               autocomplete="off"
               aria-autocomplete="none"
               :aria-expanded="open"
-              :aria-controls="open ? pillsId : undefined"
+              :aria-controls="pillsId"
               :aria-activedescendant="activeId"
               :maxlength="MAX_QUANTITY_LENGTH"
               :value="unit"
@@ -182,28 +183,35 @@ const activeId = computed(() =>
           </div>
         </div>
         <div
-          v-if="open"
-          :id="pillsId"
-          ref="pillBox"
-          class="ic-pills"
-          role="group"
-          :aria-label="t('recipes.form.unitSuggestions')"
+          class="ic-pills-wrap"
+          :class="{
+            'ic-pills-open': open,
+            'ic-pills-instant': !open && anyOpen,
+          }"
         >
-          <!-- mousedown keeps the focus in the field, so the pills stay until one is chosen. -->
-          <button
-            v-for="(pill, index) in pills"
-            :id="pillId(pill.key)"
-            :key="pill.key"
-            type="button"
-            class="ic-pill"
-            tabindex="-1"
-            :class="{ 'ic-pill-active': index === active }"
-            :aria-pressed="unit.trim() === pill.label ? 'true' : 'false'"
-            @mousedown.prevent
-            @click="choose(pill.label)"
+          <div
+            :id="pillsId"
+            ref="pillBox"
+            class="ic-pills"
+            role="group"
+            :aria-label="t('recipes.form.unitSuggestions')"
           >
-            {{ pill.label }}
-          </button>
+            <!-- mousedown keeps the focus in the field, so the pills stay until one is chosen. -->
+            <button
+              v-for="(pill, index) in pills"
+              :id="pillId(pill.key)"
+              :key="pill.key"
+              type="button"
+              class="ic-pill"
+              tabindex="-1"
+              :class="{ 'ic-pill-active': index === active }"
+              :aria-pressed="unit.trim() === pill.label ? 'true' : 'false'"
+              @mousedown.prevent
+              @click="choose(pill.label)"
+            >
+              {{ pill.label }}
+            </button>
+          </div>
         </div>
         <button
           type="button"
@@ -238,7 +246,7 @@ const activeId = computed(() =>
     "fields fields"
     "pills pills";
   column-gap: var(--space-2);
-  row-gap: 10px;
+  row-gap: 0;
   align-items: center;
   padding: 14px 12px 16px;
 }
@@ -269,6 +277,7 @@ const activeId = computed(() =>
 }
 .ic-fields {
   grid-area: fields;
+  margin-top: 10px;
   display: grid;
   grid-template-columns: 2fr 3fr;
   gap: 12px;
@@ -301,11 +310,48 @@ const activeId = computed(() =>
   color: var(--violet);
   pointer-events: none;
 }
-.ic-pills {
+/* Pills fade and grow in (150-200 ms); hidden ones are neither focusable nor clickable. */
+.ic-pills-wrap {
   grid-area: pills;
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    grid-template-rows 180ms ease,
+    opacity 180ms ease,
+    visibility 0s linear 180ms;
+}
+.ic-pills-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+  transition:
+    grid-template-rows 180ms ease,
+    opacity 180ms ease,
+    visibility 0s;
+}
+/* Another card opened its pills: this one closes at once, so only one list is ever shown. */
+.ic-pills-instant {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ic-pills-wrap,
+  .ic-pills-open {
+    transition: none;
+  }
+}
+.ic-pills {
+  min-height: 0;
+  overflow: hidden;
+  /* Room for the focus ring of a pill inside the clipped box. */
+  margin-inline: -6px;
+}
+.ic-pills-in {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+  padding: 10px 6px 6px;
 }
 .ic-pill {
   min-width: 44px;

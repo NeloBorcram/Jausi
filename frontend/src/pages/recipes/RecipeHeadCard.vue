@@ -266,7 +266,7 @@ defineExpose({ focusEdit: () => editButton.value?.focus() });
   position: relative;
   margin: var(--space-3) 0;
   /* Same side padding and border as the cards below, so the pencil buttons line up. */
-  padding: 18px 20px var(--space-3);
+  padding: 15px 20px var(--space-3);
   border: 1px solid transparent;
   border-radius: 16px;
   background: linear-gradient(135deg, var(--violet), var(--violet-light));
@@ -318,7 +318,12 @@ defineExpose({ focusEdit: () => editButton.value?.focus() });
 .head-top {
   display: flex;
   gap: var(--space-2);
-  align-items: flex-start;
+  align-items: center;
+  min-height: 44px;
+}
+/* Room for the pencil tile, which is placed 16 px from the top and right edge of the card. */
+.head-top:has(.head-edit) {
+  padding-right: 50px;
 }
 .head-top h1 {
   flex: 1;
@@ -327,6 +332,9 @@ defineExpose({ focusEdit: () => editButton.value?.focus() });
 }
 /* Icon button on the violet card: 44 x 44, pencil in white, named by its aria-label. */
 .head-edit {
+  position: absolute;
+  top: 15px;
+  right: 15px;
   display: grid;
   flex: none;
   place-items: center;
