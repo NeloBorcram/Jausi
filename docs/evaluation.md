@@ -186,7 +186,11 @@ Wir konnten das nur bemerken, weil wir das Produkt kennen; bei Sicherheit, Vertr
 
 ## 8 Mensch und AI
 
-Bewertung und Reflexion in diesem Dokument stammen von uns; die AI half nur beim Strukturieren und Formulieren. Daraus folgt, wer was übernimmt.
+Bewertung und Reflexion in diesem Dokument stammen von uns; die AI half nur beim Strukturieren und Formulieren.
+
+**Intensität der AI-Nutzung:** Der Code in `main` wurde nahezu vollständig von AI erzeugt (Vibe-Coding); von Hand geschriebener Code ist minimal bis nicht vorhanden [Schätzung]. Wir lasen den Code aber immer wieder, um ihn zu verstehen, und entschieden, prüften und korrigierten gezielt (Interaktionen 3 und 4). Teile der Hosting-Konfiguration entstanden von Hand auf einem separaten Branch und sind nicht in `main`.
+
+Daraus folgt, wer was übernimmt.
 
 | AI unterstützt gut | Mensch nötig |
 | --- | --- |
