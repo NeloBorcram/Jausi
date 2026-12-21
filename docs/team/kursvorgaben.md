@@ -10,7 +10,7 @@ Termine laut Kursplan; Phase 4 laut Roger.
 | [2 – Architecture & Design](#phase-2--architecture--design) | 09.11.2026 | ✅ am 13.11.2026 | Deliverables vorhanden; Teamentscheidungen am 02.12.2026 getroffen (ADR-0002 bis ADR-0005) |
 | [3 – AI-assisted/driven Implementation](#phase-3--ai-assisteddriven-implementation) | 23.11.2026 | ✅ am 23.11.2026, am 02.12.2026 mit Moodle abgeglichen | alle Must-Stories gemergt; offen: echte Angaben in den Rechtstexten ([#36](https://github.com/NeloBorcram/Jausi/issues/36)), Azure-Deployment ([#27](https://github.com/NeloBorcram/Jausi/issues/27)) |
 | [4 – Quality Assurance & Testing](#phase-4--quality-assurance--testing) | 21.12.2026 | ✅ 11.12.2026 (Roger), mit Moodle abgeglichen | Tests und Review dokumentiert; offen: Gerätetest |
-| [5 – Evaluation & Reflection](#phase-5--evaluation--reflection) | 21.12.2026 | ⏳ noch nicht veröffentlicht | – |
+| [5 – Evaluation & Reflection](#phase-5--evaluation--reflection) | 21.12.2026 | ✅ mit Moodle abgeglichen | Entwurf von docs/evaluation.md liegt als PR vor; Bewertung durch das Team offen |
 
 ## Beurteilung
 
@@ -94,4 +94,16 @@ Systematische Tests verlangt der Kurs erst in Phase 4; AGENTS.md gilt trotzdem.
 
 ## Phase 5 – Evaluation & Reflection
 
-Noch nicht veröffentlicht; wird nach Moodle ergänzt.
+Ziel: Mehrwert und Grenzen von AI im Software Engineering beurteilen.
+
+| Abgabe | verlangt | wo im Repo / Stand |
+| --- | --- | --- |
+| `docs/evaluation.md` | Tools und Modelle je Phase, mind. drei Interaktionen, Vergleich, Zeit und Qualität, Risiken, Lessons Learned | [evaluation.md](../evaluation.md) |
+| Präsentation, Live-Demo | Umfang mit Anforderungen vergleichen | Demo-Ablauf in [mvp.md](../mvp.md) |
+
+- Je Interaktion: Context, Tool und Modell, Prompt, Result, Evaluation, Human Intervention, Lessons Learned; mind. eine problematische; Auswahl begründet.
+- Alle Phasen bewertet: Zeit und Produktivität, Qualität, Wartbarkeit, Review- und Nachbearbeitungsaufwand, Kosten.
+- Geplanter und erreichter MVP-Umfang verglichen.
+- Belege und Messwerte; Subjektives von Gemessenem getrennt; Zeitersparnis begründet, Schätzungen gekennzeichnet; versteckte Kosten genannt.
+- Keine reine Erfolgsgeschichte; die Bewertung kommt von den Studierenden, AI-Selbsteinschätzung wird nicht ungeprüft übernommen.
+- Definition of Done: Live-Demo und Präsentation gehalten; das Team kann erklären, wann AI sinnvoll ist und wann nicht.
