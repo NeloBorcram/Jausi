@@ -57,7 +57,7 @@ Containersicht nach C4. **Modulregel:** Jedes Modul schreibt nur seine eigenen T
 | **Konto** | Registrieren, an- und abmelden, Konto löschen; liefert jeder Anfrage das angemeldete Konto | Konto (E-Mail-Adresse, Passwort-Hash), Sitzung | US-23, US-24, US-26, FR-16; später US-25, FR-17 |
 | **Zutatenkatalog** | Katalog, Vorschläge beim Tippen | Zutat, für alle gleich, vom Team gepflegt | US-13, FR-01; später US-14, US-15, US-17, US-18 |
 | **Vorrat** | Zutaten hinzufügen, anzeigen, entfernen; jede höchstens einmal | Vorratseintrag je Konto und Zutat | US-01–03, FR-02 |
-| **Rezepte** | Rezepte verwalten; Regeln für gültige Rezepte | Rezept, Rezeptzutat mit Menge als Freitext, je Konto | US-04–06, US-19, FR-03; später US-07, US-11, US-16 |
+| **Rezepte** | Rezepte verwalten; Regeln für gültige Rezepte | Rezept, Rezeptzutat mit Menge als Freitext, je Konto | US-04–06, US-07, US-19, FR-03; später US-11, US-16 |
 | **Matching** (in der Web-App) | Fehlende Zutaten je Rezept, Anzahl, Filter „vollständig passend“; online und offline gleich | keine eigenen | US-08, US-09, FR-05, NFR-05; später US-10 |
 | **Datenbank** | Daten speichern und sichern | alle oben genannten | FR-06, NFR-03, NFR-06 |
 
