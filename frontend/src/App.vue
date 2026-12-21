@@ -59,7 +59,8 @@ const back = computed(() => {
     return { to: { name: "account" }, name: t("nav.backAccountLabel") };
   return null;
 });
-const showBack = computed(() => showAccount.value && back.value !== null);
+// Also while the session is still loading, so the button is there for the first Tab press.
+const showBack = computed(() => showNav.value && back.value !== null);
 // Word mark in two colours; the name itself comes from i18n and stays one word.
 const mark = computed(() => {
   const name = t("app.name");
