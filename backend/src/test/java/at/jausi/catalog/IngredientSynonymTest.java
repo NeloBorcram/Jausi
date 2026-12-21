@@ -75,6 +75,30 @@ class IngredientSynonymTest {
     }
 
     @Test
+    void christmasIngredientsAreInTheCatalogInBothLanguages() {
+        ApiClient client = client();
+        Map<String, String> german =
+                Map.of(
+                        "Sternanis", "Sternanis",
+                        "Kardamom", "Kardamom",
+                        "Lebkuchengewürz", "Lebkuchengewürz",
+                        "Apfelsaft", "Apfelsaft",
+                        "Orangensaft", "Orangensaft",
+                        "Marzipan", "Marzipan",
+                        "Preiselbeeren", "Preiselbeeren",
+                        "Maroni", "Maroni",
+                        "Gans", "Gans");
+        german.forEach((search, name) -> {
+            JsonNode found = ok(client.get("/api/ingredients?search=" + search));
+            assertThat(found).as(search).isNotEmpty();
+            assertThat(found.get(0).path("name").asString()).as(search).isEqualTo(name);
+        });
+        assertThat(ok(client.get("/api/ingredients?search=Wasser")).findValuesAsString("name"))
+                .as("water is deliberately not in the catalog")
+                .doesNotContain("Wasser");
+    }
+
+    @Test
     void germanSynonymFindsTheCatalogIngredientWithItsCatalogName() {
         ApiClient client = client();
         Map<String, Long> examples =
