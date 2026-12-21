@@ -25,17 +25,17 @@ Menschen, die unkompliziert kochen möchten, allen voran Studierende, verlieren 
 - In einer Umfrage der Verbraucherzentrale NRW wünschte sich rund **ein Drittel** der Befragten Rezepte zur Resteverwertung ([Verbraucherzentrale NRW](https://www.verbraucherzentrale.nrw/pressemitteilungen/neue-umfrage-fortschritte-bei-vermeidung-von-lebensmittelabfaellen-111819)).
 - Laut einer Studie der ZHAW verschwenden **jüngere Menschen** mehr Lebensmittel als ältere ([ZHAW](https://www.zhaw.ch/de/medien/medienmitteilungen/detailansicht-medienmitteilung/event-news/frauen-ernaehren-sich-nachhaltiger-aeltere-verschwenden-weniger-nahrungsmittel/)).
 
-Zu Studierenden liegt keine Erhebung vor.
+Zu Studierenden fehlt eine Erhebung.
 
 ## Zielgruppe
 
-Alle Nutzer wollen drei Dinge wissen: **Was habe ich da? Was kann ich damit kochen? Was muss ich nachkaufen?** Drei fiktive [Personas](docs/personas.md):
+Nutzer wollen wissen: **Was habe ich da? Was kann ich damit kochen? Was muss ich nachkaufen?** Drei fiktive [Personas](docs/personas.md):
 
 | Persona | Motivation |
 | --- | --- |
-| 🎓 **Lena, 22, Studentin** (primär) | will schnell entscheiden, was es heute gibt, und nur das Nötigste kaufen |
-| 🌱 **Andrea, 38, berufstätig** | will vorhandene Lebensmittel aufbrauchen statt sie wegzuwerfen |
-| 🍳 **Jonas, 19, Lehrling** | kocht erst seit Kurzem und will sein kleines Repertoire nutzen |
+| 🎓 **Lena, 22, Studentin** (primär) | entscheidet schnell, kauft nur das Nötigste |
+| 🌱 **Andrea, 38, berufstätig** | will Vorhandenes aufbrauchen |
+| 🍳 **Jonas, 19, Lehrling** | kocht neu, nutzt sein kleines Repertoire |
 
 ## So funktioniert Jausi
 
@@ -95,7 +95,7 @@ Dann [localhost:8080](http://localhost:8080) öffnen. Mit Demo-Konto (erfundene 
 docker compose --profile demo up
 ```
 
-Demo-Login: `demo@jausi.invalid`, `demo-passwort-2026` (nur lokal). Stop: `docker compose down` (mit `--profile demo` auch den Demo-Dienst, `-v` setzt die Daten zurück). Port 8080 belegt? In `compose.yml` bei `app` links `8080` ändern.
+Demo-Login: `demo@jausi.invalid`, `demo-passwort-2026` (nur lokal). Stop: `docker compose down` (`--profile demo` räumt auch den Demo-Dienst auf, `-v` setzt Daten zurück). Port 8080 belegt? In `compose.yml` bei `app` `127.0.0.1:8080:8080` in `127.0.0.1:8081:8080` ändern (erste Zahl: Port am Rechner), dann localhost:8081 öffnen.
 
 ## Lokal starten
 
