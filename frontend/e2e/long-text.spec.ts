@@ -217,7 +217,7 @@ test.describe("recipe form at 320px", () => {
       .getByRole("textbox", { name: "Zubereitung", exact: true })
       .fill("Backen.");
     await page.getByRole("button", { name: "Speichern" }).click();
-    await page.getByRole("link", { name: "Bearbeiten" }).click();
+    await page.getByRole("link", { name: "Zutaten bearbeiten" }).click();
     await expect(page.getByLabel("Menge für Roggenmehl")).toBeVisible();
     expect.soft(await lineCount(name), "edit: lines of the name").toBe(1);
     await expectNoSideScroll(page, "recipe edit");

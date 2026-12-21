@@ -22,6 +22,10 @@ Testdaten stammen aus `data/test/`, das Matching nutzt `matching-cases.csv`.
 
 **Backend ohne isolierte Unit-Tests:** Seine Regeln stecken in Datenbank-Constraints und Sicherheitskonfiguration, die nur Tests über HTTP erreichen.
 
+### AI-erzeugte Tests und unabhängige Prüfung
+
+Claude Code erzeugte die Tests je Story aus den Akzeptanzkriterien, in einem eigenen Durchgang vor dem Code ([ai-usage.md](ai-usage.md)). So wiederholen sie keine Annahmen des Codes. Review und Audit liefen mit eigenem Kontext, teils mit zweitem Modell ([Gefundene Fehler](#gefundene-fehler)). Grenzen: [Fehlerhafte AI-Ergebnisse](#fehlerhafte-ai-ergebnisse).
+
 ### Tests ausführen
 
 ```bash
@@ -133,6 +137,12 @@ Abdeckung ersetzt nicht die Rückverfolgbarkeit.
 | Offline-Tests kippten nach 7 Tagen, CI rot | feste Testdaten | feste Uhr (#169) |
 | Falsche Navigation, Tests grün | Tests prüfen nur Formuliertes | [Mensch prüft die App](ai-usage.md) |
 | Falsche Hosting-Aussagen | veraltetes Wissen | [Quellen geprüft](hosting.md#kritische-prüfung-der-ai-empfehlungen) |
+
+## AI-Code-Review
+
+Systematischer Review von `main` nach den fünf Kurspunkten (Bugs, Fehlerbehandlung und Validierung, Sicherheit, Wartbarkeit, Komplexität und Duplikate): [ai-code-review.md](ai-code-review.md).
+Jeder Fund ist nachgeprüft und als echt (11), falsch (9) oder irrelevant (7) bewertet; die Folge steht je Fund in der Tabelle.
+Die AI-Fehlbefunde sind ausdrücklich aufgeführt.
 
 ## Bewertete offene Befunde
 

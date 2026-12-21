@@ -213,7 +213,7 @@ async function openChangedEditForm(page: Page): Promise<string> {
   await expect(
     page.getByRole("heading", { name: "Omelett", level: 1 }),
   ).toBeVisible();
-  await page.getByRole("link", { name: "Bearbeiten" }).click();
+  await page.getByRole("link", { name: "Zutaten bearbeiten" }).click();
   await expect(page).toHaveURL(/\/recipes\/\d+\/edit$/);
   await page.getByLabel("Name", { exact: true }).fill("Bauernomelett");
   return email;

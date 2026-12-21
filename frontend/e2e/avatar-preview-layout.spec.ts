@@ -399,7 +399,7 @@ test.describe("200 % text", () => {
 
 test.describe("avatar sizes elsewhere", () => {
   for (const width of [320, 1280]) {
-    test(`account head 88 px, menu head 40 px, header circle 44 px at ${width} px`, async ({
+    test(`account head 104 px, menu head 40 px, header circle 44 px at ${width} px`, async ({
       page,
     }) => {
       await page.setViewportSize({ width, height: 900 });
@@ -413,10 +413,12 @@ test.describe("avatar sizes elsewhere", () => {
       await expect(headImg).toBeVisible();
       for (const el of [head, headImg]) {
         const b = (await el.boundingBox())!;
-        expect.soft(b.width, "account head width").toBeGreaterThanOrEqual(80);
-        expect.soft(b.width, "account head width").toBeLessThanOrEqual(96);
-        expect.soft(b.height, "account head height").toBeGreaterThanOrEqual(80);
-        expect.soft(b.height, "account head height").toBeLessThanOrEqual(96);
+        expect.soft(b.width, "account head width").toBeGreaterThanOrEqual(100);
+        expect.soft(b.width, "account head width").toBeLessThanOrEqual(108);
+        expect
+          .soft(b.height, "account head height")
+          .toBeGreaterThanOrEqual(100);
+        expect.soft(b.height, "account head height").toBeLessThanOrEqual(108);
       }
       const button = page
         .getByRole("banner")

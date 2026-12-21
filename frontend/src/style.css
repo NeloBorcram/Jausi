@@ -1,6 +1,15 @@
 :root {
   --violet: #6b4c9a;
   --violet-dark: #4a3270;
+  /* Light end of the recipe head gradient (#241). */
+  --violet-light: #7d5aae;
+  /* Recipe page (#241): status pills, missing rows, figure medallion. */
+  --ok-text: #2f5409;
+  --ok-pill-bg: #e6f6d4;
+  --missing-text: #8a3d00;
+  --missing-pill-bg: #fde6cf;
+  --missing-row-bg: #fff4e8;
+  --medallion-bg: #fff6e3;
   --green: #88c13f;
   /* Green for text: #88c13f does not reach AA contrast on the light background. */
   --green-text: #3f6b12;

@@ -29,7 +29,7 @@ async function openCreateForm(page: Page): Promise<string> {
 async function openChangedEditForm(page: Page): Promise<string> {
   await openCreateForm(page);
   await page.getByRole("button", { name: "Speichern" }).click();
-  await page.getByRole("link", { name: "Bearbeiten" }).click();
+  await page.getByRole("link", { name: "Zutaten bearbeiten" }).click();
   await expect(page).toHaveURL(/\/recipes\/\d+\/edit$/);
   await page.getByLabel("Name", { exact: true }).fill("Bauernomelett");
   return "Bauernomelett";

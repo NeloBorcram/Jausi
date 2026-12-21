@@ -29,7 +29,7 @@ test("the remove button shares its line with the name or the quantity", async ({
     .getByRole("textbox", { name: "Zubereitung", exact: true })
     .fill("Backen.");
   await page.getByRole("button", { name: "Speichern" }).click();
-  await page.getByRole("link", { name: "Bearbeiten" }).click();
+  await page.getByRole("link", { name: "Zutaten bearbeiten" }).click();
   await expect(page).toHaveURL(/\/edit$/);
 
   for (const name of NAMES) {

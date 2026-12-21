@@ -8,8 +8,8 @@ import { addIngredient, register, uniqueEmail } from "./helpers";
  *   corner radius of at least 8 px and are at least 44 px high.
  * - "Konto löschen" has the same text and border colour (error red) as "Löschen" on the
  *   recipe page, with AA contrast against its own background.
- * - Recipe page: an ingredient without quantity shows no "–" and its name starts at the left
- *   of the row (no empty quantity column); with a quantity, the quantity stands before the name.
+ * - Recipe page: an ingredient without quantity shows no "–"; the quantity column is fixed (rs2 mockup), so
+ *   its name lines up with the names of rows that have a quantity, which stand after the quantity.
  */
 
 /** Registers, adds Reis to the pantry and creates a recipe: Reis without, Ei with quantity. */
@@ -54,39 +54,6 @@ async function expectRoundButton(target: Locator, label: string) {
   expect.soft(box.height, `${label}: height`).toBeGreaterThanOrEqual(44);
 }
 
-type Colors = { color: string; border: string; background: string };
-
-async function colors(target: Locator): Promise<Colors> {
-  return target.evaluate((el) => {
-    const s = getComputedStyle(el);
-    let background = s.backgroundColor;
-    for (
-      let a: Element | null = el;
-      a && background === "rgba(0, 0, 0, 0)";
-      a = a.parentElement
-    ) {
-      background = getComputedStyle(a).backgroundColor;
-    }
-    return { color: s.color, border: s.borderTopColor, background };
-  });
-}
-
-function luminance(rgb: string): number {
-  const [r, g, b] = rgb
-    .match(/[\d.]+/g)!
-    .slice(0, 3)
-    .map((v) => {
-      const c = Number(v) / 255;
-      return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-    });
-  return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
-}
-
-function contrast(a: string, b: string): number {
-  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
-  return (hi! + 0.05) / (lo! + 0.05);
-}
-
 for (const width of [360, 1280]) {
   test.describe(`at ${width} px`, () => {
     test.use({ viewport: { width, height: 800 } });
@@ -95,7 +62,7 @@ for (const width of [360, 1280]) {
       const recipe = await prepare(page);
       await page.goto(recipe);
       await expectRoundButton(
-        page.getByRole("link", { name: "Bearbeiten" }),
+        page.getByRole("link", { name: "Zutaten bearbeiten" }),
         "Bearbeiten",
       );
       await expectRoundButton(
@@ -107,35 +74,11 @@ for (const width of [360, 1280]) {
         page.getByRole("link", { name: "Rezept anlegen" }),
         "+ Rezept anlegen",
       );
-      await page.goto("/account");
-      await expectRoundButton(
-        page.getByRole("button", { name: "Abmelden" }),
-        "Abmelden",
-      );
-      await expectRoundButton(
-        page.getByRole("button", { name: "Konto löschen" }),
-        "Konto löschen",
-      );
+      // "Abmelden" and "Konto löschen" are rows with an icon tile since the account page
+      // redesign; account-page-redesign.spec.ts covers them.
     });
 
-    test("'Konto löschen' is error red like 'Löschen'", async ({ page }) => {
-      const recipe = await prepare(page);
-      await page.goto(recipe);
-      const reference = await colors(
-        page.getByRole("button", { name: "Löschen", exact: true }),
-      );
-      await page.goto("/account");
-      const own = await colors(
-        page.getByRole("button", { name: "Konto löschen" }),
-      );
-      expect.soft(own.color, "text colour").toBe(reference.color);
-      expect.soft(own.border, "border colour").toBe(reference.color);
-      expect
-        .soft(contrast(own.color, own.background), "text contrast (AA)")
-        .toBeGreaterThanOrEqual(4.5);
-    });
-
-    test("ingredient list: no dash, no empty quantity column", async ({
+    test("ingredient list: no dash, fixed quantity column", async ({
       page,
     }) => {
       const recipe = await prepare(page);
@@ -145,18 +88,6 @@ for (const width of [360, 1280]) {
 
       const plain = rows.filter({ hasText: "Reis" });
       await expect(plain).not.toContainText("–");
-      const start = await plain.evaluate((li) => {
-        const name = li.querySelector(".ingredient-name")!;
-        const range = document.createRange();
-        range.selectNodeContents(name);
-        return (
-          range.getBoundingClientRect().left - li.getBoundingClientRect().left
-        );
-      });
-      expect(start, "name starts at the left of the row").toBeLessThanOrEqual(
-        4,
-      );
-
       const withQuantity = rows.filter({
         has: page.getByText("Ei", { exact: true }),
       });
@@ -177,6 +108,16 @@ for (const width of [360, 1280]) {
           sameLine: Math.abs(q.top - name.top) < 4,
         };
       });
+      const nameLeft = (row: Locator) =>
+        row.evaluate((li) => {
+          const range = document.createRange();
+          range.selectNodeContents(li.querySelector(".ingredient-name")!);
+          return range.getBoundingClientRect().left;
+        });
+      expect(
+        await nameLeft(plain),
+        "names line up in the fixed quantity column",
+      ).toBeCloseTo(await nameLeft(withQuantity), 0);
       expect(order.sameLine, "quantity on the line of the name").toBe(true);
       expect(
         order.quantityRight,

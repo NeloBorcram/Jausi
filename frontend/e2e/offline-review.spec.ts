@@ -125,7 +125,7 @@ for (const [width, height] of [
       const save = page.getByRole("button", { name: "Speichern" });
       if (mode === "edit") {
         await save.click();
-        await page.getByRole("link", { name: "Bearbeiten" }).click();
+        await page.getByRole("link", { name: "Zutaten bearbeiten" }).click();
         await page
           .getByRole("textbox", { name: "Zubereitung", exact: true })
           .fill("Lange kochen.");
