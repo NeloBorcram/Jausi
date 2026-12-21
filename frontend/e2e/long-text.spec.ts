@@ -115,7 +115,7 @@ for (const viewport of [SMALL, PHONE]) {
       expect.soft(await lineCount(link), "lines of 'Pfannkuchen'").toBe(1);
     });
 
-    test("200 % text size: the recipe edit form fits and keeps the ingredient name whole", async ({
+    test("200 % text size: the recipe edit form fits, the ingredient name stays at least 15 px and inside its card", async ({
       page,
     }) => {
       await register(page, uniqueEmail());
@@ -126,7 +126,24 @@ for (const viewport of [SMALL, PHONE]) {
       await expect(name).toBeVisible();
       await doubleTextSize(page);
       await expectNoSideScroll(page, "recipe edit");
-      expect.soft(await lineCount(name), "lines of 'Roggenmehl'").toBe(1);
+      // UX decision: the name keeps its size (>= 15 px) and may break inside the word only as
+      // an emergency brake (1 to 2 lines); it must not overflow its card.
+      const lines = await lineCount(name);
+      expect.soft(lines, "lines of 'Roggenmehl'").toBeGreaterThanOrEqual(1);
+      expect.soft(lines, "lines of 'Roggenmehl'").toBeLessThanOrEqual(2);
+      const size = await name.evaluate((el) =>
+        parseFloat(getComputedStyle(el).fontSize),
+      );
+      expect.soft(size, "font size of the name").toBeGreaterThanOrEqual(15);
+      const fits = await name.evaluate((el) => {
+        const card = el.closest("li");
+        if (!card) return false;
+        return (
+          el.getBoundingClientRect().right <=
+          card.getBoundingClientRect().right + 0.5
+        );
+      });
+      expect.soft(fits, "name inside its card").toBe(true);
     });
   });
 }
