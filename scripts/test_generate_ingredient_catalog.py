@@ -24,6 +24,9 @@ SCRIPT = ROOT / "scripts" / "generate-ingredient-catalog.py"
 SEED = ROOT / "data" / "seed" / "ingredients.csv"
 MIGRATIONS = ROOT / "backend" / "src" / "main" / "resources" / "db" / "migration"
 FIXED = ["V2__ingredient_catalog.sql", "V202612111200__ingredient_name_en.sql"]
+CHRISTMAS = "V202612211200__ingredient_christmas.sql"
+CHRISTMAS_NAMES = ["Sternanis", "Kardamom", "Lebkuchengewürz", "Apfelsaft", "Orangensaft", "Marzipan",
+                   "Preiselbeeren", "Maroni", "Gans"]
 EXAMPLES = {
     "Kartoffeln": "Erdäpfel",
     "Paradeiser": "Tomate",
@@ -116,6 +119,24 @@ class SeedFormatTest(unittest.TestCase):
 
 
 class GeneratorTest(unittest.TestCase):
+    def test_seed_contains_the_christmas_ingredients_after_the_first_218(self) -> None:
+        by_name = {row["name"]: int(row["id"]) for row in read_seed()}
+        for name in CHRISTMAS_NAMES:
+            self.assertGreater(by_name[name], 218, name)
+        self.assertNotIn("Wasser", by_name)
+
+    def test_christmas_migration_is_up_to_date_and_holds_only_new_ingredients(self) -> None:
+        run = GeneratorRun()
+        try:
+            self.assertEqual(run.result.returncode, 0, run.result.stderr)
+            self.assertEqual((run.migrations / CHRISTMAS).read_bytes(), (MIGRATIONS / CHRISTMAS).read_bytes())
+            sql = (MIGRATIONS / CHRISTMAS).read_text(encoding="utf-8")
+            for name in CHRISTMAS_NAMES:
+                self.assertIn(f"'{name}'", sql)
+            self.assertNotIn("'Tomate'", sql)
+        finally:
+            run.close()
+
     def test_generator_writes_a_synonym_migration_and_keeps_applied_migrations(self) -> None:
         run = GeneratorRun()
         try:
