@@ -62,6 +62,8 @@ async function expectClear(
         document.documentElement.style.fontSize = "200%";
       });
     await ready();
+    // Picking and applying scroll the page; measure the page start against the fixed button.
+    await page.evaluate(() => window.scrollTo(0, 0));
     const back = headerBack(page, target);
     await expect(back, where).toBeVisible();
     const b = (await back.boundingBox())!;
