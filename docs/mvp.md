@@ -69,14 +69,14 @@ Deckt AF-1 bis AF-3 und AF-6 ab.
 
 ## Geplante spätere Produktabnahme
 
-Offen: US-31 AK 3, [Gerätetest](team/geraetetest.md), Review, Teambestätigung, Testbefehle.
+Offen: US-31 AK 3, [Gerätetest](team/geraetetest.md), Review, Teambestätigung.
 
 - [ ] Alle Must-Stories erfüllen ihre Akzeptanzkriterien.
 - [ ] Nichtfunktionale Must-Anforderungen sind geprüft; Ergebnisse und Testgerät dokumentiert.
 - [x] Matching-Tests decken vollständige, teilweise und fehlende Übereinstimmung sowie leeren Vorrat ab (`matching.test.ts`).
 - [ ] Ein anderes Teammitglied hat die Umsetzung geprüft.
 - [ ] Die gepflegten Dokumente sind aktuell; bekannte Einschränkungen sind dokumentiert.
-- [ ] Installation, Start und Tests sind im README nachvollziehbar beschrieben.
+- [x] Installation, Start und Tests sind im README beschrieben.
 
 ## Entscheidungen der Teamprüfung
 

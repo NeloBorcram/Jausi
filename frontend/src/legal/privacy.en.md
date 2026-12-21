@@ -32,7 +32,7 @@ So that you can read your pantry and recipes without a connection, Jausi stores 
 
 ## Where is the data stored?
 
-Jausi currently runs only locally for development and is not hosted. For operation, Microsoft Azure in the Germany West Central region in the EU is planned. In operation, the data is only transmitted encrypted (HTTPS).
+Jausi currently runs only locally for development and is not hosted; an Azure release is prepared but not active. For operation, Microsoft Azure in the Germany West Central region in the EU is planned. In operation, the data is only transmitted encrypted (HTTPS).
 
 ## Sharing
 

@@ -32,7 +32,7 @@ Damit du Vorrat und Rezepte auch ohne Verbindung lesen kannst, speichert Jausi e
 
 ## Wo liegen die Daten?
 
-Jausi läuft derzeit nur lokal zur Entwicklung und ist nicht gehostet. Für den Betrieb ist Microsoft Azure in der Region Germany West Central in der EU vorgesehen. Im Betrieb werden die Daten nur verschlüsselt (HTTPS) übertragen.
+Jausi läuft derzeit nur lokal zur Entwicklung und ist nicht gehostet; ein Azure-Release ist vorbereitet, aber nicht aktiv. Für den Betrieb ist Microsoft Azure in der Region Germany West Central in der EU vorgesehen. Im Betrieb werden die Daten nur verschlüsselt (HTTPS) übertragen.
 
 ## Weitergabe
 

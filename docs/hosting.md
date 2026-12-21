@@ -1,6 +1,6 @@
 # Hosting
 
-**Kurzfassung:** Jausi läuft auf Azure App Service, bezahlt mit dem Studierenden-Guthaben eines Teammitglieds. Die Azure-Quote ist derzeit 0; bis dahin wird lokal entwickelt (T7, [#16](https://github.com/NeloBorcram/Jausi/issues/16)). Mit AI erarbeitet, vom Team bestätigt ([T6](team/teamfragen.md#entschieden)).
+**Kurzfassung:** Jausi ist für Azure App Service geplant, bezahlt mit dem Studierenden-Guthaben eines Teammitglieds. Die Azure-Quote ist derzeit 0; Jausi ist nicht gehostet (T7, [#27](https://github.com/NeloBorcram/Jausi/issues/27)). Mit AI erarbeitet, vom Team bestätigt ([T6](team/teamfragen.md#entschieden)).
 
 ## Anforderungen
 
