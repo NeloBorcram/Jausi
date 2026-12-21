@@ -746,6 +746,13 @@ button:disabled {
   font-weight: 600;
   line-height: 1.4;
   text-align: left;
+  overflow-wrap: normal;
+}
+/* Emergency brake for very large text: words still wrap first, only a word wider than the
+   card is broken. */
+.auth-notice > span:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .auth-notice .auth-notice-tile {
   border-radius: 12px;
