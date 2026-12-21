@@ -2,6 +2,7 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 import {
   accountMenuButton,
   chooseLanguage,
+  headerBack,
   register,
   uniqueEmail,
 } from "./helpers";
@@ -82,9 +83,7 @@ test.describe("signed in: no footer", () => {
     await menu.getByRole("link", { name: "Impressum", exact: true }).click();
     await expect(page).toHaveURL(/\/imprint$/);
     await expect(page.getByRole("contentinfo")).toHaveCount(0);
-    const back = page
-      .getByRole("banner")
-      .getByRole("link", { name: /^Zurück/ });
+    const back = headerBack(page, "Konto");
     await expect(back).toBeVisible();
     await back.click();
     await expect(page).not.toHaveURL(/\/imprint$/);
