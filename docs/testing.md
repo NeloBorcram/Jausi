@@ -104,13 +104,13 @@ Zusätzliche Tests, die keiner Story gehören:
 
 ## Messwerte
 
-Momentaufnahme für Phase 4: `main` bei `20ae6f9`, 11.12.2026; E2E aus Lauf 48715493453.
+Stand: `main` bei `3c0f848`, 21.12.2026, App-CI-Lauf 50830516034 (E2E: Summe der Shards).
 
 | Suite | Tests | Zeilenabdeckung |
 | --- | --- | --- |
-| Frontend (Vitest) | 585 | 83,0 % |
-| Backend (JUnit, JaCoCo) | 274 | 94,5 % |
-| E2E (Playwright) | 431 | nicht gemessen |
+| Frontend (Vitest) | 910 | 81,5 % |
+| Backend (JUnit, JaCoCo) | 324 | nicht erfasst (Schwelle 80 % erfüllt) |
+| E2E (Playwright) | 1050 | nicht gemessen |
 
 Abdeckung ersetzt nicht die Rückverfolgbarkeit.
 
