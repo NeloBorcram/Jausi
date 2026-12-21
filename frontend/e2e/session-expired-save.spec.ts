@@ -12,6 +12,7 @@ import {
   PASSWORD,
   register,
   uniqueEmail,
+  openEditPage,
 } from "./helpers";
 
 // A save answered with 401 (session expired) keeps the user on the form with all input,
@@ -213,7 +214,7 @@ async function openChangedEditForm(page: Page): Promise<string> {
   await expect(
     page.getByRole("heading", { name: "Omelett", level: 1 }),
   ).toBeVisible();
-  await page.getByRole("link", { name: "Zutaten bearbeiten" }).click();
+  await openEditPage(page);
   await expect(page).toHaveURL(/\/recipes\/\d+\/edit$/);
   await page.getByLabel("Name", { exact: true }).fill("Bauernomelett");
   return email;

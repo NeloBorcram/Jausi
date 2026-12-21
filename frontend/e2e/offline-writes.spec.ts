@@ -7,6 +7,7 @@ import {
   PASSWORD,
   register,
   uniqueEmail,
+  openEditPage,
   mainNav,
 } from "./helpers";
 
@@ -272,7 +273,7 @@ test("editing a recipe: message and input stay, a retry saves", async ({
   page,
 }) => {
   await savedRecipe(page);
-  await page.getByRole("link", { name: "Zutaten bearbeiten" }).click();
+  await openEditPage(page);
   await page.getByLabel("Name", { exact: true }).fill("Reispfanne");
   const restore = await failWrites(page, "PUT", proxy(503));
 
@@ -359,7 +360,12 @@ for (const [label, failure] of [
     const handler = (route: Route) => failure(route);
     await page.route(/\/api\/recipes\/\d+$/, handler);
     const failed = page.waitForRequest(/\/api\/recipes\/\d+$/);
-    await page.getByRole("link", { name: "Zutaten bearbeiten" }).click();
+    // In the app, as the link on the page was: a fresh page load would only look again
+    // after the 30 s background check.
+    await page.evaluate((target) => {
+      history.pushState({}, "", target);
+      dispatchEvent(new PopStateEvent("popstate"));
+    }, `${path}/edit`);
     await failed;
     await expect(page).toHaveURL(`${path}/edit`);
     // Loads stay badge-only.

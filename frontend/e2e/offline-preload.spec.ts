@@ -5,6 +5,7 @@ import {
   PASSWORD,
   register,
   uniqueEmail,
+  openEditPage,
   xsrf,
   waitForServiceWorker,
 } from "./helpers";
@@ -194,7 +195,7 @@ test("#171: an edited recipe name is in the copy without reopening the archive",
   await prepareWithCopy(page, ["Tomatenreis"]);
 
   await page.getByRole("link", { name: "Tomatenreis" }).click();
-  await page.getByRole("link", { name: "Zutaten bearbeiten" }).click();
+  await openEditPage(page);
   await page
     .getByLabel("Name", { exact: true })
     .fill("Tomatenreis mit Kräutern");

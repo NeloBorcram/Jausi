@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { addIngredient, register, uniqueEmail } from "./helpers";
+import { addIngredient, register, uniqueEmail, openEditPage } from "./helpers";
 
 // The message about typed ingredient text quotes it; a long word in it must wrap instead
 // of widening the page (NFR-01, WCAG 1.4.4 and 1.4.10).
@@ -53,7 +53,7 @@ for (const { width, textSize } of [
         .getByRole("textbox", { name: "Zubereitung", exact: true })
         .fill("Kochen.");
       await page.getByRole("button", { name: "Speichern" }).click();
-      await page.getByRole("link", { name: "Zutaten bearbeiten" }).click();
+      await openEditPage(page);
 
       await expectMessageWraps(page, textSize);
     });

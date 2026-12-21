@@ -8,6 +8,7 @@ import {
   PASSWORD,
   register,
   uniqueEmail,
+  openEditPage,
   mainNav,
 } from "./helpers";
 
@@ -189,7 +190,7 @@ test("greyed-out save and delete buttons say why", async ({
     page.getByRole("heading", { name: "Reisgericht", level: 1 }),
   ).toBeVisible();
 
-  await page.getByRole("link", { name: "Zutaten bearbeiten" }).click();
+  await openEditPage(page);
   await expect(save).toBeEnabled();
   await context.setOffline(true);
   await expect(save).toBeDisabled();

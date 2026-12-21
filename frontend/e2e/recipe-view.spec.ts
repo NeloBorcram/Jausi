@@ -8,7 +8,7 @@ import {
 } from "./helpers";
 
 // Issue #241 step 1: the recipe page as three cards (head, ingredients, preparation).
-// Editing still leads to /recipes/:id/edit; deleting stays at the bottom.
+// Editing opens the section in place (step 2); deleting stays at the bottom.
 
 const MIN_TARGET_PX = 44;
 const STEPS = "Reis kochen.\n\n  Paprika schneiden.  \nAlles mischen.";
@@ -53,6 +53,18 @@ async function box(target: Locator) {
   return b!;
 }
 
+/** Edit buttons are quiet icon buttons: 44x44 px, pencil svg, named only by aria-label. */
+async function expectIconButton(edit: Locator): Promise<void> {
+  await expect(edit).toBeVisible();
+  const b = await box(edit);
+  expect(b.width, "icon button width").toBeGreaterThanOrEqual(MIN_TARGET_PX);
+  expect(b.height, "icon button height").toBeGreaterThanOrEqual(MIN_TARGET_PX);
+  expect(b.width, "icon button is square").toBeCloseTo(b.height, 0);
+  await expect(edit.locator("svg[aria-hidden='true']")).toHaveCount(1);
+  await expect(edit).toHaveText("");
+  await expect(edit).toHaveAttribute("aria-label", /(bearbeiten|Edit )/);
+}
+
 test("order: head card, ingredients, preparation, delete at the bottom", async ({
   page,
 }) => {
@@ -70,7 +82,7 @@ test("order: head card, ingredients, preparation, delete at the bottom", async (
   expect(preparation.y).toBeLessThan(remove.y);
 });
 
-test("head card: name white on a violet gradient, 16 px radius, status pill, decorative figure", async ({
+test("head card: name white on a violet gradient, 16 px radius, status pill, no mascot", async ({
   page,
 }) => {
   await prepare(page);
@@ -94,19 +106,8 @@ test("head card: name white on a violet gradient, 16 px radius, status pill, dec
   // No data for servings and minutes: no chips.
   await expect(head.getByText(/Portion|Min\./)).toHaveCount(0);
 
-  const figure = head.locator("img[alt='']");
-  await expect(figure).toHaveCount(1);
-  const f = await box(figure);
-  const h = await box(head);
-  expect(f.x + f.width / 2, "figure sits right").toBeGreaterThan(
-    h.x + h.width / 2,
-  );
-  expect(f.y, "figure at the top").toBeLessThan(h.y + h.height / 2);
-  const title = await box(head.getByRole("heading", { level: 1 }));
-  expect(
-    title.x + title.width,
-    "name does not run under the figure",
-  ).toBeLessThanOrEqual(f.x + 1);
+  // No mascot on the recipe page: the head card has no image at all.
+  await expect(head.locator("img, figure, .recipe-figure")).toHaveCount(0);
 });
 
 test("head card: everything at hand shows 'alles da', no missing pill", async ({
@@ -122,23 +123,18 @@ test("head card: everything at hand shows 'alles da', no missing pill", async ({
   await expect(rows(page).getByText("✓", { exact: true })).toHaveCount(1);
 });
 
-test("ingredients card: header with icon, title and ghost 'Bearbeiten', pill, rows", async ({
+test("ingredients card: header with icon, title and icon button, pill, rows", async ({
   page,
 }) => {
-  const path = await prepare(page);
+  await prepare(page);
   const card = page.getByRole("region", { name: "Zutaten" });
   await expect(card.locator("svg[aria-hidden='true']").first()).toBeVisible();
   await expect(
     card.getByText("2 Zutaten fehlen", { exact: true }),
   ).toBeVisible();
 
-  const edit = card.getByRole("link", { name: "Zutaten bearbeiten" });
-  await expect(edit).toHaveText("Bearbeiten");
-  expect((await box(edit)).height).toBeGreaterThanOrEqual(MIN_TARGET_PX);
-  // Ghost: no filled background.
-  expect(
-    await edit.evaluate((el) => getComputedStyle(el).backgroundColor),
-  ).toBe("rgba(0, 0, 0, 0)");
+  const edit = card.getByRole("button", { name: "Zutaten bearbeiten" });
+  await expectIconButton(edit);
   const title = await box(card.getByRole("heading", { name: "Zutaten" }));
   expect((await box(edit)).x, "edit right of the title").toBeGreaterThan(
     title.x + title.width,
@@ -186,14 +182,17 @@ test("ingredients card: header with icon, title and ghost 'Bearbeiten', pill, ro
   expect(await bg(ei), "missing row tinted").not.toBe("rgba(0, 0, 0, 0)");
   expect(await bg(reis), "present row plain").toBe("rgba(0, 0, 0, 0)");
 
+  // Editing opens the section in place, no navigation (#241 step 2).
+  const url = page.url();
   await edit.click();
-  await expect(page).toHaveURL(`${path}/edit`);
+  await expect(page).toHaveURL(url);
+  await expect(card.getByRole("button", { name: "Speichern" })).toBeVisible();
 });
 
 test("preparation card: numbered steps with round 32 px badges, trimmed, no empty steps", async ({
   page,
 }) => {
-  const path = await prepare(page);
+  await prepare(page);
   const card = page.getByRole("region", { name: "Zubereitung" });
   await expect(steps(page)).toHaveText([
     /Reis kochen\./,
@@ -211,11 +210,13 @@ test("preparation card: numbered steps with round 32 px badges, trimmed, no empt
       await badge.evaluate((el) => getComputedStyle(el).borderTopLeftRadius),
     ).toMatch(/^(50%|16px|999px|9999px)$/);
   }
-  const edit = card.getByRole("link", { name: "Zubereitung bearbeiten" });
-  await expect(edit).toHaveText("Bearbeiten");
-  expect((await box(edit)).height).toBeGreaterThanOrEqual(MIN_TARGET_PX);
+  const edit = card.getByRole("button", { name: "Zubereitung bearbeiten" });
+  await expectIconButton(edit);
+  // Editing opens the section in place, no navigation (#241 step 2).
+  const url = page.url();
   await edit.click();
-  await expect(page).toHaveURL(`${path}/edit`);
+  await expect(page).toHaveURL(url);
+  await expect(card.getByRole("button", { name: "Speichern" })).toBeVisible();
 });
 
 test("English: texts come from the language file", async ({ page }) => {
@@ -236,12 +237,9 @@ test("English: texts come from the language file", async ({ page }) => {
       .getByText("2 missing", { exact: true }),
   ).toBeVisible();
   await expect(page.getByText("missing", { exact: true })).toHaveCount(2);
-  await expect(page.getByRole("link", { name: "Edit ingredients" })).toHaveText(
-    "Edit",
-  );
-  await expect(page.getByRole("link", { name: "Edit preparation" })).toHaveText(
-    "Edit",
-  );
+  for (const name of ["Edit recipe", "Edit ingredients", "Edit preparation"]) {
+    await expectIconButton(page.getByRole("button", { name }));
+  }
 });
 
 for (const width of [320, 360, 390]) {
@@ -339,7 +337,7 @@ for (const [width, zoom] of [
     for (const name of ["Zutaten", "Zubereitung"]) {
       const card = page.getByRole("region", { name });
       const title = card.getByRole("heading", { name, level: 2 });
-      const edit = card.getByRole("link", { name: /bearbeiten/ });
+      const edit = card.getByRole("button", { name: /bearbeiten/ });
       const t = await box(title);
       const e = await box(edit);
       const lineHeight = await title.evaluate((el) =>
@@ -496,3 +494,156 @@ for (const [width, zoom] of [
     expect(scroll, "no side scroll").toBeLessThanOrEqual(client);
   });
 }
+
+// The head card keeps its edit button as an icon and shows no mascot at every width.
+for (const [width, zoom] of [
+  [1280, 1],
+  [360, 1],
+  [320, 1],
+  [320, 2],
+] as const) {
+  test(`head card at ${width}px, text ${zoom * 100} %: icon edit button, no mascot, no side scroll`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 740 });
+    await prepare(page);
+    await page.evaluate(
+      (percent) => {
+        document.documentElement.style.fontSize = percent;
+      },
+      `${zoom * 100}%`,
+    );
+    const head = page.locator("[data-testid='recipe-head']");
+    await expect(head.locator("img, figure, .recipe-figure")).toHaveCount(0);
+    const edit = head.getByRole("button", { name: "Rezept bearbeiten" });
+    await expectIconButton(edit);
+    const h = await box(head);
+    const e = await box(edit);
+    expect(e.x + e.width, "button inside head card").toBeLessThanOrEqual(
+      h.x + h.width + 1,
+    );
+    const title = await box(head.getByRole("heading", { level: 1 }));
+    const sideBySide = e.y < title.y + title.height;
+    if (sideBySide) {
+      expect(
+        title.x + title.width,
+        "title does not run under the button",
+      ).toBeLessThanOrEqual(e.x + 1);
+    }
+    const { scroll, client } = await page.evaluate(() => ({
+      scroll: document.documentElement.scrollWidth,
+      client: document.documentElement.clientWidth,
+    }));
+    expect(scroll, "no side scroll").toBeLessThanOrEqual(client);
+  });
+}
+
+test("the edit buttons show no visible label 'Bearbeiten'", async ({
+  page,
+}) => {
+  await prepare(page);
+  await expect(page.getByText("Bearbeiten", { exact: true })).toHaveCount(0);
+});
+
+// The three pencil buttons line up on the right edge (cards are equally wide).
+for (const width of [1280, 360, 320]) {
+  test(`pencil buttons align on the right edge at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 740 });
+    await prepare(page);
+    const items = [
+      {
+        card: page.locator("[data-testid='recipe-head']"),
+        name: "Rezept bearbeiten",
+      },
+      {
+        card: page.getByRole("region", { name: "Zutaten" }),
+        name: "Zutaten bearbeiten",
+      },
+      {
+        card: page.getByRole("region", { name: "Zubereitung" }),
+        name: "Zubereitung bearbeiten",
+      },
+    ];
+    const gaps: number[] = [];
+    const rights: number[] = [];
+    const cardWidths: number[] = [];
+    for (const { card, name } of items) {
+      const c = await box(card);
+      const b = await box(card.getByRole("button", { name }));
+      gaps.push(c.x + c.width - (b.x + b.width));
+      rights.push(b.x + b.width);
+      cardWidths.push(c.width);
+    }
+    for (let i = 1; i < 3; i++) {
+      expect(cardWidths[i], "cards equally wide").toBeCloseTo(cardWidths[0], 0);
+      expect(
+        Math.abs(gaps[i] - gaps[0]),
+        `gap to card edge ${gaps.join("/")}`,
+      ).toBeLessThanOrEqual(1);
+      expect(
+        Math.abs(rights[i] - rights[0]),
+        `right edge ${rights.join("/")}`,
+      ).toBeLessThanOrEqual(1);
+    }
+  });
+}
+
+type Rgba = [number, number, number, number];
+function parseColor(value: string): Rgba {
+  const m = value.match(/[\d.]+/g)!.map(Number);
+  return [m[0], m[1], m[2], m[3] ?? 1];
+}
+function luminance([r, g, b]: Rgba): number {
+  const f = (v: number) => {
+    const s = v / 255;
+    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+}
+function contrast(a: Rgba, b: Rgba): number {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+test("pencil buttons on the white cards are subtle: light fill, violet icon, contrast >= 3:1", async ({
+  page,
+}) => {
+  await prepare(page);
+  const lightest = luminance([246, 241, 250, 1]); // #f6f1fa
+  for (const [region, name] of [
+    ["Zutaten", "Zutaten bearbeiten"],
+    ["Zubereitung", "Zubereitung bearbeiten"],
+  ]) {
+    const edit = page
+      .getByRole("region", { name: region })
+      .getByRole("button", { name });
+    const s = await edit.evaluate((el) => {
+      const c = getComputedStyle(el);
+      return {
+        background: c.backgroundColor,
+        color: c.color,
+        border: c.borderTopWidth,
+      };
+    });
+    const bg = parseColor(s.background);
+    const fill: Rgba = bg[3] === 0 ? [255, 255, 255, 1] : bg;
+    expect(
+      bg[3] === 0 ? parseFloat(s.border) : 1,
+      `${name}: a transparent fill needs a border`,
+    ).toBeGreaterThan(0);
+    expect(
+      luminance(fill),
+      `${name}: fill at least as light as #f6f1fa`,
+    ).toBeGreaterThanOrEqual(lightest - 0.0005);
+    expect(s.color, `${name}: icon colour`).toBe("rgb(107, 76, 154)");
+    expect(
+      contrast(parseColor(s.color), fill),
+      `${name}: icon contrast`,
+    ).toBeGreaterThanOrEqual(3);
+    const b = await box(edit);
+    expect(b.width).toBeGreaterThanOrEqual(MIN_TARGET_PX);
+    expect(b.height).toBeGreaterThanOrEqual(MIN_TARGET_PX);
+  }
+});

@@ -264,7 +264,26 @@
       "ingredientMissing": "missing",
       "notFound": "Recipe not found",
       "notFoundText": "This recipe does not exist (anymore).",
-      "toArchive": "Go to archive"
+      "toArchive": "Go to archive",
+      "editHead": "Edit recipe",
+      "servingsChip": "{count} serving | {count} servings",
+      "minutesChip": "{count} min",
+      "servings": "Servings",
+      "servingsLess": "One serving less",
+      "servingsMore": "One serving more",
+      "minutes": "Time in minutes",
+      "minutesUnit": "min",
+      "amountFor": "Amount for {name}",
+      "unitFor": "Unit for {name}",
+      "quantityTooLong": "{name}: amount and unit together at most {max} characters.",
+      "preparationHint": "Each line becomes a numbered step.",
+      "saved": {
+        "head": "Recipe saved",
+        "ingredients": "Ingredients saved",
+        "preparation": "Preparation saved"
+      },
+      "amountPlaceholder": "Amount",
+      "unitPlaceholder": "Unit"
     },
     "delete": {
       "confirm": "Really delete this recipe?",
@@ -316,7 +335,9 @@
       "name": "Name",
       "ingredients": "Ingredients",
       "instructions": "Preparation",
-      "other": "Input"
+      "other": "Input",
+      "servings": "Servings",
+      "preparationMinutes": "Time in minutes"
     },
     "fieldMessage": "{field}: {reason}"
   },

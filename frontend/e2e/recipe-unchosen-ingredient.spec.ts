@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { addIngredient, register, uniqueEmail } from "./helpers";
+import { addIngredient, register, uniqueEmail, openEditPage } from "./helpers";
 
 // Issue #95 (US-04, US-06, WCAG 3.3.1): text typed into the ingredient field but not
 // taken over from the suggestions must not be dropped silently on save.
@@ -49,7 +49,7 @@ async function fillCreateForm(page: Page): Promise<void> {
 async function openEditForm(page: Page): Promise<void> {
   await fillCreateForm(page);
   await save(page);
-  await page.getByRole("link", { name: "Zutaten bearbeiten" }).click();
+  await openEditPage(page);
   await expect(page).toHaveURL(/\/recipes\/\d+\/edit$/);
   await expect(removeButton(page, "Reis")).toBeVisible();
 }
