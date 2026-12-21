@@ -1424,6 +1424,20 @@ details.legal-section[open] summary::after {
   border-radius: 50%;
   box-shadow: 0 4px 14px rgb(74 50 112 / 28%);
   text-decoration: none;
+  transition:
+    opacity 150ms ease-out,
+    transform 150ms ease-out;
+}
+/* Hidden while scrolling down: visual only, still focusable and in the a11y tree. */
+.back-button--hidden:not(:focus-visible) {
+  opacity: 0;
+  transform: translateX(-8px);
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .back-button {
+    transition: 0s;
+  }
 }
 .back-button:hover {
   background: #f6f0fb;
