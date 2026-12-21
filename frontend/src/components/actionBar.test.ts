@@ -14,7 +14,7 @@ function render(props: Record<string, unknown>): Promise<string> {
           modelValue: "",
           placeholder: "Rezept suchen …",
           actionLabel: "Rezept anlegen",
-          variant: "rezepte",
+          variant: "recipes",
           shortLabel: "Neu",
           longLabel: "Rezept anlegen",
           ...props,
@@ -41,23 +41,23 @@ describe("ActionBar markup", () => {
     // The visible short text "Neu" must be part of the name (axe label-content-name-mismatch).
     expect(html).toMatch(/<button[^>]*aria-label="Neu, Rezept anlegen"/);
   });
-  it("rezepte: short and long label, short is Neu", async () => {
+  it("recipes: short and long label, short is Neu", async () => {
     const html = await render({});
     expect(html).toMatch(/action-bar__label--short[^>]*>\s*Neu\s*</);
     expect(html).toMatch(/action-bar__label--long[^>]*>\s*Rezept anlegen\s*</);
   });
-  it("vorrat: round plus button without a text label", async () => {
+  it("pantry: round plus button without a text label", async () => {
     const html = await render({
-      variant: "vorrat",
+      variant: "pantry",
       actionLabel: "Zutat hinzufügen",
       placeholder: "Zutat hinzufügen …",
     });
     expect(html).toMatch(/<button[^>]*aria-label="Zutat hinzufügen"/);
     expect(html).not.toContain("action-bar__label");
-    expect(html).toContain("action-bar--vorrat");
+    expect(html).toContain("action-bar--pantry");
   });
-  it("marks the rezepte variant", async () => {
-    expect(await render({})).toContain("action-bar--rezepte");
+  it("marks the recipes variant", async () => {
+    expect(await render({})).toContain("action-bar--recipes");
   });
 });
 
@@ -87,8 +87,8 @@ describe("ActionBar css", () => {
     expect(css).toMatch(/\.action-bar__button\{[^}]*font-weight:800/);
   });
   it("colours the icon by variant", () => {
-    expect(css).toMatch(/action-bar--vorrat[^{]*\{[^}]*#3f6b12/);
-    expect(css).toMatch(/action-bar--rezepte[^{]*\{[^}]*#6b4c9a/);
+    expect(css).toMatch(/action-bar--pantry[^{]*\{[^}]*#3f6b12/);
+    expect(css).toMatch(/action-bar--recipes[^{]*\{[^}]*#6b4c9a/);
   });
   it("switches labels at 340 and 480 px", () => {
     expect(css).toContain("min-width:480px");

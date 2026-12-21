@@ -7,7 +7,7 @@ const props = defineProps<{
   modelValue: string;
   placeholder: string;
   actionLabel: string;
-  variant: "vorrat" | "rezepte";
+  variant: "pantry" | "recipes";
   shortLabel?: string;
   longLabel?: string;
   /** Name of the clear button; it shows only while the field has text. */
@@ -17,7 +17,7 @@ const props = defineProps<{
 }>();
 // The visible text must be part of the accessible name (WCAG 2.5.3): "Neu" alone would not be.
 const actionName = computed(() =>
-  props.variant === "rezepte" && props.shortLabel
+  props.variant === "recipes" && props.shortLabel
     ? `${props.shortLabel}, ${props.actionLabel}`
     : props.actionLabel,
 );
@@ -58,12 +58,12 @@ function onInput(event: Event): void {
       :is="to ? RouterLink : 'button'"
       v-bind="to ? { to } : { type: 'button' }"
       class="action-bar__button"
-      :class="{ 'action-bar__button--round': variant === 'vorrat' }"
+      :class="{ 'action-bar__button--round': variant === 'pantry' }"
       :aria-label="actionName"
       @click="!to && emit('action')"
     >
       <AppIcon name="plus" :size="20" :stroke-width="2.6" />
-      <template v-if="variant === 'rezepte'">
+      <template v-if="variant === 'recipes'">
         <span class="action-bar__label action-bar__label--short">{{
           shortLabel
         }}</span>
@@ -97,10 +97,10 @@ function onInput(event: Event): void {
   display: inline-flex;
   flex: none;
 }
-.action-bar--vorrat .action-bar__icon {
+.action-bar--pantry .action-bar__icon {
   color: #3f6b12;
 }
-.action-bar--rezepte .action-bar__icon {
+.action-bar--recipes .action-bar__icon {
   color: #6b4c9a;
 }
 .action-bar input.action-bar__input {

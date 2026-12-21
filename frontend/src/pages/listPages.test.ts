@@ -25,7 +25,7 @@ describe("archive page", () => {
   it("uses the violet hero card with the carrot and the action bar", () => {
     expect(archiveSfc).toMatch(/<HeroCard[^>]*tone="violet"/);
     expect(archiveSfc).toContain("moehrchen.webp");
-    expect(archiveSfc).toContain('variant="rezepte"');
+    expect(archiveSfc).toContain('variant="recipes"');
   });
   it("uses the shared filter pills and never scrolls them sideways", () => {
     expect(archiveSfc).toContain("filter-pills");
@@ -83,7 +83,7 @@ describe("ActionBar extras", () => {
             {
               placeholder: "p",
               actionLabel: "act",
-              variant: "rezepte",
+              variant: "recipes",
               ...props,
             },
             slots,
