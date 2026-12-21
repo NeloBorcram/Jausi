@@ -1411,10 +1411,10 @@ details.legal-section[open] summary::after {
 main.content.content--back:has(.legal-page) {
   padding-top: 56px;
 }
-/* Error and not-found states start 56px below the header at every width, so they never sit
+/* Error and not-found states start 62px below the header at every width, so they never sit
    under the button, beside the column too (same rule as the legal pages). */
 main.content.content--back:has(.back-clear) {
-  padding-top: 56px;
+  padding-top: 62px;
 }
 /* Not-found card (nothing was done wrong, so orange, not red): the notice card of the
    login page in a warm tone, tile and button on one column. */
