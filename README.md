@@ -11,13 +11,13 @@
 > [!NOTE]
 > **Auf einen Blick**
 > - **Was:** App, die einen persönlichen Lebensmittelvorrat mit einem Rezeptarchiv verbindet und zeigt, welche Gerichte mit vorhandenen Zutaten möglich sind.
-> - **Für wen:** Menschen, die unkompliziert mit dem kochen möchten, was sie daheim haben, allen voran Studierende.
-> - **Wo:** im Browser des Smartphones, in der Küche und beim Einkaufen; mit Konto auf jedem Gerät. Eine eigene App ist für die Zeit nach dem Kurs vorgemerkt.
+> - **Für wen:** Menschen, die mit dem kochen wollen, was daheim ist, allen voran Studierende.
+> - **Wo:** im Smartphone-Browser, mit Konto auf jedem Gerät; eine eigene App kommt später.
 > - **Stand:** siehe [Projektstand](#projektstand).
 
 ## Problem
 
-Menschen, die unkompliziert kochen möchten, allen voran Studierende, verlieren leicht den Überblick über ihre Lebensmittel. Jausi beantwortet die Frage **„Was kann ich heute mit meinem Vorrat kochen?“** und unterstützt dabei, vorhandene Zutaten zu nutzen und unnötige Einkäufe zu vermeiden.
+Menschen, die unkompliziert kochen möchten, allen voran Studierende, verlieren leicht den Überblick über ihre Lebensmittel. Jausi beantwortet die Frage **„Was kann ich heute mit meinem Vorrat kochen?“** und hilft, Zutaten zu nutzen und Einkäufe zu vermeiden.
 
 **Warum das relevant ist:**
 
@@ -25,7 +25,7 @@ Menschen, die unkompliziert kochen möchten, allen voran Studierende, verlieren 
 - In einer Umfrage der Verbraucherzentrale NRW wünschte sich rund **ein Drittel** der Befragten Rezepte zur Resteverwertung ([Verbraucherzentrale NRW](https://www.verbraucherzentrale.nrw/pressemitteilungen/neue-umfrage-fortschritte-bei-vermeidung-von-lebensmittelabfaellen-111819)).
 - Laut einer Studie der ZHAW verschwenden **jüngere Menschen** mehr Lebensmittel als ältere ([ZHAW](https://www.zhaw.ch/de/medien/medienmitteilungen/detailansicht-medienmitteilung/event-news/frauen-ernaehren-sich-nachhaltiger-aeltere-verschwenden-weniger-nahrungsmittel/)).
 
-Eine Erhebung speziell zu Studierenden liegt dem Team nicht vor.
+Zu Studierenden liegt keine Erhebung vor.
 
 ## Zielgruppe
 
@@ -51,7 +51,7 @@ flowchart LR
     M --> F["🛒 Fehlende Zutaten<br/>je Rezept"]
 ```
 
-Zutaten werden beim Tippen aus einem fest vorgegebenen Zutatenkatalog vorgeschlagen. Das Team pflegt ihn von Hand; eigene Zutaten anzulegen ist eine spätere Erweiterung. Das Matching prüft nur, **ob** eine Zutat vorhanden ist, nicht die Menge.
+Zutaten kommen aus einem vom Team gepflegten Katalog; eigene Zutaten folgen später. Das Matching prüft nur, **ob** eine Zutat vorhanden ist, nicht die Menge.
 
 ## Funktionsumfang (MVP)
 
@@ -79,11 +79,27 @@ Ergänzend: [Personas](docs/personas.md), [Branding](docs/branding.md), [Datensc
 
 Manuela, Alex, Manuel und Roger.
 
-In der Projektdokumentation verwenden wir ausschließlich Vornamen. Die Verantwortung für die Anforderungen liegt beim Team; AI liefert Vorschläge und unterstützt deren Prüfung.
+In der Projektdokumentation verwenden wir ausschließlich Vornamen. Das Team verantwortet die Anforderungen; AI liefert Vorschläge.
+
+## Mit Docker starten
+
+Nötig ist nur Docker, kein Java und kein Node. Der erste Start baut die App (einige Minuten).
+
+```bash
+docker compose up
+```
+
+Dann [localhost:8080](http://localhost:8080) öffnen. Mit Demo-Konto (7 Weihnachtsrezepte, erfundene Daten):
+
+```bash
+docker compose --profile demo up
+```
+
+Anmeldung `demo@jausi.invalid`, Passwort `demo-passwort-2026` (nur lokal). Stop: `Ctrl+C`, dann `docker compose down` (`-v` löscht die Daten).
 
 ## Lokal starten
 
-Nötig: Java 21, Node 24, Docker; `POSTGRES_PASSWORD` frei wählen.
+Alternative für die Entwicklung. Nötig: Java 21, Node 24, Docker; `POSTGRES_PASSWORD` frei wählen.
 
 Windows (PowerShell, mit nvm-windows):
 
