@@ -15,7 +15,8 @@ export default defineConfig({
     // Phone width from NFR-01.
     viewport: { width: 360, height: 740 },
     locale: "de-DE",
-    trace: "retain-on-failure",
+    // Recording every test costs about a fifth of the time; the CI repeats a failed one.
+    trace: "on-first-retry",
   },
   projects: [
     {

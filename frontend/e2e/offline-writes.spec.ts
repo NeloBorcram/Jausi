@@ -10,6 +10,7 @@ import {
   openEditPage,
   mainNav,
   useUp,
+  reconnected,
 } from "./helpers";
 
 // US-30: a failed write leaves a message at the place of the action. It stays after the
@@ -19,6 +20,9 @@ const NOT_SAVED = "Nicht gespeichert – offline.";
 const NOT_ADDED = "Nicht hinzugefügt – offline.";
 const NOT_DELETED = "Nicht gelöscht – offline.";
 const NOT_RESTORED = "Nicht wiederhergestellt – offline.";
+
+// The waits for probes and timers are skipped, not sat out.
+test.beforeEach(({ page }) => page.clock.install());
 
 type Failure = (route: Route) => Promise<void>;
 /** The request never reaches the server. */
@@ -44,11 +48,6 @@ async function failWrites(
     route.request().method() === method ? failure(route) : route.fallback();
   await page.route("**/api/**", handler);
   return () => page.unroute("**/api/**", handler);
-}
-
-/** Waits for the automatic recheck to find the server again. */
-async function reconnected(page: Page): Promise<void> {
-  await expect(offlineBadge(page)).toHaveCount(0, { timeout: 20_000 });
 }
 
 async function expectMessage(page: Page, text: string): Promise<void> {
@@ -151,7 +150,8 @@ test("the message has no timer: it outlasts 'Wieder verbunden' and goes with a p
     .getByRole("status")
     .filter({ hasText: "Wieder verbunden" });
   await expect(welcome).toBeVisible();
-  await expect(welcome).toHaveCount(0, { timeout: 8000 });
+  await page.clock.fastForward(5000);
+  await expect(welcome).toHaveCount(0);
   await expectMessage(page, NOT_DELETED);
   await expect(pantryRows(page)).toHaveText([/Reis/]);
 
@@ -192,7 +192,10 @@ test("a failed undo keeps the offer so it can be tapped again", async ({
   // Stay offline, so the recheck fails too, for longer than the usual undo window of 5 s.
   const down = (route: Route) => route.abort("failed");
   await page.route("**/api/**", down);
-  await page.waitForTimeout(6000);
+  // The probe that starts now must have failed before the server comes back.
+  const probe = page.waitForEvent("requestfailed");
+  await page.clock.fastForward(6000);
+  await probe;
   await page.unroute("**/api/**", down);
   await restore();
   await reconnected(page);
@@ -375,10 +378,10 @@ for (const [label, failure] of [
     await expect(page.getByRole("alert")).toHaveCount(0);
 
     await page.unroute(/\/api\/recipes\/\d+$/, handler);
+    await page.clock.fastForward(5000);
 
     await expect(page.getByLabel("Name", { exact: true })).toHaveValue(
       "Reisgericht",
-      { timeout: 20_000 },
     );
     await expect(page.getByRole("alert")).toHaveCount(0);
   });

@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import {
   offlineBadge,
   offlinePopover,
@@ -9,10 +9,54 @@ import {
 
 // #160: the main navigation keeps its place when the offline badge appears.
 // #159: the explanation is a popover at the badge, not part of the header flow.
+// #165: the header keeps its height offline and nothing in it overlaps.
+// #192: the badge reads "Offline" at every width.
+// Widths around the breakpoints of the header in src/style.css.
 
 const EXPLANATION =
   "Offline heißt: keine Verbindung zum Server. Du kannst alles lesen, aber nichts ändern.";
-const WIDTHS = [1280, 360];
+
+type Box = { x: number; y: number; width: number; height: number };
+
+function overlap(a: Box, b: Box): boolean {
+  return (
+    Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x) > 0.5 &&
+    Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y) > 0.5
+  );
+}
+
+async function headerHeight(page: Page): Promise<number> {
+  return (await page.getByRole("banner").boundingBox())!.height;
+}
+
+/** Loads the page with a connection at the given width. */
+async function openOnline(
+  page: Page,
+  context: BrowserContext,
+  path: string,
+  width: number,
+): Promise<void> {
+  await context.setOffline(false);
+  await page.setViewportSize({ width, height: 740 });
+  await page.goto(path);
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+}
+
+/** The badge shows its word and icon in full, is a large enough target and in the window. */
+async function expectWholeBadge(page: Page, width: number, what: string) {
+  const badge = offlineBadge(page);
+  await expect(badge, what).toHaveText("Offline");
+  await expect(
+    badge.getByText("Offline", { exact: true }),
+    what,
+  ).toBeInViewport({ ratio: 1 });
+  await expect(badge.locator("svg"), what).toBeInViewport({ ratio: 1 });
+  const b = (await badge.boundingBox())!;
+  expect(b.width, `${what}: badge width`).toBeGreaterThanOrEqual(44);
+  expect(b.height, `${what}: badge height`).toBeGreaterThanOrEqual(44);
+  expect(b.x, `${what}: badge left`).toBeGreaterThanOrEqual(0);
+  expect(b.x + b.width, `${what}: badge right`).toBeLessThanOrEqual(width);
+}
 
 async function navBoxes(page: Page) {
   const out: { x: number; width: number }[] = [];
@@ -35,66 +79,82 @@ async function headerWidths(page: Page) {
   });
 }
 
-for (const width of WIDTHS) {
-  test.describe(`header at ${width} px`, () => {
-    test.use({ viewport: { width, height: 740 } });
+test("signed in: navigation and header stay in place when the badge appears, nothing overlaps (#160, #165)", async ({
+  page,
+  context,
+}) => {
+  await register(page, uniqueEmail());
+  for (const width of [320, 360, 390, 479, 480, 1280]) {
+    const what = `${width}px`;
+    await openOnline(page, context, "/pantry", width);
+    await expect(mainNav(page)).toBeVisible();
+    const online = {
+      nav: await navBoxes(page),
+      height: await headerHeight(page),
+    };
 
-    test("the navigation stays in place when the offline badge appears (#160)", async ({
-      page,
-      context,
-    }) => {
-      await register(page, uniqueEmail());
-      await expect(mainNav(page)).toBeVisible();
-      const online = await navBoxes(page);
+    await context.setOffline(true);
+    await expect(offlineBadge(page)).toBeVisible();
+    expect(await navBoxes(page), `${what}: navigation`).toEqual(online.nav);
+    expect(await headerHeight(page), `${what}: header height`).toBeCloseTo(
+      online.height,
+      0,
+    );
+    await expectWholeBadge(page, width, what);
 
-      await context.setOffline(true);
-      await expect(offlineBadge(page)).toBeVisible();
-      const offline = await navBoxes(page);
+    const badge = offlineBadge(page);
+    const b = (await badge.boundingBox())!;
+    const others: Box[] = await badge.evaluate((el) =>
+      [...document.querySelectorAll("header a, header button")]
+        .filter((n) => !n.contains(el) && !el.contains(n))
+        .map((n) => n.getBoundingClientRect().toJSON()),
+    );
+    expect(
+      others.filter((box) => overlap(b, box)),
+      `${what}: covered by the badge`,
+    ).toEqual([]);
+  }
+});
 
-      expect(offline).toEqual(online);
-    });
+test("the explanation does not widen or move the header and stays in the window (#159)", async ({
+  page,
+  context,
+}) => {
+  await register(page, uniqueEmail());
+  for (const width of [320, 360, 1280]) {
+    const what = `${width}px`;
+    await openOnline(page, context, "/pantry", width);
+    await context.setOffline(true);
+    await expect(offlineBadge(page)).toBeVisible();
+    const closed = {
+      widths: await headerWidths(page),
+      nav: await navBoxes(page),
+      height: await headerHeight(page),
+      heading: (await page.getByRole("heading", { level: 1 }).boundingBox())!.y,
+    };
 
-    test("the explanation does not widen the header and stays in the window (#159)", async ({
-      page,
-      context,
-    }) => {
-      await register(page, uniqueEmail());
-      await context.setOffline(true);
-      const badge = offlineBadge(page);
-      await expect(badge).toBeVisible();
-      const closed = await headerWidths(page);
-      const navClosed = await navBoxes(page);
-      const headerHeight = (await page.getByRole("banner").boundingBox())!
-        .height;
+    await offlineBadge(page).click();
+    const text = offlinePopover(page).getByText(EXPLANATION);
+    await expect(text).toBeVisible();
 
-      await badge.click();
-      const text = offlinePopover(page).getByText(EXPLANATION);
-      await expect(text).toBeVisible();
+    const open = await headerWidths(page);
+    expect(open.header, what).toBe(closed.widths.header);
+    expect(open.headerScroll, what).toBeLessThanOrEqual(open.header);
+    expect(open.doc, what).toBeLessThanOrEqual(open.client);
+    expect(await navBoxes(page), what).toEqual(closed.nav);
+    // Overlay: the header does not grow and the content below does not move.
+    expect(await headerHeight(page), what).toBe(closed.height);
+    expect(
+      (await page.getByRole("heading", { level: 1 }).boundingBox())!.y,
+      what,
+    ).toBe(closed.heading);
 
-      const open = await headerWidths(page);
-      expect(open.header).toBe(closed.header);
-      expect(open.headerScroll).toBeLessThanOrEqual(open.header);
-      expect(open.doc).toBeLessThanOrEqual(open.client);
-      expect(await navBoxes(page)).toEqual(navClosed);
-      // Overlay: the header does not grow and the content below does not move.
-      expect((await page.getByRole("banner").boundingBox())!.height).toBe(
-        headerHeight,
-      );
-
-      const box = (await text.boundingBox())!;
-      expect(box.x).toBeGreaterThanOrEqual(0);
-      expect(box.x + box.width).toBeLessThanOrEqual(width);
-      const positioned = await text.evaluate((el) => {
-        for (let n: Element | null = el; n; n = n.parentElement) {
-          const p = getComputedStyle(n).position;
-          if (p === "absolute" || p === "fixed") return true;
-        }
-        return false;
-      });
-      expect(positioned).toBe(true);
-    });
-  });
-}
+    const box = (await text.boundingBox())!;
+    expect(box.x, what).toBeGreaterThanOrEqual(0);
+    expect(box.y, what).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width, what).toBeLessThanOrEqual(width);
+  }
+});
 
 test.describe("popover behaviour on a desktop window", () => {
   test.use({ viewport: { width: 1280, height: 740 } });
@@ -145,7 +205,7 @@ test.describe("popover behaviour on a desktop window", () => {
     await expect(offlinePopover(page).getByText(EXPLANATION)).toBeVisible();
   });
 
-  test("click and Enter toggle it, Escape closes it, the badge stays visible", async ({
+  test("click and Enter toggle it, Escape closes it, the badge stays visible and names it", async ({
     page,
     context,
   }) => {
@@ -167,195 +227,97 @@ test.describe("popover behaviour on a desktop window", () => {
     await page.keyboard.press("Enter");
     await expect(offlinePopover(page).getByText(EXPLANATION)).toBeVisible();
     await expect(badge).toBeVisible();
+    // Screen readers reach the content through the badge.
+    await expect(badge).toHaveAttribute("aria-expanded", "true");
+    const id = await badge.getAttribute("aria-controls");
+    expect(id).toBeTruthy();
+    await expect(page.locator(`[id="${id}"]`)).toContainText(EXPLANATION);
+    await expect(page.locator(`[id="${id}"]`)).toContainText(
+      "Offline – nur lesen",
+    );
     await page.keyboard.press("Escape");
     await expect(offlinePopover(page).getByText(EXPLANATION)).toBeHidden();
     await expect(badge).toBeVisible();
   });
-
-  test("screen readers reach the content through the badge", async ({
-    page,
-    context,
-  }) => {
-    await register(page, uniqueEmail());
-    await context.setOffline(true);
-    const badge = offlineBadge(page);
-    await expect(badge).toBeVisible();
-
-    await badge.focus();
-    await page.keyboard.press("Enter");
-    await expect(badge).toHaveAttribute("aria-expanded", "true");
-    const id = await badge.getAttribute("aria-controls");
-    const describedBy = await badge.getAttribute("aria-describedby");
-    const target = id ?? describedBy;
-    expect(target).toBeTruthy();
-    await expect(page.locator(`[id="${target}"]`)).toContainText(EXPLANATION);
-    await expect(page.locator(`[id="${target}"]`)).toContainText(
-      "Offline – nur lesen",
-    );
-  });
 });
 
-// Signed-out pages: the centred logo keeps its place when the offline badge appears.
-for (const width of [1900, 1280]) {
-  for (const path of ["/login", "/register"]) {
-    test(`logo stays in place on ${path} at ${width} px when offline`, async ({
-      page,
-      context,
-    }) => {
-      await page.setViewportSize({ width, height: 740 });
-      await page.goto(path);
-      const logo = page.getByRole("banner").getByRole("link").first();
-      await expect(logo).toBeVisible();
-      const online = (await logo.boundingBox())!;
-
-      await context.setOffline(true);
-      const badge = offlineBadge(page);
-      await expect(badge).toBeVisible();
-      const offline = (await logo.boundingBox())!;
-
-      expect(offline.x).toBeCloseTo(online.x, 0);
-      expect(offline.y).toBeCloseTo(online.y, 0);
-      const mark = (await badge.boundingBox())!;
-      expect(mark.x).toBeGreaterThanOrEqual(0);
-      expect(mark.x + mark.width).toBeLessThanOrEqual(width);
-    });
-  }
-}
-
-// Signed-out pages, remaining cases: header height, logo position and content position
-// stay the same when the offline badge appears; the badge lies fully in the viewport.
-type Probe = {
-  logo: { x: number; y: number };
-  header: number;
-  heading: number;
-};
-
-async function probe(page: Page): Promise<Probe> {
-  const logo = (await page
-    .getByRole("banner")
-    .getByRole("link")
-    .first()
-    .boundingBox())!;
-  const header = (await page.getByRole("banner").boundingBox())!.height;
-  const heading = (await page.getByRole("heading", { level: 1 }).boundingBox())!
-    .y;
-  return { logo: { x: logo.x, y: logo.y }, header, heading };
-}
-
-async function expectBadgeInViewport(page: Page, width: number) {
-  const mark = (await offlineBadge(page).boundingBox())!;
-  expect(mark.x).toBeGreaterThanOrEqual(0);
-  expect(mark.x + mark.width).toBeLessThanOrEqual(width);
-}
-
-const LEGAL = ["/privacy", "/imprint"];
-const AUTH = ["/login", "/register"];
-const CASES: [string, number[]][] = [
-  ...LEGAL.map((p): [string, number[]] => [p, [1900, 1280, 1024, 390, 360]]),
-  ...AUTH.map((p): [string, number[]] => [p, [390, 768, 360]]),
-];
-
-for (const [path, widths] of CASES) {
-  for (const width of widths) {
-    test(`header, logo and content stay in place on ${path} at ${width} px when offline`, async ({
-      page,
-      context,
-    }) => {
-      await page.setViewportSize({ width, height: 740 });
-      await page.goto(path);
-      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-      const online = await probe(page);
-
-      await context.setOffline(true);
-      await expect(offlineBadge(page)).toBeVisible();
-      const offline = await probe(page);
-
-      expect(offline.logo.x).toBeCloseTo(online.logo.x, 0);
-      expect(offline.logo.y).toBeCloseTo(online.logo.y, 0);
-      expect(offline.header).toBeCloseTo(online.header, 0);
-      expect(offline.heading).toBeCloseTo(online.heading, 0);
-      await expectBadgeInViewport(page, width);
-    });
-  }
-}
-
-// Legal pages below 1024 px: the "Anmelden" link and the logo keep x and y offline.
-for (const path of LEGAL) {
-  test(`login link and logo stay in place on ${path} below 1024 px when offline`, async ({
+// Signed out: logo, login link, header height and content stay in place when the badge appears.
+// /login and /register share one header (centred logo), /privacy and /imprint the other one.
+for (const [name, link, cases] of [
+  [
+    "login and registration",
+    false,
+    [
+      ["/login", [320, 360, 479, 480, 600, 768, 1023, 1024, 1280]],
+      ["/register", [320, 1280]],
+    ],
+  ],
+  [
+    "legal pages",
+    true,
+    [
+      ["/privacy", [320, 360, 480, 768, 1023, 1024, 1280]],
+      ["/imprint", [320, 1280]],
+    ],
+  ],
+] as const) {
+  test(`signed out, ${name}: header and content stay in place when the badge appears, nothing overlaps`, async ({
     page,
     context,
   }) => {
-    const moved: string[] = [];
-    for (const width of [1023, 768, 480, 360, 320]) {
-      await page.setViewportSize({ width, height: 740 });
-      await page.goto(path);
-      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-      const link = page
-        .getByRole("banner")
-        .getByRole("link", { name: "Anmelden" });
-      const logo = page.getByRole("banner").getByRole("link").first();
-      const online = {
-        link: (await link.boundingBox())!,
-        logo: (await logo.boundingBox())!,
+    const banner = page.getByRole("banner");
+    const place = async () => {
+      const logo = (await banner.getByRole("link").first().boundingBox())!;
+      const login = link
+        ? (await banner.getByRole("link", { name: "Anmelden" }).boundingBox())!
+        : null;
+      return {
+        logo,
+        login,
+        header: await headerHeight(page),
+        heading: (await page.getByRole("heading", { level: 1 }).boundingBox())!
+          .y,
       };
+    };
+    for (const [path, widths] of cases) {
+      for (const width of widths) {
+        const what = `${path} at ${width}px`;
+        await openOnline(page, context, path, width);
+        // The link appears once the session is known.
+        if (link)
+          await expect(
+            banner.getByRole("link", { name: "Anmelden" }),
+          ).toBeVisible();
+        const online = await place();
 
-      await context.setOffline(true);
-      await expect(offlineBadge(page)).toBeVisible();
-      const offline = {
-        link: (await link.boundingBox())!,
-        logo: (await logo.boundingBox())!,
-      };
-      await context.setOffline(false);
+        await context.setOffline(true);
+        await expect(offlineBadge(page)).toBeVisible();
+        const offline = await place();
 
-      const fmt = (b: { x: number; y: number }) => `${b.x},${b.y}`;
-      if (fmt(online.link) !== fmt(offline.link))
-        moved.push(
-          `${width}px link ${fmt(online.link)} -> ${fmt(offline.link)}`,
+        const near = (a: number, b: number, part: string) =>
+          expect(a, `${what}: ${part}`).toBeCloseTo(b, 0);
+        near(offline.logo.x, online.logo.x, "logo x");
+        near(offline.logo.y, online.logo.y, "logo y");
+        near(offline.header, online.header, "header height");
+        near(offline.heading, online.heading, "content");
+        if (offline.login && online.login) {
+          near(offline.login.x, online.login.x, "login link x");
+          near(offline.login.y, online.login.y, "login link y");
+        }
+        await expectWholeBadge(page, width, what);
+        const badge = (await offlineBadge(page).boundingBox())!;
+        expect(overlap(badge, offline.logo), `${what}: badge over logo`).toBe(
+          false,
         );
-      if (fmt(online.logo) !== fmt(offline.logo))
-        moved.push(
-          `${width}px logo ${fmt(online.logo)} -> ${fmt(offline.logo)}`,
-        );
+        expect(
+          await page.evaluate(
+            () =>
+              document.documentElement.scrollWidth -
+              document.documentElement.clientWidth,
+          ),
+          `${what}: side scroll`,
+        ).toBeLessThanOrEqual(0);
+      }
     }
-    expect(moved).toEqual([]);
-  });
-}
-
-// Login and registration: the text mark never overlaps the centred logo.
-for (const path of AUTH) {
-  test(`offline mark does not overlap the logo on ${path} at any sampled width`, async ({
-    page,
-    context,
-  }) => {
-    const overlaps: string[] = [];
-    for (const width of [
-      340, 360, 390, 479, 480, 520, 560, 600, 640, 768, 1280,
-    ]) {
-      await page.setViewportSize({ width, height: 740 });
-      await page.goto(path);
-      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-      await context.setOffline(true);
-      const badge = offlineBadge(page);
-      await expect(badge).toBeVisible();
-      const mark = (await badge.boundingBox())!;
-      const logo = (await page
-        .getByRole("banner")
-        .getByRole("link")
-        .first()
-        .boundingBox())!;
-      await context.setOffline(false);
-
-      const x =
-        Math.min(mark.x + mark.width, logo.x + logo.width) -
-        Math.max(mark.x, logo.x);
-      const y =
-        Math.min(mark.y + mark.height, logo.y + logo.height) -
-        Math.max(mark.y, logo.y);
-      if (x > 0 && y > 0)
-        overlaps.push(
-          `${width}px mark x=${mark.x.toFixed(0)}..${(mark.x + mark.width).toFixed(0)} logo x=${logo.x.toFixed(0)}..${(logo.x + logo.width).toFixed(0)}`,
-        );
-    }
-    expect(overlaps).toEqual([]);
   });
 }

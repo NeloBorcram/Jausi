@@ -20,9 +20,6 @@ export const PAGES = [
 export const hero = (page: Page): Locator => page.locator(".legal-hero");
 export const sections = (page: Page): Locator =>
   page.locator("details.legal-section");
-/** Every card of the page: the glance card plus one card per section. */
-export const cards = (page: Page): Locator =>
-  page.locator(".legal-glance, details.legal-section");
 
 export const GLANCE = {
   de: [
@@ -38,11 +35,6 @@ export const GLANCE = {
 } as const;
 export const GLANCE_TITLE = { de: "Auf einen Blick", en: "At a glance" };
 export const STAND = { de: "Stand 22.12.2026", en: "As of 22.12.2026" };
-export const TILE_COLORS = [
-  "rgb(107, 76, 154)",
-  "rgb(63, 107, 18)",
-  "rgb(194, 94, 0)",
-];
 
 /** Markdown of the real legal text, read from the sources. */
 export function legalMarkdown(kind: string, lang: "de" | "en"): string {
@@ -91,5 +83,3 @@ export function legalParts(md: string): {
   }
   return { headings, texts };
 }
-
-export const num = (v: string) => parseFloat(v);

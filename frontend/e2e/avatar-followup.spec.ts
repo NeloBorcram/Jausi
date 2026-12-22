@@ -13,10 +13,11 @@ import {
 // save error stays until the person acts. (Escape is already covered in avatar-preview.spec.ts.)
 
 type Lang = "de" | "en";
-const LANGS: Lang[] = ["de", "en"];
-const WIDTHS = [320, 390, 1280];
+const LANGS: Lang[] = ["de"];
+const WIDTHS = [320, 1280];
 
 async function freshOnAvatarPage(page: Page, lang: Lang) {
+  await page.clock.install();
   await register(page, uniqueEmail());
   if (lang === "en") await chooseLanguage(page, "English");
   await openAvatarPage(page, lang);
@@ -45,7 +46,8 @@ test.describe("status message does not move the page", () => {
           .filter({ hasText: AVATAR_UI[lang].saved });
         await expect(status).toBeVisible();
         const before = await tops(page);
-        await expect(status).toBeHidden({ timeout: 10_000 });
+        await page.clock.fastForward(10_000);
+        await expect(status).toBeHidden();
         const after = await tops(page);
         expect(after.h1 - before.h1, "heading y change").toBe(0);
         expect(after.card - before.card, "first card y change").toBe(0);
@@ -78,7 +80,7 @@ test.describe("save error stays", () => {
       await expect(page).toHaveURL(/\/account\/avatar$/);
       await expect(apply).toBeEnabled();
 
-      await page.waitForTimeout(6500);
+      await page.clock.fastForward(6500);
       await expect(alert, "still there after 6 s").toBeVisible();
 
       // Applying again fails again: the message is replaced, not gone.

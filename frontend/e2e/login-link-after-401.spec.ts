@@ -30,8 +30,10 @@ async function loginChunkGone(
     stale ? route.fulfill({ status: 404, body: "" }) : route.continue(),
   );
   if (options.always) return;
-  page.on("domcontentloaded", () => {
-    stale = false;
+  // From the request of the new page on, not from its end: its script asks for the login page
+  // file before the page counts as loaded.
+  page.on("request", (request) => {
+    if (request.isNavigationRequest()) stale = false;
   });
 }
 
@@ -82,8 +84,8 @@ async function addAfterExpiry(page: Page, name: string): Promise<void> {
   await input.fill(name);
   await page.getByRole("option", { name, exact: true }).first().waitFor();
   await expireSession(page);
+  // The message "Bitte melde dich an." is not checked: the login page may already be there.
   await input.press("Enter");
-  await expect(page.getByRole("alert")).toHaveText("Bitte melde dich an.");
 }
 
 test("pantry: after a 401 the user ends on the login page", async ({

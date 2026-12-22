@@ -115,6 +115,18 @@ export function offlineBadge(page: Page, lang: "de" | "en" = "de") {
 }
 
 /**
+ * The server is back: skips the wait for the next automatic probe (5 to 30 s) and waits until
+ * the badge is gone. Needs page.clock.install() before the page was opened.
+ */
+export async function reconnected(page: Page): Promise<void> {
+  await expect(async () => {
+    if ((await offlineBadge(page).count()) > 0)
+      await page.clock.fastForward(30_000);
+    await expect(offlineBadge(page)).toHaveCount(0, { timeout: 2000 });
+  }).toPass({ timeout: 20_000 });
+}
+
+/**
  * The open offline popover (#159). Since #164 the badge also has a hidden
  * description with the same explanation, so texts of the popover are searched in here.
  * Matches by role attribute, so a closed popover counts as absent (hidden).

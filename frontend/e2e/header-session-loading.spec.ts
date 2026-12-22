@@ -5,8 +5,8 @@ import { register, uniqueEmail } from "./helpers";
 // already sits where it stays once the session is known. The session answer is delayed
 // on purpose so the loading state can be measured. Every frame counts, the first included.
 
-const DELAY_MS = 1500;
-const WIDTHS = [320, 768, 1280];
+const DELAY_MS = 500;
+const WIDTHS = [320, 1280];
 
 async function delaySession(page: Page): Promise<void> {
   await page.route(

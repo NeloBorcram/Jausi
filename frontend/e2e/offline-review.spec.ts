@@ -17,6 +17,7 @@ import {
   openEditPage,
   mainNav,
   pantryTick,
+  reconnected,
 } from "./helpers";
 
 // US-30, UX review of the offline behaviour (findings P1 to P5) and its rework.
@@ -25,6 +26,8 @@ const NOT_LOGGED_IN = "Nicht angemeldet – offline.";
 const NOT_REGISTERED = "Konto nicht angelegt – offline.";
 const NOT_SAVED = "Nicht gespeichert – offline.";
 const NOT_DELETED = "Nicht gelöscht – offline.";
+test.beforeEach(({ page }) => page.clock.install());
+
 const NOTHING_STORED = "Offline: Hier ist noch nichts gespeichert.";
 const NOT_RESTORED = "Nicht wiederhergestellt – offline.";
 const SOMETHING_WRONG =
@@ -74,7 +77,7 @@ for (const [form, path, button, message] of [
 
       if (cause === "offline") await context.setOffline(false);
       else await page.unroute(API, handler);
-      await expect(offlineBadge(page)).toHaveCount(0, { timeout: 20_000 });
+      await reconnected(page);
       await expect(alert).toHaveCount(0);
     });
   }
@@ -186,7 +189,7 @@ test("P4: the undo offer survives 15 s of browser offline before it is tapped", 
   await expect(undo).toBeVisible();
 
   await context.setOffline(true);
-  await page.waitForTimeout(15_000);
+  await page.clock.fastForward(15_000);
   await context.setOffline(false);
   await expect(offlineBadge(page)).toHaveCount(0);
 
@@ -248,9 +251,10 @@ for (const place of ["pantry", "recipes", "recipe detail"] as const) {
     await expect(page.getByText(/Noch keine/)).toHaveCount(0);
 
     await page.unroute(API, dropped);
-    await expect(page.getByRole("main").getByText(/Reis/).first()).toBeVisible({
-      timeout: 20_000,
-    });
+    await reconnected(page);
+    await expect(
+      page.getByRole("main").getByText(/Reis/).first(),
+    ).toBeVisible();
     await expect(notice).toHaveCount(0);
   });
 }
@@ -266,9 +270,9 @@ test("rework: a recipe edit opened cold while offline says so, and shows the for
   await expect(page.getByRole("button", { name: "Speichern" })).toHaveCount(0);
 
   await page.unroute(API, dropped);
+  await reconnected(page);
   await expect(page.getByLabel("Name", { exact: true })).toHaveValue(
     "Reisgericht",
-    { timeout: 20_000 },
   );
   await expect(notice).toHaveCount(0);
 });
@@ -327,11 +331,11 @@ for (const next of ["add", "tick"] as const) {
     const message = page.getByText(NOT_RESTORED);
     await expect(message).toBeVisible();
     await page.unroute(API, dropped);
-    await expect(offlineBadge(page)).toHaveCount(0, { timeout: 20_000 });
+    await reconnected(page);
     // The undo offer runs out, the message is left over.
+    await page.clock.fastForward(6000);
     await expect(page.getByRole("button", { name: "Rückgängig" })).toHaveCount(
       0,
-      { timeout: 10_000 },
     );
     await expect(message).toBeVisible();
 
