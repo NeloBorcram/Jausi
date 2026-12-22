@@ -119,7 +119,8 @@ test.describe("word mark (from 400 px, #199)", () => {
   test("screen readers still read 'Jausi' as one word", async ({ page }) => {
     await page.goto("/login");
     const brand = header(page).getByRole("link").first();
-    await expect(brand).toHaveAccessibleName("Jausi");
+    // Signed out the logo leads to the landing page.
+    await expect(brand).toHaveAccessibleName("Über Jausi");
     const snapshot = await header(page).ariaSnapshot();
     expect(snapshot).not.toMatch(/Jau\s+si/);
   });

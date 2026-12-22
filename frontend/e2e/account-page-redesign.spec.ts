@@ -396,7 +396,7 @@ for (const lang of ["de", "en"] as const) {
         const menu = page.getByRole("region", { name: t.menu });
         await expect(menu).toBeVisible();
         const entries = menu.locator("a, button");
-        await expect(entries).toHaveCount(4);
+        await expect(entries).toHaveCount(5);
         for (const el of await entries.all()) {
           const tile = el.locator("> :first-child");
           expect(await size(tile), `${width}: tile`).toEqual({ w: 32, h: 32 });
@@ -407,7 +407,7 @@ for (const lang of ["de", "en"] as const) {
         const names = await entries.evaluateAll((els) =>
           els.map((e) => (e.textContent ?? "").trim()),
         );
-        expect(names[3]).toBe(t.logout[0]);
+        expect(names[4]).toBe(t.logout[0]);
         await page.keyboard.press("Escape");
       }
     });
