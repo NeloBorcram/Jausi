@@ -77,6 +77,7 @@ const english = {
   step1Alt: "Pantry in Jausi: typing “car” brings up suggestions such as caraway seeds, cardamom and carrot.",
   step2Alt: "Tomato rice recipe in Jausi with two servings, 25 minutes and the list of ingredients.",
   step3Alt: "Vegetable curry recipe in Jausi: coconut milk and curry paste are marked as missing.",
+  fridgeAlt: "Open fridge at night with the Jausi characters sitting and waving among jars and vegetables.",
   navLabel: "Page",
   footerLabel: "Contact and legal",
   description: "Jausi matches your pantry with your own recipes and shows you what you can cook today. Right in your browser.",
