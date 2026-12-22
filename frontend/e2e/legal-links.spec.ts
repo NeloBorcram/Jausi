@@ -41,7 +41,7 @@ test.describe("signed out: footer with both links", () => {
       await page.goto(path);
       const footer = page.getByRole("contentinfo");
       await expect(footer).toBeVisible();
-      for (const name of ["Datenschutz", "Impressum"]) {
+      for (const name of ["Datenschutz", "Impressum", "Über Jausi"]) {
         await expect(footer.getByRole("link", { name })).toBeVisible();
       }
     });

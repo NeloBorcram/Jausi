@@ -12,8 +12,9 @@ import AppIcon from "./components/AppIcon.vue";
 import AccountMenu from "./components/AccountMenu.vue";
 import BackButton from "./components/BackButton.vue";
 import LanguageButton from "./components/LanguageButton.vue";
+import { landingPageUrl } from "./landingPage";
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const session = useSession();
 const route = useRoute();
 const router = useRouter();
@@ -67,6 +68,9 @@ const mark = computed(() => {
   const name = t("app.name");
   return [name.slice(0, 3), name.slice(3)];
 });
+// Signed out there is no pantry to show: the logo leads to the landing page instead.
+const signedOut = computed(() => session.state.value === "signedOut");
+const landingUrl = computed(() => landingPageUrl(locale.value));
 const logoOnly = computed(
   () => formPage.value && session.state.value !== "signedIn",
 );
@@ -112,17 +116,21 @@ onUnmounted(() => {
     }"
   >
     <div class="header-start">
-      <RouterLink
-        :to="{ name: 'pantry' }"
-        class="brand"
-        :aria-label="t('app.name')"
-      >
-        <img src="/favicon.svg" alt="" width="32" height="32" />
-        <!-- Vue drops the line breaks between the parts: one word "Jausi". -->
-        <span class="brand-name">
-          <span>{{ mark[0] }}</span>
-          <span>{{ mark[1] }}</span>
-        </span>
+      <!-- One link element for both targets, so the logo does not flicker when the session loads. -->
+      <RouterLink v-slot="{ href, navigate }" :to="{ name: 'pantry' }" custom>
+        <a
+          class="brand"
+          :href="signedOut ? landingUrl : href"
+          :aria-label="signedOut ? t('nav.about') : t('app.name')"
+          @click="signedOut || navigate($event)"
+        >
+          <img src="/favicon.svg" alt="" width="32" height="32" />
+          <!-- Vue drops the line breaks between the parts: one word "Jausi". -->
+          <span class="brand-name">
+            <span>{{ mark[0] }}</span>
+            <span>{{ mark[1] }}</span>
+          </span>
+        </a>
       </RouterLink>
     </div>
     <nav
@@ -177,6 +185,7 @@ onUnmounted(() => {
     <nav :aria-label="t('nav.legal')">
       <RouterLink :to="{ name: 'privacy' }">{{ t("nav.privacy") }}</RouterLink>
       <RouterLink :to="{ name: 'imprint' }">{{ t("nav.imprint") }}</RouterLink>
+      <a v-if="signedOut" :href="landingUrl">{{ t("nav.about") }}</a>
     </nav>
   </footer>
   <UpdateBanner />

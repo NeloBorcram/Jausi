@@ -545,6 +545,12 @@ html:has(.app-footer) {
   justify-content: center;
   gap: 0.5rem 1.5rem;
 }
+/* Three links signed out: closer together on the narrowest phones, so they stay on one line. */
+@media (max-width: 22.4375rem) {
+  .app-footer nav {
+    column-gap: 0.75rem;
+  }
+}
 .app-footer a {
   display: inline-flex;
   align-items: center;

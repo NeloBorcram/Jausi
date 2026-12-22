@@ -3,6 +3,7 @@ import { nextTick, onMounted, onUnmounted, ref, useId } from "vue";
 import { RouterLink, useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { signOutAndLeave } from "../account/signOut";
+import { landingPageUrl } from "../landingPage";
 import AccountAvatar from "./AccountAvatar.vue";
 import AppIcon from "./AppIcon.vue";
 
@@ -17,7 +18,7 @@ defineProps<{
   avatar?: string | null;
 }>();
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const router = useRouter();
 const panelId = useId();
 const open = ref(false);
@@ -162,6 +163,19 @@ onUnmounted(() => {
         </span>
         <span>{{ t("nav.imprint") }}</span>
       </RouterLink>
+      <!-- A new tab, so unsaved input in the app is not lost. -->
+      <a
+        :href="landingPageUrl(locale)"
+        target="_blank"
+        rel="noopener"
+        :aria-label="t('nav.aboutNewTab')"
+        @click="close(false)"
+      >
+        <span class="menu-tile menu-tile-green">
+          <AppIcon name="globe" :size="18" />
+        </span>
+        <span>{{ t("nav.about") }}</span>
+      </a>
       <hr />
       <button type="button" @click="signOut">
         <span class="menu-tile menu-tile-orange">

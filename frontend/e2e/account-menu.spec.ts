@@ -21,6 +21,7 @@ const T = {
   account: { de: "Konto", en: "Account" },
   privacy: { de: "Datenschutz", en: "Privacy" },
   imprint: { de: "Impressum", en: "Legal notice" },
+  about: { de: "Über Jausi (neuer Tab)", en: "About Jausi (new tab)" },
   signOut: { de: "Abmelden", en: "Sign out" },
   email: { de: "E-Mail-Adresse", en: "Email address" },
 } as const;
@@ -45,6 +46,9 @@ async function menu(page: Page, lang: Lang = "de"): Promise<Locator> {
 }
 function entry(m: Locator, key: (typeof ENTRIES)[number], lang: Lang = "de") {
   return m.getByRole("link", { name: T[key][lang], exact: true });
+}
+function about(m: Locator, lang: Lang = "de") {
+  return m.getByRole("link", { name: T.about[lang], exact: true });
 }
 function signOut(m: Locator, lang: Lang = "de") {
   return m.getByRole("button", { name: T.signOut[lang], exact: true });
@@ -182,7 +186,7 @@ test.describe("#173 menu content and names", () => {
       // Head: 40 px avatar and the email.
       await expect(m.getByText(email, { exact: true })).toBeVisible();
       const controls = m.locator("a[href], button");
-      await expect(controls).toHaveCount(4);
+      await expect(controls).toHaveCount(5);
       const names = await controls.evaluateAll((els) =>
         els.map((e) =>
           (e.getAttribute("aria-label") ?? (e as HTMLElement).innerText).trim(),
@@ -192,6 +196,7 @@ test.describe("#173 menu content and names", () => {
         T.account[lang],
         T.privacy[lang],
         T.imprint[lang],
+        T.about[lang],
         T.signOut[lang],
       ]);
       for (const k of ENTRIES)
@@ -405,6 +410,7 @@ test.describe("#173 keyboard and focus", () => {
         entry(m, "account"),
         entry(m, "privacy"),
         entry(m, "imprint"),
+        about(m),
         signOut(m),
       ];
       await expect(order[0]).toBeFocused();
@@ -416,7 +422,7 @@ test.describe("#173 keyboard and focus", () => {
       if (width < 480) {
         await expect(order[0], "sheet traps focus").toBeFocused();
         await page.keyboard.press("Shift+Tab");
-        await expect(order[3]).toBeFocused();
+        await expect(order[4]).toBeFocused();
       } else {
         await expect(m, "popover closes on leave").toBeHidden();
         await expect(avatarButton(page)).toHaveAttribute(
@@ -501,6 +507,7 @@ test.describe("#173 keyboard and focus", () => {
       entry(m, "account"),
       entry(m, "privacy"),
       entry(m, "imprint"),
+      about(m),
       signOut(m),
     ]) {
       await expect(c).toBeFocused();
