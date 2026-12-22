@@ -22,6 +22,7 @@ jobs:
     outputs:
       frontend: ${{ steps.filter.outputs.frontend }}
       backend: ${{ steps.filter.outputs.backend }}
+      azure: ${{ steps.filter.outputs.azure }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -35,16 +36,19 @@ jobs:
         run: |
           frontend=true
           backend=true
+          azure=true
           if [[ "$EVENT" != workflow_dispatch ]] && git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
-            # Documentation and the landing page (website/) need no app tests; anything outside both parts (api/, data/, ...) runs both.
+            # Documentation, the landing page (website/) and the server setup need no app tests; anything outside both parts (api/, data/, ...) runs both.
             changed=$(git diff --name-only --no-renames "$BASE_SHA...HEAD")
-            files=$(grep -vE '^(docs/|website/|\.agents/|[^/]+\.md$)' <<< "$changed" || true)
+            files=$(grep -vE '^(docs/|website/|infra/netcup/|\.agents/|[^/]+\.md$)' <<< "$changed" || true)
             echo "$files"
             grep -qvE '^(backend/|$)' <<< "$files" || frontend=false
+            grep -qE '^infra/app/' <<< "$files" || azure=false
             grep -qvE '^(frontend/|$)' <<< "$files" || backend=false
           fi
           echo "frontend=$frontend" | tee -a "$GITHUB_OUTPUT"
           echo "backend=$backend" | tee -a "$GITHUB_OUTPUT"
+          echo "azure=$azure" | tee -a "$GITHUB_OUTPUT"
   frontend:
     name: Frontend
     needs: changes
@@ -89,10 +93,12 @@ jobs:
           chmod +x mvnw
           ./mvnw verify -B
       - name: Validate Azure infrastructure
+        if: needs.changes.outputs.azure == 'true' && github.event_name != 'workflow_dispatch'
         run: az bicep build --file infra/app/main.bicep --stdout > /dev/null
-  release:
+  # Built once: the browser tests run against exactly this file, and only it is deployed. The
+  # deployment checks that the whole run succeeded, so an artifact of a red run is never used.
+  build:
     name: Deployable artifact
-    needs: [frontend, backend, e2e]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     if: github.event_name == 'workflow_dispatch'
@@ -110,7 +116,7 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
-      - name: Package the tested commit
+      - name: Package the app
         run: |
           (cd frontend && npm ci && npm run build)
           mkdir -p backend/target/classes/static release
@@ -127,7 +133,7 @@ jobs:
           retention-days: 14
   e2e:
     name: End-to-end tests (shard ${{ matrix.shard }}/5)
-    if: github.event_name == 'workflow_dispatch'
+    needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     strategy:
@@ -161,12 +167,10 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-          cache: maven
-      - name: Build frontend
-        working-directory: frontend
-        run: |
-          npm ci
-          npm run build
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: jausi-app
+          path: release/
       - name: Start the app
         env:
           SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:5432/jausi
@@ -175,21 +179,20 @@ jobs:
           JAUSI_REGISTRATIONLIMIT_PERCLIENT: "100000"
           JAUSI_REGISTRATIONLIMIT_TOTAL: "100000"
         run: |
-          mkdir -p backend/target/classes/static
-          cp -r frontend/dist/. backend/target/classes/static/
-          cd backend
-          chmod +x mvnw
-          ./mvnw -B -q -DskipTests package
-          nohup java -jar target/jausi-0.0.1-SNAPSHOT.jar > ../app.log 2>&1 &
+          (cd release && sha256sum --check app.jar.sha256)
+          nohup java -jar release/app.jar > app.log 2>&1 &
           for i in $(seq 1 60); do
             curl -fs http://localhost:8080/actuator/health > /dev/null && exit 0
             sleep 2
           done
-          cat ../app.log
+          cat app.log
           exit 1
-      - name: Install Playwright browser
+      # The runner image already has the system libraries, so no --with-deps.
+      - name: Install Playwright and its browser
         working-directory: frontend
-        run: npx playwright install --with-deps chromium
+        run: |
+          npm ci
+          npx playwright install --only-shell chromium
       - name: Run end-to-end tests
         working-directory: frontend
         run: npm run test:e2e -- --shard=${{ matrix.shard }}/5

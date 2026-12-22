@@ -36,7 +36,7 @@ PRs bleiben klein (Richtwert unter 400 geänderte Zeilen) und leben Stunden bis 
 
 ### Release-Test
 
-Vor jedem Live-Gang: **Actions → App CI → Run workflow → main**. Er führt alle Prüfungen samt Browser-Tests aus und baut das JAR. Nur ein grüner Release-Test desselben Commits lässt sich ausliefern. Auch sonst lässt er sich für jeden Branch starten, etwa nach größeren Umbauten der Oberfläche.
+Vor jedem Live-Gang: **Actions → App CI → Run workflow → main**. Er baut das JAR einmal und führt alle Prüfungen aus, die Browser-Tests genau mit diesem JAR. Nur ein grüner Release-Test desselben Commits lässt sich ausliefern. Auch sonst lässt er sich für jeden Branch starten, etwa nach größeren Umbauten der Oberfläche.
 
 ## Schutz für main aktivieren
 
