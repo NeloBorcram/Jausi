@@ -1,0 +1,66 @@
+name: Deploy Jausi to netcup
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: jausi-netcup
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: netcup-production
+    steps:
+      - name: Find a successful App CI run for this exact revision
+        id: app-ci
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          run_id=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow app-ci.yml \
+            --branch main --commit "$GITHUB_SHA" --event push --status success \
+            --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+          if [[ -z "$run_id" ]]; then
+            echo "::error::Successful App CI for this main commit is required."
+            exit 1
+          fi
+          echo "run-id=$run_id" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: jausi-app
+          run-id: ${{ steps.app-ci.outputs.run-id }}
+          github-token: ${{ github.token }}
+
+      - name: Verify the artifact and deploy over SSH
+        env:
+          VPS_HOST: ${{ vars.NETCUP_VPS_HOST }}
+          VPS_KEY: ${{ secrets.NETCUP_SSH_KEY }}
+          VPS_KNOWN_HOSTS: ${{ vars.NETCUP_SSH_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          : "${VPS_HOST:?Missing NETCUP_VPS_HOST}"
+          : "${VPS_KEY:?Missing NETCUP_SSH_KEY}"
+          : "${VPS_KNOWN_HOSTS:?Missing NETCUP_SSH_KNOWN_HOSTS}"
+          sha256sum --check app.jar.sha256
+          ssh_dir=$(mktemp -d)
+          trap 'rm -rf -- "$ssh_dir"' EXIT
+          umask 077
+          printf '%s\n' "$VPS_KEY" > "$ssh_dir/key"
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > "$ssh_dir/known_hosts"
+          ssh -T -i "$ssh_dir/key" -o BatchMode=yes -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$ssh_dir/known_hosts" \
+            -l jausi-deploy -- "$VPS_HOST" < app.jar
+
+      - name: Verify HTTPS after deployment
+        run: |
+          curl --fail --silent --show-error --retry 12 --retry-all-errors --retry-delay 5 \
+            --max-time 10 https://app.jausi.at/actuator/health
+          curl --fail --silent --show-error --output /dev/null \
+            'https://app.jausi.at/login?returnTo=/recipes&expired=1'

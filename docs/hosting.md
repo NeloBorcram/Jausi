@@ -1,6 +1,6 @@
 # Hosting
 
-**Kurzfassung:** Jausi ist für Azure App Service geplant, bezahlt mit dem Studierenden-Guthaben eines Teammitglieds. Die Azure-Quote ist derzeit 0; Jausi ist nicht gehostet (T7, [#27](https://github.com/NeloBorcram/Jausi/issues/27)). Mit AI erarbeitet, vom Team bestätigt ([T6](team/teamfragen.md#entschieden)).
+**Kurzfassung:** Das Team wählte Azure App Service mit Studierenden-Guthaben ([T6](team/teamfragen.md#entschieden)). Die Azure-Quote blockiert das Deployment ([#16](https://github.com/NeloBorcram/Jausi/issues/27)). Separater [netcup-Vorschlag](adr/0008-netcup-hosting.md) mit [Betriebsanleitung](team/netcup-vps.md).
 
 ## Anforderungen
 

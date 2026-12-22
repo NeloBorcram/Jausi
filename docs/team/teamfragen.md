@@ -6,9 +6,9 @@ Alle Fragen, die das Team gemeinsam entscheiden muss, stehen nur hier; die ander
 
 | # | Frage | Zuständig | Frist |
 | --- | --- | --- | --- |
-| – | Keine offene Frage. | – | – |
+| T18 | Eigenständige netcup-Instanz unter app.jausi.at und Betrieb der Sicherungen freigeben? | Manuel und Team | Vor öffentlicher Freigabe |
 
-Neue Fragen mit der nächsten freien Nummer (T18) eintragen.
+Neue Fragen mit der nächsten freien Nummer (T19) eintragen.
 
 ## Entschieden
 
