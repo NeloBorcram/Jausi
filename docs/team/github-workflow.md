@@ -32,7 +32,11 @@ PRs bleiben klein (Richtwert unter 400 geänderte Zeilen) und leben Stunden bis 
 ## Prüfungen in der CI
 
 - **Repository checks** ([ci.yml](../../.github/workflows/ci.yml)): Dokumentation mit [`scripts/check-docs.py`](../../scripts/check-docs.py), API-Vertrag mit Redocly, Formatfehler und Konfliktmarker.
-- **App CI** ([app-ci.yml](../../.github/workflows/app-ci.yml)): Formatierung, Frontend-Tests, Typprüfung und Build, Backend-Tests, deploybares JAR.
+- **App CI** ([app-ci.yml](../../.github/workflows/app-ci.yml)): Formatierung, Tests und Build. Änderungen in `frontend/` starten die Frontend-Prüfung, in `backend/` die Backend-Prüfung, reine Doku und die Landingpage (`website/`) keine von beiden, alles andere beide.
+
+### Release-Test
+
+Vor jedem Live-Gang: **Actions → App CI → Run workflow → main**. Er führt alle Prüfungen samt Browser-Tests aus und baut das JAR. Nur ein grüner Release-Test desselben Commits lässt sich ausliefern. Auch sonst lässt er sich für jeden Branch starten, etwa nach größeren Umbauten der Oberfläche.
 
 ## Schutz für main aktivieren
 

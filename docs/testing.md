@@ -38,16 +38,16 @@ E2E: die App mit Datenbank starten ([implementation.md](implementation.md#datenb
 
 ## Qualitäts-Gates in der CI
 
-Workflow [app-ci.yml](../.github/workflows/app-ci.yml), bei jedem Pull Request und bei jedem Push auf `main`.
+Workflow [app-ci.yml](../.github/workflows/app-ci.yml), bei Pull Requests und auf `main` nur für den geänderten Teil. E2E laufen im Release-Test per Knopfdruck.
 
 | Gate | Wo | Schwelle | Status |
 | --- | --- | --- | --- |
-| Formatierung (Prettier, Spotless) | Job „Build and verify“ | keine Abweichung | aktiv |
-| ESLint (Vue, TypeScript) | Job „Build and verify“ | keine Fehler | aktiv |
+| Formatierung (Prettier, Spotless) | „Frontend“, „Backend“ | keine Abweichung | aktiv |
+| ESLint (Vue, TypeScript) | „Frontend“ | keine Fehler | aktiv |
 | Typprüfung (`vue-tsc`) | Frontend-Build | keine Fehler | aktiv |
-| Vitest mit Coverage | Job „Build and verify“ | alle Tests grün, mindestens 80 % Zeilen | aktiv |
+| Vitest mit Coverage | „Frontend“ | alle Tests grün, mindestens 80 % Zeilen | aktiv |
 | JUnit-Tests, JaCoCo | `./mvnw verify` | alle Tests grün, mindestens 80 % Zeilen | aktiv |
-| E2E mit Playwright | Job „End-to-end tests“ | alle Tests grün, bei Fehler ein Wiederholungslauf | aktiv |
+| E2E mit Playwright | Release-Test | alle Tests grün, bei Fehler ein Wiederholungslauf | aktiv |
 | Barrierefreiheit (axe) | Teil der E2E-Tests | keine Verstöße der Stufe serious oder critical | aktiv |
 | Dokumentationsprüfung | eigener Workflow | Links, Budgets, Begriffe | aktiv |
 | Mutation Testing | – | – | nicht durchgeführt |

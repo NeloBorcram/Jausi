@@ -32,7 +32,7 @@ Falls sudo ein Passwort verlangt, `--ask-become-pass` anhängen. Ansible richtet
 1. In easyname unter **jausi.at → DNS** einen A-Eintrag für den Namen `app` mit der VPS-IPv4 anlegen. Vor dem Eintragen prüfen, ob `app` bereits verwendet wird. Die Root-Domain, Mail-Einträge und andere Subdomains bleiben unangetastet. Nur bei getesteter IPv6-Erreichbarkeit einen passenden AAAA-Eintrag setzen.
 2. In GitHub unter **Settings → Environments** das Environment `netcup-production` anlegen und Deployments auf `main` beschränken. Falls gewünscht, dort eine zusätzliche Review-Freigabe aktivieren.
 3. Im Environment die Variablen `NETCUP_VPS_HOST` mit der VPS-IPv4 und `NETCUP_SSH_KNOWN_HOSTS` mit der geprüften Hostschlüsselzeile im Format `VPS_IPV4 ssh-ed25519 SCHLÜSSEL` hinterlegen. Den privaten Deployment-Schlüssel als Secret `NETCUP_SSH_KEY` hinterlegen. Den Hostschlüssel anhand der Serverkonsole verifizieren.
-4. Nach Review und Merge auf `main` auf den erfolgreichen **App CI**-Push-Lauf zum selben Commit warten. Danach **Actions → Deploy Jausi to netcup → Run workflow → main** starten. Der Lauf lädt das geprüfte Artefakt aus App CI. Ist es abgelaufen, App CI vor dem Deployment erneut ausführen.
+4. Nach Review und Merge auf `main` den [Release-Test](github-workflow.md#release-test) auf `main` starten und auf Grün warten. Danach **Actions → Deploy Jausi to netcup → Run workflow → main** starten. Der Lauf lädt das Artefakt aus dem Release-Test. Ist es abgelaufen oder kam ein Commit dazu, den Release-Test erneut starten.
 
 ## Abnahme und Betrieb
 
