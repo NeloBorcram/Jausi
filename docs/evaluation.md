@@ -199,7 +199,7 @@ Daraus folgt, wer was übernimmt.
 | Gerüste und klar beschriebene Aufgaben | Konventionen festlegen (Sprache, Stack) |
 | Dokumentation, Grafiken, Branding [Eindruck] | Preise und Fakten prüfen; Entscheidungen mit Teamkontext |
 
-AI ist sinnvoll, wenn Aufgabe und Prüfung klar sind und wir das Ergebnis beurteilen können. Sie ist es nicht, wenn wir den Gegenstand nicht verstehen oder nur der Zusage der AI folgen würden.
+AI ist sinnvoll, wenn Aufgabe und Prüfung klar sind und wir das Ergebnis beurteilen können. Sie ist es nicht, wenn wir den Gegenstand nicht verstehen oder nur der Zusage der AI folgen würden. Ob der Code auch wartbar ist, wird sich erst später richtig zeigen. Refactoring muss auch bei AI-Code regelmässig durchgeführt werden, besonders um Dupplikationen und Inkonsitenzen zu beheben und nicht benötigter Code zu löschen, damit die Wartbarkeit gewährleistet ist.
 
 ## 9 Lessons Learned
 
