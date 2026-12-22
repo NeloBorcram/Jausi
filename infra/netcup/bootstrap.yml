@@ -77,13 +77,17 @@
         content: |
           restrict,command="sudo -n /usr/local/sbin/jausi-deploy" {{ jausi_deploy_public_key }}
 
-    - name: Install the release script
+    - name: Install the release, backup and restore scripts
       ansible.builtin.copy:
-        src: deploy.sh
-        dest: /usr/local/sbin/jausi-deploy
+        src: "{{ item }}.sh"
+        dest: "/usr/local/sbin/jausi-{{ item }}"
         owner: root
         group: root
         mode: '0755'
+      loop:
+        - backup
+        - restore
+        - deploy
 
     - name: Allow the deployment account to run only the release script without arguments
       ansible.builtin.copy:
@@ -136,3 +140,44 @@
         content: "POSTGRES_PASSWORD={{ jausi_database_password.stdout }}\n"
       when: not jausi_env.stat.exists
       no_log: true
+
+    - name: Install the backup service
+      ansible.builtin.copy:
+        dest: /etc/systemd/system/jausi-backup.service
+        owner: root
+        group: root
+        mode: '0644'
+        content: |
+          [Unit]
+          Description=Jausi database backup
+          Requires=docker.service
+          After=docker.service
+
+          [Service]
+          Type=oneshot
+          ExecStart=/usr/local/sbin/jausi-backup
+          Nice=10
+
+    - name: Install the nightly backup timer
+      ansible.builtin.copy:
+        dest: /etc/systemd/system/jausi-backup.timer
+        owner: root
+        group: root
+        mode: '0644'
+        content: |
+          [Unit]
+          Description=Nightly Jausi database backup
+
+          [Timer]
+          OnCalendar=*-*-* 04:00:00 Europe/Vienna
+          Persistent=true
+
+          [Install]
+          WantedBy=timers.target
+
+    - name: Enable the nightly backup
+      ansible.builtin.systemd_service:
+        name: jausi-backup.timer
+        enabled: true
+        state: started
+        daemon_reload: true

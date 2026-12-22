@@ -38,9 +38,22 @@ Falls sudo ein Passwort verlangt, `--ask-become-pass` anhängen. Ansible richtet
 
 - Auf `https://app.jausi.at/login?returnTo=/recipes&expired=1` die Anmeldung prüfen. Mit einem Testkonto einen Vorratseintrag speichern, die App neu starten und den Eintrag erneut aufrufen. Vor Aufnahme echter Nutzerdaten gelten die Vorgaben aus [NFR-06](../requirements.md).
 - Logs auf dem VPS mit `cd /opt/jausi-netcup` und `sudo docker compose logs --tail=100 app postgres caddy` prüfen. Bei einem fehlgeschlagenen Release bleibt die zuletzt intern geprüfte JAR als `app.jar.last-good` erhalten. Vor einem Rollback auf diese Datei die Kompatibilität mit bereits ausgeführten Flyway-Migrationen prüfen.
-- Vor öffentlicher Nutzung eine tägliche externe, EU-basierte Sicherung mit Zugriffsschutz und eine Wiederherstellungsprobe einrichten. Die automatische externe Sicherung braucht ein separates Ziel und wird von diesem Playbook nicht eingerichtet. Den Dump vom getrennten Sicherungsrechner aus abrufen und regelmäßig mit `pg_restore` in einer separaten PostgreSQL-Instanz prüfen.
+
+## Sicherung und Wiederherstellung
+
+Einmalig einrichten: das Playbook aus [VPS einrichten](#vps-einrichten) erneut ausführen. Passwort und Datenbank bleiben erhalten. Danach `sudo jausi-backup` starten und mit `systemctl list-timers jausi-backup.timer` den nächsten Lauf prüfen.
+
+- **Wann:** täglich um 4 Uhr und vor jedem Deployment. Scheitert die Sicherung, stoppt das Deployment.
+- **Was:** die Datenbank ohne Sitzungen, unter `/opt/jausi-netcup/backups`. Alles andere liegt in Git oder wird neu erzeugt.
+- **Wie lange:** 7 Tage. Ältere löscht erst die nächste erfolgreiche Sicherung. Unter 2 GB freiem Platz bricht sie ab.
+- **Fehler finden:** `systemctl status jausi-backup` und `journalctl -u jausi-backup`. Eine automatische Meldung gibt es noch nicht.
 
 ```bash
-umask 077
-ssh VPS_ADMIN@VPS_IPV4 'cd /opt/jausi-netcup && sudo -n docker compose exec -T postgres pg_dump -U jausi -Fc jausi' > jausi.dump
+sudo ls -l /opt/jausi-netcup/backups
+sudo jausi-restore test backups/jausi-ZEITPUNKT.dump
+sudo jausi-restore live backups/jausi-ZEITPUNKT.dump
 ```
+
+`test` prüft die Datei in einer eigenen Datenbank und verändert nichts. `live` ersetzt nach einer Rückfrage die Daten und startet die App neu. Der alte Stand bleibt als Datenbank `jausi_before_…` erhalten und muss später von Hand gelöscht werden. Seit der Sicherung gelöschte Konten sind danach wieder da und müssen erneut gelöscht werden.
+
+**Offen:** Die Sicherungen liegen auf demselben Server und schützen nicht vor dessen Ausfall. Dafür braucht es eine verschlüsselte Kopie auf einem zweiten Rechner in der EU.
