@@ -210,8 +210,13 @@
     "filterAll": "Alle",
     "filterPresent": "Da",
     "filterUsedUp": "Fehlt",
-    "nonePresent": "Gerade ist alles aufgebraucht.",
-    "noneUsedUp": "Hier fehlt nichts. Was du abhakst, erscheint hier zum Nachkaufen.",
+    "nonePresentTitle": "Alles aufgebraucht",
+    "nonePresentText": "Da hatte wohl jemand Hunger. Zeit für einen Einkauf!",
+    "showUsedUp": "Was fehlt?",
+    "noneUsedUpTitle": "Hier fehlt nichts",
+    "noneUsedUpText": "Die Einkaufstasche hat heute frei. Was du aufbrauchst, erscheint hier zum Nachkaufen.",
+    "emptyJoke": "Im Kühlschrank brennt nur das Licht.",
+    "emptyAction": "Los geht’s",
     "undo": "Rückgängig",
     "subtitle": "Das hast du zu Hause.",
     "addButton": "Zutat hinzufügen"
@@ -219,6 +224,8 @@
   "recipes": {
     "archive": {
       "empty": "Noch keine Rezepte",
+      "emptyText": "Dein Kochbuch ist noch blitzsauber, kein einziger Fettfleck. Das ändern wir!",
+      "emptyAction": "Erstes Rezept schreiben",
       "createTip": "Tippe auf „Rezept anlegen“, um dein erstes Rezept zu speichern.",
       "create": "Rezept anlegen",
       "ingredientCount": "{count} Zutat | {count} Zutaten",
@@ -336,6 +343,7 @@
   "matching": {
     "filterFullyMatching": "Nur Rezepte mit allen Zutaten",
     "noFullMatch": "Keine Rezepte mit allen Zutaten vorhanden",
+    "noFullMatchText": "Knapp daneben! Bei „Alle“ siehst du, was dir noch fehlt.",
     "allPresent": "Alle Zutaten vorhanden – Mengen nicht geprüft",
     "missingSummary": "{count} Zutat fehlt | {count} Zutaten fehlen",
     "allThere": "alles da",

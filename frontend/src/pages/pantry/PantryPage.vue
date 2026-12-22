@@ -13,6 +13,11 @@ import OfflineHint from "../../offline/OfflineHint.vue";
 import AppIcon from "../../components/AppIcon.vue";
 import ActionBar from "../../components/ActionBar.vue";
 import HeroCard from "../../components/HeroCard.vue";
+import StateCard from "../../components/StateCard.vue";
+import carrotImage from "../../assets/moehrchen-tasche.webp";
+import breziImage from "../../assets/figures/brezi.webp";
+import cheeseImage from "../../assets/figures/kaesi.webp";
+import pearImage from "../../assets/figures/peri.webp";
 import brocImage from "../../assets/avatars/broc.webp";
 import IngredientInput from "../../components/IngredientInput.vue";
 import TrashIcon from "../../components/TrashIcon.vue";
@@ -203,19 +208,43 @@ async function undoAndFocus({ kind, item }: UndoOffer): Promise<void> {
   <OfflineHint v-if="writesBlocked">
     {{ t("offline.writeBlocked") }}
   </OfflineHint>
-  <p v-if="failure?.kind === 'offline' && !loaded">
-    {{ t("offline.nothingStored") }}
-  </p>
+  <StateCard
+    v-if="failure?.kind === 'offline' && !loaded"
+    :figure="pearImage"
+    :title="t('offline.nothingStored')"
+  >
+    <template v-if="!loading" #actions>
+      <button type="button" class="btn-secondary" @click="retry">
+        {{ t("status.retry") }}
+      </button>
+    </template>
+  </StateCard>
   <p v-if="loading" role="status">{{ t("status.loading") }}</p>
   <WriteAlert v-if="unsentText('add')">{{ unsentText("add") }}</WriteAlert>
   <p v-if="alertText(failure)" role="alert">{{ alertText(failure) }}</p>
-  <p v-if="failure && !loaded && !loading">
+  <p v-if="failure && failure.kind !== 'offline' && !loaded && !loading">
     <button type="button" @click="retry">{{ t("status.retry") }}</button>
   </p>
-  <template v-if="isEmpty">
-    <p>{{ t("pantry.empty") }}</p>
-    <p v-if="!writesBlocked">{{ t("pantry.emptyAdd") }}</p>
-  </template>
+  <StateCard
+    v-if="isEmpty"
+    :figure="cheeseImage"
+    :title="t('pantry.empty')"
+    :text="
+      writesBlocked
+        ? t('pantry.emptyJoke')
+        : `${t('pantry.emptyJoke')} ${t('pantry.emptyAdd')}`
+    "
+  >
+    <template v-if="!writesBlocked" #actions>
+      <button
+        type="button"
+        class="btn-primary"
+        @click="addField?.submitOrFocus()"
+      >
+        {{ t("pantry.emptyAction") }}
+      </button>
+    </template>
+  </StateCard>
   <template v-else-if="items.length">
     <div
       class="filter-pills pantry-filters"
@@ -236,9 +265,28 @@ async function undoAndFocus({ kind, item }: UndoOffer): Promise<void> {
         }}</span>
       </button>
     </div>
-    <p v-if="!filtered.length">
-      {{ t(filter === "usedUp" ? "pantry.noneUsedUp" : "pantry.nonePresent") }}
-    </p>
+    <StateCard
+      v-if="!filtered.length && filter === 'usedUp'"
+      class="pantry-state"
+      info
+      :figure="carrotImage"
+      :title="t('pantry.noneUsedUpTitle')"
+      :text="t('pantry.noneUsedUpText')"
+    />
+    <StateCard
+      v-else-if="!filtered.length"
+      class="pantry-state"
+      info
+      :figure="breziImage"
+      :title="t('pantry.nonePresentTitle')"
+      :text="t('pantry.nonePresentText')"
+    >
+      <template #actions>
+        <button type="button" class="btn-primary" @click="filter = 'usedUp'">
+          {{ t("pantry.showUsedUp") }}
+        </button>
+      </template>
+    </StateCard>
     <div v-else ref="list" role="group" :aria-label="t('pantry.list')">
       <template v-for="group in groups" :key="group.letter">
         <h2 :id="`${headingId}-${group.letter}`" class="pantry-letter">
@@ -326,6 +374,9 @@ async function undoAndFocus({ kind, item }: UndoOffer): Promise<void> {
 </template>
 
 <style scoped>
+.pantry-state {
+  margin-top: 14px;
+}
 .pantry-bar {
   margin: 14px 0;
 }

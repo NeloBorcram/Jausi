@@ -675,7 +675,27 @@ test("the filter 'Fehlt' is a shopping list: ticking on moves the focus on and c
 
   await pantryTick(page, "Butter").click();
   await pantryTick(page, "Karotte").click();
-  await expect(page.getByText(/^Hier fehlt nichts\./)).toBeVisible();
+  await expect(
+    page.getByRole("status").filter({ hasText: "Hier fehlt nichts" }),
+  ).toBeVisible();
+});
+
+test("empty states lead on: first ingredient, what is missing, first recipe", async ({
+  page,
+}) => {
+  await register(page, uniqueEmail());
+  await page.getByRole("button", { name: "Los geht’s" }).click();
+  await expect(page.getByRole("combobox", { name: "Zutat" })).toBeFocused();
+
+  await addIngredient(page, "Reis");
+  await useUp(page, ["Reis"]);
+  await filterPill(page, "Da 0").click();
+  await page.getByRole("button", { name: "Was fehlt?" }).click();
+  await expect(rows(page)).toHaveText([/Reis/]);
+
+  await page.goto("/recipes");
+  await page.getByRole("link", { name: "Erstes Rezept schreiben" }).click();
+  await expect(page).toHaveURL(/\/recipes\/new$/);
 });
 
 test("typing a used-up ingredient ticks it again instead of refusing it", async ({

@@ -30,12 +30,14 @@ defineProps<{
   color: #4a3270;
   font-size: 18px;
   font-weight: 800;
+  text-wrap: balance;
   overflow-wrap: break-word;
 }
 .state-card__text {
   margin: 0;
   color: #5d5462;
   font-size: 16px;
+  text-wrap: balance;
 }
 .state-card__actions {
   display: flex;

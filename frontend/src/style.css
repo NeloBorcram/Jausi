@@ -1048,10 +1048,31 @@ section.recipe-card--white {
   box-shadow: var(--shadow-ui-card);
   text-align: center;
 }
+/* The figure stands on a soft round spot and hops in once. */
 .state-card__figure {
+  box-sizing: content-box;
   width: 96px;
   height: 96px;
+  padding: 16px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff6d9 0 55%, #f1e9f7 56% 100%);
   object-fit: contain;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .state-card__figure {
+    animation: state-card-hop 0.6s ease-out;
+  }
+}
+@keyframes state-card-hop {
+  0% {
+    transform: translateY(10px) rotate(-5deg);
+  }
+  45% {
+    transform: translateY(-8px) rotate(4deg);
+  }
+  100% {
+    transform: none;
+  }
 }
 .filter-pills {
   display: flex;
