@@ -53,6 +53,52 @@
       ansible.builtin.command: ufw --force enable
       changed_when: false
 
+    # Logs may contain IP addresses. One file per day and 13 days: nothing is older than 14 days.
+    - name: Create the journal configuration directory
+      ansible.builtin.file:
+        path: /etc/systemd/journald.conf.d
+        state: directory
+        owner: root
+        group: root
+        mode: '0755'
+
+    - name: Keep the system journal for at most 14 days
+      ansible.builtin.copy:
+        dest: /etc/systemd/journald.conf.d/jausi.conf
+        owner: root
+        group: root
+        mode: '0644'
+        content: |
+          [Journal]
+          Storage=persistent
+          MaxFileSec=1day
+          MaxRetentionSec=13day
+      notify: Restart the system journal
+
+    - name: Find the rotation rules of the classic log files
+      ansible.builtin.stat:
+        path: "/etc/logrotate.d/{{ item }}"
+      loop: [rsyslog, ufw]
+      register: jausi_logrotate
+
+    - name: Rotate the classic log files daily
+      ansible.builtin.replace:
+        path: "{{ item.stat.path }}"
+        regexp: '^(\s*)weekly$'
+        replace: '\1daily'
+      loop: "{{ jausi_logrotate.results | selectattr('stat.exists') }}"
+      loop_control:
+        label: "{{ item.item }}"
+
+    - name: Keep the classic log files for at most 14 days
+      ansible.builtin.replace:
+        path: "{{ item.stat.path }}"
+        regexp: '^(\s*)rotate \d+$'
+        replace: '\1rotate 13'
+      loop: "{{ jausi_logrotate.results | selectattr('stat.exists') }}"
+      loop_control:
+        label: "{{ item.item }}"
+
     - name: Create the restricted deployment account
       ansible.builtin.user:
         name: jausi-deploy
@@ -181,3 +227,9 @@
         enabled: true
         state: started
         daemon_reload: true
+
+  handlers:
+    - name: Restart the system journal
+      ansible.builtin.systemd_service:
+        name: systemd-journald
+        state: restarted
