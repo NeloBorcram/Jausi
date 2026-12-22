@@ -37,7 +37,7 @@ Jausi runs on a rented server of the German provider netcup. It is located in Nu
 
 ## Sharing
 
-Your data is stored on the server of our hosting provider netcup. We have a data processing agreement with netcup. Apart from that, we do not share it with anyone, do not sell it and do not send it to any AI service. Other users cannot see your data.
+Your data is stored on the server of our hosting provider netcup. We have a data processing agreement with netcup. Apart from that, we do not share it with anyone (exceptions for emails to us and the website jausi.at are described below), do not sell it and do not send it to any AI service. Other users cannot see your data.
 
 ## How long do we store it?
 
@@ -56,4 +56,10 @@ You have the right to
 
 ## Emails
 
-Jausi sends no emails, not even a newsletter.
+Jausi sends no automatic emails, not even a newsletter.
+
+If you write to admin@jausi.at, we use your address and your message only to reply to you (legitimate interest, Art. 6(1)(f) GDPR). The mailbox is hosted by the provider easyname in Austria. From there your message is forwarded to the personal mailboxes of the Jausi team, so their email providers process it as well. We delete it once your request is settled and we no longer need it. Never send us your password.
+
+## The website jausi.at
+
+The website jausi.at is hosted on GitHub Pages, a service of GitHub, Inc. in the USA. GitHub stores your IP address when you visit, to keep its service secure. We use GitHub to provide the website simply and securely (legitimate interest, Art. 6(1)(f) GDPR). Read more in [GitHub's privacy statement](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement). The website sets no cookies. If you switch the language, your browser remembers your choice.

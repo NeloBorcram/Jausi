@@ -58,6 +58,7 @@ export const sectionIcons: Record<"privacy" | "imprint", IconName[]> = {
     "clock",
     "shieldCheck",
     "mail",
+    "browser",
   ],
   imprint: ["building", "flag", "userCheck", "scale", "shield"],
 };

@@ -37,7 +37,7 @@ Jausi läuft auf einem gemieteten Server des deutschen Anbieters netcup. Er steh
 
 ## Weitergabe
 
-Deine Daten liegen auf dem Server unseres Hosting-Anbieters netcup. Mit netcup besteht ein Vertrag zur Auftragsverarbeitung. Sonst geben wir sie an niemanden weiter, verkaufen sie nicht und schicken sie an keinen AI-Dienst. Andere Nutzerinnen und Nutzer sehen deine Daten nicht.
+Deine Daten liegen auf dem Server unseres Hosting-Anbieters netcup. Mit netcup besteht ein Vertrag zur Auftragsverarbeitung. Sonst geben wir sie an niemanden weiter (Ausnahmen für E-Mails an uns und die Website jausi.at stehen unten), verkaufen sie nicht und schicken sie an keinen AI-Dienst. Andere Nutzerinnen und Nutzer sehen deine Daten nicht.
 
 ## Wie lange speichern wir?
 
@@ -56,4 +56,10 @@ Du hast das Recht auf
 
 ## E-Mails
 
-Jausi verschickt keine E-Mails, auch keinen Newsletter.
+Jausi verschickt keine automatischen E-Mails, auch keinen Newsletter.
+
+Schreibst du uns an admin@jausi.at, verwenden wir deine Adresse und deine Nachricht nur, um dir zu antworten (berechtigtes Interesse, Art. 6 Abs. 1 lit. f DSGVO). Das Postfach liegt beim Anbieter easyname in Österreich. Von dort wird deine Nachricht an die persönlichen Postfächer des Jausi-Teams weitergeleitet, auch deren E-Mail-Anbieter verarbeiten sie also. Wir löschen sie, sobald deine Anfrage erledigt ist und wir sie nicht mehr brauchen. Schick uns nie dein Passwort.
+
+## Die Website jausi.at
+
+Die Website jausi.at liegt bei GitHub Pages, einem Dienst der GitHub, Inc. in den USA. GitHub speichert beim Besuch deine IP-Adresse, um den Dienst zu schützen. Wir nutzen GitHub, um die Website einfach und sicher bereitzustellen (berechtigtes Interesse, Art. 6 Abs. 1 lit. f DSGVO). Mehr dazu in der [Datenschutzerklärung von GitHub](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement). Die Website setzt keine Cookies. Wechselst du die Sprache, merkt sich dein Browser die Wahl.
