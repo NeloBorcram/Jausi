@@ -1,6 +1,6 @@
-As of: 03.12.2026
+As of: 22.12.2026
 
-**Note: All details on the operator, address and contact are fictitious.** Jausi is a student project, not a real company. Before any public operation, the details will be replaced with real ones.
+**Note: All details on the operator, address and contact are fictitious.** Jausi is a student project, not a real company. Before regular operation, the details will be replaced with real ones.
 
 ## Media owner and operator
 
@@ -10,7 +10,7 @@ Email: [kontakt@example.com](mailto:kontakt@example.com) (sample address, not re
 
 ## Purpose
 
-This legal notice applies to the web app Jausi. Jausi is a non-commercial semester project in the course “Principles of AI based Software Engineering” at a university. Jausi is currently not publicly operated.
+This legal notice applies to the web app Jausi. Jausi is a non-commercial semester project in the course “Principles of AI based Software Engineering” at a university. The app is reachable on the internet as a demo.
 
 ## Responsible for content
 

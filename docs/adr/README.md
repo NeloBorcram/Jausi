@@ -15,6 +15,6 @@ Ein ADR hält eine folgenreiche Entscheidung, ihre Alternativen und ihre Begrün
 | [0005](0005-offline-lesen-und-matching-im-client.md) | Offline lesen und Matching in der Web-App | Angenommen (02.12.2026) |
 | [0006](0006-sprache-im-code-und-mehrsprachigkeit.md) | Englisch im Code, Oberfläche mehrsprachig vorbereitet | Angenommen (03.12.2026) |
 | [0007](0007-login-sperre.md) | Login-Sperre gegen das Erraten von Passwörtern | Angenommen (Roger, 03.12.2026; Team bestätigt 13.12.2026, T17) |
-| [0008](0008-netcup-hosting.md) | Eigene Jausi-Instanz auf einem netcup-VPS | Vorgeschlagen |
+| [0008](0008-netcup-hosting.md) | Eigene Jausi-Instanz auf einem netcup-VPS | Vorgeschlagen; in Betrieb seit 22.12.2026, Teamfreigabe offen (T18) |
 
 Die Entscheidungen dazu stehen in [teamfragen.md](../team/teamfragen.md#entschieden) (T1 bis T9).

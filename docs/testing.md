@@ -74,7 +74,7 @@ Workflow [app-ci.yml](../.github/workflows/app-ci.yml), bei jedem Pull Request u
 | US-23 Konto anlegen | 1–3 | BE `AccountRegistrationTest`; FE `account/useSession.test.ts`; E2E `pantry.spec` | ✅ |
 | US-24 Anmelden, abmelden | 1–4 | BE `SessionTest` (30 Minuten Inaktivität), `SessionCookie*Test`, `AccountIsolationTest`; FE `useSession.test.ts`; E2E `account.spec`, `acceptance.spec` › US-24 AK 1 (zweiter Browserkontext), `ux-nav.spec`, `ux-status.spec` | ✅ |
 | US-26 Konto löschen | 1–3 | BE `AccountDeletionTest`; FE `account/useAccountDeletion.test.ts`; E2E `account.spec` › account deletion | ✅ |
-| US-31 Datenschutz, Impressum | 1–3 | FE `legal/legal.test.ts`, `pages/legal/legalPages.test.ts`; AK 3 nur teilweise: Kontaktangaben sind fiktiv, die App ist nicht gehostet (#36) | 🟡 |
+| US-31 Datenschutz, Impressum | 1–3 | FE `legal/legal.test.ts`, `pages/legal/legalPages.test.ts`; AK 3 nur teilweise: Kontaktangaben sind fiktiv, die App läuft als Demo (#36) | 🟡 |
 | US-30 Offline lesen | 1–3 | FE `offline/offline{Fallback,Cache,Rules,Recheck,Writes}.test.ts` (Kopie, nur lesen, Löschen beim Abmelden, 7 Tage Höchstalter, Serverprüfung); E2E `offline.spec` (AK 1–3), `ux-status.spec`, `offline-{badge,writes,review}.spec` | ✅ |
 
 | NFR | Prüfung | Status |
@@ -156,5 +156,5 @@ Die AI-Fehlbefunde sind ausdrücklich aufgeführt.
 ## Offene Punkte
 
 - Als Ausbau: Gerätetest und Messung von NFR-01, NFR-02, NFR-07, NFR-10, je Android und iPhone: [Vorlage](team/geraetetest.md).
-- Nach dem ersten Hosting prüfen, ob die Client-Adresse hinter dem Proxy stimmt (sonst teilen alle einen Zähler).
+- Auf app.jausi.at prüfen, ob die Client-Adresse hinter dem Proxy stimmt (sonst teilen alle einen Zähler).
 - Als Ausbau: Mutation Testing; Komponententests für die Matching-Anzeige.

@@ -1,6 +1,6 @@
-Stand: 03.12.2026
+Stand: 22.12.2026
 
-**Hinweis: Alle Angaben zu Betreiber, Anschrift und Kontakt sind fiktiv.** Jausi ist ein Studienprojekt, keine echte Firma. Vor einem öffentlichen Betrieb werden die Angaben durch echte ersetzt.
+**Hinweis: Alle Angaben zu Betreiber, Anschrift und Kontakt sind fiktiv.** Jausi ist ein Studienprojekt, keine echte Firma. Vor einem regulären Betrieb werden die Angaben durch echte ersetzt.
 
 ## Medieninhaber und Betreiber
 
@@ -10,7 +10,7 @@ E-Mail: [kontakt@example.com](mailto:kontakt@example.com) (Beispieladresse, nich
 
 ## Zweck
 
-Dieses Impressum gilt für die Web-App Jausi. Jausi ist ein nicht kommerzielles Semesterprojekt im Kurs „Principles of AI based Software Engineering“ an einer Hochschule. Jausi ist derzeit nicht öffentlich in Betrieb.
+Dieses Impressum gilt für die Web-App Jausi. Jausi ist ein nicht kommerzielles Semesterprojekt im Kurs „Principles of AI based Software Engineering“ an einer Hochschule. Die App ist als Demo im Internet erreichbar.
 
 ## Inhaltlich verantwortlich
 

@@ -69,10 +69,10 @@ describe("legal page content", () => {
   );
 
   it.each([
-    ["de", "privacy", PrivacyPage, "/privacy", "Stand 03.12.2026"],
-    ["de", "imprint", ImprintPage, "/imprint", "Stand 03.12.2026"],
-    ["en", "privacy", PrivacyPage, "/privacy", "As of 03.12.2026"],
-    ["en", "imprint", ImprintPage, "/imprint", "As of 03.12.2026"],
+    ["de", "privacy", PrivacyPage, "/privacy", "Stand 22.12.2026"],
+    ["de", "imprint", ImprintPage, "/imprint", "Stand 22.12.2026"],
+    ["en", "privacy", PrivacyPage, "/privacy", "As of 22.12.2026"],
+    ["en", "imprint", ImprintPage, "/imprint", "As of 22.12.2026"],
   ] as const)(
     "%s %s shows the stand chip once, not in the body text",
     async (lang, kind, page, path, chip) => {
@@ -80,10 +80,10 @@ describe("legal page content", () => {
       try {
         const html = await render(page, path);
         expect(html).toContain(`class="legal-stand">${chip}<`);
-        expect(html.split("03.12.2026").length - 1).toBe(1);
+        expect(html.split("22.12.2026").length - 1).toBe(1);
         const markdown = legalText(kind, lang);
         expect(markdown.split("\n")[0]).toMatch(
-          /^(Stand|As of): 03\.12\.2026$/,
+          /^(Stand|As of): 22\.12\.2026$/,
         );
         expect(markdown.match(/(Stand|As of):/g)).toHaveLength(1);
       } finally {

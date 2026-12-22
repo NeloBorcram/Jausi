@@ -1,6 +1,6 @@
-As of: 03.12.2026
+As of: 22.12.2026
 
-**Note: All details on the controller, address and contact are fictitious.** Jausi is a student project, not a real company, and is currently not publicly operated. Before any public operation, the details will be replaced with real ones.
+**Note: All details on the controller, address and contact are fictitious.** Jausi is a student project, not a real company. The app is reachable on the internet as a demo. Please enter test data only. Before regular operation, the details will be replaced with real ones.
 
 ## Who is responsible?
 
@@ -16,7 +16,7 @@ Jausi shows you which recipes you can cook with your pantry. For this, we only s
 
 We do not ask for further details such as name, address or location.
 
-To protect against password guessing, Jausi counts failed sign-in attempts per email address, also together with the IP address. These counters are kept only in the server's memory and last 15 minutes. Addresses without an account are counted as well. When an account is deleted, Jausi also counts wrong passwords per account. Whether a hosting provider additionally stores technical logs such as IP addresses is open, because Jausi is not hosted yet.
+To protect against password guessing, Jausi counts failed sign-in attempts per email address, also together with the IP address. These counters are kept only in the server's memory and last 15 minutes. Addresses without an account are counted as well. When an account is deleted, Jausi also counts wrong passwords per account. Our web server keeps no access log, but error messages may contain an IP address. Whether the hosting provider additionally stores technical logs has not been clarified yet.
 
 ## Legal basis
 
@@ -32,15 +32,15 @@ So that you can read your pantry and recipes without a connection, Jausi stores 
 
 ## Where is the data stored?
 
-Jausi currently runs only locally for development and is not hosted; an Azure release is prepared but not active. For operation, Microsoft Azure in the Germany West Central region in the EU is planned. In operation, the data is only transmitted encrypted (HTTPS).
+Jausi runs on a rented server of the German provider netcup. A location in the EU is intended; we have yet to confirm the exact data centre. The data is only transmitted encrypted (HTTPS).
 
 ## Sharing
 
-We do not share your data with anyone, do not sell it and do not send it to any AI service. Other users cannot see your data.
+Your data is stored on the server of our hosting provider netcup. Apart from that, we do not share it with anyone, do not sell it and do not send it to any AI service. Other users cannot see your data.
 
 ## How long do we store it?
 
-Until you delete your account. We then immediately delete the account, your pantry, your recipes and all sessions. There are currently no backups, because Jausi is not hosted.
+Until you delete your account. We then immediately delete the account, your pantry, your recipes and all sessions. There are currently no automatic backups; data may be lost if the server fails.
 
 ## Your rights
 

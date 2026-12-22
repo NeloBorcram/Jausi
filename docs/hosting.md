@@ -1,6 +1,6 @@
 # Hosting
 
-**Kurzfassung:** Das Team wählte Azure App Service mit Studierenden-Guthaben ([T6](team/teamfragen.md#entschieden)). Die Azure-Quote blockiert das Deployment ([#16](https://github.com/NeloBorcram/Jausi/issues/27)). Separater [netcup-Vorschlag](adr/0008-netcup-hosting.md) mit [Betriebsanleitung](team/netcup-vps.md).
+**Kurzfassung:** Jausi läuft seit 22.12.2026 auf einem netcup-VPS unter [app.jausi.at](https://app.jausi.at) ([ADR-0008](adr/0008-netcup-hosting.md), [Betriebsanleitung](team/netcup-vps.md)). Zuerst gewählt war Azure App Service ([T6](team/teamfragen.md#entschieden)); die Azure-Quote blockierte das Deployment ([#27](https://github.com/NeloBorcram/Jausi/issues/27)). Offen: Teamfreigabe, Sicherungen ([T18](team/teamfragen.md#offen)).
 
 ## Anforderungen
 
@@ -10,19 +10,21 @@ Zu hosten: ein Programm, eine PostgreSQL-Datenbank, die Domain `jausi.at`. Gefor
 
 | Option | Kosten pro Monat | Bezahlung | Betrieb durch | Einschätzung |
 | --- | --- | --- | --- | --- |
-| **Azure App Service** | 0 € (F1), ca. 12 € live (B1) | Guthaben | Anbieter | ✅ gewählt |
+| **Azure App Service** | 0 € (F1), ca. 12 € live (B1) | Guthaben | Anbieter | ⚠️ zuerst gewählt, Quote 0 |
 | Azure Container Apps | ca. 0 € im Gratiskontingent | Guthaben | Anbieter | ⚠️ schläft ein, Region ungeprüft |
 | Render | ca. 13 USD (eine Person), ca. 38 USD (Team) | Kreditkarte | Anbieter | ⚠️ für ein Team teuer |
 | Railway | ab 5 USD, nach Verbrauch | Kreditkarte | Anbieter | ⚠️ Kosten schwer planbar |
 | Fly.io | ab ca. 2–5 USD | Kreditkarte | teilweise wir | ⚠️ wenig Arbeitsspeicher |
 | Webhosting (z. B. easyname) | ca. 3–8 € | Zahlung nötig | Anbieter | ❌ nur PHP |
-| Netcup VPS Lite 1 | 5,90 €, mind. 6 Monate | Lastschrift oder Rechnung | wir | ⚠️ günstig, Wartung bei uns |
+| **Netcup VPS Lite 1** | 5,90 €, mind. 6 Monate | Lastschrift oder Rechnung | wir | ✅ in Betrieb; Wartung bei uns |
 | Hetzner Cloud | ca. 6 € | Zahlung nötig | wir | ❌ derzeit nicht bestellbar |
 | Server zu Hause | ca. 2–7 € Strom | – | wir | ❌ Ausfälle, Daten im Heimnetz |
 
 Stand 13.11.2026; vor einer Bestellung prüfen. Azure ohne USt. (West Europe, Preis-API), Netcup und Webhosting inkl. USt. Gratis von Render, Koyeb, Oracle, Cloud Run scheiden aus: Datenbanken laufen ab, sind nur stundenweise aktiv oder für Europa ungeklärt.
 
-## Gewählt: Azure App Service mit Studierenden-Guthaben
+## Ursprüngliche Wahl: Azure App Service mit Studierenden-Guthaben
+
+Nicht in Betrieb.
 
 Azure for Students gibt 100 USD pro Jahr ohne Kreditkarte; Microsoft wartet die Server.
 
@@ -31,9 +33,9 @@ Azure for Students gibt 100 USD pro Jahr ohne Kreditkarte; Microsoft wartet die 
 - **PostgreSQL B1ms** mit je einer Datenbank pro App; laut Azure for Students 12 Monate gratis.
 - **Ablauf:** Ein Release geht nach Staging und erst nach manueller Freigabe in die Produktion ([ADR-0004](adr/0004-ausfuehrbare-basis.md) ersetzt [ADR-0001](adr/0001-infrastruktur-und-release.md)).
 
-**Grenzen:** F1: keine eigene Domain, 60 Minuten Rechenzeit pro Tag, schläft ein; vor der Abschlusspräsentation auf B1 wechseln. Ist PostgreSQL nicht gratis, kostet der Betrieb ca. 29 € pro Monat; das Guthaben reicht dann etwa drei Monate. Ausweichlösung: Azure Container Apps.
+**Grenzen:** F1: keine eigene Domain, 60 Minuten Rechenzeit pro Tag, schläft ein. Ist PostgreSQL nicht gratis, kostet der Betrieb ca. 29 € pro Monat; das Guthaben reicht dann etwa drei Monate.
 
-**Nach dem Semester:** Netcup VPS Lite 1 (2 Kerne, 4 GB RAM) mit **Coolify**. Dafür braucht es eine Person für Updates, Sicherung, Ausfälle und Datenschutz.
+**netcup** war für nach dem Semester geplant.
 
 ## Kritische Prüfung der AI-Empfehlungen
 

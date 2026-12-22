@@ -1,6 +1,6 @@
 # Implementierung
 
-> **Kurzfassung:** Spring Boot und Vue, ausgeliefert als ein JAR. Einrichtung, Aufbau, Datenbank, Azure. Grundlage sind [architecture.md](architecture.md) und der API-Vertrag; Stand in [kursvorgaben.md](team/kursvorgaben.md).
+> **Kurzfassung:** Spring Boot und Vue, ausgeliefert als ein JAR. Einrichtung, Aufbau, Datenbank, Releases. Grundlage sind [architecture.md](architecture.md) und der API-Vertrag; Stand in [kursvorgaben.md](team/kursvorgaben.md).
 
 ## Einrichtung für das Team
 
@@ -102,8 +102,10 @@ Der Avatar (`PUT /api/account/avatar`) steht in [mvp.md](mvp.md), widerspricht a
 
 ## Azure und Releases
 
+In Betrieb ist [netcup](team/netcup-vps.md); Azure ist nur vorbereitet.
+
 - **Infrastruktur** in Germany West Central: `infra/app/bootstrap.bicep` legt die Ressourcengruppe an. `main.bicep` beschreibt einen gemeinsamen F1-Plan (kostenlos, Standard) oder B1-Plan (optional), Staging- und Produktions-App und je eine OIDC-Identität.
-- **Kosten:** Preisabfrage am 23.11.2026: 0,01802 USD/Stunde für den gemeinsamen Plan, etwa 13,15 USD bei 730 Stunden, ohne weitere Dienste. Keine kostenpflichtige Datenbank. Budget und Wahl: T6/T7 in [teamfragen.md](team/teamfragen.md).
+- **Kosten:** Preisabfrage am 23.11.2026: 0,01802 USD/Stunde für den gemeinsamen Plan, etwa 13,15 USD bei 730 Stunden, ohne weitere Dienste. Budget und Wahl: T6/T7 in [teamfragen.md](team/teamfragen.md).
 
 ```powershell
 az deployment sub what-if --location germanywestcentral --template-file infra/app/bootstrap.bicep
@@ -124,4 +126,4 @@ Schritte 1 und 2 erledigt nach dem Hosting-Deployment `scripts/configure-release
 
 **Rollback:** ein geprüftes JAR aus den CI-Artefakten erneut deployen; Nutzerdaten bleiben unverändert. `jausi.at` bleibt bis zu einem DNS-/TLS-Plan bei GitHub Pages.
 
-**Stand in Azure:** B1 in Germany West Central hat Quote 0; auch F1 hat in allen fünf erlaubten Regionen keine Quote. Es existieren nur `rg-jausi-app` und zwei Managed Identities. Nächster Schritt: Quotenerhöhung oder anderes Abonnement (T7). F1 kann keine eigene Domain und schläft ein.
+**Stand in Azure:** B1 in Germany West Central hat Quote 0; auch F1 hat in allen fünf erlaubten Regionen keine Quote. Es existieren nur `rg-jausi-app` und zwei Managed Identities.

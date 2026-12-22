@@ -8,7 +8,7 @@ Termine laut Kursplan; Phase 4 laut Roger.
 | --- | --- | --- | --- |
 | [1 – Project Definition & Requirements](#phase-1--project-definition--requirements) | 14.10.2026 | ✅ am 13.11.2026 | abgeschlossen, vom Team bestätigt |
 | [2 – Architecture & Design](#phase-2--architecture--design) | 09.11.2026 | ✅ am 13.11.2026 | Deliverables vorhanden; Teamentscheidungen am 02.12.2026 getroffen (ADR-0002 bis ADR-0005) |
-| [3 – AI-assisted/driven Implementation](#phase-3--ai-assisteddriven-implementation) | 23.11.2026 | ✅ am 23.11.2026, am 02.12.2026 mit Moodle abgeglichen | alle Must-Stories gemergt; offen: echte Angaben in den Rechtstexten ([#36](https://github.com/NeloBorcram/Jausi/issues/36)), Azure-Deployment ([#27](https://github.com/NeloBorcram/Jausi/issues/27)) |
+| [3 – AI-assisted/driven Implementation](#phase-3--ai-assisteddriven-implementation) | 23.11.2026 | ✅ am 23.11.2026, am 02.12.2026 mit Moodle abgeglichen | alle Must-Stories gemergt; offen: echte Angaben in den Rechtstexten ([#36](https://github.com/NeloBorcram/Jausi/issues/36)), Teamfreigabe des Hostings (T18) |
 | [4 – Quality Assurance & Testing](#phase-4--quality-assurance--testing) | 21.12.2026 | ✅ 11.12.2026 (Roger), mit Moodle abgeglichen | Tests und Review dokumentiert; Gerätetest und Mutation Testing nicht verlangt, nicht protokolliert durchgeführt |
 | [5 – Evaluation & Reflection](#phase-5--evaluation--reflection) | 21.12.2026 | ✅ mit Moodle abgeglichen | [docs/evaluation.md](../evaluation.md) liegt in `main` (#279); Bewertung durch das Team offen |
 
@@ -47,7 +47,7 @@ Jede Phase wird in Moodle eigens abgegeben. AI-Einsatz im Team protokolliert [ai
 | Datei/Abgabe | verlangt | wo im Repo / Stand |
 | --- | --- | --- |
 | `docs/architecture.md` | Überblick, Variantenvergleich, Technologieentscheidungen | [architecture.md](../architecture.md) |
-| `docs/hosting.md` | Hosting-Möglichkeiten mit Kostenvergleich | Entwurf in [hosting.md](../hosting.md); Azure-Quote offen (T7) |
+| `docs/hosting.md` | Hosting-Möglichkeiten mit Kostenvergleich | [hosting.md](../hosting.md); in Betrieb bei netcup |
 | `docs/adr/` | mind. zwei ADRs | [ADR-Übersicht](../adr/README.md); Entscheidungen in [teamfragen.md](teamfragen.md#entschieden) |
 | Architekturdiagramm | Komponenten und Beziehungen, z. B. C4 | C4-Containersicht in [architecture.md](../architecture.md#komponenten-und-verantwortlichkeiten) |
 | Datenmodell | zentrale Entitäten und Beziehungen | [datenmodell.md](../datenmodell.md) |
