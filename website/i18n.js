@@ -62,10 +62,14 @@ const english = {
   passwordA: "You can’t reset it yet. Use a password just for Jausi and keep it safe.",
   deleteQ: "Can I delete my account?",
   deleteA: "Yes, at any time in the app, along with your pantry and recipes. Read more in the <a href=\"https://app.jausi.at/privacy\">privacy policy</a>.",
+  contactTitle: "Still stuck? Write to us.",
+  contactText: "Something not working, or got an idea? For questions about your account, please write from the email address you sign in with.",
+  contactHint: "Never send us your password.",
   endTitle: "Check the fridge.<br>Jausi does the rest.",
   signUp: "Create account",
   project: "<strong>Jausi is a student project</strong> by four students and a demo, not a commercial service.",
   footer: "Jausi, student project 2026",
+  contact: "Contact",
   imprint: "Legal notice",
   privacy: "Privacy",
   source: "Source code",
@@ -75,7 +79,7 @@ const english = {
   step3Alt: "Vegetable curry recipe in Jausi: coconut milk and curry paste are marked as missing.",
   fridgeAlt: "Open fridge with the Jausi characters sitting and waving among jars and vegetables.",
   navLabel: "Page",
-  footerLabel: "Legal",
+  footerLabel: "Contact and legal",
   description: "Jausi matches your pantry with your own recipes and shows you what you can cook today. Right in your browser.",
 };
 const german = {};
