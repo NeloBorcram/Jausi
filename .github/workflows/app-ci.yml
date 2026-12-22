@@ -91,7 +91,8 @@ jobs:
         run: |
           cd backend
           chmod +x mvnw
-          ./mvnw verify -B
+          # Three test processes side by side, each with its own database container.
+          ./mvnw verify -B -DforkCount=3
       - name: Validate Azure infrastructure
         if: needs.changes.outputs.azure == 'true' && github.event_name != 'workflow_dispatch'
         run: az bicep build --file infra/app/main.bicep --stdout > /dev/null
