@@ -14,6 +14,8 @@ const props = defineProps<{
   clearLabel?: string;
   /** The action leads to another page: the button is then a link. */
   to?: RouteLocationRaw;
+  /** Soft button like the tiles of the list, while there is nothing to confirm yet. */
+  quiet?: boolean;
 }>();
 // The visible text must be part of the accessible name (WCAG 2.5.3): "Neu" alone would not be.
 const actionName = computed(() =>
@@ -58,7 +60,10 @@ function onInput(event: Event): void {
       :is="to ? RouterLink : 'button'"
       v-bind="to ? { to } : { type: 'button' }"
       class="action-bar__button"
-      :class="{ 'action-bar__button--round': variant === 'pantry' }"
+      :class="{
+        'action-bar__button--round': variant === 'pantry',
+        'action-bar__button--quiet': quiet,
+      }"
       :aria-label="actionName"
       @click="!to && emit('action')"
     >
@@ -166,6 +171,12 @@ function onInput(event: Event): void {
 .action-bar__button--round {
   width: 48px;
   padding: 0;
+}
+.action-bar__button--quiet,
+.action-bar__button--quiet:hover:not(:disabled) {
+  border: 1px solid #d9c8ec;
+  background: #f1e9f7;
+  color: #6b4c9a;
 }
 .action-bar__label--long {
   display: none;

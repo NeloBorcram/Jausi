@@ -2,12 +2,9 @@
 import { ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { request } from "../../api/client";
-import {
-  MAX_INSTRUCTIONS_LENGTH,
-  MAX_NAME_LENGTH,
-  type RecipeForm,
-} from "../../recipes/useRecipeForm";
+import { MAX_NAME_LENGTH, type RecipeForm } from "../../recipes/useRecipeForm";
 import AppIcon from "../../components/AppIcon.vue";
+import PreparationField from "./PreparationField.vue";
 import RecipeCreateHead from "./RecipeCreateHead.vue";
 import RecipeIngredients from "./RecipeIngredients.vue";
 
@@ -100,38 +97,28 @@ defineExpose({
       }}</span>
     </h2>
     <div class="recipe-field">
-      <!-- The heading shows the same word; the label names the field for screen readers. -->
-      <label for="recipe-instructions" class="visually-hidden">{{
-        t("recipes.form.instructions")
-      }}</label>
-      <textarea
+      <PreparationField
         id="recipe-instructions"
         v-model="instructions"
-        rows="8"
-        :maxlength="MAX_INSTRUCTIONS_LENGTH"
+        :label="t('recipes.form.instructions')"
         :placeholder="
           create ? t('recipes.form.instructionsPlaceholder') : undefined
         "
-        :aria-invalid="form.errorFor('instructions') ? 'true' : undefined"
-        :aria-describedby="
-          [
-            form.errorFor('instructions') ? 'recipe-instructions-error' : '',
-            create ? 'recipe-instructions-hint' : '',
-          ]
-            .join(' ')
-            .trim() || undefined
+        :invalid="!!form.errorFor('instructions')"
+        :error-id="
+          form.errorFor('instructions')
+            ? 'recipe-instructions-error'
+            : undefined
         "
-      ></textarea>
-      <p
-        v-if="form.errorFor('instructions')"
-        id="recipe-instructions-error"
-        role="alert"
       >
-        {{ form.errorFor("instructions") }}
-      </p>
-      <p v-if="create" id="recipe-instructions-hint" class="recipe-hint">
-        {{ t("recipes.detail.preparationHint") }}
-      </p>
+        <p
+          v-if="form.errorFor('instructions')"
+          id="recipe-instructions-error"
+          role="alert"
+        >
+          {{ form.errorFor("instructions") }}
+        </p>
+      </PreparationField>
     </div>
   </section>
 </template>

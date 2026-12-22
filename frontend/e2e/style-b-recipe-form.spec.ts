@@ -266,7 +266,7 @@ test.describe("measures", () => {
     });
   }
 
-  test("fields ≥ 44 px with 16 px text, preparation ≥ 6 lines and vertically resizable", async ({
+  test("fields ≥ 44 px with 16 px text, preparation ≥ 6 lines and growing with its text", async ({
     page,
   }) => {
     await openNew(page);
@@ -280,10 +280,16 @@ test.describe("measures", () => {
     const ta = await instructions(page).evaluate((el) => {
       const s = getComputedStyle(el);
       const line = parseFloat(s.lineHeight) || parseFloat(s.fontSize) * 1.2;
-      return { h: el.getBoundingClientRect().height, line, resize: s.resize };
+      return { h: el.getBoundingClientRect().height, line };
     });
     expect(ta.h).toBeGreaterThanOrEqual(6 * ta.line);
-    expect(["vertical", "both", "block"]).toContain(ta.resize);
+    await instructions(page).fill(Array(12).fill("Schritt").join("\n"));
+    const grown = await instructions(page).evaluate((el) => ({
+      h: el.getBoundingClientRect().height,
+      hidden: el.scrollHeight - el.clientHeight,
+    }));
+    expect(grown.h).toBeGreaterThanOrEqual(12 * ta.line);
+    expect(grown.hidden).toBeLessThanOrEqual(1);
   });
 
   for (const width of [320, 480, 1280]) {

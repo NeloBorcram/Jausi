@@ -10,6 +10,7 @@ import {
 } from "vue";
 import { useI18n } from "vue-i18n";
 import OfflineHint from "../../offline/OfflineHint.vue";
+import AppIcon from "../../components/AppIcon.vue";
 import ActionBar from "../../components/ActionBar.vue";
 import HeroCard from "../../components/HeroCard.vue";
 import brocImage from "../../assets/avatars/broc.webp";
@@ -50,6 +51,8 @@ watch(locale, () => void load());
 onUnmounted(onReconnect(load));
 
 const addField = ref<InstanceType<typeof IngredientInput> | null>(null);
+/** The suggestions could not be loaded. */
+const searchAlert = computed(() => alertText(addField.value?.failure ?? null));
 const list = ref<HTMLElement | null>(null);
 const headingId = useId();
 const groups = computed(() => groupByLetter(items.value));
@@ -125,7 +128,8 @@ async function undoAndFocus(item: PantryItem): Promise<void> {
     model-value=""
     :placeholder="t('pantry.add')"
     :action-label="t('pantry.addButton')"
-    @action="addField?.submit()"
+    :quiet="!addField?.hasText"
+    @action="addField?.submitOrFocus()"
   >
     <template #field>
       <IngredientInput
@@ -134,9 +138,16 @@ async function undoAndFocus(item: PantryItem): Promise<void> {
         :placeholder="t('pantry.add')"
         :refusal="alreadyThere"
         :save="save"
+        messages-outside
       />
     </template>
   </ActionBar>
+  <!-- Below the pill, not inside it. Permanent live region: only its text changes. -->
+  <div v-show="!writesBlocked" class="pantry-messages">
+    <AppIcon v-if="addField?.status.done" name="check" :size="20" />
+    <p role="status" class="ingredient-hint">{{ addField?.status.text }}</p>
+    <p v-if="searchAlert" role="alert">{{ searchAlert }}</p>
+  </div>
   <OfflineHint v-if="writesBlocked">
     {{ t("offline.writeBlocked") }}
   </OfflineHint>
@@ -229,7 +240,7 @@ async function undoAndFocus(item: PantryItem): Promise<void> {
   color: #6b6072;
   opacity: 1;
 }
-/* Suggestions and messages open under the bar, not inside the pill. */
+/* Suggestions open under the bar, not inside the pill. */
 .pantry-add :deep(.ingredient-suggestions) {
   position: absolute;
   top: calc(100% + 8px);
@@ -238,13 +249,24 @@ async function undoAndFocus(item: PantryItem): Promise<void> {
   z-index: 5;
   box-shadow: 0 8px 24px rgba(74, 52, 112, 0.2);
 }
-.pantry-add :deep(.ingredient-input > p) {
-  position: absolute;
-  top: calc(100% + 8px);
-  left: 16px;
-  right: 16px;
-  z-index: 4;
+.pantry-messages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0 6px;
+  margin: 0 16px;
+  font-weight: 600;
+}
+.pantry-messages :deep(svg) {
+  flex: none;
+  margin-top: 0.125rem;
+  color: var(--ok-text);
+}
+.pantry-messages p {
+  flex: 1;
+  min-width: 0;
   margin: 0;
+  overflow-wrap: anywhere;
 }
 /* The field is named by a label for screen readers; sighted users see the placeholder. */
 .pantry-add :deep(label) {

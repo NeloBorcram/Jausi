@@ -31,6 +31,8 @@ const props = defineProps<{
   unchosenError?: (text: string, unknown: boolean) => string;
   /** Id of an error message of the page about this field; marks the field as invalid. */
   errorMessageId?: string;
+  /** The page shows the status and the load error itself, from the exposed values. */
+  messagesOutside?: boolean;
 }>();
 const emit = defineEmits<{ select: [ingredient: Ingredient] }>();
 const { t, locale } = useI18n();
@@ -38,6 +40,8 @@ const { t, locale } = useI18n();
 const unsaved = ref<Ingredient | null>(null);
 /** Announcement after choosing, read out by screen readers (role=status). */
 const message = ref("");
+/** true while the message says that the ingredient was added. */
+const done = ref(false);
 // The message is finished text; after a language switch it would stay in the old language.
 watch(locale, () => (message.value = ""));
 /** true after saving was refused because of text that was not taken over (issue #95). */
@@ -57,10 +61,12 @@ const {
 } = useIngredientSuggestions({
   onSelect: async (ingredient) => {
     unchosen.value = false;
+    done.value = false;
     const refused = props.refusal?.(ingredient);
     const added = t("ingredients.added", { name: ingredient.name });
     if (props.save === undefined) {
       message.value = refused ?? added;
+      done.value = refused === undefined;
       emit("select", ingredient);
       return;
     }
@@ -71,10 +77,20 @@ const {
       query.value = ingredient.name;
       unsaved.value = ingredient;
     }
-    if (saved && refused === undefined) message.value = added;
+    if (saved && refused === undefined) {
+      message.value = added;
+      done.value = true;
+    }
   },
 });
 onBeforeUnmount(cancel);
+
+/** The one line of status below the field: not in the catalog, else the last announcement. */
+const status = computed(() =>
+  notInCatalog.value && !unchosen.value
+    ? { text: t("ingredients.notInCatalog"), done: false }
+    : { text: message.value, done: done.value && message.value !== "" },
+);
 
 const field = ref<HTMLInputElement | null>(null);
 defineExpose({
@@ -85,10 +101,18 @@ defineExpose({
   unchosen,
   /** true while the field says that its text is not in the catalog. */
   notInCatalog,
+  /** Status line and load error, for a page that shows them itself (messagesOutside). */
+  status,
+  failure,
+  /** true while the field holds text. */
+  hasText: computed(() => query.value.trim() !== ""),
   /** Drops the last announcement once the page has changed what it was about. */
   clearMessage: () => (message.value = ""),
   /** Same as Enter: takes the highlighted suggestion (or retries the unsaved one). */
   submit: () => enter(),
+  /** For a button beside the field: without text there is nothing to take, so typing starts. */
+  submitOrFocus: () =>
+    query.value.trim() === "" ? field.value?.focus() : enter(),
 });
 
 const id = useId();
@@ -211,12 +235,9 @@ function onInput(event: Event): void {
     <p v-if="unchosen" :id="errorId" role="alert">
       {{ props.unchosenError?.(query.trim(), notInCatalog) }}
     </p>
-    <p role="status" class="ingredient-hint">
-      <template v-if="notInCatalog && !unchosen">{{
-        t("ingredients.notInCatalog")
-      }}</template>
-      <template v-else>{{ message }}</template>
-    </p>
-    <p v-if="alertText(failure)" role="alert">{{ alertText(failure) }}</p>
+    <template v-if="!messagesOutside">
+      <p role="status" class="ingredient-hint">{{ status.text }}</p>
+      <p v-if="alertText(failure)" role="alert">{{ alertText(failure) }}</p>
+    </template>
   </div>
 </template>

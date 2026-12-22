@@ -188,10 +188,9 @@ async function remove(): Promise<void> {
         data-testid="ingredients-card"
       >
         <div class="card-head">
-          <!-- Icon: shopping basket, drawn after Lucide (https://lucide.dev, ISC). -->
-          <svg class="card-icon" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M3 9h18l-2 11H5zM8 9l3-5M16 9l-3-5" />
-          </svg>
+          <span class="recipe-card-tile" aria-hidden="true">
+            <AppIcon name="basket" :size="24" />
+          </span>
           <h2 id="ingredients-title">
             {{
               editing.ingredients
@@ -263,11 +262,9 @@ async function remove(): Promise<void> {
         data-testid="preparation-card"
       >
         <div class="card-head">
-          <!-- Icon: utensils, drawn after Lucide (https://lucide.dev, ISC). -->
-          <svg class="card-icon" viewBox="0 0 24 24" aria-hidden="true">
-            <ellipse cx="8" cy="7" rx="3.5" ry="5" />
-            <path d="M8 12v9M17 3v18M14 3v5a3 3 0 0 0 6 0V3" />
-          </svg>
+          <span class="recipe-card-tile" aria-hidden="true">
+            <AppIcon name="fork" :size="24" />
+          </span>
           <h2 id="preparation-title">
             {{
               editing.preparation
@@ -404,15 +401,6 @@ async function remove(): Promise<void> {
   hyphens: none;
   overflow-wrap: normal;
   white-space: nowrap;
-}
-.card-icon {
-  flex: none;
-  width: 1.375em;
-  height: 1.375em;
-  fill: none;
-  stroke: currentcolor;
-  stroke-width: 2;
-  stroke-linecap: round;
 }
 /* Icon button: pencil on a soft violet tile, 44 x 44, named by its aria-label. */
 .ghost-edit {
@@ -560,9 +548,6 @@ async function remove(): Promise<void> {
   }
   .card-head h2 {
     font-size: 1rem;
-  }
-  .card-head {
-    gap: var(--space-1);
   }
 }
 @media (max-width: 359px) {
