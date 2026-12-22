@@ -1,6 +1,6 @@
-Stand: 03.12.2026
+Stand: 22.12.2026
 
-**Hinweis: Alle Angaben zu Verantwortlichen, Anschrift und Kontakt sind fiktiv.** Jausi ist ein Studienprojekt, keine echte Firma, und derzeit nicht öffentlich in Betrieb. Vor einem öffentlichen Betrieb werden die Angaben durch echte ersetzt.
+**Hinweis: Alle Angaben zu Verantwortlichen, Anschrift und Kontakt sind fiktiv.** Jausi ist ein Studienprojekt, keine echte Firma. Die App ist als Demo im Internet erreichbar. Bitte gib nur Testdaten ein. Vor einem regulären Betrieb werden die Angaben durch echte ersetzt.
 
 ## Wer ist verantwortlich?
 
@@ -16,7 +16,7 @@ Jausi zeigt dir, welche Rezepte du mit deinem Vorrat kochen kannst. Dafür speic
 
 Weitere Angaben wie Name, Adresse oder Standort fragen wir nicht ab.
 
-Zum Schutz vor dem Erraten von Passwörtern zählt Jausi fehlgeschlagene Anmeldeversuche je E-Mail-Adresse, auch zusammen mit der IP-Adresse. Diese Zähler liegen nur im Arbeitsspeicher des Servers und gelten 15 Minuten. Gezählt wird auch für Adressen ohne Konto. Beim Konto-Löschen zählt Jausi außerdem falsche Passwörter je Konto. Ob ein Hosting-Anbieter zusätzlich technische Protokolle wie IP-Adressen speichert, ist offen, weil Jausi noch nicht gehostet wird.
+Zum Schutz vor dem Erraten von Passwörtern zählt Jausi fehlgeschlagene Anmeldeversuche je E-Mail-Adresse, auch zusammen mit der IP-Adresse. Diese Zähler liegen nur im Arbeitsspeicher des Servers und gelten 15 Minuten. Gezählt wird auch für Adressen ohne Konto. Beim Konto-Löschen zählt Jausi außerdem falsche Passwörter je Konto. Ein Zugriffsprotokoll führt unser Webserver nicht; Fehlermeldungen können aber eine IP-Adresse enthalten. Ob der Hosting-Anbieter zusätzlich technische Protokolle speichert, ist noch nicht geklärt.
 
 ## Rechtsgrundlage
 
@@ -32,15 +32,15 @@ Damit du Vorrat und Rezepte auch ohne Verbindung lesen kannst, speichert Jausi e
 
 ## Wo liegen die Daten?
 
-Jausi läuft derzeit nur lokal zur Entwicklung und ist nicht gehostet; ein Azure-Release ist vorbereitet, aber nicht aktiv. Für den Betrieb ist Microsoft Azure in der Region Germany West Central in der EU vorgesehen. Im Betrieb werden die Daten nur verschlüsselt (HTTPS) übertragen.
+Jausi läuft auf einem gemieteten Server des deutschen Anbieters netcup. Vorgesehen ist ein Standort in der EU; das genaue Rechenzentrum bestätigen wir noch. Die Daten werden nur verschlüsselt (HTTPS) übertragen.
 
 ## Weitergabe
 
-Wir geben deine Daten an niemanden weiter, verkaufen sie nicht und schicken sie an keinen AI-Dienst. Andere Nutzerinnen und Nutzer sehen deine Daten nicht.
+Deine Daten liegen auf dem Server unseres Hosting-Anbieters netcup. Sonst geben wir sie an niemanden weiter, verkaufen sie nicht und schicken sie an keinen AI-Dienst. Andere Nutzerinnen und Nutzer sehen deine Daten nicht.
 
 ## Wie lange speichern wir?
 
-Bis du dein Konto löschst. Dabei löschen wir sofort das Konto, deinen Vorrat, deine Rezepte und alle Sitzungen. Sicherungen gibt es derzeit keine, weil Jausi nicht gehostet wird.
+Bis du dein Konto löschst. Dabei löschen wir sofort das Konto, deinen Vorrat, deine Rezepte und alle Sitzungen. Automatische Sicherungen gibt es derzeit keine; bei einem Serverausfall können Daten verloren gehen.
 
 ## Deine Rechte
 

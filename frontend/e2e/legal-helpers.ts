@@ -37,7 +37,7 @@ export const GLANCE = {
   ],
 } as const;
 export const GLANCE_TITLE = { de: "Auf einen Blick", en: "At a glance" };
-export const STAND = { de: "Stand 03.12.2026", en: "As of 03.12.2026" };
+export const STAND = { de: "Stand 22.12.2026", en: "As of 22.12.2026" };
 export const TILE_COLORS = [
   "rgb(107, 76, 154)",
   "rgb(63, 107, 18)",

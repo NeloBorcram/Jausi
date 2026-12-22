@@ -192,7 +192,7 @@ for (const { path, kind } of PAGES) {
         const fg = await chip.evaluate((el) => getComputedStyle(el).color);
         expect(fg).toBe("rgb(255, 255, 255)");
         const body = (await page.locator("body").innerText()).split(
-          "03.12.2026",
+          "22.12.2026",
         );
         expect(body.length - 1).toBe(1);
       });

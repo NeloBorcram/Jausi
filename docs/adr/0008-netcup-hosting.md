@@ -36,7 +36,7 @@ Ein VPS ist ein gemeinsamer Ausfallpunkt. Updates, externe Sicherungen und Rück
 
 ## Bestätigung
 
-Geplant sind ein HTTPS-Aufruf, Anmeldung, ein Persistenztest nach Neustart und eine Rücksicherung in eine separate Datenbank. Die Einrichtung ist in [netcup-vps.md](../team/netcup-vps.md) beschrieben.
+Die Instanz läuft seit 22.12.2026; Deployment und HTTPS-Aufruf waren erfolgreich. Offen sind Anmeldung, Persistenztest nach Neustart und Rücksicherung in eine separate Datenbank sowie die Teamfreigabe (T18). Die Einrichtung ist in [netcup-vps.md](../team/netcup-vps.md) beschrieben.
 
 ## Erneute Prüfung und Referenzen
 
