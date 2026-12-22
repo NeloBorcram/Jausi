@@ -206,6 +206,7 @@ details a { color: var(--violet); }
 .project { max-width: 40rem; margin: 2.2rem auto 0; }
 .crowd { display: flex; justify-content: center; align-items: end; gap: 1.4rem; margin-top: 2.4rem; }
 .crowd img { width: auto; height: 9.5rem; }
+.crowd img[src$="beeri.webp"] { height: 7.6rem; }
 footer { color: #fff; background: var(--violet-deep); }
 footer .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .3rem 2rem; padding-block: .9rem; }
 footer nav { display: flex; flex-wrap: wrap; gap: 0 1.4rem; }
