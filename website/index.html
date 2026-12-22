@@ -3,13 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Jausi – Was ist da? Was koch ich?</title>
-  <meta name="description" content="Jausi gleicht deinen Vorrat mit deinen eigenen Rezepten ab und zeigt dir, was du heute kochen kannst. Direkt im Browser.">
+  <title data-i18n="title">Jausi – Was ist da? Was koch ich?</title>
+  <meta name="description" content="Jausi gleicht deinen Vorrat mit deinen eigenen Rezepten ab und zeigt dir, was du heute kochen kannst. Direkt im Browser." data-i18n-content="description">
   <meta name="theme-color" content="#4a3270">
   <link rel="canonical" href="https://jausi.at/">
-  <link rel="alternate" hreflang="de" href="https://jausi.at/">
-  <link rel="alternate" hreflang="en" href="https://jausi.at/en/">
-  <link rel="alternate" hreflang="x-default" href="https://jausi.at/">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="de_AT">
   <meta property="og:url" content="https://jausi.at/">
@@ -24,21 +21,22 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="preload" href="fonts/fredoka.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
+  <script src="i18n.js"></script>
   <script src="demo.js" defer></script>
   <script src="faq.js" defer></script>
 </head>
 <body>
-  <a class="skip" href="#inhalt">Zum Inhalt springen</a>
+  <a class="skip" href="#inhalt" data-i18n="skip">Zum Inhalt springen</a>
 
   <header class="bar">
     <div class="wrap top">
       <a class="brand" href="./"><img src="icon.svg" alt="" width="44" height="44">Jausi</a>
-      <nav aria-label="Seite">
-        <a class="wide" href="#ausprobieren">Ausprobieren</a>
-        <a class="wide" href="#so-gehts">So geht’s</a>
-        <a class="wide" href="#hilfe">Hilfe</a>
-        <a class="lang" href="en/" lang="en" hreflang="en" aria-label="EN – English version"><span aria-hidden="true">EN</span></a>
-        <a class="pill" href="https://app.jausi.at/login">Anmelden</a>
+      <nav aria-label="Seite" data-i18n-label="navLabel">
+        <a class="wide" href="#ausprobieren" data-i18n="navTry">Ausprobieren</a>
+        <a class="wide" href="#so-gehts" data-i18n="navHow">So geht’s</a>
+        <a class="wide" href="#hilfe" data-i18n="navHelp">Hilfe</a>
+        <button class="lang" id="lang" type="button" lang="en" aria-label="EN – Switch to English" hidden>EN</button>
+        <a class="pill" href="https://app.jausi.at/login" data-i18n="signIn">Anmelden</a>
       </nav>
     </div>
   </header>
@@ -47,14 +45,14 @@
   <div class="hero">
     <div class="wrap hero-grid">
       <div class="pitch">
-        <h1>Was ist da?<br>Was koch ich?</h1>
-        <p>Jausi vergleicht deinen Vorrat mit deinen eigenen Rezepten und zeigt dir, was du heute kochen kannst.</p>
-        <a class="cta" href="https://app.jausi.at">Jausi öffnen</a>
-        <p class="note">Läuft im Browser, ohne Installation.</p>
+        <h1 data-i18n="heroTitle">Was ist da?<br>Was koch ich?</h1>
+        <p data-i18n="heroText">Jausi vergleicht deinen Vorrat mit deinen eigenen Rezepten und zeigt dir, was du heute kochen kannst.</p>
+        <a class="cta" href="https://app.jausi.at" data-i18n="open">Jausi öffnen</a>
+        <p class="note" data-i18n="noInstall">Läuft im Browser, ohne Installation.</p>
       </div>
       <div class="stage">
         <img class="fig left" src="img/moehrchen.webp" alt="" width="312" height="420">
-        <div class="phone"><img src="img/app-recipes.webp" width="640" height="1313" alt="Rezeptarchiv in Jausi: Der Filter „Alles da“ zeigt Palatschinken, Spaghetti mit Tomatensauce und Tomatenreis."></div>
+        <div class="phone"><img src="img/app-recipes.webp" width="640" height="1313" alt="Rezeptarchiv in Jausi: Der Filter „Alles da“ zeigt Palatschinken, Spaghetti mit Tomatensauce und Tomatenreis." data-i18n-alt="heroAlt" data-en-src="img/app-recipes-en.webp"></div>
         <img class="fig right" src="img/broc.webp" alt="" width="322" height="420">
       </div>
     </div>
@@ -63,58 +61,58 @@
 
     <section class="wrap demo" id="ausprobieren" aria-labelledby="demo-title">
       <div class="intro">
-        <h2 id="demo-title">Was liegt bei dir daheim?</h2>
-        <p>Tipp an, was da ist. Die Rezepte reagieren sofort, so wie in der App.</p>
+        <h2 id="demo-title" data-i18n="demoTitle">Was liegt bei dir daheim?</h2>
+        <p data-i18n="demoText">Tipp an, was da ist. Die Rezepte reagieren sofort, so wie in der App.</p>
       </div>
       <div class="demo-grid">
         <div class="shelf">
-          <h3>Dein Vorrat</h3>
+          <h3 data-i18n="pantry">Dein Vorrat</h3>
           <div class="chips" id="chips">
-            <button type="button" aria-pressed="true">Reis</button>
-            <button type="button" aria-pressed="true">Tomate</button>
-            <button type="button" aria-pressed="true">Zwiebel</button>
-            <button type="button" aria-pressed="false">Ei</button>
-            <button type="button" aria-pressed="true">Mehl</button>
-            <button type="button" aria-pressed="true">Milch</button>
-            <button type="button" aria-pressed="false">Nudeln</button>
-            <button type="button" aria-pressed="false">Käse</button>
-            <button type="button" aria-pressed="true">Erdäpfel</button>
-            <button type="button" aria-pressed="true">Karotte</button>
-            <button type="button" aria-pressed="false">Lauch</button>
-            <button type="button" aria-pressed="true">Butter</button>
+            <button type="button" aria-pressed="true" data-id="rice" data-i18n="rice">Reis</button>
+            <button type="button" aria-pressed="true" data-id="tomato" data-i18n="tomato">Tomate</button>
+            <button type="button" aria-pressed="true" data-id="onion" data-i18n="onion">Zwiebel</button>
+            <button type="button" aria-pressed="false" data-id="egg" data-i18n="egg">Ei</button>
+            <button type="button" aria-pressed="true" data-id="flour" data-i18n="flour">Mehl</button>
+            <button type="button" aria-pressed="true" data-id="milk" data-i18n="milk">Milch</button>
+            <button type="button" aria-pressed="false" data-id="pasta" data-i18n="pasta">Nudeln</button>
+            <button type="button" aria-pressed="false" data-id="cheese" data-i18n="cheese">Käse</button>
+            <button type="button" aria-pressed="true" data-id="potatoes" data-i18n="potatoes">Erdäpfel</button>
+            <button type="button" aria-pressed="true" data-id="carrot" data-i18n="carrot">Karotte</button>
+            <button type="button" aria-pressed="false" data-id="leek" data-i18n="leek">Lauch</button>
+            <button type="button" aria-pressed="true" data-id="butter">Butter</button>
           </div>
           <img src="img/kaesi.webp" alt="" width="408" height="420" loading="lazy">
         </div>
         <div>
-          <h3>Deine Rezepte</h3>
+          <h3 data-i18n="recipes">Deine Rezepte</h3>
           <ul class="dishes" id="dishes">
-            <li data-needs="Reis,Tomate,Zwiebel"><strong>Tomatenreis</strong><span class="state ok">alles da</span><small>Reis, Tomate, Zwiebel</small></li>
-            <li data-needs="Reis,Ei,Zwiebel"><strong>Eierreis</strong><span class="state">1 fehlt</span><small>Es fehlt: Ei</small></li>
-            <li data-needs="Mehl,Milch,Ei"><strong>Palatschinken</strong><span class="state">1 fehlt</span><small>Es fehlt: Ei</small></li>
-            <li data-needs="Nudeln,Käse,Zwiebel"><strong>Käsnudeln</strong><span class="state">2 fehlen</span><small>Es fehlt: Nudeln, Käse</small></li>
-            <li data-needs="Erdäpfel,Karotte,Lauch"><strong>Erdäpfelsuppe</strong><span class="state">1 fehlt</span><small>Es fehlt: Lauch</small></li>
+            <li data-needs="rice,tomato,onion"><strong data-i18n="dishRice">Tomatenreis</strong><span class="state ok">alles da</span><small>Reis, Tomate, Zwiebel</small></li>
+            <li data-needs="rice,egg,onion"><strong data-i18n="dishEggRice">Eierreis</strong><span class="state">1 fehlt</span><small>Es fehlt: Ei</small></li>
+            <li data-needs="flour,milk,egg"><strong data-i18n="dishPancakes">Palatschinken</strong><span class="state">1 fehlt</span><small>Es fehlt: Ei</small></li>
+            <li data-needs="pasta,cheese,onion"><strong data-i18n="dishPasta">Käsnudeln</strong><span class="state">2 fehlen</span><small>Es fehlt: Nudeln, Käse</small></li>
+            <li data-needs="potatoes,carrot,leek"><strong data-i18n="dishSoup">Erdäpfelsuppe</strong><span class="state">1 fehlt</span><small>Es fehlt: Lauch</small></li>
           </ul>
           <p class="sum" id="sum" role="status">1 von 5 Rezepten geht sich aus.</p>
         </div>
       </div>
-      <p class="fine">Beispielrezepte. Jausi prüft, ob eine Zutat da ist, nicht wie viel davon.</p>
+      <p class="fine" data-i18n="demoNote">Beispielrezepte. Jausi prüft, ob eine Zutat da ist, nicht wie viel davon.</p>
     </section>
 
     <section class="how" id="so-gehts" aria-labelledby="how-title">
       <div class="wrap">
-        <h2 id="how-title">In drei Schritten zum Essen</h2>
+        <h2 id="how-title" data-i18n="howTitle">In drei Schritten zum Essen</h2>
         <ol class="steps">
           <li class="green">
-            <div class="copy"><h3>Vorrat eintippen</h3><p>Ein paar Buchstaben genügen, Jausi schlägt die Zutat vor. „Kartoffeln“ findet auch die Erdäpfel.</p></div>
-            <div class="phone"><img src="img/app-pantry.webp" width="640" height="1313" loading="lazy" alt="Vorrat in Jausi: Zur Eingabe „kar“ erscheinen Vorschläge wie Erdäpfel, Karfiol und Karotte."></div>
+            <div class="copy"><h3 data-i18n="step1Title">Vorrat eintippen</h3><p data-i18n="step1Text">Ein paar Buchstaben genügen, Jausi schlägt die Zutat vor. „Kartoffeln“ findet auch die Erdäpfel.</p></div>
+            <div class="phone"><img src="img/app-pantry.webp" width="640" height="1313" loading="lazy" alt="Vorrat in Jausi: Zur Eingabe „kar“ erscheinen Vorschläge wie Erdäpfel, Karfiol und Karotte." data-i18n-alt="step1Alt" data-en-src="img/app-pantry-en.webp"></div>
           </li>
           <li class="violet">
-            <div class="copy"><h3>Rezepte ablegen</h3><p>Deine eigenen Gerichte mit Zutaten, Mengen, Portionen und Zubereitung, alle an einem Ort.</p></div>
-            <div class="phone"><img src="img/app-recipe.webp" width="640" height="1313" loading="lazy" alt="Rezept Tomatenreis in Jausi mit zwei Portionen, 25 Minuten und der Zutatenliste."></div>
+            <div class="copy"><h3 data-i18n="step2Title">Rezepte ablegen</h3><p data-i18n="step2Text">Deine eigenen Gerichte mit Zutaten, Mengen, Portionen und Zubereitung, alle an einem Ort.</p></div>
+            <div class="phone"><img src="img/app-recipe.webp" width="640" height="1313" loading="lazy" alt="Rezept Tomatenreis in Jausi mit zwei Portionen, 25 Minuten und der Zutatenliste." data-i18n-alt="step2Alt" data-en-src="img/app-recipe-en.webp"></div>
           </li>
           <li class="orange">
-            <div class="copy"><h3>Sehen, was geht</h3><p>Bei jedem Rezept steht „alles da“ oder was noch fehlt. Der Filter zeigt nur, was du gleich kochen kannst.</p></div>
-            <div class="phone"><img src="img/app-missing.webp" width="640" height="1313" loading="lazy" alt="Rezept Gemüsecurry in Jausi: Currypaste und Kokosmilch sind als fehlend markiert."></div>
+            <div class="copy"><h3 data-i18n="step3Title">Sehen, was geht</h3><p data-i18n="step3Text">Bei jedem Rezept steht „alles da“ oder was noch fehlt. Der Filter zeigt nur, was du gleich kochen kannst.</p></div>
+            <div class="phone"><img src="img/app-missing.webp" width="640" height="1313" loading="lazy" alt="Rezept Gemüsecurry in Jausi: Currypaste und Kokosmilch sind als fehlend markiert." data-i18n-alt="step3Alt" data-en-src="img/app-missing-en.webp"></div>
           </li>
         </ol>
       </div>
@@ -124,48 +122,48 @@
       <div class="wrap">
         <p class="big" aria-hidden="true">40 kg</p>
         <div>
-          <h2 id="waste-title">Zu schade für den Müll</h2>
-          <p>Rund 40 Kilo vermeidbare Lebensmittelabfälle pro Kopf fielen 2022 in Österreichs Haushalten an. Koch zuerst mit dem, was schon da ist.</p>
-          <p class="source">Quelle: <a href="https://www.bmluk.gv.at/themen/abfall-und-kreislaufwirtschaft/abfallvermeidung/lebensmittel/oesterreich/haushalte.html">BMLUK, Lebensmittelabfälle in Haushalten</a></p>
+          <h2 id="waste-title" data-i18n="wasteTitle">Zu schade für den Müll</h2>
+          <p data-i18n="wasteText">Rund 40 Kilo vermeidbare Lebensmittelabfälle pro Kopf fielen 2022 in Österreichs Haushalten an. Koch zuerst mit dem, was schon da ist.</p>
+          <p class="source" data-i18n="wasteSource">Quelle: <a href="https://www.bmluk.gv.at/themen/abfall-und-kreislaufwirtschaft/abfallvermeidung/lebensmittel/oesterreich/haushalte.html">BMLUK, Lebensmittelabfälle in Haushalten</a></p>
         </div>
         <img src="img/apfi.webp" alt="" width="371" height="420" loading="lazy">
       </div>
     </section>
 
     <section class="wrap extras" aria-labelledby="extras-title">
-      <h2 id="extras-title">Praktisch im Alltag</h2>
+      <h2 id="extras-title" data-i18n="extrasTitle">Praktisch im Alltag</h2>
       <ul>
-        <li><img src="img/banani.webp" alt="" width="245" height="420" loading="lazy"><div><h3>Auf jedem Gerät</h3><p>Mit deinem Konto siehst du Vorrat und Rezepte am Handy und am Laptop.</p></div></li>
-        <li><img src="img/semmi.webp" alt="" width="403" height="420" loading="lazy"><div><h3>Auch ohne Netz</h3><p>Kein Empfang im Supermarkt? Den zuletzt geladenen Stand kannst du trotzdem lesen.</p></div></li>
-        <li><img src="img/brezi.webp" alt="" width="379" height="420" loading="lazy"><div><h3>Deutsch und Englisch</h3><p>Die Sprache wechselst du oben in der Kopfzeile, auch bei den Zutaten.</p></div></li>
+        <li><img src="img/banani.webp" alt="" width="245" height="420" loading="lazy"><div><h3 data-i18n="devicesTitle">Auf jedem Gerät</h3><p data-i18n="devicesText">Mit deinem Konto siehst du Vorrat und Rezepte am Handy und am Laptop.</p></div></li>
+        <li><img src="img/semmi.webp" alt="" width="403" height="420" loading="lazy"><div><h3 data-i18n="offlineTitle">Auch ohne Netz</h3><p data-i18n="offlineText">Kein Empfang im Supermarkt? Den zuletzt geladenen Stand kannst du trotzdem lesen.</p></div></li>
+        <li><img src="img/brezi.webp" alt="" width="379" height="420" loading="lazy"><div><h3 data-i18n="languagesTitle">Deutsch und Englisch</h3><p data-i18n="languagesText">Die Sprache wechselst du oben in der Kopfzeile, auch bei den Zutaten.</p></div></li>
       </ul>
     </section>
 
     <section class="faq" id="hilfe" aria-labelledby="faq-title">
       <div class="wrap">
-        <h2 id="faq-title">Gut zu wissen</h2>
+        <h2 id="faq-title" data-i18n="faqTitle">Gut zu wissen</h2>
         <div class="answers">
-          <details open><summary>Kostet Jausi etwas?</summary><p>Nein. Jausi hat keine Bezahlfunktion und zeigt keine Werbung.</p></details>
-          <details><summary>Muss ich etwas installieren?</summary><p>Nein. Du öffnest Jausi im Browser, am Handy, Tablet oder Computer.</p></details>
-          <details><summary>Sind schon Rezepte drin?</summary><p>Nein, dein Archiv startet leer. Du legst die Gerichte an, die du gerne kochst. Mit zwei oder drei davon geht es los.</p></details>
-          <details><summary>Rechnet Jausi mit Mengen?</summary><p>Mengen kannst du im Rezept eintragen. Beim Vergleich zählt nur, ob eine Zutat da ist.</p></details>
-          <details><summary>Was, wenn ich mein Passwort vergesse?</summary><p>Zurücksetzen geht noch nicht. Verwende ein eigenes Passwort und bewahre es gut auf.</p></details>
-          <details><summary>Kann ich mein Konto wieder löschen?</summary><p>Ja, jederzeit selbst in der App, samt Vorrat und Rezepten. Mehr dazu im <a href="https://app.jausi.at/privacy">Datenschutz</a>.</p></details>
+          <details open><summary data-i18n="costQ">Kostet Jausi etwas?</summary><p data-i18n="costA">Nein. Jausi hat keine Bezahlfunktion und zeigt keine Werbung.</p></details>
+          <details><summary data-i18n="installQ">Muss ich etwas installieren?</summary><p data-i18n="installA">Nein. Du öffnest Jausi im Browser, am Handy, Tablet oder Computer.</p></details>
+          <details><summary data-i18n="recipesQ">Sind schon Rezepte drin?</summary><p data-i18n="recipesA">Nein, dein Archiv startet leer. Du legst die Gerichte an, die du gerne kochst. Mit zwei oder drei davon geht es los.</p></details>
+          <details><summary data-i18n="amountsQ">Rechnet Jausi mit Mengen?</summary><p data-i18n="amountsA">Mengen kannst du im Rezept eintragen. Beim Vergleich zählt nur, ob eine Zutat da ist.</p></details>
+          <details><summary data-i18n="passwordQ">Was, wenn ich mein Passwort vergesse?</summary><p data-i18n="passwordA">Zurücksetzen geht noch nicht. Verwende ein eigenes Passwort und bewahre es gut auf.</p></details>
+          <details><summary data-i18n="deleteQ">Kann ich mein Konto wieder löschen?</summary><p data-i18n="deleteA">Ja, jederzeit selbst in der App, samt Vorrat und Rezepten. Mehr dazu im <a href="https://app.jausi.at/privacy">Datenschutz</a>.</p></details>
         </div>
         <div class="contact">
-          <h3>Nichts dabei? Schreib uns.</h3>
-          <p>Etwas klappt nicht oder du hast eine Idee? Bei Fragen zu deinem Konto schreib bitte von der Mailadresse, mit der du dich anmeldest.</p>
+          <h3 data-i18n="contactTitle">Nichts dabei? Schreib uns.</h3>
+          <p data-i18n="contactText">Etwas klappt nicht oder du hast eine Idee? Bei Fragen zu deinem Konto schreib bitte von der Mailadresse, mit der du dich anmeldest.</p>
           <a class="mail" href="mailto:admin@jausi.at">admin@jausi.at</a>
-          <p class="hint">Schick uns nie dein Passwort.</p>
+          <p class="hint" data-i18n="contactHint">Schick uns nie dein Passwort.</p>
         </div>
       </div>
     </section>
 
     <section class="end" aria-labelledby="end-title">
       <div class="wrap">
-        <h2 id="end-title">Schau in den Kühlschrank.<br>Den Rest macht Jausi.</h2>
-        <a class="cta" href="https://app.jausi.at/register">Konto anlegen</a>
-        <p class="project"><strong>Jausi ist ein Studienprojekt</strong> von vier Studierenden und eine Demo, kein kommerzielles Angebot.</p>
+        <h2 id="end-title" data-i18n="endTitle">Schau in den Kühlschrank.<br>Den Rest macht Jausi.</h2>
+        <a class="cta" href="https://app.jausi.at/register" data-i18n="signUp">Konto anlegen</a>
+        <p class="project" data-i18n="project"><strong>Jausi ist ein Studienprojekt</strong> von vier Studierenden und eine Demo, kein kommerzielles Angebot.</p>
         <div class="crowd" aria-hidden="true">
           <img src="img/apfi.webp" alt="" width="371" height="420" loading="lazy">
           <img src="img/peri.webp" alt="" width="325" height="420" loading="lazy">
@@ -180,12 +178,12 @@
 
   <footer>
     <div class="wrap">
-      <span>Jausi, Semesterprojekt 2026</span>
-      <nav aria-label="Kontakt und Rechtliches">
-        <a href="#hilfe">Kontakt</a>
-        <a href="https://app.jausi.at/imprint">Impressum</a>
-        <a href="https://app.jausi.at/privacy">Datenschutz</a>
-        <a href="https://github.com/NeloBorcram/Jausi">Quellcode</a>
+      <span data-i18n="footer">Jausi, Semesterprojekt 2026</span>
+      <nav aria-label="Kontakt und Rechtliches" data-i18n-label="footerLabel">
+        <a href="#hilfe" data-i18n="contact">Kontakt</a>
+        <a href="https://app.jausi.at/imprint" data-i18n="imprint">Impressum</a>
+        <a href="https://app.jausi.at/privacy" data-i18n="privacy">Datenschutz</a>
+        <a href="https://github.com/NeloBorcram/Jausi" data-i18n="source">Quellcode</a>
       </nav>
     </div>
   </footer>

@@ -59,7 +59,9 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .top a { display: inline-flex; align-items: center; min-height: 44px; color: #fff; text-decoration: none; font-weight: 600; }
 .top nav a { padding-inline: .9rem; border-radius: 99px; }
 .top nav a:hover { background: rgb(255 255 255 / 16%); }
-.top nav .lang { justify-content: center; min-width: 44px; padding-inline: .5rem; }
+.lang { min-width: 44px; min-height: 44px; padding-inline: .5rem; border: 0; border-radius: 99px; background: none; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+.lang:hover { background: rgb(255 255 255 / 16%); }
+.translating body { visibility: hidden; }
 .top .pill { border: 2px solid rgb(255 255 255 / 65%); }
 .top .brand { gap: .6rem; font: 600 1.6rem/1 var(--round); }
 .brand img { border: 2px solid rgb(255 255 255 / 45%); border-radius: 14px; }
