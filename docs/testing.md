@@ -30,7 +30,7 @@ Claude Code erzeugte die Tests je Story aus den Akzeptanzkriterien, meist in ein
 
 - **Ja:** Verhalten, Tastatur, Offline, Sitzung, axe, früher gefundene Fehler.
 - **Layout:** ein bis zwei Tests je Seite (kein seitliches Scrollen, nichts abgeschnitten, Ziele ab 44 px).
-- **Nein:** feste Farben und Maße aus dem Entwurf; dieselbe Prüfung je Breite oder Sprache.
+- **Nein:** Farben und Maße (dafür `designConsistency.test.ts`); dieselbe Prüfung je Breite oder Sprache.
 - **Wartezeiten:** mit `page.clock` überspringen.
 
 ### Tests ausführen
@@ -115,7 +115,7 @@ Stand: 22.12.2026, App-CI-Lauf 51190359376, knapp 5 Minuten (E2E: Summe der Shar
 
 | Suite | Tests | Zeilenabdeckung |
 | --- | --- | --- |
-| Frontend (Vitest) | 923 | 80,4 % |
+| Frontend (Vitest) | 928 | 80,4 % |
 | Backend (JUnit, JaCoCo) | 335 | nicht erfasst (Schwelle 80 % erfüllt) |
 | E2E (Playwright) | 642 | nicht gemessen |
 
