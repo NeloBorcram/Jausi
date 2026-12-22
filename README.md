@@ -8,6 +8,9 @@
   <strong>Rezepte mit dem, was du daheim hast.</strong>
 </p>
 
+> [!TIP]
+> **Jausi ist live:** Webseite [jausi.at](https://jausi.at), App [app.jausi.at](https://app.jausi.at) (Konto anlegen, bitte nur Testdaten).
+
 > [!NOTE]
 > **Auf einen Blick**
 > - **Was:** App, die einen persönlichen Lebensmittelvorrat mit einem Rezeptarchiv verbindet und zeigt, welche Gerichte mit vorhandenen Zutaten möglich sind.
