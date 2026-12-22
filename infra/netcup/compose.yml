@@ -1,0 +1,53 @@
+name: jausi-netcup
+services:
+  app:
+    image: eclipse-temurin:21-jre
+    command: ["java", "-XX:MaxRAMPercentage=65", "-jar", "/app/app.jar"]
+    restart: unless-stopped
+    mem_limit: 1400m
+    user: "10001:10001"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/jausi
+      SPRING_DATASOURCE_USERNAME: jausi
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?Set a database password}
+      SERVER_SERVLET_SESSION_COOKIE_SECURE: "true"
+    volumes:
+      - ./app.jar:/app/app.jar:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks: [frontend, database]
+  postgres:
+    image: postgres:17.7-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: jausi
+      POSTGRES_USER: jausi
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set a database password}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "jausi", "-d", "jausi"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    networks: [database]
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    networks: [frontend]
+networks:
+  frontend:
+  database:
+    internal: true
+volumes:
+  postgres-data:
+  caddy-data:
+  caddy-config:

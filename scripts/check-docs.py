@@ -214,6 +214,7 @@ WORD_BUDGETS = {
     "docs/ai-code-review.md": 1400,  # Review-Ergebnis Phase 4; passt nicht mehr ins Budget von testing.md
     "docs/evaluation.md": 2340,  # Phase 5: fünf Interaktionen mit je sieben Feldern, Vergleich, Zeit, Risiken, Lessons Learned
     "docs/team/kursvorgaben.md": 1000,  # Beurteilungskriterien aus CIS sind verbindlich; Phase 4 ergänzt
+    "docs/team/netcup-vps.md": 850,
     "docs/team/geraetetest.md": 450,  # Vorlage mit leerer Protokolltabelle
 }
 ADR_BUDGET = 1000

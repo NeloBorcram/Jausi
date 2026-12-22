@@ -1,0 +1,138 @@
+---
+- name: Configure a dedicated Ubuntu VPS for Jausi
+  hosts: jausi
+  become: true
+  vars:
+    jausi_directory: /opt/jausi-netcup
+  tasks:
+    - name: Require Ubuntu 24.04 and a single deployment public key
+      ansible.builtin.assert:
+        that:
+          - ansible_distribution == 'Ubuntu'
+          - ansible_distribution_version == '24.04'
+          - (jausi_deploy_public_key | default('')) is match('^ssh-ed25519 [A-Za-z0-9+/=]+( [^\r\n]+)?$')
+      no_log: true
+
+    - name: Install Docker, Compose and security updates tooling
+      ansible.builtin.apt:
+        name:
+          - docker.io
+          - docker-compose-v2
+          - unattended-upgrades
+          - ufw
+          - sudo
+        update_cache: true
+        state: present
+
+    - name: Enable essential services
+      ansible.builtin.systemd_service:
+        name: "{{ item }}"
+        enabled: true
+        state: started
+      loop:
+        - docker
+        - unattended-upgrades
+
+    - name: Enable automatic security updates
+      ansible.builtin.copy:
+        dest: /etc/apt/apt.conf.d/20auto-upgrades
+        owner: root
+        group: root
+        mode: '0644'
+        content: |
+          APT::Periodic::Update-Package-Lists "1";
+          APT::Periodic::Unattended-Upgrade "1";
+
+    - name: Allow SSH and web traffic in the host firewall
+      ansible.builtin.command: "ufw allow {{ item }}/tcp"
+      loop: ["22", "80", "443"]
+      register: ufw_rule
+      changed_when: "'Rules updated' in ufw_rule.stdout or 'Rule added' in ufw_rule.stdout"
+
+    - name: Enable the host firewall
+      ansible.builtin.command: ufw --force enable
+      changed_when: false
+
+    - name: Create the restricted deployment account
+      ansible.builtin.user:
+        name: jausi-deploy
+        shell: /bin/bash
+        password_lock: true
+        create_home: true
+
+    - name: Create root-owned SSH configuration for the deployment account
+      ansible.builtin.file:
+        path: /home/jausi-deploy/.ssh
+        state: directory
+        owner: root
+        group: root
+        mode: '0755'
+
+    - name: Restrict the deployment key to Jausi's release script
+      ansible.builtin.copy:
+        dest: /home/jausi-deploy/.ssh/authorized_keys
+        owner: root
+        group: root
+        mode: '0644'
+        content: |
+          restrict,command="sudo -n /usr/local/sbin/jausi-deploy" {{ jausi_deploy_public_key }}
+
+    - name: Install the release script
+      ansible.builtin.copy:
+        src: deploy.sh
+        dest: /usr/local/sbin/jausi-deploy
+        owner: root
+        group: root
+        mode: '0755'
+
+    - name: Allow the deployment account to run only the release script without arguments
+      ansible.builtin.copy:
+        dest: /etc/sudoers.d/jausi-deploy
+        owner: root
+        group: root
+        mode: '0440'
+        validate: /usr/sbin/visudo -cf %s
+        content: |
+          jausi-deploy ALL=(root) NOPASSWD: /usr/local/sbin/jausi-deploy ""
+
+    - name: Create the Jausi application directory
+      ansible.builtin.file:
+        path: "{{ jausi_directory }}"
+        state: directory
+        owner: root
+        group: root
+        mode: '0750'
+
+    - name: Install Jausi's Compose and proxy configuration
+      ansible.builtin.copy:
+        src: "{{ item }}"
+        dest: "{{ jausi_directory }}/{{ item }}"
+        owner: root
+        group: root
+        mode: '0644'
+      loop:
+        - compose.yml
+        - Caddyfile
+
+    - name: Check whether database credentials already exist
+      ansible.builtin.stat:
+        path: "{{ jausi_directory }}/.env"
+      register: jausi_env
+
+    - name: Generate the initial database password on the server
+      ansible.builtin.command: openssl rand -hex 32
+      register: jausi_database_password
+      when: not jausi_env.stat.exists
+      changed_when: false
+      no_log: true
+
+    - name: Save initial credentials without replacing an existing password
+      ansible.builtin.copy:
+        dest: "{{ jausi_directory }}/.env"
+        owner: root
+        group: root
+        mode: '0600'
+        force: false
+        content: "POSTGRES_PASSWORD={{ jausi_database_password.stdout }}\n"
+      when: not jausi_env.stat.exists
+      no_log: true
