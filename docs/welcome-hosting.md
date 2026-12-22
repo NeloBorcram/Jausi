@@ -24,7 +24,7 @@
 
 3. In GitHub den DNS-Check abwarten und **Enforce HTTPS** aktivieren. Danach `https://jausi.at` und die Weiterleitung von `www` testen.
 
-Der Workflow veröffentlicht nur HTML und die beiden Bilddateien. GitHub Pages hat keinen Azure-Slot-Tausch. Die Freigabe schützt die Veröffentlichung; für einen Rückwechsel kann eine geprüfte Rücknahme per PR nach `develop` veröffentlicht werden.
+Der Workflow veröffentlicht nur den Ordner `website/`. GitHub Pages hat keinen Azure-Slot-Tausch. Die Freigabe schützt die Veröffentlichung; für einen Rückwechsel kann eine geprüfte Rücknahme per PR nach `develop` veröffentlicht werden.
 
 - [GitHub Pages: Eigene Domain einrichten](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site)
 - [easyname: DNS-Einträge verwalten](https://www.easyname.com/en/support/domains/dns/how-do-i-manage-my-dns-records)

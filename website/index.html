@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="de-AT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jausi – Was ist da? Was koch ich?</title>
+  <meta name="description" content="Jausi gleicht deinen Vorrat mit deinen eigenen Rezepten ab und zeigt dir, was du heute kochen kannst. Direkt im Browser.">
+  <meta name="theme-color" content="#4a3270">
+  <link rel="canonical" href="https://jausi.at/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="de_AT">
+  <meta property="og:url" content="https://jausi.at/">
+  <meta property="og:title" content="Jausi – Was ist da? Was koch ich?">
+  <meta property="og:description" content="Dein Vorrat trifft deine Rezepte. Jausi zeigt dir, was du heute kochen kannst.">
+  <meta property="og:image" content="https://jausi.at/img/share.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Jausi: Was ist da? Was koch ich? Daneben die App und das Möhrchen-Maskottchen.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="preload" href="fonts/fredoka.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script src="demo.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#inhalt">Zum Inhalt springen</a>
+
+  <header class="bar">
+    <div class="wrap top">
+      <a class="brand" href="./"><img src="icon.svg" alt="" width="44" height="44">Jausi</a>
+      <nav aria-label="Seite">
+        <a class="wide" href="#ausprobieren">Ausprobieren</a>
+        <a class="wide" href="#so-gehts">So geht’s</a>
+        <a class="wide" href="#fragen">Fragen</a>
+        <a class="pill" href="https://app.jausi.at/login">Anmelden</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="inhalt">
+  <div class="hero">
+    <div class="wrap hero-grid">
+      <div class="pitch">
+        <h1>Was ist da?<br>Was koch ich?</h1>
+        <p>Jausi vergleicht deinen Vorrat mit deinen eigenen Rezepten und zeigt dir, was du heute kochen kannst.</p>
+        <a class="cta" href="https://app.jausi.at">Jausi öffnen</a>
+        <p class="note">Läuft im Browser, ohne Installation.</p>
+      </div>
+      <div class="stage">
+        <img class="fig left" src="img/moehrchen.webp" alt="" width="312" height="420">
+        <div class="phone"><img src="img/app-recipes.webp" width="640" height="1313" alt="Rezeptarchiv in Jausi: Der Filter „Alles da“ zeigt Palatschinken, Spaghetti mit Tomatensauce und Tomatenreis."></div>
+        <img class="fig right" src="img/broc.webp" alt="" width="322" height="420">
+      </div>
+    </div>
+    <svg class="hill" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60C260 5 520 0 760 34s460 46 680-6v62H0Z"/></svg>
+  </div>
+
+    <section class="wrap demo" id="ausprobieren" aria-labelledby="demo-title">
+      <div class="intro">
+        <h2 id="demo-title">Was liegt bei dir daheim?</h2>
+        <p>Tipp an, was da ist. Die Rezepte reagieren sofort, so wie in der App.</p>
+      </div>
+      <div class="demo-grid">
+        <div class="shelf">
+          <h3>Dein Vorrat</h3>
+          <div class="chips" id="chips">
+            <button type="button" aria-pressed="true">Reis</button>
+            <button type="button" aria-pressed="true">Tomate</button>
+            <button type="button" aria-pressed="true">Zwiebel</button>
+            <button type="button" aria-pressed="false">Ei</button>
+            <button type="button" aria-pressed="true">Mehl</button>
+            <button type="button" aria-pressed="true">Milch</button>
+            <button type="button" aria-pressed="false">Nudeln</button>
+            <button type="button" aria-pressed="false">Käse</button>
+            <button type="button" aria-pressed="true">Erdäpfel</button>
+            <button type="button" aria-pressed="true">Karotte</button>
+            <button type="button" aria-pressed="false">Lauch</button>
+            <button type="button" aria-pressed="true">Butter</button>
+          </div>
+          <img src="img/kaesi.webp" alt="" width="408" height="420" loading="lazy">
+        </div>
+        <div>
+          <h3>Deine Rezepte</h3>
+          <ul class="dishes" id="dishes">
+            <li data-needs="Reis,Tomate,Zwiebel"><strong>Tomatenreis</strong><span class="state ok">alles da</span><small>Reis, Tomate, Zwiebel</small></li>
+            <li data-needs="Reis,Ei,Zwiebel"><strong>Eierreis</strong><span class="state">1 fehlt</span><small>Es fehlt: Ei</small></li>
+            <li data-needs="Mehl,Milch,Ei"><strong>Palatschinken</strong><span class="state">1 fehlt</span><small>Es fehlt: Ei</small></li>
+            <li data-needs="Nudeln,Käse,Zwiebel"><strong>Käsnudeln</strong><span class="state">2 fehlen</span><small>Es fehlt: Nudeln, Käse</small></li>
+            <li data-needs="Erdäpfel,Karotte,Lauch"><strong>Erdäpfelsuppe</strong><span class="state">1 fehlt</span><small>Es fehlt: Lauch</small></li>
+          </ul>
+          <p class="sum" id="sum" role="status">1 von 5 Rezepten geht sich aus.</p>
+        </div>
+      </div>
+      <p class="fine">Beispielrezepte. Jausi prüft, ob eine Zutat da ist, nicht wie viel davon.</p>
+    </section>
+
+    <section class="how" id="so-gehts" aria-labelledby="how-title">
+      <div class="wrap">
+        <h2 id="how-title">In drei Schritten zum Essen</h2>
+        <ol class="steps">
+          <li class="green">
+            <div class="copy"><h3>Vorrat eintippen</h3><p>Ein paar Buchstaben genügen, Jausi schlägt die Zutat vor. „Kartoffeln“ findet auch die Erdäpfel.</p></div>
+            <div class="phone"><img src="img/app-pantry.webp" width="640" height="1313" loading="lazy" alt="Vorrat in Jausi: Zur Eingabe „kar“ erscheinen Vorschläge wie Erdäpfel, Karfiol und Karotte."></div>
+          </li>
+          <li class="violet">
+            <div class="copy"><h3>Rezepte ablegen</h3><p>Deine eigenen Gerichte mit Zutaten, Mengen, Portionen und Zubereitung, alle an einem Ort.</p></div>
+            <div class="phone"><img src="img/app-recipe.webp" width="640" height="1313" loading="lazy" alt="Rezept Tomatenreis in Jausi mit zwei Portionen, 25 Minuten und der Zutatenliste."></div>
+          </li>
+          <li class="orange">
+            <div class="copy"><h3>Sehen, was geht</h3><p>Bei jedem Rezept steht „alles da“ oder was noch fehlt. Der Filter zeigt nur, was du gleich kochen kannst.</p></div>
+            <div class="phone"><img src="img/app-missing.webp" width="640" height="1313" loading="lazy" alt="Rezept Gemüsecurry in Jausi: Currypaste und Kokosmilch sind als fehlend markiert."></div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="waste" aria-labelledby="waste-title">
+      <div class="wrap">
+        <p class="big" aria-hidden="true">40 kg</p>
+        <div>
+          <h2 id="waste-title">Zu schade für den Müll</h2>
+          <p>Rund 40 Kilo vermeidbare Lebensmittelabfälle pro Kopf fielen 2022 in Österreichs Haushalten an. Koch zuerst mit dem, was schon da ist.</p>
+          <p class="source">Quelle: <a href="https://www.bmluk.gv.at/themen/abfall-und-kreislaufwirtschaft/abfallvermeidung/lebensmittel/oesterreich/haushalte.html">BMLUK, Lebensmittelabfälle in Haushalten</a></p>
+        </div>
+        <img src="img/apfi.webp" alt="" width="371" height="420" loading="lazy">
+      </div>
+    </section>
+
+    <section class="wrap extras" aria-labelledby="extras-title">
+      <h2 id="extras-title">Praktisch im Alltag</h2>
+      <ul>
+        <li><img src="img/banani.webp" alt="" width="245" height="420" loading="lazy"><div><h3>Auf jedem Gerät</h3><p>Mit deinem Konto siehst du Vorrat und Rezepte am Handy und am Laptop.</p></div></li>
+        <li><img src="img/semmi.webp" alt="" width="403" height="420" loading="lazy"><div><h3>Auch ohne Netz</h3><p>Kein Empfang im Supermarkt? Den zuletzt geladenen Stand kannst du trotzdem lesen.</p></div></li>
+        <li><img src="img/brezi.webp" alt="" width="379" height="420" loading="lazy"><div><h3>Deutsch und Englisch</h3><p>Die Sprache wechselst du oben in der Kopfzeile, auch bei den Zutaten.</p></div></li>
+      </ul>
+    </section>
+
+    <section class="faq" id="fragen" aria-labelledby="faq-title">
+      <div class="wrap">
+        <h2 id="faq-title">Gut zu wissen</h2>
+        <div class="answers">
+          <details open><summary>Kostet Jausi etwas?</summary><p>Nein. Jausi hat keine Bezahlfunktion und zeigt keine Werbung.</p></details>
+          <details><summary>Muss ich etwas installieren?</summary><p>Nein. Du öffnest Jausi im Browser, am Handy, Tablet oder Computer.</p></details>
+          <details><summary>Sind schon Rezepte drin?</summary><p>Nein, dein Archiv startet leer. Du legst die Gerichte an, die du gerne kochst. Mit zwei oder drei davon geht es los.</p></details>
+          <details><summary>Rechnet Jausi mit Mengen?</summary><p>Mengen kannst du im Rezept eintragen. Beim Vergleich zählt nur, ob eine Zutat da ist.</p></details>
+          <details><summary>Was, wenn ich mein Passwort vergesse?</summary><p>Zurücksetzen geht noch nicht. Verwende ein eigenes Passwort und bewahre es gut auf.</p></details>
+          <details><summary>Kann ich mein Konto wieder löschen?</summary><p>Ja, jederzeit selbst in der App, samt Vorrat und Rezepten. Mehr dazu im <a href="https://app.jausi.at/privacy">Datenschutz</a>.</p></details>
+        </div>
+      </div>
+    </section>
+
+    <section class="end" aria-labelledby="end-title">
+      <div class="wrap">
+        <h2 id="end-title">Schau in den Kühlschrank.<br>Den Rest macht Jausi.</h2>
+        <a class="cta" href="https://app.jausi.at/register">Konto anlegen</a>
+        <p class="project"><strong>Jausi ist ein Studienprojekt</strong> von vier Studierenden und eine Demo, kein kommerzielles Angebot.</p>
+        <div class="crowd" aria-hidden="true">
+          <img src="img/apfi.webp" alt="" width="371" height="420" loading="lazy">
+          <img src="img/peri.webp" alt="" width="325" height="420" loading="lazy">
+          <img src="img/moehrchen.webp" alt="" width="312" height="420" loading="lazy">
+          <img src="img/semmi.webp" alt="" width="403" height="420" loading="lazy">
+          <img src="img/beeri.webp" alt="" width="470" height="420" loading="lazy">
+          <img src="img/broc.webp" alt="" width="322" height="420" loading="lazy">
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>Jausi, Semesterprojekt 2026</span>
+      <nav aria-label="Rechtliches">
+        <a href="https://app.jausi.at/imprint">Impressum</a>
+        <a href="https://app.jausi.at/privacy">Datenschutz</a>
+        <a href="https://github.com/NeloBorcram/Jausi">Quellcode</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>
