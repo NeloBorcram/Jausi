@@ -103,14 +103,14 @@ Der Avatar (`PUT /api/account/avatar`) steht in [mvp.md](mvp.md), widerspricht a
 ## Azure und Releases
 
 - **Infrastruktur** in Germany West Central: `infra/app/bootstrap.bicep` legt die Ressourcengruppe an. `main.bicep` beschreibt einen gemeinsamen F1-Plan (kostenlos, Standard) oder B1-Plan (optional), Staging- und Produktions-App und je eine OIDC-Identität.
-- **Kosten:** Preisabfrage am 23.11.2026: 0,01802 USD/Stunde für den gemeinsamen Plan, etwa 13,15 USD bei 730 Stunden, ohne weitere Dienste. Keine kostenpflichtige Datenbank. Budget und Wahl: T6/T7 in [teamfragen.md](team/teamfragen.md).
+- **Kosten:** Preisabfrage am 23.11.2026: 0,01802 USD/Stunde für den gemeinsamen Plan, etwa 13,15 USD bei 730 Stunden, ohne weitere Dienste. Budget und Wahl: T6/T7 in [teamfragen.md](team/teamfragen.md).
 
 ```powershell
 az deployment sub what-if --location germanywestcentral --template-file infra/app/bootstrap.bicep
 az deployment sub create --location germanywestcentral --template-file infra/app/bootstrap.bicep
 ```
 
-**Ablauf:** Den ersten Build einmalig manuell als JAR auf die Azure-Dummy-App laden. Danach prüft `App CI` Pull Requests und baut Artefakte. `Azure app release` verteilt nur erfolgreiche Push-Builds von `main`: dasselbe JAR nach Staging, Health-Prüfung, geschützte Freigabe, Produktion. Eine Release-Sperre verhindert Überlappungen; kein Slot-Tausch.
+**Ablauf:** Den ersten Build einmalig manuell als JAR auf die Azure-Dummy-App laden. Danach prüft `App CI` Pull Requests. `Azure app release` verteilt nur erfolgreiche [Release-Tests](team/github-workflow.md#release-test) von `main`: dasselbe JAR nach Staging, Health-Prüfung, geschützte Freigabe, Produktion. Eine Release-Sperre verhindert Überlappungen; kein Slot-Tausch.
 
 **Vor Aktivierung:**
 

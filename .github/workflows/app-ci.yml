@@ -1,16 +1,101 @@
 name: App CI
+# Pull requests and main: only the tests of the changed part. Started by hand (Run workflow):
+# the full release test with all browser tests; only that run on main may be deployed.
 on:
   pull_request:
     branches: [main, develop, branding]
   push:
     branches: [main]
+  workflow_dispatch:
+run-name: ${{ github.event_name == 'workflow_dispatch' && 'Release test' || '' }}
 permissions:
   contents: read
+concurrency:
+  # A new push to a pull request cancels its older run; other runs always finish.
+  group: app-ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
 jobs:
-  build:
-    name: Build and verify
+  changes:
+    name: Detect changes
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      frontend: ${{ steps.filter.outputs.frontend }}
+      backend: ${{ steps.filter.outputs.backend }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Find the changed parts
+        id: filter
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          frontend=true
+          backend=true
+          if [[ "$EVENT" != workflow_dispatch ]] && git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
+            # Documentation and the landing page (website/) need no app tests; anything outside both parts (api/, data/, ...) runs both.
+            changed=$(git diff --name-only --no-renames "$BASE_SHA...HEAD")
+            files=$(grep -vE '^(docs/|website/|\.agents/|[^/]+\.md$)' <<< "$changed" || true)
+            echo "$files"
+            grep -qvE '^(backend/|$)' <<< "$files" || frontend=false
+            grep -qvE '^(frontend/|$)' <<< "$files" || backend=false
+          fi
+          echo "frontend=$frontend" | tee -a "$GITHUB_OUTPUT"
+          echo "backend=$backend" | tee -a "$GITHUB_OUTPUT"
+  frontend:
+    name: Frontend
+    needs: changes
+    if: needs.changes.outputs.frontend == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: '.nvmrc'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Check, test and build
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run format:check
+          npm run lint
+          npm run test:coverage
+          npm run build
+  backend:
+    name: Backend
+    needs: changes
+    if: needs.changes.outputs.backend == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Check, test and package
+        run: |
+          cd backend
+          chmod +x mvnw
+          ./mvnw verify -B
+      - name: Validate Azure infrastructure
+        run: az bicep build --file infra/app/main.bicep --stdout > /dev/null
+  release:
+    name: Deployable artifact
+    needs: [frontend, backend, e2e]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    if: github.event_name == 'workflow_dispatch'
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -25,24 +110,13 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
-      - name: Frontend
-        working-directory: frontend
+      - name: Package the tested commit
         run: |
-          npm ci
-          npm run format:check
-          npm run lint
-          npm run test:coverage
-          npm run build
-      - name: Backend and packaged frontend
-        run: |
-          mkdir -p backend/target/classes/static
+          (cd frontend && npm ci && npm run build)
+          mkdir -p backend/target/classes/static release
           cp -r frontend/dist/. backend/target/classes/static/
-          cd backend
-          chmod +x mvnw
-          ./mvnw verify -B
-      - name: Prepare deployable artifact
-        run: |
-          mkdir release
+          chmod +x backend/mvnw
+          (cd backend && ./mvnw -B -q -DskipTests package)
           cp backend/target/jausi-0.0.1-SNAPSHOT.jar release/app.jar
           cd release
           sha256sum app.jar > app.jar.sha256
@@ -51,10 +125,9 @@ jobs:
           name: jausi-app
           path: release/
           retention-days: 14
-      - name: Validate Azure infrastructure
-        run: az bicep build --file infra/app/main.bicep --stdout > /dev/null
   e2e:
     name: End-to-end tests (shard ${{ matrix.shard }}/3)
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     strategy:
@@ -128,18 +201,3 @@ jobs:
             frontend/playwright-report/
             frontend/test-results/
           retention-days: 7
-  e2e-result:
-    # Keeps the check name "End-to-end tests" stable for branch protection.
-    name: End-to-end tests
-    runs-on: ubuntu-24.04
-    needs: e2e
-    if: always()
-    steps:
-      - name: Check shard results
-        env:
-          RESULTS: ${{ join(needs.*.result, ' ') }}
-        run: |
-          echo "Shard results: $RESULTS"
-          for r in $RESULTS; do
-            [ "$r" = success ] || exit 1
-          done

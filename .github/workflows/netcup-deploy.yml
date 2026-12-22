@@ -18,16 +18,16 @@ jobs:
     timeout-minutes: 15
     environment: netcup-production
     steps:
-      - name: Find a successful App CI run for this exact revision
+      - name: Find a successful release test for this exact revision
         id: app-ci
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           run_id=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow app-ci.yml \
-            --branch main --commit "$GITHUB_SHA" --event push --status success \
+            --branch main --commit "$GITHUB_SHA" --event workflow_dispatch --status success \
             --limit 1 --json databaseId --jq '.[0].databaseId // empty')
           if [[ -z "$run_id" ]]; then
-            echo "::error::Successful App CI for this main commit is required."
+            echo "::error::Run App CI by hand (Run workflow) on main first: a successful release test of this commit is required."
             exit 1
           fi
           echo "run-id=$run_id" >> "$GITHUB_OUTPUT"
