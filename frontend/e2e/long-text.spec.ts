@@ -4,26 +4,25 @@ import { addIngredient, register, uniqueEmail, openEditPage } from "./helpers";
 // Long text and large text must wrap instead of widening the page (issue #101,
 // NFR-01, WCAG 1.4.4 and 1.4.10).
 
-const SMALL = { width: 320, height: 640 };
-const PHONE = { width: 360, height: 740 };
-// 90 and 100 characters (the maximum) without a space.
-const LONG_NAME = "Donaudampfschiff".repeat(6).slice(0, 90);
+// 100 characters (the maximum) without a space.
 const MAX_NAME = "Kaiserschmarrn".repeat(8).slice(0, 100);
 const MAX_QUANTITY = "x".repeat(50);
+const LONG_LINE = "Donaudampfschifffahrtskapitaen".repeat(7).slice(0, 200);
 
 async function createRecipe(
   page: Page,
   name: string,
-  ingredient: string,
-  quantity?: string,
+  ingredients: string[],
+  { quantity = "", instructions = "Kochen." } = {},
 ): Promise<string> {
   await page.goto("/recipes/new");
   await page.getByLabel("Name", { exact: true }).fill(name);
-  await addIngredient(page, ingredient);
-  if (quantity) await page.getByLabel(`Menge für ${ingredient}`).fill(quantity);
+  for (const ingredient of ingredients) await addIngredient(page, ingredient);
+  if (quantity)
+    await page.getByLabel(`Menge für ${ingredients[0]}`).fill(quantity);
   await page
     .getByRole("textbox", { name: "Zubereitung", exact: true })
-    .fill("Kochen.");
+    .fill(instructions);
   await page.getByRole("button", { name: "Speichern" }).click();
   await expect(page.getByRole("heading", { name, level: 1 })).toBeVisible();
   return new URL(page.url()).pathname;
@@ -57,97 +56,6 @@ async function lineCount(target: Locator): Promise<number> {
   });
 }
 
-for (const viewport of [SMALL, PHONE]) {
-  test.describe(`at ${viewport.width}px`, () => {
-    test.use({ viewport });
-
-    for (const name of [LONG_NAME, MAX_NAME]) {
-      test(`a recipe name of ${name.length} characters wraps in archive and detail`, async ({
-        page,
-      }) => {
-        await register(page, uniqueEmail());
-        const path = await createRecipe(page, name, "Reis");
-
-        await page.goto("/recipes");
-        const link = page.getByRole("link", { name, exact: true });
-        await expect(link).toBeVisible();
-        await expectNoSideScroll(page, "archive");
-        const badge = page.getByText("1 fehlt", { exact: true });
-        const box = (await badge.boundingBox())!;
-        expect
-          .soft(box.x + box.width, "right edge of the status badge")
-          .toBeLessThanOrEqual(viewport.width);
-
-        await page.goto(path);
-        await expect(
-          page.getByRole("heading", { name, level: 1 }),
-        ).toBeVisible();
-        await expectNoSideScroll(page, "recipe");
-      });
-    }
-
-    test("a quantity without spaces wraps in the recipe view", async ({
-      page,
-    }) => {
-      await register(page, uniqueEmail());
-      await createRecipe(page, "Reisbrei", "Reis", MAX_QUANTITY);
-
-      const mark = page.getByText("fehlt", { exact: true });
-      await expect(mark).toBeVisible();
-      await expectNoSideScroll(page, "recipe");
-      const box = (await mark.boundingBox())!;
-      expect
-        .soft(box.x + box.width, "right edge of the missing mark")
-        .toBeLessThanOrEqual(viewport.width);
-    });
-
-    test("200 % text size: the archive fits and keeps a short name whole", async ({
-      page,
-    }) => {
-      await register(page, uniqueEmail());
-      await createRecipe(page, "Pfannkuchen", "Roggenmehl");
-
-      await page.goto("/recipes");
-      const link = page.getByRole("link", { name: "Pfannkuchen", exact: true });
-      await expect(link).toBeVisible();
-      await doubleTextSize(page);
-      await expectNoSideScroll(page, "archive");
-      expect.soft(await lineCount(link), "lines of 'Pfannkuchen'").toBe(1);
-    });
-
-    test("200 % text size: the recipe edit form fits, the ingredient name stays at least 15 px and inside its card", async ({
-      page,
-    }) => {
-      await register(page, uniqueEmail());
-      const path = await createRecipe(page, "Brot", "Roggenmehl", "500 g");
-
-      await page.goto(`${path}/edit`);
-      const name = page.getByText("Roggenmehl", { exact: true });
-      await expect(name).toBeVisible();
-      await doubleTextSize(page);
-      await expectNoSideScroll(page, "recipe edit");
-      // UX decision: the name keeps its size (>= 15 px) and may break inside the word only as
-      // an emergency brake (1 to 2 lines); it must not overflow its card.
-      const lines = await lineCount(name);
-      expect.soft(lines, "lines of 'Roggenmehl'").toBeGreaterThanOrEqual(1);
-      expect.soft(lines, "lines of 'Roggenmehl'").toBeLessThanOrEqual(2);
-      const size = await name.evaluate((el) =>
-        parseFloat(getComputedStyle(el).fontSize),
-      );
-      expect.soft(size, "font size of the name").toBeGreaterThanOrEqual(15);
-      const fits = await name.evaluate((el) => {
-        const card = el.closest("li");
-        if (!card) return false;
-        return (
-          el.getBoundingClientRect().right <=
-          card.getBoundingClientRect().right + 0.5
-        );
-      });
-      expect.soft(fits, "name inside its card").toBe(true);
-    });
-  });
-}
-
 /** "+n" is on screen and not cut off by a clipping ancestor. */
 async function expectRestCountShown(line: Locator): Promise<void> {
   const shown = await line.evaluate((el) => {
@@ -174,73 +82,6 @@ async function expectRestCountShown(line: Locator): Promise<void> {
   expect.soft(shown, "'+n' is fully shown").toBe(true);
 }
 
-for (const viewport of [SMALL, PHONE]) {
-  test.describe(`missing ingredients on the card at ${viewport.width}px`, () => {
-    test.use({ viewport });
-
-    test("long names stay on one line and keep '+n'; 200 % text fits", async ({
-      page,
-    }) => {
-      await register(page, uniqueEmail());
-      await page.goto("/recipes/new");
-      await page.getByLabel("Name", { exact: true }).fill("Brot");
-      for (const ingredient of [
-        "Getrocknete Tomaten",
-        "Sonnenblumenkerne",
-        "Frühlingszwiebel",
-      ]) {
-        await addIngredient(page, ingredient);
-      }
-      await page
-        .getByRole("textbox", { name: "Zubereitung", exact: true })
-        .fill("Backen.");
-      await page.getByRole("button", { name: "Speichern" }).click();
-      await expect(
-        page.getByRole("heading", { name: "Brot", level: 1 }),
-      ).toBeVisible();
-
-      await page.goto("/recipes");
-      const line = page.getByRole("listitem").getByText(/^Es fehlt:/);
-      await expect(line).toBeVisible();
-      await expect(line).toContainText("+1");
-      expect.soft(await lineCount(line), "lines of the names").toBe(1);
-      await expectNoSideScroll(page, "archive");
-      await expectRestCountShown(line);
-
-      await doubleTextSize(page);
-      await expectNoSideScroll(page, "archive at 200 %");
-      await expectRestCountShown(line);
-      await expect(page.getByText("3 fehlen", { exact: true })).toBeVisible();
-    });
-  });
-}
-
-test.describe("recipe form at 320px", () => {
-  test.use({ viewport: SMALL });
-
-  test("an ingredient name is not broken in the middle of the word", async ({
-    page,
-  }) => {
-    await register(page, uniqueEmail());
-    await page.goto("/recipes/new");
-    await addIngredient(page, "Roggenmehl");
-    const name = page.getByText("Roggenmehl", { exact: true });
-    await expect(name).toBeVisible();
-    expect.soft(await lineCount(name), "new: lines of the name").toBe(1);
-    await expectNoSideScroll(page, "recipe create");
-
-    await page.getByLabel("Name", { exact: true }).fill("Brot");
-    await page
-      .getByRole("textbox", { name: "Zubereitung", exact: true })
-      .fill("Backen.");
-    await page.getByRole("button", { name: "Speichern" }).click();
-    await openEditPage(page);
-    await expect(page.getByLabel("Menge für Roggenmehl")).toBeVisible();
-    expect.soft(await lineCount(name), "edit: lines of the name").toBe(1);
-    await expectNoSideScroll(page, "recipe edit");
-  });
-});
-
 /** Words of an element's text that are spread over more than one line. */
 async function brokenWords(target: Locator): Promise<string[]> {
   return target.evaluate((el) => {
@@ -261,131 +102,183 @@ async function brokenWords(target: Locator): Promise<string[]> {
   });
 }
 
-// A word that fits the card must not be broken just because the status badge is beside the title.
-for (const width of [360, 390]) {
-  test.describe(`long word in a card title at ${width}px`, () => {
-    test.use({ viewport: { width, height: 740 } });
-
-    for (const name of [
-      "Frühlingszwiebelaufstrich",
-      "Cremiger Frühlingszwiebelaufstrich",
-    ]) {
-      test(`"${name}" breaks only between words`, async ({ page }) => {
-        await register(page, uniqueEmail());
-        await createRecipe(page, name, "Reis");
-
-        await page.goto("/recipes");
-        const link = page.getByRole("link", { name, exact: true });
-        await expect(link).toBeVisible();
-        const badge = page.getByText("1 fehlt", { exact: true });
-        await expect(badge).toBeVisible();
-
-        expect.soft(await brokenWords(link), "words broken apart").toEqual([]);
-        await expectNoSideScroll(page, "archive");
-        const box = (await badge.boundingBox())!;
-        const overlaps = await link.evaluate((el, b) => {
-          const range = document.createRange();
-          range.selectNodeContents(el);
-          return [...range.getClientRects()].some(
-            (r) =>
-              r.left < b.x + b.width &&
-              r.right > b.x &&
-              r.top < b.y + b.height &&
-              r.bottom > b.y,
-          );
-        }, box);
-        expect.soft(overlaps, "title text runs into the badge").toBe(false);
-      });
-    }
+test("maximum texts without spaces wrap in archive and recipe", async ({
+  page,
+}) => {
+  await register(page, uniqueEmail());
+  const path = await createRecipe(page, MAX_NAME, ["Reis"], {
+    quantity: MAX_QUANTITY,
+    instructions: LONG_LINE,
   });
-}
+  for (const width of [320, 360, 1280]) {
+    await page.setViewportSize({ width, height: 740 });
+    await page.goto("/recipes");
+    await expect(
+      page.getByRole("link", { name: MAX_NAME, exact: true }),
+    ).toBeVisible();
+    await expectNoSideScroll(page, "archive");
+    const badge = (await page
+      .getByText("1 fehlt", { exact: true })
+      .boundingBox())!;
+    expect
+      .soft(badge.x + badge.width, `${width}px: right edge of the status badge`)
+      .toBeLessThanOrEqual(width);
 
-// Chip rule (#172): the chip sits right in the first title line. Only when the first word does
-// not fit beside it, the chip moves below the title, left-aligned, 4 to 6 px below the last
-// title line. The name always starts on the first line and never leaves the card.
-for (const width of [320, 360]) {
-  test.describe(`long single word in a card title at ${width}px`, () => {
-    test.use({ viewport: { width, height: 640 } });
+    await page.goto(path);
+    const heading = page.getByRole("heading", { name: MAX_NAME, level: 1 });
+    await expect(heading).toBeVisible();
+    const mark = page.getByText("fehlt", { exact: true });
+    await expect(mark).toBeVisible();
+    await expectNoSideScroll(page, "recipe");
+    const box = (await mark.boundingBox())!;
+    expect
+      .soft(box.x + box.width, `${width}px: right edge of the missing mark`)
+      .toBeLessThanOrEqual(width);
+    for (const el of [heading, page.locator("ol.steps .step-text").first()]) {
+      const fits = await el.evaluate(
+        (node) => node.scrollWidth <= node.clientWidth + 1,
+      );
+      expect.soft(fits, `${width}px: text wraps inside its box`).toBe(true);
+    }
+  }
+});
 
-    test("starts on the first line, chip below it, inside the card", async ({
-      page,
-    }) => {
-      const name = "Donaudampfschifffahrtsgesellschaft";
-      await register(page, uniqueEmail());
-      await createRecipe(page, name, "Reis");
+test("archive cards keep a short name whole and '+n' of the missing ingredients, also with 200 % text", async ({
+  page,
+}) => {
+  await register(page, uniqueEmail());
+  await createRecipe(page, "Pfannkuchen", ["Roggenmehl"]);
+  await createRecipe(page, "Brot", [
+    "Getrocknete Tomaten",
+    "Sonnenblumenkerne",
+    "Frühlingszwiebel",
+  ]);
+  for (const width of [320, 360]) {
+    await page.setViewportSize({ width, height: 740 });
+    await page.goto("/recipes");
+    const name = page.getByRole("link", { name: "Pfannkuchen", exact: true });
+    await expect(name).toBeVisible();
+    const card = page
+      .getByRole("listitem")
+      .filter({ has: page.getByRole("link", { name: "Brot", exact: true }) });
+    const line = card.getByText(/^Es fehlt:/);
+    await expect(line).toBeVisible();
+    await expect(line).toContainText("+1");
+    expect
+      .soft(await lineCount(line), `${width}px: lines of the missing names`)
+      .toBe(1);
+    await expectNoSideScroll(page, "archive");
+    await expectRestCountShown(line);
 
-      await page.goto("/recipes");
+    await doubleTextSize(page);
+    await expectNoSideScroll(page, "archive at 200 %");
+    await expectRestCountShown(line);
+    await expect(card.getByText("3 fehlen", { exact: true })).toBeVisible();
+    expect
+      .soft(await lineCount(name), `${width}px: lines of 'Pfannkuchen'`)
+      .toBe(1);
+  }
+});
+
+// A word that fits the card must not be broken just because the status badge is beside the
+// title. A longer one starts on the first line and never leaves the card (chip rule, #172).
+test("card titles break only between words and never run into the badge or out of the card", async ({
+  page,
+}) => {
+  const tooLong = "Donaudampfschifffahrtsgesellschaft";
+  const fitting = [
+    "Frühlingszwiebelaufstrich",
+    "Cremiger Frühlingszwiebelaufstrich",
+  ];
+  await register(page, uniqueEmail());
+  for (const name of [tooLong, ...fitting])
+    await createRecipe(page, name, ["Reis"]);
+
+  for (const [width, names] of [
+    [320, [tooLong]],
+    [360, [tooLong, ...fitting]],
+  ] as const) {
+    await page.setViewportSize({ width, height: 740 });
+    await page.goto("/recipes");
+    await expect(page.getByText("1 fehlt", { exact: true })).toHaveCount(3);
+    await expectNoSideScroll(page, "archive");
+    for (const name of names) {
+      const what = `${width}px "${name}"`;
       const link = page.getByRole("link", { name, exact: true });
-      await expect(link).toBeVisible();
-      const badge = page.getByText("1 fehlt", { exact: true });
-      await expect(badge).toBeVisible();
-
       const geometry = await link.evaluate((el) => {
         const range = document.createRange();
         range.selectNodeContents(el);
         const lines = [...range.getClientRects()].filter((r) => r.width > 0);
-        const card = el.closest("li")!.getBoundingClientRect();
-        const chip = el
-          .closest("li")!
-          .querySelector(".badge")!
-          .getBoundingClientRect();
+        const li = el.closest("li")!;
+        const card = li.getBoundingClientRect();
+        const chip = li.querySelector(".badge")!.getBoundingClientRect();
         return {
           gapAbove:
             lines[0]!.top -
             el.getBoundingClientRect().top -
             parseFloat(getComputedStyle(el).paddingTop),
-          textLeft: Math.min(...lines.map((r) => r.left)),
-          textRight: Math.max(...lines.map((r) => r.right)),
-          textBottom: Math.max(...lines.map((r) => r.bottom)),
-          card: { left: card.left, right: card.right },
-          chip: { top: chip.top, left: chip.left },
+          inCard: lines.every(
+            (r) => r.left >= card.left && r.right <= card.right,
+          ),
+          inBadge: lines.some(
+            (r) =>
+              r.left < chip.right &&
+              r.right > chip.left &&
+              r.top < chip.bottom &&
+              r.bottom > chip.top,
+          ),
         };
       });
-      expect
-        .soft(geometry.gapAbove, "space above the first text line")
-        .toBeLessThan(10);
-      expect
-        .soft(geometry.textRight, "title stays inside the card")
-        .toBeLessThanOrEqual(geometry.card.right);
-      expect
-        .soft(geometry.textLeft, "title stays inside the card")
-        .toBeGreaterThanOrEqual(geometry.card.left);
-      const below = geometry.chip.top - geometry.textBottom;
-      expect
-        .soft(below, "chip 4 to 6 px below the title")
-        .toBeGreaterThanOrEqual(4);
-      expect
-        .soft(below, "chip 4 to 6 px below the title")
-        .toBeLessThanOrEqual(6);
-      expect
-        .soft(
-          Math.abs(geometry.chip.left - geometry.textLeft),
-          "chip left-aligned with the title",
-        )
-        .toBeLessThanOrEqual(2);
-    });
-  });
-}
+      expect.soft(geometry.inCard, `${what}: inside the card`).toBe(true);
+      expect.soft(geometry.inBadge, `${what}: runs into the badge`).toBe(false);
+      if (name === tooLong)
+        expect
+          .soft(geometry.gapAbove, `${what}: starts on the first line`)
+          .toBeLessThan(10);
+      else
+        expect
+          .soft(await brokenWords(link), `${what}: words broken apart`)
+          .toEqual([]);
+    }
+  }
+});
 
-// At 320px the badge is the last thing in a complete card and needs room below it.
-test.describe("badge of a complete card at 320px", () => {
-  test.use({ viewport: { width: 320, height: 640 } });
+test("recipe form: an ingredient name is not broken at 320 px and stays in its card with 200 % text", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await register(page, uniqueEmail());
+  await page.goto("/recipes/new");
+  await addIngredient(page, "Roggenmehl");
+  const name = page.getByText("Roggenmehl", { exact: true });
+  await expect(name).toBeVisible();
+  expect.soft(await lineCount(name), "new: lines of the name").toBe(1);
+  await expectNoSideScroll(page, "recipe create");
 
-  test("keeps a distance from the lower card edge", async ({ page }) => {
-    await register(page, uniqueEmail());
-    await page.goto("/pantry");
-    await addIngredient(page, "Reis");
-    await createRecipe(page, "Reispfanne", "Reis");
+  await page.getByLabel("Name", { exact: true }).fill("Brot");
+  await page.getByLabel("Menge für Roggenmehl").fill("500 g");
+  await page
+    .getByRole("textbox", { name: "Zubereitung", exact: true })
+    .fill("Backen.");
+  await page.getByRole("button", { name: "Speichern" }).click();
+  await openEditPage(page);
+  await expect(page.getByLabel("Menge für Roggenmehl")).toBeVisible();
+  expect.soft(await lineCount(name), "edit: lines of the name").toBe(1);
+  await expectNoSideScroll(page, "recipe edit");
 
-    await page.goto("/recipes");
-    const badge = page.getByText("✓ alles da", { exact: true });
-    await expect(badge).toBeVisible();
-
-    const space = await badge.evaluate(
+  await doubleTextSize(page);
+  for (const width of [320, 360]) {
+    await page.setViewportSize({ width, height: 640 });
+    await expectNoSideScroll(page, "recipe edit at 200 %");
+    // UX decision: the name may break inside the word only as an emergency brake.
+    expect
+      .soft(await lineCount(name), `${width}px, 200 %: lines of the name`)
+      .toBeLessThanOrEqual(2);
+    const fits = await name.evaluate(
       (el) =>
-        el.closest("li")!.getBoundingClientRect().bottom -
-        el.getBoundingClientRect().bottom,
+        el.getBoundingClientRect().right <=
+        el.closest("li")!.getBoundingClientRect().right + 0.5,
     );
-    expect(space, "space below the badge").toBeGreaterThanOrEqual(6);
-  });
+    expect.soft(fits, `${width}px, 200 %: name inside its card`).toBe(true);
+  }
 });

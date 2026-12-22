@@ -197,6 +197,7 @@ test("first Tab stop is the back button; Enter goes to the target", async ({
   await register(page, uniqueEmail());
   const detail = await createRecipe(page);
   await page.goto(detail);
+  await expect(headerBack(page, "Rezepte")).toBeVisible();
   await page.keyboard.press("Tab");
   await expect(headerBack(page, "Rezepte")).toBeFocused();
   const outline = await headerBack(page, "Rezepte").evaluate((el) => {

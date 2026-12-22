@@ -28,48 +28,44 @@ async function prepare(page: Page): Promise<void> {
   ).toBeVisible();
 }
 
-for (const [width, zoom] of [
-  [1280, 100],
-  [320, 100],
-  [320, 200],
-] as const) {
-  for (const [label, text] of [
-    ["long text without spaces", NO_SPACES],
-    ["long text with spaces", WITH_SPACES],
+test("preparation field: long text with and without spaces wraps, at 1280 and 320 px and with 200 % text", async ({
+  page,
+}) => {
+  await prepare(page);
+  await page.getByRole("button", { name: "Zubereitung bearbeiten" }).click();
+  const field = page
+    .locator("[data-testid='preparation-card']")
+    .getByRole("textbox", { name: "Zubereitung", exact: true });
+  for (const [width, zoom] of [
+    [1280, 100],
+    [320, 100],
+    [320, 200],
   ] as const) {
-    test(`preparation field at ${width}px, ${zoom} % text, ${label}: no side scroll`, async ({
-      page,
-    }) => {
-      await page.setViewportSize({ width, height: 800 });
-      await prepare(page);
-      await page.evaluate((percent) => {
-        document.documentElement.style.fontSize = `${percent}%`;
-      }, zoom);
-      await page
-        .getByRole("button", { name: "Zubereitung bearbeiten" })
-        .click();
-      const field = page
-        .locator("[data-testid='preparation-card']")
-        .getByRole("textbox", { name: "Zubereitung", exact: true });
+    await page.setViewportSize({ width, height: 800 });
+    await page.evaluate((percent) => {
+      document.documentElement.style.fontSize = `${percent}%`;
+    }, zoom);
+    for (const [label, text] of [
+      ["without spaces", NO_SPACES],
+      ["with spaces", WITH_SPACES],
+    ] as const) {
+      const what = `${width}px, ${zoom} % text, ${label}`;
       await field.fill(text);
-      const m = await field.evaluate((el) => {
-        const t = el as HTMLTextAreaElement;
-        return {
-          scroll: t.scrollWidth,
-          client: t.clientWidth,
-          overflowX: getComputedStyle(t).overflowX,
-        };
-      });
-      expect(m.scroll, "text field scrollWidth").toBeLessThanOrEqual(m.client);
-      expect(["auto", "scroll"]).not.toContain(m.overflowX);
-      const page_ = await page.evaluate(() => ({
+      const m = await field.evaluate((el) => ({
+        scroll: el.scrollWidth,
+        client: el.clientWidth,
+        overflowX: getComputedStyle(el).overflowX,
+      }));
+      expect(m.scroll, `${what}: text field`).toBeLessThanOrEqual(m.client);
+      expect(["auto", "scroll"], what).not.toContain(m.overflowX);
+      const doc = await page.evaluate(() => ({
         scroll: document.documentElement.scrollWidth,
         client: document.documentElement.clientWidth,
       }));
-      expect(page_.scroll, "page width").toBeLessThanOrEqual(page_.client);
-    });
+      expect(doc.scroll, `${what}: page width`).toBeLessThanOrEqual(doc.client);
+    }
   }
-}
+});
 
 test("single-line fields: long text does not make the page scroll sideways", async ({
   page,
@@ -92,65 +88,3 @@ test("single-line fields: long text does not make the page scroll sideways", asy
   }));
   expect(scroll).toBeLessThanOrEqual(client);
 });
-
-const LINE_200 = "Donaudampfschifffahrtskapitaen".repeat(7).slice(0, 200);
-
-for (const width of [1280, 320]) {
-  test(`200 characters without spaces pasted into the preparation at ${width}px: no side scroll`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width, height: 800 });
-    await prepare(page);
-    await page.getByRole("button", { name: "Zubereitung bearbeiten" }).click();
-    const field = page
-      .locator("[data-testid='preparation-card']")
-      .getByRole("textbox", { name: "Zubereitung", exact: true });
-    await field.fill(LINE_200);
-    const m = await field.evaluate((el) => ({
-      scroll: el.scrollWidth,
-      client: el.clientWidth,
-    }));
-    expect(m.scroll).toBeLessThanOrEqual(m.client);
-    const p = await page.evaluate(() => ({
-      scroll: document.documentElement.scrollWidth,
-      client: document.documentElement.clientWidth,
-    }));
-    expect(p.scroll, "page width").toBeLessThanOrEqual(p.client);
-  });
-
-  test(`recipe view with a 200 character line and a long name at ${width}px: wraps, no side scroll`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width, height: 800 });
-    await register(page, uniqueEmail());
-    await page.goto("/recipes/new");
-    const name = LINE_200.slice(0, 100);
-    await page.getByLabel("Name", { exact: true }).fill(name);
-    await page
-      .getByRole("textbox", { name: "Zubereitung", exact: true })
-      .fill(LINE_200);
-    const input = page.getByRole("combobox", { name: "Zutat" });
-    await input.fill("Reis");
-    await page
-      .getByRole("option", { name: "Reis", exact: true })
-      .first()
-      .waitFor();
-    await input.press("Enter");
-    await page.getByRole("button", { name: "Speichern" }).click();
-    await expect(page.getByRole("heading", { name, level: 1 })).toBeVisible();
-    const p = await page.evaluate(() => ({
-      scroll: document.documentElement.scrollWidth,
-      client: document.documentElement.clientWidth,
-    }));
-    expect(p.scroll, "page width").toBeLessThanOrEqual(p.client);
-    for (const el of [
-      page.getByRole("heading", { name, level: 1 }),
-      page.locator("ol.steps .step-text").first(),
-    ]) {
-      const fits = await el.evaluate(
-        (node) => node.scrollWidth <= node.clientWidth + 1,
-      );
-      expect(fits, "text wraps inside its box").toBe(true);
-    }
-  });
-}

@@ -1,7 +1,7 @@
 # Qualitätssicherung und Tests
 
 **Kurzfassung:** Jausi wird auf drei Ebenen getestet: Unit-Tests im Frontend, API-Integrationstests im Backend, E2E-Tests im Browser.
-Die CI führt alle Ebenen bei jedem Pull Request aus. Gerätetest und Mutation Testing waren vorgesehen, sind in Phase 4 nicht verlangt und wurden nicht protokolliert durchgeführt. Die App wurde nur informell auf einem Handy im privaten Netz (Tailscale) ausprobiert, ohne Messwerte; Ausbau möglich.
+Die CI testet je Pull Request den geänderten Teil, die E2E-Tests laufen im Release-Test. Gerätetest und Mutation Testing waren vorgesehen, sind in Phase 4 nicht verlangt und wurden nicht protokolliert durchgeführt. Auf dem Handy wurde die App nur informell ausprobiert, ohne Messwerte.
 
 ## Teststrategie und Testpyramide
 
@@ -24,7 +24,14 @@ Testdaten stammen aus `data/test/`, das Matching nutzt `matching-cases.csv`.
 
 ### AI-erzeugte Tests und unabhängige Prüfung
 
-Claude Code erzeugte die Tests je Story aus den Akzeptanzkriterien, in einem eigenen Durchgang vor dem Code ([ai-usage.md](ai-usage.md)). So wiederholen sie keine Annahmen des Codes. Review und Audit liefen mit eigenem Kontext, teils mit zweitem Modell ([Gefundene Fehler](#gefundene-fehler)). Grenzen: [Fehlerhafte AI-Ergebnisse](#fehlerhafte-ai-ergebnisse).
+Claude Code erzeugte die Tests je Story aus den Akzeptanzkriterien, meist in einem eigenen Durchgang vor dem Code ([ai-usage.md](ai-usage.md)). Review und Audit liefen mit eigenem Kontext, teils mit zweitem Modell ([Gefundene Fehler](#gefundene-fehler)). Grenzen: [Fehlerhafte AI-Ergebnisse](#fehlerhafte-ai-ergebnisse).
+
+### Was in einen E2E-Test gehört
+
+- **Ja:** Verhalten, Tastatur, Offline, Sitzung, axe, früher gefundene Fehler.
+- **Layout:** ein bis zwei Tests je Seite (kein seitliches Scrollen, nichts abgeschnitten, Ziele ab 44 px).
+- **Nein:** feste Farben und Maße aus dem Entwurf; dieselbe Prüfung je Breite oder Sprache.
+- **Wartezeiten:** mit `page.clock` überspringen.
 
 ### Tests ausführen
 
@@ -104,15 +111,13 @@ Zusätzliche Tests, die keiner Story gehören:
 
 ## Messwerte
 
-Stand: `main` bei `3c0f848`, 21.12.2026, App-CI-Lauf 50830516034 (E2E: Summe der Shards).
+Stand: 22.12.2026, App-CI-Lauf 51190359376, knapp 5 Minuten (E2E: Summe der Shards).
 
 | Suite | Tests | Zeilenabdeckung |
 | --- | --- | --- |
-| Frontend (Vitest) | 910 | 81,5 % |
-| Backend (JUnit, JaCoCo) | 324 | nicht erfasst (Schwelle 80 % erfüllt) |
-| E2E (Playwright) | 1050 | nicht gemessen |
-
-Abdeckung ersetzt nicht die Rückverfolgbarkeit.
+| Frontend (Vitest) | 923 | 80,4 % |
+| Backend (JUnit, JaCoCo) | 335 | nicht erfasst (Schwelle 80 % erfüllt) |
+| E2E (Playwright) | 642 | nicht gemessen |
 
 ## Gefundene Fehler
 
@@ -127,9 +132,9 @@ Abdeckung ersetzt nicht die Rückverfolgbarkeit.
 | Gleichzeitige Registrierung derselben E-Mail: 500 statt 409 | Review | behoben, `AccountRegistrationConcurrencyTest` |
 | Veralteter Vorschlag bei Enter, falsches Rückgängig, leere Navigation bei unbekannter Sitzung | Review | behoben (#70–#72), E2E `ux-*` |
 | Ausnahme bei Antwort ohne JSON, überschriebene lokale Kopie | Review | behoben |
-| Kopfzeile offline unruhig | Probelauf | behoben (#159, #160) |
 | Offline-Hinweis ohne Namen für Hilfstechnik, „Stand …“ fehlte | Review | behoben (#164), E2E `offline-popover-a11y.spec` |
-| Kopfzeile am Handy offline instabil | UX-Prüfung | behoben (#165), E2E `offline-header-layout.spec` |
+| Wackelige E2E-Tests | Release-Test | Wettläufe im Test, behoben |
+| Kopfzeile offline unruhig, am Handy instabil | Probelauf, UX-Prüfung | behoben (#159, #160, #165), E2E `offline-header-layout.spec` |
 
 ## Fehlerhafte AI-Ergebnisse
 
@@ -141,16 +146,14 @@ Abdeckung ersetzt nicht die Rückverfolgbarkeit.
 
 ## AI-Code-Review
 
-Systematischer Review von `main` nach den fünf Kurspunkten (Bugs, Fehlerbehandlung und Validierung, Sicherheit, Wartbarkeit, Komplexität und Duplikate): [ai-code-review.md](ai-code-review.md).
-Jeder Fund ist nachgeprüft und als echt (11), falsch (9) oder irrelevant (7) bewertet; die Folge steht je Fund in der Tabelle.
-Die AI-Fehlbefunde sind ausdrücklich aufgeführt.
+Review von `main` nach den fünf Kurspunkten: [ai-code-review.md](ai-code-review.md).
+Jeder Fund ist nachgeprüft: 11 echt, 9 falsch, 7 irrelevant.
 
 ## Bewertete offene Befunde
 
 | Befund | Bewertung |
 | --- | --- |
 | Gezieltes Aussperren eines Kontos über die Login-Sperre (#80) | für den MVP akzeptiert ([ADR-0007](adr/0007-login-sperre.md)), Lösung geplant |
-| Serverausfall erst bei der nächsten Anfrage erkannt (#161) | behoben mit regelmäßiger Prüfung (#188) |
 | Registrierungsbegrenzung | [AI-Code-Review, S9](ai-code-review.md#3-sicherheit) |
 
 ## Offene Punkte

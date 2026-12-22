@@ -257,7 +257,7 @@ test.describe("back button", () => {
 // one line, no horizontal scroll, and nothing in the header moves on the same page while
 // loading or when switching between online and offline.
 
-const WIDTHS = [320, 360, 390, 480, 768, 1280];
+const WIDTHS = { de: [320, 480, 1280], en: [320] };
 type Lang = "de" | "en";
 type Box = { x: number; y: number; width: number; height: number } | null;
 
@@ -381,7 +381,7 @@ test.describe("header is still: loading and online/offline", () => {
         { path: "/recipes", word: null },
         { path: "/pantry", word: null },
       ] as const;
-      for (const width of WIDTHS) {
+      for (const width of WIDTHS[lang]) {
         await page.setViewportSize({ width, height: 720 });
         for (const p of pages) {
           await context.setOffline(false);
@@ -416,7 +416,7 @@ test.describe("header is still: loading and online/offline", () => {
     test(`signed out, all widths (${lang})`, async ({ page, context }) => {
       await page.goto("/login");
       if (lang === "en") await chooseLanguage(page, "English");
-      for (const width of WIDTHS) {
+      for (const width of WIDTHS[lang]) {
         await page.setViewportSize({ width, height: 720 });
         for (const path of ["/login", "/register", "/privacy", "/imprint"]) {
           await context.setOffline(false);

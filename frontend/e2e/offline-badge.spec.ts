@@ -11,6 +11,7 @@ import {
   openEditPage,
   mainNav,
   pantryTick,
+  reconnected,
 } from "./helpers";
 
 // US-30: the compact offline badge in the header (UX findings B6, B7, B9).
@@ -216,6 +217,7 @@ test("after reconnecting 'Wieder verbunden' shows for about 4 s without moving t
   page,
   context,
 }) => {
+  await page.clock.install();
   await pantryWithReis(page);
   const message = page
     .getByRole("status")
@@ -232,9 +234,10 @@ test("after reconnecting 'Wieder verbunden' shows for about 4 s without moving t
   await expect(offlineBadge(page)).toHaveCount(0);
   await expect(account).toBeFocused();
   // Still there well before the 4 s are over, gone shortly after them.
-  await page.waitForTimeout(2500);
+  await page.clock.fastForward(2500);
   await expect(message).toBeVisible();
-  await expect(message).toHaveCount(0, { timeout: 4000 });
+  await page.clock.fastForward(2500);
+  await expect(message).toHaveCount(0);
 });
 
 const MESSAGES = {
@@ -289,6 +292,7 @@ for (const [label, fail] of [
 test("B9: the network error of the login form goes away on reconnect", async ({
   page,
 }) => {
+  await page.clock.install();
   await page.goto("/login");
   await page.getByLabel("E-Mail-Adresse").fill(uniqueEmail());
   await page.getByLabel("Passwort", { exact: true }).fill(PASSWORD);
@@ -297,7 +301,7 @@ test("B9: the network error of the login form goes away on reconnect", async ({
   await expect(offlineBadge(page)).toBeVisible();
 
   await page.unroute("**/api/**");
-  await expect(offlineBadge(page)).toHaveCount(0, { timeout: 20_000 });
+  await reconnected(page);
 
   await expect(page.getByRole("alert")).toHaveCount(0);
 });
