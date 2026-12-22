@@ -26,7 +26,7 @@ Zuerst das Ergebnis: geplanter MVP gegen erreichten Stand.
 | Gerätetest auf dem Smartphone | informell auf einem Handy über das private Netz (Tailscale) ausprobiert, nicht protokolliert, keine Messwerte [Eindruck] | [geraetetest.md](team/geraetetest.md) |
 | Mutation Testing (Prüfung, ob die Tests absichtlich eingebaute Fehler finden) | vorgesehen, in Phase 4 nicht verlangt, nicht durchgeführt | [testing.md](testing.md) |
 
-Darüber hinaus entstanden Branding, Avatare, Portionen, Zubereitungszeit und Rückgängig im Vorrat.
+Darüber hinaus entstanden Branding, Avatare, Portionen, Zubereitungszeit und eine Rückgängig-Funktion beim Löschen von Zutaten im Vorrat.
 
 ## 2 Werkzeuge und Modelle
 
@@ -95,8 +95,8 @@ Fünf Fälle zeigen, wo AI half und wo nicht: vier problematische und ein Erfolg
 | Context | Die AI erzeugte Tests, Reviews und ein Audit für Anmeldung und Navigation. |
 | Tool und Modell | Claude Code (mit zweitem Modell beim Audit); UX-Review ebenfalls mit AI. |
 | Prompt | Nicht erhalten. |
-| Result | Alles grün, kein Befund; trotzdem sahen Angemeldete „Anmelden“ und „Konto anlegen“, etwa offline. |
-| Evaluation | Erst das UX-Review fand es (einer von 20 Befunden, nur für offline und Serverfehler); „unbekannt“ galt als abgemeldet ([testing.md](testing.md#fehlerhafte-ai-ergebnisse)). |
+| Result | Alle Tests waren grün, und es gab keinen Befund. Trotzdem zeigte die App angemeldeten Personen die Links „Anmelden“ und „Konto anlegen“, zum Beispiel wenn das Handy keine Internetverbindung hatte. |
+| Evaluation | Erst das UX-Review fand den Fehler, aber nur für zwei Fälle: ohne Verbindung und bei Serverfehlern. Ursache: Konnte die App nicht prüfen, ob jemand angemeldet ist, behandelte sie die Person als abgemeldet ([testing.md](testing.md#fehlerhafte-ai-ergebnisse)). |
 | Human Intervention | Am 03.12.2026 fiel es uns beim Benutzen der App auf; der Zustand wurde korrigiert. |
 | Lessons Learned | Grüne Tests beweisen keine richtige Oberfläche; Randzustände gehören in die Testfälle. |
 
@@ -182,7 +182,15 @@ Außerdem ging bei mehreren Fehlern in einer Nachricht einer unter [Eindruck].
 - Verschiedene AI-Sitzungen beantworteten unterschiedlich, wann der Abmelde-Hinweis erscheint; geklärt haben es der Code (`LoginPage.vue`) und ein Browser-Test.
 - Beim Entwurf der Kosten ergänzte die AI eine Kostenobergrenze von etwa 180 EUR, obwohl keine zusätzlichen Kosten entstanden waren; wir strichen sie.
 
-Wir konnten das nur bemerken, weil wir das Produkt kennen; bei Sicherheit, Verträgen oder Zahlen für Kunden wären die Folgen größer [Eindruck].
+### Drei Beispiele aus dem Test am Handy (22.12.): Design und Funktion passen nicht zusammen
+
+- **Doppelt gebaut:** Das Feld für die Zubereitung sah beim Anlegen anders aus als beim Bearbeiten (keine Schrittnummern, anderer Hinweis). Die AI hatte es zweimal umgesetzt, statt eine Komponente wiederzuverwenden.
+- **Gleich, wo es verschieden sein müsste:** Vorrat und Rezepte bekamen dieselbe Leiste mit Plus. Bei den Rezepten öffnet es das Anlegen; im Vorrat tat es bei leerem Feld nichts.
+- **Meldung im Suchfeld:** „… hinzugefügt“ erschien mitten im Suchfeld, weil eine Stilregel nicht griff. Die Tests prüften nur, ob die Meldung da ist, nicht wo.
+
+Alle drei fand ein Mensch beim Benutzen, kein Test. Die AI setzt einzelne Ansichten um, achtet aber wenig auf das Zusammenspiel [Eindruck].
+
+Fehler dieser Art konnten wir nur bemerken, weil wir das Produkt kennen; bei Sicherheit, Verträgen oder Zahlen für Kunden wären die Folgen größer [Eindruck].
 
 ## 8 Mensch und AI
 
