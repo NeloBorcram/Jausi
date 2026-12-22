@@ -32,6 +32,7 @@
     "recipeBlocked": "Offline: Editing and deleting aren't possible right now.",
     "reconnected": "Connected again",
     "notDone": {
+      "change": "Not changed – offline.",
       "save": "Not saved – offline.",
       "add": "Not added – offline.",
       "delete": "Not deleted – offline.",
@@ -194,6 +195,18 @@
     "deleteFailed": "Your account couldn’t be deleted. Please try again later."
   },
   "pantry": {
+    "usedUp": "{name} used up",
+    "back": "{name} is back",
+    "usedUpState": "used up",
+    "filterLabel": "Filter pantry",
+    "filterAll": "All",
+    "filterPresent": "In stock",
+    "filterUsedUp": "Missing",
+    "nonePresentTitle": "All used up",
+    "nonePresentText": "Somebody was hungry. Time to go shopping!",
+    "showUsedUp": "What’s missing?",
+    "noneUsedUpTitle": "Nothing is missing",
+    "noneUsedUpText": "The shopping bag has the day off. What you use up appears here for shopping.",
     "emptyJoke": "The only thing in the fridge is the light.",
     "emptyAction": "Let’s go",
     "empty": "No ingredients in your pantry yet",

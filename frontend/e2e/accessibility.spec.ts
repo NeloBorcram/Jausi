@@ -1,6 +1,12 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { addIngredient, openRegister, register, uniqueEmail } from "./helpers";
+import {
+  addIngredient,
+  openRegister,
+  register,
+  uniqueEmail,
+  useUp,
+} from "./helpers";
 
 /** Scans the current page; only serious and critical violations fail the test. */
 async function scan(page: Page, name: string): Promise<void> {
@@ -38,9 +44,8 @@ test("app pages have no serious accessibility violations (NFR-10)", async ({
 }) => {
   await register(page, uniqueEmail());
   await addIngredient(page, "Reis");
-  await expect(
-    page.getByRole("group", { name: "Zutaten im Vorrat" }),
-  ).toBeVisible();
+  await addIngredient(page, "Tomate");
+  await useUp(page, ["Tomate"]);
   await scan(page, "pantry");
 
   await page.goto("/recipes");

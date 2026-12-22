@@ -10,16 +10,20 @@ public interface PantryItemRepository extends JpaRepository<PantryItem, PantryIt
     List<PantryItem> findByAccountId(Long accountId);
 
     /**
-     * Idempotent insert: a concurrent add of the same ingredient neither fails nor stores it twice.
+     * Idempotent upsert of the item and its state: a concurrent call for the same ingredient
+     * neither fails nor stores it twice.
      */
     @Modifying
     @Query(
             value =
-                    "insert into pantry_item (account_id, ingredient_id) values (:accountId, :ingredientId) "
-                            + "on conflict do nothing",
+                    "insert into pantry_item (account_id, ingredient_id, used_up) "
+                            + "values (:accountId, :ingredientId, :usedUp) "
+                            + "on conflict (account_id, ingredient_id) do update set used_up = excluded.used_up",
             nativeQuery = true)
-    void insertIfAbsent(
-            @Param("accountId") Long accountId, @Param("ingredientId") Long ingredientId);
+    void upsert(
+            @Param("accountId") Long accountId,
+            @Param("ingredientId") Long ingredientId,
+            @Param("usedUp") boolean usedUp);
 
     /**
      * Idempotent delete: a concurrent delete of the same item neither fails nor deletes anything

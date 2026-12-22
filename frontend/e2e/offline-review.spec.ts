@@ -16,6 +16,7 @@ import {
   uniqueEmail,
   openEditPage,
   mainNav,
+  pantryTick,
 } from "./helpers";
 
 // US-30, UX review of the offline behaviour (findings P1 to P5) and its rework.
@@ -180,7 +181,7 @@ test("P4: the undo offer survives 15 s of browser offline before it is tapped", 
 }) => {
   await register(page, uniqueEmail());
   await addIngredient(page, "Reis");
-  await page.getByRole("button", { name: "Reis entfernen" }).click();
+  await pantryTick(page, "Reis").click();
   const undo = page.getByRole("button", { name: "Rückgängig" });
   await expect(undo).toBeVisible();
 
@@ -190,6 +191,7 @@ test("P4: the undo offer survives 15 s of browser offline before it is tapped", 
   await expect(offlineBadge(page)).toHaveCount(0);
 
   await undo.click({ timeout: 3000 });
+  await expect(pantryTick(page, "Reis")).toBeChecked();
   await expect(
     page
       .getByRole("group", { name: "Zutaten im Vorrat" })
@@ -308,16 +310,16 @@ for (const place of ["pantry", "recipes", "recipe detail"] as const) {
   });
 }
 
-for (const next of ["add", "removal"] as const) {
+for (const next of ["add", "tick"] as const) {
   test(`rework: the leftover message of a failed undo disappears on the next ${next}`, async ({
     page,
   }) => {
     await register(page, uniqueEmail());
     await addIngredient(page, "Reis");
     await addIngredient(page, "Ei");
-    await page.getByRole("button", { name: "Reis entfernen" }).click();
-    // Changes are sent one after another: the DELETE may wait for the PUT of
-    // "Ei". The undo offer appears only after the DELETE succeeded.
+    await pantryTick(page, "Reis").click();
+    // Changes are sent one after another: the tick may wait for the PUT of
+    // "Ei". The undo offer appears only after the tick was saved.
     const undo = page.getByRole("button", { name: "Rückgängig" });
     await expect(undo).toBeVisible();
     await page.route(API, dropped);
@@ -334,7 +336,7 @@ for (const next of ["add", "removal"] as const) {
     await expect(message).toBeVisible();
 
     if (next === "add") await addIngredient(page, "Tomate");
-    else await page.getByRole("button", { name: "Ei entfernen" }).click();
+    else await pantryTick(page, "Ei").click();
 
     await expect(message).toHaveCount(0);
   });

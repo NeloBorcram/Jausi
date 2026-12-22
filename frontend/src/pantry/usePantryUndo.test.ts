@@ -77,7 +77,7 @@ describe("pantry: undo after removal (US-03)", () => {
   it("starts without anything to undo", async () => {
     const pantry = usePantry();
     await pantry.load();
-    expect(pantry.lastRemoved.value).toBeNull();
+    expect(pantry.undoOffer.value).toBeNull();
   });
 
   it("removal stays immediate and offers the removed item for undo", async () => {
@@ -88,7 +88,7 @@ describe("pantry: undo after removal (US-03)", () => {
 
     expect(calls("delete")).toHaveLength(1);
     expect(names(pantry)).toEqual(["Reis", "Tomate"]);
-    expect(pantry.lastRemoved.value).toEqual({
+    expect(pantry.undoOffer.value?.item).toEqual({
       ingredientId: 5,
       name: "Karotte",
     });
@@ -99,13 +99,13 @@ describe("pantry: undo after removal (US-03)", () => {
     await pantry.load();
     await pantry.remove(5);
 
-    await pantry.undoRemove();
+    await pantry.undo();
 
     expect(requestMock).toHaveBeenCalledWith("put", "/pantry/{ingredientId}", {
       params: { ingredientId: 5 },
     });
     expect(names(pantry)).toEqual(["Karotte", "Reis", "Tomate"]);
-    expect(pantry.lastRemoved.value).toBeNull();
+    expect(pantry.undoOffer.value).toBeNull();
     expect(pantry.failure.value).toBeNull();
   });
 
@@ -115,10 +115,10 @@ describe("pantry: undo after removal (US-03)", () => {
     await pantry.remove(5);
 
     await vi.advanceTimersByTimeAsync(4900);
-    expect(pantry.lastRemoved.value).not.toBeNull();
+    expect(pantry.undoOffer.value).not.toBeNull();
     await vi.advanceTimersByTimeAsync(200);
 
-    expect(pantry.lastRemoved.value).toBeNull();
+    expect(pantry.undoOffer.value).toBeNull();
     expect(names(pantry)).toEqual(["Reis", "Tomate"]);
     expect(calls("put")).toHaveLength(0);
   });
@@ -130,7 +130,7 @@ describe("pantry: undo after removal (US-03)", () => {
 
     await vi.advanceTimersByTimeAsync(250);
 
-    expect(pantry.lastRemoved.value).toBeNull();
+    expect(pantry.undoOffer.value).toBeNull();
   });
 
   it("a second removal replaces the offer; the first removal stays done", async () => {
@@ -139,15 +139,15 @@ describe("pantry: undo after removal (US-03)", () => {
     await pantry.remove(5);
     await pantry.remove(1);
 
-    expect(pantry.lastRemoved.value).toEqual({
+    expect(pantry.undoOffer.value?.item).toEqual({
       ingredientId: 1,
       name: "Tomate",
     });
-    await pantry.undoRemove();
+    await pantry.undo();
 
     expect(names(pantry)).toEqual(["Reis", "Tomate"]);
     expect(calls("put")).toHaveLength(1);
-    expect(pantry.lastRemoved.value).toBeNull();
+    expect(pantry.undoOffer.value).toBeNull();
   });
 
   it("a second removal restarts the timeout for the new offer", async () => {
@@ -159,7 +159,7 @@ describe("pantry: undo after removal (US-03)", () => {
 
     await vi.advanceTimersByTimeAsync(2000);
 
-    expect(pantry.lastRemoved.value).toEqual({
+    expect(pantry.undoOffer.value?.item).toEqual({
       ingredientId: 1,
       name: "Tomate",
     });
@@ -171,7 +171,7 @@ describe("pantry: undo after removal (US-03)", () => {
     await pantry.remove(5);
     await vi.advanceTimersByTimeAsync(6000);
 
-    await pantry.undoRemove();
+    await pantry.undo();
 
     expect(calls("put")).toHaveLength(0);
     expect(names(pantry)).toEqual(["Reis", "Tomate"]);
@@ -183,11 +183,11 @@ describe("pantry: undo after removal (US-03)", () => {
     await pantry.remove(5);
     failPut = offline;
 
-    await pantry.undoRemove();
+    await pantry.undo();
 
     expect(pantry.failure.value).toEqual({ kind: "offline" });
     expect(names(pantry)).toEqual(["Reis", "Tomate"]);
-    expect(pantry.lastRemoved.value).toEqual({
+    expect(pantry.undoOffer.value?.item).toEqual({
       ingredientId: 5,
       name: "Karotte",
     });
@@ -200,7 +200,7 @@ describe("pantry: undo after removal (US-03)", () => {
 
     await pantry.remove(5);
 
-    expect(pantry.lastRemoved.value).toBeNull();
+    expect(pantry.undoOffer.value).toBeNull();
     expect(names(pantry)).toEqual(["Karotte", "Reis", "Tomate"]);
   });
 });

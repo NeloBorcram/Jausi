@@ -37,7 +37,7 @@ const EIERREIS = recipe(8, "Eierreis", [REIS, EI]);
 
 type Stored = {
   recipes: Recipe[];
-  pantry: { ingredientId: number; name: string }[];
+  pantry: { ingredientId: number; name: string; usedUp?: true }[];
 };
 let stored: Stored;
 let pantryResult: unknown;
@@ -101,6 +101,17 @@ describe("US-08 fully matching recipes in the archive", () => {
     expect(matching.visible.value.map((m) => m.recipe.name)).toEqual([
       "Reisgericht",
     ]);
+  });
+
+  it("a used-up ingredient counts as missing (US-03 AK 3)", async () => {
+    stored = {
+      recipes: [TOMATENREIS],
+      pantry: [REIS, { ...TOMATE, usedUp: true }],
+    };
+    const matching = useArchiveMatching();
+    await matching.load();
+
+    expect(matching.items.value[0].missingCount).toBe(1);
   });
 
   it("AK 3: no recipe matches fully, so the filtered list is empty and the hint flag is set", async () => {

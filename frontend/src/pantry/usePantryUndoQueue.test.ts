@@ -80,13 +80,13 @@ describe("pantry: undo restores the item the user saw", () => {
     const pantry = usePantry();
     await pantry.load();
     await pantry.remove(A.id);
-    const seen = pantry.lastRemoved.value!;
+    const seen = pantry.undoOffer.value!.item;
     expect(seen.name).toBe("Karotte");
     holdIds.add(B.id);
     const removingB = pantry.remove(B.id);
     await vi.advanceTimersByTimeAsync(0);
 
-    const undoing = pantry.undoRemove(seen);
+    const undoing = pantry.undo(seen);
     held.get(B.id)!();
     await Promise.all([removingB, undoing]);
 
@@ -98,12 +98,12 @@ describe("pantry: undo restores the item the user saw", () => {
     const pantry = usePantry();
     await pantry.load();
     await pantry.remove(A.id);
-    const seen = pantry.lastRemoved.value!;
+    const seen = pantry.undoOffer.value!.item;
     holdIds.add(B.id);
     const removingB = pantry.remove(B.id);
     await vi.advanceTimersByTimeAsync(4900);
 
-    const undoing = pantry.undoRemove(seen);
+    const undoing = pantry.undo(seen);
     await vi.advanceTimersByTimeAsync(600);
     held.get(B.id)!();
     await Promise.all([removingB, undoing]);
@@ -118,9 +118,9 @@ describe("pantry: undo restores the item the user saw", () => {
     await pantry.load();
     await pantry.remove(A.id);
 
-    await pantry.undoRemove(pantry.lastRemoved.value!);
+    await pantry.undo(pantry.undoOffer.value!.item);
 
     expect(putIds()).toEqual([A.id]);
-    expect(pantry.lastRemoved.value).toBeNull();
+    expect(pantry.undoOffer.value).toBeNull();
   });
 });

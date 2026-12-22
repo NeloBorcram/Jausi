@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Jausi API
-  version: 0.7.0
+  version: 0.8.0
   description: >-
     Contract for the MVP interfaces. Rules, rationale and story references are documented
     in docs/api.md (German). All endpoints except registration and login require a valid
@@ -223,7 +223,9 @@ paths:
         - $ref: '#/components/parameters/AcceptLanguage'
       responses:
         '200':
-          description: Pantry items, sorted alphabetically in the requested language.
+          description: >-
+            Pantry items, sorted alphabetically in the requested language. Used-up ingredients are
+            included and carry usedUp; they do not count as present.
           headers:
             Content-Language: { $ref: '#/components/headers/ContentLanguage' }
             Vary: { $ref: '#/components/headers/VaryLanguage' }
@@ -240,7 +242,8 @@ paths:
     put:
       tags: [Pantry]
       summary: Add an ingredient to the pantry
-      description: Idempotent; adding twice results in one item.
+      description: >-
+        Idempotent; adding twice results in one item. A used-up ingredient is present again.
       responses:
         '200':
           description: The ingredient is in the pantry.
@@ -261,6 +264,26 @@ paths:
         '400': { $ref: '#/components/responses/Validation' }
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '403': { $ref: '#/components/responses/Forbidden' }
+
+  /pantry/{ingredientId}/used-up:
+    parameters:
+      - $ref: '#/components/parameters/IngredientId'
+    put:
+      tags: [Pantry]
+      summary: Mark an ingredient as used up
+      description: >-
+        Idempotent. The ingredient stays in the list with usedUp and counts as missing in recipes.
+        An ingredient that was not in the pantry is added as used up.
+      responses:
+        '200':
+          description: The ingredient is marked as used up.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PantryItem' }
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
 
   /recipes:
     get:
@@ -442,6 +465,9 @@ components:
       properties:
         ingredientId: { type: integer }
         name: { type: string }
+        usedUp:
+          type: boolean
+          description: True when the ingredient is used up. Absent otherwise, never null or false.
     RecipeIngredient:
       type: object
       required: [ingredientId, name, quantity]

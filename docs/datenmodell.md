@@ -26,6 +26,7 @@ erDiagram
     PANTRY_ITEM {
         ID accountId PK, FK
         ID ingredientId PK, FK
+        Boolean usedUp
     }
     RECIPE {
         ID id PK
@@ -74,6 +75,7 @@ Der Katalog gehört keinem Konto. Das Team pflegt ihn von Hand als Startdaten de
 | --- | --- | --- |
 | accountId | ID | Teil des Primärschlüssels, Fremdschlüssel auf Konto, Kaskade beim Löschen des Kontos |
 | ingredientId | ID | Teil des Primärschlüssels, Fremdschlüssel auf Zutat |
+| usedUp | Boolean | aufgebraucht: bleibt in der Liste, zählt nicht fürs Matching (US-03 AK 3) |
 
 Der zusammengesetzte Schlüssel stellt sicher, dass jede Zutat höchstens einmal im Vorrat steht (US-01 AK 2). Mengen gibt es bewusst nicht (Mengenvergleich außerhalb des MVP).
 

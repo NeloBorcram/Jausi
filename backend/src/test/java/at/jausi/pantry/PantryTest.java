@@ -221,6 +221,101 @@ class PantryTest {
         assertThat(names(pantry(client))).containsExactly("Tomate");
     }
 
+    // US-03 AK 3: used up
+
+    private static JsonNode only(ApiClient client) {
+        JsonNode list = pantry(client).json();
+        assertThat(list).hasSize(1);
+        return list.get(0);
+    }
+
+    @Test
+    void us03Ak3UsedUpIngredientStaysListedAndIsMarked() {
+        ApiClient client = TestAccount.register(port).client();
+        client.put("/api/pantry/" + TOMATO, null);
+
+        ApiResponse usedUp = client.put("/api/pantry/" + TOMATO + "/used-up", null);
+
+        assertThat(usedUp.status()).as(usedUp.toString()).isEqualTo(200);
+        assertThat(usedUp.json().path("name").asString("")).isEqualTo("Tomate");
+        assertThat(usedUp.json().path("usedUp").asBoolean(false)).isTrue();
+        assertThat(only(client).path("usedUp").asBoolean(false)).isTrue();
+    }
+
+    @Test
+    void us03Ak3APresentIngredientCarriesNoUsedUpField() {
+        ApiClient client = TestAccount.register(port).client();
+
+        ApiResponse added = client.put("/api/pantry/" + TOMATO, null);
+
+        assertThat(added.json().has("usedUp")).isFalse();
+        assertThat(only(client).has("usedUp")).isFalse();
+    }
+
+    @Test
+    void us03Ak3AddingAUsedUpIngredientMakesItPresentAgain() {
+        ApiClient client = TestAccount.register(port).client();
+        client.put("/api/pantry/" + TOMATO, null);
+        client.put("/api/pantry/" + TOMATO + "/used-up", null);
+
+        ApiResponse back = client.put("/api/pantry/" + TOMATO, null);
+
+        assertThat(back.json().has("usedUp")).isFalse();
+        assertThat(only(client).has("usedUp")).isFalse();
+    }
+
+    @Test
+    void us03UsedUpIsIdempotentAndAlsoWorksForAnAbsentIngredient() {
+        ApiClient client = TestAccount.register(port).client();
+
+        client.put("/api/pantry/" + TOMATO + "/used-up", null);
+        ApiResponse again = client.put("/api/pantry/" + TOMATO + "/used-up", null);
+
+        assertThat(again.status()).isEqualTo(200);
+        assertThat(only(client).path("usedUp").asBoolean(false)).isTrue();
+    }
+
+    @Test
+    void us03AUsedUpIngredientCanBeRemovedForGood() {
+        ApiClient client = TestAccount.register(port).client();
+        client.put("/api/pantry/" + TOMATO + "/used-up", null);
+
+        assertThat(client.delete("/api/pantry/" + TOMATO).status()).isEqualTo(204);
+        assertThat(pantry(client).json()).isEmpty();
+    }
+
+    @Test
+    void us03UsingUpInOneAccountNeverTouchesTheOther() {
+        TwoAccounts accounts = TwoAccounts.register(port);
+        accounts.owner().client().put("/api/pantry/" + TOMATO, null);
+        accounts.other().client().put("/api/pantry/" + TOMATO, null);
+
+        accounts.other().client().put("/api/pantry/" + TOMATO + "/used-up", null);
+
+        assertThat(only(accounts.owner().client()).has("usedUp")).isFalse();
+    }
+
+    @Test
+    void us03UsedUpOfAnUnknownIngredientIsNotFound() {
+        ApiClient client = TestAccount.register(port).client();
+
+        ApiResponse response = client.put("/api/pantry/" + NOT_IN_CATALOG + "/used-up", null);
+
+        assertThat(response.status()).isEqualTo(404);
+        assertThat(pantry(client).json()).isEmpty();
+    }
+
+    @Test
+    void us03UsedUpNeedsSessionAndCsrfToken() {
+        String path = "/api/pantry/" + TOMATO + "/used-up";
+        ApiClient client = TestAccount.register(port).client();
+        client.put("/api/pantry/" + TOMATO, null);
+
+        assertThat(new ApiClient(port).put(path, null).status()).isEqualTo(401);
+        assertThat(client.send("PUT", path, null, false).status()).isEqualTo(403);
+        assertThat(only(client).has("usedUp")).isFalse();
+    }
+
     @Test
     void writingWithoutSessionIsUnauthenticated() {
         ApiClient anonymous = new ApiClient(port);

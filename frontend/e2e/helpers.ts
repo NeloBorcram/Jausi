@@ -44,6 +44,36 @@ export async function addIngredient(page: Page, name: string): Promise<void> {
   await input.press("Enter");
 }
 
+/** The tick of a pantry row: checked while the ingredient is there, unchecked when used up. */
+export function pantryTick(page: Page, name: string): Locator {
+  return page
+    .getByRole("group", { name: "Zutaten im Vorrat" })
+    .getByRole("checkbox", { name, exact: true });
+}
+
+/**
+ * Marks pantry ingredients as used up through the API and reloads, so no undo offer is open.
+ * Only used-up rows have a remove button.
+ */
+export async function useUp(page: Page, names: string[]): Promise<void> {
+  // The adds before must have arrived.
+  for (const name of names) await expect(pantryTick(page, name)).toBeChecked();
+  const items = (await (await page.request.get("/api/pantry")).json()) as {
+    ingredientId: number;
+    name: string;
+  }[];
+  for (const { ingredientId, name } of items) {
+    if (!names.includes(name)) continue;
+    const put = await page.request.put(`/api/pantry/${ingredientId}/used-up`, {
+      headers: await xsrf(page),
+    });
+    expect(put.ok(), `use up ${name}`).toBe(true);
+  }
+  await page.reload();
+  for (const name of names)
+    await expect(pantryTick(page, name)).not.toBeChecked();
+}
+
 /**
  * A remove button shows only a trash icon, in a visible frame of at least 44 x 44 px.
  * Its accessible name comes from the label, the icon is hidden from screen readers.

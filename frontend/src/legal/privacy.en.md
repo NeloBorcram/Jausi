@@ -12,7 +12,7 @@ Jausi shows you which recipes you can cook with your pantry. For this, we only s
 
 - **Email address**, so you can sign in and your account is unique.
 - **Password**, never in plain text, only as a hash from which the password cannot be recovered.
-- **Pantry and recipes**: the ingredients in your pantry and your recipes with ingredients, quantities, preparation, servings and time.
+- **Pantry and recipes**: the ingredients in your pantry, including used-up ones until you remove them, and your recipes with ingredients, quantities, preparation, servings and time.
 - **Avatar**: the figure you pick from our selection.
 
 We do not ask for further details such as name, address or location. Please do not enter sensitive details in your recipes, for example about your health.

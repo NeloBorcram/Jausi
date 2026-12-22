@@ -10,6 +10,7 @@ import {
   uniqueEmail,
   openEditPage,
   mainNav,
+  pantryTick,
 } from "./helpers";
 
 // US-30: the compact offline badge in the header (UX findings B6, B7, B9).
@@ -238,7 +239,7 @@ test("after reconnecting 'Wieder verbunden' shows for about 4 s without moving t
 
 const MESSAGES = {
   add: "Nicht hinzugefügt – offline.",
-  remove: "Nicht gelöscht – offline.",
+  tick: "Nicht geändert – offline.",
   save: "Nicht gespeichert – offline.",
 };
 
@@ -246,7 +247,7 @@ for (const [label, fail] of [
   ["HTTP 502", { status: 502, body: "<html>Bad Gateway</html>" }],
   ["a dropped connection", null],
 ] as const) {
-  for (const action of ["add", "remove", "save"] as const) {
+  for (const action of ["add", "tick", "save"] as const) {
     test(`B7: ${label} on ${action} shows the badge and one short message`, async ({
       page,
     }) => {
@@ -271,8 +272,7 @@ for (const [label, fail] of [
       );
 
       if (action === "add") await input.press("Enter");
-      else if (action === "remove")
-        await page.getByRole("button", { name: "Reis entfernen" }).click();
+      else if (action === "tick") await pantryTick(page, "Reis").click();
       else await page.getByRole("button", { name: "Speichern" }).click();
 
       await expect(offlineBadge(page)).toBeVisible();

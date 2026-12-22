@@ -6,6 +6,7 @@ import {
   PASSWORD,
   register,
   uniqueEmail,
+  pantryTick,
 } from "./helpers";
 
 // Signing out or in in a second tab: back on the first one, the page follows, not only
@@ -56,7 +57,7 @@ test("signed out elsewhere: the pantry no longer shows its ingredients", async (
 }) => {
   await register(page, uniqueEmail());
   await addIngredient(page, "Reis");
-  const row = page.getByRole("button", { name: "Reis entfernen" });
+  const row = pantryTick(page, "Reis");
   await expect(row).toBeVisible();
 
   await signOutElsewhereAndReturn(page);

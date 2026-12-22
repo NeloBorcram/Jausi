@@ -357,7 +357,7 @@ export interface paths {
       };
       requestBody?: never;
       responses: {
-        /** @description Pantry items, sorted alphabetically in the requested language. */
+        /** @description Pantry items, sorted alphabetically in the requested language. Used-up ingredients are included and carry usedUp; they do not count as present. */
         200: {
           headers: {
             "Content-Language": components["headers"]["ContentLanguage"];
@@ -391,7 +391,7 @@ export interface paths {
     get?: never;
     /**
      * Add an ingredient to the pantry
-     * @description Idempotent; adding twice results in one item.
+     * @description Idempotent; adding twice results in one item. A used-up ingredient is present again.
      */
     put: {
       parameters: {
@@ -447,6 +447,53 @@ export interface paths {
         403: components["responses"]["Forbidden"];
       };
     };
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/pantry/{ingredientId}/used-up": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        ingredientId: components["parameters"]["IngredientId"];
+      };
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Mark an ingredient as used up
+     * @description Idempotent. The ingredient stays in the list with usedUp and counts as missing in recipes. An ingredient that was not in the pantry is added as used up.
+     */
+    put: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          ingredientId: components["parameters"]["IngredientId"];
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The ingredient is marked as used up. */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["PantryItem"];
+          };
+        };
+        400: components["responses"]["Validation"];
+        401: components["responses"]["Unauthenticated"];
+        403: components["responses"]["Forbidden"];
+        404: components["responses"]["NotFound"];
+      };
+    };
+    post?: never;
+    delete?: never;
     options?: never;
     head?: never;
     patch?: never;
@@ -697,6 +744,8 @@ export interface components {
     PantryItem: {
       ingredientId: number;
       name: string;
+      /** @description True when the ingredient is used up. Absent otherwise, never null or false. */
+      usedUp?: boolean;
     };
     RecipeIngredient: {
       ingredientId: number;

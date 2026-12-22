@@ -1,5 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
-import { addIngredient, register, uniqueEmail, headerBack } from "./helpers";
+import {
+  addIngredient,
+  register,
+  uniqueEmail,
+  headerBack,
+  pantryTick,
+} from "./helpers";
 
 // US-08, issue #99: the archive filter is still set after looking at a recipe.
 
@@ -22,9 +28,7 @@ async function createRecipe(
 async function openRecipeFromFilteredArchive(page: Page): Promise<void> {
   await register(page, uniqueEmail());
   await addIngredient(page, "Reis");
-  await expect(
-    page.getByRole("button", { name: "Reis entfernen" }),
-  ).toBeVisible();
+  await expect(pantryTick(page, "Reis")).toBeVisible();
   await createRecipe(page, "Milchreis", "Reis");
   await createRecipe(page, "Eierspeise", "Ei");
 

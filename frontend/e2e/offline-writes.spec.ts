@@ -9,6 +9,7 @@ import {
   uniqueEmail,
   openEditPage,
   mainNav,
+  useUp,
 } from "./helpers";
 
 // US-30: a failed write leaves a message at the place of the action. It stays after the
@@ -66,9 +67,11 @@ const removeReis = (page: Page) =>
   page.getByRole("button", { name: "Reis entfernen" });
 const undo = (page: Page) => page.getByRole("button", { name: "Rückgängig" });
 
+/** Reis is used up, so its row has the remove button. */
 async function pantryWithReis(page: Page): Promise<void> {
   await register(page, uniqueEmail());
   await addIngredient(page, "Reis");
+  await useUp(page, ["Reis"]);
   await expect(pantryRows(page)).toHaveText([/Reis/]);
 }
 

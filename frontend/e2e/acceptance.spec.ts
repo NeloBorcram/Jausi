@@ -5,6 +5,7 @@ import {
   PASSWORD,
   register,
   uniqueEmail,
+  pantryTick,
 } from "./helpers";
 
 test("US-02 AK 2: empty pantry shows a hint and the add control is reachable", async ({
@@ -26,6 +27,8 @@ test("US-03 AK 2: removing a pantry item needs no confirmation", async ({
 }) => {
   await register(page, uniqueEmail());
   await addIngredient(page, "Reis");
+  await pantryTick(page, "Reis").click();
+  await expect(pantryTick(page, "Reis")).not.toBeChecked();
   await page.getByRole("button", { name: "Reis entfernen" }).click();
   await expect(page.getByRole("alertdialog")).toHaveCount(0);
   await expect(page.getByText("Noch keine Zutaten im Vorrat")).toBeVisible();
