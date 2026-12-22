@@ -16,6 +16,11 @@ if (( size == 0 || size > 209715200 )); then
     exit 1
 fi
 
+# A migration cannot be undone: save the data first. Skipped only on the very first deployment.
+if [[ -f app.jar ]]; then
+    /usr/local/sbin/jausi-backup || { echo "Backup failed, deployment stopped" >&2; exit 1; }
+fi
+
 chmod 0644 "$incoming"
 mv "$incoming" app.jar
 
