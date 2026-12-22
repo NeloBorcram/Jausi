@@ -1,10 +1,10 @@
 Stand: 22.12.2026
 
-**Hinweis: Alle Angaben zu Verantwortlichen, Anschrift und Kontakt sind fiktiv.** Jausi ist ein Studienprojekt, keine echte Firma. Die App ist als Demo im Internet erreichbar. Bitte gib nur Testdaten ein. Vor einem regulären Betrieb werden die Angaben durch echte ersetzt.
+**Jausi ist ein nicht kommerzielles Studienprojekt und eine Demo.** Bitte gib nur Testdaten ein.
 
 ## Wer ist verantwortlich?
 
-Jausi (fiktive Firma eines Studienprojekts), Musterstraße 1, 1234 Musterstadt, Österreich (Musteranschrift), E-Mail: [datenschutz@example.com](mailto:datenschutz@example.com) (Beispieladresse, nicht erreichbar). An diese Adresse richtest du alle Fragen und Anträge zum Datenschutz.
+Manuel Stefan Grolitsch, Wien, Österreich, E-Mail: [admin@jausi.at](mailto:admin@jausi.at). An diese Adresse richtest du alle Fragen und Anträge zum Datenschutz.
 
 ## Welche Daten speichern wir und wofür?
 
@@ -12,15 +12,16 @@ Jausi zeigt dir, welche Rezepte du mit deinem Vorrat kochen kannst. Dafür speic
 
 - **E-Mail-Adresse**, damit du dich anmelden kannst und dein Konto eindeutig ist.
 - **Passwort**, aber nie im Klartext, sondern nur als Hash, aus dem sich das Passwort nicht zurückrechnen lässt.
-- **Vorrat und Rezepte**: die Zutaten in deinem Vorrat und deine Rezepte mit Zutaten, Mengen und Zubereitung.
+- **Vorrat und Rezepte**: die Zutaten in deinem Vorrat und deine Rezepte mit Zutaten, Mengen, Zubereitung, Portionen und Zeit.
+- **Avatar**: die Figur, die du aus unserer Auswahl nimmst.
 
-Weitere Angaben wie Name, Adresse oder Standort fragen wir nicht ab.
+Weitere Angaben wie Name, Adresse oder Standort fragen wir nicht ab. Bitte trag keine sensiblen Angaben in deine Rezepte ein, zum Beispiel zu deiner Gesundheit.
 
-Zum Schutz vor dem Erraten von Passwörtern zählt Jausi fehlgeschlagene Anmeldeversuche je E-Mail-Adresse, auch zusammen mit der IP-Adresse. Diese Zähler liegen nur im Arbeitsspeicher des Servers und gelten 15 Minuten. Gezählt wird auch für Adressen ohne Konto. Beim Konto-Löschen zählt Jausi außerdem falsche Passwörter je Konto. Ein Zugriffsprotokoll führt unser Webserver nicht; Fehlermeldungen können aber eine IP-Adresse enthalten. Ob der Hosting-Anbieter zusätzlich technische Protokolle speichert, ist noch nicht geklärt.
+Zum Schutz vor dem Erraten von Passwörtern zählt Jausi fehlgeschlagene Anmeldeversuche je E-Mail-Adresse, auch zusammen mit der IP-Adresse. Diese Zähler liegen nur im Arbeitsspeicher des Servers und gelten 15 Minuten. Gezählt wird auch für Adressen ohne Konto. Beim Konto-Löschen zählt Jausi außerdem falsche Passwörter je Konto, bei der Registrierung die Versuche je IP-Adresse. Ein Zugriffsprotokoll führt unser Webserver nicht; Fehlermeldungen können aber eine IP-Adresse enthalten. Beim Betrieb des Servers kann auch unser Hosting-Anbieter Verkehrsdaten wie IP-Adressen verarbeiten.
 
 ## Rechtsgrundlage
 
-Wir verarbeiten die Daten, um dir die Nutzung von Jausi mit deinem Konto zu ermöglichen (Vertragserfüllung nach Art. 6 Abs. 1 lit. b DSGVO).
+Wir verarbeiten die Daten, um dir die Nutzung von Jausi mit deinem Konto zu ermöglichen (Vertragserfüllung nach Art. 6 Abs. 1 lit. b DSGVO). Der Schutz vor Missbrauch und die Fehlersuche beruhen auf unserem berechtigten Interesse, Jausi sicher zu betreiben (Art. 6 Abs. 1 lit. f DSGVO).
 
 ## Cookies
 
@@ -32,11 +33,11 @@ Damit du Vorrat und Rezepte auch ohne Verbindung lesen kannst, speichert Jausi e
 
 ## Wo liegen die Daten?
 
-Jausi läuft auf einem gemieteten Server des deutschen Anbieters netcup. Vorgesehen ist ein Standort in der EU; das genaue Rechenzentrum bestätigen wir noch. Die Daten werden nur verschlüsselt (HTTPS) übertragen.
+Jausi läuft auf einem gemieteten Server des deutschen Anbieters netcup. Er steht in Nürnberg, Deutschland, also in der EU. Die Daten werden nur verschlüsselt (HTTPS) übertragen.
 
 ## Weitergabe
 
-Deine Daten liegen auf dem Server unseres Hosting-Anbieters netcup. Sonst geben wir sie an niemanden weiter, verkaufen sie nicht und schicken sie an keinen AI-Dienst. Andere Nutzerinnen und Nutzer sehen deine Daten nicht.
+Deine Daten liegen auf dem Server unseres Hosting-Anbieters netcup. Mit netcup besteht ein Vertrag zur Auftragsverarbeitung. Sonst geben wir sie an niemanden weiter, verkaufen sie nicht und schicken sie an keinen AI-Dienst. Andere Nutzerinnen und Nutzer sehen deine Daten nicht.
 
 ## Wie lange speichern wir?
 

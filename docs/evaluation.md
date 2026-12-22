@@ -22,7 +22,7 @@ Zuerst das Ergebnis: geplanter MVP gegen erreichten Stand.
 | Offline lesen | umgesetzt | US-30 |
 | Suche (Should, nicht im MVP) | umgesetzt am 21.12. (#268); Unit-Tests, kein E2E, keine Zeitmessung | [testing.md](testing.md#rückverfolgbarkeit) |
 | Hosting | auf Azure nicht erreicht (Kontingent 0); seit 22.12. auf einem netcup-VPS unter app.jausi.at | [hosting.md](hosting.md), #27 |
-| Rechtstexte | bewusst fiktiv | #36 |
+| Rechtstexte | echte Angaben, keine juristische Prüfung | #36 |
 | Gerätetest auf dem Smartphone | informell auf einem Handy über das private Netz (Tailscale) ausprobiert, nicht protokolliert, keine Messwerte [Eindruck] | [geraetetest.md](team/geraetetest.md) |
 | Mutation Testing (Prüfung, ob die Tests absichtlich eingebaute Fehler finden) | vorgesehen, in Phase 4 nicht verlangt, nicht durchgeführt | [testing.md](testing.md) |
 

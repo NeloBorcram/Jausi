@@ -8,6 +8,8 @@ Betriebsanleitung zum [ADR-0008](../adr/0008-netcup-hosting.md). Die Instanz ver
 - Land Österreich wählen. Der Anbieter zeigt 5,86 € monatlich bei 19 % USt. an. Österreichischen Gesamtpreis, Zahlungsintervall und Laufzeit im Warenkorb prüfen.
 - Als Betriebssystem Ubuntu Server 24.04 LTS (amd64) im Server Control Panel auswählen. Bei einem eigenen Image muss das Ubuntu-Repository Universe aktiv sein.
 - Domain, zusätzliche IPs und Panel-Lizenzen sind für dieses Setup überflüssig. `jausi.at` bleibt bei easyname.
+- **Standort:** Nürnberg, Deutschland.
+- **Auftragsverarbeitung:** Vertrag mit netcup seit 22.12.2026. Angegebene Daten: Kontakt, Anmeldung, Verkehrsdaten, Rezepte mit Zutaten und Vorrat, gewählter Avatar; keine besonderen Kategorien nach Art. 9 DSGVO. Kommen neue Datenarten dazu, den Vertrag anpassen.
 
 ## VPS einrichten
 
