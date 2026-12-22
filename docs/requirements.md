@@ -82,7 +82,7 @@ erDiagram
 - Ein Zutatenname darf nicht leer sein oder nur aus Leerzeichen bestehen.
 
 **Vorrat**
-- Jede Zutat steht höchstens einmal im Vorrat; was fehlt, gilt als nicht vorhanden. Mengen werden nicht erfasst.
+- Jede Zutat steht höchstens einmal im Vorrat; was fehlt oder aufgebraucht ist, gilt als nicht vorhanden. Mengen werden nicht erfasst.
 - Eine optionale Notiz als Freitext ist möglich, etwa „halbe Packung“ (Should). Sie zählt nicht fürs Matching.
 - Grundzutaten wie Salz und Öl gelten nicht automatisch als vorhanden.
 
@@ -191,6 +191,11 @@ Ein Klick öffnet eine Story mit ihren Akzeptanzkriterien (AK) im Format Gegeben
 - **Gegeben** Tomate steht im Vorrat
 - **Wenn** die Person Tomate entfernt
 - **Dann** geschieht das sofort, ohne Sicherheitsabfrage.
+
+**AK 3**
+- **Gegeben** Tomate steht im Vorrat
+- **Wenn** die Person den Haken entfernt
+- **Dann** steht Tomate unter „Fehlt“ und fehlt in Rezepten, bis zum erneuten Anhaken.
 
 </details>
 
@@ -968,8 +973,8 @@ Ein Klick öffnet eine Story mit ihren Akzeptanzkriterien (AK) im Format Gegeben
 - **Katalog von Hand:** Das Team pflegt den Katalog, beginnt klein und ergänzt Fehlendes. Eine externe Quelle ist eine spätere Erweiterung. Zur Orientierung, wie solche Datensätze aufgebaut sind (Lizenz, Umfang, deutsche Namen ungeprüft): FoodEx2 (EFSA, Klassifikation), FoodOn (Ontologie), LanguaL (Thesaurus), FooDB (chemische Inhaltsstoffe).
 - **Pluralformen:** Mit eigenen Zutaten gelten „Tomate“ und „Tomaten“ als verschieden. Die Zutatenvorschläge sollen solche Duplikate vermeiden (US-17).
 - **Leeres Archiv:** Ohne erfasste Rezepte findet das Matching nichts (AF-3).
-- **Einzelerfassung (Risiko):** Nach einem großen Einkauf muss jede Zutat einzeln eingetragen werden. Ist das zu mühsam, veraltet der Vorrat. Nach dem MVP hilft das Abhaken der Einkaufsliste; denkbar wäre auch Mehrfachauswahl (AF-1, US-20).
-- **Ohne Internet (Risiko):** Offline sind Vorrat und Rezepte nur lesbar; im Supermarkt lässt sich nichts abhaken oder ergänzen. Das löst später die Einkaufsliste ohne Internet. Safari auf dem iPhone kann die lokale Kopie ohne Installation auf dem Startbildschirm nach sieben Tagen ohne Nutzung löschen (AF-4, US-28, US-30, [ADR-0005](adr/0005-offline-lesen-und-matching-im-client.md)).
+- **Einzelerfassung (Risiko):** Neue Zutaten müssen einzeln eingetragen werden; ist das zu mühsam, veraltet der Vorrat. Bei Nachgekauftem hilft der Filter „Fehlt“ (AF-1, US-03).
+- **Ohne Internet (Risiko):** Offline ist alles nur lesbar, auch im Supermarkt. Safari auf dem iPhone kann die lokale Kopie ohne Installation auf dem Startbildschirm nach sieben Tagen ohne Nutzung löschen (AF-4, US-28, US-30, [ADR-0005](adr/0005-offline-lesen-und-matching-im-client.md)).
 - **Datenverlust:** Ein verlorenes Gerät kostet keine Daten, ein Serverausfall trifft aber alle Konten. Die Sicherung des Servers klärt Phase 2. Die lokale Kopie hält Lesen bei Serverausfall möglich. Nach dem MVP verhindert der Export, dass Daten nur bei uns liegen (US-29, US-30).
 - **Konten und Sicherheit:** Jausi speichert E-Mail-Adressen und muss Zugriffe auf fremde Konten verhindern (NFR-06). Passwort-Zurücksetzen fehlt im MVP (US-25, Should). Rechtsrahmen in EU und Österreich: DSGVO (Datensparsamkeit, Sicherheit, Auskunft, Löschung, Datenübertragbarkeit), Impressumspflicht (§ 5 ECG, § 25 MedienG), Cookie-Regeln (§ 165 TKG 2021). Mit dem Hosting-Anbieter ist ein Vertrag zur Auftragsverarbeitung nötig (DSGVO Art. 28). Diese Einordnung stammt von AI und ist keine Rechtsberatung.
 - **Externe Dienste:** Der MVP braucht Server und Datenbank; Hosting kann kosten ([ADR-0001](adr/0001-infrastruktur-und-release.md)). Passwort-Zurücksetzen braucht einen E-Mail-Dienst. Eine externe Katalogquelle würde nur einmal als Datengrundlage dienen. Verfügbarkeit, Kosten und Abhängigkeiten gewählter Dienste werden dokumentiert.

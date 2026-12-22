@@ -7,6 +7,7 @@ import {
   register,
   uniqueEmail,
   offlineBadge,
+  pantryTick,
 } from "./helpers";
 
 // UX findings 1, 7, 14, 15, 20: session state, expired-session hint, loading and retry,
@@ -277,7 +278,7 @@ test.describe("finding 15: the banner follows the connection", () => {
   }) => {
     await register(page, uniqueEmail());
     await addIngredient(page, "Reis");
-    const remove = page.getByRole("button", { name: "Reis entfernen" });
+    const remove = pantryTick(page, "Reis");
     await expect(remove).toBeVisible();
     await expect(offlineBadge(page)).toHaveCount(0);
     const url = page.url();
@@ -304,7 +305,7 @@ test.describe("finding 15: the banner follows the connection", () => {
     test.setTimeout(90_000);
     await register(page, uniqueEmail());
     await addIngredient(page, "Reis");
-    const remove = page.getByRole("button", { name: "Reis entfernen" });
+    const remove = pantryTick(page, "Reis");
     await expect(remove).toBeEnabled();
 
     // The server is gone while the browser stays online.

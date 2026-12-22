@@ -14,12 +14,23 @@ export type PantryFailure = Failure;
 
 /** A change that failed without a connection; its message stays until the next attempt. */
 export type UnsentChange = {
-  action: "add" | "delete" | "restore";
+  action: "add" | "delete" | "restore" | "change";
   ingredientId: number;
+  /** The state the change should lead to; null when the item should be gone. */
+  target: "present" | "usedUp" | null;
+};
+
+/** What the undo message is about: the item as it was before the change. */
+export type UndoOffer = {
+  kind: "removed" | "usedUp" | "back";
+  item: PantryItem;
 };
 
 export type Pantry = {
-  /** Items in the order shown: alphabetical by name, as GET /pantry returns them. */
+  /**
+   * Items in the order shown: alphabetical by name, as GET /pantry returns them. Used-up ones
+   * are included and carry usedUp.
+   */
   items: Ref<PantryItem[]>;
   /** true once the list has been loaded successfully at least once. */
   loaded: Ref<boolean>;
@@ -40,13 +51,17 @@ export type Pantry = {
   add: (ingredient: { id: number; name: string }) => Promise<void>;
   /** DELETE /pantry/{ingredientId} without confirmation. */
   remove: (ingredientId: number) => Promise<void>;
-  /** The item removed last while its undo window is open; null otherwise. */
-  lastRemoved: Ref<PantryItem | null>;
+  /** PUT /pantry/{ingredientId}/used-up: the item stays in the list, marked as used up. */
+  useUp: (ingredientId: number) => Promise<void>;
+  /** A used-up item is there again (PUT /pantry/{ingredientId}), e.g. after shopping. */
+  putBack: (ingredientId: number) => Promise<void>;
+  /** The last removal or tick while its undo window is open; null otherwise. */
+  undoOffer: Ref<UndoOffer | null>;
   /**
-   * Puts the given item back (PUT /pantry/{ingredientId}) and closes the undo window. The item
-   * is the one the user saw in the undo message when clicking; without it lastRemoved is used.
+   * Restores the item as it was before the change and closes the undo window. The item is the
+   * one the user saw in the undo message when clicking; without it the current offer is used.
    */
-  undoRemove: (item?: PantryItem) => Promise<void>;
+  undo: (item?: PantryItem) => Promise<void>;
 };
 
 export type PantryOptions = {
@@ -83,11 +98,12 @@ export function usePantry(options: PantryOptions = {}): Pantry {
   function settleUnsent(): void {
     const change = unsent.value;
     if (change === null) return;
-    const { action, ingredientId } = change;
-    const there = items.value.some((i) => i.ingredientId === ingredientId);
-    if (there === (action === "delete")) return;
+    const { ingredientId, target } = change;
+    const item = items.value.find((i) => i.ingredientId === ingredientId);
+    const state = item ? (item.usedUp ? "usedUp" : "present") : null;
+    if (state !== target) return;
     unsent.value = null;
-    if (lastRemoved.value?.ingredientId === ingredientId) closeUndo();
+    if (undoOffer.value?.item.ingredientId === ingredientId) closeUndo();
   }
 
   /**
@@ -137,24 +153,28 @@ export function usePantry(options: PantryOptions = {}): Pantry {
     };
   }
 
-  async function addNow(
-    ingredient: { id: number; name: string },
-    action: "add" | "restore" = "add",
+  /** Saves the item as present or used up; both requests answer with the item. */
+  async function saveNow(
+    ingredientId: number,
+    target: "present" | "usedUp",
+    action: "add" | "restore" | "change",
   ): Promise<void> {
     unsent.value = null;
-    const result = await request("put", "/pantry/{ingredientId}", {
-      params: { ingredientId: ingredient.id },
-    });
+    const path =
+      target === "usedUp"
+        ? "/pantry/{ingredientId}/used-up"
+        : "/pantry/{ingredientId}";
+    const result = await request("put", path, { params: { ingredientId } });
     if (!result.ok) {
-      return failChange(result, { action, ingredientId: ingredient.id });
+      return failChange(result, { action, ingredientId, target });
     }
     const others = items.value.filter(
       (item) => item.ingredientId !== result.data.ingredientId,
     );
     items.value = [...others, result.data].sort(byName);
     failure.value = null;
-    // Back in the pantry, however it was added: there is nothing left to undo.
-    if (lastRemoved.value?.ingredientId === ingredient.id) closeUndo();
+    // The item has a new state, however it got there: the old offer no longer fits.
+    if (undoOffer.value?.item.ingredientId === ingredientId) closeUndo();
     if (!loaded.value) {
       // The first load failed, so the list holds only this item: fetch the whole pantry now.
       const reloaded = await request("get", "/pantry");
@@ -173,7 +193,7 @@ export function usePantry(options: PantryOptions = {}): Pantry {
   }
 
   const undoTimeoutMs = options.undoTimeoutMs ?? 5000;
-  const lastRemoved = ref<PantryItem | null>(null);
+  const undoOffer = ref<UndoOffer | null>(null);
   let undoTimer: ReturnType<typeof setTimeout> | null = null;
 
   function stopUndoTimer(): void {
@@ -186,15 +206,38 @@ export function usePantry(options: PantryOptions = {}): Pantry {
   }
   function closeUndo(): void {
     stopUndoTimer();
-    lastRemoved.value = null;
+    undoOffer.value = null;
+  }
+  /** A new change replaces the offer and restarts the window. */
+  function offerUndo(offer: UndoOffer): void {
+    closeUndo();
+    undoOffer.value = offer;
+    startUndoTimer();
   }
   onScopeDispose(closeUndo);
   // Nobody can undo without a connection: the offer waits and then gets its full time again.
   watch(writesBlocked, (blocked) => {
-    if (lastRemoved.value === null) return;
+    if (undoOffer.value === null) return;
     if (blocked) stopUndoTimer();
     else startUndoTimer();
   });
+
+  /** Ticks an item off or on again; it stays in the list. */
+  async function tickNow(
+    ingredientId: number,
+    target: "present" | "usedUp",
+  ): Promise<void> {
+    const before = items.value.find(
+      (item) => item.ingredientId === ingredientId,
+    );
+    await saveNow(ingredientId, target, "change");
+    if (failure.value === null && before) {
+      offerUndo({
+        kind: target === "usedUp" ? "usedUp" : "back",
+        item: before,
+      });
+    }
+  }
 
   async function removeNow(ingredientId: number): Promise<void> {
     unsent.value = null;
@@ -205,14 +248,13 @@ export function usePantry(options: PantryOptions = {}): Pantry {
       params: { ingredientId },
     });
     if (!result.ok) {
-      return failChange(result, { action: "delete", ingredientId });
+      return failChange(result, {
+        action: "delete",
+        ingredientId,
+        target: null,
+      });
     }
-    if (removed) {
-      // A new removal replaces the offer and restarts the window.
-      closeUndo();
-      lastRemoved.value = removed;
-      startUndoTimer();
-    }
+    if (removed) offerUndo({ kind: "removed", item: removed });
     items.value = items.value.filter(
       (item) => item.ingredientId !== ingredientId,
     );
@@ -224,23 +266,26 @@ export function usePantry(options: PantryOptions = {}): Pantry {
   const retry = load;
 
   async function undoNow(item?: PantryItem): Promise<void> {
-    const removed = item ?? lastRemoved.value;
-    if (removed === null) return;
-    // This item's offer does not run out while the request is on its way. A later removal's
+    const before = item ?? undoOffer.value?.item;
+    if (!before) return;
+    // This item's offer does not run out while the request is on its way. A later change's
     // offer keeps its own timer.
     const offered = () =>
-      lastRemoved.value?.ingredientId === removed.ingredientId;
+      undoOffer.value?.item.ingredientId === before.ingredientId;
     if (offered()) stopUndoTimer();
-    await addNow({ id: removed.ingredientId, name: removed.name }, "restore");
+    const target = before.usedUp ? "usedUp" : "present";
+    await saveNow(before.ingredientId, target, "restore");
     // A success closed the offer already; after a server error it closes too.
     if (unsent.value === null && offered()) closeUndo();
   }
 
   const add = inOrder((ingredient: { id: number; name: string }) =>
-    addNow(ingredient),
+    saveNow(ingredient.id, "present", "add"),
   );
+  const useUp = inOrder((id: number) => tickNow(id, "usedUp"));
+  const putBack = inOrder((id: number) => tickNow(id, "present"));
   const remove = inOrder(removeNow);
-  const undoRemove = inOrder(undoNow);
+  const undo = inOrder(undoNow);
 
   return {
     items,
@@ -254,7 +299,9 @@ export function usePantry(options: PantryOptions = {}): Pantry {
     retry,
     add,
     remove,
-    lastRemoved,
-    undoRemove,
+    useUp,
+    putBack,
+    undoOffer,
+    undo,
   };
 }

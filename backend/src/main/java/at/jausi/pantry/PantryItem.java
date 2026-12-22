@@ -19,6 +19,10 @@ public class PantryItem {
     @Column(name = "ingredient_id")
     private Long ingredientId;
 
+    /** Used up: still listed, but not present for the matching. */
+    @Column(name = "used_up")
+    private boolean usedUp;
+
     protected PantryItem() {}
 
     public PantryItem(Long accountId, Long ingredientId) {
@@ -32,5 +36,9 @@ public class PantryItem {
 
     public Long getIngredientId() {
         return ingredientId;
+    }
+
+    public boolean isUsedUp() {
+        return usedUp;
     }
 }

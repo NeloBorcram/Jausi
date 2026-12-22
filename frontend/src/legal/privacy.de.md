@@ -12,7 +12,7 @@ Jausi zeigt dir, welche Rezepte du mit deinem Vorrat kochen kannst. Dafür speic
 
 - **E-Mail-Adresse**, damit du dich anmelden kannst und dein Konto eindeutig ist.
 - **Passwort**, aber nie im Klartext, sondern nur als Hash, aus dem sich das Passwort nicht zurückrechnen lässt.
-- **Vorrat und Rezepte**: die Zutaten in deinem Vorrat und deine Rezepte mit Zutaten, Mengen, Zubereitung, Portionen und Zeit.
+- **Vorrat und Rezepte**: die Zutaten in deinem Vorrat, auch aufgebrauchte, bis du sie entfernst, und deine Rezepte mit Zutaten, Mengen, Zubereitung, Portionen und Zeit.
 - **Avatar**: die Figur, die du aus unserer Auswahl nimmst.
 
 Weitere Angaben wie Name, Adresse oder Standort fragen wir nicht ab. Bitte trag keine sensiblen Angaben in deine Rezepte ein, zum Beispiel zu deiner Gesundheit.

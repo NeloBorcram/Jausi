@@ -57,7 +57,7 @@ async function pantryWithFailedUndo() {
   await pantry.load();
   await pantry.remove(KAROTTE.ingredientId);
   online = false;
-  await pantry.undoRemove();
+  await pantry.undo();
   expect(pantry.unsent.value?.action).toBe("restore");
   return pantry;
 }
@@ -75,7 +75,7 @@ describe("undo offer after a failed offline undo", () => {
 
     await vi.advanceTimersByTimeAsync(60_000);
 
-    expect(pantry.lastRemoved.value).toEqual(KAROTTE);
+    expect(pantry.undoOffer.value?.item).toEqual(KAROTTE);
   });
 
   it("gets the normal undo time again on reconnect, then expires", async () => {
@@ -85,9 +85,9 @@ describe("undo offer after a failed offline undo", () => {
     await reconnect(pantry);
 
     await vi.advanceTimersByTimeAsync(4000);
-    expect(pantry.lastRemoved.value).toEqual(KAROTTE);
+    expect(pantry.undoOffer.value?.item).toEqual(KAROTTE);
     await vi.advanceTimersByTimeAsync(2000);
-    expect(pantry.lastRemoved.value).toBeNull();
+    expect(pantry.undoOffer.value).toBeNull();
   });
 
   it("closes, with its message, when the same item is added again", async () => {
@@ -96,7 +96,7 @@ describe("undo offer after a failed offline undo", () => {
 
     await pantry.add({ id: KAROTTE.ingredientId, name: KAROTTE.name });
 
-    expect(pantry.lastRemoved.value).toBeNull();
+    expect(pantry.undoOffer.value).toBeNull();
     expect(pantry.unsent.value).toBeNull();
   });
 });
@@ -149,14 +149,14 @@ describe("undo tapped while another removal is in flight", () => {
     let release = () => {};
     holdDelete = new Promise<void>((resolve) => (release = resolve));
     const removal = pantry.remove(TOMATE.ingredientId);
-    const undo = pantry.undoRemove(KAROTTE);
+    const undo = pantry.undo(KAROTTE);
 
     release();
     await Promise.all([removal, undo]);
 
     expect(pantry.items.value).toEqual([KAROTTE]);
-    expect(pantry.lastRemoved.value).toEqual(TOMATE);
+    expect(pantry.undoOffer.value?.item).toEqual(TOMATE);
     await vi.advanceTimersByTimeAsync(6000);
-    expect(pantry.lastRemoved.value).toBeNull();
+    expect(pantry.undoOffer.value).toBeNull();
   });
 });

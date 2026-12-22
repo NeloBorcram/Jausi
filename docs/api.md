@@ -28,7 +28,7 @@ computeMatching(recipes: list of {recipeId, name, ingredientIds}, pantry: set of
   → list of {recipeId, name, missingCount, missingIngredientIds}
 ```
 
-Fehlend ist jede Zutat des Rezepts, die nicht im Vorrat steht; Mengen spielen keine Rolle. Die Funktion ist damit ohne Server und Oberfläche testbar, für vollständige, teilweise und fehlende Übereinstimmung sowie leeren Vorrat (NFR-05); die Testfälle stehen in [matching-cases.csv](../data/test/matching-cases.csv). Gespeichert wird nichts; jede Abfrage nutzt den aktuellen Vorrat.
+Fehlend ist jede Zutat des Rezepts, die nicht im Vorrat steht oder aufgebraucht ist; Mengen spielen keine Rolle. Die Funktion ist damit ohne Server und Oberfläche testbar, für vollständige, teilweise und fehlende Übereinstimmung sowie leeren Vorrat (NFR-05); die Testfälle stehen in [matching-cases.csv](../data/test/matching-cases.csv). Gespeichert wird nichts; jede Abfrage nutzt den aktuellen Vorrat.
 
 ## Fehler
 
@@ -46,7 +46,7 @@ Format und Codes stehen in der Spezifikation. Die API liefert nur Codes (`code`,
 | --- | --- | --- |
 | US-01 | `PUT /api/pantry/{ingredientId}` | `PantryItem` |
 | US-02 | `GET /api/pantry` | `PantryItem`, `Ingredient` |
-| US-03 | `DELETE /api/pantry/{ingredientId}` | `PantryItem` |
+| US-03 | `PUT /api/pantry/{ingredientId}/used-up`, `DELETE /api/pantry/{ingredientId}` | `PantryItem` |
 | US-04 | `POST /api/recipes` | `Recipe`, `RecipeIngredient` |
 | US-05 | `GET /api/recipes`, `GET /api/recipes/{id}` | `Recipe`, `RecipeIngredient`, `Ingredient` |
 | US-06 | `PUT /api/recipes/{id}` | `Recipe`, `RecipeIngredient` |

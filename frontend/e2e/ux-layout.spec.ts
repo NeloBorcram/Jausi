@@ -1,5 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
-import { addIngredient, openRegister, register, uniqueEmail } from "./helpers";
+import {
+  addIngredient,
+  openRegister,
+  register,
+  uniqueEmail,
+  pantryTick,
+} from "./helpers";
 
 // Measurable layout criteria at the phone width of NFR-01 (360 x 740).
 const MIN_TARGET_PX = 44;
@@ -189,9 +195,7 @@ test("pantry, recipe form and recipe detail meet the layout criteria", async ({
 }) => {
   await register(page, uniqueEmail());
   await addIngredient(page, "Reis");
-  await expect(
-    page.getByRole("button", { name: "Reis entfernen" }),
-  ).toBeVisible();
+  await expect(pantryTick(page, "Reis")).toBeVisible();
   const pantry = await measure(page);
   const loggedInHeader = await headerShare(page);
 

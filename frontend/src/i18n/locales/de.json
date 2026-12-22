@@ -36,6 +36,7 @@
       "add": "Nicht hinzugefügt – offline.",
       "delete": "Nicht gelöscht – offline.",
       "restore": "Nicht wiederhergestellt – offline.",
+      "change": "Nicht geändert – offline.",
       "login": "Nicht angemeldet – offline.",
       "register": "Konto nicht angelegt – offline."
     },
@@ -202,6 +203,15 @@
     "add": "Zutat hinzufügen …",
     "count": "{count} Zutat | {count} Zutaten",
     "removed": "{name} entfernt",
+    "usedUp": "{name} aufgebraucht",
+    "back": "{name} ist wieder da",
+    "usedUpState": "aufgebraucht",
+    "filterLabel": "Vorrat filtern",
+    "filterAll": "Alle",
+    "filterPresent": "Da",
+    "filterUsedUp": "Fehlt",
+    "nonePresent": "Gerade ist alles aufgebraucht.",
+    "noneUsedUp": "Hier fehlt nichts. Was du abhakst, erscheint hier zum Nachkaufen.",
     "undo": "Rückgängig",
     "subtitle": "Das hast du zu Hause.",
     "addButton": "Zutat hinzufügen"

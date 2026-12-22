@@ -32,6 +32,7 @@
     "recipeBlocked": "Offline: Editing and deleting aren't possible right now.",
     "reconnected": "Connected again",
     "notDone": {
+      "change": "Not changed – offline.",
       "save": "Not saved – offline.",
       "add": "Not added – offline.",
       "delete": "Not deleted – offline.",
@@ -194,6 +195,15 @@
     "deleteFailed": "Your account couldn’t be deleted. Please try again later."
   },
   "pantry": {
+    "usedUp": "{name} used up",
+    "back": "{name} is back",
+    "usedUpState": "used up",
+    "filterLabel": "Filter pantry",
+    "filterAll": "All",
+    "filterPresent": "In stock",
+    "filterUsedUp": "Missing",
+    "nonePresent": "Everything is used up right now.",
+    "noneUsedUp": "Nothing is missing. What you untick appears here for shopping.",
     "empty": "No ingredients in your pantry yet",
     "emptyAdd": "Add your first ingredient above.",
     "list": "Ingredients in your pantry",

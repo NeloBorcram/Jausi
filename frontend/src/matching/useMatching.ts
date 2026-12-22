@@ -52,11 +52,12 @@ export type RecipeMatching = {
   load: (recipe?: Promise<Loaded<Recipe>>) => Promise<void>;
 };
 
-/** Loads the pantry as a set of ingredient IDs; offline from the local copy (US-30). */
+/** Loads the present ingredients of the pantry (not the used-up ones) as a set of IDs; offline from the local copy (US-30). */
 async function loadPantryIds(): Promise<Loaded<Set<number>>> {
   const loaded = await loadPantry();
   if (loaded.failure) return loaded;
-  const ids = new Set(loaded.data.map((item) => item.ingredientId));
+  const present = loaded.data.filter((item) => !item.usedUp);
+  const ids = new Set(present.map((item) => item.ingredientId));
   return { data: ids, savedAt: loaded.savedAt, failure: null };
 }
 

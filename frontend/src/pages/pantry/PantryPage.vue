@@ -24,7 +24,11 @@ import {
   writesBlocked,
 } from "../../offline/offlineStatus";
 import { groupByLetter } from "../../pantry/groupByLetter";
-import { usePantry, type PantryItem } from "../../pantry/usePantry";
+import {
+  usePantry,
+  type PantryItem,
+  type UndoOffer,
+} from "../../pantry/usePantry";
 
 const { t, locale } = useI18n();
 const {
@@ -39,8 +43,10 @@ const {
   retry,
   add,
   remove,
-  lastRemoved,
-  undoRemove,
+  useUp,
+  putBack,
+  undoOffer,
+  undo,
 } = usePantry();
 useOfflineCopy(() => offlineSince.value);
 
@@ -55,26 +61,68 @@ const addField = ref<InstanceType<typeof IngredientInput> | null>(null);
 const searchAlert = computed(() => alertText(addField.value?.failure ?? null));
 const list = ref<HTMLElement | null>(null);
 const headingId = useId();
-const groups = computed(() => groupByLetter(items.value));
+
+/** "usedUp" is what is missing at home and so works as a shopping list. */
+type Filter = "all" | "present" | "usedUp";
+const filter = ref<Filter>("all");
+const present = computed(() => items.value.filter((item) => !item.usedUp));
+const usedUp = computed(() => items.value.filter((item) => item.usedUp));
+const filters = computed(() => [
+  { key: "all" as const, label: "pantry.filterAll", items: items.value },
+  {
+    key: "present" as const,
+    label: "pantry.filterPresent",
+    items: present.value,
+  },
+  { key: "usedUp" as const, label: "pantry.filterUsedUp", items: usedUp.value },
+]);
+const filtered = computed(
+  () => filters.value.find(({ key }) => key === filter.value)!.items,
+);
+const countText = (n: number) => (n > 99 ? "99+" : String(n));
+
+const groups = computed(() => groupByLetter(filtered.value));
 /** The items in the order they appear on screen, across all letter groups. */
 const shown = computed(() => groups.value.flatMap((group) => group.items));
 
-function removeButton(ingredientId: number): HTMLElement | null | undefined {
-  return list.value?.querySelector(`[data-ingredient-id="${ingredientId}"]`);
+/** The tick of a row; with "remove" its remove button, if the row has one. */
+function control(
+  ingredientId: number,
+  kind: "tick" | "remove",
+): HTMLElement | null | undefined {
+  const row = list.value;
+  return (
+    (kind === "remove" &&
+      row?.querySelector<HTMLElement>(`[data-remove-id="${ingredientId}"]`)) ||
+    row?.querySelector<HTMLElement>(`[data-ingredient-id="${ingredientId}"]`)
+  );
 }
 
-/** Keeps the keyboard position after a row disappears: the next row, else the previous. */
-async function removeAndFocus(ingredientId: number): Promise<void> {
+/**
+ * Runs a change and keeps the keyboard position if the row disappears, because it was removed
+ * or no longer fits the filter: the next row, else the previous.
+ */
+async function changeAndFocus(
+  change: (ingredientId: number) => Promise<void>,
+  ingredientId: number,
+): Promise<void> {
   const index = shown.value.findIndex((i) => i.ingredientId === ingredientId);
-  await remove(ingredientId);
-  if (items.value.some((i) => i.ingredientId === ingredientId)) return;
-  // "Already there" may be about the removed ingredient.
+  await change(ingredientId);
+  if (failure.value !== null) return;
+  // "Already there" may be about the changed ingredient.
   addField.value?.clearMessage();
   await nextTick();
-  // The next row now sits at the removed one's index; after the last row that is the previous one.
+  if (shown.value.some((i) => i.ingredientId === ingredientId)) return;
+  // The next row now sits at the old index; after the last row that is the previous one.
   const target = shown.value[Math.min(index, shown.value.length - 1)];
-  const button = target ? removeButton(target.ingredientId) : null;
+  const button = target
+    ? control(target.ingredientId, change === remove ? "remove" : "tick")
+    : null;
   (button ?? addField.value?.$el.querySelector("input"))?.focus();
+}
+
+function toggle(item: PantryItem): Promise<void> {
+  return changeAndFocus(item.usedUp ? putBack : useUp, item.ingredientId);
 }
 
 async function save(ingredient: { id: number; name: string }) {
@@ -83,28 +131,32 @@ async function save(ingredient: { id: number; name: string }) {
 }
 
 function alreadyThere(ingredient: { id: number; name: string }) {
-  return items.value.some((item) => item.ingredientId === ingredient.id)
+  return present.value.some((item) => item.ingredientId === ingredient.id)
     ? t("pantry.alreadyThere", { name: ingredient.name })
     : undefined;
 }
 
 /** The message of a failed change; each is shown where the change was tried. */
-function unsentText(action: "add" | "delete" | "restore"): string | null {
+function unsentText(
+  action: "add" | "delete" | "restore" | "change",
+): string | null {
   if (unsent.value?.action !== action) return null;
   return alertText({ kind: "offline" }, action);
 }
 
-function deleteFailed(ingredientId: number): boolean {
-  return (
-    unsent.value?.action === "delete" &&
-    unsent.value.ingredientId === ingredientId
-  );
+/** The message of a failed tick or removal, shown in its row. */
+function rowFailure(ingredientId: number): string | null {
+  if (unsent.value?.ingredientId !== ingredientId) return null;
+  return unsentText("delete") ?? unsentText("change");
 }
 
-async function undoAndFocus(item: PantryItem): Promise<void> {
-  await undoRemove(item);
+async function undoAndFocus({ kind, item }: UndoOffer): Promise<void> {
+  await undo(item);
   await nextTick();
-  const button = removeButton(item.ingredientId);
+  const button = control(
+    item.ingredientId,
+    kind === "removed" ? "remove" : "tick",
+  );
   (button ?? addField.value?.$el.querySelector("input"))?.focus();
 }
 </script>
@@ -114,7 +166,7 @@ async function undoAndFocus(item: PantryItem): Promise<void> {
     <template #title>{{ t("pages.pantry.title") }}</template>
     <template #subtitle>{{ t("pantry.subtitle") }}</template>
     <template v-if="items.length" #chip>{{
-      t("pantry.count", items.length)
+      t("pantry.count", present.length)
     }}</template>
     <template #medallion>
       <img :src="brocImage" alt="" width="62" height="62" />
@@ -165,7 +217,29 @@ async function undoAndFocus(item: PantryItem): Promise<void> {
     <p v-if="!writesBlocked">{{ t("pantry.emptyAdd") }}</p>
   </template>
   <template v-else-if="items.length">
-    <div ref="list" role="group" :aria-label="t('pantry.list')">
+    <div
+      class="filter-pills pantry-filters"
+      role="group"
+      :aria-label="t('pantry.filterLabel')"
+    >
+      <button
+        v-for="option in filters"
+        :key="option.key"
+        type="button"
+        class="filter-pills__pill"
+        :aria-pressed="filter === option.key"
+        @click="filter = option.key"
+      >
+        {{ t(option.label) }}
+        <span class="filter-pills__count">{{
+          countText(option.items.length)
+        }}</span>
+      </button>
+    </div>
+    <p v-if="!filtered.length">
+      {{ t(filter === "usedUp" ? "pantry.noneUsedUp" : "pantry.nonePresent") }}
+    </p>
+    <div v-else ref="list" role="group" :aria-label="t('pantry.list')">
       <template v-for="group in groups" :key="group.letter">
         <h2 :id="`${headingId}-${group.letter}`" class="pantry-letter">
           {{ group.letter }}
@@ -178,19 +252,50 @@ async function undoAndFocus(item: PantryItem): Promise<void> {
             v-for="item in group.items"
             :key="item.ingredientId"
             class="surface pantry-row"
+            :class="{ 'pantry-row--used-up': item.usedUp }"
           >
-            <span>{{ item.name }}</span>
+            <!-- Offline the row looks the same but cannot be ticked. -->
+            <component
+              :is="writesBlocked ? 'span' : 'button'"
+              v-bind="
+                writesBlocked
+                  ? {}
+                  : {
+                      type: 'button',
+                      role: 'checkbox',
+                      'aria-checked': !item.usedUp,
+                      'aria-label': item.name,
+                      'data-ingredient-id': item.ingredientId,
+                    }
+              "
+              class="pantry-tick"
+              @click="writesBlocked || toggle(item)"
+            >
+              <span class="pantry-tick__mark">
+                <AppIcon
+                  v-if="!item.usedUp"
+                  name="check"
+                  :size="18"
+                  :stroke-width="2.6"
+                />
+              </span>
+              <span class="pantry-tick__text">
+                <span>{{ item.name }}</span>
+                <small v-if="item.usedUp">{{ t("pantry.usedUpState") }}</small>
+              </span>
+            </component>
             <button
-              v-if="!writesBlocked"
+              v-if="item.usedUp && !writesBlocked"
               type="button"
-              :data-ingredient-id="item.ingredientId"
+              class="pantry-remove"
+              :data-remove-id="item.ingredientId"
               :aria-label="t('pantry.remove', { name: item.name })"
-              @click="removeAndFocus(item.ingredientId)"
+              @click="changeAndFocus(remove, item.ingredientId)"
             >
               <TrashIcon />
             </button>
-            <WriteAlert v-if="deleteFailed(item.ingredientId)">
-              {{ unsentText("delete") }}
+            <WriteAlert v-if="rowFailure(item.ingredientId)">
+              {{ rowFailure(item.ingredientId) }}
             </WriteAlert>
           </li>
         </ul>
@@ -202,15 +307,17 @@ async function undoAndFocus(item: PantryItem): Promise<void> {
     <WriteAlert v-if="unsentText('restore')" class="undo-failed">
       {{ unsentText("restore") }}
     </WriteAlert>
-    <!-- Permanent live region: only its text changes, so screen readers announce the removal. -->
+    <!-- Permanent live region: only its text changes, so screen readers announce the change. -->
     <div
       v-if="!writesBlocked"
       role="status"
-      :class="lastRemoved ? 'undo-bar' : 'undo-idle visually-hidden'"
+      :class="undoOffer ? 'undo-bar' : 'undo-idle visually-hidden'"
     >
-      <template v-if="lastRemoved">
-        <span>{{ t("pantry.removed", { name: lastRemoved.name }) }}</span>
-        <button type="button" @click="undoAndFocus(lastRemoved)">
+      <template v-if="undoOffer">
+        <span>{{
+          t(`pantry.${undoOffer.kind}`, { name: undoOffer.item.name })
+        }}</span>
+        <button type="button" @click="undoAndFocus(undoOffer)">
           {{ t("pantry.undo") }}
         </button>
       </template>
@@ -303,7 +410,7 @@ async function undoAndFocus(item: PantryItem): Promise<void> {
   align-items: center;
   justify-content: space-between;
   min-height: 64px;
-  padding: 0 0 0 var(--space-3);
+  padding: 0;
   border: 1px solid #e3ecd5;
   border-radius: 16px;
   background: #fff;
@@ -313,21 +420,78 @@ async function undoAndFocus(item: PantryItem): Promise<void> {
   font-weight: 700;
   overflow-wrap: anywhere;
 }
-/* Rows without a remove button (offline) need the right inset the button would otherwise provide. */
-.pantry-row:not(:has(> button)) {
-  padding-right: var(--space-3);
-}
-.pantry-row span {
-  min-width: 0;
-}
 .pantry-row {
   flex-wrap: wrap;
 }
+/* Used up: quiet and dashed, so what is there stands out. */
+.pantry-row--used-up {
+  border: 1px dashed #b9adc2;
+  background: #f5f1f3;
+  box-shadow: none;
+}
+/* 320 px: all three filters stay on one line. */
+@media (max-width: 339.98px) {
+  .pantry-filters .filter-pills__pill {
+    gap: 5px;
+    padding-left: 9px;
+  }
+}
+/* The whole row up to the remove button is the target, not only the round mark. */
+.pantry-tick {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: 62px;
+  margin: 0;
+  padding: 8px var(--space-3) 8px 12px;
+  border: 0;
+  border-radius: 16px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+}
+button.pantry-tick {
+  cursor: pointer;
+}
+button.pantry-tick:hover:not(:disabled) {
+  background: transparent;
+}
+.pantry-tick__mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: 2px solid var(--color-green);
+  border-radius: 50%;
+  background: var(--color-green);
+  color: #fff;
+}
+.pantry-row--used-up .pantry-tick__mark {
+  border-color: var(--border-strong);
+  background: #fff;
+}
+.pantry-tick__text {
+  min-width: 0;
+}
+.pantry-row--used-up .pantry-tick__text {
+  color: var(--text-muted);
+}
+.pantry-tick__text small {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.3;
+}
 .pantry-row p {
   flex-basis: 100%;
-  margin: 0 0 var(--space-2);
+  margin: 0 var(--space-3) var(--space-2);
 }
-.pantry-row button {
+.pantry-remove {
   display: inline-flex;
   flex: none;
   align-items: center;

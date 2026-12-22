@@ -9,6 +9,7 @@ import {
   uniqueEmail,
   waitForServiceWorker,
   createRecipe,
+  pantryTick,
 } from "./helpers";
 
 /** Waits until the service worker controls the page, reloading once if needed. */
@@ -82,6 +83,7 @@ test("US-30 AK 2: changes are not possible offline", async ({
     ),
   ).toBeVisible();
   await expect(page.getByRole("combobox", { name: "Zutat" })).toHaveCount(0);
+  await expect(pantryTick(page, "Reis")).toHaveCount(0);
   await expect(
     page.getByRole("button", { name: "Reis entfernen" }),
   ).toHaveCount(0);

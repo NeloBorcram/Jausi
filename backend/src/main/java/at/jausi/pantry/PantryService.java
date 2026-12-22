@@ -6,6 +6,8 @@ import at.jausi.web.ApiException;
 import at.jausi.web.Language;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,31 +22,51 @@ class PantryService {
         this.catalog = catalog;
     }
 
+    /** A catalog ingredient of the pantry and whether it is used up. */
+    record Entry(Ingredient ingredient, boolean usedUp) {}
+
     /**
      * All pantry items of the account, sorted alphabetically by ingredient name in the language
-     * (US-02).
+     * (US-02). Used-up ones are included (US-03).
      */
     @Transactional(readOnly = true)
-    List<Ingredient> list(long accountId, Language language) {
-        List<Long> ids =
-                items.findByAccountId(accountId).stream().map(PantryItem::getIngredientId).toList();
-        if (ids.isEmpty()) {
+    List<Entry> list(long accountId, Language language) {
+        Map<Long, Boolean> usedUp =
+                items.findByAccountId(accountId).stream()
+                        .collect(
+                                Collectors.toMap(
+                                        PantryItem::getIngredientId, PantryItem::isUsedUp));
+        if (usedUp.isEmpty()) {
             return List.of();
         }
-        return catalog.findAll(ids).stream()
+        return catalog.findAll(List.copyOf(usedUp.keySet())).stream()
                 .sorted(Comparator.comparing(i -> i.getName(language), language.collator()))
+                .map(i -> new Entry(i, usedUp.get(i.getId())))
                 .toList();
     }
 
-    /** Puts a catalog ingredient into the pantry; adding it again changes nothing (US-01). */
+    /**
+     * Puts a catalog ingredient into the pantry; adding it again changes nothing, a used-up one is
+     * present again (US-01, US-03).
+     */
     @Transactional
-    Ingredient add(long accountId, long ingredientId) {
+    Entry add(long accountId, long ingredientId) {
+        return save(accountId, ingredientId, false);
+    }
+
+    /** Marks the ingredient as used up; it stays in the list (US-03). */
+    @Transactional
+    Entry useUp(long accountId, long ingredientId) {
+        return save(accountId, ingredientId, true);
+    }
+
+    private Entry save(long accountId, long ingredientId, boolean usedUp) {
         Ingredient ingredient =
                 catalog.findAll(List.of(ingredientId)).stream()
                         .findFirst()
                         .orElseThrow(() -> ApiException.notFound("Ingredient not in catalog."));
-        items.insertIfAbsent(accountId, ingredientId);
-        return ingredient;
+        items.upsert(accountId, ingredientId, usedUp);
+        return new Entry(ingredient, usedUp);
     }
 
     /** Removes the ingredient; an absent one is not an error (US-03). */
