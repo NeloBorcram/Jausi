@@ -1,9 +1,13 @@
 name: jausi-netcup
+# Container logs go to the system journal, which bootstrap.yml deletes after 14 days.
+x-logging: &logging
+  driver: journald
 services:
   app:
     image: eclipse-temurin:21-jre
     command: ["java", "-XX:MaxRAMPercentage=65", "-jar", "/app/app.jar"]
     restart: unless-stopped
+    logging: *logging
     mem_limit: 1400m
     user: "10001:10001"
     environment:
@@ -20,6 +24,7 @@ services:
   postgres:
     image: postgres:17.7-alpine
     restart: unless-stopped
+    logging: *logging
     environment:
       POSTGRES_DB: jausi
       POSTGRES_USER: jausi
@@ -35,6 +40,7 @@ services:
   caddy:
     image: caddy:2-alpine
     restart: unless-stopped
+    logging: *logging
     ports:
       - "80:80"
       - "443:443"

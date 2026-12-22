@@ -41,6 +41,10 @@ Falls sudo ein Passwort verlangt, `--ask-become-pass` anhängen. Ansible richtet
 - Auf `https://app.jausi.at/login?returnTo=/recipes&expired=1` die Anmeldung prüfen. Mit einem Testkonto einen Vorratseintrag speichern, die App neu starten und den Eintrag erneut aufrufen. Vor Aufnahme echter Nutzerdaten gelten die Vorgaben aus [NFR-06](../requirements.md).
 - Logs auf dem VPS mit `cd /opt/jausi-netcup` und `sudo docker compose logs --tail=100 app postgres caddy` prüfen. Bei einem fehlgeschlagenen Release bleibt die zuletzt intern geprüfte JAR als `app.jar.last-good` erhalten. Vor einem Rollback auf diese Datei die Kompatibilität mit bereits ausgeführten Flyway-Migrationen prüfen.
 
+## Protokolle
+
+Protokolle von App, Datenbank, Proxy und Server können IP-Adressen enthalten und bleiben höchstens 14 Tage. Das Playbook stellt das ein; für die Container gilt es ab dem nächsten Deployment, das sie dafür einmal neu anlegt (kurzer Ausfall). Die Frist prüfen: `systemd-analyze cat-config systemd/journald.conf`.
+
 ## Sicherung und Wiederherstellung
 
 Einmalig einrichten: das Playbook aus [VPS einrichten](#vps-einrichten) erneut ausführen. Passwort und Datenbank bleiben erhalten. Danach `sudo jausi-backup` starten und mit `systemctl list-timers jausi-backup.timer` den nächsten Lauf prüfen.
