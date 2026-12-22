@@ -111,13 +111,13 @@ Zusätzliche Tests, die keiner Story gehören:
 
 ## Messwerte
 
-Stand: `main` bei `3c0f848`, 21.12.2026, App-CI-Lauf 50830516034 (E2E: Summe der Shards).
+Stand: 22.12.2026, App-CI-Lauf 51190359376, knapp 5 Minuten (E2E: Summe der Shards).
 
 | Suite | Tests | Zeilenabdeckung |
 | --- | --- | --- |
-| Frontend (Vitest) | 910 | 81,5 % |
-| Backend (JUnit, JaCoCo) | 324 | nicht erfasst (Schwelle 80 % erfüllt) |
-| E2E (Playwright) | 1050 | nicht gemessen |
+| Frontend (Vitest) | 923 | 80,4 % |
+| Backend (JUnit, JaCoCo) | 335 | nicht erfasst (Schwelle 80 % erfüllt) |
+| E2E (Playwright) | 642 | nicht gemessen |
 
 ## Gefundene Fehler
 
@@ -133,7 +133,7 @@ Stand: `main` bei `3c0f848`, 21.12.2026, App-CI-Lauf 50830516034 (E2E: Summe der
 | Veralteter Vorschlag bei Enter, falsches Rückgängig, leere Navigation bei unbekannter Sitzung | Review | behoben (#70–#72), E2E `ux-*` |
 | Ausnahme bei Antwort ohne JSON, überschriebene lokale Kopie | Review | behoben |
 | Offline-Hinweis ohne Namen für Hilfstechnik, „Stand …“ fehlte | Review | behoben (#164), E2E `offline-popover-a11y.spec` |
-| Zwei wackelige E2E-Tests | Release-Test | Wettläufe im Test, behoben |
+| Wackelige E2E-Tests | Release-Test | Wettläufe im Test, behoben |
 | Kopfzeile offline unruhig, am Handy instabil | Probelauf, UX-Prüfung | behoben (#159, #160, #165), E2E `offline-header-layout.spec` |
 
 ## Fehlerhafte AI-Ergebnisse
