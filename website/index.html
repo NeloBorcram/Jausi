@@ -7,6 +7,9 @@
   <meta name="description" content="Jausi gleicht deinen Vorrat mit deinen eigenen Rezepten ab und zeigt dir, was du heute kochen kannst. Direkt im Browser.">
   <meta name="theme-color" content="#4a3270">
   <link rel="canonical" href="https://jausi.at/">
+  <link rel="alternate" hreflang="de" href="https://jausi.at/">
+  <link rel="alternate" hreflang="en" href="https://jausi.at/en/">
+  <link rel="alternate" hreflang="x-default" href="https://jausi.at/">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="de_AT">
   <meta property="og:url" content="https://jausi.at/">
@@ -22,6 +25,7 @@
   <link rel="preload" href="fonts/fredoka.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
   <script src="demo.js" defer></script>
+  <script src="faq.js" defer></script>
 </head>
 <body>
   <a class="skip" href="#inhalt">Zum Inhalt springen</a>
@@ -32,7 +36,8 @@
       <nav aria-label="Seite">
         <a class="wide" href="#ausprobieren">Ausprobieren</a>
         <a class="wide" href="#so-gehts">So geht’s</a>
-        <a class="wide" href="#fragen">Fragen</a>
+        <a class="wide" href="#hilfe">Hilfe</a>
+        <a class="lang" href="en/" lang="en" hreflang="en" aria-label="EN – English version"><span aria-hidden="true">EN</span></a>
         <a class="pill" href="https://app.jausi.at/login">Anmelden</a>
       </nav>
     </div>
@@ -136,7 +141,7 @@
       </ul>
     </section>
 
-    <section class="faq" id="fragen" aria-labelledby="faq-title">
+    <section class="faq" id="hilfe" aria-labelledby="faq-title">
       <div class="wrap">
         <h2 id="faq-title">Gut zu wissen</h2>
         <div class="answers">
@@ -146,6 +151,12 @@
           <details><summary>Rechnet Jausi mit Mengen?</summary><p>Mengen kannst du im Rezept eintragen. Beim Vergleich zählt nur, ob eine Zutat da ist.</p></details>
           <details><summary>Was, wenn ich mein Passwort vergesse?</summary><p>Zurücksetzen geht noch nicht. Verwende ein eigenes Passwort und bewahre es gut auf.</p></details>
           <details><summary>Kann ich mein Konto wieder löschen?</summary><p>Ja, jederzeit selbst in der App, samt Vorrat und Rezepten. Mehr dazu im <a href="https://app.jausi.at/privacy">Datenschutz</a>.</p></details>
+        </div>
+        <div class="contact">
+          <h3>Nichts dabei? Schreib uns.</h3>
+          <p>Etwas klappt nicht oder du hast eine Idee? Bei Fragen zu deinem Konto schreib bitte von der Mailadresse, mit der du dich anmeldest.</p>
+          <a class="mail" href="mailto:admin@jausi.at">admin@jausi.at</a>
+          <p class="hint">Schick uns nie dein Passwort.</p>
         </div>
       </div>
     </section>
@@ -170,7 +181,8 @@
   <footer>
     <div class="wrap">
       <span>Jausi, Semesterprojekt 2026</span>
-      <nav aria-label="Rechtliches">
+      <nav aria-label="Kontakt und Rechtliches">
+        <a href="#hilfe">Kontakt</a>
         <a href="https://app.jausi.at/imprint">Impressum</a>
         <a href="https://app.jausi.at/privacy">Datenschutz</a>
         <a href="https://github.com/NeloBorcram/Jausi">Quellcode</a>
