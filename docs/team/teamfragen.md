@@ -27,7 +27,7 @@ Neue Fragen mit der nächsten freien Nummer (T19) eintragen.
 | T11 | Vorläufig: Die Sperre nach fehlgeschlagenen Anmeldungen bleibt als Sicherheitsmaßnahme (OWASP) im MVP ([ADR-0007](../adr/0007-login-sperre.md)); das Team hat in T17 bestätigt. | Roger, 03.12.2026 |
 | T12 | Ein Konto lässt sich nur mit dem Passwort löschen (US-26 AK 1 und AK 3). | Roger, 13.11.2026 |
 | T13 | [Datenschutzerklärung](../../frontend/src/legal/privacy.de.md) und [Impressum](../../frontend/src/legal/imprint.de.md) nennen eine erfundene Firma „Jausi“, klar als fiktiv gekennzeichnet, ohne Namen von Personen oder der Hochschule. Vor einem öffentlichen Betrieb stehen dort echte Angaben samt Sicherungen, Server-Protokollen und Hoster-Vertrag ([#36](https://github.com/NeloBorcram/Jausi/issues/36), blockiert #27). | Roger, 03.12.2026 |
-| T13a | Das Impressum enthält im MVP nur fiktive Angaben. | Roger, 03.12.2026 |
+| T13a | Das Impressum enthielt im MVP nur fiktive Angaben. Seit dem Betrieb auf app.jausi.at nennen beide Texte Manuel als Betreiber. | Roger, 03.12.2026; Manuel und Roger, 22.12.2026 |
 | T14 | Reihenfolge der Zutaten im Rezept und Längengrenzen für Name, Zubereitung und Menge legt fest, wer US-04 umsetzt ([#5](https://github.com/NeloBorcram/Jausi/issues/5)); Ergebnis in [datenmodell.md](../datenmodell.md#entitäten). | Roger, 02.12.2026 |
 | T15 | Der AI-Entwurf des Zutatenkatalogs (218 Zutaten) wird bei der Katalog-Migration in [#16](https://github.com/NeloBorcram/Jausi/issues/16) durchgesehen; Pflege nach T8. | Roger, 02.12.2026 |
 | T15a | Zutatenkatalog: Bezeichnungen nach österreichischem Alltagsgebrauch, grob unterteilt ([datenmodell.md](../datenmodell.md#entitäten)). | Roger, 13.11.2026 |

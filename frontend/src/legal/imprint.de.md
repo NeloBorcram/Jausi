@@ -1,20 +1,19 @@
 Stand: 22.12.2026
 
-**Hinweis: Alle Angaben zu Betreiber, Anschrift und Kontakt sind fiktiv.** Jausi ist ein Studienprojekt, keine echte Firma. Vor einem regulären Betrieb werden die Angaben durch echte ersetzt.
+Dieses Impressum gilt für die App unter app.jausi.at und die Website jausi.at.
 
 ## Medieninhaber und Betreiber
 
-Jausi (fiktive Firma eines Studienprojekts)
-Musterstraße 1, 1234 Musterstadt, Österreich (Musteranschrift)
-E-Mail: [kontakt@example.com](mailto:kontakt@example.com) (Beispieladresse, nicht erreichbar)
+Manuel Stefan Grolitsch, Wien, Österreich
+E-Mail: [admin@jausi.at](mailto:admin@jausi.at)
 
 ## Zweck
 
-Dieses Impressum gilt für die Web-App Jausi. Jausi ist ein nicht kommerzielles Semesterprojekt im Kurs „Principles of AI based Software Engineering“ an einer Hochschule. Die App ist als Demo im Internet erreichbar.
+Jausi ist ein nicht kommerzielles Studienprojekt und eine Demo. Jausi vergleicht deinen Vorrat mit deinen eigenen Rezepten. Es gibt keine Werbung und keine Bezahlfunktion.
 
 ## Inhaltlich verantwortlich
 
-Jausi (fiktive Firma eines Studienprojekts).
+Manuel Stefan Grolitsch, Wien.
 
 ## Haftung für Inhalte
 
@@ -22,4 +21,4 @@ Rezepte und Vorräte geben Nutzerinnen und Nutzer selbst ein; für diese Inhalte
 
 ## Datenschutz
 
-Welche Daten Jausi speichert, steht in der Datenschutzerklärung. Du erreichst sie über den Link „Datenschutz“ unten auf jeder Seite.
+Welche Daten Jausi speichert, steht in der Datenschutzerklärung. Du erreichst sie über den Link „Datenschutz“ in der App.

@@ -26,13 +26,13 @@ export const cards = (page: Page): Locator =>
 
 export const GLANCE = {
   de: [
-    "Wir speichern nur deine E-Mail, deinen Vorrat und deine Rezepte.",
-    "Keine Weitergabe, kein Tracking.",
+    "Wir speichern nur dein Konto, deinen Vorrat und deine Rezepte.",
+    "Kein Verkauf deiner Daten, kein Tracking.",
     "Du kannst dein Konto jederzeit selbst löschen.",
   ],
   en: [
-    "We only store your email, your pantry and your recipes.",
-    "No sharing, no tracking.",
+    "We only store your account, your pantry and your recipes.",
+    "No selling of your data, no tracking.",
     "You can delete your account yourself at any time.",
   ],
 } as const;

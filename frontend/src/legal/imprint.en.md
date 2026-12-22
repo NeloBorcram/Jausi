@@ -1,20 +1,19 @@
 As of: 22.12.2026
 
-**Note: All details on the operator, address and contact are fictitious.** Jausi is a student project, not a real company. Before regular operation, the details will be replaced with real ones.
+This legal notice applies to the app at app.jausi.at and the website jausi.at.
 
 ## Media owner and operator
 
-Jausi (fictitious company of a student project)
-Musterstraße 1, 1234 Musterstadt, Austria (sample address)
-Email: [kontakt@example.com](mailto:kontakt@example.com) (sample address, not reachable)
+Manuel Stefan Grolitsch, Vienna, Austria
+Email: [admin@jausi.at](mailto:admin@jausi.at)
 
 ## Purpose
 
-This legal notice applies to the web app Jausi. Jausi is a non-commercial semester project in the course “Principles of AI based Software Engineering” at a university. The app is reachable on the internet as a demo.
+Jausi is a non-commercial student project and a demo. It compares your pantry with your own recipes. There are no ads and no paid features.
 
 ## Responsible for content
 
-Jausi (fictitious company of a student project).
+Manuel Stefan Grolitsch, Vienna.
 
 ## Liability for content
 
@@ -22,4 +21,4 @@ Users enter recipes and pantries themselves; we accept no liability for this con
 
 ## Data protection
 
-The privacy policy describes which data Jausi stores. You can reach it via the “Privacy” link at the bottom of every page.
+The privacy policy describes which data Jausi stores. You can reach it via the “Privacy” link in the app.

@@ -1,10 +1,10 @@
 As of: 22.12.2026
 
-**Note: All details on the controller, address and contact are fictitious.** Jausi is a student project, not a real company. The app is reachable on the internet as a demo. Please enter test data only. Before regular operation, the details will be replaced with real ones.
+**Jausi is a non-commercial student project and a demo.** Please enter test data only.
 
 ## Who is responsible?
 
-Jausi (fictitious company of a student project), Musterstraße 1, 1234 Musterstadt, Austria (sample address), email: [datenschutz@example.com](mailto:datenschutz@example.com) (sample address, not reachable). Send all questions and requests about data protection to this address.
+Manuel Stefan Grolitsch, Vienna, Austria, email: [admin@jausi.at](mailto:admin@jausi.at). Send all questions and requests about data protection to this address.
 
 ## What data do we store and why?
 
@@ -12,15 +12,16 @@ Jausi shows you which recipes you can cook with your pantry. For this, we only s
 
 - **Email address**, so you can sign in and your account is unique.
 - **Password**, never in plain text, only as a hash from which the password cannot be recovered.
-- **Pantry and recipes**: the ingredients in your pantry and your recipes with ingredients, quantities and preparation.
+- **Pantry and recipes**: the ingredients in your pantry and your recipes with ingredients, quantities, preparation, servings and time.
+- **Avatar**: the figure you pick from our selection.
 
-We do not ask for further details such as name, address or location.
+We do not ask for further details such as name, address or location. Please do not enter sensitive details in your recipes, for example about your health.
 
-To protect against password guessing, Jausi counts failed sign-in attempts per email address, also together with the IP address. These counters are kept only in the server's memory and last 15 minutes. Addresses without an account are counted as well. When an account is deleted, Jausi also counts wrong passwords per account. Our web server keeps no access log, but error messages may contain an IP address. Whether the hosting provider additionally stores technical logs has not been clarified yet.
+To protect against password guessing, Jausi counts failed sign-in attempts per email address, also together with the IP address. These counters are kept only in the server's memory and last 15 minutes. Addresses without an account are counted as well. When an account is deleted, Jausi also counts wrong passwords per account, and during registration the attempts per IP address. Our web server keeps no access log, but error messages may contain an IP address. Our hosting provider may also process traffic data such as IP addresses when running the server.
 
 ## Legal basis
 
-We process the data to let you use Jausi with your account (performance of a contract under Art. 6(1)(b) GDPR).
+We process the data to let you use Jausi with your account (performance of a contract under Art. 6(1)(b) GDPR). Protection against abuse and troubleshooting are based on our legitimate interest in running Jausi securely (Art. 6(1)(f) GDPR).
 
 ## Cookies
 
@@ -32,11 +33,11 @@ So that you can read your pantry and recipes without a connection, Jausi stores 
 
 ## Where is the data stored?
 
-Jausi runs on a rented server of the German provider netcup. A location in the EU is intended; we have yet to confirm the exact data centre. The data is only transmitted encrypted (HTTPS).
+Jausi runs on a rented server of the German provider netcup. It is located in Nuremberg, Germany, and therefore in the EU. The data is only transmitted encrypted (HTTPS).
 
 ## Sharing
 
-Your data is stored on the server of our hosting provider netcup. Apart from that, we do not share it with anyone, do not sell it and do not send it to any AI service. Other users cannot see your data.
+Your data is stored on the server of our hosting provider netcup. We have a data processing agreement with netcup. Apart from that, we do not share it with anyone, do not sell it and do not send it to any AI service. Other users cannot see your data.
 
 ## How long do we store it?
 
