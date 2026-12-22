@@ -107,6 +107,15 @@ test("two cards Ingredients and Preparation with icon tile, no numbers, no Grund
   ).toBeVisible();
 });
 
+test("preparation: step numbers at the field, like when editing a recipe", async ({
+  page,
+}) => {
+  await open(page);
+  const card = page.getByRole("region", { name: "Zubereitung", exact: true });
+  await card.getByRole("textbox").fill("Eins\n\nZwei");
+  await expect(card.getByTestId("line-numbers")).toHaveText(/^\s*1\s*2\s*$/);
+});
+
 test("existing accessible names stay", async ({ page }) => {
   await open(page);
   await expect(page.getByLabel("Name", { exact: true })).toHaveAttribute(

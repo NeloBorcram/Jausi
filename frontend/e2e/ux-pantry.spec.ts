@@ -245,6 +245,58 @@ test("a live region for the undo message exists before any removal and only its 
   ).toHaveCount(1);
 });
 
+test("the plus button starts typing in an empty field and adds typed text", async ({
+  page,
+}) => {
+  await register(page, uniqueEmail());
+  await page.goto("/pantry");
+  const input = page.getByRole("combobox", { name: "Zutat" });
+  const plus = page.getByRole("button", { name: "Zutat hinzufügen" });
+  const color = () =>
+    plus.evaluate((el) => getComputedStyle(el).backgroundColor);
+  // Soft while there is nothing to confirm, solid once text can be taken over.
+  expect(await color()).toBe("rgb(241, 233, 247)");
+  await plus.click();
+  await expect(input).toBeFocused();
+  await page.mouse.move(0, 0); // no hover color
+  await input.fill("Tomate");
+  expect(await color()).toBe("rgb(107, 76, 154)");
+  await page.getByRole("option", { name: "Tomate", exact: true }).waitFor();
+  await plus.click();
+  await expect(rows(page)).toHaveCount(1);
+});
+
+test("'hinzugefügt' shows below the search field, which keeps its height", async ({
+  page,
+}) => {
+  await register(page, uniqueEmail());
+  for (const width of [360, 320]) {
+    await page.setViewportSize({ width, height: 740 });
+    await page.goto("/pantry");
+    const bar = page.locator(".action-bar");
+    const input = page.getByRole("combobox", { name: "Zutat" });
+    await expect(input).toBeVisible();
+    const before = (await bar.boundingBox())!;
+    const name = width === 360 ? "Buttermilch" : "Tomate";
+    await input.fill(name);
+    await page.getByRole("option", { name, exact: true }).waitFor();
+    await input.press("Enter");
+    const message = page
+      .getByRole("status")
+      .filter({ hasText: `${name} hinzugefügt` });
+    await expect(message).toBeVisible();
+    const after = (await bar.boundingBox())!;
+    const text = (await message.boundingBox())!;
+    const letter = (await page
+      .locator(".pantry-letter")
+      .first()
+      .boundingBox())!;
+    expect(after.height).toBeCloseTo(before.height, 0);
+    expect(text.y).toBeGreaterThanOrEqual(after.y + after.height);
+    expect(letter.y).toBeGreaterThanOrEqual(text.y + text.height);
+  }
+});
+
 test("'hinzugefügt' is announced only after the pantry saved the ingredient", async ({
   page,
 }) => {

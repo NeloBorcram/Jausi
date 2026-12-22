@@ -861,14 +861,6 @@ section.recipe-card--white {
   background: #f0e9f7;
   color: var(--violet);
 }
-.recipe-hint {
-  color: var(--text-muted);
-  font-size: 0.9375rem;
-}
-.recipe-field textarea {
-  min-height: calc(8 * 1.5rem);
-  resize: vertical;
-}
 .recipe-form-actions .offline-hint {
   margin: 0 0 var(--space-2);
 }
