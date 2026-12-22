@@ -22,6 +22,8 @@ jobs:
       - name: Package static welcome page
         run: |
           cp -r website public
+          # Stamp asset links with the commit so browsers never mix old and new files.
+          sed -Ei "s#((src|href)=\"[^\":?]+\.(css|js|webp|svg|png))\"#\1?v=${GITHUB_SHA::8}\"#g" public/index.html
       - uses: actions/upload-pages-artifact@v4
         with:
           path: public
