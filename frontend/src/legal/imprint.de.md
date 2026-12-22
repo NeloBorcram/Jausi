@@ -1,24 +1,19 @@
-Stand: 22.12.2026
-
-Dieses Impressum gilt für die App unter app.jausi.at und die Website jausi.at.
+Stand: 23.12.2026
 
 ## Medieninhaber und Betreiber
 
-Manuel Stefan Grolitsch, Wien, Österreich
-E-Mail: [admin@jausi.at](mailto:admin@jausi.at)
+**Manuel Grolitsch**
+Wien, Österreich
+E-Mail: [contact@jausi.at](mailto:contact@jausi.at)
 
-## Zweck
+## Projekt
 
-Jausi ist ein nicht kommerzielles Studienprojekt und eine Demo. Jausi vergleicht deinen Vorrat mit deinen eigenen Rezepten. Es gibt keine Werbung und keine Bezahlfunktion.
+Jausi ist ein nichtkommerzielles Studienprojekt zur Verwaltung von Vorräten und Rezepten. Die Anwendung dient der Demonstration und ist kostenlos und werbefrei.
 
-## Inhaltlich verantwortlich
+## Geltungsbereich
 
-Manuel Stefan Grolitsch, Wien.
-
-## Haftung für Inhalte
-
-Rezepte und Vorräte geben Nutzerinnen und Nutzer selbst ein; für diese Inhalte übernehmen wir keine Gewähr.
+Dieses Impressum gilt für die Website jausi.at und die Webanwendung app.jausi.at.
 
 ## Datenschutz
 
-Welche Daten Jausi speichert, steht in der Datenschutzerklärung. Du erreichst sie über den Link „Datenschutz“ in der App.
+Informationen zur Verarbeitung personenbezogener Daten und zu deinen Rechten findest du in der [Datenschutzerklärung](https://app.jausi.at/privacy).

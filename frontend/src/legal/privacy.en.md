@@ -1,17 +1,17 @@
-As of: 22.12.2026
+As of: 23.12.2026
 
 **Jausi is a non-commercial student project and a demo.** Please enter test data only.
 
 ## Who is responsible?
 
-Manuel Stefan Grolitsch, Vienna, Austria, email: [admin@jausi.at](mailto:admin@jausi.at). Send all questions and requests about data protection to this address.
+Manuel Grolitsch, Vienna, Austria, email: [contact@jausi.at](mailto:contact@jausi.at). Send all questions and requests about data protection to this address.
 
 ## What data do we store and why?
 
-Jausi shows you which recipes you can cook with your pantry. For this, we only store what you enter yourself:
+Jausi shows you which recipes you can cook with your pantry. For this, we process the following account data and content:
 
-- **Email address**, so you can sign in and your account is unique.
-- **Password**, never in plain text, only as a hash from which the password cannot be recovered.
+- **Email address**, so you can sign in and your account is unique. An email address and password are required to create an account.
+- **Password**, not stored in plain text. We store only a password hash.
 - **Pantry and recipes**: the ingredients in your pantry, including used-up ones until you remove them, and your recipes with ingredients, quantities, preparation, servings and time.
 - **Avatar**: the figure you pick from our selection.
 
@@ -58,8 +58,12 @@ You have the right to
 
 Jausi sends no automatic emails, not even a newsletter.
 
-If you write to admin@jausi.at, we use your address and your message only to reply to you (legitimate interest, Art. 6(1)(f) GDPR). The mailbox is hosted by the provider easyname in Austria. From there your message is forwarded to the personal mailboxes of the Jausi team, so their email providers process it as well. We delete it once your request is settled and we no longer need it. Never send us your password.
+If you contact us by email, we process your address and message to handle your enquiry (legitimate interest, Art. 6(1)(f) GDPR).
+
+The provider easyname in Austria forwards the messages to the operator's Gmail mailbox. Google also processes personal data in this context. Data may be processed outside the EU. Google describes its processing in its [privacy policy](https://policies.google.com/privacy?hl=en) and the grounds for international transfers, including adequacy decisions and standard contractual clauses, in its [data transfer information](https://policies.google.com/privacy/frameworks?hl=en).
+
+We delete messages once your enquiry is settled and we no longer need them. Do not send us passwords or sensitive personal data by email.
 
 ## The website jausi.at
 
-The website jausi.at is hosted on GitHub Pages, a service of GitHub, Inc. in the USA. GitHub stores your IP address when you visit, to keep its service secure. We use GitHub to provide the website simply and securely (legitimate interest, Art. 6(1)(f) GDPR). Read more in [GitHub's privacy statement](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement). The website sets no cookies. If you switch the language, your browser remembers your choice.
+The website jausi.at is hosted on GitHub Pages, a service of GitHub, Inc. in the USA. GitHub stores your IP address when you visit, to keep its service secure. We use GitHub to provide the website simply and securely (legitimate interest, Art. 6(1)(f) GDPR). Data may be processed in third countries. GitHub identifies the EU-US Data Privacy Framework and standard contractual clauses as grounds for international transfers. Read more in [GitHub's privacy statement](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement). The website sets no cookies. If you switch the language, your browser remembers your choice.

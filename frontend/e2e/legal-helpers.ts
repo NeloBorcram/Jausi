@@ -34,7 +34,7 @@ export const GLANCE = {
   ],
 } as const;
 export const GLANCE_TITLE = { de: "Auf einen Blick", en: "At a glance" };
-export const STAND = { de: "Stand 22.12.2026", en: "As of 22.12.2026" };
+export const STAND = { de: "Stand 23.12.2026", en: "As of 23.12.2026" };
 
 /** Markdown of the real legal text, read from the sources. */
 export function legalMarkdown(kind: string, lang: "de" | "en"): string {
