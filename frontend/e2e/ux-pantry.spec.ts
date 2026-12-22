@@ -258,6 +258,7 @@ test("the plus button starts typing in an empty field and adds typed text", asyn
   expect(await color()).toBe("rgb(241, 233, 247)");
   await plus.click();
   await expect(input).toBeFocused();
+  await page.mouse.move(0, 0); // no hover color
   await input.fill("Tomate");
   expect(await color()).toBe("rgb(107, 76, 154)");
   await page.getByRole("option", { name: "Tomate", exact: true }).waitFor();
