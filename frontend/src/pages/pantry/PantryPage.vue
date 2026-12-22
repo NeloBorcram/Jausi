@@ -13,6 +13,9 @@ import OfflineHint from "../../offline/OfflineHint.vue";
 import AppIcon from "../../components/AppIcon.vue";
 import ActionBar from "../../components/ActionBar.vue";
 import HeroCard from "../../components/HeroCard.vue";
+import StateCard from "../../components/StateCard.vue";
+import cheeseImage from "../../assets/figures/kaesi.webp";
+import pearImage from "../../assets/figures/peri.webp";
 import brocImage from "../../assets/avatars/broc.webp";
 import IngredientInput from "../../components/IngredientInput.vue";
 import TrashIcon from "../../components/TrashIcon.vue";
@@ -151,19 +154,43 @@ async function undoAndFocus(item: PantryItem): Promise<void> {
   <OfflineHint v-if="writesBlocked">
     {{ t("offline.writeBlocked") }}
   </OfflineHint>
-  <p v-if="failure?.kind === 'offline' && !loaded">
-    {{ t("offline.nothingStored") }}
-  </p>
+  <StateCard
+    v-if="failure?.kind === 'offline' && !loaded"
+    :figure="pearImage"
+    :title="t('offline.nothingStored')"
+  >
+    <template v-if="!loading" #actions>
+      <button type="button" class="btn-secondary" @click="retry">
+        {{ t("status.retry") }}
+      </button>
+    </template>
+  </StateCard>
   <p v-if="loading" role="status">{{ t("status.loading") }}</p>
   <WriteAlert v-if="unsentText('add')">{{ unsentText("add") }}</WriteAlert>
   <p v-if="alertText(failure)" role="alert">{{ alertText(failure) }}</p>
-  <p v-if="failure && !loaded && !loading">
+  <p v-if="failure && failure.kind !== 'offline' && !loaded && !loading">
     <button type="button" @click="retry">{{ t("status.retry") }}</button>
   </p>
-  <template v-if="isEmpty">
-    <p>{{ t("pantry.empty") }}</p>
-    <p v-if="!writesBlocked">{{ t("pantry.emptyAdd") }}</p>
-  </template>
+  <StateCard
+    v-if="isEmpty"
+    :figure="cheeseImage"
+    :title="t('pantry.empty')"
+    :text="
+      writesBlocked
+        ? t('pantry.emptyJoke')
+        : `${t('pantry.emptyJoke')} ${t('pantry.emptyAdd')}`
+    "
+  >
+    <template v-if="!writesBlocked" #actions>
+      <button
+        type="button"
+        class="btn-primary"
+        @click="addField?.submitOrFocus()"
+      >
+        {{ t("pantry.emptyAction") }}
+      </button>
+    </template>
+  </StateCard>
   <template v-else-if="items.length">
     <div ref="list" role="group" :aria-label="t('pantry.list')">
       <template v-for="group in groups" :key="group.letter">

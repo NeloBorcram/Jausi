@@ -5,7 +5,10 @@ import AppIcon from "../../components/AppIcon.vue";
 import HeroCard from "../../components/HeroCard.vue";
 import StateCard from "../../components/StateCard.vue";
 import carrotImage from "../../assets/avatars/moehrchen.webp";
-import cheeseImage from "../../assets/avatars/kaesi.webp";
+import appleImage from "../../assets/figures/apfi.webp";
+import bananaImage from "../../assets/figures/banani.webp";
+import pearImage from "../../assets/figures/peri.webp";
+import sandwichImage from "../../assets/figures/semmi.webp";
 import { searchRecipes, splitHighlight } from "../../recipes/searchRecipes";
 import { useI18n } from "vue-i18n";
 import { alertText } from "../../i18n";
@@ -138,14 +141,32 @@ function ingredientCountText(item: Item): string {
     :to="{ name: 'recipe-create' }"
   />
   <p v-if="alertText(failure)" role="alert">{{ alertText(failure) }}</p>
-  <template v-if="failure?.kind === 'offline' && !hasRecipes">
-    <p>{{ t("offline.nothingStored") }}</p>
-    <p v-if="!loading">
-      <button type="button" @click="load">{{ t("status.retry") }}</button>
-    </p>
-  </template>
+  <StateCard
+    v-if="failure?.kind === 'offline' && !hasRecipes"
+    class="archive-state"
+    :figure="pearImage"
+    :title="t('offline.nothingStored')"
+  >
+    <template v-if="!loading" #actions>
+      <button type="button" class="btn-secondary" @click="load">
+        {{ t("status.retry") }}
+      </button>
+    </template>
+  </StateCard>
   <p v-if="loading" role="status">{{ t("recipes.archive.loading") }}</p>
-  <p v-else-if="archiveEmpty">{{ t("recipes.archive.empty") }}</p>
+  <StateCard
+    v-else-if="archiveEmpty"
+    class="archive-state"
+    :figure="sandwichImage"
+    :title="t('recipes.archive.empty')"
+    :text="writesBlocked ? undefined : t('recipes.archive.emptyText')"
+  >
+    <template v-if="!writesBlocked" #actions>
+      <RouterLink class="btn-primary" :to="{ name: 'recipe-create' }">{{
+        t("recipes.archive.emptyAction")
+      }}</RouterLink>
+    </template>
+  </StateCard>
   <template v-else-if="hasRecipes">
     <div
       class="filter-pills archive-filters"
@@ -195,7 +216,7 @@ function ingredientCountText(item: Item): string {
     <StateCard
       v-if="noSearchHit"
       info
-      :figure="cheeseImage"
+      :figure="appleImage"
       :title="t('recipes.archive.noMatchTitle')"
       :text="t('recipes.archive.noMatchFor', { query: search.trim() })"
     >
@@ -205,12 +226,24 @@ function ingredientCountText(item: Item): string {
         </button>
       </template>
     </StateCard>
-    <div v-if="noFullMatch" role="status">
-      <p>{{ t("matching.noFullMatch") }}</p>
-      <button type="button" @click="fullyMatchingOnly = false">
-        {{ t("recipes.archive.clearFilter") }}
-      </button>
-    </div>
+    <StateCard
+      v-if="noFullMatch"
+      class="archive-state"
+      info
+      :figure="bananaImage"
+      :title="t('matching.noFullMatch')"
+      :text="t('matching.noFullMatchText')"
+    >
+      <template #actions>
+        <button
+          type="button"
+          class="btn-secondary"
+          @click="fullyMatchingOnly = false"
+        >
+          {{ t("recipes.archive.clearFilter") }}
+        </button>
+      </template>
+    </StateCard>
     <ul ref="cardList" class="cards">
       <li v-for="item in found" :key="item.recipe.id" class="card">
         <!-- The break opportunity lets a long first word move below the reserved space while
@@ -266,6 +299,9 @@ function ingredientCountText(item: Item): string {
 <style scoped>
 .archive-bar {
   margin: 14px 0;
+}
+.archive-state {
+  margin-top: 14px;
 }
 .archive-filters {
   margin: 12px 0 6px;

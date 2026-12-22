@@ -620,3 +620,15 @@ test.describe("keyboard focus at 360 x 780", () => {
     expect(hidden).toEqual([]);
   });
 });
+
+test("empty states lead on: first ingredient and first recipe", async ({
+  page,
+}) => {
+  await register(page, uniqueEmail());
+  await page.getByRole("button", { name: "Los geht’s" }).click();
+  await expect(page.getByRole("combobox", { name: "Zutat" })).toBeFocused();
+
+  await page.goto("/recipes");
+  await page.getByRole("link", { name: "Erstes Rezept schreiben" }).click();
+  await expect(page).toHaveURL(/\/recipes\/new$/);
+});

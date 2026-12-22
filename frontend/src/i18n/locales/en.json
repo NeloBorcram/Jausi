@@ -194,6 +194,8 @@
     "deleteFailed": "Your account couldn’t be deleted. Please try again later."
   },
   "pantry": {
+    "emptyJoke": "The only thing in the fridge is the light.",
+    "emptyAction": "Let’s go",
     "empty": "No ingredients in your pantry yet",
     "emptyAdd": "Add your first ingredient above.",
     "list": "Ingredients in your pantry",
@@ -209,6 +211,8 @@
   "recipes": {
     "archive": {
       "empty": "No recipes yet",
+      "emptyText": "Your cookbook is spotless, not a single grease stain. Let’s change that!",
+      "emptyAction": "Write your first recipe",
       "createTip": "Tap “Add recipe” to save your first recipe.",
       "create": "Add recipe",
       "ingredientCount": "{count} ingredient | {count} ingredients",
@@ -326,6 +330,7 @@
   "matching": {
     "filterFullyMatching": "Only recipes with all ingredients",
     "noFullMatch": "No recipes with all ingredients",
+    "noFullMatchText": "So close! “All” shows what you still need.",
     "allPresent": "All ingredients there – quantities not checked",
     "missingSummary": "{count} ingredient missing | {count} ingredients missing",
     "allThere": "have everything",
