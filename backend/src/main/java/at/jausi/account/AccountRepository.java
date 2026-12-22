@@ -12,6 +12,8 @@ public interface AccountRepository extends JpaRepository<Account, Long> {
 
     boolean existsByEmail(String email);
 
+    Optional<Account> findByOidcIssuerAndOidcSubject(String oidcIssuer, String oidcSubject);
+
     /**
      * Locks the account row until the transaction ends; empty if the account is already deleted.
      */

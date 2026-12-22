@@ -8,7 +8,9 @@ Alle Fragen, die das Team gemeinsam entscheiden muss, stehen nur hier; die ander
 | --- | --- | --- | --- |
 | T18 | Eigenständige netcup-Instanz unter app.jausi.at und Betrieb der Sicherungen freigeben? | Manuel und Team | Vor öffentlicher Freigabe |
 
-Neue Fragen mit der nächsten freien Nummer (T19) eintragen.
+| T19 | Keycloak-Entwurf ([ADR-0009](../adr/0009-keycloak-identitaet.md)) und produktiven Identitätswechsel freigeben? | Manuel und Team | Vor Produktivumschaltung |
+
+Neue Fragen mit der nächsten freien Nummer (T20) eintragen.
 
 ## Entschieden
 

@@ -5,7 +5,7 @@ info:
   description: >-
     Contract for the MVP interfaces. Rules, rationale and story references are documented
     in docs/api.md (German). All endpoints except registration and login require a valid
-    session; the account is always derived from the session. Responses are language-neutral:
+    session (except public identity options); the account is always derived from the session. Responses are language-neutral:
     errors carry codes, the web app translates them (ADR-0006). Request bodies may have at most
     262144 bytes (256 KB); a larger body on any path answers 413 (code PAYLOAD_TOO_LARGE).
 servers:
@@ -19,6 +19,33 @@ tags:
   - name: Recipes
 
 paths:
+  /auth/options:
+    get:
+      tags: [Account]
+      summary: Discover configured authentication mode
+      security: []
+      responses:
+        '200':
+          description: Whether centralized identity is enabled and the current session can migrate.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [enabled, canMigrate, linked]
+                properties:
+                  enabled: { type: boolean }
+                  canMigrate: { type: boolean }
+                  linked: { type: boolean }
+  /auth/migrate:
+    post:
+      tags: [Account]
+      summary: Start a one-time migration from the current legacy session
+      description: Requires CSRF and a valid legacy session. Follow with the fixed OIDC authorization endpoint.
+      responses:
+        '204':
+          description: Migration prepared; no account changes yet.
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
   /account:
     post:
       tags: [Account]
