@@ -21,9 +21,7 @@ jobs:
           persist-credentials: false
       - name: Package static welcome page
         run: |
-          mkdir -p public
-          cp infra/azure/probe/{index.html,jausi-icon.svg} public/
-          cp docs/assets/maskottchen/logo-moehrchen.png public/jausi-mascot.png
+          cp -r website public
       - uses: actions/upload-pages-artifact@v4
         with:
           path: public
