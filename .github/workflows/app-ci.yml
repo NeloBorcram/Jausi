@@ -1,11 +1,16 @@
 name: App CI & Staging Deployment
-# PRs: changed-part tests. Main and manual runs: full release tests, then optional staging.
+# PRs: changed-part tests and N-1 compatibility. Main and manual runs: full release tests.
 on:
   pull_request:
     branches: [main, develop, branding]
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      compatibility_base:
+        description: Optional exact previous release commit SHA for the N-1 test (must be an ancestor)
+        type: string
+        required: false
 run-name: ${{ github.event_name == 'workflow_dispatch' && 'Manual release test & staging' || '' }}
 permissions:
   contents: read
@@ -101,7 +106,8 @@ jobs:
     name: Deployable artifact
     runs-on: ubuntu-24.04
     timeout-minutes: 10
-    if: github.event_name == 'workflow_dispatch' || github.event_name == 'push'
+    needs: changes
+    if: github.event_name != 'pull_request' || needs.changes.outputs.frontend == 'true' || needs.changes.outputs.backend == 'true'
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -134,6 +140,7 @@ jobs:
   e2e:
     name: End-to-end tests (shard ${{ matrix.shard }}/5)
     needs: build
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     strategy:
@@ -205,10 +212,75 @@ jobs:
             frontend/test-results/
           retention-days: 7
 
+  compatibility:
+    name: N-1 database and API compatibility
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17.7-alpine
+        env:
+          POSTGRES_DB: jausi_compatibility
+          # Disposable runner fixture; no production data or secrets.
+          POSTGRES_PASSWORD: compat-ci-only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d jausi_compatibility"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: jausi-app
+          path: release/
+      - name: Build the previous API server
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          REQUESTED_BASE: ${{ inputs.compatibility_base }}
+        run: |
+          set -euo pipefail
+          if [[ -n "$REQUESTED_BASE" ]]; then
+            baseline="$REQUESTED_BASE"
+          elif [[ "$EVENT" == pull_request || "$EVENT" == push ]]; then
+            baseline="$BASE_SHA"
+          elif [[ "$GITHUB_REF" == refs/heads/main ]]; then
+            baseline=$(git rev-parse HEAD^)
+          else
+            baseline=$(git merge-base HEAD origin/main)
+          fi
+          [[ "$baseline" =~ ^[0-9a-f]{40}$ ]]
+          git cat-file -e "$baseline^{commit}"
+          git merge-base --is-ancestor "$baseline" HEAD
+          [[ "$baseline" != "$(git rev-parse HEAD)" ]]
+          printf 'N-1 source: %s\nCandidate: %s\n' "$baseline" "$(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
+          git worktree add --detach "$RUNNER_TEMP/nminus-one" "$baseline"
+          cd "$RUNNER_TEMP/nminus-one/backend"
+          chmod +x mvnw
+          ./mvnw -B -q -DskipTests package
+          cp target/jausi-0.0.1-SNAPSHOT.jar "$RUNNER_TEMP/previous-api.jar"
+      - name: Test upgrade, app rollback and re-promotion without restoring the database
+        run: |
+          set -euo pipefail
+          (cd release && sha256sum --check app.jar.sha256)
+          python3 scripts/test_release_compatibility.py "$RUNNER_TEMP/previous-api.jar" release/app.jar
+
   staging:
     name: Deploy staging
     # The artifact exists before the tests end, so staging waits for all of them.
-    needs: [frontend, backend, e2e]
+    needs: [frontend, backend, e2e, compatibility]
     if: github.ref == 'refs/heads/main' && vars.NETCUP_STAGING_ENABLED == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
