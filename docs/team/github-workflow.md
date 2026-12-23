@@ -42,7 +42,7 @@ PRs bleiben klein (Richtwert unter 400 geänderte Zeilen) und leben Stunden bis 
 
 Nach Review und Merge auf main läuft der vollständige Release-Test automatisch: Er baut das JAR einmal und prüft genau dieses JAR im Browser. Danach folgt die [Staging-Auslieferung](staging-release.md). **Production - Promote / Rollback** ([netcup-deploy.yml](../../.github/workflows/netcup-deploy.yml)) übernimmt die geprüfte Revision nur auf manuellen Auftrag. Der vollständige Test samt Staging-Deployment lässt sich auch von Hand starten. **Azure Release (Legacy)** bleibt vorbereitet, ist aber bei aktivem netcup-Staging gesperrt.
 
-**Staging - Acceptance smoke** prüft nach Auslieferung auf manuellen Auftrag die [Zugangsgrenzen und Erreichbarkeit](staging-acceptance.md). Es ersetzt keine fachliche Abnahme.
+Nach erfolgreicher Staging-Auslieferung prüft ein separater Job die [Zugangsgrenzen und Erreichbarkeit](staging-acceptance.md). **Staging - Acceptance smoke** erlaubt den manuellen Wiederholungstest. Beide ersetzen keine fachliche Abnahme.
 
 ## Schutz für main aktivieren
 
