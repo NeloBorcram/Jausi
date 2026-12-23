@@ -12,7 +12,7 @@ Jausi is a non-commercial student project for managing pantry items and recipes.
 
 ## Scope
 
-This legal notice applies to the website jausi.at and the web application app.jausi.at.
+This legal notice applies to the website jausi.at, the web application app.jausi.at and the access-restricted test environment app-staging.jausi.at.
 
 ## Data protection
 

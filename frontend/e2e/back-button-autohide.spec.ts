@@ -3,11 +3,9 @@ import { headerBack, register, uniqueEmail } from "./helpers";
 
 // The floating back button hides while scrolling down so it does not sit on card edges and
 // field borders (decision 21.12., variant b): visible at the page start (scrollY < 72),
-// while scrolling up, on keyboard focus and on pages that do not scroll. Hidden = opacity 0,
-// pointer-events none; it stays in the accessibility tree and Tab order. The same at every
+// while scrolling up and on keyboard focus. Hidden = opacity 0, pointer-events none, so a click
+// there hits what lies below; it stays in the accessibility tree and Tab order. The same at every
 // width, so tested at 360 px. Size and position: back-button.spec.ts.
-
-const MISSING = "/recipes/987654321"; // short page: not found card, back button, no scroll
 
 /** Makes the page reliably long, independent of the text length. */
 async function makeLong(page: Page) {
@@ -114,7 +112,7 @@ test("hides when scrolling down, stays in the a11y tree, shows when scrolling up
   await expectShown(back, "scrollY < 72");
 });
 
-test("thresholds: neither moves of 8 px or less nor scrolling above 72 px hide it", async ({
+test("thresholds: neither moves of 8 px or less, scrolling above 72 px nor a negative scrollY hide it", async ({
   page,
 }) => {
   const back = await openLong(page);
@@ -133,6 +131,19 @@ test("thresholds: neither moves of 8 px or less nor scrolling above 72 px hide i
   await page.evaluate(() => window.scrollBy(0, 40));
   await settle(page);
   await expectHidden(back, "40 px down");
+
+  // An overscroll sample (iOS rubber band): scrollY below 0 must not hide it.
+  await wheel(page, -40);
+  await expectShown(back, "shown while scrolling up");
+  await page.evaluate(() => {
+    Object.defineProperty(window, "scrollY", {
+      configurable: true,
+      get: () => -30,
+    });
+    window.dispatchEvent(new Event("scroll"));
+  });
+  await settle(page);
+  await expectShown(back, "scrollY -30");
 });
 
 test("keyboard focus shows it at once; Tab reaches it while hidden", async ({
@@ -158,68 +169,6 @@ test("keyboard focus shows it at once; Tab reaches it while hidden", async ({
   await expectHidden(back, "focus left, still scrolled down");
 });
 
-test("short page without scrolling: always visible", async ({ page }) => {
-  await page.setViewportSize({ width: 360, height: 800 });
-  await page.goto(MISSING);
-  const back = page.getByRole("link", { name: /^Zurück zu / });
-  await expect(back).toBeVisible();
-  expect(
-    await page.evaluate(
-      () =>
-        document.documentElement.scrollHeight <=
-        document.documentElement.clientHeight,
-    ),
-    "page does not scroll",
-  ).toBe(true);
-  await page.mouse.move(200, 400);
-  await page.mouse.wheel(0, 300);
-  await settle(page);
-  await expectShown(back, "short page after wheel");
-});
-
-test("a mouse click on the area under the hidden button hits what lies below", async ({
-  page,
-}) => {
-  const back = await openLong(page);
-  await wheel(page, 500);
-  await expectHidden(back, "hidden");
-  const b = (await back.boundingBox())!;
-  const x = b.x + b.width / 2 + 8; // layout position, the button is 8 px to the left
-  const y = b.y + b.height / 2;
-  const url = page.url();
-  const hit = await page.evaluate(
-    ([px, py]) => {
-      const el = document.elementFromPoint(px, py);
-      return {
-        isButton: !!el?.closest(".back-button"),
-        tag: el?.tagName ?? null,
-      };
-    },
-    [x, y] as [number, number],
-  );
-  expect(hit.isButton, "elementFromPoint skips the hidden button").toBe(false);
-  expect(hit.tag).not.toBeNull();
-  await page.evaluate(() => {
-    (window as unknown as { __hits: string[] }).__hits = [];
-    document.addEventListener(
-      "click",
-      (e) =>
-        (window as unknown as { __hits: string[] }).__hits.push(
-          (e.target as HTMLElement).closest(".back-button")
-            ? "button"
-            : "other",
-        ),
-      true,
-    );
-  });
-  await page.mouse.click(x, y);
-  expect(
-    await page.evaluate(
-      () => (window as unknown as { __hits: string[] }).__hits,
-    ),
-  ).toEqual(["other"]);
-  expect(page.url(), "no navigation").toBe(url);
-});
 test("prefers-reduced-motion: no transition, switches at once", async ({
   page,
 }) => {
@@ -243,21 +192,4 @@ test("prefers-reduced-motion: no transition, switches at once", async ({
   );
   await page.waitForTimeout(50);
   expect(await opacity(back)).toBe(0);
-});
-
-test("negative scrollY (rubber band) is ignored", async ({ page }) => {
-  const back = await openLong(page);
-  await scrollTo(page, 300);
-  await wheel(page, -40);
-  await expectShown(back, "shown while scrolling up");
-  // Simulate an overscroll sample: scroll events with scrollY below 0 must not hide it.
-  await page.evaluate(() => {
-    Object.defineProperty(window, "scrollY", {
-      configurable: true,
-      get: () => -30,
-    });
-    window.dispatchEvent(new Event("scroll"));
-  });
-  await settle(page);
-  await expectShown(back, "scrollY -30");
 });

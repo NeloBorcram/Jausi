@@ -3,7 +3,8 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 import { chooseLanguage, offlineBadge } from "./helpers";
 
 // #172 part 2: login and register with Möhrchen in the welcome block: texts in both languages,
-// layout from phone to desktop, offline, keyboard and axe. The password toggle has its own file.
+// layout from phone to desktop, offline, keyboard and axe. The password toggle has its own file,
+// field errors are in account.spec.ts and password-toggle.spec.ts.
 
 type Lang = "de" | "en";
 
@@ -321,7 +322,7 @@ for (const path of PATHS) {
       }
     });
 
-    test("axe finds no violations in German, English and offline", async ({
+    test("axe finds no violations in German, English and offline (NFR-10)", async ({
       page,
       context,
     }) => {
@@ -337,22 +338,3 @@ for (const path of PATHS) {
     });
   });
 }
-
-// The register form has the same check in password-toggle.spec.ts.
-test("login: an empty form shows the error below the field, in both languages", async ({
-  page,
-}) => {
-  await page.goto("/login");
-  await mainButton(page, "/login").click();
-  await expect(emailField(page)).toHaveAttribute("aria-invalid", "true");
-  const error = page.locator("#login-email-error");
-  await expect(error).toHaveText("Bitte ausfüllen.");
-  const field = (await emailField(page).boundingBox())!;
-  const below = (await error.boundingBox())!.y - (field.y + field.height);
-  expect(below).toBeGreaterThanOrEqual(-1);
-  expect(below).toBeLessThanOrEqual(16);
-
-  await switchTo(page, "en");
-  await mainButton(page, "/login", "en").click();
-  await expect(error).toHaveText("Required.");
-});

@@ -2,7 +2,8 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 import { register, uniqueEmail, xsrf } from "./helpers";
 
 // Archive at 320 px in German and English: filter buttons and card chips stay on one line,
-// also with two-digit counts; the "missing" list has no space before its commas (NFR-01).
+// also with two-digit counts; the "missing" list has no space before its commas (NFR-01). The
+// order of the names (#210) is checked along the way, its rules are in recipeOrder.test.ts.
 
 test.use({ viewport: { width: 320, height: 640 } });
 
@@ -109,58 +110,27 @@ async function expectOneLine(element: Locator, what: string): Promise<void> {
   ).toBeLessThanOrEqual(size.client);
 }
 
-for (const locale of ["de", "en"] as const) {
-  const text = TEXTS[locale];
+test("archive at 320 px: chips and filter pills on one line, clean missing lists, names in natural order (de and en)", async ({
+  page,
+}) => {
+  test.setTimeout(60_000);
+  await prepare(page);
+  for (const locale of ["de", "en"] as const) {
+    const text = TEXTS[locale];
+    await page.evaluate((l) => localStorage.setItem("jausi.locale", l), locale);
+    await page.goto("/recipes");
+    await expect(page.locator(".card")).toHaveCount(ALL_RECIPES);
 
-  test.describe(`archive at 320 px (${locale})`, () => {
-    test.beforeEach(async ({ page }) => {
-      await prepare(page);
-      await page.evaluate(
-        (l) => localStorage.setItem("jausi.locale", l),
-        locale,
-      );
-      await page.goto("/recipes");
-      await expect(page.locator(".card")).toHaveCount(ALL_RECIPES);
+    await test.step(`${locale}: numbers in names count by value (#210)`, async () => {
+      await expect(page.locator(".card .card-link")).toHaveText([
+        "Eierreis",
+        "Gemüsereis",
+        "Nelkenreis",
+        ...Array.from({ length: FULL_RECIPES }, (_, i) => `Reis ${i + 1}`),
+      ]);
     });
 
-    test("filter pills: one line each, side by side, no sideways scrolling, readable", async ({
-      page,
-    }) => {
-      const group = page.locator(".filter-pills");
-      const all = group.getByRole("button").nth(0);
-      const full = group.getByRole("button").nth(1);
-      for (const [button, label] of [
-        [all, text.filterAll],
-        [full, text.filterFull],
-      ] as const) {
-        await expect.soft(button).toHaveText(label);
-        await expectOneLine(button, label);
-        const fontSize = await button.evaluate((el) =>
-          parseFloat(getComputedStyle(el).fontSize),
-        );
-        expect(fontSize, `${label}: font size`).toBeGreaterThanOrEqual(15);
-      }
-      // Both states of the filter.
-      await full.click();
-      await expect(full).toHaveAttribute("aria-pressed", "true");
-      await expectOneLine(all, text.filterAll);
-      await expectOneLine(full, text.filterFull);
-      const a = (await all.boundingBox())!;
-      const f = (await full.boundingBox())!;
-      expect(Math.abs(a.y - f.y), "same row").toBeLessThan(1);
-      // Pills have the width of their content (design rule 10: never scroll sideways).
-      expect(f.x, "in reading order").toBeGreaterThan(a.x);
-      expect(
-        await page.evaluate(
-          () =>
-            document.documentElement.scrollWidth <=
-            document.documentElement.clientWidth,
-        ),
-        "no sideways scrolling",
-      ).toBe(true);
-    });
-
-    test("chips: one line each, in every state", async ({ page }) => {
+    await test.step(`${locale}: chips`, async () => {
       const okChips = page.locator(".card .badge-ok");
       await expect(okChips).toHaveCount(FULL_RECIPES);
       await expect.soft(okChips.first()).toHaveText(text.chipOk);
@@ -196,9 +166,7 @@ for (const locale of ["de", "en"] as const) {
       }
     });
 
-    test("missing list: no space before a comma, no double space", async ({
-      page,
-    }) => {
+    await test.step(`${locale}: missing lists, no space before a comma, no double space`, async () => {
       const lines = page.locator(".card .missing-line");
       await expect(lines).toHaveCount(3);
       for (const line of await lines.all()) {
@@ -240,5 +208,40 @@ for (const locale of ["de", "en"] as const) {
         new RegExp(`^${text.missingPrefix}[^,]+, [^,]+ \\+1$`),
       );
     });
-  });
-}
+
+    await test.step(`${locale}: filter pills side by side, no sideways scrolling, readable`, async () => {
+      const group = page.locator(".filter-pills");
+      const all = group.getByRole("button").nth(0);
+      const full = group.getByRole("button").nth(1);
+      for (const [button, label] of [
+        [all, text.filterAll],
+        [full, text.filterFull],
+      ] as const) {
+        await expect.soft(button).toHaveText(label);
+        await expectOneLine(button, label);
+        const fontSize = await button.evaluate((el) =>
+          parseFloat(getComputedStyle(el).fontSize),
+        );
+        expect(fontSize, `${label}: font size`).toBeGreaterThanOrEqual(15);
+      }
+      // Both states of the filter.
+      await full.click();
+      await expect(full).toHaveAttribute("aria-pressed", "true");
+      await expectOneLine(all, text.filterAll);
+      await expectOneLine(full, text.filterFull);
+      const a = (await all.boundingBox())!;
+      const f = (await full.boundingBox())!;
+      expect(Math.abs(a.y - f.y), "same row").toBeLessThan(1);
+      // Pills have the width of their content (design rule 10: never scroll sideways).
+      expect(f.x, "in reading order").toBeGreaterThan(a.x);
+      expect(
+        await page.evaluate(
+          () =>
+            document.documentElement.scrollWidth <=
+            document.documentElement.clientWidth,
+        ),
+        "no sideways scrolling",
+      ).toBe(true);
+    });
+  }
+});

@@ -34,12 +34,12 @@ Falls sudo ein Passwort verlangt, `--ask-become-pass` anhängen. Ansible richtet
 1. In easyname unter **jausi.at → DNS** einen A-Eintrag für den Namen `app` mit der VPS-IPv4 anlegen. Vor dem Eintragen prüfen, ob `app` bereits verwendet wird. Die Root-Domain, Mail-Einträge und andere Subdomains bleiben unangetastet. Nur bei getesteter IPv6-Erreichbarkeit einen passenden AAAA-Eintrag setzen.
 2. In GitHub unter **Settings → Environments** das Environment `netcup-production` anlegen und Deployments auf `main` beschränken. Falls gewünscht, dort eine zusätzliche Review-Freigabe aktivieren.
 3. Im Environment die Variablen `NETCUP_VPS_HOST` mit der VPS-IPv4 und `NETCUP_SSH_KNOWN_HOSTS` mit der geprüften Hostschlüsselzeile im Format `VPS_IPV4 ssh-ed25519 SCHLÜSSEL` hinterlegen. Den privaten Deployment-Schlüssel als Secret `NETCUP_SSH_KEY` hinterlegen. Den Hostschlüssel anhand der Serverkonsole verifizieren.
-4. Nach Review und Merge auf `main` den [Release-Test](github-workflow.md#release-test) auf `main` starten und auf Grün warten. Danach **Actions → Deploy Jausi to netcup → Run workflow → main** starten. Der Lauf lädt das Artefakt aus dem Release-Test. Ist es abgelaufen oder kam ein Commit dazu, den Release-Test erneut starten.
+4. Der neue Ablauf nach Review und Merge auf main steht in [Staging und Release-Promotion](staging-release.md). Erst nach dessen Einrichtung die neue Pipeline aktivieren.
 
 ## Abnahme und Betrieb
 
 - Auf `https://app.jausi.at/login?returnTo=/recipes&expired=1` die Anmeldung prüfen. Mit einem Testkonto einen Vorratseintrag speichern, die App neu starten und den Eintrag erneut aufrufen. Vor Aufnahme echter Nutzerdaten gelten die Vorgaben aus [NFR-06](../requirements.md).
-- Logs auf dem VPS mit `cd /opt/jausi-netcup` und `sudo docker compose logs --tail=100 app postgres caddy` prüfen. Bei einem fehlgeschlagenen Release bleibt die zuletzt intern geprüfte JAR als `app.jar.last-good` erhalten. Vor einem Rollback auf diese Datei die Kompatibilität mit bereits ausgeführten Flyway-Migrationen prüfen.
+- Logs auf dem VPS mit `cd /opt/jausi-netcup` und `sudo docker compose logs --tail=100 app postgres caddy` prüfen. Den Rückweg und die Prüfungen regelt [Staging und Release-Promotion](staging-release.md#betrieb-und-promotion).
 
 ## Protokolle
 
@@ -47,9 +47,17 @@ Protokolle von App, Datenbank, Proxy und Server können IP-Adressen enthalten un
 
 ## Sicherung und Wiederherstellung
 
-Einmalig einrichten: das Playbook aus [VPS einrichten](#vps-einrichten) erneut ausführen. Passwort und Datenbank bleiben erhalten. Danach `sudo jausi-backup` starten und mit `systemctl list-timers jausi-backup.timer` den nächsten Lauf prüfen.
+Bei bestehenden VPS nur die Backup-Aufgaben aus dem geprüften Checkout ausführen; kein erneuter vollständiger Bootstrap nötig. Das installiert beide Hilfsskripte und den Timer.
 
-- **Wann:** täglich um 4 Uhr und vor jedem Deployment. Scheitert die Sicherung, stoppt das Deployment.
+```bash
+ansible-playbook -i ~/jausi-netcup.ini infra/netcup/bootstrap.yml --tags backups --ask-become-pass
+sudo systemctl start jausi-backup.service
+systemctl list-timers jausi-backup.timer
+```
+
+Für lokale Ansible-Ausführung auf dem VPS siehe [Staging](staging-release.md#einmalige-einrichtung).
+
+- **Wann:** Produktion täglich um 4 Uhr (Europe/Vienna) und vor jeder Promotion oder Rückkehr. Staging sichert vor weiteren Deployments. Fehler brechen das jeweilige Deployment ab.
 - **Was:** die Datenbank ohne Sitzungen, unter `/opt/jausi-netcup/backups`. Alles andere liegt in Git oder wird neu erzeugt.
 - **Wie lange:** 7 Tage. Ältere löscht erst die nächste erfolgreiche Sicherung. Unter 2 GB freiem Platz bricht sie ab.
 - **Fehler finden:** `systemctl status jausi-backup` und `journalctl -u jausi-backup`. Eine automatische Meldung gibt es noch nicht.
@@ -60,6 +68,6 @@ sudo jausi-restore test backups/jausi-ZEITPUNKT.dump
 sudo jausi-restore live backups/jausi-ZEITPUNKT.dump
 ```
 
-`test` prüft die Datei in einer eigenen Datenbank und verändert nichts. `live` ersetzt nach einer Rückfrage die Daten und startet die App neu. Der alte Stand bleibt als Datenbank `jausi_before_…` erhalten und muss später von Hand gelöscht werden. Seit der Sicherung gelöschte Konten sind danach wieder da und müssen erneut gelöscht werden.
+`test` prüft die Datei in einer eigenen temporären Datenbank; die Live-Daten bleiben unverändert. Vorher sicherstellen, dass keine bestehende Datenbank `jausi_restore` vorhanden ist. Auf einem bestehenden VPS ohne installierten Restore-Helfer den geprüften Checkout verwenden: `sudo bash infra/netcup/restore.sh test backups/jausi-ZEITPUNKT.dump`. `live` ersetzt nach einer Rückfrage die Daten und startet die App neu. Der alte Stand bleibt als Datenbank `jausi_before_…` erhalten und muss später von Hand gelöscht werden. Seit der Sicherung gelöschte Konten sind danach wieder da und müssen erneut gelöscht werden.
 
 **Offen:** Die Sicherungen liegen auf demselben Server und schützen nicht vor dessen Ausfall. Dafür braucht es eine verschlüsselte Kopie auf einem zweiten Rechner in der EU.

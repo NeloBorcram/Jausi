@@ -17,11 +17,9 @@ import org.hibernate.stat.Statistics;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.web.server.LocalServerPort;
-import org.springframework.test.context.TestPropertySource;
 
 /** The archive must not issue one query per recipe (N+1 on the lazy ingredient lines). */
 @ApiTest
-@TestPropertySource(properties = "spring.jpa.properties.hibernate.generate_statistics=true")
 class RecipeArchiveQueryCountTest {
     private static final int RECIPES = 20;
     private static final int MAX_STATEMENTS = 5;
@@ -43,15 +41,23 @@ class RecipeArchiveQueryCountTest {
                             "Kochen."));
         }
         Statistics statistics = entityManagerFactory.unwrap(SessionFactory.class).getStatistics();
-        client.get("/api/session");
-        statistics.clear();
-
-        ApiResponse response = client.get("/api/recipes");
+        ApiResponse response;
+        long statements;
+        // Switched on only here, so the class shares the application context of the API tests.
+        statistics.setStatisticsEnabled(true);
+        try {
+            client.get("/api/session");
+            statistics.clear();
+            response = client.get("/api/recipes");
+            statements = statistics.getPrepareStatementCount();
+        } finally {
+            statistics.setStatisticsEnabled(false);
+        }
 
         assertThat(response.status()).as(response.toString()).isEqualTo(200);
         assertThat(response.json()).hasSize(RECIPES);
-        assertThat(statistics.getPrepareStatementCount())
+        assertThat(statements)
                 .as("SQL statements for one archive request with %d recipes", RECIPES)
-                .isLessThanOrEqualTo(MAX_STATEMENTS);
+                .isBetween(1L, (long) MAX_STATEMENTS);
     }
 }

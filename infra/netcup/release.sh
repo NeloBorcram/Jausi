@@ -1,0 +1,149 @@
+#!/bin/bash
+# Forced SSH command. Only the server administrator installs it.
+# Stage key can upload; production key can promote a verified candidate or roll back.
+set -euo pipefail
+umask 077
+stage=/opt/jausi-staging
+prod=/opt/jausi-netcup
+mode=${1:-}
+[[ "$mode" == stage || "$mode" == production ]] || exit 2
+exec 9>/run/lock/jausi-release.lock
+flock -w 180 9
+# Serialize with an existing legacy deployment while migrating its key.
+exec 8>"$prod/.deploy.lock"
+flock -w 180 8
+
+fail() { echo "$*" >&2; exit 1; }
+checksum() { sha256sum "$1" | cut -d' ' -f1; }
+atomic_copy() {
+    local target=$2 tmp
+    tmp=$(mktemp "${target}.XXXXXX")
+    cp -- "$1" "$tmp"
+    chmod 0644 "$tmp"
+    mv -T -- "$tmp" "$target"
+}
+record() {
+    local target=$1 text=$2 tmp
+    tmp=$(mktemp "${target}.XXXXXX")
+    printf '%s\n' "$text" > "$tmp"
+    mv -T -- "$tmp" "$target"
+}
+valid_release() {
+    local manifest=$1 jar=$2 entry
+    [[ -s "$manifest" && -s "$jar" ]] || return 1
+    entry=$(cat "$manifest")
+    [[ "$entry" =~ ^([0-9a-f]{40}|legacy)\ ([0-9a-f]{64})$ ]] || return 1
+    [[ "$(checksum "$jar")" == "${BASH_REMATCH[2]}" ]]
+}
+health() {
+    local upstream=$1
+    for attempt in {1..30}; do
+        if (cd "$prod" && docker compose exec -T caddy wget -q -T 3 -O /dev/null "http://$upstream:8080/actuator/health"); then
+            return 0
+        fi
+        sleep 3
+    done
+    return 1
+}
+start_app() {
+    local dir=$1 service=$2
+    (cd "$dir" && docker compose up -d postgres && docker compose up -d --force-recreate "$service") &&
+        health "$service"
+}
+same_migrations() { /usr/local/sbin/jausi-release-migrations "$1" "$2"; }
+
+read -r -t 20 -n 120 header || fail "No release request"
+if [[ "$mode" == stage ]]; then
+    [[ "$header" =~ ^([0-9a-f]{40})\ ([0-9a-f]{64})$ ]] || fail "Invalid staging release"
+    digest=${BASH_REMATCH[2]}
+    cd "$stage"
+    free_kb=$(df --output=avail -k . | tail -n 1)
+    ((free_kb >= 2 * 1024 * 1024)) || fail "Staging needs at least 2 GB free disk"
+    # Conservative guard when starting an inactive staging stack on the small VPS.
+    if ! docker compose ps --status running --services | grep -Fxq staging-app; then
+        available_kb=$(awk '/^MemAvailable:/ {print $2}' /proc/meminfo)
+        ((available_kb >= 1400 * 1024)) || fail "Insufficient available RAM for staging"
+    fi
+    incoming=$(mktemp .incoming.XXXXXX)
+    trap 'rm -f -- "$incoming"' EXIT
+    timeout 180 head -c 209715201 > "$incoming"
+    size=$(stat -c %s "$incoming")
+    ((size > 0 && size <= 209715200)) || fail "Invalid artifact size"
+    [[ "$(checksum "$incoming")" == "$digest" ]] || fail "Artifact checksum mismatch"
+    # Force replacement of the staged candidate only, never production.
+    rm -f staged.release
+    if [[ -f app.jar ]]; then
+        docker compose up -d --wait --wait-timeout 60 postgres
+        JAUSI_DIRECTORY="$stage" /usr/local/sbin/jausi-backup || fail "Staging backup failed"
+    fi
+    chmod 0644 "$incoming"
+    mv -T -- "$incoming" app.jar
+    if ! start_app "$stage" staging-app; then
+        docker compose stop staging-app || true
+        fail "Staging failed; no promotable candidate"
+    fi
+    record staged.release "$header"
+    echo "Staged $header"
+    exit 0
+fi
+
+cd "$prod"
+if [[ "$header" =~ ^promote\ ([0-9a-f]{40})\ ([0-9a-f]{64})$ ]]; then
+    target="${BASH_REMATCH[1]} ${BASH_REMATCH[2]}"
+    valid_release "$stage/staged.release" "$stage/app.jar" || fail "No healthy staged candidate"
+    [[ "$(cat "$stage/staged.release")" == "$target" ]] || fail "Staged revision/checksum changed"
+    source_jar="$stage/app.jar"
+elif [[ "$header" =~ ^rollback\ ([0-9a-f]{40}|legacy)$ ]]; then
+    revision=${BASH_REMATCH[1]}
+    valid_release release.current app.jar || fail "No verified current release"
+    [[ "$(cut -d' ' -f1 release.current)" == "$revision" ]] || fail "Production revision changed"
+    valid_release release.previous app.jar.previous || fail "No verified previous release"
+    same_migrations app.jar app.jar.previous || fail "Rollback requires an approved schema recovery plan"
+    target=$(cat release.previous)
+    source_jar=app.jar.previous
+else
+    fail "Unsupported production release request"
+fi
+
+# Migrate an existing verified legacy deployment without claiming a commit SHA.
+if [[ ! -f release.current ]]; then
+    [[ -s app.jar.last-good && -s app.jar ]] &&
+        cmp -s app.jar app.jar.last-good || fail "Existing production artifact not verified"
+    health app || fail "Existing production unhealthy"
+    record release.current "legacy $(checksum app.jar)"
+fi
+valid_release release.current app.jar || fail "Production state requires manual recovery"
+current=$(cat release.current)
+if [[ "$current" == "$target" ]]; then
+    health app || fail "Production unhealthy"
+    echo "Already at $current"
+    exit 0
+fi
+# Check before touching either release; the new JAR is private to this operation.
+candidate=$(mktemp .candidate.XXXXXX)
+trap 'rm -f -- "$candidate"' EXIT
+cp -- "$source_jar" "$candidate"
+[[ "$(checksum "$candidate")" == "${target#* }" ]] || fail "Candidate checksum mismatch"
+compatible=false
+if same_migrations app.jar "$candidate"; then compatible=true; fi
+/usr/local/sbin/jausi-backup || fail "Production backup failed; nothing changed"
+atomic_copy app.jar app.jar.previous
+record release.previous "$current"
+# A failed or interrupted migration must not be mistaken for a healthy release.
+rm -f release.current
+atomic_copy "$candidate" app.jar
+if start_app "$prod" app; then
+    record release.current "$target"
+    atomic_copy app.jar app.jar.last-good
+    echo "Production: $target"
+    exit 0
+fi
+if [[ "$compatible" == true ]]; then
+    atomic_copy app.jar.previous app.jar
+    if start_app "$prod" app; then
+        record release.current "$current"
+        fail "Release failed; previous compatible artifact restored"
+    fi
+fi
+docker compose stop app || true
+fail "Production release failed; preserved previous JAR and backup. Manual schema review required, no database restoration performed."

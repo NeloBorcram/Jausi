@@ -41,7 +41,9 @@ Deine Daten liegen auf dem Server unseres Hosting-Anbieters netcup. Mit netcup b
 
 ## Wie lange speichern wir?
 
-Bis du dein Konto löschst. Dabei löschen wir sofort das Konto, deinen Vorrat, deine Rezepte und alle Sitzungen. Automatische Sicherungen gibt es derzeit keine; bei einem Serverausfall können Daten verloren gehen.
+Bis du dein Konto löschst. Dabei löschen wir sofort das Konto, deinen Vorrat, deine Rezepte und alle Sitzungen aus der laufenden Datenbank.
+
+Zum Schutz vor Datenverlust sichern wir die Produktionsdatenbank täglich und vor Release-Wechseln. Die Sicherungen enthalten keine Sitzungsdaten und bleiben auf demselben Server. Ältere Sicherungen werden nach einer erfolgreichen neuen Sicherung planmäßig nach sieben Tagen gelöscht. Bei einem Sicherungsfehler können ältere Sicherungen länger erhalten bleiben. Gelöschte Daten können deshalb vorübergehend noch in Sicherungen enthalten sein. Nach einer Wiederherstellung müssen zuvor gelöschte Konten erneut gelöscht werden.
 
 ## Deine Rechte
 

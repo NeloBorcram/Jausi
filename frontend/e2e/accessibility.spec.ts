@@ -1,12 +1,9 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import {
-  addIngredient,
-  openRegister,
-  register,
-  uniqueEmail,
-  useUp,
-} from "./helpers";
+import { addIngredient, register, uniqueEmail, useUp } from "./helpers";
+
+// Login and register: style-b-login.spec.ts, legal pages: legal-redesign.spec.ts, account:
+// account-page-redesign.spec.ts, avatar: avatar-preview.spec.ts.
 
 /** Scans the current page; only serious and critical violations fail the test. */
 async function scan(page: Page, name: string): Promise<void> {
@@ -25,19 +22,6 @@ async function scan(page: Page, name: string): Promise<void> {
   );
   expect(blocking.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
 }
-
-test("login and register pages have no serious accessibility violations (NFR-10)", async ({
-  page,
-}) => {
-  await page.goto("/login");
-  await expect(page.getByRole("heading", { name: "Anmelden" })).toBeVisible();
-  await scan(page, "login");
-  await openRegister(page);
-  await expect(
-    page.getByRole("heading", { name: "Konto anlegen" }),
-  ).toBeVisible();
-  await scan(page, "register");
-});
 
 test("app pages have no serious accessibility violations (NFR-10)", async ({
   page,

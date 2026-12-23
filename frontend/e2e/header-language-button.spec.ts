@@ -14,7 +14,8 @@ import {
 import en from "../src/i18n/locales/en.json" with { type: "json" };
 
 // #199 (UX rule D3): the language button "DE ▾" in the header, a disclosure button with a
-// list of both languages. Order: … offline badge · DE ▾ · avatar.
+// list of both languages, and the layout of the whole header at every width: logo · offline
+// badge · DE ▾ · avatar, one line, the logo at the same place on every page.
 
 type Box = { x: number; y: number; width: number; height: number };
 const fmt = (b: Box) =>
@@ -39,7 +40,7 @@ async function expectButtonFocused(page: Page) {
 }
 
 test.describe("name, menu and keyboard", () => {
-  test("button name, aria and menu entries", async ({ page }) => {
+  test("button name, aria, hit area and menu entries", async ({ page }) => {
     await page.goto("/login");
     const button = languageButton(page);
     await expect(button).toHaveAccessibleName(LANGUAGE_BUTTON.de);
@@ -49,6 +50,23 @@ test.describe("name, menu and keyboard", () => {
       0,
     );
     await expectClosed(page);
+
+    // The pill is smaller than its hit area of at least 44 x 44 px.
+    const b = (await button.boundingBox())!;
+    const hits = await button.evaluate(
+      (el, [x, y]) =>
+        [
+          [x, y - 21.5],
+          [x, y + 21.5],
+          [x - 21.5, y],
+          [x + 21.5, y],
+        ].map(([px, py]) => {
+          const hit = document.elementFromPoint(px, py);
+          return !!hit && (el === hit || el.contains(hit));
+        }),
+      [b.x + b.width / 2, b.y + b.height / 2],
+    );
+    expect(hits, `hit area around ${fmt(b)}`).toEqual([true, true, true, true]);
 
     await button.click();
     await expectOpen(page);
@@ -77,12 +95,16 @@ test.describe("name, menu and keyboard", () => {
     expect(menu.x + menu.width).toBeLessThanOrEqual(360);
   });
 
-  test("Enter, Space, Escape, click outside, second click; focus returns", async ({
+  test("Enter, Space, Escape, click outside, second click, not on hover; focus returns", async ({
     page,
   }) => {
     await page.goto("/login");
     const button = languageButton(page);
     const header = (await page.getByRole("banner").boundingBox())!.height;
+
+    await button.hover();
+    await page.waitForTimeout(400);
+    await expectClosed(page);
 
     // Tab reaches the button.
     let reached = false;
@@ -117,37 +139,9 @@ test.describe("name, menu and keyboard", () => {
     await page.getByRole("heading", { level: 1 }).click();
     await expectClosed(page);
   });
-
-  test("hovering does not open the menu", async ({ page }) => {
-    await page.goto("/login");
-    await languageButton(page).hover();
-    await page.waitForTimeout(400);
-    await expectClosed(page);
-  });
-
-  test("hit area is at least 44 x 44", async ({ page }) => {
-    await page.goto("/login");
-    const b = (await languageButton(page).boundingBox())!;
-    const cx = b.x + b.width / 2;
-    const cy = b.y + b.height / 2;
-    const hits = await languageButton(page).evaluate(
-      (el, [x, y]) =>
-        [
-          [x, y - 21.5],
-          [x, y + 21.5],
-          [x - 21.5, y],
-          [x + 21.5, y],
-        ].map(([px, py]) => {
-          const hit = document.elementFromPoint(px, py);
-          return !!hit && (el === hit || el.contains(hit));
-        }),
-      [cx, cy],
-    );
-    expect(hits, `hit area around ${fmt(b)}`).toEqual([true, true, true, true]);
-  });
 });
 
-test("choosing keeps form input, no reload, closes and focuses the button", async ({
+test("choosing changes texts and title, keeps form input, no reload, closes and focuses the button; back by keyboard", async ({
   page,
 }) => {
   await page.goto("/login");
@@ -161,6 +155,9 @@ test("choosing keeps form input, no reload, closes and focuses the button", asyn
   await (await languageOption(page, "English")).click();
 
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible();
+  await expect(page).toHaveTitle(/Sign in/);
   await expect(page.getByLabel("Email address")).toHaveValue(
     "eingabe@example.org",
   );
@@ -175,11 +172,26 @@ test("choosing keeps form input, no reload, closes and focuses the button", asyn
   await expectClosed(page);
   await expectButtonFocused(page);
 
-  await languageButton(page).click();
+  await page.keyboard.press("Enter");
   await expect(await languageOption(page, "English")).toHaveAttribute(
     "aria-current",
     "true",
   );
+  await (await languageOption(page, "Deutsch")).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("html")).toHaveAttribute("lang", "de");
+  await expect(page.getByRole("heading", { name: "Anmelden" })).toBeVisible();
+});
+
+test.describe("browser language English, no stored choice", () => {
+  test.use({ locale: "en-US" });
+
+  test("the app starts in English", async ({ page }) => {
+    await page.goto("/login");
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await expect(languageButton(page)).toHaveAccessibleName(LANGUAGE_BUTTON.en);
+    await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
+  });
 });
 
 test("choice stays after reload and after logout and login", async ({
@@ -207,30 +219,33 @@ test("choice stays after reload and after logout and login", async ({
   await expect(languageButton(page)).toHaveAccessibleName(LANGUAGE_BUTTON.en);
 });
 
-test("switching works offline when signed out", async ({ page, context }) => {
+test("switching works offline, signed out and signed in", async ({
+  page,
+  context,
+}) => {
+  const switchOffline = async () => {
+    await context.setOffline(true);
+    await expect(
+      page.getByRole("banner").locator(".offline-badge"),
+    ).toBeVisible();
+    await chooseLanguage(page, "English");
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await expect(languageButton(page)).toHaveAccessibleName(LANGUAGE_BUTTON.en);
+  };
   await page.goto("/login");
-  await context.setOffline(true);
-  await expect(
-    page.getByRole("banner").locator(".offline-badge"),
-  ).toBeVisible();
-  await chooseLanguage(page, "English");
-  await expect(page.locator("html")).toHaveAttribute("lang", "en");
-  await expect(languageButton(page)).toHaveAccessibleName(LANGUAGE_BUTTON.en);
-});
-
-test("switching works offline when signed in", async ({ page, context }) => {
+  await switchOffline();
+  await context.setOffline(false);
+  await chooseLanguage(page, "Deutsch");
   await register(page, uniqueEmail());
-  await context.setOffline(true);
-  await expect(
-    page.getByRole("banner").locator(".offline-badge"),
-  ).toBeVisible();
-  await chooseLanguage(page, "English");
-  await expect(page.locator("html")).toHaveAttribute("lang", "en");
-  await expect(languageButton(page)).toHaveAccessibleName(LANGUAGE_BUTTON.en);
+  await switchOffline();
 });
 
-// Layout matrix: header one line, same height on- and offline, nothing overlaps,
-// no sideways scroll, order badge · DE · avatar; signed out below 600 px logo left.
+// Layout matrix: header one line, of a fixed height, nothing in it moves between on- and
+// offline or overlaps, no sideways scroll, order logo · badge · DE · avatar; signed out below 600 px logo
+// left. The logo icon always shows, signed in the word mark "Jausi" from 400 px.
+// Login and register show only the logo, in a slimmer header.
+const headerHeight = (path: string) =>
+  path === "/login" || path === "/register" ? 49 : 61;
 const WIDTHS = [320, 344, 360, 390, 480, 768, 1280];
 
 async function layoutProblems(
@@ -247,7 +262,20 @@ async function layoutProblems(
   await page.goto(path);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   const banner = page.getByRole("banner");
+  // The link appears once the session is known.
+  if (path === "/privacy")
+    await expect(banner.getByRole("link", { name: "Anmelden" })).toBeVisible();
   const online = (await banner.boundingBox())!.height;
+  if (Math.round(online) !== headerHeight(path))
+    problems.push(`${where}: header height ${online}`);
+  if (!(await banner.locator(".brand img").isVisible()))
+    problems.push(`${where}: no logo icon`);
+  if (
+    signedIn &&
+    (await banner.locator(".brand-name").isVisible()) !== width >= 400
+  )
+    problems.push(`${where}: word mark only from 400 px`);
+  const places = new Map<string, Box>();
   for (const offline of [false, true]) {
     await context.setOffline(offline);
     const state = `${where} ${offline ? "offline" : "online"}`;
@@ -264,6 +292,12 @@ async function layoutProblems(
     if (signedIn)
       items.push(["avatar", (await accountMenuButton(page).boundingBox())!]);
     for (const [name, b] of items) {
+      const before = places.get(name);
+      if (!before) places.set(name, b);
+      else if (Math.abs(before.x - b.x) > 0.5 || Math.abs(before.y - b.y) > 0.5)
+        problems.push(`${state}: ${name} moves ${fmt(before)} -> ${fmt(b)}`);
+      if (signedIn && (b.width < 44 || b.height < 44))
+        problems.push(`${state}: ${name} ${fmt(b)} smaller than 44 x 44`);
       if (
         b.y < header.y - 0.5 ||
         b.y + b.height > header.y + header.height + 0.5
@@ -295,9 +329,12 @@ async function layoutProblems(
   return problems;
 }
 
-test("layout signed out on /login and /register", async ({ page, context }) => {
+test("layout signed out on /login, /register and /privacy", async ({
+  page,
+  context,
+}) => {
   const problems: string[] = [];
-  for (const path of ["/login", "/register"])
+  for (const path of ["/login", "/register", "/privacy"])
     for (const width of WIDTHS)
       problems.push(
         ...(await layoutProblems(page, context, path, width, false)),
@@ -305,17 +342,29 @@ test("layout signed out on /login and /register", async ({ page, context }) => {
   expect(problems).toEqual([]);
 });
 
-test("layout signed in on /pantry", async ({ page, context }) => {
+// A main page and a page with a back button: the button floats below the header.
+test("layout signed in on /pantry and /recipes/new, logo at the same place", async ({
+  page,
+  context,
+}) => {
+  test.setTimeout(60_000);
   await register(page, uniqueEmail());
+  const logo = page.getByRole("banner").locator(".brand img");
   const problems: string[] = [];
-  for (const width of WIDTHS)
+  for (const width of WIDTHS) {
     problems.push(
       ...(await layoutProblems(page, context, "/pantry", width, true)),
     );
+    const place = await logo.boundingBox();
+    problems.push(
+      ...(await layoutProblems(page, context, "/recipes/new", width, true)),
+    );
+    expect(await logo.boundingBox(), `${width}px: logo`).toEqual(place);
+  }
   expect(problems).toEqual([]);
 });
 
-test("axe: no violations, label-content-name-mismatch included", async ({
+test("axe: no violations with the list open, label-content-name-mismatch included", async ({
   page,
 }) => {
   const scan = async (where: string) => {
@@ -329,11 +378,9 @@ test("axe: no violations, label-content-name-mismatch included", async ({
     ).toEqual([]);
   };
   await page.goto("/login");
-  await scan("login closed");
   await languageButton(page).click();
   await scan("login open");
   await register(page, uniqueEmail());
-  await scan("pantry closed");
   await languageButton(page).click();
   await scan("pantry open");
 });

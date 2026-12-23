@@ -9,14 +9,20 @@ describe("alertText", () => {
     expect(alertText(undefined, "save")).toBeNull();
   });
 
-  it("names the action when a change could not be sent offline", () => {
-    expect(alertText({ kind: "offline" }, "save")).toBe(
-      "Nicht gespeichert – offline.",
-    );
-    expect(alertText({ kind: "offline" }, "delete")).toBe(
-      "Nicht gelöscht – offline.",
-    );
-  });
+  it.each([
+    ["save", "Nicht gespeichert – offline."],
+    ["add", "Nicht hinzugefügt – offline."],
+    ["delete", "Nicht gelöscht – offline."],
+    ["restore", "Nicht wiederhergestellt – offline."],
+    ["change", "Nicht geändert – offline."],
+    ["login", "Nicht angemeldet – offline."],
+    ["register", "Konto nicht angelegt – offline."],
+  ] as const)(
+    "names the action when a change could not be sent offline: %s",
+    (action, text) => {
+      expect(alertText({ kind: "offline" }, action)).toBe(text);
+    },
+  );
 
   it("says nothing for an offline load, the badge says it", () => {
     expect(alertText({ kind: "offline" })).toBeNull();

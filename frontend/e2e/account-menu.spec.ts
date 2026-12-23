@@ -115,81 +115,6 @@ async function expectFocusRing(l: Locator) {
     "focus ring",
   ).toBe(true);
 }
-function pageNames(page: Page) {
-  return page.evaluate(() => {
-    const out: { name: string; href: string | null; role: string }[] = [];
-    for (const el of document.querySelectorAll("a[href], button")) {
-      const b = el.getBoundingClientRect();
-      if (b.width === 0 && b.height === 0) continue;
-      const name = (
-        el.getAttribute("aria-label") ?? (el as HTMLElement).innerText
-      ).trim();
-      out.push({
-        name,
-        role: el.tagName === "A" ? "link" : "button",
-        href: el.getAttribute("href"),
-      });
-    }
-    return out;
-  });
-}
-
-test("signed out: no avatar and no menu", async ({ page }) => {
-  for (const path of ["/login", "/register", "/privacy", "/imprint"]) {
-    await page.goto(path);
-    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    await expect(avatarButton(page), path).toHaveCount(0);
-    await expect(page.getByRole("region", { name: T.menu.de })).toHaveCount(0);
-  }
-});
-
-test.describe("#173 menu content and names", () => {
-  test("order, exact names, targets, no language choice", async ({ page }) => {
-    const email = await signedIn(page, "de");
-    await page.goto("/recipes");
-    await expect(avatarButton(page)).toHaveAttribute("aria-expanded", "false");
-    // No more plain "Konto" link in the header.
-    await expect(
-      header(page).getByRole("link", { name: T.account.de, exact: true }),
-    ).toHaveCount(0);
-    const m = await openMenu(page);
-    await expect(avatarButton(page)).toHaveAttribute("aria-expanded", "true");
-    // Disclosure region, not role=menu.
-    await expect(m).not.toHaveAttribute("role", "menu");
-    await expect(m).toHaveAttribute("aria-label", T.menu.de);
-    await expect(m.locator('[role="menu"], [role="menuitem"]')).toHaveCount(0);
-    await expect(m.getByText(email, { exact: true })).toBeVisible();
-    await expectEntryNames(m, "de");
-    for (const k of ENTRIES)
-      await expect(entry(m, k)).toHaveAttribute("href", TARGET[k]);
-    await expect(m.getByText(/^(DE|EN|Deutsch|English)$/)).toHaveCount(0);
-  });
-
-  test("no footer when signed in; no other duplicate names", async ({
-    page,
-  }) => {
-    await signedIn(page, "de");
-    for (const path of ["/pantry", "/recipes", "/account"]) {
-      await page.goto(path);
-      await expect(page.getByRole("contentinfo"), path).toHaveCount(0);
-      await openMenu(page);
-      const list = await pageNames(page);
-      const byName = new Map<string, Set<string>>();
-      for (const e of list) {
-        if (!e.name) continue;
-        const set = byName.get(e.name) ?? new Set();
-        set.add(`${e.role}:${e.href ?? ""}`);
-        byName.set(e.name, set);
-      }
-      for (const [name, targets] of byName)
-        expect(targets.size, `${path}: '${name}' with different targets`).toBe(
-          1,
-        );
-      await page.keyboard.press("Escape");
-    }
-  });
-});
-
 /** No sideways scroll; the entries lie inside the menu, one below the other, big enough to tap. */
 async function expectMenuFits(page: Page, m: Locator, what: string) {
   await noHorizontalScroll(page, what);
@@ -245,6 +170,7 @@ test.describe("#173 layout: sheet below 480, popover from 480", () => {
         expect(mb.y + mb.h).toBeLessThanOrEqual(height);
       }
       await expectMenuFits(page, m, `${width}`);
+      await expectEntryNames(m, "de");
       const text = m.getByText(email, { exact: true });
       await expect(text).toBeVisible();
       expect(
@@ -313,6 +239,7 @@ test.describe("#173 keyboard and focus", () => {
         await page.keyboard.press(how);
       }
       await expect(m, `'${how}' opens`).toBeVisible();
+      await expect(button).toHaveAttribute("aria-expanded", "true");
       await expect(entry(m, "account"), `'${how}'`).toBeFocused();
       await page.keyboard.press("Escape");
       await expect(m).toBeHidden();

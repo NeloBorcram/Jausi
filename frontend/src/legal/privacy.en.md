@@ -41,7 +41,9 @@ Your data is stored on the server of our hosting provider netcup. We have a data
 
 ## How long do we store it?
 
-Until you delete your account. We then immediately delete the account, your pantry, your recipes and all sessions. There are currently no automatic backups; data may be lost if the server fails.
+Until you delete your account. We then immediately delete the account, your pantry, your recipes and all sessions from the active database.
+
+To protect against data loss, we back up the production database daily and before release changes. Backups exclude session data and remain on the same server. Older backups are routinely deleted after seven days following a successful new backup. If a backup fails, older backups may be retained longer. Deleted data may therefore remain in backups temporarily. Previously deleted accounts must be deleted again after a restore.
 
 ## Your rights
 

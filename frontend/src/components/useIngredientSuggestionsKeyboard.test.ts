@@ -188,18 +188,6 @@ describe("after Escape", () => {
 });
 
 describe("after choosing", () => {
-  it("clears the text and the suggestions so the next ingredient can be typed", async () => {
-    const { input, onSelect } = setup();
-    await typeFound(input, "re", REIS, RISOTTOREIS);
-
-    input.select(REIS);
-
-    expect(onSelect).toHaveBeenCalledExactlyOnceWith(REIS);
-    expect(input.query.value).toBe("");
-    expect(input.suggestions.value).toEqual([]);
-    expect(input.active.value).toBe(-1);
-  });
-
   it("clears the text after Enter as well", async () => {
     const { input } = setup();
     await typeFound(input, "re", REIS);

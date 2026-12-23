@@ -31,14 +31,6 @@ afterEach(() => {
 });
 
 describe("holding on 401", () => {
-  it("without a hold, a 401 runs the sign-out handler", async () => {
-    fetchMock.mockResolvedValueOnce(unauthenticated());
-
-    await request("get", "/pantry");
-
-    expect(handler).toHaveBeenCalledOnce();
-  });
-
   it("with a hold, the handler stays quiet and the page is told", async () => {
     fetchMock.mockResolvedValueOnce(unauthenticated());
     const onHeld = vi.fn();

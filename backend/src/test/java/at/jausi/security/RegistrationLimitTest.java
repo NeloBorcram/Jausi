@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import at.jausi.support.ApiClient;
 import at.jausi.support.ApiResponse;
 import at.jausi.support.ApiTest;
+import at.jausi.support.ControlledClock;
 import at.jausi.support.MutableClock;
 import java.time.Duration;
 import java.util.ArrayList;
@@ -18,12 +19,9 @@ import java.util.concurrent.Future;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.test.web.server.LocalServerPort;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Primary;
+import org.springframework.context.annotation.Import;
 import org.springframework.test.context.TestPropertySource;
-import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Registrierung begrenzen (issue #183): POST /api/account is limited per client address (5 within
@@ -31,22 +29,13 @@ import tools.jackson.databind.json.JsonMapper;
  * test starts in a fresh window, so registrations of earlier tests do not count.
  */
 @ApiTest
+@Import(ControlledClock.class)
 @TestPropertySource(
         properties = {"jausi.registration-limit.per-client=5", "jausi.registration-limit.total=50"})
 class RegistrationLimitTest {
     private static final Duration WINDOW = Duration.ofMinutes(15);
     private static final int PER_CLIENT = 5;
     private static final int TOTAL = 50;
-    private static final JsonMapper JSON = JsonMapper.builder().build();
-
-    @TestConfiguration
-    static class ControlledTime {
-        @Bean
-        @Primary
-        MutableClock testClock() {
-            return new MutableClock();
-        }
-    }
 
     @LocalServerPort int port;
     @Autowired MutableClock clock;

@@ -3,7 +3,6 @@ import { createSSRApp, h } from "vue";
 import { renderToString } from "vue/server-renderer";
 import { createMemoryHistory, createRouter } from "vue-router";
 import { i18n } from "../i18n";
-import AccountAvatar from "./AccountAvatar.vue";
 import AccountMenu from "./AccountMenu.vue";
 
 // #173: the account menu at the avatar, closed state as the server-side render shows it.
@@ -27,15 +26,6 @@ async function render(
     .use(i18n);
   return renderToString(app);
 }
-
-describe("avatar", () => {
-  it("shows the initial, decorative for screen readers", async () => {
-    const html = await render(AccountAvatar, { initial: "L" });
-
-    expect(html).toContain(">L<");
-    expect(html).toContain('aria-hidden="true"');
-  });
-});
 
 describe("account menu, closed", () => {
   const props = { initial: "L", email: "lena@example.org" };

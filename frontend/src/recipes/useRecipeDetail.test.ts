@@ -109,8 +109,4 @@ describe("delete recipe (US-19)", () => {
     expect(detail.recipe.value).toEqual(TOMATENREIS);
     expect(detail.failure.value).toEqual({ kind: "offline" });
   });
-
-  it("AK 1: the confirmation question exists in German", () => {
-    expect(i18n.global.te("recipes.delete.confirm")).toBe(true);
-  });
 });

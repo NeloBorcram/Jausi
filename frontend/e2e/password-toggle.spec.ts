@@ -11,7 +11,7 @@ const toggle = (page: Page) =>
   page.getByRole("button", { name: /^Passwort (anzeigen|verbergen)$/ });
 
 for (const path of PATHS) {
-  test(`${path}: hidden by default, click shows and hides, value and autocomplete stay`, async ({
+  test(`${path}: hidden by default, click, Enter and Space show and hide, value and autocomplete stay`, async ({
     page,
   }) => {
     await page.goto(path);
@@ -37,19 +37,16 @@ for (const path of PATHS) {
     await expect(field(page)).toHaveAttribute("type", "password");
     await expect(field(page)).toHaveValue(PASSWORD);
     await expect(toggle(page)).toHaveAccessibleName("Passwort anzeigen");
+
+    await toggle(page).focus();
+    await page.keyboard.press("Enter");
+    await expect(field(page)).toHaveAttribute("type", "text");
+    await expect(toggle(page)).toBeFocused();
+    await page.keyboard.press("Space");
+    await expect(field(page)).toHaveAttribute("type", "password");
+    await expect(toggle(page)).toBeFocused();
   });
 }
-
-test("Enter and Space on the focused toggle switch it", async ({ page }) => {
-  await page.goto("/login");
-  await toggle(page).focus();
-  await page.keyboard.press("Enter");
-  await expect(field(page)).toHaveAttribute("type", "text");
-  await expect(toggle(page)).toBeFocused();
-  await page.keyboard.press("Space");
-  await expect(field(page)).toHaveAttribute("type", "password");
-  await expect(toggle(page)).toBeFocused();
-});
 
 test("at 320 and 360 px the toggle is a 44 px target inside the field, clear of the text", async ({
   page,

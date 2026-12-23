@@ -65,10 +65,24 @@ async function expectLayout(page: Page, what: string) {
   });
 }
 
-test("layout at 320, 360 and 1280 px and with 200 % text", async ({ page }) => {
+test("the chosen tile has a tick; layout at 320, 360 and 1280 px and with 200 % text", async ({
+  page,
+}) => {
   await open(page);
   const [name, saying] = AVATAR_CHOICES[6].de; // longest saying
   await pickWithMouse(page, name);
+  // The chosen tile has a tick, not only another colour.
+  const hasTick = (figure: string) =>
+    avatarRadio(page, figure).evaluate((el) => {
+      const tile = document.querySelector(`label[for="${el.id}"]`) ?? el;
+      const tick = getComputedStyle(tile, "::after").content;
+      return (
+        (tick !== "none" && tick !== "normal") ||
+        tile.querySelector("svg, .tick, .check") !== null
+      );
+    });
+  expect(await hasTick(name), "chosen").toBe(true);
+  expect(await hasTick("Apfi"), "not chosen").toBe(false);
   for (const width of [360, 1280, 320]) {
     await page.setViewportSize({ width, height: 900 });
     await expectLayout(page, `${width}`);
@@ -155,22 +169,4 @@ test("nothing moves at 320 px: choosing in both languages, offline, error; all t
   await applyButton(page).click();
   await expect(page.getByRole("alert")).toHaveText(AVATAR_UI.de.failed);
   expect(await measure("de"), "error").toEqual(reference);
-});
-
-test("the chosen tile has a tick, not only another colour", async ({
-  page,
-}) => {
-  await open(page);
-  await pickWithMouse(page, "Käsi");
-  const hasTick = (name: string) =>
-    avatarRadio(page, name).evaluate((el) => {
-      const tile = document.querySelector(`label[for="${el.id}"]`) ?? el;
-      const tick = getComputedStyle(tile, "::after").content;
-      return (
-        (tick !== "none" && tick !== "normal") ||
-        tile.querySelector("svg, .tick, .check") !== null
-      );
-    });
-  expect(await hasTick("Käsi"), "chosen").toBe(true);
-  expect(await hasTick("Apfi"), "not chosen").toBe(false);
 });

@@ -114,7 +114,13 @@
         group: root
         mode: '0755'
 
+    - name: Check for installed staging release configuration
+      ansible.builtin.stat:
+        path: "{{ jausi_directory }}/compose.staging-proxy.yml"
+      register: staging_release_installed
+
     - name: Restrict the deployment key to Jausi's release script
+      when: not staging_release_installed.stat.exists
       ansible.builtin.copy:
         dest: /home/jausi-deploy/.ssh/authorized_keys
         owner: root
@@ -123,7 +129,16 @@
         content: |
           restrict,command="sudo -n /usr/local/sbin/jausi-deploy" {{ jausi_deploy_public_key }}
 
-    - name: Install the release, backup and restore scripts
+    - name: Install the legacy release script
+      ansible.builtin.copy:
+        src: deploy.sh
+        dest: /usr/local/sbin/jausi-deploy
+        owner: root
+        group: root
+        mode: '0755'
+
+    - name: Install the backup and restore scripts
+      tags: [backups]
       ansible.builtin.copy:
         src: "{{ item }}.sh"
         dest: "/usr/local/sbin/jausi-{{ item }}"
@@ -133,9 +148,9 @@
       loop:
         - backup
         - restore
-        - deploy
 
     - name: Allow the deployment account to run only the release script without arguments
+      when: not staging_release_installed.stat.exists
       ansible.builtin.copy:
         dest: /etc/sudoers.d/jausi-deploy
         owner: root
@@ -188,6 +203,7 @@
       no_log: true
 
     - name: Install the backup service
+      tags: [backups]
       ansible.builtin.copy:
         dest: /etc/systemd/system/jausi-backup.service
         owner: root
@@ -205,6 +221,7 @@
           Nice=10
 
     - name: Install the nightly backup timer
+      tags: [backups]
       ansible.builtin.copy:
         dest: /etc/systemd/system/jausi-backup.timer
         owner: root
@@ -222,6 +239,7 @@
           WantedBy=timers.target
 
     - name: Enable the nightly backup
+      tags: [backups]
       ansible.builtin.systemd_service:
         name: jausi-backup.timer
         enabled: true

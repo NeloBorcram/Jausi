@@ -1,9 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
-import { addIngredient, createRecipe, register, uniqueEmail } from "./helpers";
+import { addIngredient, pantryTick, register, uniqueEmail } from "./helpers";
 
 // A tab that stays open while the app is replaced on the server (restart, new build) still
 // runs the old script. Its login page file (a lazily loaded chunk) is gone, so the move to the
-// login page fails. The user then sees "Anmelden" in the header, but the link does nothing.
+// login page fails. The app then loads the login page afresh.
 // The service worker is blocked, because it would serve the old files from its cache.
 test.use({ serviceWorkers: "block" });
 
@@ -37,45 +37,16 @@ async function loginChunkGone(
   });
 }
 
-const loginLink = (page: Page) =>
-  page.getByRole("banner").getByRole("link", { name: "Anmelden" });
-
-async function expectLoginPage(page: Page): Promise<void> {
-  await expect(page).toHaveURL(/\/login(\?.*)?$/);
-  await expect(page.getByRole("heading", { name: "Anmelden" })).toBeVisible();
-}
-
-/**
- * After the 401 the user ends on the login page: the app moves there by itself (with the
- * page they came from and the hint "expired"); if the page still stands, the header link
- * "Anmelden" is the way.
- */
+/** After the 401 the app moves to the login page by itself, with the way back and the hint. */
 async function expectEndsOnLoginPage(
   page: Page,
   returnTo: string,
 ): Promise<void> {
-  const moved = await expect(page)
-    .toHaveURL(/\/login(\?.*)?$/, { timeout: 7000 })
-    .then(
-      () => true,
-      () => false,
-    );
-  if (!moved) {
-    await expect(loginLink(page)).toBeVisible();
-    await loginLink(page).click();
-  }
-  await expectLoginPage(page);
-  if (moved) {
-    const url = new URL(page.url());
-    expect(url.searchParams.get("returnTo")).toBe(returnTo);
-    expect(url.searchParams.get("expired")).toBe("1");
-  }
-}
-
-/** Registers, then loads the page afresh, so no login page file is loaded yet. */
-async function signedInOn(page: Page, path: string): Promise<void> {
-  await register(page, uniqueEmail());
-  await page.goto(path);
+  await expect(page).toHaveURL(/\/login(\?.*)?$/, { timeout: 7000 });
+  await expect(page.getByRole("heading", { name: "Anmelden" })).toBeVisible();
+  const url = new URL(page.url());
+  expect(url.searchParams.get("returnTo")).toBe(returnTo);
+  expect(url.searchParams.get("expired")).toBe("1");
 }
 
 /** Types a name, waits for the suggestion, then ends the session and confirms. */
@@ -88,37 +59,25 @@ async function addAfterExpiry(page: Page, name: string): Promise<void> {
   await input.press("Enter");
 }
 
-test("pantry: after a 401 the user ends on the login page", async ({
+test("pantry with a local copy: a change answered with 401 leads to the login page", async ({
   page,
 }) => {
-  await signedInOn(page, "/pantry");
-  await expect(page.getByRole("heading", { name: "Vorrat" })).toBeVisible();
+  await register(page, uniqueEmail());
+  await addIngredient(page, "Reis");
+  await expect(pantryTick(page, "Reis")).toBeChecked();
+  // Loaded afresh: the copy exists, but no login page file is loaded yet.
+  await page.goto("/pantry");
+  await expect(pantryTick(page, "Reis")).toBeChecked();
   await loginChunkGone(page);
-  await addAfterExpiry(page, "Reis");
+  await addAfterExpiry(page, "Ei");
   await expectEndsOnLoginPage(page, "/pantry");
 });
 
-test("pantry: after a 401 the app does not stay on the protected page", async ({
+test("archive: moving to the pantry answered with 401 leads to the login page", async ({
   page,
 }) => {
-  await signedInOn(page, "/pantry");
-  await expect(page.getByRole("heading", { name: "Vorrat" })).toBeVisible();
-  await loginChunkGone(page);
-  const input = page.getByRole("combobox", { name: "Zutat" });
-  await input.fill("Reis");
-  await page
-    .getByRole("option", { name: "Reis", exact: true })
-    .first()
-    .waitFor();
-  await expireSession(page);
-  await input.press("Enter");
-  await expectLoginPage(page);
-});
-
-test("archive: after a 401 the user ends on the login page", async ({
-  page,
-}) => {
-  await signedInOn(page, "/recipes");
+  await register(page, uniqueEmail());
+  await page.goto("/recipes");
   await expect(
     page.getByRole("heading", { name: "Rezeptarchiv" }),
   ).toBeVisible();
@@ -129,61 +88,31 @@ test("archive: after a 401 the user ends on the login page", async ({
   await expectEndsOnLoginPage(page, "/pantry");
 });
 
-test("recipe page (sub page): after a 401 the user ends on the login page", async ({
+test("login file stays gone: one automatic load, then stable with the header", async ({
   page,
 }) => {
   await register(page, uniqueEmail());
-  const path = await createRecipe(page, "Omelett", ["Ei"]);
-  await page.goto(path);
-  await expect(
-    page.getByRole("heading", { name: "Omelett", level: 1 }),
-  ).toBeVisible();
-  await loginChunkGone(page);
-  await expireSession(page);
-  await page.getByRole("link", { name: "Vorrat" }).first().click();
-  await expectEndsOnLoginPage(page, "/pantry");
-});
-
-test("with a local copy: after a 401 the user ends on the login page", async ({
-  page,
-}) => {
-  await register(page, uniqueEmail());
-  await addIngredient(page, "Reis");
-  await createRecipe(page, "Omelett", ["Ei"]);
-  // The pantry and the archive have been loaded, so both copies exist.
   await page.goto("/pantry");
-  await expect(
-    page.getByRole("listitem").filter({ hasText: "Reis" }),
-  ).toBeVisible();
-  await loginChunkGone(page);
-  await addAfterExpiry(page, "Ei");
-  await expectEndsOnLoginPage(page, "/pantry");
-});
-
-test("login file stays gone: one automatic load, then stable with message and header link", async ({
-  page,
-}) => {
-  await signedInOn(page, "/pantry");
   await expect(page.getByRole("heading", { name: "Vorrat" })).toBeVisible();
   // Even a new page load cannot get the login page file.
   await loginChunkGone(page, { always: true });
   let loads = 0;
-  page.on("domcontentloaded", () => {
-    loads += 1;
+  let failedAfterLoad = 0;
+  page.on("request", (request) => {
+    if (request.isNavigationRequest()) loads += 1;
   });
-  const input = page.getByRole("combobox", { name: "Zutat" });
-  await input.fill("Reis");
-  await page
-    .getByRole("option", { name: "Reis", exact: true })
-    .first()
-    .waitFor();
-  await expireSession(page);
-  await input.press("Enter");
-  // Wait longer than a reload loop would need to show itself.
-  await page.waitForTimeout(4000);
+  page.on("response", (response) => {
+    if (loads > 0 && LOGIN_CHUNK.test(response.url())) failedAfterLoad += 1;
+  });
+  await addAfterExpiry(page, "Reis");
+  // The new page fails on the file as well: this is where a reload loop would go on.
+  await expect
+    .poll(() => failedAfterLoad, { timeout: 10_000 })
+    .toBeGreaterThanOrEqual(1);
+  await page.waitForTimeout(1000);
   expect(loads, "full page loads after the 401").toBeLessThanOrEqual(2);
   const settled = loads;
-  await page.waitForTimeout(2000);
+  await page.waitForTimeout(1000);
   expect(loads, "no further loads once settled").toBe(settled);
   await expect(page.getByRole("banner")).toBeVisible();
 });

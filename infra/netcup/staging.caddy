@@ -1,0 +1,13 @@
+app-staging.jausi.at {
+    @protected not path /actuator/health
+    basic_auth @protected {
+        {$STAGING_HTTP_USER} {$STAGING_HTTP_PASSWORD_HASH}
+    }
+    reverse_proxy staging-app:8080 {
+        header_up -Authorization
+        header_up -Forwarded
+        header_up -X-Forwarded-Port
+        header_up -X-Forwarded-Prefix
+        header_up -X-Forwarded-Ssl
+    }
+}

@@ -12,7 +12,7 @@ Jausi ist ein nichtkommerzielles Studienprojekt zur Verwaltung von Vorräten und
 
 ## Geltungsbereich
 
-Dieses Impressum gilt für die Website jausi.at und die Webanwendung app.jausi.at.
+Dieses Impressum gilt für die Website jausi.at, die Webanwendung app.jausi.at und die zugangsgeschützte Testumgebung app-staging.jausi.at.
 
 ## Datenschutz
 

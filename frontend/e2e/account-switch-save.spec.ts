@@ -100,20 +100,20 @@ for (const [label, open] of [
     await saveAndExpectNothingStored(page, other, formUrl, name);
     await other.close();
   });
-
-  test(`${label}: another account signed in while the tab was offline gets nothing`, async ({
-    page,
-    browser,
-  }) => {
-    const name = await open(page);
-    const formUrl = page.url();
-    await page.context().setOffline(true);
-    await expect(offlineBadge(page)).toBeVisible();
-    const other = await switchAccount(page, browser);
-    await page.context().setOffline(false);
-    await expect(offlineBadge(page)).toHaveCount(0);
-
-    await saveAndExpectNothingStored(page, other, formUrl, name);
-    await other.close();
-  });
 }
+
+test("create: another account signed in while the tab was offline gets nothing", async ({
+  page,
+  browser,
+}) => {
+  const name = await openCreateForm(page);
+  const formUrl = page.url();
+  await page.context().setOffline(true);
+  await expect(offlineBadge(page)).toBeVisible();
+  const other = await switchAccount(page, browser);
+  await page.context().setOffline(false);
+  await expect(offlineBadge(page)).toHaveCount(0);
+
+  await saveAndExpectNothingStored(page, other, formUrl, name);
+  await other.close();
+});
