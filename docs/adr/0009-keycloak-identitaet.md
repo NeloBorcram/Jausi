@@ -53,6 +53,10 @@ Diese Prüfliste bereitet den Wechsel vor; sie ist keine Freigabe zur Installati
 - **Sicherung:** Fachliche und Identity-Datenbanken getrennt sichern, verschlüsselt außerhalb des VPS aufbewahren und gemeinsam konsistent in isolierter Umgebung zurücksichern. Rückweg ohne Verlust neu verknüpfter Konten nachweisen.
 - **Cutover:** [Abnahmeliste](../team/identity.md#abnahme-vor-produktivbetrieb) und offene Grenzen abarbeiten. Kontolöschung, globale Sitzungswiderrufe, E-Mail-Wechsel und Migration müssen funktionieren. Erst nach Freigabe `SPRING_PROFILES_ACTIVE=identity` und die produktiven OIDC-Werte in `app.env` setzen. Feature Flags ändern keine Kontobindung und ersetzen keinen Rückweg.
 
+Die vorbereiteten Produktionsdateien liegen unter `infra/identity/`. Nach Review eine eigene root-Datei `/opt/jausi-production-identity/.env` mit Modus 600 aus `production.env.example` erstellen. `bootstrap-production.sh --prepare-only` prüft getrennte Zugangsdaten und installiert ausschließlich Konfigurationsdateien. Es startet keine Container und ändert weder Caddy noch die App.
+
+Für eine spätere Freigabe den getrennten Edge `jausi-production-edge` und den Identity-Stack bereitstellen. Die zusätzliche Caddy-Compose-Datei muss mit der bestehenden Staging-Proxy-Datei geladen werden. Caddy kann dafür eine Neuerstellung benötigen; ein eigenes Wartungsfenster und Rückrollverfahren vorab festlegen. Google bleibt beim Realm-Import entfernt und wird separat mit produktiven Zugangsdaten eingerichtet.
+
 Ein JAR-Rollback setzt weder Identity-Daten noch Konfiguration zurück. Nach einer Kontomigration ist der alte lokale Passwort-Hash nicht mehr vorhanden. Abschalten der externen Anmeldung wäre dann kein sicherer Rückweg. Der manuelle Release-Workflow bleibt von der Identity-Umschaltung getrennt.
 
 ## Bestätigung
