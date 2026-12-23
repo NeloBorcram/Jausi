@@ -1,4 +1,4 @@
-name: Promote or roll back Jausi production
+name: Production - Promote / Rollback
 on:
   workflow_dispatch:
     inputs:

@@ -112,13 +112,13 @@ az deployment sub what-if --location germanywestcentral --template-file infra/ap
 az deployment sub create --location germanywestcentral --template-file infra/app/bootstrap.bicep
 ```
 
-**Ablauf:** Den ersten Build einmalig manuell als JAR auf die Azure-Dummy-App laden. Danach prüft `App CI` Pull Requests. `Azure app release` verteilt nur erfolgreiche [Release-Tests](team/github-workflow.md#release-test) von `main`: dasselbe JAR nach Staging, Health-Prüfung, geschützte Freigabe, Produktion. Eine Release-Sperre verhindert Überlappungen; kein Slot-Tausch.
+**Ablauf:** Erstes JAR manuell laden. **Azure Release (Legacy)** übernimmt erfolgreiche manuelle [Release-Tests](team/github-workflow.md#release-test) von `main` nur bei aktiver Azure-Freigabe und deaktiviertem netcup-Staging. Gleiches JAR, Health-Prüfung, geschützte Freigabe, Produktion. Kein Slot-Tausch.
 
 **Vor Aktivierung:**
 
 1. GitHub-Umgebungen `staging` und `production` auf `main` beschränken und Produktionsreviewer setzen.
 2. Die Variablen `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `AZURE_RESOURCE_GROUP`, `AZURE_APP_NAME` und `APP_URL` aus den Bicep-Ausgaben setzen. Secrets braucht OIDC nicht.
-3. Erst dann die Repository-Variable `APP_RELEASE_ENABLED=true` setzen.
+3. Nur bei einem beschlossenen Wechsel zu Azure und deaktiviertem netcup-Staging `APP_RELEASE_ENABLED=true` setzen.
 
 Schritte 1 und 2 erledigt nach dem Hosting-Deployment `scripts/configure-release.ps1 -DeploymentName <Name-des-Ressourcengruppen-Deployments> -ReviewerIds <numerische-GitHub-ID>` (braucht Repository-Adminrechte).
 

@@ -42,7 +42,7 @@ Umgebungsabhängige Feature Flags können eine Nutzung in der Produktion deaktiv
 
 ## Bestätigung
 
-Geplant: getrennte Konten und Datenbestände, Release-Prüfsummen, verweigerte ungetestete Promotion, fehlschlagende Migration, kompatibler Rollback und Neustart. Vor produktiver Nutzung Ressourcen, DNS, TLS, Zugriffsschutz und Teamfreigabe prüfen.
+Die technischen Prüfungen, Ergebnisse und noch offenen Punkte stehen im [Betriebsablauf](../team/staging-release.md#abnahme-vor-freigabe). Teamfreigabe unter [T20](../team/teamfragen.md#offen) erforderlich.
 
 ## Erneute Prüfung und Referenzen
 

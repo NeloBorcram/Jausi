@@ -28,7 +28,7 @@ Jausi soll unter app.jausi.at mit eigener Datenbank erreichbar sein. Anmeldung u
 
 ## Entscheidung und Begründung
 
-Manuel wählt netcup für den Entwurf. Vorgeschlagen ist eine eigenständige Instanz mit Spring Boot, PostgreSQL und Caddy. Der manuelle GitHub-Workflow übernimmt das geprüfte Artefakt aus App CI. Diese Ergänzung berührt die für Azure festgehaltene Variante in [ADR-0004](0004-ausfuehrbare-basis.md) und die Render-Demo nicht.
+Manuel wählt netcup für den Entwurf. Vorgeschlagen ist eine eigenständige Instanz mit Spring Boot, PostgreSQL und Caddy. Der manuelle Produktions-Workflow übernimmt das geprüfte Artefakt aus der App-CI (siehe [ADR-0010](0010-staging-promotion.md)). Diese Ergänzung berührt die für Azure festgehaltene Variante in [ADR-0004](0004-ausfuehrbare-basis.md) und die Render-Demo nicht.
 
 ## Folgen
 
@@ -36,7 +36,7 @@ Ein VPS ist ein gemeinsamer Ausfallpunkt. Updates, externe Sicherungen und Rück
 
 ## Bestätigung
 
-Die Instanz läuft seit 22.12.2026; Deployment und HTTPS-Aufruf waren erfolgreich. Offen sind Anmeldung, Persistenztest nach Neustart und Rücksicherung in eine separate Datenbank sowie die Teamfreigabe (T18). Die Einrichtung ist in [netcup-vps.md](../team/netcup-vps.md) beschrieben.
+Die Instanz läuft seit 22.12.2026; Deployment und HTTPS-Aufruf waren erfolgreich. Zur Rücksicherung und Abnahme siehe [Staging und Release-Promotion](../team/staging-release.md#abnahme-vor-freigabe); die Teamfreigabe (T18) bleibt offen. Die Einrichtung ist in [netcup-vps.md](../team/netcup-vps.md) beschrieben.
 
 ## Erneute Prüfung und Referenzen
 
