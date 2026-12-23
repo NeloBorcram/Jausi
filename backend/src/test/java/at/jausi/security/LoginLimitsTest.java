@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import at.jausi.support.ApiClient;
 import at.jausi.support.ApiResponse;
 import at.jausi.support.ApiTest;
+import at.jausi.support.ControlledClock;
 import at.jausi.support.MutableClock;
 import at.jausi.support.TestAccount;
 import java.time.Duration;
@@ -18,28 +19,16 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.test.web.server.LocalServerPort;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Primary;
-import tools.jackson.databind.json.JsonMapper;
+import org.springframework.context.annotation.Import;
 
 /**
  * Issue #34, second round: a limit per e-mail across all client addresses (the address header can
  * be forged), concurrent attempts, and over-long e-mail addresses at login.
  */
 @ApiTest
+@Import(ControlledClock.class)
 class LoginLimitsTest {
-    private static final JsonMapper JSON = JsonMapper.builder().build();
-
-    @TestConfiguration
-    static class ControlledTime {
-        @Bean
-        @Primary
-        MutableClock testClock() {
-            return new MutableClock();
-        }
-    }
 
     @LocalServerPort int port;
     @Autowired MutableClock clock;

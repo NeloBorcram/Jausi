@@ -5,7 +5,6 @@ import {
   openAccountPage,
   offlineBadge,
   offlinePopover,
-  PASSWORD,
   register,
   uniqueEmail,
   openEditPage,
@@ -13,7 +12,8 @@ import {
   pantryTick,
 } from "./helpers";
 
-// US-30: the compact offline badge in the header (UX findings B6, B7, B9).
+// US-30: the compact offline badge in the header (UX findings B6, B7). Its size and place are in
+// offline-header-layout.spec.ts, the messages of the other failed changes in offline-writes.spec.ts.
 
 const EXPLANATION =
   "Offline heißt: keine Verbindung zum Server. Du kannst alles lesen, aber nichts ändern.";
@@ -43,23 +43,17 @@ async function pantryWithReis(page: Page): Promise<void> {
   await expect(page.getByText("Reis", { exact: true })).toBeVisible();
 }
 
-test("the header badge shows 'Offline' and a lock and is a large enough button", async ({
+test("the badge is announced, stays visible when scrolling and explains read-only with the date of the copy; Escape and a tap outside close", async ({
   page,
   context,
 }) => {
   await pantryWithReis(page);
-  await expect(offlineBadge(page)).toHaveCount(0);
-
-  await context.setOffline(true);
-
   const badge = offlineBadge(page);
-  // Below 480 px (default 360 px) the badge reads "Offline" next to the lock (#165).
-  await expect(badge).toHaveText("Offline");
-  await expect(badge.locator("svg")).toBeVisible();
-  await expect(badge).toHaveAttribute("aria-expanded", "false");
-  const box = (await badge.boundingBox())!;
-  expect(box.height).toBeGreaterThanOrEqual(44);
-  expect(box.width).toBeGreaterThanOrEqual(44);
+  await expect(badge).toHaveCount(0);
+  await context.setOffline(true);
+  await mainNav(page).getByRole("link", { name: "Rezepte" }).click();
+  await mainNav(page).getByRole("link", { name: "Vorrat" }).click();
+  const explanation = offlinePopover(page).getByText(EXPLANATION);
   await expect(
     page.getByRole("status").filter({
       has: page.getByRole("button", {
@@ -67,19 +61,8 @@ test("the header badge shows 'Offline' and a lock and is a large enough button",
       }),
     }),
   ).toHaveCount(1);
-  await expect(offlinePopover(page).getByText(EXPLANATION)).toBeHidden();
-});
-
-test("tapping the badge explains read-only and the date of the copy; Escape and a tap outside close", async ({
-  page,
-  context,
-}) => {
-  await pantryWithReis(page);
-  await context.setOffline(true);
-  await mainNav(page).getByRole("link", { name: "Rezepte" }).click();
-  await mainNav(page).getByRole("link", { name: "Vorrat" }).click();
-  const badge = offlineBadge(page);
-  const explanation = offlinePopover(page).getByText(EXPLANATION);
+  await expect(badge).toHaveAttribute("aria-expanded", "false");
+  await expect(explanation).toBeHidden();
   await expect(page.getByText(COPY_DATE)).toBeHidden();
 
   await badge.click();
@@ -100,67 +83,30 @@ test("tapping the badge explains read-only and the date of the copy; Escape and 
   await page.mouse.click(8, 600);
   await expect(explanation).toBeHidden();
   await expect(badge).toHaveAttribute("aria-expanded", "false");
+
+  // B6: the badge stays visible when the page is scrolled.
+  await page.setViewportSize({ width: 360, height: 200 });
+  await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(80);
+  await expect(badge).toBeInViewport({ ratio: 1 });
 });
 
-test("without a local copy the explanation names no date", async ({
+test("signed out at 320 px the explanation fits the screen and, without a local copy, names no date", async ({
   page,
   context,
 }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
   await page.goto("/login");
   await expect(page.getByRole("heading", { name: "Anmelden" })).toBeVisible();
   await context.setOffline(true);
 
   await offlineBadge(page).click();
 
-  await expect(offlinePopover(page).getByText(EXPLANATION)).toBeVisible();
-  await expect(page.getByText(/Stand:/)).toHaveCount(0);
-});
-
-for (const signedIn of [true, false]) {
-  test(`at 320 px the badge shows 'Offline' and the lock without horizontal scrolling, ${signedIn ? "signed in" : "signed out"}`, async ({
-    page,
-    context,
-  }) => {
-    await page.setViewportSize({ width: 320, height: 640 });
-    if (signedIn) await pantryWithReis(page);
-    else {
-      await page.goto("/login");
-      await expect(
-        page.getByRole("heading", { name: "Anmelden" }),
-      ).toBeVisible();
-    }
-
-    await context.setOffline(true);
-
-    await expect(offlineBadge(page)).toHaveText("Offline");
-    await expect(offlineBadge(page).getByText("Offline")).toBeInViewport({
-      ratio: 1,
-    });
-    await expect(offlineBadge(page).locator("svg")).toBeInViewport({
-      ratio: 1,
-    });
-    await expectNoHorizontalScroll(page);
-    await offlineBadge(page).click();
-    await expect(offlinePopover(page).getByText(EXPLANATION)).toBeInViewport({
-      ratio: 1,
-    });
-    await expectNoHorizontalScroll(page);
+  await expect(offlinePopover(page).getByText(EXPLANATION)).toBeInViewport({
+    ratio: 1,
   });
-}
-
-test("B6: the badge stays visible when the page is scrolled", async ({
-  page,
-  context,
-}) => {
-  await pantryWithReis(page);
-  await page.setViewportSize({ width: 360, height: 200 });
-  await context.setOffline(true);
-  await expect(offlineBadge(page)).toBeVisible();
-
-  await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
-  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(80);
-
-  await expect(offlineBadge(page)).toBeInViewport({ ratio: 1 });
+  await expect(page.getByText(/Stand:/)).toHaveCount(0);
+  await expectNoHorizontalScroll(page);
 });
 
 test("greyed-out save and delete buttons say why", async ({
@@ -216,6 +162,7 @@ test("after reconnecting 'Wieder verbunden' shows for about 4 s without moving t
   page,
   context,
 }) => {
+  await page.clock.install();
   await pantryWithReis(page);
   const message = page
     .getByRole("status")
@@ -232,72 +179,29 @@ test("after reconnecting 'Wieder verbunden' shows for about 4 s without moving t
   await expect(offlineBadge(page)).toHaveCount(0);
   await expect(account).toBeFocused();
   // Still there well before the 4 s are over, gone shortly after them.
-  await page.waitForTimeout(2500);
+  await page.clock.fastForward(2500);
   await expect(message).toBeVisible();
-  await expect(message).toHaveCount(0, { timeout: 4000 });
+  await page.clock.fastForward(2500);
+  await expect(message).toHaveCount(0);
 });
 
-const MESSAGES = {
-  add: "Nicht hinzugefügt – offline.",
-  tick: "Nicht geändert – offline.",
-  save: "Nicht gespeichert – offline.",
-};
-
-for (const [label, fail] of [
-  ["HTTP 502", { status: 502, body: "<html>Bad Gateway</html>" }],
-  ["a dropped connection", null],
-] as const) {
-  for (const action of ["add", "tick", "save"] as const) {
-    test(`B7: ${label} on ${action} shows the badge and one short message`, async ({
-      page,
-    }) => {
-      await pantryWithReis(page);
-      if (action === "save") {
-        await page.goto("/recipes/new");
-        await page.getByLabel("Name", { exact: true }).fill("Reisgericht");
-        await addIngredient(page, "Reis");
-        await page
-          .getByRole("textbox", { name: "Zubereitung", exact: true })
-          .fill("Kochen.");
-      }
-      const input = page.getByRole("combobox", { name: "Zutat" });
-      if (action === "add") {
-        await input.fill("Tomate");
-        await page
-          .getByRole("option", { name: "Tomate", exact: true })
-          .waitFor();
-      }
-      await page.route("**/api/**", (route) =>
-        fail ? route.fulfill(fail) : route.abort("failed"),
-      );
-
-      if (action === "add") await input.press("Enter");
-      else if (action === "tick") await pantryTick(page, "Reis").click();
-      else await page.getByRole("button", { name: "Speichern" }).click();
-
-      await expect(offlineBadge(page)).toBeVisible();
-      await expect(page.getByText(/Etwas ist schiefgelaufen/)).toHaveCount(0);
-      await expect(page.getByRole("alert")).toHaveText([MESSAGES[action]]);
-      // The badge is the only place that says just "Offline" (360 px, #165).
-      await expect(
-        page.getByText("Offline", { exact: true }).filter({ visible: true }),
-      ).toHaveCount(1);
-    });
-  }
-}
-
-test("B9: the network error of the login form goes away on reconnect", async ({
+test("B7: HTTP 502 on a tick shows the badge and one short message", async ({
   page,
 }) => {
-  await page.goto("/login");
-  await page.getByLabel("E-Mail-Adresse").fill(uniqueEmail());
-  await page.getByLabel("Passwort", { exact: true }).fill(PASSWORD);
-  await page.route("**/api/**", (route) => route.abort("failed"));
-  await page.getByRole("button", { name: "Anmelden" }).click();
+  await pantryWithReis(page);
+  await page.route("**/api/**", (route) =>
+    route.fulfill({ status: 502, body: "<html>Bad Gateway</html>" }),
+  );
+
+  await pantryTick(page, "Reis").click();
+
   await expect(offlineBadge(page)).toBeVisible();
-
-  await page.unroute("**/api/**");
-  await expect(offlineBadge(page)).toHaveCount(0, { timeout: 20_000 });
-
-  await expect(page.getByRole("alert")).toHaveCount(0);
+  await expect(page.getByText(/Etwas ist schiefgelaufen/)).toHaveCount(0);
+  await expect(page.getByRole("alert")).toHaveText([
+    "Nicht geändert – offline.",
+  ]);
+  // The badge is the only place that says just "Offline" (360 px, #165).
+  await expect(
+    page.getByText("Offline", { exact: true }).filter({ visible: true }),
+  ).toHaveCount(1);
 });

@@ -6,15 +6,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 import at.jausi.support.ApiClient;
 import at.jausi.support.ApiResponse;
 import at.jausi.support.ApiTest;
+import at.jausi.support.ControlledClock;
 import at.jausi.support.MutableClock;
 import at.jausi.support.TestAccount;
 import java.time.Duration;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.test.web.server.LocalServerPort;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Primary;
+import org.springframework.context.annotation.Import;
 import org.springframework.test.context.TestPropertySource;
 
 /**
@@ -23,17 +22,9 @@ import org.springframework.test.context.TestPropertySource;
  * production) so that a test can fill the store with three e-mails.
  */
 @ApiTest
+@Import(ControlledClock.class)
 @TestPropertySource(properties = "jausi.login-attempts.max-entries=3")
 class LoginAttemptsStoreTest {
-    @TestConfiguration
-    static class ControlledTime {
-        @Bean
-        @Primary
-        MutableClock testClock() {
-            return new MutableClock();
-        }
-    }
-
     @LocalServerPort int port;
     @Autowired MutableClock clock;
 

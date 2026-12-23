@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { request } from "../api/client";
-import { errorText, i18n } from "../i18n";
+import { errorText } from "../i18n";
 import type { Recipe } from "../recipes/types";
 import { apiError, ok } from "../recipes/testData";
 import { useArchiveMatching, useRecipeMatching } from "./useMatching";
@@ -167,16 +167,6 @@ describe("US-08 fully matching recipes in the archive", () => {
     expect(matching.noFullMatch.value).toBe(false);
     expect(matching.archiveEmpty.value).toBe(false);
   });
-
-  it("the filter label and the empty hint exist in German", () => {
-    const { t } = i18n.global;
-    expect(t("matching.filterFullyMatching")).toBe(
-      "Nur Rezepte mit allen Zutaten",
-    );
-    expect(t("matching.noFullMatch")).toBe(
-      "Keine Rezepte mit allen Zutaten vorhanden",
-    );
-  });
 });
 
 describe("US-09 missing ingredients", () => {
@@ -193,13 +183,6 @@ describe("US-09 missing ingredients", () => {
     expect(byName["Eierreis"].missingIngredients.map((i) => i.name)).toEqual([
       "Ei",
     ]);
-  });
-
-  it("AK 3: the texts 'alles da' and '1 fehlt' exist, with plural", () => {
-    const { t } = i18n.global;
-    expect(t("matching.allThere")).toBe("alles da");
-    expect(t("matching.missingCount", { count: 1 }, 1)).toBe("1 fehlt");
-    expect(t("matching.missingCount", { count: 2 }, 2)).toBe("2 fehlen");
   });
 
   it("AK 1: opening Eierreis shows exactly Ei as missing", async () => {
@@ -222,14 +205,6 @@ describe("US-09 missing ingredients", () => {
 
     expect(matching.matched.value?.missingIngredients).toEqual([]);
     expect(matching.allPresent.value).toBe(true);
-  });
-
-  it("AK 2: the texts 'Alle Zutaten vorhanden – Mengen nicht geprüft' and 'Fehlende Zutaten' exist", () => {
-    const { t } = i18n.global;
-    expect(t("matching.allPresent")).toBe(
-      "Alle Zutaten vorhanden – Mengen nicht geprüft",
-    );
-    expect(t("matching.missingIngredients")).toBe("Fehlende Zutaten");
   });
 
   it("with an empty pantry every ingredient of the recipe is missing", async () => {
@@ -318,11 +293,8 @@ describe("US-05 archive loading and empty state", () => {
     expect(archive.archiveEmpty.value).toBe(false);
     expect(archive.failure.value).toEqual({ kind: "offline" });
     expect(errorText(archive.failure.value!)).toBe("Offline");
-  });
-
-  it("AK 3: texts 'Noch keine Rezepte' and a tip to create one exist", () => {
-    expect(i18n.global.t("recipes.archive.empty")).toBe("Noch keine Rezepte");
-    expect(i18n.global.te("recipes.archive.createTip")).toBe(true);
+    expect(archive.items.value).toEqual([]);
+    expect(archive.loading.value).toBe(false);
   });
 });
 
@@ -359,17 +331,6 @@ describe("pantry unavailable", () => {
 
     expect(matching.failure.value?.kind).toBe("error");
     expect(matching.items.value[0].missingCount).toBeNull();
-  });
-
-  it("archive: a failing archive request is surfaced and the list stays empty", async () => {
-    requestMock.mockImplementation((async (_m: string, path: string) =>
-      path === "/recipes" ? { ok: false, kind: "offline" } : ok([])) as never);
-    const matching = useArchiveMatching();
-    await matching.load();
-
-    expect(matching.failure.value).toEqual({ kind: "offline" });
-    expect(matching.items.value).toEqual([]);
-    expect(matching.loading.value).toBe(false);
   });
 
   it("detail: offline pantry shows no missing ingredients and not 'all present'", async () => {

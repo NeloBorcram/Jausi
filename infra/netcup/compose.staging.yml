@@ -1,0 +1,45 @@
+name: jausi-staging
+services:
+  staging-app:
+    image: eclipse-temurin:21-jre
+    command: ["java", "-XX:MaxRAMPercentage=65", "-jar", "/app/app.jar"]
+    restart: unless-stopped
+    logging: {driver: journald}
+    mem_limit: 850m
+    user: "10001:10001"
+    env_file: [./app.env]
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/jausi
+      SPRING_DATASOURCE_USERNAME: jausi
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?Set a staging DB password}
+      SERVER_SERVLET_SESSION_COOKIE_SECURE: "true"
+    volumes:
+      - ./app.jar:/app/app.jar:ro
+    depends_on:
+      postgres: {condition: service_healthy}
+    networks: [edge, database]
+  postgres:
+    image: postgres:17.7-alpine
+    restart: unless-stopped
+    logging: {driver: journald}
+    mem_limit: 450m
+    environment:
+      POSTGRES_DB: jausi
+      POSTGRES_USER: jausi
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set a staging DB password}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "jausi", "-d", "jausi"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    networks: [database]
+networks:
+  edge:
+    external: true
+    name: jausi-staging-edge
+  database:
+    internal: true
+volumes:
+  postgres-data:

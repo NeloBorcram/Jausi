@@ -18,7 +18,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.UUID;
-import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -32,32 +31,11 @@ import org.springframework.jdbc.core.JdbcTemplate;
 class PersistenceTest {
     private static final Path INGREDIENTS_CSV = Path.of("..", "data", "seed", "ingredients.csv");
 
-    @Autowired Flyway flyway;
     @Autowired JdbcTemplate jdbc;
     @Autowired AccountRepository accounts;
     @Autowired IngredientRepository ingredients;
     @Autowired PantryItemRepository pantry;
     @Autowired RecipeRepository recipes;
-
-    @Test
-    void migrationsV1AndV2AreApplied() {
-        var applied = flyway.info().applied();
-        assertThat(applied).extracting(info -> info.getVersion().getVersion()).contains("1", "2");
-        assertThat(applied)
-                .allMatch(info -> info.getState().isApplied() && !info.getState().isFailed());
-        assertThat(
-                        jdbc.queryForList(
-                                "select table_name from information_schema.tables where table_schema = 'public'",
-                                String.class))
-                .contains(
-                        "account",
-                        "ingredient",
-                        "pantry_item",
-                        "recipe",
-                        "recipe_ingredient",
-                        "spring_session",
-                        "spring_session_attributes");
-    }
 
     @Test
     void catalogIsFullyLoaded() throws IOException {

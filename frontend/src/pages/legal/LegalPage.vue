@@ -10,9 +10,8 @@ import {
 } from "../../legal";
 import { icons, sectionIcons, type IconName } from "./legalIcons";
 
-// Redesigned legal page (mockup 175): hero, optional glance card (privacy) and one card per
-// `##` section of the Markdown text. Below 800 px the sections are an accordion, from
-// 800 px all are open and cannot be closed.
+// The imprint is a single readable document. The privacy policy keeps the hero,
+// glance card and accordion from mockup 175; from 800 px all privacy sections stay open.
 const props = defineProps<{ kind: LegalKind }>();
 
 const { t, locale } = useI18n();
@@ -23,13 +22,13 @@ const preambleHtml = computed(() =>
 const sections = computed(() =>
   doc.value.sections.map((section, i) => ({
     title: section.title,
-    // On the imprint the lead-in notice opens the first card.
+    // Include the imprint lead-in in the first section.
     html: renderLegal(
       i === 0 && props.kind === "imprint" && doc.value.preamble
         ? `${doc.value.preamble}\n\n${section.markdown}`
         : section.markdown,
     ),
-    icon: sectionIcons[props.kind][i % sectionIcons[props.kind].length]!,
+    icon: sectionIcons.privacy[i % sectionIcons.privacy.length]!,
     tone: i % 5,
   })),
 );
@@ -67,7 +66,24 @@ function keepOpen(event: Event): void {
 
 <template>
   <div ref="root" class="legal-page">
-    <div class="legal-hero">
+    <article v-if="kind === 'imprint'" class="legal-imprint-document">
+      <header class="legal-imprint-header">
+        <h1>{{ t(`pages.${kind}.title`) }}</h1>
+        <span v-if="doc.stand" class="legal-stand">{{
+          t("pages.legal.stand", { date: doc.stand })
+        }}</span>
+      </header>
+      <section
+        v-for="section in sections"
+        :key="section.title"
+        class="legal-imprint-section"
+      >
+        <h2>{{ section.title }}</h2>
+        <!-- eslint-disable-next-line vue/no-v-html -->
+        <div class="legal-body" v-html="section.html" />
+      </section>
+    </article>
+    <div v-else class="legal-hero">
       <div class="legal-hero-inner">
         <div class="legal-hero-text">
           <h1>{{ t(`pages.${kind}.title`) }}</h1>
@@ -80,8 +96,8 @@ function keepOpen(event: Event): void {
         </div>
       </div>
     </div>
-    <div class="legal-column">
-      <section v-if="kind === 'privacy'" class="legal-glance">
+    <div v-if="kind === 'privacy'" class="legal-column">
+      <section class="legal-glance">
         <h2>{{ t("pages.privacy.glance.title") }}</h2>
         <div v-for="(row, i) in glanceRows" :key="i" class="legal-glance-row">
           <span

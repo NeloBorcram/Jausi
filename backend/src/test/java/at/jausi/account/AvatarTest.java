@@ -16,9 +16,6 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 @ApiTest
 class AvatarTest {
     private static final String PATH = "/api/account/avatar";
-    private static final String[] FIGURES = {
-        "moehrchen", "apfi", "banani", "beeri", "brezi", "broc", "kaesi", "peri", "semmi"
-    };
 
     @LocalServerPort int port;
 
@@ -43,7 +40,7 @@ class AvatarTest {
     void everyFigureCanBeChosenAndIsReturnedBySessionCheck() {
         TestAccount account = TestAccount.register(port);
 
-        for (String figure : FIGURES) {
+        for (String figure : Account.AVATARS) {
             ApiResponse put = account.client().put(PATH, "{\"avatar\":\"" + figure + "\"}");
 
             assertThat(put.status()).as(put.toString()).isEqualTo(200);

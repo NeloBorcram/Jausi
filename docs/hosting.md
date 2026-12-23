@@ -1,6 +1,6 @@
 # Hosting
 
-**Kurzfassung:** Jausi läuft seit 22.12.2026 auf einem netcup-VPS unter [app.jausi.at](https://app.jausi.at) ([ADR-0008](adr/0008-netcup-hosting.md), [Betriebsanleitung](team/netcup-vps.md)). Zuerst gewählt war Azure App Service ([T6](team/teamfragen.md#entschieden)); die Azure-Quote blockierte das Deployment ([#27](https://github.com/NeloBorcram/Jausi/issues/27)). Offen: Teamfreigabe, Sicherungen ([T18](team/teamfragen.md#offen)).
+**Kurzfassung:** Jausi läuft unter [app.jausi.at](https://app.jausi.at) auf einem netcup-VPS ([ADR-0008](adr/0008-netcup-hosting.md), [Betrieb](team/netcup-vps.md)). Die Azure-Quote blockierte das Deployment ([#27](https://github.com/NeloBorcram/Jausi/issues/27)). [Staging und Release-Betrieb](team/staging-release.md) nutzen denselben VPS; Teamfreigabe siehe [T18 und T20](team/teamfragen.md#offen).
 
 ## Anforderungen
 

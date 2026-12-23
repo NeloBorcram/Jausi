@@ -1,45 +1,68 @@
-name: Deploy Jausi to netcup
-
+name: Production - Promote / Rollback
 on:
   workflow_dispatch:
+    inputs:
+      action:
+        description: Promote the currently staged artifact, or roll back one compatible release
+        type: choice
+        options: [promote, rollback]
+        required: true
+      revision:
+        description: Exact staged commit SHA (promote) or current production commit SHA (rollback)
+        type: string
+        required: true
 
 permissions:
   contents: read
   actions: read
 
 concurrency:
-  group: jausi-netcup
+  group: jausi-netcup-release
   cancel-in-progress: false
 
 jobs:
   deploy:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && vars.NETCUP_STAGING_ENABLED == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     environment: netcup-production
     steps:
-      - name: Find a successful release test for this exact revision
-        id: app-ci
+      - name: Verify revision and successful staging job
+        id: release
         env:
           GH_TOKEN: ${{ github.token }}
+          ACTION: ${{ inputs.action }}
+          REVISION: ${{ inputs.revision }}
         run: |
-          run_id=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow app-ci.yml \
-            --branch main --commit "$GITHUB_SHA" --event workflow_dispatch --status success \
-            --limit 1 --json databaseId --jq '.[0].databaseId // empty')
-          if [[ -z "$run_id" ]]; then
-            echo "::error::Run App CI by hand (Run workflow) on main first: a successful release test of this commit is required."
-            exit 1
-          fi
-          echo "run-id=$run_id" >> "$GITHUB_OUTPUT"
+          set -euo pipefail
+          [[ "$REVISION" =~ ^[0-9a-f]{40}$ || ( "$ACTION" == rollback && "$REVISION" == legacy ) ]]
+          if [[ "$ACTION" == rollback ]]; then exit 0; fi
+          [[ "$ACTION" == promote ]]
+          # Only full App CI on protected main, with an actually successful staging job.
+          runs=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow app-ci.yml \
+            --branch main --commit "$REVISION" --status success --limit 20 \
+            --json databaseId,event --jq '.[] | select(.event == "push" or .event == "workflow_dispatch") | .databaseId')
+          for run_id in $runs; do
+            if gh run view "$run_id" --repo "$GITHUB_REPOSITORY" --json jobs \
+              --jq '.jobs[] | select(.name == "Deploy staging" and .conclusion == "success") | .name' | grep -Fxq 'Deploy staging'; then
+              echo "run-id=$run_id" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          done
+          echo "::error::This revision has no successful staging deployment."
+          exit 1
 
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        if: inputs.action == 'promote'
         with:
           name: jausi-app
-          run-id: ${{ steps.app-ci.outputs.run-id }}
+          run-id: ${{ steps.release.outputs.run-id }}
           github-token: ${{ github.token }}
 
-      - name: Verify the artifact and deploy over SSH
+      - name: Request verified promotion or rollback over restricted SSH
         env:
+          ACTION: ${{ inputs.action }}
+          REVISION: ${{ inputs.revision }}
           VPS_HOST: ${{ vars.NETCUP_VPS_HOST }}
           VPS_KEY: ${{ secrets.NETCUP_SSH_KEY }}
           VPS_KNOWN_HOSTS: ${{ vars.NETCUP_SSH_KNOWN_HOSTS }}
@@ -48,17 +71,23 @@ jobs:
           : "${VPS_HOST:?Missing NETCUP_VPS_HOST}"
           : "${VPS_KEY:?Missing NETCUP_SSH_KEY}"
           : "${VPS_KNOWN_HOSTS:?Missing NETCUP_SSH_KNOWN_HOSTS}"
-          sha256sum --check app.jar.sha256
+          if [[ "$ACTION" == promote ]]; then
+            sha256sum --check app.jar.sha256
+            request="promote $REVISION $(sha256sum app.jar | cut -d' ' -f1)"
+          else
+            request="rollback $REVISION"
+          fi
           ssh_dir=$(mktemp -d)
           trap 'rm -rf -- "$ssh_dir"' EXIT
           umask 077
           printf '%s\n' "$VPS_KEY" > "$ssh_dir/key"
           printf '%s\n' "$VPS_KNOWN_HOSTS" > "$ssh_dir/known_hosts"
-          ssh -T -i "$ssh_dir/key" -o BatchMode=yes -o IdentitiesOnly=yes \
-            -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$ssh_dir/known_hosts" \
-            -l jausi-deploy -- "$VPS_HOST" < app.jar
+          printf '%s\n' "$request" |
+            ssh -T -i "$ssh_dir/key" -o BatchMode=yes -o IdentitiesOnly=yes \
+              -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$ssh_dir/known_hosts" \
+              -l jausi-deploy -- "$VPS_HOST"
 
-      - name: Verify HTTPS after deployment
+      - name: Verify production HTTPS
         run: |
           curl --fail --silent --show-error --retry 12 --retry-all-errors --retry-delay 5 \
             --max-time 10 https://app.jausi.at/actuator/health

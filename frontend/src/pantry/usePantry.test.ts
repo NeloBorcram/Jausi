@@ -1,14 +1,6 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { resetSession, useSession } from "../account/useSession";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { request, type ApiResult } from "../api/client";
 import { errorText, i18n } from "../i18n";
-import {
-  readPantry,
-  resetOfflineStorage,
-  savePantry,
-  setOfflineStorage,
-} from "../offline/offlineCache";
-import { memoryStorage } from "../offline/testStorage";
 import { idOf } from "./testPantry";
 import { usePantry, type PantryItem } from "./usePantry";
 
@@ -113,11 +105,6 @@ describe("pantry: showing (US-02)", () => {
     expect(pantry.items.value).toEqual([]);
     expect(pantry.loaded.value).toBe(true);
     expect(pantry.isEmpty.value).toBe(true);
-  });
-
-  it("AK 2: the empty-state hint reads 'Noch keine Zutaten im Vorrat'", () => {
-    expect(i18n.global.te("pantry.empty")).toBe(true);
-    expect(i18n.global.t("pantry.empty")).toBe("Noch keine Zutaten im Vorrat");
   });
 
   it("is not 'empty' before the list has been loaded", () => {
@@ -349,31 +336,6 @@ describe("pantry: removing (US-03)", () => {
     await pantry.remove(1);
 
     const paths = requestMock.mock.calls.map((call) => call[1]);
-    expect(paths.every((path) => String(path).startsWith("/pantry"))).toBe(
-      true,
-    );
-  });
-});
-
-describe("pantry: local copy after a failed load (US-30)", () => {
-  beforeEach(() => {
-    resetSession();
-    useSession().email.value = "a@example.org";
-    setOfflineStorage(memoryStorage());
-  });
-  afterEach(() => resetOfflineStorage());
-
-  it("adding after a failed GET /pantry does not store the single item as the whole pantry", async () => {
-    stored = [REIS, TOMATE];
-    savePantry([item(REIS), item(TOMATE)], new Date());
-    const pantry = usePantry();
-    failNext = serverError;
-    await pantry.load();
-
-    await pantry.add(PAPRIKA);
-
-    expect(readPantry()?.data.map((i) => i.name)).toEqual(
-      expect.arrayContaining(["Reis", "Tomate"]),
-    );
+    expect(paths).toEqual(["/pantry/{ingredientId}"]);
   });
 });

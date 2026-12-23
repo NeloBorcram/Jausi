@@ -4,13 +4,14 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 /**
- * Contract of the redesigned legal pages (/privacy, /imprint), mockup 175:
+ * Contract of the privacy policy (/privacy), mockup 175:
  *  - `.legal-hero`: full-width gradient with the h1, optional `.legal-stand` chip and
  *    `.legal-medallion` (img with alt="").
  *  - `.legal-glance`: card "Auf einen Blick" (privacy only) with `.legal-glance-row` rows.
  *  - `details.legal-section`: one card per Markdown h2; `summary` holds `.legal-icon` and
  *    the h2, `.legal-body` holds the text.
  *  - `.legal-icon`: 40x40 tile with a white line icon, aria-hidden.
+ * Imprint (/imprint): one .legal-imprint-document with h1, date and visible h2 sections.
  */
 export const PAGES = [
   { path: "/privacy", kind: "privacy" },
@@ -20,9 +21,6 @@ export const PAGES = [
 export const hero = (page: Page): Locator => page.locator(".legal-hero");
 export const sections = (page: Page): Locator =>
   page.locator("details.legal-section");
-/** Every card of the page: the glance card plus one card per section. */
-export const cards = (page: Page): Locator =>
-  page.locator(".legal-glance, details.legal-section");
 
 export const GLANCE = {
   de: [
@@ -37,12 +35,7 @@ export const GLANCE = {
   ],
 } as const;
 export const GLANCE_TITLE = { de: "Auf einen Blick", en: "At a glance" };
-export const STAND = { de: "Stand 22.12.2026", en: "As of 22.12.2026" };
-export const TILE_COLORS = [
-  "rgb(107, 76, 154)",
-  "rgb(63, 107, 18)",
-  "rgb(194, 94, 0)",
-];
+export const STAND = { de: "Stand 23.12.2026", en: "As of 23.12.2026" };
 
 /** Markdown of the real legal text, read from the sources. */
 export function legalMarkdown(kind: string, lang: "de" | "en"): string {
@@ -91,5 +84,3 @@ export function legalParts(md: string): {
   }
   return { headings, texts };
 }
-
-export const num = (v: string) => parseFloat(v);

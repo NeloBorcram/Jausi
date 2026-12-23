@@ -1,24 +1,19 @@
-As of: 22.12.2026
-
-This legal notice applies to the app at app.jausi.at and the website jausi.at.
+As of: 23.12.2026
 
 ## Media owner and operator
 
-Manuel Stefan Grolitsch, Vienna, Austria
-Email: [admin@jausi.at](mailto:admin@jausi.at)
+**Manuel Grolitsch**
+Vienna, Austria
+Email: [contact@jausi.at](mailto:contact@jausi.at)
 
-## Purpose
+## Project
 
-Jausi is a non-commercial student project and a demo. It compares your pantry with your own recipes. There are no ads and no paid features.
+Jausi is a non-commercial student project for managing pantry items and recipes. The application is a free, ad-free demonstration.
 
-## Responsible for content
+## Scope
 
-Manuel Stefan Grolitsch, Vienna.
-
-## Liability for content
-
-Users enter recipes and pantries themselves; we accept no liability for this content.
+This legal notice applies to the website jausi.at, the web application app.jausi.at and the access-restricted test environment app-staging.jausi.at.
 
 ## Data protection
 
-The privacy policy describes which data Jausi stores. You can reach it via the “Privacy” link in the app.
+Information on the processing of personal data and your rights is available in the [privacy policy](https://app.jausi.at/privacy).

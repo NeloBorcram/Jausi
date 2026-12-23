@@ -1,0 +1,13 @@
+# Opt-in overlay for the production Compose project; only the edge proxy sees both networks.
+services:
+  caddy:
+    env_file: [./staging-proxy.env]
+    volumes:
+      - ./staging.caddy:/etc/caddy/staging/staging.caddy:ro
+    networks: [frontend, staging-edge]
+  app:
+    env_file: [./app.env]
+networks:
+  staging-edge:
+    external: true
+    name: jausi-staging-edge

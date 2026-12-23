@@ -127,20 +127,15 @@ async function textEdge(
   }, edge);
 }
 
-test("a long recipe name breaks only between words", async ({ page }) => {
-  await createRecipe(page, LONG_TITLE, ["Reis"]);
-  const title = page.getByRole("link", { name: LONG_TITLE, exact: true });
-  await expect(title).toBeVisible();
-  expect(await brokenWords(title), "words broken apart").toEqual([]);
-});
-
-test("a long recipe name keeps its distance to the missing line", async ({
+test("a long recipe name breaks only between words and keeps its distance to the missing line", async ({
   page,
 }) => {
   await createRecipe(page, LONG_TITLE, ["Reis"]);
   const title = page.getByRole("link", { name: LONG_TITLE, exact: true });
   const line = page.getByRole("listitem").getByText(/^Es fehlt:/);
+  await expect(title).toBeVisible();
   await expect(line).toBeVisible();
+  expect(await brokenWords(title), "words broken apart").toEqual([]);
   // The badge may sit between the two (it moves below the name on narrow cards).
   const gap = (await textEdge(line, "top")) - (await textEdge(title, "bottom"));
   expect(gap, "space between name and 'Es fehlt'").toBeGreaterThanOrEqual(6);

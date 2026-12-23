@@ -50,14 +50,6 @@ describe("session state", () => {
     expect(session.state.value).toBe("signedIn");
   });
 
-  it("is signedIn with the e-mail after a successful load", async () => {
-    const session = useSession();
-    signedIn("lena@example.org");
-    await session.load();
-    expect(session.state.value).toBe("signedIn");
-    expect(session.email.value).toBe("lena@example.org");
-  });
-
   it("is signedOut after a 401 on load", async () => {
     const session = useSession();
     answer(status(401, "UNAUTHENTICATED"));

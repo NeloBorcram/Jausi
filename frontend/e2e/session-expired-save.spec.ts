@@ -16,7 +16,9 @@ import {
 } from "./helpers";
 
 // A save answered with 401 (session expired) keeps the user on the form with all input,
-// so nothing is lost; signing in happens in a second tab.
+// so nothing is lost; signing in happens in a second tab. The full edit form shares this code
+// with the create form, so only its way to the server (PUT) is checked once; the sections of the
+// recipe page are in recipe-sections-account-switch.spec.ts.
 
 /** Ends the session like an expiry: every cookie but the CSRF token goes. */
 async function expireSession(page: Page): Promise<void> {
@@ -221,27 +223,7 @@ async function openChangedEditForm(page: Page): Promise<string> {
 }
 
 test.describe("saving a recipe after the session expired", () => {
-  test("create: stays on the form with all input and says it was not saved", async ({
-    page,
-  }) => {
-    await openCreateForm(page);
-    const formUrl = page.url();
-    await expireSession(page);
-    await saveAnsweredWith401(page);
-    await expectSignedOutMessage(page, formUrl, "Omelett");
-  });
-
-  test("edit: stays on the form with all input and says it was not saved", async ({
-    page,
-  }) => {
-    await openChangedEditForm(page);
-    const formUrl = page.url();
-    await expireSession(page);
-    await saveAnsweredWith401(page);
-    await expectSignedOutMessage(page, formUrl, "Bauernomelett");
-  });
-
-  test("create: after signing in in a new tab, saving again stores the recipe", async ({
+  test("create: stays on the form with all input and says why; after signing in in a new tab, saving again stores the recipe", async ({
     page,
   }) => {
     const email = await openCreateForm(page);
@@ -252,7 +234,7 @@ test.describe("saving a recipe after the session expired", () => {
     await signInInNewTabAndSave(page, email, "Omelett");
   });
 
-  test("edit: after signing in in a new tab, saving again stores the recipe", async ({
+  test("edit: stays on the form with all input and says why; after signing in in a new tab, saving again stores the recipe", async ({
     page,
   }) => {
     const email = await openChangedEditForm(page);
@@ -272,17 +254,6 @@ test.describe("saving a recipe after the session expired", () => {
     await saveAnsweredWith401(page);
     await expect(signInLink(page)).toBeVisible();
     await signInWithOtherAccountAndSave(page, browser, "Omelett");
-  });
-
-  test("edit: another account in the new tab gets nothing, input stays", async ({
-    page,
-    browser,
-  }) => {
-    await openChangedEditForm(page);
-    await expireSession(page);
-    await saveAnsweredWith401(page);
-    await expect(signInLink(page)).toBeVisible();
-    await signInWithOtherAccountAndSave(page, browser, "Bauernomelett");
   });
 });
 
@@ -325,40 +296,23 @@ test.describe("the session expired while offline", () => {
     await expectSignedOutAfterReconnect(page, formUrl, "Omelett");
     await signInInNewTabAndSave(page, email, "Omelett");
   });
-
-  test("edit: reconnecting keeps the input and says to sign in", async ({
-    page,
-  }) => {
-    const email = await openChangedEditForm(page);
-    const formUrl = page.url();
-    await expireWhileOffline(page);
-    await expectSignedOutAfterReconnect(page, formUrl, "Bauernomelett");
-    await signInInNewTabAndSave(page, email, "Bauernomelett");
-  });
 });
 
 test.describe("save button at 360x780 with the signed-out message", () => {
   test.use({ viewport: { width: 360, height: 780 } });
 
-  for (const [label, open] of [
-    ["create", openCreateForm],
-    ["edit", openChangedEditForm],
-  ] as const) {
-    test(`${label}: stays fully above the bottom navigation`, async ({
-      page,
-    }) => {
-      await open(page);
-      await expireSession(page);
-      await saveAnsweredWith401(page);
-      await expect(signInLink(page)).toBeVisible();
-      const button = page.getByRole("button", { name: "Speichern" });
-      const nav = page.getByRole("navigation", { name: "Hauptnavigation" });
-      await expect(button).toBeInViewport({ ratio: 1 });
-      await expect(async () => {
-        const box = (await button.boundingBox())!;
-        const bar = (await nav.boundingBox())!;
-        expect(box.y + box.height).toBeLessThanOrEqual(bar.y);
-      }).toPass({ timeout: 3_000 });
-    });
-  }
+  test("create: stays fully above the bottom navigation", async ({ page }) => {
+    await openCreateForm(page);
+    await expireSession(page);
+    await saveAnsweredWith401(page);
+    await expect(signInLink(page)).toBeVisible();
+    const button = page.getByRole("button", { name: "Speichern" });
+    const nav = page.getByRole("navigation", { name: "Hauptnavigation" });
+    await expect(button).toBeInViewport({ ratio: 1 });
+    await expect(async () => {
+      const box = (await button.boundingBox())!;
+      const bar = (await nav.boundingBox())!;
+      expect(box.y + box.height).toBeLessThanOrEqual(bar.y);
+    }).toPass({ timeout: 3_000 });
+  });
 });

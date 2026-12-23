@@ -17,7 +17,9 @@ import {
 // per ingredient (name + remove 44 px; below it the labelled fields Menge 2/5 and Einheit 3/5);
 // Einheit is a free field with suggestion pills. UI only: the API keeps ONE free text
 // "quantity", joined on save as "amount unit" and split on load (number/fraction first).
-// The same card is used in the create form and in "Zutaten bearbeiten" on the recipe page.
+// The same card is used in the create form and in "Zutaten bearbeiten" on the recipe page, so
+// the card itself is checked once in the create form; joining and splitting on both. The layout
+// of the cards on the recipe page is in recipe-edit-sections.spec.ts.
 
 const PILLS_DE = [
   "g",
@@ -129,242 +131,173 @@ const quantities = (r: Request) =>
     .postDataJSON()
     .ingredients.map((i: { quantity?: string | null }) => i.quantity ?? null);
 
+async function expectNoSideScroll(page: Page, what: string): Promise<void> {
+  const w = await page.evaluate(() => ({
+    s: document.documentElement.scrollWidth,
+    i: window.innerWidth,
+  }));
+  expect(w.s, what).toBeLessThanOrEqual(w.i);
+}
+
+test("labels, hint and names; the ten pills set the unit, free typing stays possible; axe finds nothing with the pills open", async ({
+  page,
+}) => {
+  const card = await openSurface(page, "create", [["Butter", ""]]);
+  const item = itemOf(card, "Butter");
+  await expect(item.getByText("Menge", { exact: true })).toBeVisible();
+  await expect(item.getByText("Einheit", { exact: true })).toBeVisible();
+  await expect(amount(card, "Butter")).toHaveAccessibleName(
+    /^Menge für Butter/,
+  );
+  await expect(unit(card, "Butter")).toHaveAccessibleName(
+    /^Einheit für Butter/,
+  );
+  await expect(unit(card, "Butter")).toHaveRole("combobox");
+  await expect(
+    card.getByText(
+      "Menge und Einheit sind optional. Einheit wählen oder selbst tippen.",
+    ),
+  ).toBeVisible();
+  // Free amount text: not a number field, but a number keyboard on phones.
+  await expect(amount(card, "Butter")).toHaveAttribute("type", "text");
+  await expect(amount(card, "Butter")).toHaveAttribute("inputmode", "decimal");
+
+  await amount(card, "Butter").fill("30");
+  await focusUnit(page, card, "Butter");
+  for (const p of PILLS_DE) {
+    await expect(pill(card, p)).toBeVisible();
+    const b = (await pill(card, p).boundingBox())!;
+    expect(b.height, `pill ${p}`).toBeGreaterThanOrEqual(36);
+  }
+  await pill(card, "g").click();
+  await expect(unit(card, "Butter")).toHaveValue("g");
+  await expect(pill(card, "g")).toHaveAttribute("aria-pressed", "true");
+  await pill(card, "kg").click();
+  await expect(unit(card, "Butter")).toHaveValue("kg");
+  await expect(pill(card, "g")).toHaveAttribute("aria-pressed", "false");
+
+  await unit(card, "Butter").fill("Messerspitze");
+  await expect(unit(card, "Butter")).toHaveValue("Messerspitze");
+  for (const p of PILLS_DE)
+    await expect(pill(card, p)).toHaveAttribute("aria-pressed", "false");
+
+  await focusUnit(page, card, "Butter");
+  const tags = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+    .analyze();
+  const mismatch = await new AxeBuilder({ page })
+    .withRules(["label-content-name-mismatch"])
+    .analyze();
+  expect([...tags.violations, ...mismatch.violations].map((v) => v.id)).toEqual(
+    [],
+  );
+});
+
+test("English: Amount, Unit, units, hint", async ({ page }) => {
+  await openSurface(page, "create", [["Reis", ""]]);
+  await chooseLanguage(page, "English");
+  const card = page.getByRole("region", { name: "Ingredients" });
+  await expect(card.getByText("Amount", { exact: true }).first()).toBeVisible();
+  await expect(card.getByText("Unit", { exact: true }).first()).toBeVisible();
+  await expect(
+    card.getByText(
+      "Amount and unit are optional. Pick a unit or type your own.",
+    ),
+  ).toBeVisible();
+  await card.getByLabel(/^Unit for/).focus();
+  await settled(page);
+  for (const p of PILLS_EN) await expect(pill(card, p)).toBeVisible();
+});
+
+test("keyboard: Menge -> Einheit (one tab stop, arrow keys pick a pill, Enter takes it) -> remove", async ({
+  page,
+}) => {
+  const card = await openSurface(page, "create", [["Mehl", ""]]);
+  await amount(card, "Mehl").focus();
+  await page.keyboard.press("Tab");
+  await expect(unit(card, "Mehl")).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await expect(unit(card, "Mehl")).toHaveValue("g");
+  await page.keyboard.press("Tab");
+  await expect(
+    card.getByRole("button", { name: "Mehl entfernen", exact: true }),
+  ).toBeFocused();
+});
+
+// Without the pills: style-b-recipe-form.spec.ts.
+test("open pills at 320, 360 and 1280 px and with 200 % text at 320 px: fields do not overlap, no side scroll", async ({
+  page,
+}) => {
+  const n = "Getrocknete Tomaten";
+  const card = await openSurface(page, "create", [[n, ""]]);
+  for (const [width, percent] of [
+    [320, 100],
+    [360, 100],
+    [1280, 100],
+    [320, 200],
+  ] as const) {
+    const what = `${width}px, ${percent} % text`;
+    await page.setViewportSize({ width, height: 800 });
+    await page.evaluate((size) => {
+      document.documentElement.style.fontSize = `${size}%`;
+    }, percent);
+    await focusUnit(page, card, n);
+    await expect(pill(card, "Packung")).toBeVisible();
+    const [a, u, it] = [
+      (await amount(card, n).boundingBox())!,
+      (await unit(card, n).boundingBox())!,
+      (await itemOf(card, n).boundingBox())!,
+    ];
+    const overlap =
+      a.x < u.x + u.width &&
+      u.x < a.x + a.width &&
+      a.y < u.y + u.height &&
+      u.y < a.y + a.height;
+    expect(overlap, what).toBe(false);
+    expect(u.x + u.width, `${what}: unit inside the card`).toBeLessThanOrEqual(
+      it.x + it.width,
+    );
+    await expectNoSideScroll(page, what);
+  }
+});
+
 for (const surface of ["create", "page-edit"] as const) {
-  test.describe(surface, () => {
-    test("visible labels Menge and Einheit, accessible names with ingredient, hint below", async ({
-      page,
-    }) => {
-      const card = await openSurface(page, surface, [["Reis", ""]]);
-      const item = itemOf(card, "Reis");
-      await expect(item.getByText("Menge", { exact: true })).toBeVisible();
-      await expect(item.getByText("Einheit", { exact: true })).toBeVisible();
-      await expect(amount(card, "Reis")).toHaveAccessibleName(
-        /^Menge für Reis/,
-      );
-      await expect(unit(card, "Reis")).toHaveAccessibleName(
-        /^Einheit für Reis/,
-      );
-      await expect(unit(card, "Reis")).toHaveRole("combobox");
-      await expect(
-        card.getByText(
-          "Menge und Einheit sind optional. Einheit wählen oder selbst tippen.",
-        ),
-      ).toBeVisible();
-      // Free amount text: not a number field.
-      expect(await amount(card, "Reis").getAttribute("type")).not.toBe(
-        "number",
-      );
-      await expect(amount(card, "Reis")).toHaveAttribute(
-        "inputmode",
-        "decimal",
-      );
-      await expect(
-        card.getByRole("button", { name: "Reis entfernen", exact: true }),
-      ).toBeVisible();
-    });
-
-    test("English: Amount, Unit, units, hint", async ({ page }) => {
-      const card0 = await openSurface(page, surface, [["Reis", ""]]);
-      void card0;
-      await chooseLanguage(page, "English");
-      const card =
-        surface === "create"
-          ? page.getByRole("region", { name: "Ingredients" })
-          : page.locator("[data-testid='ingredients-card']");
-      await expect(
-        card.getByText("Amount", { exact: true }).first(),
-      ).toBeVisible();
-      await expect(
-        card.getByText("Unit", { exact: true }).first(),
-      ).toBeVisible();
-      await expect(
-        card.getByText(
-          "Amount and unit are optional. Pick a unit or type your own.",
-        ),
-      ).toBeVisible();
-      await card.getByLabel(/^Unit for/).focus();
-      await settled(page);
-      for (const p of PILLS_EN) await expect(pill(card, p)).toBeVisible();
-    });
-
-    test("focusing Einheit shows the ten suggestion pills; a pill sets the unit", async ({
-      page,
-    }) => {
-      const card = await openSurface(page, surface, [["Butter", ""]]);
-      await focusUnit(page, card, "Butter");
-      for (const p of PILLS_DE) await expect(pill(card, p)).toBeVisible();
-      await amount(card, "Butter").fill("30");
-      await focusUnit(page, card, "Butter");
-      await pill(card, "g").click();
-      await expect(unit(card, "Butter")).toHaveValue("g");
-      await expect(pill(card, "g")).toHaveAttribute("aria-pressed", "true");
-      await pill(card, "kg").click();
-      await expect(unit(card, "Butter")).toHaveValue("kg");
-      await expect(pill(card, "g")).toHaveAttribute("aria-pressed", "false");
-      for (const p of PILLS_DE) {
-        const b = (await pill(card, p).boundingBox())!;
-        expect(b.height, `pill ${p}`).toBeGreaterThanOrEqual(36);
-      }
-    });
-
-    test("free typing in Einheit stays possible", async ({ page }) => {
-      const card = await openSurface(page, surface, [["Salz", ""]]);
-      await unit(card, "Salz").fill("Messerspitze");
-      await expect(unit(card, "Salz")).toHaveValue("Messerspitze");
-      for (const p of PILLS_DE)
-        await expect(pill(card, p)).toHaveAttribute("aria-pressed", "false");
-    });
-
-    test("keyboard: Menge -> Einheit (one tab stop, arrow keys pick a pill, Enter takes it) -> remove", async ({
-      page,
-    }) => {
-      const card = await openSurface(page, surface, [["Mehl", ""]]);
-      await amount(card, "Mehl").focus();
-      await page.keyboard.press("Tab");
-      await expect(unit(card, "Mehl")).toBeFocused();
-      await page.keyboard.press("ArrowDown");
-      await page.keyboard.press("Enter");
-      await expect(unit(card, "Mehl")).toHaveValue("g");
-      await page.keyboard.press("Tab");
-      await expect(
-        card.getByRole("button", { name: "Mehl entfernen", exact: true }),
-      ).toBeFocused();
-    });
-
-    test("save joins 'amount unit' into quantity", async ({ page }) => {
-      const card = await openSurface(page, surface, [
-        ["Reis", ""],
-        ["Ei", ""],
-        ["Salz", ""],
-      ]);
-      await amount(card, "Reis").fill("250");
-      await unit(card, "Reis").fill("ml");
-      await amount(card, "Ei").fill("2");
-      await focusUnit(page, card, "Ei");
-      await pill(card, "Stk.").click();
-      await amount(card, "Salz").fill("etwas");
-      const writes = trackWrites(page);
-      if (surface === "create") {
-        await page.getByLabel("Name", { exact: true }).fill("Testgericht");
-        await page
-          .getByRole("textbox", { name: "Zubereitung", exact: true })
-          .fill("Kochen.");
-        await page
-          .getByRole("button", { name: "Speichern", exact: true })
-          .click();
-      } else {
-        await card.getByRole("button", { name: "Speichern" }).click();
-      }
-      await expect.poll(() => writes.length).toBe(1);
-      expect(sorted(quantities(writes[0]))).toEqual(
-        sorted(["250 ml", "2 Stk.", "etwas"]),
-      );
-    });
-
-    test("amount and unit both empty: quantity empty/null", async ({
-      page,
-    }) => {
-      const card = await openSurface(page, surface, [["Reis", ""]]);
-      const writes = trackWrites(page);
-      if (surface === "create") {
-        await page
-          .getByRole("textbox", { name: "Zubereitung", exact: true })
-          .fill("Kochen.");
-        await page
-          .getByRole("button", { name: "Speichern", exact: true })
-          .click();
-      } else {
-        await card.getByRole("button", { name: "Speichern" }).click();
-      }
-      await expect.poll(() => writes.length).toBe(1);
-      expect(quantities(writes[0])).toEqual([null]);
-    });
-
-    for (const width of [320, 360, 1280]) {
-      test(`layout at ${width} px: remove 44x44, fields 48 px, amount 2/5 and unit 3/5 side by side, no overlap, no side scroll`, async ({
-        page,
-      }) => {
-        await page.setViewportSize({ width, height: 800 });
-        const card = await openSurface(page, surface, [
-          ["Apfel", ""],
-          ["Butter", ""],
-        ]);
-        await focusUnit(page, card, "Apfel"); // pills open: still no overflow
-        for (const n of ["Apfel", "Butter"]) {
-          const [a, u, d, it] = [
-            (await amount(card, n).boundingBox())!,
-            (await unit(card, n).boundingBox())!,
-            (await card
-              .getByRole("button", { name: `${n} entfernen`, exact: true })
-              .boundingBox())!,
-            (await itemOf(card, n).boundingBox())!,
-          ];
-          expect(d.width).toBeGreaterThanOrEqual(44);
-          expect(d.height).toBeGreaterThanOrEqual(44);
-          expect(a.height).toBeGreaterThanOrEqual(48);
-          expect(u.height).toBeGreaterThanOrEqual(48);
-          expect(Math.abs(a.y - u.y)).toBeLessThanOrEqual(2);
-          expect(a.x + a.width, "no overlap").toBeLessThanOrEqual(u.x);
-          expect(a.width / (a.width + u.width)).toBeCloseTo(0.4, 1);
-          expect(u.x + u.width).toBeLessThanOrEqual(it.x + it.width);
-          expect(d.x + d.width).toBeLessThanOrEqual(it.x + it.width + 0.5);
-        }
-        const w = await page.evaluate(() => ({
-          s: document.documentElement.scrollWidth,
-          i: window.innerWidth,
-        }));
-        expect(w.s).toBeLessThanOrEqual(w.i);
-      });
+  test(`${surface}: save joins amount and unit into quantity, empty stays empty`, async ({
+    page,
+  }) => {
+    const card = await openSurface(page, surface, [
+      ["Reis", ""],
+      ["Ei", ""],
+      ["Salz", ""],
+      ["Milch", ""],
+    ]);
+    await amount(card, "Reis").fill("250");
+    await unit(card, "Reis").fill("ml");
+    await amount(card, "Ei").fill("2");
+    await focusUnit(page, card, "Ei");
+    await pill(card, "Stk.").click();
+    await amount(card, "Salz").fill("etwas");
+    const writes = trackWrites(page);
+    if (surface === "create") {
+      await page
+        .getByRole("textbox", { name: "Zubereitung", exact: true })
+        .fill("Kochen.");
+      await page
+        .getByRole("button", { name: "Speichern", exact: true })
+        .click();
+    } else {
+      await card.getByRole("button", { name: "Speichern" }).click();
     }
-
-    test("200 % text at 320 px: no side scroll, long name wraps, fields stay apart", async ({
-      page,
-    }) => {
-      await page.setViewportSize({ width: 320, height: 640 });
-      const card = await openSurface(page, surface, [
-        ["Getrocknete Tomaten", ""],
-      ]);
-      await page.evaluate(() => {
-        document.documentElement.style.fontSize = "200%";
-      });
-      await focusUnit(page, card, "Getrocknete Tomaten");
-      const [a, u] = [
-        (await amount(card, "Getrocknete Tomaten").boundingBox())!,
-        (await unit(card, "Getrocknete Tomaten").boundingBox())!,
-      ];
-      const overlap =
-        a.x < u.x + u.width &&
-        u.x < a.x + a.width &&
-        a.y < u.y + u.height &&
-        u.y < a.y + a.height;
-      expect(overlap).toBe(false);
-      const w = await page.evaluate(() => ({
-        s: document.documentElement.scrollWidth,
-        i: window.innerWidth,
-      }));
-      expect(w.s).toBeLessThanOrEqual(w.i);
-    });
-
-    test("axe 0 violations incl. label-content-name-mismatch", async ({
-      page,
-    }) => {
-      const card = await openSurface(page, surface, [["Reis", ""]]);
-      await focusUnit(page, card, "Reis");
-      const tags = await new AxeBuilder({ page })
-        .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
-        .analyze();
-      const mismatch = await new AxeBuilder({ page })
-        .withRules(["label-content-name-mismatch"])
-        .analyze();
-      expect(
-        [...tags.violations, ...mismatch.violations].map((v) => v.id),
-      ).toEqual([]);
-    });
+    await expect.poll(() => writes.length).toBe(1);
+    expect(sorted(quantities(writes[0]))).toEqual(
+      sorted(["250 ml", "2 Stk.", "etwas", null]),
+    );
   });
 }
 
 // Round trip on the recipe page: stored text is split on load, saving unchanged keeps it.
-test("page edit: existing quantities are split and survive an unchanged save", async ({
+test("page edit: existing quantities are split, the matching pill is marked, and they survive an unchanged save", async ({
   page,
 }) => {
   const items: [string, string][] = [
@@ -392,6 +325,9 @@ test("page edit: existing quantities are split and survive an unchanged save", a
       await expect(unit(card, n)).toHaveValue(u);
     }
   }
+  // The pill of a loaded unit is marked.
+  await focusUnit(page, card, "Milch");
+  await expect(pill(card, "ml")).toHaveAttribute("aria-pressed", "true");
   const writes = trackWrites(page);
   await card.getByRole("button", { name: "Speichern" }).click();
   await expect(
@@ -412,12 +348,4 @@ test("page edit: existing quantities are split and survive an unchanged save", a
   expect(sorted(stored)).toEqual(
     sorted(["2 Packungen", "250 ml", "1 Bund", "etwas Salz", null]),
   );
-});
-
-test("page edit: the matching pill is marked for a loaded unit", async ({
-  page,
-}) => {
-  const card = await openSurface(page, "page-edit", [["Milch", "250 ml"]]);
-  await focusUnit(page, card, "Milch");
-  await expect(pill(card, "ml")).toHaveAttribute("aria-pressed", "true");
 });

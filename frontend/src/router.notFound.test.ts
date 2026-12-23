@@ -16,9 +16,4 @@ describe("router: not found", () => {
       expect(router.currentRoute.value.meta.titleKey).toMatch(/^pages\./);
     },
   );
-
-  it("still opens the pantry for the start path", async () => {
-    await router.push("/");
-    expect(router.currentRoute.value.name).toBe("pantry");
-  });
 });

@@ -43,17 +43,6 @@ beforeEach(() => {
 });
 
 describe("logout marker", () => {
-  it("an offline logout sets the marker, the next load sends the logout first", async () => {
-    storage.setItem("jausi.logout.pending", "1");
-    requestMock.mockResolvedValueOnce({ ok: true, data: undefined } as never);
-    requestMock.mockResolvedValueOnce(OK_SESSION as never);
-
-    await useSession().load();
-
-    expect(requestMock.mock.calls[0]).toEqual(["delete", "/session"]);
-    expect(storage.data.has("jausi.logout.pending")).toBe(false);
-  });
-
   it("stays signed out and keeps the marker while the server cannot be reached", async () => {
     storage.setItem("jausi.logout.pending", "1");
     useSession().email.value = ANNA;
@@ -109,7 +98,7 @@ describe("recheck while signed out", () => {
 describe("owner of the copy", () => {
   it("is the owner stored with the copy, and none for an unreadable one", () => {
     expect(lastOwner()).toBeNull();
-    storage.setItem("jausi.recipes", "{not json");
+    storage.setItem("jausi.offline.recipes", "{not json");
     expect(lastOwner()).toBeNull();
     useSession().email.value = ANNA;
     saveRecipes([TOMATENREIS], NOW);

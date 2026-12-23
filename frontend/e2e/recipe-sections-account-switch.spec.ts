@@ -6,18 +6,15 @@ import {
   type Page,
   type Request,
 } from "@playwright/test";
-import {
-  chooseLanguage,
-  register,
-  uniqueEmail,
-  addIngredient,
-} from "./helpers";
+import { login, register, uniqueEmail, addIngredient } from "./helpers";
 
 // Issue #241: before a section of the recipe page is saved, the session is asked for the
 // account. Another account on this browser gets nothing written; the input stays.
 
-async function prepare(page: Page): Promise<void> {
-  await register(page, uniqueEmail());
+/** A saved recipe on its page; returns the e-mail address of the account. */
+async function prepare(page: Page): Promise<string> {
+  const email = uniqueEmail();
+  await register(page, email);
   await page.goto("/recipes/new");
   await page.getByLabel("Name", { exact: true }).fill("Paprikareis");
   await addIngredient(page, "Reis");
@@ -28,6 +25,7 @@ async function prepare(page: Page): Promise<void> {
   await expect(
     page.getByRole("heading", { name: "Paprikareis", level: 1 }),
   ).toBeVisible();
+  return email;
 }
 
 /** Counts PUTs to the recipe. */
@@ -52,97 +50,49 @@ async function switchAccount(
   return other;
 }
 
-const LABELS = {
-  de: {
-    edit: "Rezept bearbeiten",
-    save: "Speichern",
-    message: "Nicht gespeichert: Inzwischen ist ein anderes Konto angemeldet.",
-  },
-  en: {
-    edit: "Edit recipe",
-    save: "Save",
-    message: "Not saved: a different account is signed in now.",
-  },
-} as const;
+const OTHER_ACCOUNT =
+  "Nicht gespeichert: Inzwischen ist ein anderes Konto angemeldet.";
 
-for (const lang of ["de", "en"] as const) {
-  test(`${lang}: another account signed in gets nothing, the input stays`, async ({
-    page,
-    browser,
-  }) => {
-    const t = LABELS[lang];
-    await prepare(page);
-    if (lang === "en") await chooseLanguage(page, "English");
-    const puts = trackPuts(page);
-    await page.getByRole("button", { name: t.edit }).click();
-    const card = page.locator("[data-testid='recipe-head']");
-    await card.getByLabel("Name", { exact: true }).fill("Reispfanne");
-    const other = await switchAccount(page, browser);
-
-    await card.getByRole("button", { name: t.save, exact: true }).click();
-
-    await expect(
-      page.getByRole("alert").filter({ hasText: t.message }),
-    ).toBeVisible();
-    await expect(card.getByLabel("Name", { exact: true })).toHaveValue(
-      "Reispfanne",
-    );
-    expect(puts, "no PUT to the recipe").toHaveLength(0);
-    const stored = await other.request.get("/api/recipes");
-    expect(await stored.json(), "recipes of the other account").toEqual([]);
-    await other.close();
-  });
-}
-
-test("preparation: another account signed in gets nothing, the input stays", async ({
+test("another account signed in gets nothing from any section, the input stays", async ({
   page,
   browser,
 }) => {
   await prepare(page);
   const puts = trackPuts(page);
+  await page.getByRole("button", { name: "Rezept bearbeiten" }).click();
+  const head = page.locator("[data-testid='recipe-head']");
+  const name = head.getByLabel("Name", { exact: true });
+  await name.fill("Reispfanne");
   await page.getByRole("button", { name: "Zubereitung bearbeiten" }).click();
-  const card = page.locator("[data-testid='preparation-card']");
-  const field = card.getByRole("textbox", { name: "Zubereitung", exact: true });
-  await field.fill("Reis kochen.\nSalzen.");
+  const preparation = page.locator("[data-testid='preparation-card']");
+  const steps = preparation.getByRole("textbox", {
+    name: "Zubereitung",
+    exact: true,
+  });
+  await steps.fill("Reis kochen.\nSalzen.");
   const other = await switchAccount(page, browser);
 
-  await card.getByRole("button", { name: "Speichern" }).click();
-
-  await expect(
-    page.getByRole("alert").filter({ hasText: LABELS.de.message }),
-  ).toBeVisible();
-  await expect(field).toHaveValue("Reis kochen.\nSalzen.");
-  expect(puts).toHaveLength(0);
+  for (const card of [head, preparation]) {
+    // Each save asks the server who is signed in.
+    const asked = page.waitForResponse((r) => r.url().endsWith("/api/session"));
+    await card.getByRole("button", { name: "Speichern" }).click();
+    expect((await asked).status()).toBe(200);
+    await expect(
+      page.getByRole("alert").filter({ hasText: OTHER_ACCOUNT }),
+    ).toBeVisible();
+    await expect(name).toHaveValue("Reispfanne");
+    await expect(steps).toHaveValue("Reis kochen.\nSalzen.");
+  }
+  expect(puts, "no PUT to the recipe").toHaveLength(0);
+  const stored = await other.request.get("/api/recipes");
+  expect(await stored.json(), "recipes of the other account").toEqual([]);
   await other.close();
 });
 
-test("same account: the check passes and the PUT happens", async ({ page }) => {
-  await prepare(page);
-  const puts = trackPuts(page);
-  const checks: string[] = [];
-  page.on("request", (r) => {
-    if (r.url().endsWith("/api/session")) checks.push(r.method());
-  });
-  await page.getByRole("button", { name: "Rezept bearbeiten" }).click();
-  const card = page.locator("[data-testid='recipe-head']");
-  await card.getByLabel("Name", { exact: true }).fill("Reispfanne");
-
-  await card.getByRole("button", { name: "Speichern" }).click();
-
-  await expect(
-    page.getByRole("heading", { name: "Reispfanne", level: 1 }),
-  ).toBeVisible();
-  expect(checks, "session asked before the save").toEqual(["GET"]);
-  expect(puts).toHaveLength(1);
-  await expect(
-    page.getByRole("alert").filter({ hasText: LABELS.de.message }),
-  ).toHaveCount(0);
-});
-
-test("expired session: nothing is written, the input stays, signed-out message", async ({
+test("expired session: nothing is written, the input stays; after signing in in a new tab, saving again stores it", async ({
   page,
 }) => {
-  await prepare(page);
+  const email = await prepare(page);
   const puts = trackPuts(page);
   await page.getByRole("button", { name: "Rezept bearbeiten" }).click();
   const card = page.locator("[data-testid='recipe-head']");
@@ -154,14 +104,31 @@ test("expired session: nothing is written, the input stays, signed-out message",
 
   await card.getByRole("button", { name: "Speichern" }).click();
 
-  await expect(
-    page
-      .getByRole("alert")
-      .filter({ hasText: /abgemeldet/i })
-      .filter({ hasText: /speicher/i }),
-  ).toBeVisible();
+  const alert = page
+    .getByRole("alert")
+    .filter({ hasText: /abgemeldet/i })
+    .filter({ hasText: /speicher/i });
+  await expect(alert).toBeVisible();
   await expect(card.getByLabel("Name", { exact: true })).toHaveValue(
     "Reispfanne",
   );
   expect(puts).toHaveLength(0);
+
+  const opened = page.context().waitForEvent("page");
+  await alert.getByRole("link", { name: "Anmelden", exact: true }).click();
+  const tab = await opened;
+  await login(tab, email);
+  await expect(tab.getByRole("heading", { name: "Vorrat" })).toBeVisible();
+  await tab.close();
+
+  await card.getByRole("button", { name: "Speichern" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Reispfanne", level: 1 }),
+  ).toBeVisible();
+  await expect(alert).toHaveCount(0);
+  // Read back from the server.
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { name: "Reispfanne", level: 1 }),
+  ).toBeVisible();
 });

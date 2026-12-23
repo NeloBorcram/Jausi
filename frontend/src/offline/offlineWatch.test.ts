@@ -1,22 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { nextTick } from "vue";
 import { isOffline } from "../api/client";
-import * as offlineStatus from "./offlineStatus";
+import { watchServerWhileVisible, writesBlocked } from "./offlineStatus";
 
 // #161: a server outage shows while the user is editing, not only on save. While the page is
 // visible the app probes the server in the background and the badge follows the result.
-// Proposed API (not yet implemented): watchServerWhileVisible(page) in offlineStatus.ts,
-// returning a stop function, and BACKGROUND_PROBE_MS = 30_000.
 
-type Page = Pick<
-  Document,
-  "visibilityState" | "addEventListener" | "removeEventListener"
->;
-const watchServerWhileVisible = (
-  offlineStatus as unknown as {
-    watchServerWhileVisible?: (page: Page) => () => void;
-  }
-).watchServerWhileVisible;
 const INTERVAL = 30_000;
 
 const fetchMock = vi.fn<typeof fetch>();
@@ -48,11 +37,7 @@ function fakePage(initial: DocumentVisibilityState = "visible") {
 }
 
 function start(page = fakePage()) {
-  expect(
-    watchServerWhileVisible,
-    "watchServerWhileVisible exported",
-  ).toBeTypeOf("function");
-  stops.push(watchServerWhileVisible!(page));
+  stops.push(watchServerWhileVisible(page));
   return page;
 }
 
@@ -93,7 +78,7 @@ describe("background probe while the page is visible (#161)", () => {
     await advance(INTERVAL);
 
     expect(isOffline.value).toBe(true);
-    expect(offlineStatus.writesBlocked.value).toBe(true);
+    expect(writesBlocked.value).toBe(true);
   });
 
   it("clears the badge when a later probe succeeds", async () => {
