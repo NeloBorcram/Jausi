@@ -15,7 +15,7 @@
 - **Größe:** Anfragekörper über 256 KB ergeben `413`, auch ohne `Content-Length`.
 - **Sortierung:** Listen kommen alphabetisch nach Name, ohne Beachtung der Groß-/Kleinschreibung.
 
-Die optionale Identity-Anbindung und ihre Abnahme regelt [ADR-0009](adr/0009-keycloak-identitaet.md).
+Die optionale Identity-Anbindung regelt [ADR-0009](adr/0009-keycloak-identitaet.md). `GET /api/auth/permissions` liefert wirksame Sitzungsrollen. Privilegien bleiben ohne bestätigte Live-Rollenquelle gesperrt; jede geschützte Aktion prüft die Rolle serverseitig.
 
 ## Endpunkte und Datenformate
 
@@ -36,7 +36,7 @@ Fehlend ist jede Zutat des Rezepts, die nicht im Vorrat steht oder aufgebraucht 
 
 Format und Codes stehen in der Spezifikation. Die API liefert nur Codes (`code`, je Feld `field` und `reason`), keine Texte für Nutzer; die Web-App übersetzt sie ([ADR-0006](adr/0006-sprache-im-code-und-mehrsprachigkeit.md)). Bewusste Entscheidungen dazu:
 
-- **Fremde Daten ergeben `404`, nicht `403`**, damit sie weder lesbar noch erkennbar sind; `403` bedeutet nur „CSRF-Prüfung fehlgeschlagen“.
+- **Fremde Daten ergeben `404`, nicht `403`**, damit sie weder lesbar noch erkennbar sind; `403` bedeutet fehlende Berechtigung oder fehlgeschlagene CSRF-Prüfung.
 - **`INVALID_CHARACTERS`** meldet Steuerzeichen; Zeilenumbrüche nur in den Zubereitungsschritten erlaubt.
 - **Anmeldung verrät nichts:** `401` sagt nicht, ob E-Mail oder Passwort falsch war (US-24 AK 2).
 - **Bewusst hingenommen:** `409` bei der Registrierung verrät, dass eine E-Mail-Adresse bereits ein Konto hat, weil US-23 AK 2 genau diesen Hinweis verlangt.
