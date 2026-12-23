@@ -19,6 +19,44 @@ concurrency:
   group: app-ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: true
 jobs:
+  repository-checks:
+    name: Repository checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Prüfe Dokumentation auf Konsistenz
+        run: python3 scripts/check-docs.py
+
+      - name: Prüfe den Zutatenkatalog-Generator
+        run: python3 -m unittest scripts/test_generate_ingredient_catalog.py
+
+      - name: Prüfe Release-Schutz und Rollback
+        run: |
+          python3 -m unittest scripts/test_release_management.py
+          bash -n infra/netcup/release.sh
+
+      - name: Prüfe Staging-Identity-Konfiguration
+        run: bash scripts/check_staging_identity.sh
+
+      - name: Prüfe den API-Vertrag
+        run: npx --yes @redocly/cli@2.80.0 lint api/openapi.yaml
+
+      - name: Prüfe Änderungen auf Formatfehler
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [[ -n "$BASE_SHA" && ! "$BASE_SHA" =~ ^0+$ ]]; then
+            git diff --check "$BASE_SHA" HEAD
+          else
+            git show --format= --check HEAD
+          fi
+
   changes:
     name: Detect changes
     runs-on: ubuntu-24.04
@@ -277,10 +315,63 @@ jobs:
           (cd release && sha256sum --check app.jar.sha256)
           python3 scripts/test_release_compatibility.py "$RUNNER_TEMP/previous-api.jar" release/app.jar
 
+  quality-gate:
+    name: Quality gate
+    # A skipped check is only acceptable if path filtering deliberately made it optional.
+    # Run even if a prerequisite failed or was cancelled; never let a skipped job pass the gate.
+    if: ${{ always() }}
+    needs: [changes, repository-checks, frontend, backend, build, e2e, compatibility]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Summarize and enforce all required checks
+        env:
+          CHANGES_RESULT: ${{ needs.changes.result }}
+          REPOSITORY_RESULT: ${{ needs.repository-checks.result }}
+          FRONTEND_EXPECTED: ${{ needs.changes.outputs.frontend }}
+          FRONTEND_RESULT: ${{ needs.frontend.result }}
+          BACKEND_EXPECTED: ${{ needs.changes.outputs.backend }}
+          BACKEND_RESULT: ${{ needs.backend.result }}
+          BUILD_EXPECTED: ${{ github.event_name != 'pull_request' || needs.changes.outputs.frontend == 'true' || needs.changes.outputs.backend == 'true' }}
+          BUILD_RESULT: ${{ needs.build.result }}
+          E2E_EXPECTED: ${{ github.event_name != 'pull_request' }}
+          E2E_RESULT: ${{ needs.e2e.result }}
+          COMPATIBILITY_RESULT: ${{ needs.compatibility.result }}
+        run: |
+          set -euo pipefail
+          failed=0
+          {
+            echo "## Quality gate"
+            echo "Revision: \`$GITHUB_SHA\`"
+            echo
+            echo "| Check | Required | Result |"
+            echo "| --- | --- | --- |"
+          } >> "$GITHUB_STEP_SUMMARY"
+          check() {
+            local label=$1 expected=$2 result=$3
+            printf '| %s | %s | %s |\n' "$label" "$expected" "$result" >> "$GITHUB_STEP_SUMMARY"
+            if [[ "$result" == success && ( "$expected" == true || "$expected" == false ) ]]; then
+              return 0
+            fi
+            if [[ "$expected" == false && "$result" == skipped ]]; then
+              return 0
+            fi
+            echo "::error::$label: required=$expected, result=$result"
+            failed=1
+          }
+          check 'Change detection' true "$CHANGES_RESULT"
+          check 'Repository checks' true "$REPOSITORY_RESULT"
+          check 'Frontend' "$FRONTEND_EXPECTED" "$FRONTEND_RESULT"
+          check 'Backend' "$BACKEND_EXPECTED" "$BACKEND_RESULT"
+          check 'Deployable artifact' "$BUILD_EXPECTED" "$BUILD_RESULT"
+          check 'End-to-end tests' "$E2E_EXPECTED" "$E2E_RESULT"
+          check 'N-1 compatibility' "$BUILD_EXPECTED" "$COMPATIBILITY_RESULT"
+          exit "$failed"
+
   staging:
     name: Deploy staging
-    # The artifact exists before the tests end, so staging waits for all of them.
-    needs: [frontend, backend, e2e, compatibility]
+    # The gate includes repository checks, all app tests and the release artifact.
+    needs: quality-gate
     if: github.ref == 'refs/heads/main' && vars.NETCUP_STAGING_ENABLED == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -302,6 +393,7 @@ jobs:
           name: jausi-app
 
       - name: Upload the tested artifact to staging
+        id: upload
         env:
           VPS_HOST: ${{ vars.NETCUP_VPS_HOST }}
           VPS_KEY: ${{ secrets.NETCUP_SSH_KEY }}
@@ -322,8 +414,11 @@ jobs:
             ssh -T -i "$ssh_dir/key" -o BatchMode=yes -o IdentitiesOnly=yes \
               -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$ssh_dir/known_hosts" \
               -l jausi-stage -- "$VPS_HOST"
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
 
       - name: Verify HTTPS and restricted staging access
+        env:
+          DIGEST: ${{ steps.upload.outputs.digest }}
         run: |
           set -euo pipefail
           curl --fail --silent --show-error --retry 12 --retry-all-errors --retry-delay 5 \
@@ -331,4 +426,9 @@ jobs:
           status=$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
             --max-time 10 https://app-staging.jausi.at/login)
           [[ "$status" == 401 ]]
-          echo "Staged revision: $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+          {
+            echo "## Staging deployed"
+            echo "Staged revision: $GITHUB_SHA"
+            echo "Artifact SHA-256: $DIGEST"
+            echo "[Staging application](https://app-staging.jausi.at)"
+          } >> "$GITHUB_STEP_SUMMARY"

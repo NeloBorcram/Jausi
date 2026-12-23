@@ -31,8 +31,12 @@ PRs bleiben klein (Richtwert unter 400 geänderte Zeilen) und leben Stunden bis 
 
 ## Prüfungen in der CI
 
-- **Repository Checks** ([ci.yml](../../.github/workflows/ci.yml)): Dokumentation mit [`scripts/check-docs.py`](../../scripts/check-docs.py), API-Vertrag mit Redocly, Formatfehler und Konfliktmarker.
-- **App CI & Staging Deployment** ([app-ci.yml](../../.github/workflows/app-ci.yml)): Formatierung, Tests und Build. Bei Pull Requests laufen die Prüfungen der geänderten App-Teile. Auf main laufen alle Prüfungen inklusive Browser-Tests.
+**App CI & Staging Deployment** ([app-ci.yml](../../.github/workflows/app-ci.yml)) zeigt alle Prüfungen in einem Lauf:
+
+- **Repository checks:** Dokumentation, API-Vertrag, Katalog, Identity- und Release-Konfiguration sowie Formatfehler.
+- **Frontend / Backend / Build:** Bei Pull Requests laufen die Prüfungen der betroffenen App-Teile und bei App-Änderungen die N−1-Prüfung.
+- Auf main laufen alle Prüfungen inklusive fünf paralleler Browser-Testgruppen.
+- **Quality gate:** Erforderliche Prüfungen müssen erfolgreich sein; nur gezielt ausgelassene Prüfungen sind zulässig. Staging wartet auf diesen Check.
 
 ### Release-Test
 
@@ -43,7 +47,8 @@ Nach Review und Merge auf main läuft der vollständige Release-Test automatisch
 Ohne aktives Ruleset kann jeder direkt auf `main` pushen und die Prüfungen umgehen. Aktivieren kann das nur ein Repository-Admin:
 
 1. **Settings → Rules → Rulesets → New ruleset → Import a ruleset** öffnen und [main.json](../../.github/rulesets/main.json) importieren.
-2. `main` als Ziel und **Repository checks** als erforderlichen Check bestätigen; als Quelle **GitHub Actions** wählen.
-3. Aktiv speichern. Danach braucht jeder Merge eine Freigabe und grüne Checks; direkte Pushes, Force-Pushes und Löschen von `main` sind gesperrt.
+2. `main` als Ziel und **Quality gate** als erforderlichen Check bestätigen; als Quelle **GitHub Actions** wählen.
+3. Ein bestehendes Ruleset erst nach dem Merge der CI-Zusammenführung umstellen: Der Check **Repository checks** behält bis dahin seinen Namen.
+4. Aktiv speichern. Danach braucht jeder Merge eine Freigabe und grüne Checks; direkte Pushes, Force-Pushes und Löschen von `main` sind gesperrt.
 
 Hosting und Release-Ablauf: [hosting.md](../hosting.md) und [ADR-0004](../adr/0004-ausfuehrbare-basis.md). Anleitung von GitHub: [Rulesets erstellen und importieren](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/creating-rulesets-for-a-repository).
