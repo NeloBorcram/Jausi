@@ -42,7 +42,7 @@ class BackChannelLogoutControllerTest {
                         .issuer(ISSUER)
                         .audience(List.of(CLIENT))
                         .claim("sid", SID)
-                        .id(JTI)
+                        .claim("jti", JTI)
                         .issuedAt(EXP.minusSeconds(120))
                         .expiresAt(EXP);
         if (subject != null) builder.subject(subject);
