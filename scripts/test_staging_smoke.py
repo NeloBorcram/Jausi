@@ -1,8 +1,9 @@
 """Independent tests for read-only staging smoke checks."""
 import json
 import unittest
+from unittest.mock import patch
 
-from staging_smoke import APP_HOST, AUTH_HOST, ISSUER, run_checks
+from staging_smoke import APP_HOST, AUTH_HOST, ISSUER, fetch_https, run_checks
 
 
 class StagingSmokeTest(unittest.TestCase):
@@ -33,6 +34,32 @@ class StagingSmokeTest(unittest.TestCase):
                 return 404, b"Not found"
             return 401, b"Unauthorized"
         raise AssertionError("Unexpected host")
+
+    def test_transport_refuses_unlisted_host_path_and_auth_scope_before_network(self):
+        with patch("staging_smoke.http.client.HTTPSConnection") as connection:
+            for host,path,auth in [
+                ("app.jausi.at", "/login", None),
+                (APP_HOST, "/api/account", None),
+                (AUTH_HOST, "/realms/jausi/.well-known/openid-configuration", "Basic fake"),
+                (APP_HOST, "/actuator/health", "Basic fake"),
+            ]:
+                with self.subTest(host=host,path=path), self.assertRaises(ValueError):
+                    fetch_https(host, path, auth)
+            connection.assert_not_called()
+
+    def test_transport_does_not_follow_redirect_and_checks_tls(self):
+        import ssl
+        with patch("staging_smoke.http.client.HTTPSConnection") as connection:
+            remote = connection.return_value
+            remote.getresponse.return_value.status = 302
+            remote.getresponse.return_value.read.return_value = b"redirect"
+            self.assertEqual(fetch_https(APP_HOST, "/login"), (302, b"redirect"))
+            connection.assert_called_once()
+            kwargs = connection.call_args.kwargs
+            self.assertTrue(kwargs["context"].check_hostname)
+            self.assertEqual(kwargs["context"].verify_mode, ssl.CERT_REQUIRED)
+            remote.request.assert_called_once()
+            self.assertEqual(remote.request.call_args.args, ("GET", "/login"))
 
     def test_public_checks_all_pass_and_only_fixed_hosts_contacted(self):
         checks = run_checks(self.fetch)
