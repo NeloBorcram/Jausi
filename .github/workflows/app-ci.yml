@@ -43,6 +43,9 @@ jobs:
       - name: Prüfe Staging-Identity-Konfiguration
         run: bash scripts/check_staging_identity.sh
 
+      - name: Prüfe Staging-Abnahme-Helfer
+        run: python3 -m unittest discover -s scripts -p test_staging_smoke.py
+
       - name: Prüfe den API-Vertrag
         run: npx --yes @redocly/cli@2.80.0 lint api/openapi.yaml
 

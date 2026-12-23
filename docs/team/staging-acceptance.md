@@ -1,0 +1,47 @@
+# Staging-Abnahme und Diagnose
+
+Der manuelle Betriebscheck ergänzt die [Identity-Abnahme](identity.md#abnahme-vor-produktivbetrieb). Er prüft nur feste Staging-Adressen per HTTPS. Er ändert keine fachlichen Daten, erstellt keine Konten und führt keine Veröffentlichung durch.
+
+## GitHub Actions
+
+1. Nach der Staging-Auslieferung **Staging - Acceptance smoke** starten: Branch `main`, Option `with_basic` zunächst aus.
+2. In der Zusammenfassung müssen App-Health und OIDC-Issuer erfolgreich sein. Der Proxy muss Browser- und API-Routen ohne HTTP Basic mit 401 ablehnen; Admin und Master-Realm mit 404.
+3. Optional für die zweite Schutzschicht: GitHub-Environment `netcup-staging-smoke` anlegen und ausschließlich `main` zulassen. Darin die Secrets `STAGING_SMOKE_HTTP_USER` und `STAGING_SMOKE_HTTP_PASSWORD` aus dem Staging-Passwortmanager hinterlegen. Keine Produktions-, App- oder Keycloak-Zugangsdaten verwenden.
+4. Mit `with_basic` erneut starten. Die Anmeldeseite muss erreichbar sein. Die geschützten API-Routen für Sitzung, Berechtigungen und Audit müssen ohne App-Sitzung den Fehlercode `UNAUTHENTICATED` liefern.
+
+Fehlerhafte TLS-Zertifikate, unerwartete Antworten, Weiterleitungen und Netzfehler schlagen fehl. Es werden nur Status und Prüfergebnis protokolliert. Der automatische Repository-Test verwendet simulierte Antworten und benötigt weder Netzwerk noch Secrets.
+
+## Fachliche Abnahme im Browser
+
+Mit eigens eingerichteten Staging-Testkonten die Fälle aus der [Identity-Abnahme](identity.md#abnahme-vor-produktivbetrieb) durchführen. Für den Nachweis insbesondere:
+
+| Fall | Durchführung und Beleg |
+| --- | --- |
+| Registrierung, Mail, Passwortreset | Nicht verifiziert: kein Zugriff. Link einmalig nutzen; danach mit neuem Passwort anmelden und alte Sitzung im zweiten Browser überprüfen. |
+| Google | Nur bei aktivem Staging-Broker: neues Testkonto anmelden, erneut anmelden und dieselbe fachliche ID prüfen. Kollision ohne Nachweis darf keine Übernahme erlauben. |
+| Migration | Testkonto mit Daten übernehmen; vorhandene ID und Daten prüfen. Auch Ersatzadresse und Ablehnung ohne gültigen Nachweis testen. |
+| Abmeldung | In zwei Browsern anmelden, abmelden und Widerruf gemäß Zielverhalten prüfen. |
+| Verwaltung | Ohne Rolle kein Zugriff. Falls freigegeben und aktiviert: Verwaltungsrechte, Mehrfaktor-Nachweis und Audit-Zugriff mit Testrollen prüfen. |
+| Kontolöschung | Nur freigegebene Funktion und entbehrliche Testkonten verwenden. Ein gesperrter Löschpfad gilt nicht als erfolgreiche Löschung. |
+
+Revision, GitHub-Lauf, Szenarioname, Ergebnis und offene Abweichungen notieren. Keine E-Mail-Adressen, IDs, Sitzungsdaten, Links aus E-Mails oder Bildschirmfotos mit Personendaten ablegen.
+
+## Diagnose auf dem VPS
+
+Nur Staging-Container abfragen. Die folgenden Befehle zeigen Status und Anzahlen, keine Logzeilen:
+
+```bash
+sudo docker inspect --format='{{.Name}} {{.State.Status}} restart={{.RestartCount}} oom={{.State.OOMKilled}}' \
+  jausi-staging-staging-app-1 jausi-staging-identity-staging-keycloak-1
+
+(
+  set -o pipefail
+  for c in jausi-staging-staging-app-1 jausi-staging-identity-staging-keycloak-1; do
+    echo "$c"
+    sudo docker logs --since 15m --tail 200 "$c" 2>&1 |
+      awk '/ERROR|FATAL/ {e++} /WARN/ {w++} END {printf "Error lines: %d; Warning lines: %d\n", e, w}'
+  done
+)
+```
+
+Anzahlen sind nur Diagnosehinweise, kein fachlicher Audit-Nachweis. Rohlogs können vertrauliche Daten enthalten: nur berechtigte Personen prüfen sie lokal; nicht in GitHub, CI oder Chats kopieren. Für fachliche Prüfungen die vorgesehene geschützte Audit-Funktion nutzen.
