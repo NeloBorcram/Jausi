@@ -6,6 +6,7 @@ import static at.jausi.account.IdentityRoleMapperTest.clientRoles;
 import static at.jausi.account.IdentityRoleMapperTest.user;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -89,7 +90,7 @@ class CurrentRolesTest {
         assertForbidden(AppRole.OWNER);
 
         principal = authenticate(List.of("OWNER"), false);
-        when(live.currentRoles(principal)).thenReturn(Set.of(AppRole.OWNER));
+        doReturn(Set.of(AppRole.OWNER)).when(live).currentRoles(principal);
         assertThat(roles.roles()).containsExactly(AppRole.USER);
         assertForbidden(AppRole.OWNER);
     }
