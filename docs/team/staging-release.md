@@ -38,6 +38,14 @@
 - Zum Rückweg denselben Workflow mit `rollback` und dem **aktuell produktiven** Commit ausführen. Die vorige geprüfte JAR wird nur bei unveränderten Migrationen übernommen; der Datenbestand bleibt erhalten. Auch dann können fachliche Änderungen inkompatibel sein. Bei geänderten Migrationen manuell prüfen; keine automatische Wiederherstellung.
 - Bei fehlgeschlagener inkompatibler Migration bleibt die vorige JAR erhalten. Die App bleibt gestoppt, falls die vorherige Version nicht sicher startbar ist. Mit [Sicherung und Wiederherstellung](netcup-vps.md#sicherung-und-wiederherstellung) fortfahren. Niemals blind ein altes Backup einspielen.
 
+## Schema-Promotion
+
+Neue Migrationen benötigen Staging-Abnahme, geprüfte Rücksicherung und einen abgestimmten Wartungs- und Wiederherstellungsplan. Alte Migrationen dürfen sich nicht ändern.
+
+- Geprüfte VPS-Helfer außerhalb laufender Releases per Staging-Playbook mit `--tags release_commands` installieren.
+- Admin erstellt `/etc/jausi/approved-migration` (root, 0600) mit exakt zwei geprüften Manifestzeilen: `release.current`, dann `staged.release`. Das Verzeichnis gehört root (0700).
+- Normale Promotion binnen 30 Minuten. Die App stoppt vor der Sicherung; danach wird die Freigabe verbraucht. Datenverlust beim manuellen Restore vorab klären. Identity zunächst deaktiviert lassen.
+
 ## Feature Flags und Ressourcen
 
 Die Dateien `app.env` bleiben je Umgebung auf dem VPS. Nach AUTH-15 können die dort definierten Flags verschieden konfiguriert werden. Bis dahin bewirken Flag-Variablen keine Freigabe. Datenbank, Secrets und Rechte bleiben von Flags unabhängig. Geänderte Container-Umgebung benötigt ein kontrolliertes Neuerstellen:

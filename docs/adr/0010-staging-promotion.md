@@ -36,7 +36,7 @@ Umgebungsabhängige Feature Flags können eine Nutzung in der Produktion deaktiv
 
 - Produktion sichert ihre Daten vor jeder Promotion oder Rückkehr zur vorherigen Version.
 - Der automatische Rückweg ist nur bei identischem Satz unveränderter Flyway-Migrationen zulässig.
-- Bei geändertem Schema bleiben Daten erhalten; ein abgestimmter Wiederherstellungsplan ist nötig.
+- Neue Migrationen benötigen einen dokumentierten Wiederherstellungsplan und eine einmalige serverseitige Freigabe für beide Artefakte. Geänderte oder entfernte Migrationen bleiben gesperrt. Die Freigabe erlischt nach 30 Minuten oder erfolgreicher Sicherung vor der Promotion.
 - Keycloak erfordert später getrennte Realms bzw. Instanzen mit eigenen Datenbanken und Zugangsdaten.
 - Staging kann bei knappen Ressourcen gestoppt werden; Datenbank-Volumes bleiben erhalten.
 
