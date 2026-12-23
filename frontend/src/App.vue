@@ -1,9 +1,14 @@
 <script setup lang="ts">
 import { RouterLink, RouterView, useRoute, useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
-import { computed, onMounted, onUnmounted } from "vue";
+import { computed, onMounted, onUnmounted, watch } from "vue";
 import { afterLoginTarget, loginRedirect } from "./account/returnTo";
-import { recheckSignedOut, useSession } from "./account/useSession";
+import {
+  recheckSignedOut,
+  sessionRevision,
+  useSession,
+} from "./account/useSession";
+import { useAdminAccess } from "./account/useAdminAccess";
 import { isPageHeld } from "./api/client";
 import OfflineBadge from "./offline/OfflineBadge.vue";
 import UpdateBanner from "./pwa/UpdateBanner.vue";
@@ -16,6 +21,8 @@ import { landingPageUrl } from "./landingPage";
 
 const { t, locale } = useI18n();
 const session = useSession();
+const adminAccess = useAdminAccess();
+const adminAllowed = adminAccess.allowed;
 const route = useRoute();
 const router = useRouter();
 // The recipe sub pages are not nested under the archive route, so the router does not
@@ -79,6 +86,7 @@ const logoOnly = computed(
 async function followSession(): Promise<void> {
   const wasSignedIn = session.state.value === "signedIn";
   await recheckSignedOut();
+  void adminAccess.refresh();
   const current = router.currentRoute.value;
   if (session.state.value === "signedIn") {
     // Signed in elsewhere: login and register page lead on like after a login of their own.
@@ -96,11 +104,27 @@ async function followSession(): Promise<void> {
 function checkVisible(): void {
   if (document.visibilityState === "visible") void followSession();
 }
+function reconnectAdmin(): void {
+  void adminAccess.refresh();
+}
+watch([session.state, session.email, sessionRevision], reconnectAdmin);
+watch([adminAllowed, adminAccess.checking], ([allowed, checking]) => {
+  if (!allowed && !checking && route.name === "admin") {
+    void router.replace({
+      name: session.state.value === "signedIn" ? "pantry" : "login",
+    });
+  }
+});
 onMounted(() => {
+  if (route.name !== "admin") reconnectAdmin();
+  window.addEventListener("online", reconnectAdmin);
+  window.addEventListener("offline", adminAccess.invalidate);
   window.addEventListener("focus", followSession);
   document.addEventListener("visibilitychange", checkVisible);
 });
 onUnmounted(() => {
+  window.removeEventListener("online", reconnectAdmin);
+  window.removeEventListener("offline", adminAccess.invalidate);
   window.removeEventListener("focus", followSession);
   document.removeEventListener("visibilitychange", checkVisible);
 });
@@ -162,6 +186,7 @@ onUnmounted(() => {
         :initial="initial"
         :avatar="session.avatar.value"
         :email="session.email.value"
+        :admin-console="adminAllowed"
       />
     </div>
   </header>

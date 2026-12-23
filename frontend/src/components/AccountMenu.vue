@@ -16,6 +16,7 @@ defineProps<{
   initial: string;
   email: string | null;
   avatar?: string | null;
+  adminConsole?: boolean;
 }>();
 
 const { t, locale } = useI18n();
@@ -150,6 +151,16 @@ onUnmounted(() => {
           <AppIcon name="user" :size="18" />
         </span>
         <span>{{ t("nav.account") }}</span>
+      </RouterLink>
+      <RouterLink
+        v-if="adminConsole === true"
+        :to="{ name: 'admin' }"
+        @click="close(false)"
+      >
+        <span class="menu-tile menu-tile-violet">
+          <AppIcon name="shield" :size="18" />
+        </span>
+        <span>{{ t("pages.admin.title") }}</span>
       </RouterLink>
       <RouterLink :to="{ name: 'privacy' }" @click="close(false)">
         <span class="menu-tile menu-tile-green">

@@ -62,6 +62,10 @@
     "comingWith": "Coming with {issues}."
   },
   "pages": {
+    "admin": {
+      "title": "Administration",
+      "noActions": "No administrative actions are available for this account yet."
+    },
     "login": {
       "title": "Sign in",
       "welcome": "Welcome back",
