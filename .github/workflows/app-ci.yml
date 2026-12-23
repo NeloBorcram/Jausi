@@ -45,6 +45,9 @@ jobs:
       - name: Prüfe privaten Identity-Netzwerkzugriff der App
         run: bash scripts/check_identity_app_edge.sh
 
+      - name: Prüfe Staging-Abnahme-Helfer
+        run: python3 -m unittest discover -s scripts -p test_staging_smoke.py
+
       - name: Prüfe den API-Vertrag
         run: npx --yes @redocly/cli@2.80.0 lint api/openapi.yaml
 
