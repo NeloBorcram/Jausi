@@ -30,12 +30,23 @@ if python3 -c "import yaml" 2>/dev/null; then
 else
     /usr/bin/python3 -m unittest scripts/test_production_identity.py
 fi
+python3 -m unittest scripts/test_production_proxy.py
+python3 -m py_compile infra/identity/check-production-proxy.py infra/identity/production_proxy_plan.py
 # Compose validation uses disposable env files in a temporary project directory.
 cp infra/netcup/compose.yml infra/netcup/compose.staging-proxy.yml "$tmp/"
 touch "$tmp/staging-proxy.env" "$tmp/app.env"
 POSTGRES_PASSWORD=ci-only-db docker compose --project-directory "$tmp" \
+    -f "$tmp/compose.yml" -f "$tmp/compose.staging-proxy.yml" config --format json > "$tmp/before.json"
+POSTGRES_PASSWORD=ci-only-db docker compose --project-directory "$tmp" \
     -f "$tmp/compose.yml" -f "$tmp/compose.staging-proxy.yml" \
-    -f "$PWD/infra/identity/compose.production-proxy.yml" config --quiet
+    -f "$PWD/infra/identity/compose.production-proxy.yml" config --format json > "$tmp/after.json"
+PYTHONPATH=infra/identity python3 - "$tmp/before.json" "$tmp/after.json" <<'PYDIFF'
+import json
+from pathlib import Path
+import sys
+from production_proxy_plan import validate_overlay
+validate_overlay(*(json.loads(Path(path).read_text()) for path in sys.argv[1:]))
+PYDIFF
 cp infra/identity/auth-production.caddy "$tmp/auth-production.caddy"
 docker run --rm \
     -e STAGING_HTTP_USER=ci-test -e "STAGING_HTTP_PASSWORD_HASH=$hash" \

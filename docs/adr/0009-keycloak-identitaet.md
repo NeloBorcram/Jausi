@@ -57,6 +57,10 @@ Die vorbereiteten Produktionsdateien liegen unter `infra/identity/`. Nach Review
 
 Für eine spätere Freigabe den getrennten Edge `jausi-production-edge` und den Identity-Stack bereitstellen. Die zusätzliche Caddy-Compose-Datei muss mit der bestehenden Staging-Proxy-Datei geladen werden. Caddy kann dafür eine Neuerstellung benötigen; ein eigenes Wartungsfenster und Rückrollverfahren vorab festlegen. Google bleibt beim Realm-Import entfernt und wird separat mit produktiven Zugangsdaten eingerichtet.
 
+`sudo python3 infra/identity/check-production-proxy.py check-enable` prüft unter Release-Lock die installierten Dateien, Caddy und beide Compose-Modelle ohne Änderungen oder Geheimnisausgabe. `check-disable` prüft die Gegenrichtung. Kein Ersatz für die Abnahme.
+
+Bei Freigabe muss `/opt/jausi-netcup/.env` dauerhaft `COMPOSE_FILE=compose.yml:compose.staging-proxy.yml:/opt/jausi-production-identity/compose.production-proxy.yml` enthalten. Vorher private Sicherung und atomare Änderung/Rückweg prüfen. Nur Caddy neu erstellen; beide App-Health-Checks, Staging-Zugangsschutz sowie Admin-/Master-Sperren prüfen. Registrierung (Realm-Vorlage erlaubt diese) und Google bis Cutover sperren. Staging-Bootstrap lehnt das zusätzliche Overlay derzeit sicher ab.
+
 Ein JAR-Rollback setzt weder Identity-Daten noch Konfiguration zurück. Nach einer Kontomigration ist der alte lokale Passwort-Hash nicht mehr vorhanden. Abschalten der externen Anmeldung wäre dann kein sicherer Rückweg. Der manuelle Release-Workflow bleibt von der Identity-Umschaltung getrennt.
 
 ## Bestätigung
