@@ -17,12 +17,25 @@ class IdentityAccountService {
     @Transactional
     Account resolve(
             String issuer, String subject, String rawEmail, boolean verified, Long migrationId) {
+        return resolve(issuer, subject, rawEmail, verified, migrationId, null);
+    }
+
+    @Transactional
+    Account resolve(
+            String issuer,
+            String subject,
+            String rawEmail,
+            boolean verified,
+            Long migrationId,
+            String replacementEmail) {
         String email = Account.normalizeEmail(rawEmail);
         if (!verified
                 || email == null
                 || email.isBlank()
                 || email.length() > 254
-                || Input.hasControlCharacters(email)
+                || Input.hasControlOrLineBreak(email)
+                || (replacementEmail != null
+                        && (migrationId == null || !replacementEmail.equals(email)))
                 || issuer == null
                 || issuer.length() > 512
                 || subject == null
@@ -33,8 +46,7 @@ class IdentityAccountService {
         Account linked = accounts.findByOidcIssuerAndOidcSubject(issuer, subject).orElse(null);
         if (linked != null) {
             // Do not change the business email until offline cache identity is also migrated.
-            if (!linked.getEmail().equals(email)
-                    || (migrationId != null && !linked.getId().equals(migrationId))) {
+            if (!linked.getEmail().equals(email) || migrationId != null) {
                 throw denied();
             }
             return linked;
@@ -43,10 +55,18 @@ class IdentityAccountService {
             Account legacy =
                     accounts.findByIdForUpdate(migrationId)
                             .orElseThrow(IdentityAccountService::denied);
-            if (legacy.isLinked() || !legacy.getEmail().equals(email)) {
+            if (legacy.isLinked()
+                    || (replacementEmail == null && !legacy.getEmail().equals(email))
+                    || (replacementEmail != null
+                            && !legacy.getEmail().equals(email)
+                            && accounts.existsByEmail(email))) {
                 throw denied();
             }
-            legacy.linkIdentity(issuer, subject);
+            if (replacementEmail == null) {
+                legacy.linkIdentity(issuer, subject);
+            } else {
+                legacy.replaceEmailAndLinkIdentity(email, issuer, subject);
+            }
             return accounts.saveAndFlush(legacy);
         }
         if (accounts.existsByEmail(email)) {

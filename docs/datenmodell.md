@@ -54,7 +54,7 @@ erDiagram
 | avatar | Text | Figurencode, `null` = Initiale. |
 | oidcIssuer, oidcSubject | Text | Optionales eindeutiges Paar; ersetzt passwordHash bei verknüpften Konten ([ADR-0009](adr/0009-keycloak-identitaet.md)). |
 
-Sitzungen verwaltet der Anmeldebaustein des Frameworks.
+Sitzungen verwaltet das Framework. Adressreservierungen (`account_email_claim`): [ADR-0012](adr/0012-legacy-email-reservierung.md).
 
 **Löschen** eines lokalen Kontos (US-26) entfernt in einer Transaktion per Kaskade alle Vorratseinträge, Rezepte und Rezeptzutaten sowie alle Sitzungen des Kontos; der Katalog bleibt. Ausnahme von der [Modulregel](architecture.md#komponenten-und-verantwortlichkeiten), damit kein Rest bleibt. In Sicherungen des Hosting-Anbieters bleiben die Daten bis zum Ablauf der Aufbewahrungsfrist; das gehört in die Datenschutzerklärung (US-31).
 

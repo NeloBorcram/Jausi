@@ -27,7 +27,7 @@ public class IdentityUserService implements OAuth2UserService<OidcUserRequest, O
 
     @Override
     public OidcUser loadUser(OidcUserRequest userRequest) {
-        Long migrationId = consumeMigration();
+        IdentityMigration migration = consumeMigration();
         OidcUser user = delegate.loadUser(userRequest);
         try {
             Account account =
@@ -36,7 +36,8 @@ public class IdentityUserService implements OAuth2UserService<OidcUserRequest, O
                             user.getSubject(),
                             user.getEmail(),
                             Boolean.TRUE.equals(user.getEmailVerified()),
-                            migrationId);
+                            migration == null ? null : migration.accountId(),
+                            migration == null ? null : migration.replacementEmail());
             return new LinkedOidcUser(user, account.getId());
         } catch (DataIntegrityViolationException exception) {
             // A concurrent first login or a colliding email must fail closed; retry the login.
@@ -44,7 +45,7 @@ public class IdentityUserService implements OAuth2UserService<OidcUserRequest, O
         }
     }
 
-    private Long consumeMigration() {
+    private IdentityMigration consumeMigration() {
         HttpSession session = request.getSession(false);
         if (session == null) return null;
         Object marker = session.getAttribute(IdentityMigration.SESSION_KEY);
@@ -53,9 +54,10 @@ public class IdentityUserService implements OAuth2UserService<OidcUserRequest, O
         Authentication current = SecurityContextHolder.getContext().getAuthentication();
         if (marker instanceof IdentityMigration migration
                 && current != null
+                && current.isAuthenticated()
                 && current.getPrincipal() instanceof AccountPrincipal principal
                 && migration.isValidFor(principal.accountId())) {
-            return migration.accountId();
+            return migration;
         }
         throw IdentityAccountService.denied();
     }
