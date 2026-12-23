@@ -29,6 +29,8 @@ python3 -m unittest scripts/test_staging_app_roles.py
 python3 -m py_compile infra/identity/prepare-staging-app-roles.py
 python3 -m py_compile infra/identity/google_readiness.py
 python3 -m unittest scripts/test_identity_backup_units.py
+python3 -m unittest scripts/test_staging_role_mapper.py
+python3 -m py_compile infra/identity/prepare-staging-role-mapper.py
 # The production configuration is validated without creating networks or services.
 docker compose -f infra/identity/compose.production.yml config --quiet
 bash -n infra/identity/bootstrap-production.sh
