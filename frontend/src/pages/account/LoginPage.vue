@@ -106,11 +106,11 @@ async function submit(): Promise<void> {
   </p>
   <div
     v-if="options?.enabled && !legacyVisible"
-    class="surface auth-card identity-card"
+    class="surface auth-card jausi-login-identity-card"
   >
     <p>{{ t("identity.loginHint") }}</p>
     <p>
-      <a class="identity-primary" :href="identityLoginUrl">{{
+      <a class="jausi-login-identity-primary" :href="identityLoginUrl">{{
         t("identity.login")
       }}</a>
     </p>
@@ -169,7 +169,7 @@ async function submit(): Promise<void> {
   </form>
   <p v-if="options?.enabled" class="auth-switch">
     <button
-      class="legacy-toggle"
+      class="jausi-login-legacy-toggle"
       type="button"
       :aria-expanded="legacyVisible"
       :aria-controls="legacyVisible ? 'legacy-login-form' : undefined"
@@ -186,12 +186,12 @@ async function submit(): Promise<void> {
   </p>
 </template>
 
-<style scoped>
-.identity-card {
+<style>
+.jausi-login-identity-card {
   margin: 0 auto;
   text-align: center;
 }
-.identity-primary {
+.jausi-login-identity-primary {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -203,10 +203,10 @@ async function submit(): Promise<void> {
   font-weight: 600;
   text-decoration: none;
 }
-.identity-primary:hover {
+.jausi-login-identity-primary:hover {
   background: var(--violet-dark);
 }
-.legacy-toggle {
+.jausi-login-legacy-toggle {
   margin: 0;
   border: 0;
   background: transparent;
