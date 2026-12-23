@@ -19,8 +19,10 @@ Keycloak für Jausi und spätere Studienprojekte. Vor Freigabe nur in Staging mi
 
 ## Einrichtung in Staging
 
-1. DNS: `auth-staging.jausi.at` auf die VPS-IPv4 setzen. `auth.jausi.at` ist für Produktion reserviert. Noch keine Produktionsroute konfigurieren.
-2. Nach Review und mit gesundem Staging auf dem VPS ein eigenes Verzeichnis anlegen. Die privaten SMTP-Daten des Brevo-Relays (STARTTLS, Port 2525 auf Netcup) und neue DB-, Admin- und Client-Secrets eintragen. Für den Test nur freigegebene Empfänger nutzen.
+1. DNS: `auth-staging.jausi.at` auf VPS-IPv4 setzen. `auth.jausi.at` bleibt reserviert. Staging-App und Keycloak teilen bereits `jausi-staging-edge`.
+
+   Für den späteren Produktionswechsel `compose.production-app-identity.yml` nach dem Proxy-Overlay opt-in laden. Nur die App zusätzlich mit `jausi-production-edge` verbinden. Die Identity-Datenbank bleibt isoliert; keine automatische Aktivierung.
+2. Nach Review bei gesundem Staging eigene SMTP-Daten (Brevo STARTTLS, Port 2525) und DB-, Admin-, Client-Secrets hinterlegen. Nur freigegebene Testempfänger.
 
    ```bash
    sudo install -d -m 0700 /opt/jausi-staging-identity
@@ -29,16 +31,16 @@ Keycloak für Jausi und spätere Studienprojekte. Vor Freigabe nur in Staging mi
    sudo bash infra/identity/bootstrap-staging.sh
    ```
 
-   Vorlage nur einmal verwenden. Secrets mit `openssl rand -hex 32` erzeugen. Bootstrap ändert keine App-Profile oder Produktionsdaten. Google bleibt deaktiviert.
+   Vorlage einmal verwenden; Secrets: `openssl rand -hex 32`. Keine Änderung an App oder Produktionsdaten; Google bleibt aus.
 
-3. TLS und OIDC mit gültigem Serverzertifikat prüfen. Der Issuer muss exakt dem Staging-Realm entsprechen. Ohne Staging-Passwort muss die Anmeldeseite 401 liefern; Admin und Master-Realm müssen 404 liefern.
+3. TLS und exakten OIDC-Issuer prüfen. Ohne Staging-Passwort: Anmeldung 401, Admin/Master-Realm 404.
 
    ```bash
    curl -fsS https://auth-staging.jausi.at/realms/jausi/.well-known/openid-configuration
    curl -sS -o /dev/null -w '%{http_code}\n' https://auth-staging.jausi.at/admin/
    ```
 
-4. Erst danach die Jausi-App umstellen. Unter dem Release-Lock die private Staging-Datei `/opt/jausi-staging/app.env` sichern und um folgende Werte ergänzen. Das Client-Secret muss exakt dem privaten Identity-Client-Secret entsprechen.
+4. Danach unter Release-Lock `/opt/jausi-staging/app.env` sichern und ergänzen. Client-Secret exakt aus privater Identity-Konfiguration übernehmen.
 
    ```dotenv
    SPRING_PROFILES_ACTIVE=identity

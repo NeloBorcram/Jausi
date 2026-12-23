@@ -42,6 +42,8 @@ jobs:
 
       - name: Prüfe Staging-Identity-Konfiguration
         run: bash scripts/check_staging_identity.sh
+      - name: Prüfe privaten Identity-Netzwerkzugriff der App
+        run: bash scripts/check_identity_app_edge.sh
 
       - name: Prüfe den API-Vertrag
         run: npx --yes @redocly/cli@2.80.0 lint api/openapi.yaml
