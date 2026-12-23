@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref, useTemplateRef } from "vue";
+import { nextTick, onMounted, ref, useTemplateRef } from "vue";
 import { RouterLink, useRoute, useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
 import mascotUrl from "../../assets/moehrchen-tasche.webp";
@@ -20,7 +20,8 @@ const route = useRoute();
 // Set when a request answered 401 after the session had expired (see main.ts).
 const expired = route.query.expired === "1";
 const session = useSession();
-const { options } = useIdentity();
+const { options, failed, migrate } = useIdentity();
+const legacyVisible = ref(false);
 const notice = takeNotice();
 
 const email = ref("");
@@ -36,6 +37,18 @@ onMounted(() => {
 });
 const unsent = useFailedUntilReconnect();
 
+async function toggleLegacy(): Promise<void> {
+  legacyVisible.value = !legacyVisible.value;
+  if (legacyVisible.value) {
+    await nextTick();
+    emailField.value?.focus();
+  } else {
+    password.value = "";
+    fieldErrors.value = {};
+    formError.value = "";
+  }
+}
+
 async function submit(): Promise<void> {
   fieldErrors.value = {};
   formError.value = "";
@@ -46,10 +59,17 @@ async function submit(): Promise<void> {
   if (Object.keys(fieldErrors.value).length > 0) return;
   busy.value = true;
   const outcome = await session.login(email.value, password.value);
-  busy.value = false;
   passwordField.value?.hide();
   if (outcome.ok) {
-    await router.push(afterLoginTarget(route.query));
+    password.value = "";
+    if (options.value?.enabled && legacyVisible.value) {
+      // The user explicitly chose migration and just proved the old credentials.
+      // The server binds the next OIDC login to this authenticated session.
+      await migrate();
+      if (failed.value) await router.push({ name: "account" });
+    } else {
+      await router.push(afterLoginTarget(route.query));
+    }
   } else if (outcome.kind === "offline") {
     unsent.value = true;
   } else {
@@ -59,6 +79,7 @@ async function submit(): Promise<void> {
       error: { code: outcome.code, fields: [] },
     });
   }
+  busy.value = false;
 }
 </script>
 
@@ -76,22 +97,33 @@ async function submit(): Promise<void> {
     </span>
     <span>{{ notice ? t(notice) : t("pages.login.expired") }}</span>
   </p>
-  <section v-if="options?.enabled" class="surface auth-card">
-    <p v-if="route.query.identityError === '1'" role="alert">
-      {{ t("identity.loginFailed") }}
-    </p>
+  <p
+    v-if="options?.enabled && route.query.identityError === '1'"
+    role="alert"
+    class="auth-notice"
+  >
+    {{ t("identity.loginFailed") }}
+  </p>
+  <div
+    v-if="options?.enabled && !legacyVisible"
+    class="surface auth-card jausi-login-identity-card"
+  >
     <p>{{ t("identity.loginHint") }}</p>
     <p>
-      <a :href="identityLoginUrl">{{ t("identity.login") }}</a>
+      <a class="jausi-login-identity-primary" :href="identityLoginUrl">{{
+        t("identity.login")
+      }}</a>
     </p>
-  </section>
+  </div>
   <form
+    v-else
+    id="legacy-login-form"
     class="surface auth-card"
     aria-labelledby="login-title"
     novalidate
     @submit.prevent="submit"
   >
-    <p v-if="options?.enabled">{{ t("identity.legacyLogin") }}</p>
+    <p v-if="options?.enabled">{{ t("identity.migrationHint") }}</p>
     <p v-if="formError" role="alert">{{ formError }}</p>
     <p>
       <label for="login-email">{{ t("account.email") }}</label>
@@ -128,14 +160,56 @@ async function submit(): Promise<void> {
         {{ t(`errors.reason.${fieldErrors.password}`) }}
       </span>
     </p>
-    <button type="submit" :disabled="busy">{{ t("account.login") }}</button>
+    <button type="submit" :disabled="busy">
+      {{ t(options?.enabled ? "identity.migrate" : "account.login") }}
+    </button>
     <WriteAlert v-if="unsent">
       {{ alertText({ kind: "offline" }, "login") }}
     </WriteAlert>
   </form>
-  <p class="auth-switch">
+  <p v-if="options?.enabled" class="auth-switch">
+    <button
+      class="jausi-login-legacy-toggle"
+      type="button"
+      :aria-expanded="legacyVisible"
+      :aria-controls="legacyVisible ? 'legacy-login-form' : undefined"
+      :disabled="busy"
+      @click="toggleLegacy"
+    >
+      {{ t(legacyVisible ? "identity.login" : "identity.legacyLogin") }}
+    </button>
+  </p>
+  <p v-else class="auth-switch">
     <RouterLink :to="{ name: 'register' }">
       {{ t("pages.login.noAccount") }}
     </RouterLink>
   </p>
 </template>
+
+<style>
+.jausi-login-identity-card {
+  margin: 0 auto;
+  text-align: center;
+}
+.jausi-login-identity-primary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--violet);
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+}
+.jausi-login-identity-primary:hover {
+  background: var(--violet-dark);
+}
+.jausi-login-legacy-toggle {
+  margin: 0;
+  border: 0;
+  background: transparent;
+  text-decoration: underline;
+}
+</style>
