@@ -295,6 +295,7 @@ test("popovers and menus sit above the content and the account menu closes on ou
     // Account menu.
     await page.goto("/pantry");
     await expect(page.getByRole("heading", { name: "Vorrat" })).toBeVisible();
+    await expect(page.locator(".pantry-row").first()).toBeVisible();
     await scrollTo(page, 400);
     await accountMenuButton(page).click();
     const panel = page.locator(".account-menu-panel");
@@ -323,6 +324,7 @@ test("popovers and menus sit above the content and the account menu closes on ou
     // Language list.
     await page.goto("/pantry");
     await expect(page.getByRole("heading", { name: "Vorrat" })).toBeVisible();
+    await expect(page.locator(".pantry-row").first()).toBeVisible();
     await scrollTo(page, 400);
     await languageButton(page).click();
     await expectOnTop(await languageMenu(page), `language list at ${label}`);
@@ -330,6 +332,7 @@ test("popovers and menus sit above the content and the account menu closes on ou
     // Offline popover.
     await page.goto("/pantry");
     await expect(page.getByRole("heading", { name: "Vorrat" })).toBeVisible();
+    await expect(page.locator(".pantry-row").first()).toBeVisible();
     await scrollTo(page, 400);
     await context.setOffline(true);
     await offlineBadge(page).click();
