@@ -1,0 +1,232 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { createSSRApp, effectScope, type EffectScope } from "vue";
+import { renderToString } from "vue/server-renderer";
+import { createMemoryHistory, createRouter } from "vue-router";
+import { useAdminAccess } from "../../account/useAdminAccess";
+import {
+  confirmAccount,
+  resetSession,
+  sessionRevision,
+  useSession,
+} from "../../account/useSession";
+import { isOffline, request, type ResponseData } from "../../api/client";
+import { i18n } from "../../i18n";
+import AdminPage from "./AdminPage.vue";
+import type { createAdminUserDirectory } from "../../account/useAdminUserDirectory";
+import type { createAdminAudit } from "../../account/useAdminAudit";
+
+// Exercise the same loaded composables the page uses in production. SSR does
+// not click buttons, so load the directory and audit before rendering them.
+const loaded = vi.hoisted(() => ({
+  directory: undefined as unknown,
+  audit: undefined as unknown,
+}));
+
+vi.mock("../../api/client", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../api/client")>()),
+  request: vi.fn(),
+}));
+
+vi.mock("../../account/useAdminUserDirectory", async (importOriginal) => {
+  const original =
+    await importOriginal<
+      typeof import("../../account/useAdminUserDirectory")
+    >();
+  return {
+    ...original,
+    createAdminUserDirectory: (
+      ...args: Parameters<typeof createAdminUserDirectory>
+    ) => loaded.directory ?? original.createAdminUserDirectory(...args),
+  };
+});
+
+vi.mock("../../account/useAdminAudit", async (importOriginal) => {
+  const original =
+    await importOriginal<typeof import("../../account/useAdminAudit")>();
+  return {
+    ...original,
+    createAdminAudit: (...args: Parameters<typeof createAdminAudit>) =>
+      loaded.audit ?? original.createAdminAudit(...args),
+  };
+});
+
+const OWNER = {
+  adminConsole: true,
+  adminUsers: true,
+  roles: ["USER", "OWNER"],
+};
+const MODERATOR = {
+  adminConsole: true,
+  adminUsers: false,
+  roles: ["USER", "MODERATOR"],
+};
+const USERS: ResponseData<"/admin/users", "get"> = {
+  users: [
+    {
+      accountId: 42,
+      email: "first@example.org",
+      enabled: true,
+      roles: ["USER", "ADMIN"],
+    },
+    {
+      accountId: 43,
+      email: "second@example.org",
+      enabled: false,
+      roles: ["USER"],
+    },
+  ],
+  truncated: true,
+};
+let scope: EffectScope;
+
+beforeEach(() => {
+  resetSession();
+  isOffline.value = false;
+  scope = effectScope();
+  i18n.global.locale.value = "en";
+  vi.mocked(request).mockReset();
+});
+
+afterEach(() => {
+  scope.stop();
+  loaded.directory = undefined;
+  loaded.audit = undefined;
+  resetSession();
+  i18n.global.locale.value = "de";
+});
+
+async function permissions(grant: unknown): Promise<void> {
+  confirmAccount("owner@example.org");
+  vi.mocked(request).mockResolvedValue({ ok: true, data: grant } as never);
+  await useAdminAccess().refresh();
+  vi.mocked(request).mockClear();
+}
+
+async function render(): Promise<string> {
+  const stub = { render: () => null };
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [{ path: "/account", name: "account", component: stub }],
+  });
+  await router.push("/account");
+  return (await renderToString(createSSRApp(AdminPage).use(router).use(i18n)))
+    .replace(/<!--[\s\S]*?-->/g, "")
+    .replace(/ data-v-[a-f0-9]+(?:="")?/g, "");
+}
+
+async function directoryWith(data: ResponseData<"/admin/users", "get"> | null) {
+  const { createAdminUserDirectory: create } = await vi.importActual<{
+    createAdminUserDirectory: typeof createAdminUserDirectory;
+  }>("../../account/useAdminUserDirectory");
+  const directory = scope.run(() =>
+    create(
+      useSession(),
+      useAdminAccess().permissions,
+      async () =>
+        data === null ? { ok: false, kind: "offline" } : { ok: true, data },
+      sessionRevision,
+      isOffline,
+    ),
+  )!;
+  await directory.search("example.org");
+  loaded.directory = directory;
+}
+
+describe("administration page", () => {
+  it("does not render a directory or audit without a console grant", async () => {
+    await permissions({
+      adminConsole: false,
+      adminUsers: true,
+      roles: ["USER", "OWNER"],
+    });
+    const html = await render();
+    expect(html).not.toContain('id="admin-title"');
+    expect(html).not.toContain('id="users-title"');
+    expect(html).not.toContain('id="audit-title"');
+    expect(request).not.toHaveBeenCalled();
+  });
+
+  it("offers a labelled read-only search only to the explicitly authorized role", async () => {
+    await permissions(OWNER);
+    const html = await render();
+    expect(html).toContain('id="users-title"');
+    expect(html).toContain('for="admin-user-query"');
+    expect(html).toContain('type="search"');
+    expect(html).toContain('autocomplete="off"');
+    expect(html).toContain('aria-describedby="admin-user-query-hint"');
+    expect(html).toMatch(/<button[^>]*type="submit"[^>]*disabled[^>]*>Search/);
+    expect(html).toContain('id="audit-title"');
+    expect(request).not.toHaveBeenCalled();
+  });
+
+  it("renders bounded account details, roles and enabled status with no edit actions", async () => {
+    await permissions(OWNER);
+    await directoryWith(USERS);
+    const html = await render();
+    expect(html).toContain("<h3>first@example.org</h3>");
+    expect(html).toContain("<h3>second@example.org</h3>");
+    expect(html).toContain("Account ID");
+    expect(html).toContain("<dd>42</dd>");
+    expect(html).toContain("<dd>43</dd>");
+    expect(html).toContain("<dd>Enabled</dd>");
+    expect(html).toContain("<dd>Disabled</dd>");
+    expect(html).toContain("<dd>User, Administrator</dd>");
+    expect(html).toContain("More matches exist. Refine your search.");
+    expect(html.match(/<button\b/g)).toHaveLength(2); // Search and audit only
+  });
+
+  it("preserves audit access but does not show directory search for a moderator", async () => {
+    await permissions(MODERATOR);
+    const html = await render();
+    expect(html).toContain('id="audit-title"');
+    expect(html).not.toContain('id="users-title"');
+    expect(html).not.toContain('id="admin-user-query"');
+    expect(request).not.toHaveBeenCalled();
+  });
+
+  it("distinguishes an empty search from unavailable data without stale rows", async () => {
+    await permissions(OWNER);
+    await directoryWith({ users: [], truncated: false });
+    expect(await render()).toContain("No matching accounts.");
+    await directoryWith(null);
+    const unavailable = await render();
+    expect(unavailable).toContain("The user directory is unavailable.");
+    expect(unavailable).not.toContain("No matching accounts.");
+    expect(unavailable).not.toContain('class="user-results"');
+  });
+
+  it("continues rendering permitted audit events with translated action and outcome", async () => {
+    await permissions(MODERATOR);
+    const { createAdminAudit: create } = await vi.importActual<{
+      createAdminAudit: typeof createAdminAudit;
+    }>("../../account/useAdminAudit");
+    const audit = scope.run(() =>
+      create(
+        useSession(),
+        useAdminAccess().permissions,
+        async () => ({
+          ok: true,
+          data: [
+            {
+              id: 1,
+              actorAccountId: 42,
+              targetAccountId: null,
+              action: "AUDIT_READ",
+              occurredAt: "2026-01-01T12:34:00Z",
+              outcome: "SUCCESS",
+            },
+          ],
+        }),
+        sessionRevision,
+        isOffline,
+      ),
+    )!;
+    await audit.refresh();
+    loaded.audit = audit;
+    const html = await render();
+    expect(html).toContain("Audit log read");
+    expect(html).toContain("Success");
+    expect(html).toContain("No target account");
+    expect(html).toContain('datetime="2026-01-01T12:34:00Z"');
+  });
+});
