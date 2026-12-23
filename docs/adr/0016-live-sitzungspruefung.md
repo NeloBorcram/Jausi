@@ -1,0 +1,66 @@
+---
+status: "vorgeschlagen"
+datum: "2026-12-23"
+entscheidende: []
+einbezogen: ["Manuel"]
+informiert: []
+---
+
+# ADR-0016: Private lesende Live-Sitzungsprüfung
+
+Der vorgeschlagene Dienst prüft verknüpfte Jausi-Sitzungen bei jedem fachlichen Zugriff beim Identity Provider. Er verwendet ein getrenntes Konto mit Leserechten. Der strikte Modus bleibt standardmäßig aus; die Teamfreigabe steht aus.
+
+## Kontext und Fragestellung
+
+Der Widerruf von Keycloak-Sitzungen soll alle verknüpften Jausi-Sitzungen erfassen (Issue #332). Ein zuvor gültiger ID-Token allein weist keine aktuelle Sitzung nach.
+
+## Entscheidungskriterien
+
+- Keine positive Zwischenspeicherung des Sitzungsstatus; Fehler sperren den Zugriff.
+- Kein Schreibrecht und keine öffentlichen Admin-Endpunkte.
+- Signierte Identität, Sitzung und Zielclient exakt nachweisen.
+
+## Erwogene Optionen
+
+| Option | Vorteile | Nachteile / Risiken |
+| --- | --- | --- |
+| Access-Token-Introspektion | Standardendpunkt ohne Admin-Rechte | Kurze Token-Laufzeit; Refresh-Verfahren nötig |
+| Lesender privater Admin-Zugriff | Aktueller Benutzer und zugeordnete Client-Sitzung | Dienstkonto benötigt Leserechte auf Identitätsdaten |
+| Nur Backchannel-Logout | Kein Abruf je Zugriff | Zustellung und dauerhafter Widerruf müssen gewährleistet sein |
+
+## Entscheidung und Begründung
+
+Vorgeschlagen ist der lesende Admin-Zugriff. Issuer, Subject und Sitzungs-ID stammen ausschließlich aus dem validierten ID-Token. Die private API bestätigt den aktivierten Benutzer und genau eine Sitzung mit der erwarteten Client-ID samt interner UUID. Beginn und letzte Aktivität müssen innerhalb der Realm-Grenzen liegen (8 Stunden und 30 Minuten). Auskunftsfehler werden abgewiesen.
+
+Der Dienst spricht ausschließlich den zum konfigurierten Issuer passenden privaten Keycloak-Container im isolierten Docker-Netz an. Keine Weiterleitung, keine öffentlichen Admin-Routen, keine Fehlerausgabe mit Identitätsdaten. Die vertrauliche HTTP-Verbindung ist nur zwischen den identitätsbezogenen Containern innerhalb eines Hosts zulässig. Keine Master-Realm- oder Administratorkonten für diesen Zugriff verwenden.
+
+## Folgen
+
+- Jede Anfrage benötigt aktuelle lesende Admin-Aufrufe. Last und Timeouts messen; kein Cache für Benutzer- oder Sitzungsstatus.
+- Der Realm und die Client-Timeouts dürfen keine kürzeren Grenzen als geprüft erzwingen. Lokale App-Aktivität verlängert die Keycloak-Sitzung nicht.
+- Keine Schreibrechte, keine globale Session-Verwaltung oder Aktivierung von erhöhten App-Rollen durch diesen Vorschlag.
+- Der App-Start im strikten Modus bleibt ohne Live-Quelle gesperrt. Eine vorhandene Quelle muss in Staging abgenommen sein.
+
+## Bestätigung
+
+1. Einen separaten Dienstclient im Jausi-Realm mit minimalen Leserechten anlegen. Nur Benutzer- und zugehörige Client-Sitzungen müssen lesbar sein. Den tatsächlichen Rechteumfang prüfen; Schreiboperationen und Master-Realm-Zugriff müssen scheitern.
+2. App- und Keycloak-Container im jeweils getrennten privaten Edge-Netz verbinden. Von der öffentlichen Seite müssen Admin-Routen weiterhin 404 liefern.
+3. Erst nach Freigabe den getrennten Dienstclient, sein Secret und die interne UUID des Jausi-Clients in der privaten App-Konfiguration hinterlegen:
+
+   ```dotenv
+   JAUSI_IDENTITY_LIVE_SESSION_SOURCE_ENABLED=true
+   JAUSI_IDENTITY_STRICT_SESSION_VALIDATION=true
+   JAUSI_IDENTITY_SESSION_CLIENT_ID=
+   JAUSI_IDENTITY_SESSION_CLIENT_SECRET=
+   JAUSI_IDENTITY_APPLICATION_CLIENT_UUID=
+   ```
+
+4. In Staging gültige Anmeldung, falsche Sitzungsbindung, Provider-Ausfall, abgelaufene Sitzung, Sperre des Benutzers und administrativen Sitzungswiderruf prüfen.
+5. Kürzere Client-Timeouts, Not-before-Regeln, Passwortwechsel, Rollenentzug und zentralen Logout separat abnehmen. Die Sitzungsprüfung ersetzt weder Backchannel-Widerruf noch den vollständigen Kontolebenszyklus.
+
+## Erneute Prüfung und Referenzen
+
+Bei Wechsel des Identity Providers, der Realm-Grenzen oder der Leserechte erneut prüfen. Ergänzt [ADR-0009](0009-keycloak-identitaet.md) und [ADR-0013](0013-privilegierte-identitaet.md).
+
+- [Keycloak Admin REST API](https://www.keycloak.org/docs-api/latest/rest-api/)
+- [Keycloak Reverse Proxy](https://www.keycloak.org/server/reverseproxy)
