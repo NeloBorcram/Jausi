@@ -5,7 +5,6 @@ import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.Objects;
 import org.springframework.dao.DataAccessException;
-import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
  * Internal storage for verified, session-scoped logout tokens. The caller must validate the signed
@@ -19,10 +18,10 @@ final class BackChannelRevocationStore {
         CONFLICT
     }
 
-    private final JdbcTemplate jdbc;
+    private final BackChannelRevocationRepository repository;
 
-    BackChannelRevocationStore(JdbcTemplate jdbc) {
-        this.jdbc = Objects.requireNonNull(jdbc);
+    BackChannelRevocationStore(BackChannelRevocationRepository repository) {
+        this.repository = Objects.requireNonNull(repository);
     }
 
     Outcome record(
@@ -38,13 +37,7 @@ final class BackChannelRevocationStore {
         try {
             // The unique key serializes competing deliveries. Never overwrite the original binding.
             int inserted =
-                    jdbc.update(
-                            """
-                            insert into backchannel_revocation
-                                (issuer, client_id, session_id, subject, token_id, expiry_second, expiry_nano)
-                            values (?, ?, ?, ?, ?, ?, ?)
-                            on conflict (issuer, client_id, token_id) do nothing
-                            """,
+                    repository.record(
                             issuer,
                             clientId,
                             sid,
@@ -58,20 +51,15 @@ final class BackChannelRevocationStore {
             // In READ COMMITTED this statement sees the committed competing delivery. A failed
             // read or serialization error must not be acknowledged by the eventual endpoint.
             boolean identical =
-                    exists(
-                            """
-                            select exists (select 1 from backchannel_revocation
-                                where issuer = ? and client_id = ? and token_id = ?
-                                and session_id = ? and subject is not distinct from ?
-                                and expiry_second = ? and expiry_nano = ?)
-                            """,
-                            issuer,
-                            clientId,
-                            jti,
-                            sid,
-                            subject,
-                            expiresAt.getEpochSecond(),
-                            expiresAt.getNano());
+                    requireResult(
+                            repository.isIdentical(
+                                    issuer,
+                                    clientId,
+                                    sid,
+                                    subject,
+                                    jti,
+                                    expiresAt.getEpochSecond(),
+                                    expiresAt.getNano()));
             return identical ? Outcome.REPLAY : Outcome.CONFLICT;
         } catch (DataAccessException failure) {
             throw unavailable();
@@ -84,23 +72,13 @@ final class BackChannelRevocationStore {
         try {
             // A missing token subject binds only the exact issuer/client/session, never all user
             // sessions. Token expiration bounds delivery validation, not revocation lifetime.
-            return exists(
-                    """
-                    select exists (select 1 from backchannel_revocation
-                        where issuer = ? and client_id = ? and session_id = ?
-                        and (subject is null or subject = ?))
-                    """,
-                    issuer,
-                    clientId,
-                    sid,
-                    subject);
+            return requireResult(repository.isRevoked(issuer, clientId, sid, subject));
         } catch (DataAccessException failure) {
             throw unavailable();
         }
     }
 
-    private boolean exists(String sql, Object... args) {
-        Boolean result = jdbc.queryForObject(sql, Boolean.class, args);
+    private static boolean requireResult(Boolean result) {
         if (result == null) throw unavailable();
         return result;
     }

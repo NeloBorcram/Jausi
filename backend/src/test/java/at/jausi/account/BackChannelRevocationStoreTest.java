@@ -9,7 +9,6 @@ import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -19,7 +18,7 @@ class BackChannelRevocationStoreTest {
     private static final String ISSUER = "https://auth.example.invalid/realms/jausi";
     private static final String CLIENT = "jausi";
     private static final String SUBJECT = "user-1";
-    @Autowired JdbcTemplate jdbc;
+    @Autowired BackChannelRevocationRepository repository;
     @Autowired PlatformTransactionManager transactions;
     private BackChannelRevocationStore store;
     private String sid;
@@ -28,7 +27,7 @@ class BackChannelRevocationStoreTest {
 
     @BeforeEach
     void setup() {
-        store = new BackChannelRevocationStore(jdbc);
+        store = new BackChannelRevocationStore(repository);
         sid = UUID.randomUUID().toString();
         jti = UUID.randomUUID().toString();
         expiresAt =
@@ -40,7 +39,7 @@ class BackChannelRevocationStoreTest {
         assertThat(store.record(ISSUER, CLIENT, sid, SUBJECT, jti, expiresAt))
                 .isEqualTo(BackChannelRevocationStore.Outcome.RECORDED);
 
-        var next = new BackChannelRevocationStore(jdbc);
+        var next = new BackChannelRevocationStore(repository);
         assertThat(next.isRevoked(ISSUER, CLIENT, sid, SUBJECT)).isTrue();
         assertThat(next.isRevoked(ISSUER, CLIENT, "other-" + sid, SUBJECT)).isFalse();
         assertThat(next.isRevoked(ISSUER, CLIENT, sid, "other-user")).isFalse();
@@ -61,7 +60,7 @@ class BackChannelRevocationStoreTest {
     void identicalReplayIsIdempotentButConflictingReplayCannotRevokeAnotherSession() {
         assertThat(store.record(ISSUER, CLIENT, sid, SUBJECT, jti, expiresAt))
                 .isEqualTo(BackChannelRevocationStore.Outcome.RECORDED);
-        var next = new BackChannelRevocationStore(jdbc);
+        var next = new BackChannelRevocationStore(repository);
         assertThat(next.record(ISSUER, CLIENT, sid, SUBJECT, jti, expiresAt))
                 .isEqualTo(BackChannelRevocationStore.Outcome.REPLAY);
         assertThat(next.record(ISSUER, CLIENT, "other-" + sid, SUBJECT, jti, expiresAt))
@@ -83,7 +82,9 @@ class BackChannelRevocationStoreTest {
         Instant expired = Instant.now().minusSeconds(1);
         assertThat(store.record(ISSUER, CLIENT, sid, SUBJECT, jti, expired))
                 .isEqualTo(BackChannelRevocationStore.Outcome.RECORDED);
-        assertThat(new BackChannelRevocationStore(jdbc).isRevoked(ISSUER, CLIENT, sid, SUBJECT))
+        assertThat(
+                        new BackChannelRevocationStore(repository)
+                                .isRevoked(ISSUER, CLIENT, sid, SUBJECT))
                 .isTrue();
     }
 
@@ -100,7 +101,7 @@ class BackChannelRevocationStoreTest {
                                     throw new IllegalStateException("rollback");
                                 }))
                 .isInstanceOf(IllegalStateException.class);
-        var next = new BackChannelRevocationStore(jdbc);
+        var next = new BackChannelRevocationStore(repository);
         assertThat(next.isRevoked(ISSUER, CLIENT, sid, SUBJECT)).isFalse();
         assertThat(next.record(ISSUER, CLIENT, sid, SUBJECT, jti, expiresAt))
                 .isEqualTo(BackChannelRevocationStore.Outcome.RECORDED);
