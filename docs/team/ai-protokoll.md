@@ -146,4 +146,6 @@ Jeder AI-Einsatz im Projekt mit Datum, Werkzeug, Aufgabe und menschlicher Entsch
 
 | 23.12.2026 | ChatGPT | Staging-Abnahme und Google-Prüfung (#400, #401) | AI ergänzte lesende HTTPS-Prüfungen, eine Abnahmematrix, Logdiagnose und einen statischen Vergleich der Google-Broker und Verknüpfungsabläufe. Manuel beauftragte Test- und Audit-Nachweise; authentifizierte Live-Szenarien und Produktivfreigabe fehlen. |
 
+| 23.12.2026 | ChatGPT | PR-Abgleich und Konfliktauflösung (#396, #399) | AI prüfte CI, Reviews und Branch-Regeln, löste den ADR-Konflikt und prüfte die gemeinsame Integration lokal. Manuel beauftragte die Branch-Aktualisierung ohne Merge oder Produktionsauslieferung. |
+
 Neue Einträge: eine Zeile pro Aufgabe oder Sitzung, höchstens zwei Sätze (AI-Beitrag, menschliche Entscheidung). Nicht übernommene Vorschläge halten wir mit Begründung fest. Personenbezogene Daten und Zugangsdaten gehören nicht in AI-Eingaben.
