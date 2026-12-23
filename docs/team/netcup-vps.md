@@ -70,4 +70,6 @@ sudo jausi-restore live backups/jausi-ZEITPUNKT.dump
 
 `test` prüft die Datei in einer eigenen temporären Datenbank; die Live-Daten bleiben unverändert. Vorher sicherstellen, dass keine bestehende Datenbank `jausi_restore` vorhanden ist. Auf einem bestehenden VPS ohne installierten Restore-Helfer den geprüften Checkout verwenden: `sudo bash infra/netcup/restore.sh test backups/jausi-ZEITPUNKT.dump`. `live` ersetzt nach einer Rückfrage die Daten und startet die App neu. Der alte Stand bleibt als Datenbank `jausi_before_…` erhalten und muss später von Hand gelöscht werden. Seit der Sicherung gelöschte Konten sind danach wieder da und müssen erneut gelöscht werden.
 
+**Identity-Timer (Vorschlag):** Produktion 04:15, Staging 04:30. Vor Aktivierung [Identity-Wartung](identity.md#wartung) beachten.
+
 **Offen:** Die Sicherungen liegen auf demselben Server und schützen nicht vor dessen Ausfall. Dafür braucht es eine verschlüsselte Kopie auf einem zweiten Rechner in der EU.

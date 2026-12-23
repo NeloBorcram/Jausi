@@ -1,0 +1,19 @@
+# Dormant template: install the reviewed helper as root-owned executable first.
+# Catch-up runs can contend for the release lock; failed runs retry at most three times in total.
+# Before enabling either timer, arrange retention, offsite copies, monitoring and restore drills.
+[Unit]
+Description=Jausi Identity database backup (%i)
+Requires=docker.service
+After=docker.service
+StartLimitIntervalSec=3h
+StartLimitBurst=3
+
+[Service]
+Type=oneshot
+User=root
+UMask=0077
+ExecStart=/usr/local/sbin/jausi-identity-backup %i
+TimeoutStartSec=35min
+Restart=on-failure
+RestartSec=10min
+NoNewPrivileges=true

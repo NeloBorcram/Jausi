@@ -1,0 +1,10 @@
+[Unit]
+Description=Nightly staging Identity backup
+
+[Timer]
+OnCalendar=*-*-* 04:30:00 Europe/Vienna
+Unit=jausi-identity-backup@staging.service
+Persistent=true
+
+[Install]
+WantedBy=timers.target

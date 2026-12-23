@@ -1,0 +1,10 @@
+[Unit]
+Description=Nightly production Identity backup
+
+[Timer]
+OnCalendar=*-*-* 04:15:00 Europe/Vienna
+Unit=jausi-identity-backup@production.service
+Persistent=true
+
+[Install]
+WantedBy=timers.target
