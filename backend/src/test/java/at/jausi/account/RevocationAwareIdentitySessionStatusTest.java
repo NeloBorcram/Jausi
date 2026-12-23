@@ -6,13 +6,12 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
-import org.junit.jupiter.api.Test;
-import org.springframework.security.oauth2.core.oidc.OidcIdToken;
-
 import java.time.Instant;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import org.junit.jupiter.api.Test;
+import org.springframework.security.oauth2.core.oidc.OidcIdToken;
 
 /** A previously validated session is still denied when its authoritative binding was revoked. */
 class RevocationAwareIdentitySessionStatusTest {

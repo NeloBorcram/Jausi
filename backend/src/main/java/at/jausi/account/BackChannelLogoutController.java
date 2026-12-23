@@ -1,7 +1,7 @@
 package at.jausi.account;
 
 import jakarta.servlet.http.HttpServletRequest;
-
+import java.util.Objects;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.CacheControl;
@@ -14,8 +14,6 @@ import org.springframework.util.MultiValueMap;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.util.Objects;
 
 /** Accepts only a signed logout delivery, never a browser session or request-supplied identity. */
 @RestController

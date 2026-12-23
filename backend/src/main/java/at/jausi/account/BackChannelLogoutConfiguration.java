@@ -1,5 +1,8 @@
 package at.jausi.account;
 
+import java.net.http.HttpClient;
+import java.time.Clock;
+import java.time.Duration;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
@@ -9,10 +12,6 @@ import org.springframework.security.oauth2.jose.jws.SignatureAlgorithm;
 import org.springframework.security.oauth2.jwt.JwtTimestampValidator;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.web.client.RestTemplate;
-
-import java.net.http.HttpClient;
-import java.time.Clock;
-import java.time.Duration;
 
 /** An explicit staging-only opt-in; the callback cannot run without strict live session checks. */
 @Configuration

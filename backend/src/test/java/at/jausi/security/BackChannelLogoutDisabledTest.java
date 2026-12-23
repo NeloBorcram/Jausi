@@ -4,15 +4,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import at.jausi.support.ApiTest;
 import at.jausi.support.TestAccount;
-
-import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.web.server.LocalServerPort;
-
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.util.stream.Collectors;
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.web.server.LocalServerPort;
 
 /** Normal deployments must not expose the opt-in logout delivery endpoint. */
 @ApiTest

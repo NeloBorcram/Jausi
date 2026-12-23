@@ -7,14 +7,12 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import at.jausi.account.BackChannelRevocationStore.Outcome;
-
+import java.time.Instant;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtException;
-
-import java.time.Instant;
-import java.util.List;
 
 /** Delivery must be acknowledged only after verification and durable, unambiguous recording. */
 class BackChannelLogoutControllerTest {
