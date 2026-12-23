@@ -10,8 +10,9 @@ Alle Fragen, die das Team gemeinsam entscheiden muss, stehen nur hier; die ander
 | T19 | Keycloak-Entwurf ([ADR-0009](../adr/0009-keycloak-identitaet.md)) und produktiven Identitätswechsel freigeben? | Manuel und Team | Vor Produktivumschaltung |
 | T20 | Eingerichtetes Staging und Release-Promotion ([ADR-0010](../adr/0010-staging-promotion.md)) freigeben? | Manuel und Team | Vor erster Produktions-Promotion |
 | T21 | N−1-Kompatibilitätsregel und Schema-Major-Grenzen ([ADR-0011](../adr/0011-kompatibilitaet-und-schema-versionierung.md)) freigeben? | Manuel und Team | Vor Umstellung des Rollback-Schutzes |
+| T22 | Löschauftrag für verknüpfte Konten mit frischer OIDC-Bestätigung statt lokalem Passwort freigeben, Aufbewahrung und Wiederherstellung festlegen ([ADR-0015](../adr/0015-verknuepftes-konto-loeschen.md))? | Manuel und Team | Vor Produktivumschaltung |
 
-Neue Fragen mit der nächsten freien Nummer (T22) eintragen.
+Neue Fragen mit der nächsten freien Nummer (T23) eintragen.
 
 ## Entschieden
 
