@@ -81,7 +81,7 @@ describe("legal page content", () => {
     ["en", "privacy", PrivacyPage, "/privacy", "As of"],
     ["en", "imprint", ImprintPage, "/imprint", "As of"],
   ] as const)(
-    "%s %s shows the stand chip once, not in the body text",
+    "%s %s shows the stand date once, not in the body text",
     async (lang, kind, page, path, label) => {
       const markdown = legalText(kind, lang);
       const date = new RegExp(`^${label}: (\\d{2}\\.\\d{2}\\.\\d{4})$`).exec(
@@ -97,6 +97,32 @@ describe("legal page content", () => {
         expect(html).toContain(`class="legal-stand">${label} ${date}<`);
         expect(html.split(date!).length - 1).toBe(1);
         expect(markdown.match(/(Stand|As of):/g)).toHaveLength(1);
+      } finally {
+        i18n.global.locale.value = "de";
+      }
+    },
+  );
+
+  it.each(["de", "en"] as const)(
+    "%s imprint renders every heading in one document, without decorative or collapsible cards",
+    async (lang) => {
+      i18n.global.locale.value = lang;
+      try {
+        const html = await render(ImprintPage, "/imprint");
+        const headings = splitLegal(legalText("imprint", lang)).sections;
+        expect(html).toContain('<article class="legal-imprint-document">');
+        expect(html.match(/<article\b/g)).toHaveLength(1);
+        expect(
+          html.match(/<section class="legal-imprint-section"/g),
+        ).toHaveLength(headings.length);
+        for (const { title } of headings) {
+          expect(html).toContain(`<h2>${title}</h2>`);
+        }
+        expect(html).not.toMatch(
+          /<details|<summary|legal-medallion|legal-icon/,
+        );
+        expect(html).toContain('href="mailto:contact@jausi.at"');
+        expect(html).toContain('href="https://app.jausi.at/privacy"');
       } finally {
         i18n.global.locale.value = "de";
       }

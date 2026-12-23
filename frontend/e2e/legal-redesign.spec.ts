@@ -13,7 +13,8 @@ import {
 } from "./legal-helpers";
 
 // /privacy and /imprint (US-31): the whole legal text is on the page in both languages, one
-// section per heading, as an accordion below 800 px. Links to them: legal-links.spec.ts.
+// section per heading. Privacy uses an accordion below 800 px; imprint is one document.
+// Links to them: legal-links.spec.ts.
 
 const H1 = {
   "/privacy": { de: "Datenschutzerklärung", en: "Privacy policy" },
@@ -24,7 +25,19 @@ async function open(page: Page, path: string, lang: "de" | "en", width = 360) {
   await page.setViewportSize({ width, height: 800 });
   await page.goto(path);
   if (lang === "en") await chooseLanguage(page, "English");
-  await expect(hero(page)).toHaveCount(1);
+  await expect(page.locator(".legal-page")).toHaveCount(1);
+  if (path === "/privacy") {
+    await expect(hero(page)).toHaveCount(1);
+    await expect(hero(page).locator(".legal-medallion img")).toHaveCount(1);
+  } else {
+    await expect(page.locator(".legal-imprint-document")).toHaveCount(1);
+    await expect(hero(page)).toHaveCount(0);
+    await expect(
+      page.locator(
+        ".legal-page details, .legal-page .legal-icon, .legal-medallion",
+      ),
+    ).toHaveCount(0);
+  }
 }
 
 for (const { path, kind } of PAGES) {
@@ -37,20 +50,42 @@ for (const { path, kind } of PAGES) {
       await expect(h1).toHaveCount(1);
       await expect(h1).toHaveText(H1[path][lang]);
       await expect(page.locator(".legal-stand")).toHaveCount(1);
-      await expect(hero(page).locator(".legal-stand")).toHaveText(STAND[lang]);
+      await expect(page.locator(".legal-page .legal-stand")).toHaveText(
+        STAND[lang],
+      );
 
       const { headings, texts } = legalParts(legalMarkdown(kind, lang));
-      const shown = await sections(page)
-        .locator("summary h2")
+      const blocks =
+        kind === "privacy"
+          ? sections(page)
+          : page.locator(".legal-imprint-section");
+      const shown = await blocks
+        .locator("h2")
         .evaluateAll((els) => els.map((el) => el.textContent!.trim()));
       expect(shown).toEqual(headings);
       const dom = (await page.evaluate(() => document.body.textContent ?? ""))
         .replace(/\s+/g, " ")
         .trim();
       for (const t of texts) {
-        // The "Stand" line is the hero chip on both pages.
+        // The "Stand" line is rendered separately in the header.
         if (/^(Stand|As of):/.test(t)) continue;
         expect(dom, t.slice(0, 60)).toContain(t);
+      }
+      if (kind === "imprint") {
+        await expect(blocks).toHaveCount(headings.length);
+        for (const block of await blocks.all()) {
+          await expect(block.locator(".legal-body")).toBeVisible();
+        }
+        await expect(
+          page.locator(
+            ".legal-imprint-document a[href='mailto:contact@jausi.at']",
+          ),
+        ).toBeVisible();
+        await expect(
+          page.locator(
+            ".legal-imprint-document a[href='https://app.jausi.at/privacy']",
+          ),
+        ).toBeVisible();
       }
 
       // The summary "at a glance" belongs to the privacy page only.
@@ -71,21 +106,28 @@ for (const { path, kind } of PAGES) {
     for (const width of [320, 360, 1280]) {
       const where = `at ${width} px`;
       await open(page, path, "de", width);
-      const n = await sections(page).count();
+      const blocks =
+        kind === "privacy"
+          ? sections(page)
+          : page.locator(".legal-imprint-section");
+      const n = await blocks.count();
+      expect(n).toBe(legalParts(legalMarkdown(kind, "de")).headings.length);
       for (let i = 0; i < n; i++) {
-        const summary = sections(page).nth(i).locator("summary");
-        const box = (await summary.boundingBox())!;
-        expect(box.height, `summary ${i} ${where}`).toBeGreaterThanOrEqual(44);
-        if (width < 800 && i > 0) await summary.click();
-        await expect(
-          sections(page).nth(i).locator(".legal-body"),
-        ).toBeVisible();
+        if (kind === "privacy") {
+          const summary = blocks.nth(i).locator("summary");
+          const box = (await summary.boundingBox())!;
+          expect(box.height, `summary ${i} ${where}`).toBeGreaterThanOrEqual(
+            44,
+          );
+          if (width < 800 && i > 0) await summary.click();
+        }
+        await expect(blocks.nth(i).locator(".legal-body")).toBeVisible();
       }
       const m = await page.evaluate(() => {
-        const h1 = document.querySelector(".legal-hero h1")!;
+        const h1 = document.querySelector(".legal-page h1")!;
         const boxes = [
           ...document.querySelectorAll(
-            ".legal-stand, .legal-glance, details.legal-section",
+            ".legal-stand, .legal-glance, details.legal-section, .legal-imprint-section",
           ),
         ].map((el) => el.getBoundingClientRect());
         return {
@@ -147,7 +189,8 @@ for (const { path, kind } of PAGES) {
 test("text keeps 4.5:1 on the hero gradient where it sits", async ({
   page,
 }) => {
-  for (const { path } of PAGES) {
+  for (const { path, kind } of PAGES) {
+    if (kind !== "privacy") continue;
     for (const width of [360, 1280]) {
       await open(page, path, "de", width);
       const worst = await hero(page).evaluate((el) => {
@@ -207,7 +250,7 @@ test("text keeps 4.5:1 on the hero gradient where it sits", async ({
   }
 });
 
-// Both pages share LegalPage.vue, so the accordion is checked on one of them.
+// Only the privacy policy uses the accordion.
 test("below 800 px: first section open, click, Enter and Space toggle, focus is visible", async ({
   page,
 }) => {

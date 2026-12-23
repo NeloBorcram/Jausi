@@ -1,17 +1,17 @@
-Stand: 22.12.2026
+Stand: 23.12.2026
 
 **Jausi ist ein nicht kommerzielles Studienprojekt und eine Demo.** Bitte gib nur Testdaten ein.
 
 ## Wer ist verantwortlich?
 
-Manuel Stefan Grolitsch, Wien, Österreich, E-Mail: [admin@jausi.at](mailto:admin@jausi.at). An diese Adresse richtest du alle Fragen und Anträge zum Datenschutz.
+Manuel Grolitsch, Wien, Österreich, E-Mail: [contact@jausi.at](mailto:contact@jausi.at). An diese Adresse richtest du alle Fragen und Anträge zum Datenschutz.
 
 ## Welche Daten speichern wir und wofür?
 
-Jausi zeigt dir, welche Rezepte du mit deinem Vorrat kochen kannst. Dafür speichern wir nur, was du selbst eingibst:
+Jausi zeigt dir, welche Rezepte du mit deinem Vorrat kochen kannst. Dabei verarbeiten wir folgende Kontodaten und Inhalte:
 
-- **E-Mail-Adresse**, damit du dich anmelden kannst und dein Konto eindeutig ist.
-- **Passwort**, aber nie im Klartext, sondern nur als Hash, aus dem sich das Passwort nicht zurückrechnen lässt.
+- **E-Mail-Adresse**, damit du dich anmelden kannst und dein Konto eindeutig ist. Ohne E-Mail-Adresse und Passwort lässt sich kein Konto anlegen.
+- **Passwort**, aber nicht im Klartext. Wir speichern nur einen Passwort-Hash.
 - **Vorrat und Rezepte**: die Zutaten in deinem Vorrat, auch aufgebrauchte, bis du sie entfernst, und deine Rezepte mit Zutaten, Mengen, Zubereitung, Portionen und Zeit.
 - **Avatar**: die Figur, die du aus unserer Auswahl nimmst.
 
@@ -41,7 +41,9 @@ Deine Daten liegen auf dem Server unseres Hosting-Anbieters netcup. Mit netcup b
 
 ## Wie lange speichern wir?
 
-Bis du dein Konto löschst. Dabei löschen wir sofort das Konto, deinen Vorrat, deine Rezepte und alle Sitzungen. Automatische Sicherungen gibt es derzeit keine; bei einem Serverausfall können Daten verloren gehen.
+Bis du dein Konto löschst. Dabei löschen wir sofort das Konto, deinen Vorrat, deine Rezepte und alle Sitzungen aus der laufenden Datenbank.
+
+Zum Schutz vor Datenverlust sichern wir die Produktionsdatenbank täglich und vor Release-Wechseln. Die Sicherungen enthalten keine Sitzungsdaten und bleiben auf demselben Server. Ältere Sicherungen werden nach einer erfolgreichen neuen Sicherung planmäßig nach sieben Tagen gelöscht. Bei einem Sicherungsfehler können ältere Sicherungen länger erhalten bleiben. Gelöschte Daten können deshalb vorübergehend noch in Sicherungen enthalten sein. Nach einer Wiederherstellung müssen zuvor gelöschte Konten erneut gelöscht werden.
 
 ## Deine Rechte
 
@@ -58,8 +60,12 @@ Du hast das Recht auf
 
 Jausi verschickt keine automatischen E-Mails, auch keinen Newsletter.
 
-Schreibst du uns an admin@jausi.at, verwenden wir deine Adresse und deine Nachricht nur, um dir zu antworten (berechtigtes Interesse, Art. 6 Abs. 1 lit. f DSGVO). Das Postfach liegt beim Anbieter easyname in Österreich. Von dort wird deine Nachricht an die persönlichen Postfächer des Jausi-Teams weitergeleitet, auch deren E-Mail-Anbieter verarbeiten sie also. Wir löschen sie, sobald deine Anfrage erledigt ist und wir sie nicht mehr brauchen. Schick uns nie dein Passwort.
+Wenn du uns per E-Mail kontaktierst, verarbeiten wir deine Adresse und Nachricht zur Bearbeitung deiner Anfrage (berechtigtes Interesse, Art. 6 Abs. 1 lit. f DSGVO).
+
+Der Anbieter easyname in Österreich leitet die Nachrichten an das Gmail-Postfach des Betreibers weiter. Google verarbeitet dabei ebenfalls personenbezogene Daten. Daten können dabei auch außerhalb der EU verarbeitet werden. Google beschreibt die Verarbeitung in seiner [Datenschutzerklärung](https://policies.google.com/privacy?hl=de) sowie die Grundlagen für internationale Übermittlungen, darunter Angemessenheitsbeschlüsse und Standardvertragsklauseln, in seinen [Informationen zur Datenübermittlung](https://policies.google.com/privacy/frameworks?hl=de).
+
+Wir löschen Nachrichten, sobald deine Anfrage erledigt ist und wir sie nicht mehr benötigen. Schick uns keine Passwörter oder sensiblen personenbezogenen Daten per E-Mail.
 
 ## Die Website jausi.at
 
-Die Website jausi.at liegt bei GitHub Pages, einem Dienst der GitHub, Inc. in den USA. GitHub speichert beim Besuch deine IP-Adresse, um den Dienst zu schützen. Wir nutzen GitHub, um die Website einfach und sicher bereitzustellen (berechtigtes Interesse, Art. 6 Abs. 1 lit. f DSGVO). Mehr dazu in der [Datenschutzerklärung von GitHub](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement). Die Website setzt keine Cookies. Wechselst du die Sprache, merkt sich dein Browser die Wahl.
+Die Website jausi.at liegt bei GitHub Pages, einem Dienst der GitHub, Inc. in den USA. GitHub speichert beim Besuch deine IP-Adresse, um den Dienst zu schützen. Wir nutzen GitHub, um die Website einfach und sicher bereitzustellen (berechtigtes Interesse, Art. 6 Abs. 1 lit. f DSGVO). Dabei können Daten in Drittländern verarbeitet werden. GitHub nennt als Grundlagen für internationale Übermittlungen das EU-US Data Privacy Framework und Standardvertragsklauseln. Mehr dazu in der [Datenschutzerklärung von GitHub](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement). Die Website setzt keine Cookies. Wechselst du die Sprache, merkt sich dein Browser die Wahl.
