@@ -1,7 +1,6 @@
 package at.jausi.account;
 
 import jakarta.servlet.http.HttpSession;
-
 import java.io.Serializable;
 import java.time.Instant;
 import java.util.HashMap;

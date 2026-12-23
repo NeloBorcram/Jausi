@@ -11,11 +11,10 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
 import org.springframework.test.util.ReflectionTestUtils;
-
-import java.util.Optional;
 
 /** Replacement is an explicit, verified migration, never automatic e-mail linking. */
 class IdentityReplacementServiceTest {

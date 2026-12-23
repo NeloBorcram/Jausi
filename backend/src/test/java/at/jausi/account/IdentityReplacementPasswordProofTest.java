@@ -9,16 +9,14 @@ import static org.mockito.Mockito.when;
 import at.jausi.security.LoginAttempts;
 import at.jausi.security.SessionLogin;
 import at.jausi.web.ApiException;
-
+import java.time.Instant;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.test.util.ReflectionTestUtils;
-
-import java.time.Instant;
-import java.util.List;
 
 /** Only a fresh successful legacy password login can issue a replacement proof. */
 class IdentityReplacementPasswordProofTest {

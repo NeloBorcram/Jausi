@@ -1,25 +1,22 @@
 package at.jausi.account;
 
 import static at.jausi.support.TestAccount.credentials;
-
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import at.jausi.support.ApiClient;
 import at.jausi.support.ApiTest;
 import at.jausi.support.TestAccount;
-
+import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
-
-import java.util.UUID;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.Executors;
-import java.util.concurrent.TimeUnit;
 
 /** Database safety and rollback guard for the old email used by N-1 offline clients. */
 @ApiTest
@@ -49,8 +46,7 @@ class IdentityReplacementPersistenceTest {
         assertThat(migrated.getPasswordHash()).isNull();
         assertThat(
                         jdbc.queryForObject(
-                                "select count(*) from pantry_item where account_id = ? and"
-                                    + " ingredient_id = ?",
+                                "select count(*) from pantry_item where account_id = ? and ingredient_id = ?",
                                 Long.class,
                                 accountId,
                                 RICE))
