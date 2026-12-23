@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, onMounted, ref, useTemplateRef } from "vue";
+import { nextTick, onMounted, ref, useTemplateRef, watch } from "vue";
 import { RouterLink, useRoute, useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
 import mascotUrl from "../../assets/moehrchen-tasche.webp";
@@ -21,8 +21,9 @@ const route = useRoute();
 const expired = route.query.expired === "1";
 const session = useSession();
 const { options, failed, migrate } = useIdentity();
-const legacyVisible = ref(false);
+const legacyVisible = ref(route.query.migration === "1");
 const notice = takeNotice();
+const signedOutHere = ref(false);
 
 const email = ref("");
 const password = ref("");
@@ -31,9 +32,28 @@ const formError = ref("");
 const busy = ref(false);
 const passwordField = useTemplateRef("passwordField");
 const emailField = useTemplateRef<HTMLInputElement>("emailField");
-// After signing out, the focus starts at the form (#173).
+// On a clean login, use Keycloak directly after the server confirms the feature.
+// Keep the app page for logout feedback, errors, expired sessions and explicit migration.
+watch(options, (current) => {
+  if (
+    current?.enabled &&
+    !legacyVisible.value &&
+    !signedOutHere.value &&
+    !busy.value &&
+    email.value === "" &&
+    password.value === "" &&
+    !notice &&
+    !expired &&
+    route.query.identityError !== "1" &&
+    route.query.returnTo === undefined
+  ) {
+    window.location.replace(identityLoginUrl);
+  }
+});
+// After signing out or returning from Keycloak for migration, focus the form (#173).
 onMounted(() => {
-  if (takeLoginFocus()) emailField.value?.focus();
+  signedOutHere.value = takeLoginFocus();
+  if (signedOutHere.value || legacyVisible.value) emailField.value?.focus();
 });
 const unsent = useFailedUntilReconnect();
 
@@ -187,7 +207,7 @@ async function submit(): Promise<void> {
 </template>
 
 <style>
-.jausi-login-identity-card {
+.surface.jausi-login-identity-card {
   margin: 0 auto;
   text-align: center;
 }

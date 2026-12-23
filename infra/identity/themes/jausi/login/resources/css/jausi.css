@@ -1,5 +1,7 @@
 /* Jausi brand tokens from frontend/src/style.css.
-   Keep the inherited Keycloak forms, messages and interaction semantics. */
+   Keep the inherited Keycloak 26.8.4 / PatternFly 5 forms and interaction semantics.
+   https://github.com/keycloak/keycloak/blob/26.8.4/themes/src/main/resources/theme/keycloak.v2/login/template.ftl
+   https://github.com/keycloak/keycloak/blob/26.8.4/themes/src/main/resources/theme/keycloak.v2/login/resources/css/styles.css */
 :root {
     color-scheme: light;
     --jausi-violet: #6b4c9a;
@@ -38,13 +40,19 @@ body {
 }
 
 .pf-v5-c-login__container {
-    max-width: 470px;
+    width: 100%;
+    max-width: 430px;
+    grid-template-columns: minmax(0, 1fr);
     margin-inline: auto;
 }
 
-#kc-header,
-#kc-header-wrapper {
-    color: var(--jausi-violet-dark);
+#kc-header {
+    margin-block-end: 16px;
+}
+
+/* The parent sets white with !important, which cannot contrast on our light header. */
+#kc-header #kc-header-wrapper {
+    color: var(--jausi-violet-dark) !important;
 }
 
 #kc-header-wrapper {
@@ -88,6 +96,15 @@ body {
     overflow: visible;
 }
 
+.pf-v5-c-login__main-header {
+    border-top: 0;
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+}
+
 #kc-page-title {
     color: var(--jausi-violet-dark);
     font-size: 1.5rem;
@@ -96,45 +113,55 @@ body {
     overflow-wrap: anywhere;
 }
 
-#kc-content label {
+.pf-v5-c-login__main label {
     color: var(--jausi-text);
     font-weight: 600;
 }
 
-#kc-content input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]),
-#kc-content select {
+/* PF5 renders an input inside the form-control wrapper, or beside a visibility button. */
+.pf-v5-c-login__main .pf-v5-c-form-control {
     min-height: 44px;
     color: var(--jausi-text);
     background: #fff;
-    border: 1px solid var(--jausi-border);
     border-radius: 8px;
-    font: inherit;
-    box-shadow: none;
+    --pf-v5-c-form-control--BorderTopColor: var(--jausi-border);
+    --pf-v5-c-form-control--BorderRightColor: var(--jausi-border);
+    --pf-v5-c-form-control--BorderLeftColor: var(--jausi-border);
+    --pf-v5-c-form-control--BorderBottomColor: var(--jausi-border);
+    --pf-v5-c-form-control--hover--BorderBottomColor: var(--jausi-violet-dark);
 }
 
-#kc-content .btn-primary,
-#kc-content .pf-c-button.pf-m-primary,
-#kc-content .pf-v5-c-button.pf-m-primary {
+.pf-v5-c-login__main .pf-v5-c-form-control input,
+.pf-v5-c-login__main .pf-v5-c-form-control select {
+    min-height: 42px;
+    color: var(--jausi-text);
+    font: inherit;
+}
+
+.pf-v5-c-login__main .pf-v5-c-button.pf-m-primary {
     min-height: 48px;
+    --pf-v5-c-button--BorderRadius: 999px;
     border-radius: 999px;
-    border: 1px solid var(--jausi-violet);
-    background: var(--jausi-violet);
-    color: #fff;
+    --pf-v5-c-button--m-primary--BackgroundColor: var(--jausi-violet);
+    --pf-v5-c-button--m-primary--hover--BackgroundColor: var(--jausi-violet-dark);
+    --pf-v5-c-button--m-primary--focus--BackgroundColor: var(--jausi-violet-dark);
+    --pf-v5-c-button--m-primary--active--BackgroundColor: var(--jausi-violet-dark);
     font: inherit;
     font-weight: 600;
     box-shadow: none;
     text-shadow: none;
 }
 
-#kc-content .btn-primary:hover,
-#kc-content .pf-c-button.pf-m-primary:hover,
-#kc-content .pf-v5-c-button.pf-m-primary:hover {
+.pf-v5-c-login__main .pf-v5-c-button.pf-m-primary:not(:disabled):not(.pf-m-disabled):not(.pf-m-aria-disabled) {
+    background: var(--jausi-violet);
+    color: #fff;
+}
+
+.pf-v5-c-login__main .pf-v5-c-button.pf-m-primary:not(:disabled):not(.pf-m-disabled):not(.pf-m-aria-disabled):hover {
     background: var(--jausi-violet-dark);
 }
 
-a,
-#kc-content a,
-#kc-locale a {
+.pf-v5-c-login__main a:not(.pf-v5-c-button) {
     color: var(--jausi-violet-dark);
     text-decoration: underline;
 }
@@ -152,15 +179,13 @@ a,
 }
 
 #kc-social-providers {
-    border-top: 1px solid #e2d9e5;
-    margin-top: 24px;
-    padding-top: 12px;
+    margin-top: 8px;
 }
 
 /* Official Google G: https://developers.google.com/static/identity/images/g-logo.png
    https://developers.google.com/identity/branding-guidelines
    Provider login remains a Keycloak broker link, not a separate Google SDK flow. */
-#social-google {
+#kc-social-providers #social-google {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -186,13 +211,29 @@ a,
     background: url("../img/google-g.png") center / contain no-repeat;
 }
 
+#social-google img,
+#social-google picture,
 #social-google i,
 #social-google .kc-social-provider-logo {
     display: none;
 }
 
-#social-google:hover {
+#social-google > span {
+    margin: 0 !important;
+}
+
+#kc-social-providers #social-google:hover {
     background: #f8faff;
+}
+
+.jausi-migration {
+    margin: 0 20px 8px;
+    padding-top: 12px;
+    text-align: center;
+}
+
+.pf-v5-c-login__main > .pf-v5-c-login__main-footer {
+    padding-bottom: 20px;
 }
 
 .jausi-footer {
@@ -200,7 +241,7 @@ a,
     justify-content: center;
     flex-wrap: wrap;
     gap: 8px 20px;
-    padding-top: 20px;
+    padding: 8px 16px 0;
     font-size: 0.875rem;
 }
 
