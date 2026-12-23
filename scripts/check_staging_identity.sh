@@ -45,12 +45,7 @@ import json
 from pathlib import Path
 import sys
 from production_proxy_plan import validate_overlay
-before, after = (json.loads(Path(path).read_text()) for path in sys.argv[1:])
-# These are disposable CI-only models; diagnose only the new proxy fields.
-print("Production proxy network:", after["networks"]["production-identity-edge"])
-print("Production proxy attachment:", after["services"]["caddy"]["networks"]["production-identity-edge"])
-print("Production proxy mount:", [mount for mount in after["services"]["caddy"]["volumes"] if mount["target"] == "/etc/caddy/staging/auth-production.caddy"])
-validate_overlay(before, after)
+validate_overlay(*(json.loads(Path(path).read_text()) for path in sys.argv[1:]))
 PYDIFF
 cp infra/identity/auth-production.caddy "$tmp/auth-production.caddy"
 docker run --rm \

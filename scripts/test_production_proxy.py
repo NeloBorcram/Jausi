@@ -98,6 +98,17 @@ class OverlayPlanTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             plan.validate_overlay(self.before, self.after)
 
+    def test_empty_compose_ipam_default_is_allowed(self):
+        self.after["networks"]["production-identity-edge"]["ipam"] = {}
+        plan.validate_overlay(self.before, self.after)
+
+    def test_explicit_ipam_config_is_rejected(self):
+        self.after["networks"]["production-identity-edge"]["ipam"] = {
+            "config": [{"subnet": "192.0.2.0/24"}]
+        }
+        with self.assertRaises(ValueError):
+            plan.validate_overlay(self.before, self.after)
+
     def test_caddy_ports_changed_is_rejected(self):
         self.after["services"]["caddy"]["ports"].append({"target": 8080, "published": "8080"})
         with self.assertRaises(ValueError):

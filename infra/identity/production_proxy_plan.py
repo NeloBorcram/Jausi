@@ -34,6 +34,9 @@ def validate_overlay(before: dict, after: dict, auth_source: str = AUTH_SOURCE) 
     candidate = copy.deepcopy(after)
     try:
         network = candidate["networks"].pop(NETWORK)
+        # Compose may serialize the absent IPAM settings as an empty object.
+        if isinstance(network, dict) and network.get("ipam") == {}:
+            network.pop("ipam")
         caddy = candidate["services"]["caddy"]
         attachment = caddy["networks"].pop(NETWORK)
         mounts = caddy["volumes"]
