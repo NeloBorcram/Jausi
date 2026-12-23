@@ -111,13 +111,13 @@ Zusätzliche Tests, die keiner Story gehören:
 
 ## Messwerte
 
-Stand: 22.12.2026, App-CI-Lauf 51190359376, knapp 5 Minuten (E2E: Summe der Shards).
+Stand: 23.12.2026, App-CI-Lauf 51207296642, knapp 3 Minuten (E2E: Summe der Shards).
 
 | Suite | Tests | Zeilenabdeckung |
 | --- | --- | --- |
-| Frontend (Vitest) | 923 | 80,4 % |
-| Backend (JUnit, JaCoCo) | 335 | nicht erfasst (Schwelle 80 % erfüllt) |
-| E2E (Playwright) | 642 | nicht gemessen |
+| Frontend (Vitest) | 752 | 81,5 % |
+| Backend (JUnit, JaCoCo) | 329 | nicht erfasst (Schwelle 80 % erfüllt) |
+| E2E (Playwright) | 292 | nicht gemessen |
 
 ## Gefundene Fehler
 
