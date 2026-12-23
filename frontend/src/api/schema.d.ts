@@ -32,6 +32,8 @@ export interface paths {
           content: {
             "application/json": {
               roles: ("USER" | "OWNER" | "ADMIN" | "MODERATOR" | "DEV")[];
+              /** @description Whether the dormant console is enabled for this current session; true only with an effective OWNER, ADMIN, MODERATOR or DEV role and the server-side activation flag. Missing means false. This does not authorize any administrative action. */
+              adminConsole?: boolean;
             };
           };
         };

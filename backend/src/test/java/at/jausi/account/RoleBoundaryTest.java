@@ -20,6 +20,8 @@ class RoleBoundaryTest {
         ApiResponse permissions = TestAccount.register(port).client().get("/api/auth/permissions");
         assertThat(permissions.status()).isEqualTo(200);
         assertThat(permissions.json().path("roles")).hasSize(1);
+        assertThat(permissions.json().path("adminConsole").isBoolean()).isTrue();
+        assertThat(permissions.json().path("adminConsole").asBoolean()).isFalse();
         assertThat(permissions.json().path("roles").get(0).asString("")).isEqualTo("USER");
     }
 
@@ -30,6 +32,8 @@ class RoleBoundaryTest {
         ApiResponse permissions = client.get("/api/auth/permissions?role=OWNER&accountId=1");
         assertThat(permissions.status()).isEqualTo(200);
         assertThat(permissions.json().path("roles")).hasSize(1);
+        assertThat(permissions.json().path("adminConsole").isBoolean()).isTrue();
+        assertThat(permissions.json().path("adminConsole").asBoolean()).isFalse();
         assertThat(permissions.json().path("roles").get(0).asString("")).isEqualTo("USER");
     }
 }

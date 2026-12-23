@@ -42,6 +42,13 @@ paths:
                     items:
                       type: string
                       enum: [USER, OWNER, ADMIN, MODERATOR, DEV]
+                  adminConsole:
+                    type: boolean
+                    description: >-
+                      Whether the dormant console is enabled for this current session;
+                      true only with an effective OWNER, ADMIN, MODERATOR or DEV role
+                      and the server-side activation flag. Missing means false.
+                      This does not authorize any administrative action.
         '401': { $ref: '#/components/responses/Unauthenticated' }
   /auth/options:
     get:

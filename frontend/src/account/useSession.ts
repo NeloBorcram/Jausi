@@ -55,6 +55,8 @@ export type Session = {
 const email = ref<string | null>(null);
 const avatar = ref<Avatar>(null);
 const state = ref<SessionState>("unknown");
+/** Changes even when a new login has the same e-mail. Never persisted. */
+export const sessionRevision = ref(0);
 let signOutHandlers: (() => void)[] = [];
 let localSignOutHandlers: (() => void)[] = [];
 
@@ -120,6 +122,7 @@ function signOutLocally(): void {
 }
 
 function runCleanup(): void {
+  sessionRevision.value++;
   for (const handler of signOutHandlers) handler();
 }
 
@@ -161,6 +164,7 @@ export async function recheckSignedOut(): Promise<void> {
 
 /** For tests: forgets state and registered cleanup handlers. */
 export function resetSession(): void {
+  sessionRevision.value++;
   email.value = null;
   avatar.value = null;
   state.value = "unknown";

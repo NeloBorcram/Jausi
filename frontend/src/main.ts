@@ -17,7 +17,7 @@ import { registerUpdatePrompt } from "./pwa/updatePrompt";
 import { registerSW } from "virtual:pwa-register";
 import "./style.css";
 
-const router = createAppRouter();
+const router = createAppRouter(undefined, () => initialSession);
 const session = useSession();
 let redirecting = false;
 onUnauthenticated(() => {
@@ -68,7 +68,8 @@ watch(
   },
 );
 // Restores the signed-in state after a reload (US-24 AK 4).
-void session.load().then(async (outcome) => {
+const initialSession = session.load();
+void initialSession.then(async (outcome) => {
   // A reload offline after signing out offline: the device is signed out, so no protected
   // page stays (#173).
   if (outcome.ok || outcome.kind !== "offline") return;

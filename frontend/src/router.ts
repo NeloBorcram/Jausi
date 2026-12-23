@@ -5,6 +5,7 @@ import {
   type RouterHistory,
 } from "vue-router";
 import { useSession } from "./account/useSession";
+import { useAdminAccess } from "./account/useAdminAccess";
 import { i18n } from "./i18n";
 
 declare module "vue-router" {
@@ -36,6 +37,12 @@ export const routes: RouteRecordRaw[] = [
     name: "account",
     component: () => import("./pages/account/AccountPage.vue"),
     meta: { titleKey: "pages.account.title" },
+  },
+  {
+    path: "/admin",
+    name: "admin",
+    component: () => import("./pages/admin/AdminPage.vue"),
+    meta: { titleKey: "pages.admin.title" },
   },
   {
     path: "/account/avatar",
@@ -100,7 +107,10 @@ import {
   reloadForStaleChunk,
 } from "./staleChunk";
 
-export function createAppRouter(history: RouterHistory = createWebHistory()) {
+export function createAppRouter(
+  history: RouterHistory = createWebHistory(),
+  waitForInitialSession: () => Promise<unknown> = () => Promise.resolve(),
+) {
   const router = createRouter({ history, routes });
   const { state } = useSession();
   // Signed out, e.g. back after a logout: no account page without its account (#100).
@@ -109,6 +119,20 @@ export function createAppRouter(history: RouterHistory = createWebHistory()) {
       ? { name: "login" }
       : true,
   );
+  router.beforeEach(async (to) => {
+    if (to.name !== "admin") return true;
+    if (state.value === "unknown") {
+      try {
+        await waitForInitialSession();
+      } catch {
+        return { name: "login" };
+      }
+    }
+    if (state.value !== "signedIn") return { name: "login" };
+    const allowed = await useAdminAccess().refresh();
+    if (allowed) return true;
+    return { name: state.value === "signedIn" ? "pantry" : "login" };
+  });
   router.afterEach((to, _from, failure) => {
     setDocumentTitle(to.meta.titleKey);
     if (!failure) clearStaleChunkMarker();

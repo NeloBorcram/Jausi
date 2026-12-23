@@ -62,6 +62,10 @@
     "comingWith": "Folgt mit {issues}."
   },
   "pages": {
+    "admin": {
+      "title": "Verwaltung",
+      "noActions": "Für dieses Konto sind noch keine Verwaltungsaktionen verfügbar."
+    },
     "login": {
       "title": "Anmelden",
       "welcome": "Willkommen zurück",

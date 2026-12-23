@@ -14,6 +14,7 @@ describe("router", () => {
     ["recipe", "/recipes/7"],
     ["recipe-edit", "/recipes/7/edit"],
     ["account", "/account"],
+    ["admin", "/admin"],
     ["privacy", "/privacy"],
     ["imprint", "/imprint"],
   ])("contains the MVP route %s at %s", (name, path) => {
@@ -36,7 +37,7 @@ describe("router", () => {
 
   it("gives every page a title key", () => {
     const pages = router.getRoutes().filter((route) => !route.redirect);
-    expect(pages).toHaveLength(12);
+    expect(pages).toHaveLength(13);
     expect(pages.map((route) => route.name)).toContain("not-found");
     for (const route of pages) {
       expect(route.meta.titleKey, String(route.name)).toMatch(/^pages\./);
