@@ -87,7 +87,7 @@ Danach den CLI-Kontext entfernen. Google-Anmeldung, E-Mail-Verifikation und Koll
 
 - E-Mail-Registrierung, Verifikation und Passwortreset wurden in Staging manuell geprüft. Verknüpfung, E-Mail-Änderung und Google-Callback bleiben zu prüfen.
 - Kontoübernahme nach ausdrücklicher Auswahl und Legacy-Login. Eine neue verifizierte Adresse benötigt frischen Passwortnachweis ([ADR-0012](../adr/0012-legacy-email-reservierung.md)). Verknüpfung entfernt den lokalen Hash und sperrt alte Sitzungen. Rückmigration erfordert einen Wiederherstellungsplan.
-- Lokaler Logout löscht die Jausi-Sitzung, die nächste OIDC-Anmeldung fordert eine neue Anmeldung an. Zentraler Logout, Backchannel-Logout und globale Sitzungswiderrufe sind nicht implementiert.
+- Lokaler Logout beendet die Jausi-Sitzung. Der Backchannel-Prüfer akzeptiert nur gültig signierte, kurzlebige Logout-Tokens mit Sitzungs-ID. Endpunkt, dauerhafter Widerruf, Wiederholungsschutz und zentrale Abmeldung fehlen; keine Aktivierung.
 - `JAUSI_IDENTITY_STRICT_SESSION_VALIDATION=true` prüft die signierte Session-ID bei jeder Anfrage. Ohne Live-Quelle verhindert der Schalter den App-Start; In Staging aus. Unbestätigte Sitzungen: 401.
 - Adressänderungen verknüpfter Konten bleiben gesperrt. Adressersetzung erfordert Offline-Datenisolation. Vor Produktion muss ADR-0012 freigegeben sein: Das Schema reserviert Altadressen auch bei deaktivierter zentraler Anmeldung. Fehlende Kontolöschung blockiert den Cutover.
 - Für weitere Studienprojekte denselben Dienst mit eigenem Client (exakte Redirects), eigener App-Datenbank und bei abweichenden Vertrauensgrenzen eigenem Realm verwenden. Kein gemeinsam genutztes Client-Secret.
