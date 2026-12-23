@@ -75,6 +75,33 @@ class StagingRoleGrantTest(unittest.TestCase):
                     self.run_grant(roles=[role])
         self.write.assert_not_called()
 
+    def test_missing_role_does_not_create_one(self):
+        with self.assertRaises(RuntimeError):
+            self.run_grant(roles=[])
+        self.write.assert_not_called()
+
+    def test_other_role_is_not_granted(self):
+        with self.assertRaises(RuntimeError):
+            self.grant.grant_role("jausi-staging-identity", ACCOUNT["email"],
+                                  "ADMIN", self.read, self.write)
+        self.read.assert_not_called()
+        self.write.assert_not_called()
+
+    def test_unconfirmed_write_cannot_report_success(self):
+        self.read.side_effect = [[ACCOUNT], [CLIENT], [OWNER], [], []]
+        with self.assertRaises(RuntimeError):
+            self.grant.grant_role("jausi-staging-identity", ACCOUNT["email"],
+                                  "OWNER", self.read, self.write)
+        self.write.assert_called_once()
+
+    def test_lost_existing_mapping_cannot_report_success(self):
+        existing = dict(OWNER, id="44444444-4444-4444-8444-444444444444", name="USER")
+        self.read.side_effect = [[ACCOUNT], [CLIENT], [OWNER], [existing], [OWNER]]
+        with self.assertRaises(RuntimeError):
+            self.grant.grant_role("jausi-staging-identity", ACCOUNT["email"],
+                                  "OWNER", self.read, self.write)
+        self.write.assert_called_once()
+
     def test_already_assigned_role_is_idempotent(self):
         self.run_grant(existing=[OWNER])
         self.write.assert_not_called()
