@@ -1,6 +1,6 @@
 # Identity-Grundgerüst (Entwurf)
 
-Eigenständiger Keycloak-Dienst für Jausi und spätere Studienprojekte. Die bestehenden Deployments sind nicht verändert. Vor Freigabe ausschließlich in einer getrennten Testumgebung mit separaten Datenbanken verwenden.
+Eigenständiger Keycloak-Dienst für Jausi und spätere Studienprojekte. Die zentrale Anmeldung bleibt standardmäßig deaktiviert. Der bestehende [Staging-Ablauf](staging-release.md) gilt weiterhin. Keycloak vor Freigabe ausschließlich in einer getrennten Testumgebung mit eigenen Datenbanken betreiben.
 
 ## Abnahme vor Produktivbetrieb
 
@@ -19,12 +19,19 @@ Eigenständiger Keycloak-Dienst für Jausi und spätere Studienprojekte. Die bes
 
 Der Entwurf ist kein Ersatz für diese Prüfungen. Die lokal verwaltete Anmeldung bleibt standardmäßig aktiv.
 
-## Einrichtung (noch nicht ausgeführt)
+## Release-Abnahme ohne zentrale Anmeldung
 
-1. Separaten Test-VPS bzw. getrennte Testinstanz mit eigenen Hostnamen, Zertifikaten und Datenbanken vorbereiten. Nicht den laufenden Compose-Projektnamen verwenden. Für den späteren Produktivbetrieb sind `app.jausi.at` und `auth.jausi.at` vorgesehen.
+- Auf dem Feature-Branch den manuellen vollständigen App-CI-Lauf starten. Er baut das JAR und prüft es im Browser ohne Deployment.
+- Vor dem Merge den Sicherungs- und Rückweg für die neue Flyway-Migration abstimmen. Auch ohne zentrale Anmeldung ändert sie das Datenbankschema.
+- Nach Merge und grünem Staging-Deployment Registrierung, erneute Anmeldung, Abmeldung, Kontolöschung und Persistenz über einen Neustart mit Testdaten prüfen.
+- Produktion nicht automatisch übernehmen. Der Rückweg auf ein JAR mit anderem Migrationssatz ist gesperrt. Eine Rücksicherung vor der Migration kann zwischenzeitliche Änderungen verlieren. Daher vor Promotion einen abgestimmten Wiederherstellungsplan in einer separaten Datenbank testen.
+
+## Einrichtung des separaten Identity-Tests
+
+1. Separaten Test-VPS bzw. eine getrennte Testinstanz mit eigenen Hostnamen, Zertifikaten und Datenbanken vorbereiten. Das Overlay bindet einen eigenen Caddy an Ports 80 und 443. Es darf nicht neben dem bestehenden gemeinsamen Proxy auf demselben Host gestartet werden. Ohne abgesprochenen Proxy-Umbau bleiben bestehendes Staging und Produktion unverändert.
 2. Google Cloud Console: OAuth-Webanwendung mit Redirect-URI `https://<AUTH_HOST>/realms/<IDENTITY_REALM>/broker/google/endpoint` einrichten. Für Testmodus die Testnutzer hinzufügen. Kein Nutzerpasswort an Jausi geben.
-3. SMTP-Konto mit STARTTLS konfigurieren. Zugangsdaten, Bootstrap-Admin, separate DB-Passwörter und zufälliges Client-Secret in einer privaten Datei gemäß [.env.example](../../infra/identity/.env.example) bereitstellen. Keine Werte ins Repository kopieren.
-4. App-Artefakt aus dem Feature-Branch für den Test bauen und als `infra/netcup/app.jar` bereitstellen. Nur in der getrennten Umgebung den Merge prüfen und starten:
+3. Den eingerichteten Brevo-Relay `smtp-relay.brevo.com:587` mit STARTTLS nutzen. Den vereinbarten Absender (noreply der Jausi-Domain) in `SMTP_FROM` setzen. Domänenauthentifizierung und Zustellung noch prüfen; bei Testversand nur freigegebene Testempfänger verwenden. SMTP-Zugang, Bootstrap-Admin, getrennte DB-Passwörter und Client-Secret in einer privaten Datei gemäß [.env.example](../../infra/identity/.env.example) setzen. Je Umgebung eigene Zugangsdaten verwenden. Keine Geheimnisse ins Repository kopieren.
+4. App-Artefakt aus dem Feature-Branch für den Test bauen und als `infra/netcup/app.jar` bereitstellen. Nur auf der getrennten Instanz die Compose-Konfiguration prüfen und starten:
 
    ```sh
    docker compose -p jausi-identity-test --env-file infra/identity/.env \
