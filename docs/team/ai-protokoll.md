@@ -128,4 +128,6 @@ Jeder AI-Einsatz im Projekt mit Datum, Werkzeug, Aufgabe und menschlicher Entsch
 | 23.12.2026 | ChatGPT | Freigabe für Schema-Promotion (#352, #337) | AI ergänzte eine einmalige artefaktgebundene Migrationsfreigabe, Schreibstopp vor Sicherung und 14 geprüfte Release-Simulationen. Manuel beauftragte die getrennte Release-Abnahme; Installation und VPS-Test stehen noch aus. |
 | 23.12.2026 | ChatGPT | Kompatible Releases und CI-N−1 (#355) | AI entwarf ADR-0011 und einen Test für Upgrade, Rückweg und erneute Auslieferung mit Testdaten. Manuel bestätigte das Ziel der Abwärtskompatibilität; die Schema-Freigabe bleibt unverändert. |
 
+| 23.12.2026 | ChatGPT | DNS und Keycloak-Staging (#322, #357) | AI legte zwei DNS-Einträge an, bereitete isolierten Identity-Stack, Proxy und CI-Prüfung vor und führte lokale Konfigurations- und Release-Tests aus. Manuel beauftragte die Integration und einen Review-PR ohne Merge; Installation und Live-Abnahme stehen noch aus. |
+
 Neue Einträge: eine Zeile pro Aufgabe oder Sitzung, höchstens zwei Sätze (AI-Beitrag, menschliche Entscheidung). Nicht übernommene Vorschläge halten wir mit Begründung fest. Personenbezogene Daten und Zugangsdaten gehören nicht in AI-Eingaben.
