@@ -51,6 +51,19 @@ start_app() {
         health "$service"
 }
 same_migrations() { /usr/local/sbin/jausi-release-migrations "$1" "$2"; }
+migration_approval=/etc/jausi/approved-migration
+verify_migration_approval() {
+    local approval_dir age modified now
+    approval_dir=$(dirname "$migration_approval")
+    [[ -d "$approval_dir" && ! -L "$approval_dir" && -f "$migration_approval" && ! -L "$migration_approval" ]] || return 1
+    [[ "$(stat -c '%u:%a' "$approval_dir")" == "$(id -u):700" ]] || return 1
+    [[ "$(stat -c '%u:%a' "$migration_approval")" == "$(id -u):600" ]] || return 1
+    modified=$(stat -c %Y "$migration_approval")
+    now=$(date +%s)
+    age=$((now - modified))
+    ((age >= 0 && age <= 1800)) || return 1
+    [[ "$(cat "$migration_approval")" == "$1"$'\n'"$2" ]]
+}
 
 read -r -t 20 -n 120 header || fail "No release request"
 if [[ "$mode" == stage ]]; then
@@ -125,8 +138,29 @@ trap 'rm -f -- "$candidate"' EXIT
 cp -- "$source_jar" "$candidate"
 [[ "$(checksum "$candidate")" == "${target#* }" ]] || fail "Candidate checksum mismatch"
 compatible=false
-if same_migrations app.jar "$candidate"; then compatible=true; fi
-/usr/local/sbin/jausi-backup || fail "Production backup failed; nothing changed"
+if same_migrations app.jar "$candidate"; then
+    compatible=true
+else
+    /usr/local/sbin/jausi-release-migrations --append-only app.jar "$candidate" ||
+        fail "Existing migrations changed, were removed, or cannot be verified"
+    verify_migration_approval "$current" "$target" ||
+        fail "Schema promotion needs a fresh administrator approval for these exact releases"
+fi
+# For a schema change, quiesce the only production database writer before the recovery point.
+# Before the artifact changes, a failed preflight can safely restart the current app.
+abort_schema_preflight() {
+    start_app "$prod" app || fail "$1; existing app restart failed"
+    fail "$1; previous app restarted, database unchanged"
+}
+if [[ "$compatible" == false ]]; then
+    docker compose stop app || abort_schema_preflight "Cannot stop production app"
+    /usr/local/sbin/jausi-backup || abort_schema_preflight "Production backup failed"
+    verify_migration_approval "$current" "$target" ||
+        abort_schema_preflight "Schema promotion approval expired or changed during backup"
+    rm -- "$migration_approval" || abort_schema_preflight "Cannot consume schema promotion approval"
+else
+    /usr/local/sbin/jausi-backup || fail "Production backup failed; nothing changed"
+fi
 atomic_copy app.jar app.jar.previous
 record release.previous "$current"
 # A failed or interrupted migration must not be mistaken for a healthy release.

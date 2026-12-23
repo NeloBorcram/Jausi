@@ -1,4 +1,16 @@
 {
+  "identity": {
+    "title": "Central identity account",
+    "login": "Sign in with email or Google",
+    "loginHint": "Sign-in, registration and password recovery use the central sign-in page.",
+    "loginFailed": "Sign-in or account linking failed. Please try again.",
+    "legacyLogin": "Sign in with an existing Jausi account",
+    "register": "Continue to account creation",
+    "registerHint": "Create your account with an email address or Google.",
+    "migrationHint": "Link your existing Jausi account to a verified identity with the same email address. Your pantry and recipes are preserved.",
+    "migrate": "Link account",
+    "deletionPending": "Account deletion for centrally managed test accounts is not available yet."
+  },
   "app": {
     "name": "Jausi",
     "documentTitle": "{page} – Jausi"

@@ -18,6 +18,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataAccessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -46,6 +47,9 @@ class AccountController {
     private static final int MIN_PASSWORD_LENGTH = 8;
     private static final int MAX_EMAIL_LENGTH = 254;
 
+    @Value("${jausi.identity.enabled:false}")
+    private boolean identityEnabled;
+
     private final AccountService accountService;
     private final CurrentAccount currentAccount;
     private final SessionLogin sessionLogin;
@@ -68,6 +72,10 @@ class AccountController {
             @Valid @RequestBody Credentials credentials,
             HttpServletRequest request,
             HttpServletResponse response) {
+        if (identityEnabled) {
+            throw new ApiException(
+                    HttpStatus.FORBIDDEN, "FORBIDDEN", "Use centralized registration.", List.of());
+        }
         Account account = accountService.register(credentials.email(), credentials.password());
         sessionLogin.login(account.getEmail(), credentials.password(), request, response);
         return AccountResponse.of(account);
@@ -148,6 +156,7 @@ class AccountController {
         }
         try {
             sessionLogin.login(email, password, request, response);
+            request.getSession().removeAttribute(IdentityMigration.SESSION_KEY);
             loginAttempts.release(email, ip);
             Account account = currentAccount.get();
             return ResponseEntity.ok(AccountResponse.of(account));

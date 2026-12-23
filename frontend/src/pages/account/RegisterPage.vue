@@ -3,6 +3,7 @@ import { ref, useTemplateRef } from "vue";
 import { RouterLink, useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
 import mascotUrl from "../../assets/moehrchen-tasche.webp";
+import { identityLoginUrl, useIdentity } from "../../account/useIdentity";
 import { useSession } from "../../account/useSession";
 import PasswordInput from "../../components/PasswordInput.vue";
 import WriteAlert from "../../components/WriteAlert.vue";
@@ -12,6 +13,7 @@ import { useFailedUntilReconnect } from "../../offline/offlineStatus";
 const { t } = useI18n();
 const router = useRouter();
 const session = useSession();
+const { options } = useIdentity();
 
 const email = ref("");
 const password = ref("");
@@ -52,7 +54,19 @@ async function submit(): Promise<void> {
     <h1 id="register-title">{{ t("pages.register.title") }}</h1>
     <p class="auth-subtitle">{{ t("pages.register.subtitle") }}</p>
   </div>
+  <section v-if="options?.enabled" class="surface auth-card">
+    <p>{{ t("identity.registerHint") }}</p>
+    <p>
+      <RouterLink :to="{ name: 'privacy' }">{{
+        t("pages.register.privacyLink")
+      }}</RouterLink>
+    </p>
+    <p>
+      <a :href="identityLoginUrl">{{ t("identity.register") }}</a>
+    </p>
+  </section>
   <form
+    v-else
     class="surface auth-card"
     aria-labelledby="register-title"
     novalidate

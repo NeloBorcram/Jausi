@@ -49,13 +49,14 @@ erDiagram
 | Attribut | Typ | Schlüssel und Regeln |
 | --- | --- | --- |
 | id | ID | Primärschlüssel, vom Server vergeben |
-| email | Text | Pflicht, gültige E-Mail-Adresse. Wird beim Registrieren und beim Anmelden gleich normalisiert: Leerzeichen am Rand entfernt, in Kleinbuchstaben. Gespeichert wird nur die normalisierte Form mit Unique-Schlüssel, also eindeutig ohne Beachtung der Groß-/Kleinschreibung (US-23 AK 2). |
-| passwordHash | Text | Pflicht; gespeichert wird nur der Hash des Anmeldebausteins, nie das Passwort (NFR-06). Das Passwort hat mindestens 8 Zeichen; geprüft wird vor dem Hashen. |
+| email | Text | Pflicht, gültige E-Mail-Adresse. Normalisiert bei Registrierung und Anmeldung: ohne Rand-Leerzeichen, in Kleinbuchstaben; eindeutig (US-23 AK 2). |
+| passwordHash | Text | Lokales Konto: nur Passwort-Hash, nie das Passwort (NFR-06). Mindestens 8 Zeichen vor dem Hashen. |
 | avatar | Text | Figurencode, `null` = Initiale. |
+| oidcIssuer, oidcSubject | Text | Optionales eindeutiges Paar; ersetzt passwordHash bei verknüpften Konten ([ADR-0009](adr/0009-keycloak-identitaet.md)). |
 
 Sitzungen verwaltet der Anmeldebaustein des Frameworks.
 
-**Löschen** eines Kontos (US-26) entfernt in einer Transaktion per Kaskade alle Vorratseinträge, Rezepte und Rezeptzutaten sowie alle Sitzungen des Kontos; der Katalog bleibt. Ausnahme von der [Modulregel](architecture.md#komponenten-und-verantwortlichkeiten), damit kein Rest bleibt. In Sicherungen des Hosting-Anbieters bleiben die Daten bis zum Ablauf der Aufbewahrungsfrist; das gehört in die Datenschutzerklärung (US-31).
+**Löschen** eines lokalen Kontos (US-26) entfernt in einer Transaktion per Kaskade alle Vorratseinträge, Rezepte und Rezeptzutaten sowie alle Sitzungen des Kontos; der Katalog bleibt. Ausnahme von der [Modulregel](architecture.md#komponenten-und-verantwortlichkeiten), damit kein Rest bleibt. In Sicherungen des Hosting-Anbieters bleiben die Daten bis zum Ablauf der Aufbewahrungsfrist; das gehört in die Datenschutzerklärung (US-31).
 
 **Zutat** (`Ingredient`, Zutatenkatalog) · FR-01, US-01, US-04, US-13
 

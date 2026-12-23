@@ -1,5 +1,6 @@
 package at.jausi.security;
 
+import at.jausi.account.IdentityUserService;
 import at.jausi.web.ApiError;
 import at.jausi.web.RequestSizeLimitFilter;
 import jakarta.servlet.FilterChain;
@@ -8,6 +9,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -20,6 +23,9 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
+import org.springframework.security.oauth2.client.web.DefaultOAuth2AuthorizationRequestResolver;
+import org.springframework.security.oauth2.client.web.OAuth2AuthorizationRequestCustomizers;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.intercept.AuthorizationFilter;
 import org.springframework.security.web.authentication.www.BasicAuthenticationFilter;
@@ -36,8 +42,8 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Only /api/** needs a session, except registration and login. Everything else is static content or
- * a route of the web app (see {@link WebAppConfiguration}). Errors use the contract's JSON format;
- * there is no login page and no redirect.
+ * a route of the web app. API errors use the contract's JSON format. The optional identity profile
+ * adds browser redirects for OIDC only.
  */
 @Configuration
 class SecurityConfiguration {
@@ -47,10 +53,36 @@ class SecurityConfiguration {
             JsonMapper json,
             CsrfTokenRepository csrfTokens,
             SecurityContextRepository contextRepository,
-            CookieSerializer sessionCookie)
+            CookieSerializer sessionCookie,
+            @Value("${jausi.identity.enabled:false}") boolean identityEnabled,
+            ObjectProvider<ClientRegistrationRepository> clients,
+            ObjectProvider<IdentityUserService> identityUsers)
             throws Exception {
+        if (identityEnabled) {
+            DefaultOAuth2AuthorizationRequestResolver resolver =
+                    new DefaultOAuth2AuthorizationRequestResolver(
+                            clients.getObject(), "/oauth2/authorization");
+            resolver.setAuthorizationRequestCustomizer(builder -> {
+                OAuth2AuthorizationRequestCustomizers.withPkce().accept(builder);
+                builder.additionalParameters(parameters -> parameters.put("prompt", "login"));
+            });
+            http.oauth2Login(login ->
+                    login.loginPage("/login")
+                            .authorizationEndpoint(
+                                    endpoint -> endpoint.authorizationRequestResolver(resolver))
+                            .userInfoEndpoint(
+                                    endpoint -> endpoint.oidcUserService(identityUsers.getObject()))
+                            .defaultSuccessUrl("/", true)
+                            .failureHandler((request, response, exception) -> {
+                                if (request.getSession(false) != null)
+                                    request.getSession(false).invalidate();
+                                response.sendRedirect("/login?identityError=1");
+                            }));
+        }
         return http.authorizeHttpRequests(authorize ->
                         authorize
+                                .requestMatchers(HttpMethod.GET, "/api/auth/options")
+                                .permitAll()
                                 .requestMatchers(HttpMethod.POST, "/api/account", "/api/session")
                                 .permitAll()
                                 .requestMatchers("/api/**")

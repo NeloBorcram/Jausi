@@ -33,7 +33,11 @@ export default defineConfig(({ mode }) => ({
         clientsClaim: true,
         skipWaiting: false,
         navigateFallback: "/index.html",
-        navigateFallbackDenylist: [/^\/api\//],
+        navigateFallbackDenylist: [
+          /^\/api\//,
+          /^\/oauth2\//,
+          /^\/login\/oauth2\//,
+        ],
         globPatterns: ["**/*.{js,css,html,svg,png,webp,woff2}"],
       },
     }),
@@ -60,6 +64,8 @@ export default defineConfig(({ mode }) => ({
     proxy: {
       "/api": mode === "mock" ? mockProxy : "http://localhost:8080",
       "/actuator": "http://localhost:8080",
+      "/oauth2": "http://localhost:8080",
+      "/login/oauth2": "http://localhost:8080",
     },
   },
 }));

@@ -27,15 +27,18 @@ class WebAppConfiguration implements WebMvcConfigurer {
         protected Resource getResource(String resourcePath, Resource location) throws IOException {
             Resource resource = super.getResource(resourcePath, location);
             if (resource != null
-                    || isApi(resourcePath)
+                    || isServerPath(resourcePath)
                     || StringUtils.getFilenameExtension(resourcePath) != null) {
                 return resource;
             }
             return super.getResource("index.html", location);
         }
 
-        private static boolean isApi(String path) {
-            return path.equals("api") || path.startsWith("api/");
+        private static boolean isServerPath(String path) {
+            return path.equals("api")
+                    || path.startsWith("api/")
+                    || path.startsWith("oauth2/")
+                    || path.startsWith("login/oauth2/");
         }
     }
 }
