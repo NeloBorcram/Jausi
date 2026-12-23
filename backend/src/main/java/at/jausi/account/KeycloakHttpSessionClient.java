@@ -6,6 +6,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.util.Base64;
 import java.util.Objects;
+import java.util.Set;
 import tools.jackson.databind.JsonNode;
 
 /** Use a separate service client. Do not retain user or session state in the app. */
@@ -69,6 +70,24 @@ final class KeycloakHttpSessionClient implements KeycloakSessionClient {
                 transport.request(origin.resolve(USERS + subject + "/sessions"), bearer(), null);
         return KeycloakSessionResponse.active(
                 result, subject, sessionId, clientId, applicationClientUuid, clock.instant());
+    }
+
+    @Override
+    public Set<AppRole> clientRoles(String subject, String clientId) {
+        if (!validPathSegment(subject) || !"jausi".equals(clientId)) {
+            throw new IllegalArgumentException("Invalid client role mapping request");
+        }
+        JsonNode result =
+                transport.request(
+                        origin.resolve(
+                                USERS
+                                        + subject
+                                        + "/role-mappings/clients/"
+                                        + applicationClientUuid
+                                        + "/composite"),
+                        bearer(),
+                        null);
+        return KeycloakRoleResponse.roles(result, applicationClientUuid);
     }
 
     private String bearer() {

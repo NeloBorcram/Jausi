@@ -13,7 +13,7 @@ import tools.jackson.databind.json.JsonMapper;
 @ConditionalOnProperty(name = "jausi.identity.live-session-source-enabled", havingValue = "true")
 class KeycloakSessionConfiguration {
     @Bean
-    IdentitySessionStatus liveIdentitySessionStatus(
+    KeycloakSessionClient keycloakSessionClient(
             @Value("${jausi.identity.enabled:false}") boolean identityEnabled,
             @Value("${spring.security.oauth2.client.provider.keycloak.issuer-uri:}") String issuer,
             @Value("${spring.security.oauth2.client.registration.keycloak.client-id:}")
@@ -42,15 +42,22 @@ class KeycloakSessionConfiguration {
                     default -> throw new IllegalStateException("Unapproved identity issuer");
                 };
         String issuerHost = URI.create(issuer).getHost();
-        var client =
-                new KeycloakHttpSessionClient(
-                        origin,
-                        issuerHost,
-                        serviceClientId,
-                        serviceSecret,
-                        applicationClientUuid,
-                        clock,
-                        new PrivateKeycloakTransport(origin, issuerHost, json));
+        return new KeycloakHttpSessionClient(
+                origin,
+                issuerHost,
+                serviceClientId,
+                serviceSecret,
+                applicationClientUuid,
+                clock,
+                new PrivateKeycloakTransport(origin, issuerHost, json));
+    }
+
+    @Bean
+    IdentitySessionStatus liveIdentitySessionStatus(
+            @Value("${spring.security.oauth2.client.provider.keycloak.issuer-uri:}") String issuer,
+            @Value("${spring.security.oauth2.client.registration.keycloak.client-id:}")
+                    String clientId,
+            KeycloakSessionClient client) {
         return new KeycloakIdentitySessionStatus(issuer, clientId, client);
     }
 }
