@@ -36,11 +36,15 @@ Der Dienst spricht ausschließlich den zum konfigurierten Issuer passenden priva
 
 Die optionale Rollenquelle fragt zusätzlich effektive Rollen des Jausi-Clients ab. Sie akzeptiert nur bekannte Client-Rollen mit der passenden internen UUID. Die App prüft weiterhin aktuelle MFA und die Schnittmenge mit den signierten Rollen.
 
+Ein interner Widerrufsspeicher bindet die Token-ID an Issuer, Client, Sitzung, optionales Subject und exaktes Ablaufdatum. Doppelte Zustellungen ändern nichts; widersprüchliche Zustellungen werden abgewiesen. Eine erfolgreiche Zustellung darf erst nach bestätigter Speicherung quittiert werden.
+
 ## Folgen
 
 - Jede Anfrage benötigt aktuelle lesende Admin-Aufrufe. Last und Timeouts messen; kein Cache für Benutzer- oder Sitzungsstatus.
 - Der Realm und die Client-Timeouts dürfen keine kürzeren Grenzen als geprüft erzwingen. Lokale App-Aktivität verlängert die Keycloak-Sitzung nicht.
 - Keine Schreibrechte oder globale Session-Verwaltung. Die Rollenquelle bleibt ohne eigenen Schalter deaktiviert.
+- Der Widerrufsspeicher besitzt keinen angebundenen Endpunkt und keine Sitzungsintegration. Vor Aktivierung Aufbewahrung, Löschung und Wiederherstellung klären.
+- Der Ablauf des Logout-Tokens beendet keinen gespeicherten Widerruf. Keine automatische Löschung bis zur sicheren Regelung der Sitzungslebensdauer.
 - Der App-Start im strikten Modus bleibt ohne Live-Quelle gesperrt. Eine vorhandene Quelle muss in Staging abgenommen sein.
 
 ## Bestätigung
