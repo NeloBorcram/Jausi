@@ -1,0 +1,5 @@
+# Opt-in only, after compose.production-proxy.yml in the existing production project.
+# The shared Identity edge contains Caddy and production-keycloak, not the Identity DB.
+services:
+  app:
+    networks: [frontend, database, production-identity-edge]
