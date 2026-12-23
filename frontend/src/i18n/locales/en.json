@@ -65,6 +65,29 @@
     "admin": {
       "title": "Administration",
       "noActions": "No administrative actions are available for this account yet.",
+      "users": {
+        "title": "Users",
+        "hint": "Search for accounts and review their current status and roles. This view is read-only.",
+        "searchLabel": "Search accounts by email",
+        "queryHint": "Enter at least 2 characters.",
+        "search": "Search",
+        "loading": "Loading accounts …",
+        "unavailable": "The user directory is unavailable.",
+        "empty": "No matching accounts.",
+        "truncated": "Results may be limited by permissions or search limits.",
+        "accountId": "Account ID",
+        "status": "Status",
+        "enabled": "Enabled",
+        "disabled": "Disabled",
+        "roles": "Roles",
+        "roleNames": {
+          "USER": "User",
+          "OWNER": "Owner",
+          "ADMIN": "Administrator",
+          "MODERATOR": "Moderator",
+          "DEV": "Developer"
+        }
+      },
       "audit": {
         "title": "Audit log",
         "hint": "Shows administrative events permitted for your account.",
