@@ -21,15 +21,12 @@ Der Entwurf ist kein Ersatz für diese Prüfungen. Die lokal verwaltete Anmeldun
 
 ## Release-Abnahme ohne zentrale Anmeldung
 
-- Auf dem Feature-Branch den manuellen vollständigen App-CI-Lauf starten. Er baut das JAR und prüft es im Browser ohne Deployment.
-- Vor dem Merge den Sicherungs- und Rückweg für die neue Flyway-Migration abstimmen. Auch ohne zentrale Anmeldung ändert sie das Datenbankschema.
-- Nach Merge und grünem Staging-Deployment Registrierung, erneute Anmeldung, Abmeldung, Kontolöschung und Persistenz über einen Neustart mit Testdaten prüfen.
-- Produktion nicht automatisch übernehmen. Der Rückweg auf ein JAR mit anderem Migrationssatz ist gesperrt. Eine Rücksicherung vor der Migration kann zwischenzeitliche Änderungen verlieren. Daher vor Promotion einen abgestimmten Wiederherstellungsplan in einer separaten Datenbank testen.
+Den vollständigen App-CI-Lauf auf dem Branch ausführen. Nach Staging-Rollout Registrierung, Login, Logout, Kontolöschung und Neustart prüfen. Für Promotion und Rückweg gilt der [Staging-Ablauf](staging-release.md).
 
 ## Einrichtung in Staging
 
 1. DNS: `auth-staging.jausi.at` auf die VPS-IPv4 setzen. `auth.jausi.at` ist für Produktion reserviert. Noch keine Produktionsroute konfigurieren.
-2. Nach Review und mit gesundem Staging auf dem VPS ein eigenes Verzeichnis anlegen. Die privaten SMTP-Daten des Brevo-Relays (STARTTLS, Port 587) und neue DB-, Admin- und Client-Secrets eintragen. Für den Test nur freigegebene Empfänger nutzen.
+2. Nach Review und mit gesundem Staging auf dem VPS ein eigenes Verzeichnis anlegen. Die privaten SMTP-Daten des Brevo-Relays (STARTTLS, Port 2525 auf Netcup) und neue DB-, Admin- und Client-Secrets eintragen. Für den Test nur freigegebene Empfänger nutzen.
 
    ```bash
    sudo install -d -m 0700 /opt/jausi-staging-identity
@@ -38,7 +35,7 @@ Der Entwurf ist kein Ersatz für diese Prüfungen. Die lokal verwaltete Anmeldun
    sudo bash infra/identity/bootstrap-staging.sh
    ```
 
-   Die Datei nur beim ersten Mal aus der Vorlage erstellen. Secrets mit `openssl rand -hex 32` erzeugen und privat speichern. Das Skript nutzt das Staging-Edge-Netz, eine separate Datenbank und lädt Caddy neu. Es startet keine zweite öffentliche Proxy-Instanz. Google bleibt deaktiviert. Es verändert weder die App-Profile noch Produktionsdaten.
+   Die Vorlage nur einmal verwenden. Secrets mit `openssl rand -hex 32` erzeugen. Das Skript nutzt den bestehenden Proxy und das Staging-Edge-Netz; es verändert keine App-Profile oder Produktionsdaten. Google bleibt deaktiviert.
 
 3. TLS und OIDC mit gültigem Serverzertifikat prüfen. Der Issuer muss exakt dem Staging-Realm entsprechen. Ohne Staging-Passwort muss die Anmeldeseite 401 liefern; Admin und Master-Realm müssen 404 liefern.
 
@@ -61,6 +58,21 @@ Der Entwurf ist kein Ersatz für diese Prüfungen. Die lokal verwaltete Anmeldun
 
 5. Realm-Import wirkt nur bei einer neuen Identity-Datenbank. Bestehende Realms nicht überschreiben. Admin-Routen sind öffentlich gesperrt; Admin-CLI im Container über geschütztes SSH nutzen. Bootstrap-Konto durch persönliche Administratorkonten ersetzen.
 
+## Darstellung in Staging
+
+- Das Bootstrap-Skript installiert das Jausi-Theme aus dem Repository und startet nur Keycloak neu. Keine Realm-Datenbank überschreiben.
+- Nach dem Start die Admin-CLI im Container anmelden. Den privaten temporären CLI-Kontext danach entfernen.
+
+  ```bash
+  sudo docker exec -it jausi-staging-identity-staging-keycloak-1 bash -c 'umask 077; mkdir -p -m 700 /tmp/jausi-kcadm; /opt/keycloak/bin/kcadm.sh config credentials --config /tmp/jausi-kcadm/config --server http://127.0.0.1:8080 --realm master --user jausi-staging-admin'
+  sudo python3 infra/identity/apply-staging-theme.py
+  sudo docker exec jausi-staging-identity-staging-keycloak-1 rm -f /tmp/jausi-kcadm/config
+  ```
+
+- Das Skript setzt Login- und E-Mail-Theme, entfernt nur die Pflicht für Vor- und Nachname und speichert eine private Konfigurationssicherung. E-Mail-Verifizierung und andere Validatoren bleiben unverändert.
+- Rückweg: CLI erneut anmelden und das Skript mit `--restore` und dem ausgegebenen Sicherungspfad aufrufen. Danach CLI-Kontext entfernen.
+- Abnahme auf Smartphone und Desktop: Anmeldung, Registrierung ohne Namen, Verifikationsmail, Passwortreset, Sprachwechsel, Fehlermeldungen, Tastaturfokus und bestehende Konten. Google bleibt bis zur separaten Einrichtung deaktiviert.
+
 ## Wartung
 
 - Vor Änderungen Identity separat mit `docker compose exec -T identity-db pg_dump -U keycloak -Fc identity` sichern; Ausgabe in eine private Datei umleiten. Rücksicherung vor Freigabe prüfen. Keine Volume-Löschung als Rückweg.
@@ -69,8 +81,8 @@ Der Entwurf ist kein Ersatz für diese Prüfungen. Die lokal verwaltete Anmeldun
 
 ## Grenzen des aktuellen Entwurfs
 
-- E-Mail-Registrierung, Verifikation, Passwortreset und Google sind im Realm konfiguriert; echte Zustellung, Verknüpfungsverhalten und Google-Callback müssen noch getestet werden.
-- Ein bestehendes Konto benötigt zunächst den alten Login, dann die explizite Verknüpfung. Bei erfolgreicher Bindung wird der lokale Hash entfernt; alte lokale Sitzungen können keine fachlichen Daten mehr abrufen. Eine Rückmigration erfordert einen abgestimmten Wiederherstellungsplan.
+- E-Mail-Registrierung, Verifikation und Passwortreset wurden in Staging manuell geprüft. Verknüpfung, E-Mail-Änderung und Google-Callback bleiben zu prüfen.
+- Die zentrale Anmeldung ist die Hauptaktion. Die Kontoübernahme startet nach ausdrücklicher Auswahl und erfolgreichem Legacy-Login die Verknüpfung. Bei erfolgreicher Bindung wird der lokale Hash entfernt; alte lokale Sitzungen können keine fachlichen Daten mehr abrufen. Eine Rückmigration erfordert einen abgestimmten Wiederherstellungsplan.
 - Lokaler Logout löscht die Jausi-Sitzung, die nächste OIDC-Anmeldung fordert eine neue Anmeldung an. Zentraler Logout, Backchannel-Logout und globale Sitzungswiderrufe sind nicht implementiert.
 - Geänderte verifizierte E-Mail-Adressen werden bis zur stabilen Offline-Kontoidentität abgewiesen. Kontolöschung für verknüpfte Konten ist noch nicht verfügbar; dies ist ein zwingender Cutover-Blocker.
 - Für weitere Studienprojekte denselben Dienst mit eigenem Client (exakte Redirects), eigener App-Datenbank und bei abweichenden Vertrauensgrenzen eigenem Realm verwenden. Kein gemeinsam genutztes Client-Secret.
