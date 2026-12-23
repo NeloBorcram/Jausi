@@ -206,7 +206,9 @@ export async function request<P extends PathWith<M>, M extends Method>(
   // must not sign out a newly established session or disturb unsaved input.
   const privilegedSnapshot =
     method === "get" &&
-    (path === "/auth/permissions" || path === "/admin/audit");
+    (path === "/auth/permissions" ||
+      path === "/admin/audit" ||
+      path === "/admin/users");
   const send = () => {
     const token = method === "get" ? undefined : csrfToken();
     if (token) headers.set("X-XSRF-TOKEN", token);

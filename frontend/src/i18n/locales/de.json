@@ -65,6 +65,29 @@
     "admin": {
       "title": "Verwaltung",
       "noActions": "Für dieses Konto sind noch keine Verwaltungsaktionen verfügbar.",
+      "users": {
+        "title": "Benutzer",
+        "hint": "Konten suchen und ihren aktuellen Status und ihre Rollen einsehen. Diese Ansicht ist schreibgeschützt.",
+        "searchLabel": "Konten anhand der E-Mail-Adresse suchen",
+        "queryHint": "Mindestens 2 Zeichen eingeben.",
+        "search": "Suchen",
+        "loading": "Konten werden geladen …",
+        "unavailable": "Das Benutzerverzeichnis ist nicht verfügbar.",
+        "empty": "Keine passenden Konten.",
+        "truncated": "Es gibt weitere Treffer. Schränke die Suche ein.",
+        "accountId": "Konto-ID",
+        "status": "Status",
+        "enabled": "Aktiv",
+        "disabled": "Deaktiviert",
+        "roles": "Rollen",
+        "roleNames": {
+          "USER": "Benutzer",
+          "OWNER": "Eigentümer",
+          "ADMIN": "Administrator",
+          "MODERATOR": "Moderator",
+          "DEV": "Entwickler"
+        }
+      },
       "audit": {
         "title": "Audit-Protokoll",
         "hint": "Zeigt die für dein Konto freigegebenen Verwaltungsereignisse.",

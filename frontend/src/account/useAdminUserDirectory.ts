@@ -1,0 +1,129 @@
+import { computed, readonly, ref, watch, type Ref } from "vue";
+import { canOpenAdminConsole } from "./useAdminAccess";
+import type { Session } from "./useSession";
+import type { ApiResult, ResponseData } from "../api/client";
+
+type Directory = ResponseData<"/admin/users", "get">;
+type DirectoryUser = Directory["users"][number];
+type Status = "idle" | "loading" | "ready" | "unavailable";
+
+const LIMIT = 25;
+const DIRECTORY_ROLES = new Set(["OWNER", "ADMIN"]);
+const ROLES = new Set(["USER", "OWNER", "ADMIN", "MODERATOR", "DEV"]);
+
+/** Role preview only: every request must be authorized again by the server. */
+export function canReadAdminUsers(value: unknown): boolean {
+  return (
+    canOpenAdminConsole(value) &&
+    (value as { adminUsers?: unknown }).adminUsers === true &&
+    (value as { roles: string[] }).roles.some((role) =>
+      DIRECTORY_ROLES.has(role),
+    )
+  );
+}
+
+export function validUserQuery(query: string): boolean {
+  const length = query.trim().length;
+  return length >= 2 && length <= 254;
+}
+
+function isDirectoryUser(value: unknown): value is DirectoryUser {
+  if (typeof value !== "object" || value === null) return false;
+  const user = value as DirectoryUser;
+  return (
+    Number.isSafeInteger(user.accountId) &&
+    user.accountId > 0 &&
+    typeof user.email === "string" &&
+    user.email.length > 0 &&
+    user.email.length <= 254 &&
+    typeof user.enabled === "boolean" &&
+    Array.isArray(user.roles) &&
+    user.roles.includes("USER") &&
+    user.roles.every((role) => typeof role === "string" && ROLES.has(role)) &&
+    new Set(user.roles).size === user.roles.length
+  );
+}
+
+function isDirectory(value: unknown): value is Directory {
+  if (typeof value !== "object" || value === null) return false;
+  const data = value as Directory;
+  return (
+    typeof data.truncated === "boolean" &&
+    Array.isArray(data.users) &&
+    data.users.length <= LIMIT &&
+    data.users.every(isDirectoryUser) &&
+    new Set(data.users.map((user) => user.accountId)).size === data.users.length
+  );
+}
+
+export function createAdminUserDirectory(
+  session: Pick<Session, "state" | "email">,
+  permissions: Readonly<Ref<unknown>>,
+  loadUsers: (q: string, limit: number) => Promise<ApiResult<Directory>>,
+  revision: Readonly<Ref<number>>,
+  offline: Readonly<Ref<boolean>>,
+) {
+  const rows = ref<DirectoryUser[]>([]);
+  const status = ref<Status>("idle");
+  const truncated = ref(false);
+  const loading = computed(() => status.value === "loading");
+  const allowed = computed(
+    () =>
+      session.state.value === "signedIn" &&
+      !!session.email.value &&
+      !offline.value &&
+      canReadAdminUsers(permissions.value),
+  );
+  let generation = 0;
+
+  function invalidate(): void {
+    generation++;
+    rows.value = [];
+    truncated.value = false;
+    status.value = "idle";
+  }
+
+  watch(
+    [session.state, session.email, permissions, revision, offline],
+    invalidate,
+    { flush: "sync" },
+  );
+
+  async function search(query: string): Promise<void> {
+    invalidate();
+    if (!allowed.value || !validUserQuery(query)) return;
+    const current = generation;
+    status.value = "loading";
+    try {
+      const result = await loadUsers(query.trim(), LIMIT);
+      if (current !== generation || !allowed.value) return;
+      if (!result.ok || !isDirectory(result.data)) {
+        status.value = "unavailable";
+        return;
+      }
+      // Never retain unexpected data or write directory contents to local storage.
+      rows.value = result.data.users.map(
+        ({ accountId, email, enabled, roles }) => ({
+          accountId,
+          email,
+          enabled,
+          roles: [...roles],
+        }),
+      );
+      truncated.value = result.data.truncated;
+      status.value = "ready";
+    } catch {
+      if (current === generation) status.value = "unavailable";
+    }
+  }
+
+  return {
+    allowed,
+    rows: readonly(rows),
+    status: readonly(status),
+    truncated: readonly(truncated),
+    loading,
+    search,
+    invalidate,
+  };
+}
