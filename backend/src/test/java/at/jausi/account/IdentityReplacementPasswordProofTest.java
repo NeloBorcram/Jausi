@@ -9,14 +9,16 @@ import static org.mockito.Mockito.when;
 import at.jausi.security.LoginAttempts;
 import at.jausi.security.SessionLogin;
 import at.jausi.web.ApiException;
-import java.time.Instant;
-import java.util.List;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.test.util.ReflectionTestUtils;
+
+import java.time.Instant;
+import java.util.List;
 
 /** Only a fresh successful legacy password login can issue a replacement proof. */
 class IdentityReplacementPasswordProofTest {
@@ -38,7 +40,8 @@ class IdentityReplacementPasswordProofTest {
         Account account = new Account(EMAIL, "test-hash");
         ReflectionTestUtils.setField(account, "id", ACCOUNT_ID);
         when(current.get()).thenReturn(account);
-        AccountPrincipal principal = new AccountPrincipal(ACCOUNT_ID, EMAIL, "test-hash", List.of());
+        AccountPrincipal principal =
+                new AccountPrincipal(ACCOUNT_ID, EMAIL, "test-hash", List.of());
         when(login.login(EMAIL, PASSWORD, request, response))
                 .thenReturn(
                         UsernamePasswordAuthenticationToken.authenticated(
@@ -64,8 +67,11 @@ class IdentityReplacementPasswordProofTest {
 
         assertThrows(
                 ApiException.class,
-                () -> controller.login(
-                        new AccountController.Credentials(EMAIL, PASSWORD), request, response));
+                () ->
+                        controller.login(
+                                new AccountController.Credentials(EMAIL, PASSWORD),
+                                request,
+                                response));
 
         assertNull(request.getSession().getAttribute(LegacyPasswordProof.SESSION_KEY));
     }

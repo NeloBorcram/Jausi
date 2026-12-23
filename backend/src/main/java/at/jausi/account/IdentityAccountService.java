@@ -1,6 +1,7 @@
 package at.jausi.account;
 
 import at.jausi.web.Input;
+
 import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

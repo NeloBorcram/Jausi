@@ -2,14 +2,14 @@ package at.jausi.account;
 
 import at.jausi.web.ApiException;
 import at.jausi.web.Input;
+
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
-import java.time.Instant;
-import java.util.List;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.AuthenticationException;
@@ -18,6 +18,9 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.time.Instant;
+import java.util.List;
 
 @RestController
 class IdentityController {
@@ -77,7 +80,8 @@ class IdentityController {
         }
         session.setAttribute(
                 IdentityMigration.SESSION_KEY,
-                new IdentityMigration(account.getId(), Instant.now().plusSeconds(300), replacement));
+                new IdentityMigration(
+                        account.getId(), Instant.now().plusSeconds(300), replacement));
     }
 
     private static ApiException migrationUnavailable() {

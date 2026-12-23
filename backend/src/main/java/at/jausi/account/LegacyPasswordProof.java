@@ -1,6 +1,7 @@
 package at.jausi.account;
 
 import jakarta.servlet.http.HttpSession;
+
 import java.io.Serializable;
 import java.time.Instant;
 import java.util.HashMap;
@@ -8,9 +9,9 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Fresh, single-use legacy password evidence. Session copies cannot replay the nonce: the
- * issuing app consumes it atomically. Restart, capacity exhaustion or another replica fails
- * closed; a new password login is required.
+ * Fresh, single-use legacy password evidence. Session copies cannot replay the nonce: the issuing
+ * app consumes it atomically. Restart, capacity exhaustion or another replica fails closed; a new
+ * password login is required.
  */
 record LegacyPasswordProof(long accountId, Instant expiresAt, UUID nonce) implements Serializable {
     static final String SESSION_KEY = LegacyPasswordProof.class.getName();

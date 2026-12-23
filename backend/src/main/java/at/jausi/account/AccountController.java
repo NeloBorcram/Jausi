@@ -7,6 +7,7 @@ import at.jausi.security.SessionLogin;
 import at.jausi.web.ApiError;
 import at.jausi.web.ApiException;
 import at.jausi.web.Input;
+
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
@@ -15,9 +16,7 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.Size;
-import java.nio.charset.StandardCharsets;
-import java.time.Instant;
-import java.util.List;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -36,7 +35,12 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+
 import tools.jackson.databind.JsonNode;
+
+import java.nio.charset.StandardCharsets;
+import java.time.Instant;
+import java.util.List;
 
 /** /api/account and /api/session per api/openapi.yaml (US-23, US-24, US-26). */
 @RestController
@@ -173,7 +177,8 @@ class AccountController {
                 request.getSession()
                         .setAttribute(
                                 LegacyPasswordProof.SESSION_KEY,
-                                new LegacyPasswordProof(account.getId(), Instant.now().plusSeconds(120)));
+                                new LegacyPasswordProof(
+                                        account.getId(), Instant.now().plusSeconds(120)));
             }
             return ResponseEntity.ok(AccountResponse.of(account));
         } catch (AuthenticationServiceException | DataAccessException exception) {
