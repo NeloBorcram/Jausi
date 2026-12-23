@@ -69,13 +69,13 @@ Keycloak für Jausi und spätere Studienprojekte. Vor Freigabe nur in Staging mi
 
 ## Google in Staging
 
-Einen separaten OAuth-Webclient mit Redirect `https://auth-staging.jausi.at/realms/jausi/broker/google/endpoint` erstellen. Die geprüfte Bootstrap-Version ergänzt die Broker-Routen. Erneut die Admin-CLI anmelden. Client-ID und Secret aus dem Passwortmanager interaktiv eingeben:
+Separaten OAuth-Webclient mit Redirect `https://auth-staging.jausi.at/realms/jausi/broker/google/endpoint` erstellen. Admin-CLI anmelden; Client-ID und Secret interaktiv eingeben:
 
 ```bash
 sudo python3 infra/identity/configure-staging-google.py
 ```
 
-Danach den CLI-Kontext entfernen. Google-Anmeldung, E-Mail-Verifikation und Kollisionen prüfen. Keine automatische Kontoverknüpfung allein aufgrund gleicher E-Mail-Adressen.
+Vor Produktionsfreigabe beide privaten Admin-CLI-Kontexte anmelden und `sudo python3 infra/identity/google_readiness.py` ausführen. Google-Konsole und echte Staging-Flows gemäß Checkliste prüfen; erst dann gesonderte Freigabe. CLI-Kontexte anschließend löschen.
 
 ## Wartung
 
