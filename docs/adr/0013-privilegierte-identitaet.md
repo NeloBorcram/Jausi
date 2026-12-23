@@ -60,6 +60,7 @@ Erst nach Freigabe und Backup ausführen. Die Hilfsprogramme ändern die Produkt
 
 - Mit `kcadm.sh config credentials` lokal im Container am Master-Realm anmelden. Die temporäre Konfiguration unter `/tmp/jausi-kcadm/config` mit Modus 600 verwahren. Das Passwort nur am interaktiven Prompt eingeben.
 - `sudo python3 infra/identity/prepare-staging-owner.py` erzeugt das vorbereitete Konto ohne Admin-Rolle. Das Passwort aus dem Vault eingeben.
+- `sudo --preserve-env=SSH_CONNECTION python3 infra/identity/prepare-staging-app-roles.py` legt fehlende Jausi-Clientrollen nach Backup an. Keine Zuordnung zu Konten oder Gruppen; ID-Token-Rollenmapper und MFA separat prüfen.
 - `sudo bash infra/identity/staging-admin-tunnel.sh` startet den privaten TLS-Proxy und hält die Release-Sperre. In einem zweiten SSH-Fenster mit `ssh -N -L 127.0.0.1:443:PROXY_IP:443` und dem bisherigen VPS-Login weiterleiten.
 - Ein isoliertes Browserprofil verwenden. Mit Chromium lässt sich der Name über `--host-resolver-rules="MAP auth-staging.jausi.at 127.0.0.1"` abbilden. Die öffentliche DNS-Konfiguration nicht verändern und Zertifikatsprüfung nicht abschalten.
 - Unter `https://auth-staging.jausi.at/admin/master/console/` mit getrennten Browsersitzungen die Einrichtung und Erzwingung von OTP prüfen. Erst dann Admin-Rechte vergeben.
