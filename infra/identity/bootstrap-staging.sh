@@ -25,10 +25,14 @@ stack() { (cd "$identity" && docker compose -p jausi-staging-identity --env-file
 # Reject local customization instead of silently overwriting it.
 candidate=$(mktemp)
 original=$(mktemp)
-trap 'rm -f "$candidate" "$original"' EXIT
+previous=$(mktemp)
+trap 'rm -f "$candidate" "$original" "$previous"' EXIT
 cat "$src/../netcup/staging.caddy" "$src/auth-staging.caddy" > "$candidate"
+# Accept the exact prior reviewed proxy (before Google); never arbitrary customizations.
+sed 's| /realms/jausi/broker/google/login /realms/jausi/broker/google/endpoint||' "$candidate" > "$previous"
 cp "$prod/staging.caddy" "$original"
-if ! cmp -s "$original" "$src/../netcup/staging.caddy" && ! cmp -s "$original" "$candidate"; then
+if ! cmp -s "$original" "$src/../netcup/staging.caddy" &&
+   ! cmp -s "$original" "$previous" && ! cmp -s "$original" "$candidate"; then
     fail "Unexpected staging proxy configuration; review manually"
 fi
 proxy exec -T caddy cat /etc/caddy/staging/staging.caddy | cmp -s "$original" - ||
