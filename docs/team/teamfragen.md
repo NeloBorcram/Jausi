@@ -7,8 +7,9 @@ Alle Fragen, die das Team gemeinsam entscheiden muss, stehen nur hier; die ander
 | # | Frage | Zuständig | Frist |
 | --- | --- | --- | --- |
 | T18 | Eigenständige netcup-Instanz unter app.jausi.at und Betrieb der Sicherungen freigeben? | Manuel und Team | Vor öffentlicher Freigabe |
+| T20 | Staging und Release-Promotion ([ADR-0010](../adr/0010-staging-promotion.md)) freigeben? | Manuel und Team | Vor Installation auf dem VPS |
 
-Neue Fragen mit der nächsten freien Nummer (T19) eintragen.
+Neue Fragen mit der nächsten freien Nummer (T21) eintragen.
 
 ## Entschieden
 

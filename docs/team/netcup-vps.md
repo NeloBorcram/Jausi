@@ -34,12 +34,12 @@ Falls sudo ein Passwort verlangt, `--ask-become-pass` anhängen. Ansible richtet
 1. In easyname unter **jausi.at → DNS** einen A-Eintrag für den Namen `app` mit der VPS-IPv4 anlegen. Vor dem Eintragen prüfen, ob `app` bereits verwendet wird. Die Root-Domain, Mail-Einträge und andere Subdomains bleiben unangetastet. Nur bei getesteter IPv6-Erreichbarkeit einen passenden AAAA-Eintrag setzen.
 2. In GitHub unter **Settings → Environments** das Environment `netcup-production` anlegen und Deployments auf `main` beschränken. Falls gewünscht, dort eine zusätzliche Review-Freigabe aktivieren.
 3. Im Environment die Variablen `NETCUP_VPS_HOST` mit der VPS-IPv4 und `NETCUP_SSH_KNOWN_HOSTS` mit der geprüften Hostschlüsselzeile im Format `VPS_IPV4 ssh-ed25519 SCHLÜSSEL` hinterlegen. Den privaten Deployment-Schlüssel als Secret `NETCUP_SSH_KEY` hinterlegen. Den Hostschlüssel anhand der Serverkonsole verifizieren.
-4. Nach Review und Merge auf `main` den [Release-Test](github-workflow.md#release-test) auf `main` starten und auf Grün warten. Danach **Actions → Deploy Jausi to netcup → Run workflow → main** starten. Der Lauf lädt das Artefakt aus dem Release-Test. Ist es abgelaufen oder kam ein Commit dazu, den Release-Test erneut starten.
+4. Der neue Ablauf nach Review und Merge auf main steht in [Staging und Release-Promotion](staging-release.md). Erst nach dessen Einrichtung die neue Pipeline aktivieren.
 
 ## Abnahme und Betrieb
 
 - Auf `https://app.jausi.at/login?returnTo=/recipes&expired=1` die Anmeldung prüfen. Mit einem Testkonto einen Vorratseintrag speichern, die App neu starten und den Eintrag erneut aufrufen. Vor Aufnahme echter Nutzerdaten gelten die Vorgaben aus [NFR-06](../requirements.md).
-- Logs auf dem VPS mit `cd /opt/jausi-netcup` und `sudo docker compose logs --tail=100 app postgres caddy` prüfen. Bei einem fehlgeschlagenen Release bleibt die zuletzt intern geprüfte JAR als `app.jar.last-good` erhalten. Vor einem Rollback auf diese Datei die Kompatibilität mit bereits ausgeführten Flyway-Migrationen prüfen.
+- Logs auf dem VPS mit `cd /opt/jausi-netcup` und `sudo docker compose logs --tail=100 app postgres caddy` prüfen. Den Rückweg und die Prüfungen regelt [Staging und Release-Promotion](staging-release.md#betrieb-und-promotion).
 
 ## Protokolle
 

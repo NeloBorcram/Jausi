@@ -17,4 +17,6 @@ Ein ADR hält eine folgenreiche Entscheidung, ihre Alternativen und ihre Begrün
 | [0007](0007-login-sperre.md) | Login-Sperre gegen das Erraten von Passwörtern | Angenommen (Roger, 03.12.2026; Team bestätigt 13.12.2026, T17) |
 | [0008](0008-netcup-hosting.md) | Eigene Jausi-Instanz auf einem netcup-VPS | Vorgeschlagen; in Betrieb seit 22.12.2026, Teamfreigabe offen (T18) |
 
+| [0010](0010-staging-promotion.md) | Staging und kontrollierte Release-Promotion | Vorgeschlagen |
+
 Die Entscheidungen dazu stehen in [teamfragen.md](../team/teamfragen.md#entschieden) (T1 bis T9).

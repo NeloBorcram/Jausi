@@ -114,7 +114,13 @@
         group: root
         mode: '0755'
 
+    - name: Check for installed staging release configuration
+      ansible.builtin.stat:
+        path: "{{ jausi_directory }}/compose.staging-proxy.yml"
+      register: staging_release_installed
+
     - name: Restrict the deployment key to Jausi's release script
+      when: not staging_release_installed.stat.exists
       ansible.builtin.copy:
         dest: /home/jausi-deploy/.ssh/authorized_keys
         owner: root
@@ -136,6 +142,7 @@
         - deploy
 
     - name: Allow the deployment account to run only the release script without arguments
+      when: not staging_release_installed.stat.exists
       ansible.builtin.copy:
         dest: /etc/sudoers.d/jausi-deploy
         owner: root
