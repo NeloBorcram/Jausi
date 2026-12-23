@@ -23,7 +23,8 @@ docker run --rm \
     -v "$PWD/infra/netcup/Caddyfile:/etc/caddy/Caddyfile:ro" \
     -v "$tmp/staging.caddy:/etc/caddy/staging/staging.caddy:ro" \
     caddy:2-alpine caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
-python3 -m unittest scripts/test_identity_google.py
+python3 -m unittest scripts/test_identity_google.py scripts/test_google_readiness.py
+python3 -m py_compile infra/identity/google_readiness.py
 python3 -m unittest scripts/test_identity_backup_units.py
 # The production configuration is validated without creating networks or services.
 docker compose -f infra/identity/compose.production.yml config --quiet
