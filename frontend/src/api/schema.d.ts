@@ -55,7 +55,7 @@ export interface paths {
     put?: never;
     /**
      * Start a one-time migration from the current legacy session
-     * @description Requires CSRF and a valid legacy session. Follow with the fixed OIDC authorization endpoint.
+     * @description Requires CSRF and a valid legacy session. Without a replacement address, the verified OIDC email must equal the legacy email. An explicit replacement requires fresh, single-use legacy password proof from POST /session and the verified OIDC email must equal that replacement address. Follow with the fixed OIDC authorization endpoint.
      */
     post: {
       parameters: {
@@ -64,7 +64,14 @@ export interface paths {
         path?: never;
         cookie?: never;
       };
-      requestBody?: never;
+      requestBody?: {
+        content: {
+          "application/json": {
+            /** Format: email */
+            replacementEmail: string;
+          };
+        };
+      };
       responses: {
         /** @description Migration prepared; no account changes yet. */
         204: {
@@ -73,6 +80,7 @@ export interface paths {
           };
           content?: never;
         };
+        400: components["responses"]["Validation"];
         401: components["responses"]["Unauthenticated"];
         403: components["responses"]["Forbidden"];
       };
