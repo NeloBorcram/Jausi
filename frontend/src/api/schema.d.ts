@@ -4,6 +4,48 @@
  */
 
 export interface paths {
+  "/auth/permissions": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Discover effective roles of the current application account
+     * @description Requires an authenticated application session. Privileged roles require matching validated ID-token client roles, current authoritative roles and recent local OTP. Roles are independent; missing or unavailable assurance yields only USER.
+     */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Effective roles; always includes USER. */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              roles: ("USER" | "OWNER" | "ADMIN" | "MODERATOR" | "DEV")[];
+            };
+          };
+        };
+        401: components["responses"]["Unauthenticated"];
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/auth/options": {
     parameters: {
       query?: never;

@@ -19,6 +19,30 @@ tags:
   - name: Recipes
 
 paths:
+  /auth/permissions:
+    get:
+      tags: [Account]
+      summary: Discover effective roles of the current application account
+      description: >-
+        Requires an authenticated application session. Privileged roles require matching
+        validated ID-token client roles, current authoritative roles and recent local OTP.
+        Roles are independent; missing or unavailable assurance yields only USER.
+      responses:
+        '200':
+          description: Effective roles; always includes USER.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [roles]
+                properties:
+                  roles:
+                    type: array
+                    uniqueItems: true
+                    items:
+                      type: string
+                      enum: [USER, OWNER, ADMIN, MODERATOR, DEV]
+        '401': { $ref: '#/components/responses/Unauthenticated' }
   /auth/options:
     get:
       tags: [Account]

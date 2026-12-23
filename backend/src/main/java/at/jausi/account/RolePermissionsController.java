@@ -1,0 +1,21 @@
+package at.jausi.account;
+
+import java.util.List;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+class RolePermissionsController {
+    private final CurrentRoles current;
+
+    RolePermissionsController(CurrentRoles current) {
+        this.current = current;
+    }
+
+    @GetMapping("/api/auth/permissions")
+    Permissions permissions() {
+        return new Permissions(current.roles().stream().sorted().toList());
+    }
+
+    record Permissions(List<AppRole> roles) {}
+}
