@@ -4,7 +4,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Internal audit storage; no HTTP access or automatic writes until the authorization gate. */
+/** Internal audit storage; callers must enforce the authorization and activation gates. */
 @Service
 public class AuditService {
     private final AuditRepository repository;
