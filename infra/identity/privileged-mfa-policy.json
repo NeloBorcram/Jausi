@@ -1,0 +1,28 @@
+{
+  "realm": "jausi",
+  "clientId": "jausi",
+  "privilegedRoles": ["OWNER", "ADMIN", "MODERATOR", "DEV"],
+  "requiredIdTokenClaims": {
+    "acr": "2",
+    "amrIncludes": "otp",
+    "maxAuthAgeSeconds": 300
+  },
+  "freshAuthorizationRequest": {
+    "prompt": "login",
+    "max_age": 0,
+    "acr_values": "2",
+    "claims": {"id_token": {"acr": {"essential": true, "values": ["2"]}}}
+  },
+  "keycloak": {
+    "localOtpProvider": "auth-otp-form",
+    "levelConditionProvider": "conditional-level-of-authentication",
+    "otpReference": "otp",
+    "otpReferenceMaxAgeSeconds": 300,
+    "level": 2,
+    "levelMaxAgeSeconds": 300,
+    "requiredIdTokenMappers": ["oidc-acr-mapper", "oidc-amr-mapper"],
+    "google": {"localPostBrokerOtp": true, "trustEmail": false, "storeToken": false}
+  },
+  "enabledByDefault": false,
+  "requiresLivePositiveAndNegativeProof": true
+}
