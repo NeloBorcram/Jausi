@@ -1,0 +1,60 @@
+name: jausi-production-identity
+services:
+  production-keycloak:
+    # https://www.keycloak.org/2026/12/keycloak-2684-released
+    image: quay.io/keycloak/keycloak:26.8.4
+    command: ["start", "--import-realm"]
+    restart: unless-stopped
+    logging: {driver: journald}
+    mem_limit: 1100m
+    environment:
+      KC_HOSTNAME: https://auth.jausi.at
+      KC_HTTP_ENABLED: "true"
+      KC_PROXY_HEADERS: xforwarded
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://identity-db:5432/identity
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: ${IDENTITY_DB_PASSWORD:?Set a separate identity DB password}
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KC_BOOTSTRAP_ADMIN_USERNAME:?Set initial admin username}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_BOOTSTRAP_ADMIN_PASSWORD:?Set initial admin password}
+      IDENTITY_REALM: jausi
+      IDENTITY_CLIENT_ID: jausi
+      OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:?Set a production client secret}
+      APP_HOST: app.jausi.at
+      SMTP_HOST: ${SMTP_HOST:?Set SMTP hostname}
+      SMTP_PORT: ${SMTP_PORT:-2525}
+      SMTP_FROM: ${SMTP_FROM:?Set sender address}
+      SMTP_USER: ${SMTP_USER:?Set SMTP username}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:?Set SMTP password}
+    volumes:
+      - ./jausi-realm.json:/opt/keycloak/data/import/jausi-realm.json:ro
+      - ./themes/jausi:/opt/keycloak/themes/jausi:ro
+    depends_on:
+      identity-db:
+        condition: service_healthy
+    networks: [edge, identity-database]
+  identity-db:
+    image: postgres:17.7-alpine
+    restart: unless-stopped
+    logging: {driver: journald}
+    mem_limit: 350m
+    environment:
+      POSTGRES_DB: identity
+      POSTGRES_USER: keycloak
+      POSTGRES_PASSWORD: ${IDENTITY_DB_PASSWORD:?Set a separate identity DB password}
+    volumes:
+      - identity-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "keycloak", "-d", "identity"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    networks: [identity-database]
+networks:
+  edge:
+    external: true
+    name: jausi-production-edge
+  identity-database:
+    internal: true
+volumes:
+  identity-data:

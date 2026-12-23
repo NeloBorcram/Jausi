@@ -21,3 +21,25 @@ docker run --rm \
     -v "$PWD/infra/netcup/Caddyfile:/etc/caddy/Caddyfile:ro" \
     -v "$tmp/staging.caddy:/etc/caddy/staging/staging.caddy:ro" \
     caddy:2-alpine caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+python3 -m unittest scripts/test_identity_google.py
+# The production configuration is validated without creating networks or services.
+docker compose -f infra/identity/compose.production.yml config --quiet
+bash -n infra/identity/bootstrap-production.sh
+if python3 -c "import yaml" 2>/dev/null; then
+    python3 -m unittest scripts/test_production_identity.py
+else
+    /usr/bin/python3 -m unittest scripts/test_production_identity.py
+fi
+# Compose validation uses disposable env files in a temporary project directory.
+cp infra/netcup/compose.yml infra/netcup/compose.staging-proxy.yml "$tmp/"
+touch "$tmp/staging-proxy.env" "$tmp/app.env"
+POSTGRES_PASSWORD=ci-only-db docker compose --project-directory "$tmp" \
+    -f "$tmp/compose.yml" -f "$tmp/compose.staging-proxy.yml" \
+    -f "$PWD/infra/identity/compose.production-proxy.yml" config --quiet
+cp infra/identity/auth-production.caddy "$tmp/auth-production.caddy"
+docker run --rm \
+    -e STAGING_HTTP_USER=ci-test -e "STAGING_HTTP_PASSWORD_HASH=$hash" \
+    -v "$PWD/infra/netcup/Caddyfile:/etc/caddy/Caddyfile:ro" \
+    -v "$tmp/staging.caddy:/etc/caddy/staging/staging.caddy:ro" \
+    -v "$tmp/auth-production.caddy:/etc/caddy/staging/auth-production.caddy:ro" \
+    caddy:2-alpine caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile

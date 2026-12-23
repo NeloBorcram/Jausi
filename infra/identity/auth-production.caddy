@@ -1,0 +1,34 @@
+# Opt-in only. Public admin and master realm routes remain blocked.
+# https://www.keycloak.org/server/reverseproxy
+auth.jausi.at {
+    @protocol path /realms/jausi/.well-known/openid-configuration /realms/jausi/protocol/openid-connect/token /realms/jausi/protocol/openid-connect/certs /realms/jausi/protocol/openid-connect/userinfo
+    handle @protocol {
+        reverse_proxy production-keycloak:8080 {
+            header_up -Forwarded
+            header_up X-Forwarded-Port 443
+            header_up -X-Forwarded-Prefix
+            header_up -X-Forwarded-Ssl
+        }
+    }
+    handle /resources/* {
+        reverse_proxy production-keycloak:8080 {
+            header_up -Forwarded
+            header_up X-Forwarded-Port 443
+            header_up -X-Forwarded-Prefix
+            header_up -X-Forwarded-Ssl
+        }
+    }
+    @browser path /realms/jausi/protocol/openid-connect/auth /realms/jausi/protocol/openid-connect/logout /realms/jausi/login-actions/* /realms/jausi/broker/google/login /realms/jausi/broker/google/endpoint
+    handle @browser {
+        reverse_proxy production-keycloak:8080 {
+            header_up -Authorization
+            header_up -Forwarded
+            header_up X-Forwarded-Port 443
+            header_up -X-Forwarded-Prefix
+            header_up -X-Forwarded-Ssl
+        }
+    }
+    handle {
+        respond 404
+    }
+}
