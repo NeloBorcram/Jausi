@@ -130,4 +130,6 @@ Jeder AI-Einsatz im Projekt mit Datum, Werkzeug, Aufgabe und menschlicher Entsch
 
 | 23.12.2026 | ChatGPT | DNS und Keycloak-Staging (#322, #357) | AI legte zwei DNS-Einträge an, bereitete isolierten Identity-Stack, Proxy und CI-Prüfung vor und führte lokale Konfigurations- und Release-Tests aus. Manuel beauftragte die Integration und einen Review-PR ohne Merge; Installation und Live-Abnahme stehen noch aus. |
 
+| 23.12.2026 | ChatGPT | Staging-Abnahme und Login-Oberfläche (#359, #360, #361) | AI ergänzte Regressionstests, zentralen Login mit Weiterleitung zur sicheren Kontomigration und ein Jausi-Theme für Keycloak samt optionalen Namen. Manuel bestätigte Anmeldung, Abmeldung und Passwort-Reset in Staging und beauftragte Review-PRs vor der Google-Einrichtung; Theme und Google blieben live ungeprüft. |
+
 Neue Einträge: eine Zeile pro Aufgabe oder Sitzung, höchstens zwei Sätze (AI-Beitrag, menschliche Entscheidung). Nicht übernommene Vorschläge halten wir mit Begründung fest. Personenbezogene Daten und Zugangsdaten gehören nicht in AI-Eingaben.
