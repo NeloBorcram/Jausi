@@ -46,6 +46,16 @@ if ! docker ps --filter label=com.docker.compose.project=jausi-staging-identity 
 fi
 (( $(df --output=avail -k "$identity" | tail -1) >= 3 * 1024 * 1024 )) ||
     fail "Less than 3 GiB free disk"
+# Copy only reviewed theme files; the mounted directory must be readable by Keycloak.
+theme="$identity/themes/jausi"
+[[ -f "$src/themes/jausi/login/theme.properties" ]] || fail "Missing reviewed login theme"
+while IFS= read -r -d '' file; do
+    relative=${file#"$src/themes/jausi/"}
+    install -D -m 0644 "$file" "$theme/$relative"
+done < <(find "$src/themes/jausi" -type f -print0)
+install -D -m 0644 "$src/../../frontend/src/assets/moehrchen-tasche.webp" \
+    "$theme/login/resources/img/moehrchen-tasche.webp"
+find "$theme" -type d -exec chmod 0755 {} +
 install -m 0644 "$src/compose.staging.yml" "$identity/compose.yml"
 # Reuse the reviewed realm without a Google broker or Google credentials.
 # https://www.keycloak.org/server/importExport
@@ -61,7 +71,9 @@ output.write_text(json.dumps(realm, indent=2) + "\n")
 output.chmod(0o644)
 PY
 stack config --quiet
-stack up -d
+stack up -d --wait --wait-timeout 120 identity-db
+# Theme resources are cached by Keycloak; restart only this staging service.
+stack up -d --no-deps --force-recreate staging-keycloak
 ready=0
 for attempt in {1..60}; do
     if proxy exec -T caddy wget -q -T 5 -O /dev/null \

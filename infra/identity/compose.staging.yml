@@ -22,12 +22,13 @@ services:
       OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:?Set a staging client secret}
       APP_HOST: app-staging.jausi.at
       SMTP_HOST: ${SMTP_HOST:?Set SMTP hostname}
-      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_PORT: ${SMTP_PORT:-2525}
       SMTP_FROM: ${SMTP_FROM:?Set sender address}
       SMTP_USER: ${SMTP_USER:?Set SMTP username}
       SMTP_PASSWORD: ${SMTP_PASSWORD:?Set SMTP password}
     volumes:
       - ./jausi-realm.json:/opt/keycloak/data/import/jausi-realm.json:ro
+      - ./themes/jausi:/opt/keycloak/themes/jausi:ro
     depends_on:
       identity-db:
         condition: service_healthy
