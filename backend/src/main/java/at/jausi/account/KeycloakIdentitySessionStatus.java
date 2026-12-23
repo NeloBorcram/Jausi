@@ -17,28 +17,36 @@ final class KeycloakIdentitySessionStatus implements IdentitySessionStatus {
 
     @Override
     public boolean isActive(LinkedOidcUser user) {
-        if (issuer.isBlank() || clientId.isBlank()) return false;
         try {
-            var token = user.getIdToken();
-            if (token.getIssuer() == null
-                    || !issuer.equals(token.getIssuer().toString())
-                    || !List.of(clientId).equals(token.getAudience())) {
-                return false;
-            }
-            var claims = token.getClaims();
-            if (!(claims.get("sub") instanceof String subject)
-                    || !validIdentifier(subject)
-                    || !(claims.get("sid") instanceof String sid)
-                    || !validIdentifier(sid)
-                    || (claims.containsKey("azp") && !clientId.equals(claims.get("azp")))) {
-                return false;
-            }
-            return client.userEnabled(subject)
-                    && client.clientSessionActive(subject, sid, clientId);
+            var binding = binding(user, issuer, clientId);
+            return binding != null
+                    && client.userEnabled(binding.subject())
+                    && client.clientSessionActive(binding.subject(), binding.sid(), clientId);
         } catch (RuntimeException unavailableOrInvalid) {
             // Neither provider response data nor credentials belong in an error or log message.
             return false;
         }
+    }
+
+    record Binding(String subject, String sid) {}
+
+    static Binding binding(LinkedOidcUser user, String issuer, String clientId) {
+        if (issuer.isBlank() || clientId.isBlank()) return null;
+        var token = user.getIdToken();
+        if (token.getIssuer() == null
+                || !issuer.equals(token.getIssuer().toString())
+                || !List.of(clientId).equals(token.getAudience())) {
+            return null;
+        }
+        var claims = token.getClaims();
+        if (!(claims.get("sub") instanceof String subject)
+                || !validIdentifier(subject)
+                || !(claims.get("sid") instanceof String sid)
+                || !validIdentifier(sid)
+                || (claims.containsKey("azp") && !clientId.equals(claims.get("azp")))) {
+            return null;
+        }
+        return new Binding(subject, sid);
     }
 
     private static boolean validIdentifier(String value) {
