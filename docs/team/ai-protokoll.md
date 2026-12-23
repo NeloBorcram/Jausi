@@ -152,4 +152,6 @@ Jeder AI-Einsatz im Projekt mit Datum, Werkzeug, Aufgabe und menschlicher Entsch
 
 | 24.12.2026 | ChatGPT | Erste persönliche OWNER-Rolle in Staging (#408) | AI erstellte unabhängige Tests und ein privates Werkzeug zur Vergabe der vorhandenen Jausi-Clientrolle OWNER mit Schutzprüfungen, Backup und Nachkontrolle. Manuel wählte OWNER und beauftragte Review-PRs; Live-Vergabe, MFA-Abnahme und Funktionsaktivierung bleiben offen. |
 
+| 24.12.2026 | ChatGPT | Authentifizierung und Administration parallel (#410–#414) | AI erstellte unabhängige Tests sowie Backchannel-Widerruf, lesende Benutzerübersicht, Staging-Rollenwerkzeuge und MFA-Abnahmeanleitung. Manuel bestätigte das Design für Staging und beauftragte Review-PRs; Live-Abnahme, Aufbewahrung und schreibende Verwaltung bleiben offen. |
+
 Neue Einträge: eine Zeile pro Aufgabe oder Sitzung, höchstens zwei Sätze (AI-Beitrag, menschliche Entscheidung). Nicht übernommene Vorschläge halten wir mit Begründung fest. Personenbezogene Daten und Zugangsdaten gehören nicht in AI-Eingaben.
