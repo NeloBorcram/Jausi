@@ -12,9 +12,9 @@ class KeycloakSessionConfigurationTest {
     private static final String UUID = "76bf5a55-a5bb-4a05-acab-229f3d9b40bd";
     private final KeycloakSessionConfiguration config = new KeycloakSessionConfiguration();
 
-    private IdentitySessionStatus create(
+    private KeycloakSessionClient create(
             boolean identity, String issuer, String serviceClient, String serviceSecret) {
-        return config.liveIdentitySessionStatus(
+        return config.keycloakSessionClient(
                 identity,
                 issuer,
                 "jausi",
