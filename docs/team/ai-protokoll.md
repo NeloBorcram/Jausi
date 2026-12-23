@@ -132,4 +132,6 @@ Jeder AI-Einsatz im Projekt mit Datum, Werkzeug, Aufgabe und menschlicher Entsch
 
 | 23.12.2026 | ChatGPT | Staging-Abnahme und Login-Oberfläche (#359, #360, #361) | AI ergänzte Regressionstests, zentralen Login mit Weiterleitung zur sicheren Kontomigration und ein Jausi-Theme für Keycloak samt optionalen Namen. Manuel bestätigte Anmeldung, Abmeldung und Passwort-Reset in Staging und beauftragte Review-PRs vor der Google-Einrichtung; Theme und Google blieben live ungeprüft. |
 
+| 23.12.2026 | ChatGPT | Gemeinsame CI und Staging Quality Gate (#363) | AI vereinte die Repository- und App-Prüfungen im selben Workflow, prüfte die gezielten Job-Skips und behielt die getrennte Produktions-Promotion bei. Manuel beauftragte den Review-PR; Änderungen an den aktiven Branch-Regeln und die Staging-Abnahme bleiben noch offen. |
+
 Neue Einträge: eine Zeile pro Aufgabe oder Sitzung, höchstens zwei Sätze (AI-Beitrag, menschliche Entscheidung). Nicht übernommene Vorschläge halten wir mit Begründung fest. Personenbezogene Daten und Zugangsdaten gehören nicht in AI-Eingaben.
