@@ -9,8 +9,9 @@ Alle Fragen, die das Team gemeinsam entscheiden muss, stehen nur hier; die ander
 | T18 | Eigenständige netcup-Instanz unter app.jausi.at und Betrieb der Sicherungen freigeben? | Manuel und Team | Vor öffentlicher Freigabe |
 | T19 | Keycloak-Entwurf ([ADR-0009](../adr/0009-keycloak-identitaet.md)) und produktiven Identitätswechsel freigeben? | Manuel und Team | Vor Produktivumschaltung |
 | T20 | Eingerichtetes Staging und Release-Promotion ([ADR-0010](../adr/0010-staging-promotion.md)) freigeben? | Manuel und Team | Vor erster Produktions-Promotion |
+| T21 | N−1-Kompatibilitätsregel und Schema-Major-Grenzen ([ADR-0011](../adr/0011-kompatibilitaet-und-schema-versionierung.md)) freigeben? | Manuel und Team | Vor Umstellung des Rollback-Schutzes |
 
-Neue Fragen mit der nächsten freien Nummer (T21) eintragen.
+Neue Fragen mit der nächsten freien Nummer (T22) eintragen.
 
 ## Entschieden
 
