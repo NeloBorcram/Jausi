@@ -22,6 +22,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.oauth2.jose.jws.SignatureAlgorithm;
 import org.springframework.security.oauth2.jwt.JwtException;
+import org.springframework.security.oauth2.jwt.JwtTimestampValidator;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 
 class BackChannelLogoutTokenVerifierTest {
@@ -39,6 +40,9 @@ class BackChannelLogoutTokenVerifierTest {
                         .signatureAlgorithm(SignatureAlgorithm.RS256)
                         .validateType(false)
                         .build();
+        // Dedicated logout decoder: the ordinary JWT type validator rejects logout+jwt.
+        // The verifier itself enforces allowed types and raw signed timestamps.
+        decoder.setJwtValidator(new JwtTimestampValidator());
         verifier =
                 new BackChannelLogoutTokenVerifier(
                         decoder, ISSUER, "jausi", Clock.fixed(NOW, ZoneOffset.UTC));

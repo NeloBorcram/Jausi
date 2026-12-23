@@ -16,9 +16,10 @@ import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 /**
  * Verifies session-scoped logout tokens before any session state is changed. The dedicated decoder
  * must be pinned to the configured realm's signing keys and RS256; never select keys from a token.
- * This is not an endpoint or a replay guard. A caller must persist revocation before acknowledging
- * delivery. Subject-only logout is deliberately unsupported until durable account-wide revocation
- * exists.
+ * Configure it with a timestamp validator, not the default ordinary-JWT type validator: this
+ * verifier checks the logout-token type and all raw required claims. This is not an endpoint or a
+ * replay guard. A caller must persist revocation before acknowledging delivery. Subject-only logout
+ * is deliberately unsupported until durable account-wide revocation exists.
  *
  * <p>https://openid.net/specs/openid-connect-backchannel-1_0-errata1.html#LogoutTokenValidation
  */
