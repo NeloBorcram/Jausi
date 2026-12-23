@@ -1,0 +1,18 @@
+jausi:
+  identity:
+    enabled: true
+spring:
+  security:
+    oauth2:
+      client:
+        registration:
+          keycloak:
+            provider: keycloak
+            client-id: ${OIDC_CLIENT_ID:jausi}
+            client-secret: ${OIDC_CLIENT_SECRET}
+            authorization-grant-type: authorization_code
+            redirect-uri: "${OIDC_REDIRECT_URI}"
+            scope: openid,email,profile
+        provider:
+          keycloak:
+            issuer-uri: ${OIDC_ISSUER_URI}

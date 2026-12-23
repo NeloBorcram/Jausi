@@ -51,10 +51,14 @@ class AccountService {
      */
     @Transactional
     void delete(Account account, String password) {
-        if (!passwordEncoder.matches(password, account.getPasswordHash())) {
-            throw new WrongPasswordException();
-        }
-        accounts.findByIdForUpdate(account.getId()).ifPresent(accounts::delete);
+        accounts.findByIdForUpdate(account.getId())
+                .ifPresent(locked -> {
+                    if (locked.isLinked()
+                            || !passwordEncoder.matches(password, locked.getPasswordHash())) {
+                        throw new WrongPasswordException();
+                    }
+                    accounts.delete(locked);
+                });
     }
 
     /** Sets the avatar of the account (null = initial); the code must already be validated. */

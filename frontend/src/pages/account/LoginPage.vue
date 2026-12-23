@@ -5,6 +5,7 @@ import { useI18n } from "vue-i18n";
 import mascotUrl from "../../assets/moehrchen-tasche.webp";
 import { afterLoginTarget } from "../../account/returnTo";
 import { takeLoginFocus } from "../../account/signOut";
+import { identityLoginUrl, useIdentity } from "../../account/useIdentity";
 import { useSession } from "../../account/useSession";
 import AppIcon from "../../components/AppIcon.vue";
 import PasswordInput from "../../components/PasswordInput.vue";
@@ -19,6 +20,7 @@ const route = useRoute();
 // Set when a request answered 401 after the session had expired (see main.ts).
 const expired = route.query.expired === "1";
 const session = useSession();
+const { options } = useIdentity();
 const notice = takeNotice();
 
 const email = ref("");
@@ -74,12 +76,22 @@ async function submit(): Promise<void> {
     </span>
     <span>{{ notice ? t(notice) : t("pages.login.expired") }}</span>
   </p>
+  <section v-if="options?.enabled" class="surface auth-card">
+    <p v-if="route.query.identityError === '1'" role="alert">
+      {{ t("identity.loginFailed") }}
+    </p>
+    <p>{{ t("identity.loginHint") }}</p>
+    <p>
+      <a :href="identityLoginUrl">{{ t("identity.login") }}</a>
+    </p>
+  </section>
   <form
     class="surface auth-card"
     aria-labelledby="login-title"
     novalidate
     @submit.prevent="submit"
   >
+    <p v-if="options?.enabled">{{ t("identity.legacyLogin") }}</p>
     <p v-if="formError" role="alert">{{ formError }}</p>
     <p>
       <label for="login-email">{{ t("account.email") }}</label>

@@ -16,6 +16,7 @@ import AccountAvatar from "../../components/AccountAvatar.vue";
 import EmailText from "../../components/EmailText.vue";
 import AppIcon from "../../components/AppIcon.vue";
 import { signOutAndLeave } from "../../account/signOut";
+import { useIdentity } from "../../account/useIdentity";
 import { useSession, type AccountOutcome } from "../../account/useSession";
 import { alertText, errorText } from "../../i18n";
 import { setNotice, takeNotice } from "../../notice";
@@ -25,6 +26,7 @@ import { writesBlocked } from "../../offline/offlineStatus";
 const { t } = useI18n();
 const router = useRouter();
 const session = useSession();
+const { options, failed, migrate } = useIdentity();
 const deletion = useAccountDeletion();
 const initial = computed(() =>
   (session.email.value || "?").charAt(0).toLocaleUpperCase(),
@@ -231,6 +233,21 @@ async function confirmDeletion(): Promise<void> {
       </div>
     </section>
 
+    <section
+      v-if="options?.canMigrate"
+      class="group"
+      aria-labelledby="identity-heading"
+    >
+      <h2 id="identity-heading">{{ t("identity.title") }}</h2>
+      <div class="card">
+        <p>{{ t("identity.migrationHint") }}</p>
+        <button type="button" :disabled="writesBlocked" @click="migrate">
+          {{ t("identity.migrate") }}
+        </button>
+        <p v-if="failed" role="alert">{{ t("identity.loginFailed") }}</p>
+      </div>
+    </section>
+
     <section aria-labelledby="legal-heading" class="group">
       <h2 id="legal-heading">{{ t("nav.legal") }}</h2>
       <nav class="card" aria-labelledby="legal-heading">
@@ -273,7 +290,10 @@ async function confirmDeletion(): Promise<void> {
       </nav>
     </section>
 
-    <section class="danger">
+    <p v-if="options?.linked" role="status">
+      {{ t("identity.deletionPending") }}
+    </p>
+    <section v-else class="danger">
       <button
         type="button"
         class="row"

@@ -215,6 +215,7 @@ WORD_BUDGETS = {
     "docs/evaluation.md": 2600,  # Phase 5: Befunde vom Handy-Test, fünf Interaktionen mit je sieben Feldern, Vergleich, Zeit, Risiken, Lessons Learned
     "docs/team/kursvorgaben.md": 1000,  # Beurteilungskriterien aus CIS sind verbindlich; Phase 4 ergänzt
     "docs/team/netcup-vps.md": 850,
+    "docs/team/identity.md": 850,  # separater Identitätsdienst, Abnahme und Betrieb
     "docs/team/staging-release.md": 950,  # eigener Betriebsablauf mit sicherer Promotion und Rückweg
     "docs/team/geraetetest.md": 450,  # Vorlage mit leerer Protokolltabelle
 }

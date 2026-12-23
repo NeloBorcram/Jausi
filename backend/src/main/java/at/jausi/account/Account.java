@@ -19,8 +19,31 @@ public class Account {
     @Column(nullable = false, unique = true)
     private String email;
 
-    @Column(name = "password_hash", nullable = false)
+    @Column(name = "password_hash")
     private String passwordHash;
+
+    @Column(name = "oidc_issuer", length = 512)
+    private String oidcIssuer;
+
+    @Column(name = "oidc_subject", length = 255)
+    private String oidcSubject;
+
+    public void linkIdentity(String issuer, String subject) {
+        if (oidcIssuer != null) {
+            throw new IllegalStateException("Account already linked");
+        }
+        oidcIssuer = issuer;
+        oidcSubject = subject;
+        passwordHash = null;
+    }
+
+    public boolean isLinked() {
+        return oidcIssuer != null;
+    }
+
+    public boolean matchesIdentity(String issuer, String subject) {
+        return isLinked() && oidcIssuer.equals(issuer) && oidcSubject.equals(subject);
+    }
 
     /** Mascot figure code (see {@link #AVATARS}); null shows the initial. */
     @Column private String avatar;

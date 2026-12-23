@@ -19,6 +19,7 @@ class AccountUserDetailsService implements UserDetailsService {
     public UserDetails loadUserByUsername(String email) {
         Account account =
                 accounts.findByEmail(Account.normalizeEmail(email))
+                        .filter(a -> !a.isLinked())
                         .orElseThrow(() -> new UsernameNotFoundException("Unknown account"));
         return new AccountPrincipal(
                 account.getId(), account.getEmail(), account.getPasswordHash(), List.of());

@@ -1,5 +1,6 @@
 package at.jausi.account;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
 import org.springframework.security.core.Authentication;
@@ -13,6 +14,9 @@ import org.springframework.stereotype.Component;
 @Component
 public class CurrentAccount {
     private final AccountRepository accounts;
+
+    @Value("${jausi.identity.enabled:false}")
+    private boolean identityEnabled;
 
     CurrentAccount(AccountRepository accounts) {
         this.accounts = accounts;
@@ -28,6 +32,13 @@ public class CurrentAccount {
         }
         // The session is bound to the account id: a session of a deleted account stays useless even
         // if someone registers the same e-mail address again.
+        if (identityEnabled && authentication.getPrincipal() instanceof LinkedOidcUser user) {
+            return accounts.findById(user.accountId())
+                    .filter(a -> a.matchesIdentity(user.getIssuer().toString(), user.getSubject()))
+                    .orElseThrow(() ->
+                            new AuthenticationCredentialsNotFoundException(
+                                    "Invalid identity session"));
+        }
         if (!(authentication.getPrincipal() instanceof AccountPrincipal principal)) {
             throw new AuthenticationCredentialsNotFoundException("Session without account id");
         }
@@ -36,7 +47,7 @@ public class CurrentAccount {
                         .orElseThrow(() ->
                                 new AuthenticationCredentialsNotFoundException(
                                         "Account no longer exists"));
-        if (!account.getId().equals(principal.accountId())) {
+        if (account.isLinked() || !account.getId().equals(principal.accountId())) {
             throw new AuthenticationCredentialsNotFoundException(
                     "Session belongs to a deleted account");
         }
