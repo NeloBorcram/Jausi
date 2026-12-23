@@ -24,6 +24,7 @@ docker run --rm \
     -v "$tmp/staging.caddy:/etc/caddy/staging/staging.caddy:ro" \
     caddy:2-alpine caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
 python3 -m unittest scripts/test_identity_google.py
+python3 -m unittest scripts/test_identity_backup_units.py
 # The production configuration is validated without creating networks or services.
 docker compose -f infra/identity/compose.production.yml config --quiet
 bash -n infra/identity/bootstrap-production.sh
