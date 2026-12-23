@@ -64,10 +64,27 @@ paths:
     post:
       tags: [Account]
       summary: Start a one-time migration from the current legacy session
-      description: Requires CSRF and a valid legacy session. Follow with the fixed OIDC authorization endpoint.
+      description: >-
+        Requires CSRF and a valid legacy session. Without a replacement address, the verified
+        OIDC email must equal the legacy email. An explicit replacement requires fresh,
+        single-use legacy password proof from POST /session and the verified OIDC email
+        must equal that replacement address. Follow with the fixed OIDC authorization endpoint.
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [replacementEmail]
+              properties:
+                replacementEmail:
+                  type: string
+                  format: email
+                  maxLength: 254
       responses:
         '204':
           description: Migration prepared; no account changes yet.
+        '400': { $ref: '#/components/responses/Validation' }
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '403': { $ref: '#/components/responses/Forbidden' }
   /account:

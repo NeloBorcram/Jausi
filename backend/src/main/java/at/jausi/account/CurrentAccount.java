@@ -1,5 +1,7 @@
 package at.jausi.account;
 
+import jakarta.annotation.PostConstruct;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
@@ -14,12 +16,31 @@ import org.springframework.stereotype.Component;
 @Component
 public class CurrentAccount {
     private final AccountRepository accounts;
+    private final IdentitySessionStatus sessionStatus;
 
     @Value("${jausi.identity.enabled:false}")
     private boolean identityEnabled;
 
-    CurrentAccount(AccountRepository accounts) {
+    @Value(
+            "${jausi.identity.strict-session-validation:${JAUSI_IDENTITY_STRICT_SESSION_VALIDATION:false}}")
+    private boolean strictSessionValidation;
+
+    @Autowired
+    CurrentAccount(AccountRepository accounts, IdentitySessionStatus sessionStatus) {
         this.accounts = accounts;
+        this.sessionStatus = sessionStatus;
+    }
+
+    CurrentAccount(AccountRepository accounts) {
+        this(accounts, new FailClosedIdentitySessionStatus());
+    }
+
+    @PostConstruct
+    void validateConfiguration() {
+        if (strictSessionValidation && sessionStatus instanceof FailClosedIdentitySessionStatus) {
+            throw new IllegalStateException(
+                    "Strict identity session validation requires an authoritative source.");
+        }
     }
 
     public Account get() {
@@ -33,11 +54,18 @@ public class CurrentAccount {
         // The session is bound to the account id: a session of a deleted account stays useless even
         // if someone registers the same e-mail address again.
         if (identityEnabled && authentication.getPrincipal() instanceof LinkedOidcUser user) {
-            return accounts.findById(user.accountId())
-                    .filter(a -> a.matchesIdentity(user.getIssuer().toString(), user.getSubject()))
-                    .orElseThrow(() ->
-                            new AuthenticationCredentialsNotFoundException(
-                                    "Invalid identity session"));
+            Account linked =
+                    accounts.findById(user.accountId())
+                            .filter(a ->
+                                    a.matchesIdentity(
+                                            user.getIssuer().toString(), user.getSubject()))
+                            .orElseThrow(() ->
+                                    new AuthenticationCredentialsNotFoundException(
+                                            "Invalid identity session"));
+            if (strictSessionValidation && !activeIdentitySession(user)) {
+                throw new AuthenticationCredentialsNotFoundException("Invalid identity session");
+            }
+            return linked;
         }
         if (!(authentication.getPrincipal() instanceof AccountPrincipal principal)) {
             throw new AuthenticationCredentialsNotFoundException("Session without account id");
@@ -52,6 +80,20 @@ public class CurrentAccount {
                     "Session belongs to a deleted account");
         }
         return account;
+    }
+
+    private boolean activeIdentitySession(LinkedOidcUser user) {
+        try {
+            // Only the validated ID token can identify the IdP session, never UserInfo.
+            Object sid = user.getIdToken().getClaims().get("sid");
+            return sid instanceof String sessionId
+                    && !sessionId.isBlank()
+                    && sessionId.length() <= 255
+                    && sessionId.chars().noneMatch(Character::isISOControl)
+                    && sessionStatus.isActive(user);
+        } catch (RuntimeException unavailable) {
+            return false;
+        }
     }
 
     public long id() {

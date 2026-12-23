@@ -19,6 +19,7 @@ Ein ADR hält eine folgenreiche Entscheidung, ihre Alternativen und ihre Begrün
 | [0009](0009-keycloak-identitaet.md) | Keycloak als zentraler Identity Provider | Vorgeschlagen (22.12.2026), Produktivfreigabe offen |
 | [0010](0010-staging-promotion.md) | Staging und kontrollierte Release-Promotion | Vorgeschlagen |
 | [0011](0011-kompatibilitaet-und-schema-versionierung.md) | Kompatible Releases und Schema-Versionierung | Vorgeschlagen |
+| [0012](0012-legacy-email-reservierung.md) | Alte E-Mail-Adressen bei Kontomigration reservieren | Vorgeschlagen |
 | [0013](0013-privilegierte-identitaet.md) | Privilegierter Zugriff und Notfallzugang | Vorgeschlagen |
 
 Die Entscheidungen dazu stehen in [teamfragen.md](../team/teamfragen.md#entschieden) (T1 bis T9).
