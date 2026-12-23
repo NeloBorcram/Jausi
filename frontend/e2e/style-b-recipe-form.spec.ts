@@ -9,9 +9,9 @@ import {
 } from "./helpers";
 
 // Recipe form (#172, #185): /recipes/new with the head card (name, servings, time) and the
-// cards Ingredients and Preparation. Structure and labels of the redesign are in
-// recipe-create-redesign.spec.ts, the keyboard in the suggestion list in
-// suggestion-keyboard.spec.ts.
+// cards Ingredients and Preparation. Labels, the optional numbers and the head card on narrow
+// screens are in recipe-create-redesign.spec.ts, field errors and leaving in ux-forms.spec.ts,
+// the keyboard in the suggestion list in suggestion-keyboard.spec.ts.
 // Decision 11.12.: after adding an ingredient the focus stays in the search.
 
 type Lang = "de" | "en";
@@ -103,7 +103,35 @@ async function noHorizontalScroll(page: Page) {
   expect(scroll, "scrollWidth").toBeLessThanOrEqual(inner);
 }
 
-test("the empty state with a decorative figure disappears after the first ingredient", async ({
+/** Counts form submits and the requests that would store a recipe. */
+async function watchSaving(page: Page) {
+  const writes: string[] = [];
+  page.on("request", (request) => {
+    const { pathname } = new URL(request.url());
+    if (
+      ["POST", "PUT"].includes(request.method()) &&
+      pathname.startsWith("/api/recipes")
+    )
+      writes.push(`${request.method()} ${pathname}`);
+  });
+  // Implicit submission fires "submit" while the key press is handled.
+  await page.evaluate(() => {
+    document.documentElement.dataset.submits = "0";
+    document.addEventListener(
+      "submit",
+      () => {
+        const data = document.documentElement.dataset;
+        data.submits = String(Number(data.submits) + 1);
+      },
+      true,
+    );
+  });
+  const submits = () =>
+    page.evaluate(() => Number(document.documentElement.dataset.submits));
+  return { writes, submits };
+}
+
+test("the first ingredient: the empty state goes, the focus stays in the search and a status says so", async ({
   page,
 }) => {
   await openNew(page);
@@ -111,16 +139,18 @@ test("the empty state with a decorative figure disappears after the first ingred
     exact: true,
   });
   await expect(text).toBeVisible();
-  await expect(kaesi(page)).toHaveCount(1);
-  const hidden = await kaesi(page).evaluate(
-    (el) =>
-      el.closest('[aria-hidden="true"]') !== null ||
-      el.getAttribute("alt") === "",
-  );
-  expect(hidden).toBe(true);
+  // The figure is decorative.
+  await expect(kaesi(page)).toHaveAttribute("alt", "");
   await addIngredient(page, "Tomate");
   await expect(text).toBeHidden();
   await expect(kaesi(page)).toBeHidden();
+  await expect(search(page)).toBeFocused();
+  await expect(search(page)).toHaveValue("");
+  await expect(
+    section(page, 1)
+      .getByRole("status")
+      .filter({ hasText: "Tomate hinzugefügt" }),
+  ).toBeVisible();
 });
 
 test.describe("layout", () => {
@@ -273,42 +303,28 @@ test.describe("behaviour", () => {
     await expect(nameField(page)).toHaveValue("Omelett");
   });
 
-  test("errors stand below each field in its card, the focus goes to the first", async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width: 390, height: 500 });
-    await openNew(page);
-    await instructions(page).focus();
-    await saveButton(page).click();
-    await expect(nameField(page)).toBeFocused();
-    await expect(nameField(page)).toBeInViewport();
-    for (const [n, field, errId] of [
-      [0, nameField(page), "recipe-name-error"],
-      [1, search(page), "recipe-ingredients-error"],
-      [2, instructions(page), "recipe-instructions-error"],
-    ] as const) {
-      const err = section(page, n).locator(`#${errId}`);
-      await expect(err).toBeVisible();
-      const f = (await field.boundingBox())!;
-      const e = (await err.boundingBox())!;
-      expect(e.y, `${errId} below field`).toBeGreaterThanOrEqual(
-        f.y + f.height - 1,
-      );
-    }
-  });
-
-  test("language switch keeps input and chosen ingredients, names follow the language", async ({
+  test("language switch keeps input and chosen ingredients, names follow, no message stays in the old language", async ({
     page,
   }) => {
     await openNew(page);
-    await nameField(page).fill("Omelett");
     await addIngredient(page, "Tomate");
     await page.getByRole("textbox", { name: "Menge für Tomate" }).fill("2");
     await instructions(page).fill("Alles in die Pfanne.");
+    // Two messages: the announcement of the ingredient and the error of the missing name.
+    await expect(section(page, 1).getByRole("status")).toContainText(
+      "hinzugefügt",
+    );
+    await saveButton(page).click();
+    const error = page.locator("#recipe-name-error");
+    await expect(error).toContainText("Bitte ausfüllen");
+
     await switchTo(page, "en");
     for (const n of [0, 1, 2] as const)
       await expect(section(page, n, "en")).toBeVisible();
-    await expect(nameField(page)).toHaveValue("Omelett");
+    await expect(error).toBeVisible();
+    await expect(page.getByRole("main")).not.toContainText(
+      /hinzugefügt|Bitte ausfüllen/,
+    );
     await expect(instructions(page)).toHaveValue("Alles in die Pfanne.");
     await expect(
       page.getByRole("textbox", { name: "Amount for Tomato" }),
@@ -317,20 +333,13 @@ test.describe("behaviour", () => {
       page.getByRole("button", { name: "Remove Tomato", exact: true }),
     ).toBeVisible();
     await expect(saveButton(page, "en")).toBeVisible();
-  });
 
-  test("after adding, the focus stays in the search and a status says so", async ({
-    page,
-  }) => {
-    await openNew(page);
-    await addIngredient(page, "Tomate");
-    await expect(search(page)).toBeFocused();
-    await expect(search(page)).toHaveValue("");
+    await nameField(page).fill("Omelett");
+    await chooseLanguage(page, "Deutsch");
     await expect(
-      section(page, 1)
-        .getByRole("status")
-        .filter({ hasText: "Tomate hinzugefügt" }),
-    ).toHaveCount(1);
+      page.getByRole("button", { name: "Tomate entfernen", exact: true }),
+    ).toBeVisible();
+    await expect(nameField(page)).toHaveValue("Omelett");
   });
 });
 
@@ -371,6 +380,47 @@ test.describe("keyboard and screen reader", () => {
     ]);
     expect(seen[6]).toBe("recipe-instructions");
     expect(seen.slice(7)).toEqual(["Speichern", "Abbrechen"]);
+    // "Abbrechen" is a link that looks like a button: its focus is visible as well.
+    const outline = await cancel(page).evaluate((el) => {
+      const style = getComputedStyle(el);
+      return {
+        style: style.outlineStyle,
+        width: parseFloat(style.outlineWidth),
+      };
+    });
+    expect(outline.style).not.toBe("none");
+    expect(outline.width).toBeGreaterThanOrEqual(2);
+  });
+
+  // Issue #98: Enter is the "done" key of a phone keyboard.
+  test("Enter in a quantity field does not save, Enter on the save button does", async ({
+    page,
+  }) => {
+    await openNew(page);
+    await nameField(page).fill("Omelett");
+    const names = ["Ei", "Butter", "Tomate"];
+    for (const name of names) await addIngredient(page, name);
+    await instructions(page).fill("Alles in die Pfanne.");
+    const saving = await watchSaving(page);
+
+    // First and last row: the form is complete, so a submit would store it.
+    for (const name of [names[0]!, names.at(-1)!]) {
+      const quantity = page.getByRole("textbox", {
+        name: `Menge für ${name}`,
+        exact: true,
+      });
+      await quantity.fill("2");
+      await quantity.press("Enter");
+      expect(await saving.submits(), `submits after Enter at ${name}`).toBe(0);
+      await expect(quantity).toHaveValue("2");
+    }
+    await expect(page).toHaveURL(/\/recipes\/new$/);
+    expect(saving.writes).toEqual([]);
+
+    await saveButton(page).press("Enter");
+    await expect(
+      page.getByRole("heading", { name: "Omelett", level: 1 }),
+    ).toBeVisible();
   });
 
   for (const lang of ["de", "en"] as const) {

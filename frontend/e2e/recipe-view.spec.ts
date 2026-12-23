@@ -164,7 +164,7 @@ async function expectNoAxeViolations(page: Page): Promise<void> {
   expect(violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
 }
 
-test("shows what is missing and the numbered steps; sections open in place", async ({
+test("shows what is missing or that all is there, and the numbered steps; sections open in place", async ({
   page,
 }) => {
   await prepare(page);
@@ -205,15 +205,9 @@ test("shows what is missing and the numbered steps; sections open in place", asy
     await expect(card.getByRole("button", { name: "Speichern" })).toBeVisible();
     await expect(page).toHaveURL(url);
   }
-});
 
-test("head card: everything at hand shows 'alles da', no missing pill", async ({
-  page,
-}) => {
-  await register(page, uniqueEmail());
-  await addIngredient(page, "Reis");
+  // Everything at hand: "alles da", nothing marked as missing.
   await createRecipe(page, "Reisbrei", [["Reis", "100 g"]]);
-  const head = page.locator("[data-testid='recipe-head']");
   await expect(head.getByText("alles da")).toBeVisible();
   await expect(page.getByText(/Zutaten? fehlen?/)).toHaveCount(0);
   await expect(page.locator(".mark-missing")).toHaveCount(0);

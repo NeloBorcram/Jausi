@@ -1,16 +1,10 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import {
-  openAccountPage,
-  PASSWORD,
-  register,
-  startAccountDeletion,
-  uniqueEmail,
-  chooseLanguage,
-} from "./helpers";
+import { chooseLanguage } from "./helpers";
 
-// The status line on /login (signed out, account deleted) is a card between the welcome block
-// and the sign-in card, lined up with it at every width.
+// The status line on /login is a card between the welcome block and the sign-in card, lined up
+// with it at every width. Checked with "signed out"; "account deleted" is the same element, its
+// text is in account.spec.ts.
 
 const EXPIRED = {
   de: "Du wurdest abgemeldet, bitte melde dich neu an.",
@@ -65,9 +59,13 @@ async function expectCard(page: Page, hint: Locator, where: string) {
 }
 
 // On wide screens the hint once hung at the left edge of the column instead of on the card.
-test("the signed-out hint lines up with the sign-in card at 320, 360 and 1280 px, also in English", async ({
+test("the signed-out hint shows only after an expiry and lines up with the sign-in card at 320, 360 and 1280 px, also in English", async ({
   page,
 }) => {
+  await page.goto("/login");
+  await expect(page.getByRole("heading", { name: "Anmelden" })).toBeVisible();
+  await expect(page.locator(".auth-notice")).toHaveCount(0);
+
   await page.goto("/login?expired=1");
   for (const width of [320, 360, 1280]) {
     await page.setViewportSize({ width, height: 740 });
@@ -76,23 +74,6 @@ test("the signed-out hint lines up with the sign-in card at 320, 360 and 1280 px
   await chooseLanguage(page, "English");
   await expect(hintOf(page, EXPIRED.en)).toBeVisible();
   await expect(page.locator(".auth-notice")).toHaveCount(1);
-});
-
-test("the notice after deleting the account is the same card, once", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 360, height: 740 });
-  await register(page, uniqueEmail());
-  await openAccountPage(page);
-  await startAccountDeletion(page);
-  await page.getByLabel("Passwort zur Bestätigung eingeben").fill(PASSWORD);
-  await page.getByRole("button", { name: "Weiter" }).click();
-  await page
-    .getByRole("button", { name: "Ja, Konto endgültig löschen" })
-    .click();
-  await expect(page).toHaveURL(/\/login/);
-  const hint = hintOf(page, "Dein Konto wurde gelöscht.");
-  await expectCard(page, hint, "for the notice");
 });
 
 test("at 320 px and 200 % text the card holds its text and wraps between words", async ({

@@ -76,4 +76,9 @@ describe("App with the update notice", () => {
       /@media\s*\(max-width:\s*4[01]\d(?:\.\d+)?px\)\s*\{[^@]*--update-banner-height:/,
     );
   });
+
+  it("sits above whatever is pinned at the bottom (navigation bar, footer)", () => {
+    const bottom = /bottom:[^;]*;/.exec(bannerSfc)?.[0] ?? "";
+    expect(bottom).toContain("--bottom-inset");
+  });
 });

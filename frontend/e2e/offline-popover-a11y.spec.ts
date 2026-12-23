@@ -3,7 +3,6 @@ import { expect, test, type Page } from "@playwright/test";
 import {
   addIngredient,
   offlineBadge,
-  offlinePopover,
   register,
   uniqueEmail,
   mainNav,
@@ -35,17 +34,6 @@ async function pantryWithReis(page: Page): Promise<void> {
   await expect(page.getByText("Reis", { exact: true })).toBeVisible();
 }
 
-async function goOffline(
-  page: Page,
-  context: import("@playwright/test").BrowserContext,
-) {
-  await pantryWithReis(page);
-  await context.setOffline(true);
-  await mainNav(page).getByRole("link", { name: "Rezepte" }).click();
-  await mainNav(page).getByRole("link", { name: "Vorrat" }).click();
-  await expect(offlineBadge(page)).toBeVisible();
-}
-
 /** Every id in aria-controls names an element of the page. */
 async function expectControlsResolve(page: Page): Promise<void> {
   const controls = await offlineBadge(page).getAttribute("aria-controls");
@@ -64,87 +52,48 @@ async function expectNoAxeViolations(page: Page): Promise<void> {
   ).toEqual([]);
 }
 
-test("(1) the open popover is a note named by its title", async ({
+test("the badge is described by the explanation and opens a named note with the time of the copy; axe finds nothing", async ({
   page,
   context,
 }) => {
-  await goOffline(page, context);
-  await offlineBadge(page).click();
+  await pantryWithReis(page);
+  await context.setOffline(true);
+  await mainNav(page).getByRole("link", { name: "Rezepte" }).click();
+  await mainNav(page).getByRole("link", { name: "Vorrat" }).click();
+  const badge = offlineBadge(page);
+  await expect(badge).toBeVisible();
+  const description = new RegExp(EXPLANATION.replace(/\./g, "\\."));
 
+  // Closed.
+  await expect(badge).toHaveAccessibleDescription(description);
+  await expectControlsResolve(page);
+  await expectNoAxeViolations(page);
+
+  // Open: a note named by its title.
+  await badge.click();
   await expect(popover(page)).toBeVisible();
   await expect(popover(page)).toContainText(EXPLANATION);
-});
-
-test("(2) aria-controls of the badge never points to a missing element", async ({
-  page,
-  context,
-}) => {
-  await goOffline(page, context);
-  const badge = offlineBadge(page);
-  await expectControlsResolve(page);
-
-  await badge.click();
+  await expect(popover(page)).toContainText(COPY_DATE);
+  await expect(badge).toHaveAccessibleDescription(description);
   await expect(badge).toHaveAttribute("aria-controls", /.+/);
   await expectControlsResolve(page);
   const id = (await badge.getAttribute("aria-controls"))!;
   await expect(page.locator(`[id="${id}"]`)).toContainText(EXPLANATION);
+  await expectNoAxeViolations(page);
+  await page.setViewportSize({ width: 1280, height: 740 });
+  await expect(popover(page)).toBeVisible();
+  await expectNoAxeViolations(page);
 
+  // Closed again.
   await page.keyboard.press("Escape");
   await expect(badge).toHaveAttribute("aria-expanded", "false");
   await expectControlsResolve(page);
-});
 
-test("(3) the badge is described by the explanation, open and closed", async ({
-  page,
-  context,
-}) => {
-  await goOffline(page, context);
-  const badge = offlineBadge(page);
-  const description = new RegExp(EXPLANATION.replace(/\./g, "\\."));
-
-  await expect(badge).toHaveAccessibleDescription(description);
+  // The archive names the time of its copy as well.
+  await mainNav(page).getByRole("link", { name: "Rezepte" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Rezeptarchiv", level: 1 }),
+  ).toBeVisible();
   await badge.click();
-  await expect(badge).toHaveAccessibleDescription(description);
+  await expect(popover(page)).toContainText(COPY_DATE);
 });
-
-for (const [name, path, heading] of [
-  ["pantry", "Vorrat", "Vorrat"],
-  ["recipes", "Rezepte", "Rezeptarchiv"],
-] as const) {
-  test(`(4) the popover names the time of the local copy on the ${name} page`, async ({
-    page,
-    context,
-  }) => {
-    await pantryWithReis(page);
-    await mainNav(page).getByRole("link", { name: "Rezepte" }).click();
-    await expect(
-      page.getByRole("heading", { name: "Rezeptarchiv", level: 1 }),
-    ).toBeVisible();
-    await mainNav(page).getByRole("link", { name: "Vorrat" }).click();
-    await context.setOffline(true);
-    await mainNav(page).getByRole("link", { name: path }).click();
-    await expect(
-      page.getByRole("heading", { name: heading, level: 1 }),
-    ).toBeVisible();
-
-    await offlineBadge(page).click();
-
-    await expect(offlinePopover(page).getByText(EXPLANATION)).toBeVisible();
-    await expect(page.getByText(COPY_DATE)).toBeVisible();
-  });
-}
-
-for (const width of [360, 1280]) {
-  test(`(5) axe finds no violations offline at ${width} px with the popover closed and open`, async ({
-    page,
-    context,
-  }) => {
-    await page.setViewportSize({ width, height: 740 });
-    await goOffline(page, context);
-
-    await expectNoAxeViolations(page);
-    await offlineBadge(page).click();
-    await expect(offlinePopover(page).getByText(EXPLANATION)).toBeVisible();
-    await expectNoAxeViolations(page);
-  });
-}

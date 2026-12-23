@@ -1,11 +1,10 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
-import { chooseLanguage, PASSWORD, register, uniqueEmail } from "./helpers";
+import { chooseLanguage, register, uniqueEmail } from "./helpers";
 
 // Account page (#173, redesign of 13.12.2026): rows for settings and legal pages, the danger
-// zone, offline hints, a failed deletion, keyboard, layout and axe.
-// The steps of the deletion itself are covered in account-delete-keyboard.spec.ts.
+// zone, offline hints, keyboard, layout and axe. A failed deletion: account-delete-keyboard.spec.ts.
 
 type Lang = "de" | "en";
 
@@ -112,6 +111,29 @@ test("layout at 320, 360 and 1280 px and with 200 % text, with a 75-character ad
     await page.setViewportSize({ width, height: 800 });
     await expectLayout(page, "de", `${width}`);
   }
+  // At 320 px the address breaks after "@" or before dots, never inside the domain ending.
+  const characters = await main(page)
+    .getByText(email, { exact: true })
+    .evaluate((el) => {
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      const out: { ch: string; y: number }[] = [];
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+        const t = n as Text;
+        for (let i = 0; i < t.length; i++) {
+          const r = document.createRange();
+          r.setStart(t, i);
+          r.setEnd(t, i + 1);
+          const b = r.getClientRects()[0];
+          if (b) out.push({ ch: t.data[i]!, y: Math.round(b.top) });
+        }
+      }
+      return out;
+    });
+  expect(characters.map((c) => c.ch).join("")).toBe(email);
+  expect(
+    new Set(characters.slice(-"example.org".length).map((c) => c.y)).size,
+    "example.org stays on one line",
+  ).toBe(1);
   // White on a gradient: axe cannot measure this contrast, so the lightest colour counts.
   const worst = await main(page)
     .getByText(email, { exact: true })
@@ -150,39 +172,6 @@ test("layout at 320, 360 and 1280 px and with 200 % text, with a 75-character ad
   });
   await chooseLanguage(page, "English");
   await expectLayout(page, "en", "320 en");
-});
-
-test("75-character address at 320 px breaks after @ or before dots, never inside the domain ending", async ({
-  page,
-}) => {
-  const addr = longEmail();
-  await page.setViewportSize({ width: 320, height: 800 });
-  await open(page, addr);
-  const mail = main(page).getByText(addr, { exact: true });
-  await expect(mail).toHaveText(addr);
-  // Every line of the address, as the characters' vertical positions show.
-  const lines = await mail.evaluate((el) => {
-    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
-    const rows: { ch: string; y: number }[] = [];
-    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
-      const t = n as Text;
-      for (let i = 0; i < t.length; i++) {
-        const r = document.createRange();
-        r.setStart(t, i);
-        r.setEnd(t, i + 1);
-        const b = r.getClientRects()[0];
-        if (b) rows.push({ ch: t.data[i]!, y: Math.round(b.top) });
-      }
-    }
-    return rows;
-  });
-  const all = lines.map((l) => l.ch).join("");
-  expect(all).toBe(addr);
-  const tail = lines.slice(lines.length - "example.org".length);
-  expect(
-    new Set(tail.map((l) => l.y)).size,
-    "example.org stays on one line",
-  ).toBe(1);
 });
 
 test("pencil badge: touch target at least 44 px, not a tab stop, tap opens the avatar page", async ({
@@ -263,26 +252,6 @@ test("offline: one status, avatar and delete disabled, sign out active", async (
   await expect(status).toHaveCount(0);
   await context.setOffline(true);
   await expect(status).toHaveCount(1);
-});
-
-test("deleting fails with a server error: alert in the dialog", async ({
-  page,
-}) => {
-  await open(page);
-  await page.route("**/api/account", (route) =>
-    route.request().method() === "DELETE"
-      ? route.fulfill({ status: 500, body: "" })
-      : route.continue(),
-  );
-  await dangerTrigger(page).click();
-  await deleteFinal(page).click();
-  await page.getByLabel("Passwort zur Bestätigung eingeben").fill(PASSWORD);
-  await page.getByRole("button", { name: "Weiter" }).click();
-  const dialog = page.getByRole("dialog");
-  await dialog.getByRole("button", { name: /endgültig löschen/ }).click();
-  await expect(dialog.getByRole("alert")).toHaveText(
-    "Konto konnte nicht gelöscht werden. Bitte später erneut versuchen.",
-  );
 });
 
 test("axe: danger zone closed and open, online and offline", async ({

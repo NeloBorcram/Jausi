@@ -46,6 +46,11 @@ test("create, view, edit and delete a recipe (US-04, US-05, US-06, US-19)", asyn
   await expect(page.getByRole("link", { name: "Tomatenreis" })).toBeVisible();
 
   await page.getByRole("link", { name: "Tomatenreis" }).click();
+  // The full form is not linked any more, but still answers at its address. Its own code is
+  // loading, saving and the way back; the fields are those of the create form.
+  await openEditPage(page);
+  await page.getByRole("link", { name: "Abbrechen" }).click();
+  await expect(page).toHaveURL(/\/recipes\/\d+$/);
   await openEditPage(page);
   await page
     .getByLabel("Name", { exact: true })

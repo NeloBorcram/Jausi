@@ -36,7 +36,7 @@ PRs bleiben klein (Richtwert unter 400 geänderte Zeilen) und leben Stunden bis 
 
 ### Release-Test
 
-Nach Review und Merge auf main laufen der vollständige Release-Test und das Packaging automatisch. Nach Einrichtung von [Staging und Release-Promotion](staging-release.md) folgt die Staging-Auslieferung. Produktion wartet auf manuelle Promotion derselben Revision. Der vollständige Test lässt sich weiterhin von Hand starten.
+Nach Review und Merge auf main läuft der vollständige Release-Test automatisch: Er baut das JAR einmal und prüft genau dieses JAR im Browser. Nach Einrichtung von [Staging und Release-Promotion](staging-release.md) folgt die Staging-Auslieferung. Produktion wartet auf manuelle Promotion derselben Revision. Der vollständige Test lässt sich weiterhin von Hand starten.
 
 ## Schutz für main aktivieren
 

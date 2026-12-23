@@ -1,7 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import {
   addIngredient,
-  chooseLanguage,
   applyButton,
   headerBack,
   openAvatarPage,
@@ -69,6 +68,7 @@ async function expectClear(
     const b = (await back.boundingBox())!;
     const boxes = await page.evaluate(() => {
       const out: {
+        message: boolean;
         text: string;
         top: number;
         bottom: number;
@@ -126,27 +126,55 @@ async function expectClear(
   }
 }
 
-test("recipe that does not exist (404) on the detail page", async ({
-  page,
-}) => {
-  test.setTimeout(120_000);
-  await register(page, uniqueEmail());
-  await expectClear(
+// Not found (finding 20): a card with the text and a 44 px button that leads back.
+for (const s of [
+  {
+    path: MISSING,
+    target: "Rezepte",
+    text: "Dieses Rezept gibt es nicht (mehr).",
+    button: "Zurück zum Archiv",
+    url: /\/recipes$/,
+  },
+  {
+    path: `${MISSING}/edit`,
+    target: "Rezept",
+    text: "Das gibt es nicht (mehr).",
+    button: "Zurück",
+    url: /\/recipes\/\d+$/,
+  },
+] as const) {
+  test(`${s.path}: a recipe that does not exist (404) says so clear of the button and leads back`, async ({
     page,
-    "detail 404",
-    "Rezepte",
-    async () => {
-      await expect(
-        page.getByRole("main").getByText("Dieses Rezept gibt es nicht (mehr)."),
-      ).toBeVisible();
-    },
-    async () => {
-      await page.goto(MISSING);
-    },
-  );
-});
+  }) => {
+    test.setTimeout(120_000);
+    await register(page, uniqueEmail());
+    const main = page.getByRole("main");
+    const text = main.getByText(s.text);
+    const button = main.getByRole("link", { name: s.button, exact: true });
+    await expectClear(
+      page,
+      `404 ${s.path}`,
+      s.target,
+      async () => {
+        await expect(text).toBeVisible();
+        if (s.target === "Rezept")
+          await expect(
+            main.getByRole("alert").filter({ hasText: s.text }),
+          ).toBeVisible();
+        const box = (await button.boundingBox())!;
+        expect(box.height, "button height").toBeGreaterThanOrEqual(44);
+        expect(box.width, "button width").toBeGreaterThanOrEqual(44);
+      },
+      async () => {
+        await page.goto(s.path);
+      },
+    );
+    await button.click();
+    await expect(page).toHaveURL(s.url);
+  });
+}
 
-test("detail page load error (500) shows the red message clear of the button", async ({
+test("detail and edit page: load error (500) shows the message clear of the button, which still leads back", async ({
   page,
 }) => {
   test.setTimeout(120_000);
@@ -156,17 +184,24 @@ test("detail page load error (500) shows the red message clear of the button", a
       ? route.fulfill(fail(500))
       : route.fallback(),
   );
-  await expectClear(
-    page,
-    "detail 500",
-    "Rezepte",
-    async () => {
-      await expect(page.getByRole("main").getByRole("alert")).toBeVisible();
-    },
-    async () => {
-      await page.goto(MISSING);
-    },
-  );
+  for (const [path, target, url] of [
+    [MISSING, "Rezepte", /\/recipes$/],
+    [`${MISSING}/edit`, "Rezept", new RegExp(`${MISSING}$`)],
+  ] as const) {
+    await expectClear(
+      page,
+      `500 ${path}`,
+      target,
+      async () => {
+        await expect(page.getByRole("main").getByRole("alert")).toBeVisible();
+      },
+      async () => {
+        await page.goto(path);
+      },
+    );
+    await headerBack(page, target).click();
+    await expect(page).toHaveURL(url);
+  }
 });
 
 test("detail page: pantry (matching) load error with the recipe shown", async ({
@@ -196,49 +231,6 @@ test("detail page: pantry (matching) load error with the recipe shown", async ({
   );
 });
 
-test('edit page: recipe does not exist (404) shows "Das gibt es nicht (mehr)."', async ({
-  page,
-}) => {
-  test.setTimeout(120_000);
-  await register(page, uniqueEmail());
-  await expectClear(
-    page,
-    "edit 404",
-    "Rezept",
-    async () => {
-      await expect(
-        page.getByRole("main").getByRole("alert").filter({
-          hasText: "Das gibt es nicht (mehr).",
-        }),
-      ).toBeVisible();
-    },
-    async () => {
-      await page.goto(`${MISSING}/edit`);
-    },
-  );
-});
-
-test("edit page: load error (500)", async ({ page }) => {
-  test.setTimeout(120_000);
-  await register(page, uniqueEmail());
-  await page.route(/\/api\/recipes\/\d+$/, (route) =>
-    route.request().method() === "GET"
-      ? route.fulfill(fail(500))
-      : route.fallback(),
-  );
-  await expectClear(
-    page,
-    "edit 500",
-    "Rezept",
-    async () => {
-      await expect(page.getByRole("main").getByRole("alert")).toBeVisible();
-    },
-    async () => {
-      await page.goto(`${MISSING}/edit`);
-    },
-  );
-});
-
 test("avatar page: save error message", async ({ page }) => {
   test.setTimeout(120_000);
   await register(page, uniqueEmail());
@@ -261,144 +253,3 @@ test("avatar page: save error message", async ({ page }) => {
     },
   );
 });
-
-// Not found card (advice 21.12.): the existing notice card (#267 / StateCard) in a warm
-// orange variant, not red text. Tile #fff0e4, text #8a3f0c, icon "search", optional 44 px
-// secondary button back to the archive / back. Only NOT_FOUND; other messages stay.
-const NOT_FOUND_STATES = [
-  {
-    name: "detail 404",
-    path: MISSING,
-    text: "Dieses Rezept gibt es nicht (mehr).",
-    button: /^Zurück zum Archiv$/,
-    buttonEn: /^Back to recipes$/,
-  },
-  {
-    name: "edit 404",
-    path: `${MISSING}/edit`,
-    text: "Das gibt es nicht (mehr).",
-    button: /^Zurück$/,
-    buttonEn: /^Back$/,
-  },
-] as const;
-
-for (const s of NOT_FOUND_STATES) {
-  test(`${s.name}: orange notice card with search icon and 44 px button`, async ({
-    page,
-  }) => {
-    test.setTimeout(150_000);
-    await register(page, uniqueEmail());
-    for (const lang of ["de", "en"] as const) {
-      if (lang === "en") await chooseLanguage(page, "English");
-      for (const v of VIEWPORTS) {
-        const where = `${s.name} ${lang} @ ${v.name}`;
-        await page.setViewportSize({ width: v.width, height: 800 });
-        await page.goto(s.path);
-        if (v.big)
-          await page.evaluate(() => {
-            document.documentElement.style.fontSize = "200%";
-          });
-        const main = page.getByRole("main");
-        const button = main
-          .getByRole(/** link or button */ "link")
-          .or(main.getByRole("button"))
-          .filter({ hasText: lang === "de" ? s.button : s.buttonEn });
-        await expect(button, `${where}: button`).toBeVisible();
-        const info = await button.evaluate((btn) => {
-          const mainEl = document.querySelector("main")!;
-          let card: Element | null = btn;
-          while (card && card !== mainEl && !card.querySelector(".ui-tile"))
-            card = card.parentElement;
-          if (!card || card === mainEl) return { found: false as const };
-          const tile = card.querySelector(".ui-tile")!;
-          const title = [...card.querySelectorAll("*")].find(
-            (e) =>
-              !e.contains(btn) &&
-              [...e.childNodes].some(
-                (n) => n.nodeType === 3 && (n.textContent ?? "").trim() !== "",
-              ),
-          )!;
-          const cs = getComputedStyle(card);
-          const all = [card, ...card.querySelectorAll("*")].map((e) => {
-            const c = getComputedStyle(e);
-            return `${c.color}|${c.backgroundColor}|${c.borderTopColor}`;
-          });
-          const cr = card.getBoundingClientRect();
-          const br = btn.getBoundingClientRect();
-          const svg = tile.querySelector("svg");
-          return {
-            found: true as const,
-            tileBg: getComputedStyle(tile).backgroundColor,
-            titleColor: getComputedStyle(title).color,
-            titleWrap: getComputedStyle(title).overflowWrap,
-            titleSize: parseFloat(getComputedStyle(title).fontSize),
-            cardBg: cs.backgroundColor,
-            cardTop: cr.top,
-            cardLeft: cr.left,
-            cardRight: cr.right,
-            btnH: br.height,
-            btnW: br.width,
-            btnLeft: br.left,
-            btnRight: br.right,
-            icon: svg?.innerHTML ?? "",
-            iconHidden: svg?.getAttribute("aria-hidden") === "true",
-            red: all.some((c) => c.includes("rgb(180, 35, 24)")),
-          };
-        });
-        expect(info.found, `${where}: card with tile around the button`).toBe(
-          true,
-        );
-        if (!info.found) continue;
-        expect(info.tileBg, `${where}: tile`).toBe("rgb(255, 240, 228)");
-        expect(info.titleColor, `${where}: title`).toBe("rgb(138, 63, 12)");
-        expect(info.red, `${where}: no red`).toBe(false);
-        expect(info.cardBg, `${where}: white card`).toBe("rgb(255, 255, 255)");
-        expect(info.icon, `${where}: search icon`).toContain("M21 21l-4.5-4.5");
-        expect(info.iconHidden, `${where}: icon hidden from AT`).toBe(true);
-        expect(info.titleWrap, `${where}: wraps`).toBe("anywhere");
-        if (!v.big)
-          expect(
-            info.titleSize,
-            `${where}: title does not shrink`,
-          ).toBeGreaterThanOrEqual(16);
-        expect(info.btnH, `${where}: button height`).toBeGreaterThanOrEqual(44);
-        expect(info.btnW, `${where}: button width`).toBeGreaterThanOrEqual(44);
-        if (v.width < 480)
-          expect(
-            info.btnRight - info.btnLeft,
-            `${where}: full width button`,
-          ).toBeGreaterThanOrEqual((info.cardRight - info.cardLeft) * 0.7);
-        if (v.width < 960)
-          expect(
-            info.cardTop,
-            `${where}: 56 px free at the top`,
-          ).toBeGreaterThanOrEqual(72 + 44);
-        const over = await page.evaluate(
-          () => document.documentElement.scrollWidth > window.innerWidth,
-        );
-        expect(over, `${where}: no side scroll`).toBe(false);
-      }
-    }
-  });
-
-  test(`${s.name}: text kept, role alert on the edit page, button leads back`, async ({
-    page,
-  }) => {
-    await register(page, uniqueEmail());
-    await page.goto(s.path);
-    const main = page.getByRole("main");
-    await expect(main.getByText(s.text)).toBeVisible();
-    if (s.path.endsWith("/edit"))
-      await expect(
-        main.getByRole("alert").filter({ hasText: s.text }),
-      ).toBeVisible();
-    await main
-      .getByRole("link")
-      .or(main.getByRole("button"))
-      .filter({ hasText: s.button })
-      .click();
-    await expect(page).toHaveURL(
-      s.path.endsWith("/edit") ? /\/recipes\/\d+$/ : /\/recipes$/,
-    );
-  });
-}

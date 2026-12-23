@@ -6,15 +6,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 import at.jausi.support.ApiClient;
 import at.jausi.support.ApiResponse;
 import at.jausi.support.ApiTest;
+import at.jausi.support.ControlledClock;
 import at.jausi.support.MutableClock;
 import at.jausi.support.TestAccount;
 import java.time.Duration;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.test.web.server.LocalServerPort;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Primary;
+import org.springframework.context.annotation.Import;
 
 /**
  * Issue #34, login throttling (OWASP ASVS 6.3.1): five failed logins for the same e-mail from the
@@ -23,17 +22,9 @@ import org.springframework.context.annotation.Primary;
  * each other (all test clients share the IP 127.0.0.1).
  */
 @ApiTest
+@Import(ControlledClock.class)
 class LoginThrottlingTest {
     private static final Duration WINDOW = Duration.ofMinutes(15);
-
-    @TestConfiguration
-    static class ControlledTime {
-        @Bean
-        @Primary
-        MutableClock testClock() {
-            return new MutableClock();
-        }
-    }
 
     @LocalServerPort int port;
     @Autowired MutableClock clock;

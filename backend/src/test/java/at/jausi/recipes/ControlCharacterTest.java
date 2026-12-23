@@ -16,7 +16,7 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 
 /**
  * NUL characters cannot be stored in PostgreSQL text columns: they must be rejected as validation
- * errors (expected reason INVALID_CHARACTERS, to be added to the contract) and never end in a 500.
+ * errors (reason INVALID_CHARACTERS) and never end in a 500.
  */
 @ApiTest
 class ControlCharacterTest {

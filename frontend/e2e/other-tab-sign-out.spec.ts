@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import {
   accountMenuButton,
   addIngredient,
+  createRecipe,
   login,
   PASSWORD,
   register,
@@ -36,86 +37,58 @@ async function expectLoginPage(page: Page): Promise<void> {
   await expect(page.getByRole("heading", { name: "Anmelden" })).toBeVisible();
 }
 
-test("signed out elsewhere: the account page gives way to the login page", async ({
+test("signed out elsewhere: pantry, archive and account page give way to the login page", async ({
   page,
 }) => {
-  await register(page, uniqueEmail());
-  await page.goto("/account");
-  await expect(page.getByRole("button", { name: "Abmelden" })).toBeVisible();
-
-  await signOutElsewhereAndReturn(page);
-
-  await expectLoginPage(page);
-  await expect(page.getByRole("button", { name: "Abmelden" })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Konto löschen" })).toHaveCount(
-    0,
-  );
-});
-
-test("signed out elsewhere: the pantry no longer shows its ingredients", async ({
-  page,
-}) => {
-  await register(page, uniqueEmail());
+  const email = uniqueEmail();
+  await register(page, email);
   await addIngredient(page, "Reis");
   const row = pantryTick(page, "Reis");
   await expect(row).toBeVisible();
-
-  await signOutElsewhereAndReturn(page);
-
-  await expectLoginPage(page);
-  await expect(row).toHaveCount(0);
-});
-
-test("signed out elsewhere: the archive no longer shows its recipes", async ({
-  page,
-}) => {
-  await register(page, uniqueEmail());
-  await page.goto("/recipes/new");
-  await page.getByLabel("Name", { exact: true }).fill("Milchreis");
-  await addIngredient(page, "Reis");
-  await page
-    .getByRole("textbox", { name: "Zubereitung", exact: true })
-    .fill("Kochen.");
-  await page.getByRole("button", { name: "Speichern" }).click();
-  await expect(page.getByRole("heading", { name: "Milchreis" })).toBeVisible();
-  await page.goto("/recipes");
+  await createRecipe(page, "Milchreis", ["Reis"]);
   const card = page.getByRole("link", { name: "Milchreis", exact: true });
-  await expect(card).toBeVisible();
+  const signOut = page.getByRole("button", { name: "Abmelden" });
 
-  await signOutElsewhereAndReturn(page);
+  for (const [path, content] of [
+    ["/pantry", row],
+    ["/recipes", card],
+    ["/account", signOut],
+  ] as const) {
+    await page.goto(path);
+    await expect(content).toBeVisible();
 
-  await expectLoginPage(page);
-  await expect(card).toHaveCount(0);
+    await signOutElsewhereAndReturn(page);
+
+    await expectLoginPage(page);
+    await expect(content, path).toHaveCount(0);
+    await login(page, email);
+    await expect(page.getByRole("heading", { name: "Vorrat" })).toBeVisible();
+  }
 });
 
-// Signed in elsewhere, the login page leads on like after a login of its own: to the
-// remembered page, otherwise to the pantry.
-for (const [path, target, heading] of [
-  ["/login", /\/pantry$/, "Vorrat"],
-  ["/login?returnTo=%2Frecipes&expired=1", /\/recipes$/, "Rezeptarchiv"],
-] as const) {
-  test(`signed in elsewhere: ${path} does not keep its form`, async ({
-    page,
-    browser,
-  }) => {
-    const email = uniqueEmail();
-    const elsewhere = await browser.newContext();
-    await register(await elsewhere.newPage(), email);
-    await elsewhere.close();
-    await page.goto(path);
-    await expect(page.getByRole("heading", { name: "Anmelden" })).toBeVisible();
+// Signed in elsewhere, the login page leads on like after a login of its own. Without a
+// remembered page it leads to the pantry: session-recheck.spec.ts.
+test("signed in elsewhere: the login page leads on to the remembered page", async ({
+  page,
+  browser,
+}) => {
+  const email = uniqueEmail();
+  const elsewhere = await browser.newContext();
+  await register(await elsewhere.newPage(), email);
+  await elsewhere.close();
+  await page.goto("/login?returnTo=%2Frecipes&expired=1");
+  await expect(page.getByRole("heading", { name: "Anmelden" })).toBeVisible();
 
-    const tab = await page.context().newPage();
-    await login(tab, email, PASSWORD);
-    await expect(tab.getByRole("heading", { name: "Vorrat" })).toBeVisible();
-    await tab.close();
-    await returnTo(page);
+  const tab = await page.context().newPage();
+  await login(tab, email, PASSWORD);
+  await expect(tab.getByRole("heading", { name: "Vorrat" })).toBeVisible();
+  await tab.close();
+  await returnTo(page);
 
-    await expect(accountMenuButton(page)).toBeVisible();
-    await expect(page.getByLabel("Passwort", { exact: true })).toHaveCount(0);
-    await expect(page).toHaveURL(target);
-    await expect(
-      page.getByRole("heading", { name: heading, level: 1 }),
-    ).toBeVisible();
-  });
-}
+  await expect(accountMenuButton(page)).toBeVisible();
+  await expect(page.getByLabel("Passwort", { exact: true })).toHaveCount(0);
+  await expect(page).toHaveURL(/\/recipes$/);
+  await expect(
+    page.getByRole("heading", { name: "Rezeptarchiv", level: 1 }),
+  ).toBeVisible();
+});

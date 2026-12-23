@@ -8,8 +8,9 @@ import {
   uniqueEmail,
 } from "./helpers";
 
-// After the signed-out message on a recipe form, signing in to the same account in another
-// tab and returning removes the message and shows the account again, without a save.
+// The session expired while offline: after the reconnect the recipe form says so. Signing in to
+// the same account through the link in a new tab and returning removes the message, without a
+// save. The message after a save: session-recheck.spec.ts.
 
 async function openForm(page: Page): Promise<string> {
   const email = uniqueEmail();
@@ -71,20 +72,6 @@ async function expectSignedInAgain(page: Page): Promise<void> {
   await expect(page.getByLabel("Menge für Ei")).toHaveValue("2");
   await expect(page.getByLabel("Einheit für Ei")).toHaveValue("Stück");
 }
-
-test("message after a save: gone after signing in elsewhere and returning", async ({
-  page,
-}) => {
-  const email = await openForm(page);
-  await expireSession(page);
-  await page.getByRole("button", { name: "Speichern" }).click();
-  await expect(signedOutAlert(page)).toBeVisible();
-  await expect(accountLink(page)).toHaveCount(0);
-
-  await signInElsewhereAndReturn(page, email);
-
-  await expectSignedInAgain(page);
-});
 
 test("message after a reconnect: gone after signing in elsewhere and returning", async ({
   page,

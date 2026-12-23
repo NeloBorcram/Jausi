@@ -163,31 +163,22 @@ async function headerShare(page: Page): Promise<number> {
   return (box?.height ?? Infinity) / VIEWPORT_HEIGHT;
 }
 
-test("logged-out header and footer together take at most 30% of the viewport", async ({
+test("login and register page meet the layout criteria (NFR-01), header and footer stay compact", async ({
   page,
 }) => {
   await page.goto("/login");
+  await expect(page.getByRole("heading", { name: "Anmelden" })).toBeVisible();
+  expect(await measure(page), "login").toEqual([]);
+  expect(await headerShare(page)).toBeLessThanOrEqual(MAX_HEADER_SHARE);
   const header = await page.locator("header.app-header").boundingBox();
   const footer = await page.locator("footer.app-footer").boundingBox();
   expect(
     (header!.height + footer!.height) / VIEWPORT_HEIGHT,
+    "share of header and footer",
   ).toBeLessThanOrEqual(0.3);
-});
 
-test("login page meets the layout criteria", async ({ page }) => {
-  await page.goto("/login");
-  await expect(page.getByRole("heading", { name: "Anmelden" })).toBeVisible();
-  expect(await measure(page)).toEqual([]);
-});
-
-test("register page meets the layout criteria", async ({ page }) => {
   await openRegister(page);
-  expect(await measure(page)).toEqual([]);
-});
-
-test("logged-out navigation fits in one compact row", async ({ page }) => {
-  await page.goto("/login");
-  expect(await headerShare(page)).toBeLessThanOrEqual(MAX_HEADER_SHARE);
+  expect(await measure(page), "register").toEqual([]);
 });
 
 test("pantry, recipe form and recipe detail meet the layout criteria", async ({

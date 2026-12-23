@@ -32,6 +32,7 @@ describe("avatar with a figure", () => {
       const html = await render({ initial: "L", avatar });
 
       expect(html).toContain(">L<");
+      expect(html).toContain('aria-hidden="true"');
       expect(html).not.toContain("<img");
     },
   );

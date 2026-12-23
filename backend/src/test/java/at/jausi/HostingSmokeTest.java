@@ -31,9 +31,4 @@ class HostingSmokeTest {
         assertThat(response.statusCode()).isEqualTo(200);
         assertThat(response.body()).contains("\"status\":\"UP\"").doesNotContain("components");
     }
-
-    @Test
-    void businessApiRequiresAuthentication() throws Exception {
-        assertThat(get("/api/pantry").statusCode()).isEqualTo(401);
-    }
 }

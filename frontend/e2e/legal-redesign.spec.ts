@@ -65,7 +65,7 @@ for (const { path, kind } of PAGES) {
     }
   });
 
-  test(`${path}: layout at 320, 360 and 1280 px with all sections open`, async ({
+  test(`${path}: layout at 320, 360 and 1280 px with all sections open, no side scroll with 200 % text`, async ({
     page,
   }) => {
     for (const width of [320, 360, 1280]) {
@@ -109,6 +109,18 @@ for (const { path, kind } of PAGES) {
       expect(m.overlaps, `overlapping cards ${where}`).toBe(0);
       expect(m.cutOff, `cut off ${where}`).toEqual([]);
     }
+
+    // 640 px: a window of 1280 px at 200 % zoom.
+    await open(page, path, "de", 640);
+    await page.evaluate(() => {
+      document.documentElement.style.fontSize = "200%";
+    });
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth - window.innerWidth,
+      ),
+      "side scroll at 640 px and 200 % text",
+    ).toBeLessThanOrEqual(0);
   });
 
   test(`${path}: axe finds no violations in German and English`, async ({

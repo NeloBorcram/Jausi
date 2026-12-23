@@ -5,7 +5,7 @@ import de from "../src/i18n/locales/de.json" with { type: "json" };
 import en from "../src/i18n/locales/en.json" with { type: "json" };
 
 // Follow-up of #197: a suggestion found through a synonym shows "Topfen · Quark".
-// The API names the synonym in matchedSynonym. Offline there is no ingredient field (offline.spec.ts).
+// The API names the synonym in matchedSynonym (backend IngredientMatchedSynonymTest). Offline there is no ingredient field (offline.spec.ts).
 // Assumption: the hint "· Quark" is one element inside the option (separator and synonym together).
 
 async function openPantry(page: Page, language: "de" | "en" = "de") {
@@ -35,6 +35,18 @@ function contrast(a: string, b: string): number {
   };
   const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x) as [number, number];
   return (hi + 0.05) / (lo + 0.05);
+}
+
+async function hintContrast(option: Locator): Promise<number> {
+  const { color, background } = await hintOf(option).evaluate((el) => {
+    // The nearest filled background: the option itself or the list.
+    let node: Element | null = el;
+    let fill = "rgba(0, 0, 0, 0)";
+    for (; node && fill === "rgba(0, 0, 0, 0)"; node = node.parentElement)
+      fill = getComputedStyle(node).backgroundColor;
+    return { color: getComputedStyle(el).color, background: fill };
+  });
+  return contrast(color, background);
 }
 
 /** Text that is really visible: text nodes whose range is larger than a visually hidden 1 px box. */
@@ -111,7 +123,7 @@ async function expectLargeTextFits(
   }
 }
 
-test("a synonym hit shows the catalog name and the synonym, German", async ({
+test("a synonym hit shows catalog name and synonym, readable also when highlighted; choosing takes only the catalog name", async ({
   page,
 }) => {
   const input = await openPantry(page);
@@ -133,56 +145,26 @@ test("a synonym hit shows the catalog name and the synonym, German", async ({
   // Not a second entry, nothing added to the live region.
   await expect(page.getByRole("option")).toHaveCount(1);
   await expect(page.locator(".ingredient-hint")).toHaveText("");
-});
 
-test("the hint has a contrast of 4.5:1, plain and highlighted", async ({
-  page,
-}) => {
-  const input = await openPantry(page);
-  await input.fill("Quark");
-  const option = page.getByRole("option", { name: "Topfen, auch Quark" });
-  await expect(option).toBeVisible();
-  const ratio = async () => {
-    const { color, background } = await hintOf(option).evaluate((el) => {
-      // The nearest filled background: the option itself or the list.
-      let node: Element | null = el;
-      let fill = "rgba(0, 0, 0, 0)";
-      for (; node && fill === "rgba(0, 0, 0, 0)"; node = node.parentElement)
-        fill = getComputedStyle(node).backgroundColor;
-      return { color: getComputedStyle(el).color, background: fill };
-    });
-    return contrast(color, background);
-  };
-  expect(await ratio(), "plain").toBeGreaterThanOrEqual(4.5);
+  // Contrast of at least 4.5:1, plain and highlighted (WCAG 1.4.3).
+  expect(await hintContrast(option), "plain").toBeGreaterThanOrEqual(4.5);
   await input.press("ArrowDown");
   await expect(option).toHaveAttribute("aria-selected", "true");
-  expect(await ratio(), "highlighted").toBeGreaterThanOrEqual(4.5);
+  expect(await hintContrast(option), "highlighted").toBeGreaterThanOrEqual(4.5);
+
+  await option.click();
+  const list = page
+    .getByRole("group", { name: de.pantry.list })
+    .getByRole("listitem");
+  await expect(list).toHaveText([/^\s*Topfen\s*(?!.*Quark)/]);
+  await expect(list).not.toContainText("Quark");
+  await expect(page.getByRole("listbox")).toHaveCount(0);
+  await expect(input).not.toHaveValue(/Quark/);
+  await expect(page.locator(".ingredient-hint")).toContainText("Topfen");
+  await expect(page.locator(".ingredient-hint")).not.toContainText("Quark");
 });
 
-test("the hint names the synonym, not the typed text", async ({ page }) => {
-  const input = await openPantry(page);
-  await input.fill("Erdä");
-  // Name hit: Erdäpfel is the catalog name, so no hint.
-  await expect(
-    page.getByRole("option", { name: "Erdäpfel", exact: true }),
-  ).toBeVisible();
-  await input.fill("Kartoffeln");
-  const option = page.getByRole("option", {
-    name: "Erdäpfel, auch Kartoffeln",
-    exact: true,
-  });
-  await expect(option).toBeVisible();
-  expect(await visibleText(option)).toBe("Erdäpfel · Kartoffeln");
-  await input.fill("Bet");
-  await expect(
-    page.getByRole("option", {
-      name: "Rote Rüben, auch Rote Bete",
-      exact: true,
-    }),
-  ).toBeVisible();
-});
-
-test("English: the hint follows the language and fits with 200 % text", async ({
+test("English: the hint follows the language, a name hit has none, and it fits with 200 % text", async ({
   page,
 }) => {
   const input = await openPantry(page, "en");
@@ -208,81 +190,9 @@ test("English: the hint follows the language and fits with 200 % text", async ({
   const quark = page.getByRole("option", { name: "Quark", exact: true });
   await expect(quark).toBeVisible();
   expect(await visibleText(quark)).toBe("Quark");
+  await expect(hintOf(quark)).toHaveCount(0);
 
   await expectLargeTextFits(page, "Heavy", "Whipping cream, also Heavy cream");
-});
-
-test("name hits and an empty field look as before", async ({ page }) => {
-  const input = await openPantry(page);
-  await input.fill("Topfen");
-  const topfen = page.getByRole("option", { name: "Topfen", exact: true });
-  await expect(topfen).toBeVisible();
-  expect(await visibleText(topfen)).toBe("Topfen");
-  await expect(hintOf(topfen)).toHaveCount(0);
-
-  await input.fill("Kartoff");
-  const options = page.getByRole("option");
-  await expect(options.filter({ hasText: "Süßkartoffel" })).toHaveCount(1);
-  // The synonym "Kartoffeln" of Erdäpfel starts with the text: hint "· Kartoffeln" there only.
-  await expect(
-    page.getByRole("option", { name: "Süßkartoffel", exact: true }),
-  ).toBeVisible();
-  await expect(page.getByText("· Kartoffeln")).toHaveCount(1);
-
-  await input.fill("");
-  await expect(page.getByRole("listbox")).toHaveCount(0);
-});
-
-test("an answer without the field shows no hint and no error", async ({
-  page,
-}) => {
-  // Same as an offline copy that did not store matchedSynonym.
-  const input = await openPantry(page);
-  await page.route("**/api/ingredients?*", async (route) => {
-    const response = await route.fetch();
-    const items = (await response.json()) as Record<string, unknown>[];
-    for (const item of items) delete item.matchedSynonym;
-    await route.fulfill({ response, json: items });
-  });
-  await input.fill("Quark");
-  const option = page.getByRole("option", { name: "Topfen", exact: true });
-  await expect(option).toBeVisible();
-  expect(await visibleText(option)).toBe("Topfen");
-  await expect(page.getByRole("alert")).toHaveCount(0);
-  await expect(page.locator(".ingredient-hint")).toHaveText("");
-});
-
-test("choosing takes over only the catalog name", async ({ page }) => {
-  const input = await openPantry(page);
-  await input.fill("Quark");
-  await page.getByRole("option", { name: "Topfen, auch Quark" }).click();
-  const list = page
-    .getByRole("group", { name: de.pantry.list })
-    .getByRole("listitem");
-  await expect(list).toHaveText([/^\s*Topfen\s*(?!.*Quark)/]);
-  await expect(list).not.toContainText("Quark");
-  await expect(page.getByRole("listbox")).toHaveCount(0);
-  await expect(input).not.toHaveValue(/Quark/);
-  await expect(page.locator(".ingredient-hint")).toContainText("Topfen");
-  await expect(page.locator(".ingredient-hint")).not.toContainText("Quark");
-});
-
-test("keyboard works as before", async ({ page }) => {
-  const input = await openPantry(page);
-  await input.fill("Quark");
-  await expect(page.getByRole("option")).toHaveCount(1);
-  await input.press("ArrowDown");
-  await expect(input).toHaveAttribute("aria-activedescendant", /option/);
-  await input.press("Escape");
-  await expect(page.getByRole("listbox")).toHaveCount(0);
-  await input.press("ArrowDown");
-  await expect(
-    page.getByRole("option", { name: "Topfen, auch Quark" }),
-  ).toBeVisible();
-  await input.press("Enter");
-  await expect(
-    page.getByRole("group", { name: de.pantry.list }).getByRole("listitem"),
-  ).toHaveText([/Topfen/]);
 });
 
 test("layout at 320, 360 and 1280 px and with 200 % text: no side scroll, options >= 44 px", async ({

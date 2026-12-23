@@ -12,7 +12,6 @@ import {
   pantryTick,
 } from "./helpers";
 
-/** Waits until the service worker controls the page, reloading once if needed. */
 /** Registers, fills pantry (Reis, Tomate) and archive (Tomatenreis, Eierreis) and warms the copy. */
 async function prepareOnline(page: Page): Promise<void> {
   await register(page, uniqueEmail());

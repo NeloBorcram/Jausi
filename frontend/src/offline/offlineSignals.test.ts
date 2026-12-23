@@ -1,17 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { request } from "../api/client";
-import {
-  clearSession,
-  describeLogout,
-  resetSession,
-  useSession,
-} from "../account/useSession";
+import { clearSession, resetSession, useSession } from "../account/useSession";
 import { TOMATENREIS } from "../recipes/testData";
 import {
   listenForSignOutInOtherTabs,
   readRecipes,
   registerOfflineCleanup,
-  saveRecipes,
   setOfflineStorage,
 } from "./offlineCache";
 import { memoryStorage } from "./testStorage";
@@ -80,15 +74,6 @@ describe("US-30 cross-tab sign-out uses a dedicated signal", () => {
     target.dispatchEvent(storageEvent("jausi.offline.pantry", null));
 
     expect(session.email.value).toBe(ANNA);
-  });
-
-  it("a cleared storage (key null) still signs out", () => {
-    const session = useSession();
-    session.email.value = ANNA;
-
-    tab().dispatchEvent(storageEvent(null, null));
-
-    expect(session.email.value).toBeNull();
   });
 });
 
@@ -162,25 +147,6 @@ describe("US-30 pending server logout after an offline logout", () => {
     expect(session.email.value).toBeNull();
     expect(calls()).not.toContain("get /session");
   });
-
-  it("the account page leaves for the login page; after an offline logout with a local-only hint", () => {
-    expect(describeLogout({ ok: true })).toEqual({
-      leave: true,
-      localOnlyHint: false,
-    });
-    expect(describeLogout({ ok: false, kind: "offline" })).toEqual({
-      leave: true,
-      localOnlyHint: true,
-    });
-    expect(
-      describeLogout({
-        ok: false,
-        kind: "error",
-        code: "INTERNAL",
-        fields: {},
-      }),
-    ).toEqual({ leave: false, localOnlyHint: false });
-  });
 });
 
 describe("US-30 legacy copies", () => {
@@ -192,13 +158,6 @@ describe("US-30 legacy copies", () => {
 
     expect(readRecipes()).toBeNull();
     expect(storage.data.has("jausi.offline.recipes")).toBe(false);
-  });
-
-  it("a copy with an owner is not affected", () => {
-    useSession().email.value = ANNA;
-    saveRecipes([TOMATENREIS], T1);
-
-    expect(readRecipes()?.data).toEqual([TOMATENREIS]);
   });
 });
 

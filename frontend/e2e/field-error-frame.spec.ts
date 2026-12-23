@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expect, test, type Locator } from "@playwright/test";
 import {
   addIngredient,
   openAccountPage,
@@ -45,68 +45,57 @@ test("recipe form: missing ingredients mark the ingredient field", async ({
   await expectUnmarked(field);
 });
 
-async function submitInvalidRegistration(page: Page) {
+test("register: editing a field removes only its own frame; the password error stands below the hint", async ({
+  page,
+}) => {
   await page.goto("/register");
   const email = page.getByLabel("E-Mail-Adresse");
   const password = page.getByLabel("Passwort", { exact: true });
+  const submit = page.getByRole("button", { name: "Konto anlegen" });
   await email.fill("keine-adresse");
   await password.fill("kurz");
-  await page.getByRole("button", { name: "Konto anlegen" }).click();
-  await expectMarked(email);
-  await expectMarked(password);
-  return { email, password };
-}
 
-for (const [edited, other] of [
-  ["email", "password"],
-  ["password", "email"],
-] as const) {
-  test(`register: editing the ${edited} field removes only its frame`, async ({
-    page,
-  }) => {
-    const fields = await submitInvalidRegistration(page);
+  for (const [edited, other] of [
+    [email, password],
+    [password, email],
+  ] as const) {
+    await submit.click();
+    await expectMarked(edited);
+    await expectMarked(other);
+    const hint = (await page.locator("#register-password-hint").boundingBox())!;
+    const error = (await page
+      .locator("#register-password-error")
+      .boundingBox())!;
+    // 1 px tolerance for sub-pixel rounding.
+    expect(error.y).toBeGreaterThanOrEqual(hint.y + hint.height - 1);
 
-    await fields[edited].press("End");
-    await fields[edited].pressSequentially("x");
-
+    await edited.press("End");
+    await edited.pressSequentially("x");
     // Leave the field, so the focus style does not matter.
-    await fields[edited].blur();
-    await expectUnmarked(fields[edited]);
-    await expectMarked(fields[other]);
-  });
-}
+    await edited.blur();
+    await expectUnmarked(edited);
+    await expectMarked(other);
+  }
+});
 
-async function openDeletion(page: Page): Promise<Locator> {
+test("account deletion: editing after an empty and after a wrong password removes the frame", async ({
+  page,
+}) => {
   await register(page, uniqueEmail());
   await openAccountPage(page);
   await startAccountDeletion(page);
-  return page.getByLabel("Passwort zur Bestätigung eingeben");
-}
-
-test("account deletion: editing after an empty password removes the frame", async ({
-  page,
-}) => {
-  const field = await openDeletion(page);
+  const field = page.getByLabel("Passwort zur Bestätigung eingeben");
   await page.getByRole("button", { name: "Weiter" }).click();
   await expectMarked(field);
-
   await field.pressSequentially("x");
-
   await expectUnmarked(field);
-});
 
-test("account deletion: editing after a wrong password removes the frame", async ({
-  page,
-}) => {
-  const field = await openDeletion(page);
   await field.fill("falsches-Passwort-1");
   await page.getByRole("button", { name: "Weiter" }).click();
   await page
     .getByRole("button", { name: "Ja, Konto endgültig löschen" })
     .click();
   await expectMarked(field);
-
   await field.pressSequentially("x");
-
   await expectUnmarked(field);
 });

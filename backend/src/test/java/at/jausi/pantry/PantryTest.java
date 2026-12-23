@@ -105,17 +105,6 @@ class PantryTest {
     // US-02
 
     @Test
-    void us02Ak1ShowsExactlyTheItemsSortedAlphabeticallyByName() {
-        ApiClient client = TestAccount.register(port).client();
-        client.put("/api/pantry/" + TOMATO, null);
-        client.put("/api/pantry/" + RICE, null);
-
-        ApiResponse list = pantry(client);
-
-        assertThat(names(list)).containsExactly("Reis", "Tomate");
-    }
-
-    @Test
     void us02Ak1SortsByNameNotByIdOrInsertionOrder() {
         ApiClient client = TestAccount.register(port).client();
         client.put("/api/pantry/" + TOMATO, null);

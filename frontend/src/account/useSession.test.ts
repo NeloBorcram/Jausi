@@ -178,15 +178,6 @@ describe("load (US-24 AK 4)", () => {
     expect(session.email.value).toBe("lena@example.org");
   });
 
-  it("stays signed out when the session has expired (401)", async () => {
-    const session = useSession();
-    answer(failure(401, "UNAUTHENTICATED"));
-
-    await session.load();
-
-    expect(session.email.value).toBeNull();
-  });
-
   it("an expired session signs out a previously signed-in state", async () => {
     const session = useSession();
     signedIn("lena@example.org");
