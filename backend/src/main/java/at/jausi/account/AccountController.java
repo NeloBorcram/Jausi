@@ -16,7 +16,6 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.Size;
 import java.nio.charset.StandardCharsets;
-import java.time.Instant;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -164,17 +163,8 @@ class AccountController {
             Authentication authentication = sessionLogin.login(email, password, request, response);
             loginAttempts.release(email, ip);
             Account account = currentAccount.get();
-            if (identityEnabled
-                    && !account.isLinked()
-                    && authentication != null
-                    && authentication.isAuthenticated()
-                    && authentication.getPrincipal() instanceof AccountPrincipal principal
-                    && account.getId().equals(principal.accountId())) {
-                request.getSession()
-                        .setAttribute(
-                                LegacyPasswordProof.SESSION_KEY,
-                                new LegacyPasswordProof(
-                                        account.getId(), Instant.now().plusSeconds(120)));
+            if (identityEnabled) {
+                LegacyPasswordProof.issue(request.getSession(), account, authentication);
             }
             return ResponseEntity.ok(AccountResponse.of(account));
         } catch (AuthenticationServiceException | DataAccessException exception) {

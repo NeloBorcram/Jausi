@@ -6,6 +6,7 @@ import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import org.springframework.security.core.Authentication;
 
 /**
  * Fresh, single-use legacy password evidence. Session copies cannot replay the nonce: the issuing
@@ -25,6 +26,18 @@ record LegacyPasswordProof(long accountId, Instant expiresAt, UUID nonce) implem
             if (LIVE.size() < MAX_PENDING && now.isBefore(expiresAt)) {
                 LIVE.put(nonce, expiresAt);
             }
+        }
+    }
+
+    static void issue(HttpSession session, Account account, Authentication authentication) {
+        if (!account.isLinked()
+                && authentication != null
+                && authentication.isAuthenticated()
+                && authentication.getPrincipal() instanceof AccountPrincipal principal
+                && account.getId().equals(principal.accountId())) {
+            session.setAttribute(
+                    SESSION_KEY,
+                    new LegacyPasswordProof(account.getId(), Instant.now().plusSeconds(120)));
         }
     }
 
