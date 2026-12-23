@@ -37,6 +37,7 @@ export interface paths {
           content: {
             "application/json": {
               users: components["schemas"]["AdminUser"][];
+              /** @description Results may be incomplete due to the limit or role restrictions. Always true for ADMIN-only searches. */
               truncated: boolean;
             };
           };
