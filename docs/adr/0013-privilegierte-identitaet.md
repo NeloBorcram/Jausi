@@ -65,6 +65,8 @@ Erst nach Freigabe und Backup ausführen. Die Hilfsprogramme ändern die Produkt
 - Unter `https://auth-staging.jausi.at/admin/master/console/` mit getrennten Browsersitzungen die Einrichtung und Erzwingung von OTP prüfen. Erst dann Admin-Rechte vergeben.
 - Nach Abschluss private Browserfenster und SSH-Weiterleitung schließen, im ersten Terminal Enter drücken. Nach einem Verbindungsabbruch gegebenenfalls den Container `jausi-staging-private-admin` gezielt entfernen. Temporäre CLI-Konfiguration löschen.
 
+Für die erste App-Rolle nach Freigabe und Backup `sudo --preserve-env=SSH_CONNECTION python3 infra/identity/grant-staging-app-role.py` verwenden. Das Werkzeug vergibt nur die vorhandene Jausi-Clientrolle OWNER an ein eindeutig verifiziertes Konto mit lokalem OTP. Es aktiviert keine erhöhten App-Funktionen; MFA-Abnahme und Live-Rollenzugriff bleiben Pflicht.
+
 Für die Wiederherstellung benötigen wir einen getesteten Export bzw. eine Sicherung der separaten Identity-Datenbank. Das offizielle Bootstrap-Recovery-Verfahren stoppt alle Keycloak-Instanzen. Einen temporären Recovery-Zugang anschließend wieder entfernen.
 
 ## Erneute Prüfung und Referenzen
