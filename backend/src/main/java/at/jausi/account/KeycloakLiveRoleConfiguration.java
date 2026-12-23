@@ -19,7 +19,9 @@ class KeycloakLiveRoleConfiguration {
             IdentitySessionStatus status,
             KeycloakSessionClient client) {
         if (!strictSessionValidation
-                || !(status instanceof KeycloakIdentitySessionStatus)
+                || !(status instanceof KeycloakIdentitySessionStatus
+                        || (status instanceof RevocationAwareIdentitySessionStatus revocationAware
+                                && revocationAware.hasAuthoritativeDelegate()))
                 || !("https://auth.jausi.at/realms/jausi".equals(issuer)
                         || "https://auth-staging.jausi.at/realms/jausi".equals(issuer))
                 || !"jausi".equals(clientId)) {

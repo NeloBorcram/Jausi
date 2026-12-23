@@ -43,7 +43,7 @@ Ein interner Widerrufsspeicher bindet die Token-ID an Issuer, Client, Sitzung, o
 - Jede Anfrage benötigt aktuelle lesende Admin-Aufrufe. Last und Timeouts messen; kein Cache für Benutzer- oder Sitzungsstatus.
 - Der Realm und die Client-Timeouts dürfen keine kürzeren Grenzen als geprüft erzwingen. Lokale App-Aktivität verlängert die Keycloak-Sitzung nicht.
 - Keine Schreibrechte oder globale Session-Verwaltung. Die Rollenquelle bleibt ohne eigenen Schalter deaktiviert.
-- Der Widerrufsspeicher besitzt keinen angebundenen Endpunkt und keine Sitzungsintegration. Vor Aktivierung Aufbewahrung, Löschung und Wiederherstellung klären.
+- Der standardmäßig deaktivierte Backchannel-Endpunkt akzeptiert nur signierte, kurzlebige Logout-Tokens mit Sitzungs-ID. Strikte Live-Sitzungsprüfung und Widerrufsspeicher sind Pflicht. Vor Aktivierung Aufbewahrung, Löschung und Wiederherstellung klären.
 - Der Ablauf des Logout-Tokens beendet keinen gespeicherten Widerruf. Keine automatische Löschung bis zur sicheren Regelung der Sitzungslebensdauer.
 - Der App-Start im strikten Modus bleibt ohne Live-Quelle gesperrt. Eine vorhandene Quelle muss in Staging abgenommen sein.
 
@@ -64,7 +64,8 @@ Ein interner Widerrufsspeicher bindet die Token-ID an Issuer, Client, Sitzung, o
 
 4. In Staging gültige Anmeldung, falsche Sitzungsbindung, Provider-Ausfall, abgelaufene Sitzung, Sperre des Benutzers und administrativen Sitzungswiderruf prüfen.
 5. Rollenquelle separat in Staging einschalten. Entzug einer Rolle muss trotz unverändertem ID-Token sofort beim nächsten Zugriff wirksam sein. Schreibrechte und fehlende MFA weiterhin verweigern.
-6. Kürzere Client-Timeouts, Not-before-Regeln, Passwortwechsel und zentralen Logout separat abnehmen. Die Sitzungsprüfung ersetzt weder Backchannel-Widerruf noch den vollständigen Kontolebenszyklus.
+6. Vor dem Backchannel-Test die geprüfte Staging-Proxy-Sperre installieren und öffentlich 404 nachweisen. Nur danach in Staging `JAUSI_IDENTITY_BACKCHANNEL_LOGOUT_ENABLED=true` setzen. Den privaten Client-Callback `http://staging-app:8080/api/auth/backchannel-logout` im Jausi-Client konfigurieren (Sitzungs-ID erforderlich).
+7. Gültige Zustellung, Wiederholung, falsche Signatur, Datenbankausfall und Widerruf bei zwei Browsern prüfen. Lokaler Logout bleibt lokal. Kürzere Timeouts, Passwortwechsel, zentraler Logout und Kontolebenszyklus bleiben separat abzunehmen.
 
 ## Erneute Prüfung und Referenzen
 

@@ -5,7 +5,7 @@ info:
   description: >-
     Contract for the MVP interfaces. Rules, rationale and story references are documented
     in docs/api.md (German). All endpoints except registration and login require a valid
-    session (except public identity options); the account is always derived from the session. Responses are language-neutral:
+    session (except public identity options and the private signed logout callback); the account is always derived from the session. Responses are language-neutral:
     errors carry codes, the web app translates them (ADR-0006). Request bodies may have at most
     262144 bytes (256 KB); a larger body on any path answers 413 (code PAYLOAD_TOO_LARGE).
 servers:
@@ -82,6 +82,41 @@ paths:
                       and the server-side activation flag. Missing means false.
                       This does not authorize any administrative action.
         '401': { $ref: '#/components/responses/Unauthenticated' }
+  /auth/backchannel-logout:
+    post:
+      tags: [Account]
+      summary: Receive a signed identity-provider logout token
+      description: >-
+        Optional private provider endpoint, disabled by default and blocked at public proxies.
+        The signed logout token replaces browser-session and CSRF authentication for this route only.
+        Success acknowledges durable revocation, including an identical retry.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [logout_token]
+              additionalProperties: false
+              properties:
+                logout_token: { type: string, maxLength: 16384 }
+      responses:
+        '200':
+          description: Revocation durably recorded or identical replay.
+        '400':
+          description: Invalid or conflicting logout token.
+        '401':
+          description: Endpoint disabled or request not authorized.
+        '403':
+          description: Endpoint disabled.
+        '404':
+          description: Endpoint disabled or unavailable through the public proxy.
+        '413': { $ref: '#/components/responses/PayloadTooLarge' }
+        '415':
+          description: Unsupported request media type.
+        '503':
+          description: Revocation storage unavailable.
   /auth/options:
     get:
       tags: [Account]

@@ -1,12 +1,15 @@
 package at.jausi.account;
 
-import java.net.URI;
-import java.time.Clock;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+
 import tools.jackson.databind.json.JsonMapper;
+
+import java.net.URI;
+import java.time.Clock;
 
 /** Explicitly opted-in deployment, never expose Keycloak Admin API publicly. */
 @Configuration
@@ -57,7 +60,12 @@ class KeycloakSessionConfiguration {
             @Value("${spring.security.oauth2.client.provider.keycloak.issuer-uri:}") String issuer,
             @Value("${spring.security.oauth2.client.registration.keycloak.client-id:}")
                     String clientId,
-            KeycloakSessionClient client) {
-        return new KeycloakIdentitySessionStatus(issuer, clientId, client);
+            KeycloakSessionClient client,
+            ObjectProvider<BackChannelRevocationStore> revocations) {
+        var live = new KeycloakIdentitySessionStatus(issuer, clientId, client);
+        var store = revocations.getIfAvailable();
+        return store == null
+                ? live
+                : new RevocationAwareIdentitySessionStatus(issuer, clientId, live, store);
     }
 }

@@ -1,6 +1,7 @@
 jausi:
   identity:
     enabled: true
+    backchannel-logout-enabled: ${JAUSI_IDENTITY_BACKCHANNEL_LOGOUT_ENABLED:false}
     live-role-source-enabled: ${JAUSI_IDENTITY_LIVE_ROLE_SOURCE_ENABLED:false}
     live-session-source-enabled: ${JAUSI_IDENTITY_LIVE_SESSION_SOURCE_ENABLED:false}
     session-client-id: ${JAUSI_IDENTITY_SESSION_CLIENT_ID:}
