@@ -1,5 +1,7 @@
 app-staging.jausi.at {
-    @protected not path /actuator/health
+    @privateBackchannel path /api/auth/backchannel-logout /api/auth/backchannel-logout/*
+    respond @privateBackchannel 404
+    @protected not path /actuator/health /api/auth/backchannel-logout /api/auth/backchannel-logout/*
     basic_auth @protected {
         {$STAGING_HTTP_USER} {$STAGING_HTTP_PASSWORD_HASH}
     }

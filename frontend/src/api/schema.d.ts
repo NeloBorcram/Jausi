@@ -106,6 +106,92 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/auth/backchannel-logout": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Receive a signed identity-provider logout token
+     * @description Optional private provider endpoint, disabled by default and blocked at public proxies. The signed logout token replaces browser-session and CSRF authentication for this route only. Success acknowledges durable revocation, including an identical retry.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/x-www-form-urlencoded": {
+            logout_token: string;
+          };
+        };
+      };
+      responses: {
+        /** @description Revocation durably recorded or identical replay. */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        /** @description Invalid or conflicting logout token. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        /** @description Endpoint disabled or request not authorized. */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        /** @description Endpoint disabled. */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        /** @description Endpoint disabled or unavailable through the public proxy. */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        413: components["responses"]["PayloadTooLarge"];
+        /** @description Unsupported request media type. */
+        415: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        /** @description Revocation storage unavailable. */
+        503: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/auth/options": {
     parameters: {
       query?: never;
