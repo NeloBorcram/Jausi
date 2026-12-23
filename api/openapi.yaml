@@ -126,6 +126,29 @@ paths:
         '400': { $ref: '#/components/responses/Validation' }
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '403': { $ref: '#/components/responses/Forbidden' }
+  /auth/normal-view:
+    post:
+      tags: [Account]
+      summary: Restrict the current session to ordinary user permissions
+      description: >-
+        Requires an authenticated session and CSRF. Enabling suppresses every elevated
+        application role in this session. Disabling requires fresh local MFA and
+        an independently confirmed current elevated role. No roles are assigned or changed.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [enabled]
+              properties:
+                enabled: { type: boolean }
+      responses:
+        '204':
+          description: Session restriction changed.
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
   /account:
     post:
       tags: [Account]
