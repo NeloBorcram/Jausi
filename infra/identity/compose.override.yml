@@ -21,7 +21,8 @@ services:
         aliases:
           - ${AUTH_HOST:?Set identity hostname}
   keycloak:
-    image: quay.io/keycloak/keycloak:26.8.1
+    # https://www.keycloak.org/2026/12/keycloak-2684-released
+    image: quay.io/keycloak/keycloak:26.8.4
     command: ["start", "--import-realm"]
     restart: unless-stopped
     mem_limit: 1100m

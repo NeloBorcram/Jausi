@@ -1,0 +1,43 @@
+# https://www.keycloak.org/server/reverseproxy
+auth-staging.jausi.at {
+    # OIDC backchannel requests cannot use the staging HTTP Basic credential.
+    # Preserve Authorization (client authentication and bearer access tokens).
+    @protocol path /realms/jausi/.well-known/openid-configuration /realms/jausi/protocol/openid-connect/token /realms/jausi/protocol/openid-connect/certs /realms/jausi/protocol/openid-connect/userinfo
+    handle @protocol {
+        reverse_proxy staging-keycloak:8080 {
+            header_up -Forwarded
+            header_up X-Forwarded-Port 443
+            header_up -X-Forwarded-Prefix
+            header_up -X-Forwarded-Ssl
+        }
+    }
+
+    # Theme assets contain no user data and can be fetched without credentials.
+    handle /resources/* {
+        reverse_proxy staging-keycloak:8080 {
+            header_up -Forwarded
+            header_up X-Forwarded-Port 443
+            header_up -X-Forwarded-Prefix
+            header_up -X-Forwarded-Ssl
+        }
+    }
+
+    @browser path /realms/jausi/protocol/openid-connect/auth /realms/jausi/protocol/openid-connect/logout /realms/jausi/login-actions/*
+    handle @browser {
+        basic_auth {
+            {$STAGING_HTTP_USER} {$STAGING_HTTP_PASSWORD_HASH}
+        }
+        reverse_proxy staging-keycloak:8080 {
+            header_up -Authorization
+            header_up -Forwarded
+            header_up X-Forwarded-Port 443
+            header_up -X-Forwarded-Prefix
+            header_up -X-Forwarded-Ssl
+        }
+    }
+
+    # No public admin, master realm, management or other paths.
+    handle {
+        respond 404
+    }
+}

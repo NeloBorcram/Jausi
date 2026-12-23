@@ -33,6 +33,8 @@ Manuel beauftragt eine direkte, zunächst opt-in Implementierung von Keycloak oh
 
 ## Folgen
 
+- Für Staging einen eigenen Compose-Stack am vorhandenen Staging-Edge-Netz verwenden. Caddy bleibt der einzige öffentliche Einstieg; Produktion erhält keine Identity-Konfiguration. Der Test startet ohne Google; die Jausi-App wird erst nach erfolgreicher OIDC-Prüfung umgeschaltet.
+
 - Separate Datenbank und Sicherungen für Identitäten; kein Passwort-Hash-Export an Google.
 - Bestehende Konten können eine verifizierte Identität aus einer gültigen alten Sitzung heraus verknüpfen; gleiche E-Mail allein reicht nicht.
 - Normalbetrieb und Demo bleiben bis zur Freigabe auf der bestehenden Anmeldung. Keine automatische Produktivumschaltung.
