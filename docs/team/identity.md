@@ -79,7 +79,7 @@ Danach den CLI-Kontext entfernen. Google-Anmeldung, E-Mail-Verifikation und Koll
 
 ## Wartung
 
-- Vor Änderungen Identity separat mit `docker compose exec -T identity-db pg_dump -U keycloak -Fc identity` sichern; Ausgabe in eine private Datei umleiten. Rücksicherung vor Freigabe prüfen. Keine Volume-Löschung als Rückweg.
+- Vor Änderungen: `sudo python3 infra/identity/backup.py staging` bzw. `production` sichert privat und getrennt unter Release-Lock. Archivprüfung ersetzt keine Rücksicherung. Zeitplan, Aufbewahrung, verschlüsselte externe Kopien und gemeinsame Rücksicherung bleiben offen.
 - Für Abschaltung erst die Staging-App auf die alte Konfiguration zurückstellen. Dann unter Release-Lock den ursprünglichen Inhalt von `infra/netcup/staging.caddy` in die bestehende Proxy-Datei schreiben, Caddy validieren und neu laden. Identity-Stack stoppen, Volume behalten.
 - Der Release-Lock ist `/run/lock/jausi-release.lock`. Keine parallelen Änderungen am gemeinsamen Proxy.
 

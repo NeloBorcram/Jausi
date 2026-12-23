@@ -2,6 +2,8 @@
 # CI-only configuration check. All values below are disposable test placeholders.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+python3 -m unittest scripts/test_identity_backup.py
+python3 -m py_compile infra/identity/backup.py
 export IDENTITY_DB_PASSWORD=ci-only-db
 export KC_BOOTSTRAP_ADMIN_USERNAME=ci-admin
 export KC_BOOTSTRAP_ADMIN_PASSWORD=ci-only-admin
