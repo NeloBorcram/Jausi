@@ -27,6 +27,9 @@ const signedOutHere = ref(false);
 
 const email = ref("");
 const password = ref("");
+const replacementEmail = ref("");
+const replacementField = useTemplateRef<HTMLInputElement>("replacementField");
+const replacementInvalid = ref(false);
 const fieldErrors = ref<{ email?: "REQUIRED"; password?: "REQUIRED" }>({});
 const formError = ref("");
 const busy = ref(false);
@@ -64,6 +67,8 @@ async function toggleLegacy(): Promise<void> {
     emailField.value?.focus();
   } else {
     password.value = "";
+    replacementEmail.value = "";
+    replacementInvalid.value = false;
     fieldErrors.value = {};
     formError.value = "";
   }
@@ -73,10 +78,15 @@ async function submit(): Promise<void> {
   fieldErrors.value = {};
   formError.value = "";
   unsent.value = false;
+  replacementInvalid.value = false;
+  if (options.value?.enabled && legacyVisible.value && replacementField.value) {
+    replacementInvalid.value = !replacementField.value.checkValidity();
+  }
   // Empty fields are reported here; the server is only asked with both filled (#102).
   if (email.value === "") fieldErrors.value.email = "REQUIRED";
   if (password.value === "") fieldErrors.value.password = "REQUIRED";
-  if (Object.keys(fieldErrors.value).length > 0) return;
+  if (Object.keys(fieldErrors.value).length > 0 || replacementInvalid.value)
+    return;
   busy.value = true;
   const outcome = await session.login(email.value, password.value);
   passwordField.value?.hide();
@@ -85,7 +95,7 @@ async function submit(): Promise<void> {
     if (options.value?.enabled && legacyVisible.value) {
       // The user explicitly chose migration and just proved the old credentials.
       // The server binds the next OIDC login to this authenticated session.
-      await migrate();
+      await migrate(replacementEmail.value.trim() || undefined);
       if (failed.value) await router.push({ name: "account" });
     } else {
       await router.push(afterLoginTarget(route.query));
@@ -180,6 +190,26 @@ async function submit(): Promise<void> {
         {{ t(`errors.reason.${fieldErrors.password}`) }}
       </span>
     </p>
+    <div v-if="options?.enabled && legacyVisible" class="migration-replacement">
+      <label for="migration-replacement-email">{{
+        t("identity.replacementEmail")
+      }}</label>
+      <input
+        id="migration-replacement-email"
+        ref="replacementField"
+        v-model.trim="replacementEmail"
+        type="email"
+        name="replacementEmail"
+        autocomplete="off"
+        maxlength="254"
+        :aria-invalid="replacementInvalid ? 'true' : undefined"
+        aria-describedby="migration-replacement-hint"
+      />
+      <p id="migration-replacement-hint">{{ t("identity.replacementHint") }}</p>
+      <p v-if="replacementInvalid" role="alert">
+        {{ t("identity.replacementInvalid") }}
+      </p>
+    </div>
     <button type="submit" :disabled="busy">
       {{ t(options?.enabled ? "identity.migrate" : "account.login") }}
     </button>

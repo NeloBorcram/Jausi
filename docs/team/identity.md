@@ -8,7 +8,7 @@ Keycloak für Jausi und spätere Studienprojekte. Vor Freigabe nur in Staging mi
 | --- | --- |
 | E-Mail-Registrierung | Ohne Verifikation kein fachliches Konto; nach Verifikation dieselbe ID bei jeder Anmeldung |
 | Google | Anmeldung und Registrierung über Keycloak; Google-Identität ohne verifizierte E-Mail nicht akzeptiert |
-| Legacy-Migration | Nur explizit aus gültiger alter Sitzung; gleiche verifizierte E-Mail nötig; fachliche ID und Daten bleiben erhalten; alter Passwortlogin danach ungültig |
+| Legacy-Migration | Explizite Übernahme aus alter Sitzung; gleiche verifizierte oder ausdrücklich gewählte neue verifizierte E-Mail; fachliche ID und Daten bleiben erhalten |
 | Kollision | Gleichlautende E-Mail ohne Migrationsnachweis verbindet keine Konten; abweichender Issuer/Subject niemals als bestehende Identität akzeptiert |
 | Callback | Falscher State, Nonce, Issuer, Replay oder fehlendes PKCE wird abgewiesen |
 | Passwort vergessen | Nur zeitlich begrenzter Einmal-Link, keine Kontoauskunft, Mailversand und Sitzungswiderruf prüfen |
@@ -86,8 +86,8 @@ Danach den CLI-Kontext entfernen. Google-Anmeldung, E-Mail-Verifikation und Koll
 ## Grenzen des aktuellen Entwurfs
 
 - E-Mail-Registrierung, Verifikation und Passwortreset wurden in Staging manuell geprüft. Verknüpfung, E-Mail-Änderung und Google-Callback bleiben zu prüfen.
-- Die zentrale Anmeldung ist die Hauptaktion. Die Kontoübernahme startet nach ausdrücklicher Auswahl und erfolgreichem Legacy-Login die Verknüpfung. Bei erfolgreicher Bindung wird der lokale Hash entfernt; alte lokale Sitzungen können keine fachlichen Daten mehr abrufen. Eine Rückmigration erfordert einen abgestimmten Wiederherstellungsplan.
+- Die zentrale Anmeldung ist die Hauptaktion. Die Kontoübernahme startet nach ausdrücklicher Auswahl und erfolgreichem Legacy-Login die Verknüpfung. Eine neue verifizierte Adresse benötigt frischen Passwortnachweis ([ADR-0012](../adr/0012-legacy-email-reservierung.md)). Bei erfolgreicher Bindung wird der lokale Hash entfernt; alte lokale Sitzungen können keine fachlichen Daten mehr abrufen. Eine Rückmigration erfordert einen abgestimmten Wiederherstellungsplan.
 - Lokaler Logout löscht die Jausi-Sitzung, die nächste OIDC-Anmeldung fordert eine neue Anmeldung an. Zentraler Logout, Backchannel-Logout und globale Sitzungswiderrufe sind nicht implementiert.
-- Geänderte verifizierte E-Mail-Adressen werden bis zur stabilen Offline-Kontoidentität abgewiesen. Kontolöschung für verknüpfte Konten ist noch nicht verfügbar; dies ist ein zwingender Cutover-Blocker.
+- E-Mail-Änderungen an bereits verknüpften Konten bleiben gesperrt. Adressersetzung erfordert geprüfte Offline-Datenisolation und Aufbewahrungspolitik. Kontolöschung für verknüpfte Konten ist noch nicht verfügbar; dies ist ein zwingender Cutover-Blocker.
 - Für weitere Studienprojekte denselben Dienst mit eigenem Client (exakte Redirects), eigener App-Datenbank und bei abweichenden Vertrauensgrenzen eigenem Realm verwenden. Kein gemeinsam genutztes Client-Secret.
 - Vor der Freigabe Ressourcen messen, Sicherheitsupdates der gepinnten Images prüfen und beide Datenbanken unabhängig sichern und wiederherstellen.

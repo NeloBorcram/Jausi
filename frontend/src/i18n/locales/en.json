@@ -7,7 +7,10 @@
     "legacyLogin": "Transfer an existing Jausi account",
     "register": "Continue to account creation",
     "registerHint": "Create your account on the central sign-in page.",
-    "migrationHint": "Link your existing Jausi account to a verified identity with the same email address. Your pantry and recipes are preserved.",
+    "migrationHint": "Sign in with your existing Jausi account. Your pantry and recipes are preserved.",
+    "replacementEmail": "New email address (optional)",
+    "replacementHint": "If you can no longer use your previous address, enter a reachable address here. You must verify it during central sign-in.",
+    "replacementInvalid": "Enter a valid email address.",
     "migrate": "Link account",
     "deletionPending": "Account deletion for centrally managed test accounts is not available yet."
   },
