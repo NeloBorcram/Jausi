@@ -1,12 +1,12 @@
 {
   "identity": {
     "title": "Zentrales Benutzerkonto",
-    "login": "Mit E-Mail oder Google anmelden",
+    "login": "Weiter zur Anmeldung",
     "loginHint": "Anmeldung, Registrierung und Passwort-Wiederherstellung erfolgen über die zentrale Anmeldeseite.",
     "loginFailed": "Die Anmeldung oder Verknüpfung war nicht möglich. Bitte versuche es erneut.",
-    "legacyLogin": "Anmeldung mit bestehendem Jausi-Konto",
+    "legacyLogin": "Bestehendes Jausi-Konto übernehmen",
     "register": "Weiter zur Kontoerstellung",
-    "registerHint": "Erstelle dein Konto mit einer E-Mail-Adresse oder mit Google.",
+    "registerHint": "Erstelle dein Konto auf der zentralen Anmeldeseite.",
     "migrationHint": "Verknüpfe dein bestehendes Jausi-Konto mit einer verifizierten Identität derselben E-Mail-Adresse. Vorrat und Rezepte bleiben erhalten.",
     "migrate": "Konto verknüpfen",
     "deletionPending": "Die Kontolöschung für zentral verwaltete Testkonten ist noch nicht verfügbar."
