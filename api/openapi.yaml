@@ -19,6 +19,56 @@ tags:
   - name: Recipes
 
 paths:
+  /admin/users:
+    get:
+      tags: [Account]
+      summary: Search linked application accounts for support
+      description: >-
+        Disabled by default. Requires an authenticated session with fresh local OTP,
+        authoritative current OWNER or ADMIN role, and separate directory activation.
+        Returns bounded minimal account metadata only; no passwords, identity subjects,
+        tokens, recipes or pantry contents. No partial results on identity-source failure.
+        Results must not be cached.
+      parameters:
+        - name: q
+          in: query
+          required: true
+          description: Trimmed account email search text.
+          schema: { type: string, minLength: 2, maxLength: 254 }
+        - name: limit
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 50, default: 25 }
+      responses:
+        '200':
+          description: Bounded results from linked accounts.
+          headers:
+            Cache-Control:
+              schema: { type: string, example: no-store }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [users, truncated]
+                properties:
+                  users:
+                    type: array
+                    maxItems: 50
+                    items:
+                      $ref: '#/components/schemas/AdminUser'
+                  truncated: { type: boolean }
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403':
+          description: Feature disabled or insufficient role assurance (code FORBIDDEN).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '503':
+          description: Current target status unavailable (code INTERNAL).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
   /admin/audit:
     get:
       tags: [Account]
@@ -81,6 +131,9 @@ paths:
                       true only with an effective OWNER, ADMIN, MODERATOR or DEV role
                       and the server-side activation flag. Missing means false.
                       This does not authorize any administrative action.
+                  adminUsers:
+                    type: boolean
+                    description: Whether the separately enabled account search is available to this session. Missing means false.
         '401': { $ref: '#/components/responses/Unauthenticated' }
   /auth/options:
     get:
@@ -556,6 +609,19 @@ components:
       schema: { type: integer }
 
   schemas:
+    AdminUser:
+      type: object
+      required: [accountId, email, enabled, roles]
+      properties:
+        accountId: { type: integer, format: int64 }
+        email: { type: string, format: email, maxLength: 254 }
+        enabled: { type: boolean }
+        roles:
+          type: array
+          uniqueItems: true
+          items:
+            type: string
+            enum: [USER, OWNER, ADMIN, MODERATOR, DEV]
     AuditEvent:
       type: object
       required: [id, actorAccountId, targetAccountId, action, occurredAt, outcome]

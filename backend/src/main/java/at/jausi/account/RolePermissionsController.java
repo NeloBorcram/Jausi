@@ -2,6 +2,7 @@ package at.jausi.account;
 
 import java.util.List;
 import java.util.Set;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -13,12 +14,20 @@ class RolePermissionsController {
 
     private final CurrentRoles current;
     private final boolean adminConsoleEnabled;
+    private final boolean adminUsersEnabled;
 
+    @Autowired
     RolePermissionsController(
             CurrentRoles current,
-            @Value("${jausi.admin.console.enabled:false}") boolean adminConsoleEnabled) {
+            @Value("${jausi.admin.console.enabled:false}") boolean adminConsoleEnabled,
+            @Value("${jausi.admin.users.enabled:false}") boolean adminUsersEnabled) {
         this.current = current;
         this.adminConsoleEnabled = adminConsoleEnabled;
+        this.adminUsersEnabled = adminUsersEnabled;
+    }
+
+    RolePermissionsController(CurrentRoles current, boolean adminConsoleEnabled) {
+        this(current, adminConsoleEnabled, false);
     }
 
     @GetMapping("/api/auth/permissions")
@@ -26,8 +35,13 @@ class RolePermissionsController {
         Set<AppRole> effectiveRoles = current.roles();
         boolean adminConsole =
                 adminConsoleEnabled && effectiveRoles.stream().anyMatch(CONSOLE_ROLES::contains);
-        return new Permissions(effectiveRoles.stream().sorted().toList(), adminConsole);
+        boolean adminUsers =
+                adminConsole
+                        && adminUsersEnabled
+                        && (effectiveRoles.contains(AppRole.OWNER)
+                                || effectiveRoles.contains(AppRole.ADMIN));
+        return new Permissions(effectiveRoles.stream().sorted().toList(), adminConsole, adminUsers);
     }
 
-    record Permissions(List<AppRole> roles, boolean adminConsole) {}
+    record Permissions(List<AppRole> roles, boolean adminConsole, boolean adminUsers) {}
 }

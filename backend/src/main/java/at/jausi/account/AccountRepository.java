@@ -1,7 +1,9 @@
 package at.jausi.account;
 
 import jakarta.persistence.LockModeType;
+import java.util.List;
 import java.util.Optional;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
@@ -13,6 +15,18 @@ public interface AccountRepository extends JpaRepository<Account, Long> {
     boolean existsByEmail(String email);
 
     Optional<Account> findByOidcIssuerAndOidcSubject(String oidcIssuer, String oidcSubject);
+
+    /** Minimal linked account metadata, never fetch password hashes or private domain content. */
+    @Query(
+            """
+            select new at.jausi.account.AdminUserDirectoryCandidate(a.id, a.email, a.oidcSubject)
+            from Account a
+            where a.oidcIssuer = :issuer and a.oidcSubject is not null
+              and locate(:query, lower(a.email)) > 0
+            order by a.id
+            """)
+    List<AdminUserDirectoryCandidate> adminCandidates(
+            @Param("issuer") String issuer, @Param("query") String query, Pageable page);
 
     /**
      * Locks the account row until the transaction ends; empty if the account is already deleted.

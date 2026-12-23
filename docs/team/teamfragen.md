@@ -11,7 +11,7 @@ Alle Fragen, die das Team gemeinsam entscheiden muss, stehen nur hier; die ander
 | T20 | Eingerichtetes Staging und Release-Promotion ([ADR-0010](../adr/0010-staging-promotion.md)) freigeben? | Manuel und Team | Vor erster Produktions-Promotion |
 | T21 | N−1-Kompatibilitätsregel und Schema-Major-Grenzen ([ADR-0011](../adr/0011-kompatibilitaet-und-schema-versionierung.md)) freigeben? | Manuel und Team | Vor Umstellung des Rollback-Schutzes |
 | T22 | Löschauftrag für verknüpfte Konten mit frischer OIDC-Bestätigung statt lokalem Passwort freigeben, Aufbewahrung und Wiederherstellung festlegen ([ADR-0015](../adr/0015-verknuepftes-konto-loeschen.md))? | Manuel und Team | Vor Produktivumschaltung |
-| T23 | Rollenmatrix, private Verwaltungs-Dienstclients und Auftrags-/Audit-Aufbewahrung freigeben ([ADR-0017](../adr/0017-private-verwaltungsaktionen.md))? | Manuel und Team | Vor Aktivierung der Verwaltungsaktionen |
+| T23 | Auftrags-/Audit-Aufbewahrung und Aktivierung freigeben ([ADR-0017](../adr/0017-private-verwaltungsaktionen.md))? | Manuel und Team | Vor Aktivierung der Verwaltungsaktionen |
 
 Neue Fragen mit der nächsten freien Nummer (T24) eintragen.
 
@@ -38,3 +38,4 @@ Neue Fragen mit der nächsten freien Nummer (T24) eintragen.
 | T15a | Zutatenkatalog: Bezeichnungen nach österreichischem Alltagsgebrauch, grob unterteilt ([datenmodell.md](../datenmodell.md#entitäten)). | Roger, 13.11.2026 |
 | T16 | Roger fiel auf, dass der Code deutsche Bezeichner enthält, obwohl das nie beschlossen war. Code und Kommentare sind englisch, die Doku bleibt deutsch, die Oberfläche ist über Sprachdateien für weitere Sprachen vorbereitet ([ADR-0006](../adr/0006-sprache-im-code-und-mehrsprachigkeit.md)). | Roger, 02.12.2026 |
 | T17 | Das Team bestätigt, dass die Login-Sperre zum MVP gehört, ohne Einspruch ([ADR-0007](../adr/0007-login-sperre.md)). | Manuela, 13.12.2026 |
+| T23a | Rollenmatrix und private Verwaltungs-Dienstclients nach [ADR-0017](../adr/0017-private-verwaltungsaktionen.md) für Staging-Implementierung freigegeben. Keine Aktivierung oder Produktionsfreigabe. | Manuel (Teamentscheidung bestätigt), 24.12.2026 |

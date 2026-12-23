@@ -15,7 +15,7 @@
 - **Größe:** Anfragekörper über 256 KB ergeben `413`, auch ohne `Content-Length`.
 - **Sortierung:** Listen kommen alphabetisch nach Name, ohne Beachtung der Groß-/Kleinschreibung.
 
-Die [Identity-Anbindung](adr/0009-keycloak-identitaet.md): `GET /api/auth/permissions` liefert wirksame Sitzungsrollen. `/admin` benötigt eine bestätigte erhöhte Rolle und `jausi.admin.console.enabled=true` (Standard: aus). Aktionen prüfen Berechtigungen separat serverseitig.
+`GET /api/auth/permissions` meldet wirksame Sitzungsrollen und aktivierte Verwaltungsfunktionen (Standard: aus). Serverseitige Berechtigungsprüfung je Aktion; die Kontosuche folgt [ADR-0017](adr/0017-private-verwaltungsaktionen.md).
 
 ## Endpunkte und Datenformate
 
