@@ -19,10 +19,20 @@ def migrations(path):
 
 
 def main():
-    if len(sys.argv) != 3:
+    args = sys.argv[1:]
+    append_only = len(args) == 3 and args[0] == "--append-only"
+    if append_only:
+        args = args[1:]
+    if len(args) != 2:
         return 2
     try:
-        if migrations(sys.argv[1]) == migrations(sys.argv[2]):
+        current, candidate = map(migrations, args)
+        if append_only:
+            if current.items() < candidate.items():
+                return 0
+            print("Migration change is not append-only.", file=sys.stderr)
+            return 1
+        if current == candidate:
             return 0
         print("Flyway migrations differ; automatic rollback refused.", file=sys.stderr)
         return 1

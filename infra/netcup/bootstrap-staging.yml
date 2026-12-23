@@ -173,6 +173,15 @@
       register: proxy_up
       changed_when: true
 
+    - name: Create private migration approval directory
+      ansible.builtin.file:
+        path: /etc/jausi
+        state: directory
+        owner: root
+        group: root
+        mode: '0700'
+      tags: [release_commands]
+
     - name: Install root-owned release commands
       ansible.builtin.copy:
         src: "{{ item.src }}"
@@ -183,6 +192,7 @@
       loop:
         - {src: release.sh, dest: /usr/local/sbin/jausi-release}
         - {src: release-migrations.py, dest: /usr/local/sbin/jausi-release-migrations}
+      tags: [release_commands]
 
     - name: Create separate restricted staging SSH account
       ansible.builtin.user:

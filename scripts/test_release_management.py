@@ -42,13 +42,16 @@ class ReleaseTest(unittest.TestCase):
         text = text.replace("/usr/local/sbin/jausi-backup", str(self.bin / "backup"))
         text = text.replace("/usr/local/sbin/jausi-release-migrations",
                             str(INFRA / "release-migrations.py"))
+        self.approval = self.root / "approved-migration"
+        text = text.replace("/etc/jausi/approved-migration", str(self.approval))
         self.script = self.root / "release.sh"
         self.script.write_text(text)
         self.mock("sleep", "exit 0")
         self.mock("df", 'printf "Avail\\n%s\\n" "${MOCK_DISK_KB:-5000000}"')
         self.mock("awk", 'echo "${MOCK_MEMORY_KB:-2000000}"')
-        self.mock("backup", 'echo "$PWD" >> "$TEST_ROOT/backups"\nexit "${MOCK_BACKUP_FAIL:-0}"')
-        self.mock("docker", '''if [[ "$*" == *"wget"* ]]; then
+        self.mock("backup", 'echo backup >> "$TEST_ROOT/events"\necho "$PWD" >> "$TEST_ROOT/backups"\nexit "${MOCK_BACKUP_FAIL:-0}"')
+        self.mock("docker", '''echo "$*" >> "$TEST_ROOT/events"
+if [[ "$*" == *"wget"* ]]; then
     if [[ "$*" == *"staging-app"* ]]; then app="$TEST_ROOT/staging/app.jar"
     else app="$TEST_ROOT/production/app.jar"; fi
     if [[ "${MOCK_HEALTH_FAIL:-}" == "$(sha256sum "$app" | cut -d' ' -f1)" ]]; then exit 1; fi
@@ -85,6 +88,12 @@ exit 0''')
     def promote(self, path=None, rev=REV2, **env):
         path = path or self.new
         return self.invoke("production", f"promote {rev} {sha(path)}", **env)
+
+    def approve_migration(self, artifact=None, rev=REV2, current=None, mode=0o600):
+        artifact = artifact or self.migrated
+        current = current or f"legacy {sha(self.old)}"
+        self.approval.write_text(f"{current}\n{rev} {sha(artifact)}\n")
+        self.approval.chmod(mode)
 
     def assert_ok(self, result):
         self.assertEqual(result.returncode, 0, result.stderr.decode())
@@ -133,15 +142,57 @@ exit 0''')
         changed = self.root / "changed.jar"
         jar(changed, "new", {"V1__schema.sql": "select 3"})
         self.assert_ok(self.stage_artifact(changed))
-        self.assert_ok(self.promote(changed))
-        self.assert_failed(self.invoke("production", f"rollback {REV2}"))
-        self.assertEqual(sha(self.prod / "app.jar"), sha(changed))
+        self.approve_migration(changed)
+        self.assert_failed(self.promote(changed))
+        self.assertEqual(sha(self.prod / "app.jar"), sha(self.old))
 
     def test_incompatible_rollback_refused(self):
         self.assert_ok(self.stage_artifact(self.migrated))
+        self.approve_migration()
+        (self.root / "events").unlink()
         self.assert_ok(self.promote(self.migrated))
+        events = (self.root / "events").read_text().splitlines()
+        self.assertLess(events.index("compose stop app"), events.index("backup"))
+        self.assertFalse(self.approval.exists())
         self.assert_failed(self.invoke("production", f"rollback {REV2}"))
         self.assertEqual(sha(self.prod / "app.jar"), sha(self.migrated))
+
+    def test_schema_promotion_requires_exact_fresh_private_approval(self):
+        self.assert_ok(self.stage_artifact(self.migrated))
+        self.assert_failed(self.promote(self.migrated))
+        # Neither a different candidate, a different baseline nor public access is accepted.
+        self.approve_migration(self.new)
+        self.assert_failed(self.promote(self.migrated))
+        self.approve_migration(current=f"{REV1} {sha(self.old)}")
+        self.assert_failed(self.promote(self.migrated))
+        self.approve_migration(mode=0o644)
+        self.assert_failed(self.promote(self.migrated))
+        self.approve_migration()
+        os.utime(self.approval, (1, 1))
+        self.assert_failed(self.promote(self.migrated))
+        self.assertEqual(sha(self.prod / "app.jar"), sha(self.old))
+        self.assertFalse((self.prod / "app.jar.previous").exists())
+        self.assertFalse((self.root / "backups").exists())
+
+    def test_approval_is_not_consumed_on_failed_backup(self):
+        self.assert_ok(self.stage_artifact(self.migrated))
+        self.approve_migration()
+        (self.root / "events").unlink()
+        self.assert_failed(self.promote(self.migrated, MOCK_BACKUP_FAIL="1"))
+        events = (self.root / "events").read_text().splitlines()
+        self.assertLess(events.index("compose stop app"), events.index("backup"))
+        self.assertGreater(events.index("compose up -d --force-recreate app"), events.index("backup"))
+        self.assertTrue(self.approval.exists())
+        self.assertEqual(sha(self.prod / "app.jar"), sha(self.old))
+
+    def test_removed_migration_refused_even_with_approval(self):
+        jar(self.old, "old", {"V1__schema.sql": "select 1", "V2__change.sql": "select 2"})
+        (self.prod / "app.jar").write_bytes(self.old.read_bytes())
+        (self.prod / "app.jar.last-good").write_bytes(self.old.read_bytes())
+        self.assert_ok(self.stage_artifact(self.new))
+        self.approve_migration(self.new)
+        self.assert_failed(self.promote(self.new))
+        self.assertEqual(sha(self.prod / "app.jar"), sha(self.old))
 
     def test_failed_stage_not_promotable(self):
         self.assert_failed(self.stage_artifact(MOCK_HEALTH_FAIL=sha(self.new)))
@@ -161,6 +212,7 @@ exit 0''')
 
     def test_failed_migration_retains_backup_and_blocks_automatic_retry(self):
         self.assert_ok(self.stage_artifact(self.migrated))
+        self.approve_migration()
         self.assert_failed(self.promote(self.migrated, MOCK_HEALTH_FAIL=sha(self.migrated)))
         self.assertFalse((self.prod / "release.current").exists())
         self.assertEqual(sha(self.prod / "app.jar.previous"), sha(self.old))
