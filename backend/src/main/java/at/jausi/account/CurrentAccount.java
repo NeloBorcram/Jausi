@@ -1,5 +1,6 @@
 package at.jausi.account;
 
+import jakarta.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
@@ -32,6 +33,14 @@ public class CurrentAccount {
 
     CurrentAccount(AccountRepository accounts) {
         this(accounts, new FailClosedIdentitySessionStatus());
+    }
+
+    @PostConstruct
+    void validateConfiguration() {
+        if (strictSessionValidation && sessionStatus instanceof FailClosedIdentitySessionStatus) {
+            throw new IllegalStateException(
+                    "Strict identity session validation requires an authoritative source.");
+        }
     }
 
     public Account get() {

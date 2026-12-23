@@ -88,7 +88,7 @@ Danach den CLI-Kontext entfernen. Google-Anmeldung, E-Mail-Verifikation und Koll
 - E-Mail-Registrierung, Verifikation und Passwortreset wurden in Staging manuell geprüft. Verknüpfung, E-Mail-Änderung und Google-Callback bleiben zu prüfen.
 - Die zentrale Anmeldung ist die Hauptaktion. Die Kontoübernahme startet nach ausdrücklicher Auswahl und erfolgreichem Legacy-Login die Verknüpfung. Bei erfolgreicher Bindung wird der lokale Hash entfernt; alte lokale Sitzungen können keine fachlichen Daten mehr abrufen. Eine Rückmigration erfordert einen abgestimmten Wiederherstellungsplan.
 - Lokaler Logout löscht die Jausi-Sitzung, die nächste OIDC-Anmeldung fordert eine neue Anmeldung an. Zentraler Logout, Backchannel-Logout und globale Sitzungswiderrufe sind nicht implementiert.
-- `JAUSI_IDENTITY_STRICT_SESSION_VALIDATION=true` prüft die signierte Session-ID bei jeder Anfrage. Ohne Live-Quelle werden OIDC-Sitzungen abgewiesen; Staging lässt den Schalter bis zur Abnahme aus.
+- `JAUSI_IDENTITY_STRICT_SESSION_VALIDATION=true` prüft die signierte Session-ID bei jeder Anfrage. Ohne Live-Quelle verhindert der Schalter den App-Start; In Staging aus. Unbestätigte Sitzungen: 401.
 - Geänderte verifizierte E-Mail-Adressen werden bis zur stabilen Offline-Kontoidentität abgewiesen. Kontolöschung für verknüpfte Konten ist noch nicht verfügbar; dies ist ein zwingender Cutover-Blocker.
 - Für weitere Studienprojekte denselben Dienst mit eigenem Client (exakte Redirects), eigener App-Datenbank und bei abweichenden Vertrauensgrenzen eigenem Realm verwenden. Kein gemeinsam genutztes Client-Secret.
 - Vor der Freigabe Ressourcen messen, Sicherheitsupdates der gepinnten Images prüfen und beide Datenbanken unabhängig sichern und wiederherstellen.
