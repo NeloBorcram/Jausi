@@ -43,6 +43,7 @@ Die Zahlen im README stammen aus einer AI-Websuche ohne geöffnete Seiten; der N
 
 | AI-Empfehlung | Was daraus wurde | Wo |
 | --- | --- | --- |
+| Slot-Tausch auch auf dem VPS | Artefakt-Promotion; Datenbanken und Flags bleiben getrennt. Rückweg nur bei identischen Migrationen. | [ADR-0010](adr/0010-staging-promotion.md) |
 | PWA ohne Server, bevor die Kenntnisse des Teams bekannt waren; Server-Variante fehlte | Zurückgewiesen; Vergleich neu in drei Ebenen, Client-Server mit Konten vom Nutzer gewählt | [architecture.md](architecture.md#kritische-bewertung-der-ai-beiträge), [ADR-0002](adr/0002-architekturstil-client-server.md) |
 | ASP.NET Core, obwohl niemand C# angegeben hatte | Spring Boot mit Vue nach den Kenntnissen des Teams | [ADR-0003](adr/0003-technologie-stack.md#kritische-prüfung-der-ai-empfehlung) |
 | Preise und Angebote beim Hosting | Sechs Aussagen widerlegt oder korrigiert, darunter eine erfundene Behauptung | [hosting.md](hosting.md#kritische-prüfung-der-ai-empfehlungen) |
@@ -52,11 +53,9 @@ Die Zahlen im README stammen aus einer AI-Websuche ohne geöffnete Seiten; der N
 | Offline erst nach dem MVP umsetzen | Roger übernahm Manuels Offline-Vorschlag ohne Installation; die AI schlug dafür Matching nur in der Web-App vor (ADR-0005) | [teamfragen.md](team/teamfragen.md#entschieden) |
 
 **Weitere Befunde:** Das Gegen-Audit fand fünf mittlere Befunde, darunter Sitzungen nach der Kontolöschung; alle korrigiert.
-Ein Impressum mit erfundener Firma lehnte die AI selbst ab; stattdessen entstand ein Entwurf mit Platzhaltern.
-Später ließ Roger fiktive Angaben einsetzen (T13).
+AI verwarf eine erfundene Firma; Roger wählte Platzhalter (T13).
 
-**Bewertung:** AI schlägt Architektur bereitwillig vor, kennt aber weder die Kenntnisse des Teams noch verlässliche Preise.
-Brauchbar wurden die Ergebnisse erst durch Prüfung gegen Kursvorgaben, Anforderungen und Anbieterseiten und durch eine zweite, gegenprüfende Sitzung.
+**Bewertung:** AI kennt weder Teamkenntnisse noch verlässliche Preise. Kursvorgaben, Anforderungen, Anbieterseiten und Gegenprüfung machten die Ergebnisse brauchbar.
 
 ## Phase 3 · Implementierung
 
