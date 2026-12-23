@@ -64,7 +64,32 @@
   "pages": {
     "admin": {
       "title": "Administration",
-      "noActions": "No administrative actions are available for this account yet."
+      "noActions": "No administrative actions are available for this account yet.",
+      "audit": {
+        "title": "Audit log",
+        "hint": "Shows administrative events permitted for your account.",
+        "load": "Load audit log",
+        "loading": "Loading audit log …",
+        "unavailable": "The audit log is unavailable.",
+        "empty": "No events available.",
+        "action": "Action",
+        "time": "Time (UTC)",
+        "actor": "Acting account (ID)",
+        "target": "Affected account (ID)",
+        "noTarget": "No target account",
+        "outcome": "Outcome",
+        "actions": {
+          "ROLE_CHANGE": "Role changed",
+          "ACCOUNT_SUSPEND": "Account suspended",
+          "INVITATION_CREATE": "Invitation created",
+          "AUDIT_READ": "Audit log read"
+        },
+        "outcomes": {
+          "SUCCESS": "Success",
+          "FAILURE": "Failed",
+          "DENIED": "Denied"
+        }
+      }
     },
     "login": {
       "title": "Sign in",

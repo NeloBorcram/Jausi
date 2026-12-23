@@ -33,6 +33,7 @@ Empfohlen ist eine separate, additive Audit-Tabelle ohne externe Abhängigkeit. 
 ## Folgen
 
 - Die Lese-API bleibt mit `jausi.admin.audit.enabled=false` standardmäßig deaktiviert. Aktivierung erst nach Freigabe der Rollenprüfung und Aufbewahrung.
+- Die freigegebene Verwaltungsoberfläche kann die Ereignisse auf Anforderung lesen. Sie verwirft angezeigte Ereignisse bei Sitzungswechsel, fehlender Rollenfreigabe oder fehlender Verbindung. Keine Offline-Kopie.
 - Konto-IDs sind weiterhin personenbezogen. Vor Nutzung müssen Aufbewahrungsfrist, Löschung und Berechtigungen geprüft werden.
 - Datenbank-Owner können Trigger entfernen; das Audit ist nicht manipulationssicher gegenüber privilegierten Datenbankadministratoren.
 - Das Schema muss vor einem Rückwechsel geprüft werden ([ADR-0011](0011-kompatibilitaet-und-schema-versionierung.md)).

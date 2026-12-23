@@ -202,16 +202,18 @@ export async function request<P extends PathWith<M>, M extends Method>(
     "Accept-Language": i18n.global.locale.value,
   });
   if (body !== undefined) headers.set("Content-Type", "application/json");
-  // Background permission discovery is a snapshot, not an authority or connectivity probe.
-  // A stale 401 must not sign out a newly established session or disturb unsaved input.
-  const permissionSnapshot = method === "get" && path === "/auth/permissions";
+  // Administrative reads are transient snapshots, not connectivity probes. A stale 401
+  // must not sign out a newly established session or disturb unsaved input.
+  const privilegedSnapshot =
+    method === "get" &&
+    (path === "/auth/permissions" || path === "/admin/audit");
   const send = () => {
     const token = method === "get" ? undefined : csrfToken();
     if (token) headers.set("X-XSRF-TOKEN", token);
     return fetch(buildUrl(path, params, query), {
       method: method.toUpperCase(),
       credentials: "same-origin",
-      ...(permissionSnapshot ? { cache: "no-store" as const } : {}),
+      ...(privilegedSnapshot ? { cache: "no-store" as const } : {}),
       headers,
       body: body === undefined ? undefined : JSON.stringify(body),
       signal: AbortSignal.timeout(15000),
@@ -234,25 +236,25 @@ export async function request<P extends PathWith<M>, M extends Method>(
       response = await send();
     }
   } catch {
-    if (current() && !permissionSnapshot) isOffline.value = true;
+    if (current() && !privilegedSnapshot) isOffline.value = true;
     return { ok: false, kind: "offline" };
   }
   const fromProxy = UNREACHABLE_STATUS.has(response.status);
-  if (!permissionSnapshot) proxyAnswered.value = fromProxy;
+  if (!privilegedSnapshot) proxyAnswered.value = fromProxy;
   // A change that only reached the proxy is the same as no connection (US-30). Loads keep the
   // status, so the pages can decide whether to show the local copy.
   if (fromProxy && method !== "get") {
-    if (current() && !permissionSnapshot) isOffline.value = true;
+    if (current() && !privilegedSnapshot) isOffline.value = true;
     return { ok: false, kind: "offline" };
   }
-  if (current() && !permissionSnapshot) isOffline.value = false;
+  if (current() && !privilegedSnapshot) isOffline.value = false;
 
   if (!response.ok) {
     const error = await readError(response);
     if (
       response.status === 401 &&
       error.code !== "LOGIN_FAILED" &&
-      !permissionSnapshot
+      !privilegedSnapshot
     ) {
       if (holds.size === 0) unauthenticatedHandler();
       else for (const hold of holds) hold.onHeld?.();
