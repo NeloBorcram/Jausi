@@ -27,7 +27,7 @@ jobs:
     timeout-minutes: 15
     environment: netcup-production
     steps:
-      - name: Verify revision and successful staging job
+      - name: Verify revision, quality gate and successful staging job
         id: release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -38,18 +38,21 @@ jobs:
           [[ "$REVISION" =~ ^[0-9a-f]{40}$ || ( "$ACTION" == rollback && "$REVISION" == legacy ) ]]
           if [[ "$ACTION" == rollback ]]; then exit 0; fi
           [[ "$ACTION" == promote ]]
-          # Only full App CI on protected main, with an actually successful staging job.
+          # Only full App CI on main, with the unified gate and a real staging deployment.
           runs=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow app-ci.yml \
             --branch main --commit "$REVISION" --status success --limit 20 \
             --json databaseId,event --jq '.[] | select(.event == "push" or .event == "workflow_dispatch") | .databaseId')
           for run_id in $runs; do
-            if gh run view "$run_id" --repo "$GITHUB_REPOSITORY" --json jobs \
-              --jq '.jobs[] | select(.name == "Deploy staging" and .conclusion == "success") | .name' | grep -Fxq 'Deploy staging'; then
+            successful_jobs=$(gh run view "$run_id" --repo "$GITHUB_REPOSITORY" --json jobs \
+              --jq '.jobs[] | select(.conclusion == "success") | .name')
+            if grep -Fxq 'Quality gate' <<< "$successful_jobs" &&
+               grep -Fxq 'Deploy staging' <<< "$successful_jobs"; then
               echo "run-id=$run_id" >> "$GITHUB_OUTPUT"
+              printf 'Verified revision: %s\nVerified CI run: %s\n' "$REVISION" "$run_id" >> "$GITHUB_STEP_SUMMARY"
               exit 0
             fi
           done
-          echo "::error::This revision has no successful staging deployment."
+          echo "::error::This revision has no successful quality gate and staging deployment in the same CI run."
           exit 1
 
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7

@@ -41,6 +41,20 @@ Manuel beauftragt eine direkte, zunächst opt-in Implementierung von Keycloak oh
 - Rollen, Feature Flags, weitere Broker und produktiver Cutover bleiben Folgearbeiten der Epic. Feature Flags ersetzen keine serverseitigen Berechtigungen.
 - Kontolöschung, E-Mail-Wechsel, globale Sitzungswiderrufe, Datenschutztexte und Offline-Isolation müssen vor dem Cutover gemeinsam abgenommen werden.
 
+
+## Produktionsvorbereitung (Vorschlag)
+
+Diese Prüfliste bereitet den Wechsel vor; sie ist keine Freigabe zur Installation oder Umschaltung. Die lokale Anmeldung bleibt bis zur Teamfreigabe aktiv.
+
+- **Kapazität:** Auf dem VPS `free -h`, `df -h /` und `sudo docker stats --no-stream` ausführen. Für einen zweiten Identity-Stack zunächst mindestens 1,8 GiB verfügbaren RAM und 3 GiB freien Speicher als Startgrenze nachweisen. Laufende Datenbanken und zusätzliche Sicherungen bei der Speicherplanung berücksichtigen. Der bestehende VPS hat 4 GB RAM; eine Lastmessung ist Pflicht, bei Ressourcenmangel zuerst aufrüsten.
+- **Trennung:** Eigene Compose-Instanz mit eigenem Realm, eigener Identity-Datenbank, Volume, Netzwerk, Admin- und Client-Secrets vorsehen. Keine Staging-Benutzer übernehmen. Nur Caddy ist öffentlich; Admin- und Master-Realm-Routen bleiben gesperrt.
+- **DNS und TLS:** `auth.jausi.at` auf die VPS-Adresse prüfen; `auth-staging.jausi.at` bleibt unverändert. HTTPS und den Issuer `https://auth.jausi.at/realms/jausi` nach separater Freigabe prüfen. Die App verwendet ausschließlich `https://app.jausi.at/login/oauth2/code/keycloak` als produktive Callback-Adresse.
+- **Zugangsdaten:** Eigener Brevo-SMTP-Key (Port 2525, STARTTLS) und eigener Google-OAuth-Client mit Callback `https://auth.jausi.at/realms/jausi/broker/google/endpoint`. Geheimnisse im Passwortmanager und in privaten root-Dateien auf dem VPS halten, nicht in Git oder Staging wiederverwenden.
+- **Sicherung:** Fachliche und Identity-Datenbanken getrennt sichern, verschlüsselt außerhalb des VPS aufbewahren und gemeinsam konsistent in isolierter Umgebung zurücksichern. Rückweg ohne Verlust neu verknüpfter Konten nachweisen.
+- **Cutover:** [Abnahmeliste](../team/identity.md#abnahme-vor-produktivbetrieb) und offene Grenzen abarbeiten. Kontolöschung, globale Sitzungswiderrufe, E-Mail-Wechsel und Migration müssen funktionieren. Erst nach Freigabe `SPRING_PROFILES_ACTIVE=identity` und die produktiven OIDC-Werte in `app.env` setzen. Feature Flags ändern keine Kontobindung und ersetzen keinen Rückweg.
+
+Ein JAR-Rollback setzt weder Identity-Daten noch Konfiguration zurück. Nach einer Kontomigration ist der alte lokale Passwort-Hash nicht mehr vorhanden. Abschalten der externen Anmeldung wäre dann kein sicherer Rückweg. Der manuelle Release-Workflow bleibt von der Identity-Umschaltung getrennt.
+
 ## Bestätigung
 
 Geplante Prüfungen und offene Abnahmepunkte stehen in [Identity-Inbetriebnahme](../team/identity.md). Der Vorschlag ist erst nach Teamfreigabe und erfolgreichen Integrationsprüfungen produktivreif.

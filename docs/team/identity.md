@@ -1,6 +1,6 @@
 # Identity-Grundgerüst (Entwurf)
 
-Eigenständiger Keycloak-Dienst für Jausi und spätere Studienprojekte. Die zentrale Anmeldung bleibt standardmäßig deaktiviert. Der bestehende [Staging-Ablauf](staging-release.md) gilt weiterhin. Keycloak vor Freigabe ausschließlich in einer getrennten Testumgebung mit eigenen Datenbanken betreiben.
+Keycloak für Jausi und spätere Studienprojekte. Vor Freigabe nur in Staging mit eigenen Datenbanken betreiben; die zentrale Anmeldung bleibt standardmäßig deaktiviert. Der [Staging-Ablauf](staging-release.md) gilt.
 
 ## Abnahme vor Produktivbetrieb
 
@@ -17,12 +17,6 @@ Eigenständiger Keycloak-Dienst für Jausi und spätere Studienprojekte. Die zen
 | Kontolöschung | Fachliche Daten und IdP-Identität löschen; keine Wiederherstellung durch alte Sitzung |
 | Betrieb | Getrennte Backups, Rücksicherung, Admin-Zugriff, DNS/TLS und Lastmessung; keine Geheimnisse in Logs/Git |
 
-Der Entwurf ist kein Ersatz für diese Prüfungen. Die lokal verwaltete Anmeldung bleibt standardmäßig aktiv.
-
-## Release-Abnahme ohne zentrale Anmeldung
-
-Den vollständigen App-CI-Lauf auf dem Branch ausführen. Nach Staging-Rollout Registrierung, Login, Logout, Kontolöschung und Neustart prüfen. Für Promotion und Rückweg gilt der [Staging-Ablauf](staging-release.md).
-
 ## Einrichtung in Staging
 
 1. DNS: `auth-staging.jausi.at` auf die VPS-IPv4 setzen. `auth.jausi.at` ist für Produktion reserviert. Noch keine Produktionsroute konfigurieren.
@@ -35,7 +29,7 @@ Den vollständigen App-CI-Lauf auf dem Branch ausführen. Nach Staging-Rollout R
    sudo bash infra/identity/bootstrap-staging.sh
    ```
 
-   Die Vorlage nur einmal verwenden. Secrets mit `openssl rand -hex 32` erzeugen. Das Skript nutzt den bestehenden Proxy und das Staging-Edge-Netz; es verändert keine App-Profile oder Produktionsdaten. Google bleibt deaktiviert.
+   Vorlage nur einmal verwenden. Secrets mit `openssl rand -hex 32` erzeugen. Bootstrap ändert keine App-Profile oder Produktionsdaten. Google bleibt deaktiviert.
 
 3. TLS und OIDC mit gültigem Serverzertifikat prüfen. Der Issuer muss exakt dem Staging-Realm entsprechen. Ohne Staging-Passwort muss die Anmeldeseite 401 liefern; Admin und Master-Realm müssen 404 liefern.
 
@@ -54,7 +48,7 @@ Den vollständigen App-CI-Lauf auf dem Branch ausführen. Nach Staging-Rollout R
    OIDC_CLIENT_SECRET=
    ```
 
-   Nur `staging-app` mit `docker compose up -d --no-deps --force-recreate staging-app` neu erstellen. HTTPS, Registrierung, Verifikation, Anmeldung und Passwortreset mit Testkonten prüfen. Bei Startfehler die gesicherte App-Konfiguration unter demselben Lock zurückspielen und die Staging-App erneut erstellen. Bereits verknüpfte Konten bleiben extern gebunden; nur Testkonten verwenden.
+   Nur `staging-app` mit `docker compose up -d --no-deps --force-recreate staging-app` neu erstellen. Anmeldung und E-Mail-Flows mit Testkonten prüfen. Bei Startfehler Konfiguration unter demselben Lock zurückspielen und Staging-App neu erstellen. Verknüpfte Konten bleiben extern gebunden.
 
 5. Realm-Import wirkt nur bei einer neuen Identity-Datenbank. Bestehende Realms nicht überschreiben. Admin-Routen sind öffentlich gesperrt; Admin-CLI im Container über geschütztes SSH nutzen. Bootstrap-Konto durch persönliche Administratorkonten ersetzen.
 
@@ -69,9 +63,19 @@ Den vollständigen App-CI-Lauf auf dem Branch ausführen. Nach Staging-Rollout R
   sudo docker exec jausi-staging-identity-staging-keycloak-1 rm -f /tmp/jausi-kcadm/config
   ```
 
-- Das Skript setzt Login- und E-Mail-Theme, entfernt nur die Pflicht für Vor- und Nachname und speichert eine private Konfigurationssicherung. E-Mail-Verifizierung und andere Validatoren bleiben unverändert.
+- Das Skript setzt beide Themes, macht Vor- und Nachname optional und sichert die Konfiguration. E-Mail-Verifizierung und andere Validatoren bleiben unverändert.
 - Rückweg: CLI erneut anmelden und das Skript mit `--restore` und dem ausgegebenen Sicherungspfad aufrufen. Danach CLI-Kontext entfernen.
 - Abnahme auf Smartphone und Desktop: Anmeldung, Registrierung ohne Namen, Verifikationsmail, Passwortreset, Sprachwechsel, Fehlermeldungen, Tastaturfokus und bestehende Konten. Google bleibt bis zur separaten Einrichtung deaktiviert.
+
+## Google in Staging
+
+Einen separaten OAuth-Webclient mit Redirect `https://auth-staging.jausi.at/realms/jausi/broker/google/endpoint` erstellen. Die geprüfte Bootstrap-Version ergänzt die Broker-Routen. Erneut die Admin-CLI anmelden. Client-ID und Secret aus dem Passwortmanager interaktiv eingeben:
+
+```bash
+sudo python3 infra/identity/configure-staging-google.py
+```
+
+Danach den CLI-Kontext entfernen. Google-Anmeldung, E-Mail-Verifikation und Kollisionen prüfen. Keine automatische Kontoverknüpfung allein aufgrund gleicher E-Mail-Adressen.
 
 ## Wartung
 

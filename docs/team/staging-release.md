@@ -33,7 +33,7 @@
 
 - Staging: `/opt/jausi-staging`, eigene Datenbank und private Zugangsdaten. Nur Testdaten, kein Import von Produktionsdaten. Keine Datenbank-Ports am Host.
 - Produktion: `/opt/jausi-netcup`. Caddy ist der einzige gemeinsame Dienst. Das separate Edge-Netz verbindet ihn nur mit der Staging-App.
-- Nach erfolgreicher CI und Staging-Test: **Actions → Production - Promote / Rollback → Run workflow → main**. Aktion `promote`, exakten Commit aus der Staging-Zusammenfassung eingeben. Die Prüfsumme des geprüften CI-Artefakts muss mit der aktuellen Staging-Datei übereinstimmen.
+- Nach erfolgreicher CI und Staging-Test: **Actions → Production - Promote / Rollback → Run workflow → main**. Aktion `promote`, exakten Commit aus der Staging-Zusammenfassung eingeben. Derselbe CI-Lauf benötigt erfolgreiche Checks **Quality gate** und **Deploy staging**. Die Prüfsumme des geprüften CI-Artefakts muss mit der aktuellen Staging-Datei übereinstimmen.
 - Die Produktionsdatei `release.current` nennt den laufenden Commit und die Prüfsumme. Eine Sicherung erfolgt vor jeder Änderung.
 - Zum Rückweg denselben Workflow mit `rollback` und dem **aktuell produktiven** Commit ausführen. Die vorige geprüfte JAR wird nur bei unveränderten Migrationen übernommen; der Datenbestand bleibt erhalten. Auch dann können fachliche Änderungen inkompatibel sein. Bei geänderten Migrationen manuell prüfen; keine automatische Wiederherstellung.
 - Bei fehlgeschlagener inkompatibler Migration bleibt die vorige JAR erhalten. Die App bleibt gestoppt, falls die vorherige Version nicht sicher startbar ist. Mit [Sicherung und Wiederherstellung](netcup-vps.md#sicherung-und-wiederherstellung) fortfahren. Niemals blind ein altes Backup einspielen.
@@ -63,7 +63,7 @@ sudo docker compose stop
 sudo docker stats --no-stream
 ```
 
-Ein späteres Deployment startet Staging wieder. Die Upload-Grenze schützt den Speicher; bei weniger als 1,4 GB verfügbarem RAM wird eine gestoppte Staging-Instanz nicht automatisch gestartet. Die Grenzen am VPS messen. Keycloak-Instanzen, Identity-Datenbanken und externe Backups folgen mit der [Auth-Epic](https://github.com/NeloBorcram/Jausi/issues/320). Noch kein produktiver Identitätswechsel.
+Ein späteres Deployment startet Staging wieder. Die Upload-Grenze schützt den Speicher; bei weniger als 1,4 GB verfügbarem RAM wird eine gestoppte Staging-Instanz nicht automatisch gestartet. Die Grenzen am VPS messen. Identity-Produktionsvorbereitung: [ADR-0009](../adr/0009-keycloak-identitaet.md#produktionsvorbereitung-vorschlag).
 
 ## Abnahme vor Freigabe
 
