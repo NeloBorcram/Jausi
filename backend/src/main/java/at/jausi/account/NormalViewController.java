@@ -25,9 +25,9 @@ class NormalViewController {
     @PostMapping("/api/auth/normal-view")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void change(@Valid @RequestBody ChangeRequest change, HttpServletRequest request) {
-        long accountId = current.get().getId();
+        long sessionOwnerId = current.get().getId();
         if (Boolean.TRUE.equals(change.enabled())) {
-            normal.enable(request.getSession(), accountId);
+            normal.enable(request.getSession(), sessionOwnerId);
             return;
         }
         if (!Boolean.FALSE.equals(change.enabled())) {
@@ -39,8 +39,8 @@ class NormalViewController {
                 || roles.unsuppressedRoles().stream().noneMatch(role -> role != AppRole.USER)) {
             throw forbidden();
         }
-        normal.disable(session, accountId);
-        if (normal.enabled(session, accountId)) throw forbidden();
+        normal.disable(session, sessionOwnerId);
+        if (normal.enabled(session, sessionOwnerId)) throw forbidden();
     }
 
     private ApiException forbidden() {
