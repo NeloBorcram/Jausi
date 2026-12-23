@@ -1,0 +1,53 @@
+---
+status: "vorgeschlagen"
+datum: "2026-12-23"
+entscheidende: []
+einbezogen: ["Manuel"]
+informiert: []
+---
+
+# ADR-0017: Private Verwaltungsaktionen und Rollenvergabe
+
+Vorgeschlagen sind serverseitige Support-Aktionen und Rollenänderungen über getrennte, eng berechtigte Dienstclients. Benutzerverwaltung und Rollenzuweisung bleiben bis zur Freigabe und Abnahme deaktiviert.
+
+## Kontext und Fragestellung
+
+Die Verwaltung soll Konten suchen, sperren, entsperren und Verifikations- oder Reset-Mails anstoßen (#372). Owner sollen Rollen am Jausi-Client vergeben und entziehen (#373). FR-16 und NFR-06 verlangen Kontotrennung; Verwaltungsmetadaten sind eine ausdrücklich freizugebende Ausnahme, keine Einsicht in Fachinhalte. Kontolöschung folgt separat [ADR-0015](0015-verknuepftes-konto-loeschen.md).
+
+## Entscheidungskriterien
+
+- Minimale Rechte und Daten; keine öffentlichen Admin-Endpunkte des Identity Providers.
+- Aktuelle Rollen und frische Mehrfaktor-Anmeldung nach [ADR-0013](0013-privilegierte-identitaet.md).
+- Wirksamer Sitzungswiderruf, Erhalt mindestens eines handlungsfähigen Owners und nachvollziehbare Teilfehler.
+
+## Erwogene Optionen
+
+| Option | Vorteile | Nachteile / Risiken |
+| --- | --- | --- |
+| Wartungszugang über privaten Keycloak-Tunnel | Kein App-Dienst mit Schreibrechten | Manueller Ablauf, zu breite Rechte, erschwerte fachliche Protokollierung |
+| Jausi mit getrennten eng berechtigten Dienstclients | Einheitliche Autorisierung und gezielte Support-Funktionen | Getrennter Zustand in beiden Datenbanken, zusätzliche Betriebsprüfung |
+| Eigene lokale Rollen- und Sperrtabellen als Autorität | Lokale Transaktionen | Widersprüche zum Identity Provider, doppelte Sicherheitslogik |
+
+## Entscheidung und Begründung
+
+Empfohlen sind getrennte Schreib-Dienstclients für Kontosupport und Rollen am Jausi-Client. Der lesende Dienst nach [ADR-0016](0016-live-sitzungspruefung.md) bleibt unverändert. Nur der private Keycloak-Zugang der jeweiligen Umgebung ist erlaubt. Die tatsächlichen fein abgestuften Rechte müssen vor Freigabe nachgewiesen sein. Keine pauschalen Realm-Admin-Rechte, keine Master-Realm-Zugriffe, keine Passwortvergabe, Löschung oder Änderungen anderer Clients.
+
+Owner und Admin erhalten Support-Aktionen; nur Owner dürfen bekannte Jausi-Client-Rollen verändern. Admin bearbeitet nur Konten ohne erhöhte Rollen. Moderator und DEV erhalten dafür zunächst keine Rechte. Die genaue Rollenmatrix ist Teil der Freigabe. Eigene Rechte lassen sich über die Verwaltung nicht ändern. Der Server bindet Zielkonten an die interne Konto-ID und die gespeicherte Identität. Die Suche liefert nur notwendige Kontaktdaten, Status und für den Zweck erlaubte Rollen; niemals Fachinhalte.
+
+Sperren und Rollenentzug müssen alle betroffenen Sitzungen widerrufen. Neue Rechte setzen eine frische Anmeldung voraus. Vor jeder Änderung muss die letzte handlungsfähige Owner-Identität geschützt sein. Änderungen, die diese Invariante betreffen, werden je Realm serialisiert und bei unklarem Zustand gesperrt. Direkte Notfalländerungen dürfen nicht gleichzeitig stattfinden.
+
+## Folgen
+
+- Externe Aufrufe können nicht atomar mit dem lokalen Audit erfolgen. Daher wird [ADR-0014](0014-admin-audit.md) für diese Aufrufe um einen dauerhaft gespeicherten Auftrag und korrelierte Absichts- und Ergebnisereignisse ergänzt.
+- Vor externen Änderungen müssen Auftrag und Absicht gespeichert sein. Bei unklarer Antwort, fehlendem Sitzungswiderruf oder verlorenem Ergebnisaudit bleibt der Auftrag offen. Erst bestätigter Zielzustand und gespeichertes Ergebnis erlauben Erfolg.
+- Ausstehende Sperren oder Entzüge verweigern betroffene Zugriffe. Ohne bestätigten Zustand werden keine neuen Rechte aktiviert. Wiederholung prüft Rollen und Zielzustand erneut; keine automatischen Mehrfach-Mails.
+- Aufträge und Audit enthalten nur technische Kennungen, interne Konto-IDs, Aktion, Zeit und Ergebnis. Keine Mailtexte, Zugangsdaten, Tokens oder Fachinhalte.
+- Änderungen an API, Auftrags- und Auditschema sowie Aufbewahrung folgen erst nach Freigabe ([T23](../team/teamfragen.md#offen)); der Notfallzugang bleibt getrennt.
+
+## Bestätigung
+
+Geplant: erlaubte und verbotene Rollen, fehlende MFA, Selbstbeförderung, gleichzeitiger Entzug der letzten Owner-Rollen, falsche Zielidentität und fehlender Zugriff auf fremde Fachinhalte. Rechte der Dienstclients mit negativen Tests prüfen. Ausfall vor und nach externen Änderungen, Wiederholung, Auditfehler und Widerruf in mehreren Sitzungen nachweisen. Separate Testkonten verwenden; kein produktiver Betrieb ohne Abnahme.
+
+## Erneute Prüfung und Referenzen
+
+Bei Änderung der Rollengrenzen, IdP-Rechte oder Aufbewahrung erneut prüfen. Ergänzt #368, #372 und #373.
