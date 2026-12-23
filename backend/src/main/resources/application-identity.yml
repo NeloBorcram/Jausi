@@ -1,6 +1,10 @@
 jausi:
   identity:
     enabled: true
+    live-session-source-enabled: ${JAUSI_IDENTITY_LIVE_SESSION_SOURCE_ENABLED:false}
+    session-client-id: ${JAUSI_IDENTITY_SESSION_CLIENT_ID:}
+    session-client-secret: ${JAUSI_IDENTITY_SESSION_CLIENT_SECRET:}
+    application-client-uuid: ${JAUSI_IDENTITY_APPLICATION_CLIENT_UUID:}
 spring:
   security:
     oauth2:
