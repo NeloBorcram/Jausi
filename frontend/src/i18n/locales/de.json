@@ -7,7 +7,10 @@
     "legacyLogin": "Bestehendes Jausi-Konto übernehmen",
     "register": "Weiter zur Kontoerstellung",
     "registerHint": "Erstelle dein Konto auf der zentralen Anmeldeseite.",
-    "migrationHint": "Verknüpfe dein bestehendes Jausi-Konto mit einer verifizierten Identität derselben E-Mail-Adresse. Vorrat und Rezepte bleiben erhalten.",
+    "migrationHint": "Melde dich mit deinem bisherigen Jausi-Konto an. Vorrat und Rezepte bleiben erhalten.",
+    "replacementEmail": "Neue E-Mail-Adresse (optional)",
+    "replacementHint": "Wenn du die bisherige Adresse nicht mehr nutzen kannst, gib hier eine erreichbare Adresse ein. Diese musst du bei der zentralen Anmeldung verifizieren.",
+    "replacementInvalid": "Gib eine gültige E-Mail-Adresse ein.",
     "migrate": "Konto verknüpfen",
     "deletionPending": "Die Kontolöschung für zentral verwaltete Testkonten ist noch nicht verfügbar."
   },

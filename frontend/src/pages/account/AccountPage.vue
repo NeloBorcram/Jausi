@@ -241,7 +241,7 @@ async function confirmDeletion(): Promise<void> {
       <h2 id="identity-heading">{{ t("identity.title") }}</h2>
       <div class="card">
         <p>{{ t("identity.migrationHint") }}</p>
-        <button type="button" :disabled="writesBlocked" @click="migrate">
+        <button type="button" :disabled="writesBlocked" @click="migrate()">
           {{ t("identity.migrate") }}
         </button>
         <p v-if="failed" role="alert">{{ t("identity.loginFailed") }}</p>

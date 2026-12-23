@@ -13,9 +13,11 @@ export function useIdentity() {
     const result = await request("get", "/auth/options");
     if (result.ok) options.value = result.data;
   });
-  async function migrate(): Promise<void> {
+  async function migrate(replacementEmail?: string): Promise<void> {
     failed.value = false;
-    const result = await request("post", "/auth/migrate");
+    const result = replacementEmail
+      ? await request("post", "/auth/migrate", { body: { replacementEmail } })
+      : await request("post", "/auth/migrate");
     if (result.ok) window.location.assign(identityLoginUrl);
     else failed.value = true;
   }

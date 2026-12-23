@@ -8,7 +8,7 @@ Keycloak für Jausi und spätere Studienprojekte. Vor Freigabe nur in Staging mi
 | --- | --- |
 | E-Mail-Registrierung | Ohne Verifikation kein fachliches Konto; nach Verifikation dieselbe ID bei jeder Anmeldung |
 | Google | Anmeldung und Registrierung über Keycloak; Google-Identität ohne verifizierte E-Mail nicht akzeptiert |
-| Legacy-Migration | Nur explizit aus gültiger alter Sitzung; gleiche verifizierte E-Mail nötig; fachliche ID und Daten bleiben erhalten; alter Passwortlogin danach ungültig |
+| Legacy-Migration | Explizite Übernahme aus alter Sitzung; gleiche oder ausdrücklich neue verifizierte E-Mail; fachliche ID und Daten bleiben erhalten |
 | Kollision | Gleichlautende E-Mail ohne Migrationsnachweis verbindet keine Konten; abweichender Issuer/Subject niemals als bestehende Identität akzeptiert |
 | Callback | Falscher State, Nonce, Issuer, Replay oder fehlendes PKCE wird abgewiesen |
 | Passwort vergessen | Nur zeitlich begrenzter Einmal-Link, keine Kontoauskunft, Mailversand und Sitzungswiderruf prüfen |
@@ -86,9 +86,9 @@ Danach den CLI-Kontext entfernen. Google-Anmeldung, E-Mail-Verifikation und Koll
 ## Grenzen des aktuellen Entwurfs
 
 - E-Mail-Registrierung, Verifikation und Passwortreset wurden in Staging manuell geprüft. Verknüpfung, E-Mail-Änderung und Google-Callback bleiben zu prüfen.
-- Die zentrale Anmeldung ist die Hauptaktion. Die Kontoübernahme startet nach ausdrücklicher Auswahl und erfolgreichem Legacy-Login die Verknüpfung. Bei erfolgreicher Bindung wird der lokale Hash entfernt; alte lokale Sitzungen können keine fachlichen Daten mehr abrufen. Eine Rückmigration erfordert einen abgestimmten Wiederherstellungsplan.
+- Kontoübernahme nach ausdrücklicher Auswahl und Legacy-Login. Eine neue verifizierte Adresse benötigt frischen Passwortnachweis ([ADR-0012](../adr/0012-legacy-email-reservierung.md)). Verknüpfung entfernt den lokalen Hash und sperrt alte Sitzungen. Rückmigration erfordert einen Wiederherstellungsplan.
 - Lokaler Logout löscht die Jausi-Sitzung, die nächste OIDC-Anmeldung fordert eine neue Anmeldung an. Zentraler Logout, Backchannel-Logout und globale Sitzungswiderrufe sind nicht implementiert.
 - `JAUSI_IDENTITY_STRICT_SESSION_VALIDATION=true` prüft die signierte Session-ID bei jeder Anfrage. Ohne Live-Quelle verhindert der Schalter den App-Start; In Staging aus. Unbestätigte Sitzungen: 401.
-- Geänderte verifizierte E-Mail-Adressen werden bis zur stabilen Offline-Kontoidentität abgewiesen. Kontolöschung für verknüpfte Konten ist noch nicht verfügbar; dies ist ein zwingender Cutover-Blocker.
+- Adressänderungen verknüpfter Konten bleiben gesperrt. Adressersetzung erfordert Offline-Datenisolation. Vor Produktion muss ADR-0012 freigegeben sein: Das Schema reserviert Altadressen auch bei deaktivierter zentraler Anmeldung. Fehlende Kontolöschung blockiert den Cutover.
 - Für weitere Studienprojekte denselben Dienst mit eigenem Client (exakte Redirects), eigener App-Datenbank und bei abweichenden Vertrauensgrenzen eigenem Realm verwenden. Kein gemeinsam genutztes Client-Secret.
 - Vor der Freigabe Ressourcen messen, Sicherheitsupdates der gepinnten Images prüfen und beide Datenbanken unabhängig sichern und wiederherstellen.
