@@ -83,10 +83,9 @@ class AdminUserDirectory {
                     : !after.contains(AppRole.OWNER) && !after.contains(AppRole.ADMIN)) {
                 throw denied();
             }
-            // If elevated targets were hidden, the bounded candidate window can contain fewer than
-            // limit eligible rows. A truncated result requests a narrower search, not an exact
-            // count.
-            return new Result(List.copyOf(rows), candidates.size() > limit);
+            // ADMIN results are potentially incomplete by authorization regardless of match count.
+            // Never disclose whether hidden privileged targets exhausted the candidate window.
+            return new Result(List.copyOf(rows), !owner || candidates.size() > limit);
         } catch (ApiException expected) {
             throw expected;
         } catch (RuntimeException failed) {

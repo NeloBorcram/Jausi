@@ -171,7 +171,9 @@ describe("administration page", () => {
     expect(html).toContain("<dd>Enabled</dd>");
     expect(html).toContain("<dd>Disabled</dd>");
     expect(html).toContain("<dd>User, Administrator</dd>");
-    expect(html).toContain("More matches exist. Refine your search.");
+    expect(html).toContain(
+      "Results may be limited by permissions or search limits.",
+    );
     expect(html.match(/<button\b/g)).toHaveLength(2); // Search and audit only
   });
 

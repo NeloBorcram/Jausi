@@ -74,7 +74,7 @@
         "loading": "Konten werden geladen …",
         "unavailable": "Das Benutzerverzeichnis ist nicht verfügbar.",
         "empty": "Keine passenden Konten.",
-        "truncated": "Es gibt weitere Treffer. Schränke die Suche ein.",
+        "truncated": "Die Ergebnisse können durch Berechtigungen oder Suchgrenzen eingeschränkt sein.",
         "accountId": "Konto-ID",
         "status": "Status",
         "enabled": "Aktiv",

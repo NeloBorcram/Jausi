@@ -74,7 +74,7 @@
         "loading": "Loading accounts …",
         "unavailable": "The user directory is unavailable.",
         "empty": "No matching accounts.",
-        "truncated": "More matches exist. Refine your search.",
+        "truncated": "Results may be limited by permissions or search limits.",
         "accountId": "Account ID",
         "status": "Status",
         "enabled": "Enabled",

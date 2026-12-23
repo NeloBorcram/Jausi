@@ -56,7 +56,9 @@ paths:
                     maxItems: 50
                     items:
                       $ref: '#/components/schemas/AdminUser'
-                  truncated: { type: boolean }
+                  truncated:
+                    type: boolean
+                    description: Results may be incomplete due to the limit or role restrictions. Always true for ADMIN-only searches.
         '400': { $ref: '#/components/responses/Validation' }
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '403':
