@@ -38,6 +38,8 @@ Der zweite Faktor muss aus einer tatsächlich ausgeführten lokalen OTP-Prüfung
 
 ## Folgen
 
+- Normalansicht unterdrückt erhöhte Rollen für folgende Anfragen derselben Sitzung. Die Rückkehr erfordert frische MFA und aktuelle IdP-Rollen; keine Rollenvergabe.
+
 - Bis zur bestätigten Umsetzung bleiben erhöhte App-Funktionen deaktiviert.
 - Jeder Umgebung zugeordnetes Passwort und OTP getrennt verwahren. Notfallzugang regelmäßig prüfen; keine Nutzung im Tagesbetrieb.
 - Das Bootstrap-Konto erst nach erfolgreicher privater Mehrfaktor-Anmeldung und überprüftem Wiederherstellungsweg entfernen.

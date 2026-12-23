@@ -193,6 +193,52 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/auth/normal-view": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Restrict the current session to ordinary user permissions
+     * @description Requires an authenticated session and CSRF. Enabling suppresses every elevated application role in this session. Disabling requires fresh local MFA and an independently confirmed current elevated role. No roles are assigned or changed.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": {
+            enabled: boolean;
+          };
+        };
+      };
+      responses: {
+        /** @description Session restriction changed. */
+        204: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        400: components["responses"]["Validation"];
+        401: components["responses"]["Unauthenticated"];
+        403: components["responses"]["Forbidden"];
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/account": {
     parameters: {
       query?: never;

@@ -9,6 +9,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 
 /** Server-side role policy for actual privileged operations; UI permissions are only a preview. */
 @Component
@@ -31,6 +33,20 @@ public final class CurrentRoles {
 
     public Set<AppRole> roles() {
         Account account = current.get();
+        if (RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes request
+                && new NormalView()
+                        .enabled(request.getRequest().getSession(false), account.getId())) {
+            return Set.of(AppRole.USER);
+        }
+        return actualRoles(account);
+    }
+
+    /** Only for the explicit, authenticated transition out of normal view. */
+    Set<AppRole> unsuppressedRoles() {
+        return actualRoles(current.get());
+    }
+
+    private Set<AppRole> actualRoles(Account account) {
         Set<AppRole> basic = Set.of(AppRole.USER);
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication == null
