@@ -37,6 +37,12 @@ public class Account {
         passwordHash = null;
     }
 
+    /** Only the migration service may change an email while linking a verified identity. */
+    void replaceEmailAndLinkIdentity(String verifiedEmail, String issuer, String subject) {
+        linkIdentity(issuer, subject);
+        email = verifiedEmail;
+    }
+
     public boolean isLinked() {
         return oidcIssuer != null;
     }

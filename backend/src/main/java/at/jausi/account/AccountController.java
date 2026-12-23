@@ -9,6 +9,7 @@ import at.jausi.web.ApiException;
 import at.jausi.web.Input;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -23,6 +24,7 @@ import org.springframework.dao.DataAccessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationServiceException;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -134,6 +136,9 @@ class AccountController {
             @RequestBody Credentials credentials,
             HttpServletRequest request,
             HttpServletResponse response) {
+        HttpSession previous = request.getSession(false);
+        LegacyPasswordProof.clear(previous);
+        if (previous != null) previous.removeAttribute(IdentityMigration.SESSION_KEY);
         String email = credentials.email();
         String password = credentials.password();
         if (email == null
@@ -155,10 +160,12 @@ class AccountController {
             return ApiException.tooManyAttempts().toResponse(retryAfter);
         }
         try {
-            sessionLogin.login(email, password, request, response);
-            request.getSession().removeAttribute(IdentityMigration.SESSION_KEY);
+            Authentication authentication = sessionLogin.login(email, password, request, response);
             loginAttempts.release(email, ip);
             Account account = currentAccount.get();
+            if (identityEnabled) {
+                LegacyPasswordProof.issue(request.getSession(), account, authentication);
+            }
             return ResponseEntity.ok(AccountResponse.of(account));
         } catch (AuthenticationServiceException | DataAccessException exception) {
             // Not a wrong password (e.g. the database is down): do not count it, answer 500.
@@ -186,6 +193,7 @@ class AccountController {
     @DeleteMapping("/session")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void logout(HttpServletRequest request, HttpServletResponse response) {
+        LegacyPasswordProof.clear(request.getSession(false));
         sessionLogin.logout(request, response);
     }
 
