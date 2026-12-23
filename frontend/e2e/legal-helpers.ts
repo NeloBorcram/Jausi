@@ -4,13 +4,14 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 /**
- * Contract of the redesigned legal pages (/privacy, /imprint), mockup 175:
+ * Contract of the privacy policy (/privacy), mockup 175:
  *  - `.legal-hero`: full-width gradient with the h1, optional `.legal-stand` chip and
  *    `.legal-medallion` (img with alt="").
  *  - `.legal-glance`: card "Auf einen Blick" (privacy only) with `.legal-glance-row` rows.
  *  - `details.legal-section`: one card per Markdown h2; `summary` holds `.legal-icon` and
  *    the h2, `.legal-body` holds the text.
  *  - `.legal-icon`: 40x40 tile with a white line icon, aria-hidden.
+ * Imprint (/imprint): one .legal-imprint-document with h1, date and visible h2 sections.
  */
 export const PAGES = [
   { path: "/privacy", kind: "privacy" },
