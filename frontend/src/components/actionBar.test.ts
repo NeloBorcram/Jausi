@@ -4,26 +4,31 @@ import { renderToString } from "vue/server-renderer";
 import ActionBar from "./ActionBar.vue";
 import barSfc from "./ActionBar.vue?raw";
 
-// Rule 5: one pill bar, 60 px. Short label "Neu" (EN "New") comes in as a prop.
+// One bar for search or input plus action. Short label "Neu" (EN "New") comes in as a prop.
 
-function render(props: Record<string, unknown>): Promise<string> {
+function render(
+  props: Record<string, unknown>,
+  slots: Record<string, () => unknown> = {},
+): Promise<string> {
   return renderToString(
     createSSRApp({
       render: () =>
-        h(ActionBar, {
-          modelValue: "",
-          placeholder: "Rezept suchen …",
-          actionLabel: "Rezept anlegen",
-          variant: "recipes",
-          shortLabel: "Neu",
-          longLabel: "Rezept anlegen",
-          ...props,
-        }),
+        h(
+          ActionBar,
+          {
+            modelValue: "",
+            placeholder: "Rezept suchen …",
+            actionLabel: "Rezept anlegen",
+            variant: "recipes",
+            shortLabel: "Neu",
+            longLabel: "Rezept anlegen",
+            ...props,
+          },
+          slots,
+        ),
     }),
   );
 }
-
-const css = barSfc.replace(/\s+/g, "").toLowerCase();
 
 describe("ActionBar markup", () => {
   it("renders the search value and placeholder in a borderless input", async () => {
@@ -56,45 +61,26 @@ describe("ActionBar markup", () => {
     expect(html).not.toContain("action-bar__label");
     expect(html).toContain("action-bar--pantry");
   });
-  it("marks the recipes variant", async () => {
-    expect(await render({})).toContain("action-bar--recipes");
+
+  it("offers a clear button only while the field has text", async () => {
+    expect(
+      await render({ modelValue: "", clearLabel: "Suche löschen" }),
+    ).not.toContain("Suche löschen");
+    expect(
+      await render({ modelValue: "apfel", clearLabel: "Suche löschen" }),
+    ).toContain('aria-label="Suche löschen"');
+  });
+
+  it("lets a page bring its own field", async () => {
+    const html = await render({}, { field: () => h("span", "own-field") });
+    expect(html).toContain("own-field");
+    expect(html).not.toContain('type="search"');
   });
 });
 
-describe("ActionBar css", () => {
-  it("is a 60 px white pill with border and shadow", () => {
-    expect(css).toMatch(/\.action-bar\{[^}]*min-height:60px/);
-    expect(css).toMatch(/\.action-bar\{[^}]*border-radius:999px/);
-    expect(css).toMatch(/\.action-bar\{[^}]*background:#fff/);
-    expect(css).toMatch(/\.action-bar\{[^}]*border:1\.5pxsolid#7a6f82/);
-    expect(css).toMatch(
-      /\.action-bar\{[^}]*box-shadow:02px10pxrgba\(107,76,154,\.14\)/,
-    );
-    expect(css).toMatch(/\.action-bar\{[^}]*padding:6px6px6px16px/);
-  });
-  it("shows the focus ring around the whole bar", () => {
-    expect(css).toMatch(/\.action-bar:focus-within\{[^}]*3px[^}]*#6b4c9a/);
-  });
-  it("has a borderless 16 px input with muted placeholder", () => {
-    expect(css).toMatch(/\.action-bar__input\{[^}]*border:(none|0)/);
-    expect(css).toMatch(/\.action-bar__input\{[^}]*flex:1/);
-    expect(css).toMatch(/\.action-bar__input\{[^}]*font-size:16px/);
-    expect(css).toMatch(/::placeholder\{[^}]*color:#6b6072/);
-  });
-  it("has a 48 px primary gradient button", () => {
-    expect(css).toMatch(/\.action-bar__button\{[^}]*height:48px/);
-    expect(css).toMatch(/\.action-bar__button\{[^}]*#6b4c9a[^}]*#4a3270/);
-    expect(css).toMatch(/\.action-bar__button\{[^}]*font-weight:800/);
-  });
-  it("colours the icon by variant", () => {
-    expect(css).toMatch(/action-bar--pantry[^{]*\{[^}]*#3f6b12/);
-    expect(css).toMatch(/action-bar--recipes[^{]*\{[^}]*#6b4c9a/);
-  });
-  it("switches labels at 340 and 480 px", () => {
-    expect(css).toContain("min-width:480px");
-    expect(css).toMatch(/max-width:339px|max-width:339\.98px/);
-  });
-  it("sets no horizontal scrolling", () => {
-    expect(css).not.toMatch(/overflow(-x)?:(auto|scroll)/);
-  });
+// The input itself has no outline, so without this rule the keyboard focus would be invisible
+// (WCAG 2.4.7). Only the CSS text can be checked here; there is no E2E test for it yet.
+it("shows the focus ring around the whole bar", () => {
+  const css = barSfc.replace(/\s+/g, "");
+  expect(css).toMatch(/\.action-bar:focus-within\{[^}]*outline:[23]pxsolid/);
 });

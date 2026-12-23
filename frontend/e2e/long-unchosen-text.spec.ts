@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { addIngredient, register, uniqueEmail, openEditPage } from "./helpers";
+import { register, uniqueEmail } from "./helpers";
 
 // The message about typed ingredient text quotes it; a long word in it must wrap instead
 // of widening the page (NFR-01, WCAG 1.4.4 and 1.4.10).
@@ -30,32 +30,17 @@ async function expectMessageWraps(page: Page, textSize: string): Promise<void> {
     .toBeLessThanOrEqual(client);
 }
 
-for (const { width, textSize } of [
-  { width: 360, textSize: "100%" },
-  { width: 320, textSize: "200%" },
-]) {
-  test.describe(`at ${width}px and ${textSize} text size`, () => {
-    test.use({ viewport: { width, height: 740 } });
-
-    test("the message wraps when creating a recipe", async ({ page }) => {
-      await register(page, uniqueEmail());
-      await page.goto("/recipes/new");
-
-      await expectMessageWraps(page, textSize);
-    });
-
-    test("the message wraps when editing a recipe", async ({ page }) => {
-      await register(page, uniqueEmail());
-      await page.goto("/recipes/new");
-      await page.getByLabel("Name", { exact: true }).fill("Reisbrei");
-      await addIngredient(page, "Reis");
-      await page
-        .getByRole("textbox", { name: "Zubereitung", exact: true })
-        .fill("Kochen.");
-      await page.getByRole("button", { name: "Speichern" }).click();
-      await openEditPage(page);
-
-      await expectMessageWraps(page, textSize);
-    });
-  });
-}
+// The recipe page uses the same field and message (IngredientInput).
+test("create form: the message wraps at 360 px and at 320 px with 200 % text", async ({
+  page,
+}) => {
+  await register(page, uniqueEmail());
+  for (const { width, textSize } of [
+    { width: 360, textSize: "100%" },
+    { width: 320, textSize: "200%" },
+  ]) {
+    await page.setViewportSize({ width, height: 740 });
+    await page.goto("/recipes/new");
+    await expectMessageWraps(page, textSize);
+  }
+});

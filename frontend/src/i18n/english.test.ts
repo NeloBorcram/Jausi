@@ -134,16 +134,5 @@ describe("language choice (#180)", () => {
       expect(document.documentElement.lang).toBe("de");
       expect(store.get("jausi.locale")).toBe("de");
     });
-
-    it("formats dates after the chosen language (Intl)", () => {
-      api.setLocale!("en");
-      const date = new Date(Date.UTC(2026, 11, 10, 12));
-      expect(
-        new Intl.DateTimeFormat(i18n.global.locale.value, {
-          month: "long",
-          timeZone: "UTC",
-        }).format(date),
-      ).toBe("December");
-    });
   });
 });

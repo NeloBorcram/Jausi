@@ -1,7 +1,7 @@
-name: Azure app release
+name: Azure Release (Legacy)
 on:
   workflow_run:
-    workflows: ['App CI']
+    workflows: ['App CI & Staging Deployment']
     types: [completed]
     branches: [main]
 permissions: {}
@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   staging:
-    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'workflow_dispatch' && vars.APP_RELEASE_ENABLED == 'true'
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'workflow_dispatch' && vars.APP_RELEASE_ENABLED == 'true' && vars.NETCUP_STAGING_ENABLED != 'true'
     runs-on: ubuntu-24.04
     environment: staging
     permissions:

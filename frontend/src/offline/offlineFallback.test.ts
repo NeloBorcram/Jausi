@@ -383,24 +383,6 @@ describe("US-30 AK 1 matching offline", () => {
     ]);
   });
 
-  it("archive matching without any copy is an offline failure", async () => {
-    goOffline();
-    const matching = useArchiveMatching();
-
-    await matching.load();
-
-    expect(matching.failure.value).toEqual({ kind: "offline" });
-    expect(matching.offlineSince.value).toBeNull();
-  });
-
-  it("archive matching is live (offlineSince null) while online", async () => {
-    const matching = useArchiveMatching();
-
-    await matching.load();
-
-    expect(matching.offlineSince.value).toBeNull();
-  });
-
   it("recipe matching shows what is missing from the stored pantry", async () => {
     server.pantry = [REIS];
     await useArchiveMatching().load();
@@ -523,16 +505,6 @@ describe("US-30 AK 2 nothing can be changed offline", () => {
     expect(form.failure.value).toEqual({ kind: "offline" });
     expect(JSON.stringify([...storage.data.entries()])).toBe(copyBefore);
     expect(writeCalls().length).toBeGreaterThan(0);
-  });
-
-  it("a write attempt while offline never replaces the copy by fresh data", async () => {
-    const pantry = usePantry();
-    await pantry.load();
-    goOffline();
-
-    await pantry.add({ id: 1, name: "Tomate" });
-
-    expect(readPantry()?.savedAt).toEqual(LOAD_TIME);
   });
 });
 

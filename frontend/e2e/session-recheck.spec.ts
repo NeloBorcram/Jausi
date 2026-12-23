@@ -91,47 +91,7 @@ async function expectSignedInAgain(page: Page): Promise<void> {
 const save = (page: Page) =>
   page.getByRole("button", { name: "Speichern" }).click();
 
-for (const [event, comeBack] of Object.entries(RETURNS)) {
-  test(`other account message: gone on ${event} once the same account is back`, async ({
-    page,
-    browser,
-  }) => {
-    const own = await openForm(page);
-    const other = await otherAccount(browser);
-    await useCookies(page, await other.cookies());
-    await save(page);
-    await expect(alert(page, OTHER_ACCOUNT)).toBeVisible();
-
-    await useCookies(page, own);
-    await comeBack(page);
-
-    await expectSignedInAgain(page);
-    await other.close();
-  });
-
-  test(`signed out message: on ${event} with another account, the other account message appears`, async ({
-    page,
-    browser,
-  }) => {
-    await openForm(page);
-    await expireSession(page);
-    await save(page);
-    await expect(alert(page, SIGNED_OUT)).toBeVisible();
-
-    const other = await otherAccount(browser);
-    await useCookies(page, await other.cookies());
-    await comeBack(page);
-
-    await expect(alert(page, OTHER_ACCOUNT)).toBeVisible();
-    await expect(alert(page, SIGNED_OUT)).toHaveCount(0);
-    await expectInputKept(page);
-    const stored = await other.request.get("/api/recipes");
-    expect(await stored.json(), "recipes of the other account").toEqual([]);
-    await other.close();
-  });
-}
-
-test("every return checks again: other account first, then the same one", async ({
+test("every return checks again: another account first, then the same one", async ({
   page,
   browser,
 }) => {
@@ -142,8 +102,12 @@ test("every return checks again: other account first, then the same one", async 
 
   const other = await otherAccount(browser);
   await useCookies(page, await other.cookies());
-  await RETURNS["window focus"](page);
+  await RETURNS["visibility change"](page);
   await expect(alert(page, OTHER_ACCOUNT)).toBeVisible();
+  await expect(alert(page, SIGNED_OUT)).toHaveCount(0);
+  await expectInputKept(page);
+  const stored = await other.request.get("/api/recipes");
+  expect(await stored.json(), "recipes of the other account").toEqual([]);
 
   await useCookies(page, own);
   await RETURNS["window focus"](page);
@@ -217,25 +181,6 @@ async function expectSignedInHeader(page: Page): Promise<void> {
   await expect(loginLink(page)).toHaveCount(0);
 }
 
-test("signed out on the login page: signed in elsewhere, the header follows on return", async ({
-  page,
-  browser,
-}) => {
-  const email = uniqueEmail();
-  const elsewhere = await browser.newContext();
-  await register(await elsewhere.newPage(), email);
-  await elsewhere.close();
-  await page.goto("/login");
-  // Signed out, the header of the login page shows only the logo.
-  await expect(page.getByRole("heading", { name: "Anmelden" })).toBeVisible();
-  await expect(page.getByRole("banner").getByRole("navigation")).toHaveCount(0);
-  await expect(accountLink(page)).toHaveCount(0);
-
-  await signInElsewhereAndReturn(page, email);
-
-  await expectSignedInHeader(page);
-});
-
 test("expired form left for a page without a message: signed in elsewhere, the header follows on return", async ({
   page,
 }) => {
@@ -258,37 +203,38 @@ test("expired form left for a page without a message: signed in elsewhere, the h
   await expect(page).toHaveURL(/\/privacy$/);
 });
 
-// The register page left open in this tab leads on like the login page once another tab has
-// signed in.
-for (const [event, comeBack] of Object.entries(RETURNS)) {
-  for (const path of ["/login", "/register"]) {
-    test(`${path} left open: signed in elsewhere, leads on to the pantry on ${event}`, async ({
-      page,
-      browser,
-    }) => {
-      const email = uniqueEmail();
-      const elsewhere = await browser.newContext();
-      await register(await elsewhere.newPage(), email);
-      await elsewhere.close();
-      await page.goto(path);
-      const heading = page.getByRole("heading", { level: 1 });
-      await expect(heading).toHaveText(
-        path === "/login" ? "Anmelden" : "Konto anlegen",
-      );
-      // Signed out is known: the header of the form pages shows only the logo.
-      await expect(
-        page.getByRole("banner").getByRole("navigation"),
-      ).toHaveCount(0);
+// The login or register page left open in this tab leads on once another tab has signed in;
+// each of the two events of a real return is enough on its own.
+for (const [path, event] of [
+  ["/login", "visibility change"],
+  ["/register", "window focus"],
+] as const) {
+  test(`${path} left open: signed in elsewhere, leads on to the pantry on ${event}`, async ({
+    page,
+    browser,
+  }) => {
+    const email = uniqueEmail();
+    const elsewhere = await browser.newContext();
+    await register(await elsewhere.newPage(), email);
+    await elsewhere.close();
+    await page.goto(path);
+    const heading = page.getByRole("heading", { level: 1 });
+    await expect(heading).toHaveText(
+      path === "/login" ? "Anmelden" : "Konto anlegen",
+    );
+    // Signed out is known: the header of the form pages shows only the logo.
+    await expect(page.getByRole("banner").getByRole("navigation")).toHaveCount(
+      0,
+    );
 
-      const tab = await page.context().newPage();
-      await signInIn(tab, email);
-      await tab.close();
-      await page.bringToFront();
-      await comeBack(page);
+    const tab = await page.context().newPage();
+    await signInIn(tab, email);
+    await tab.close();
+    await page.bringToFront();
+    await RETURNS[event](page);
 
-      await expect(page).toHaveURL(/\/pantry$/);
-      await expect(heading).toHaveText("Vorrat");
-      await expectSignedInHeader(page);
-    });
-  }
+    await expect(page).toHaveURL(/\/pantry$/);
+    await expect(heading).toHaveText("Vorrat");
+    await expectSignedInHeader(page);
+  });
 }

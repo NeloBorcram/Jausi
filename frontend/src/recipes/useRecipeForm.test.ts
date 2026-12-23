@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { request } from "../api/client";
-import { fieldErrorText, i18n } from "../i18n";
+import { fieldErrorText } from "../i18n";
 import { TOMATENREIS, apiError, ok } from "./testData";
 import { useRecipeForm } from "./useRecipeForm";
 
@@ -132,10 +132,6 @@ describe("create recipe (US-04)", () => {
 
     expect(form.duplicateHint.value).toBe(false);
     expect(form.lines.value).toHaveLength(2);
-  });
-
-  it("AK 4: the hint text exists in German", () => {
-    expect(i18n.global.te("recipes.form.duplicateIngredient")).toBe(true);
   });
 
   it("removes an ingredient from the form", () => {

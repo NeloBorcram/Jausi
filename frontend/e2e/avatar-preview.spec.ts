@@ -22,11 +22,10 @@ import {
 
 // #174 (v3): the avatar page with a large preview. Choosing only changes the preview;
 // "Übernehmen" saves and returns to the account page; "Abbrechen", Escape and browser back
-// discard. UX spec: beratung/vorgaben-visuell/174-avatare.md (v3, 11.12.2026), mockup B.
-// Replaces avatar.spec.ts (v2: grid that saved at once).
+// discard. The English texts and the layout are in avatar-preview-layout.spec.ts, a failed save
+// in avatar-followup.spec.ts, the floating back button in back-button.spec.ts.
 
 type Lang = "de" | "en";
-const LANGS: Lang[] = ["de", "en"];
 
 /** The account control at the right end of the header. */
 function headerAvatar(page: Page, lang: Lang = "de"): Locator {
@@ -60,6 +59,8 @@ test.describe("flow", () => {
   }) => {
     const puts = trackAvatarPuts(page);
     await fresh(page);
+    // The keyboard starts at the chosen tile.
+    await expect(avatarRadio(page, "Initiale")).toBeFocused();
     const group = avatarGroup(page);
     await expect(group).toBeVisible();
     await expect(group.getByRole("radio")).toHaveCount(10);
@@ -86,13 +87,6 @@ test.describe("flow", () => {
     expect(puts).toEqual([]);
   });
 
-  test("the mockup label 'KI-Mockup' is not part of the app", async ({
-    page,
-  }) => {
-    await fresh(page);
-    await expect(page.getByText(/KI-Mockup|AI mockup/i)).toHaveCount(0);
-  });
-
   test("choosing changes only the preview: nothing saved, header unchanged, apply on and off", async ({
     page,
   }) => {
@@ -100,9 +94,16 @@ test.describe("flow", () => {
     await fresh(page);
     await expect(headerAvatar(page)).toHaveText(/E/);
 
+    // Moving the mouse over a tile does not choose it.
+    const peri = await tileBox(avatarRadio(page, "Peri"));
+    await page.mouse.move(peri.x + peri.width / 2, peri.y + peri.height / 2);
+    await expect(avatarRadio(page, "Peri")).not.toBeChecked();
+    await expect(applyButton(page)).toBeDisabled();
+
     await pickWithMouse(page, "Käsi");
     const circle = (await previewCircle(page))!;
     expect(circle.img!.src).toMatch(/kaesi/);
+    expect(circle.img!.alt, "decorative").toBe("");
     expect(await previewText(page, "Käsi")).not.toBeNull();
     expect(await previewText(page, "Verspielt und gemütlich.")).not.toBeNull();
     await expect(applyButton(page)).toBeEnabled();
@@ -140,30 +141,6 @@ test.describe("flow", () => {
     await expect(headerAvatar(page).locator("img")).toHaveAttribute("alt", "");
     const head = page.locator(".account-head .account-avatar img");
     await expect(head).toHaveAttribute("src", /apfi/);
-    // The message goes away by itself (4 s).
-    await expect(status(page, "Avatar gespeichert")).toHaveCount(0, {
-      timeout: 7000,
-    });
-  });
-
-  test("header avatar: 44 x 44 and in place while choosing and after apply", async ({
-    page,
-  }) => {
-    await fresh(page);
-    const before = (await headerAvatar(page).boundingBox())!;
-    expect(before.width).toBe(44);
-    expect(before.height).toBe(44);
-    await pickWithMouse(page, "Broc");
-    expect(await headerAvatar(page).boundingBox()).toEqual(before);
-    await applyButton(page).click();
-    await expect(page).toHaveURL(/\/account$/);
-    await expect(headerAvatar(page).locator("img")).toHaveAttribute(
-      "src",
-      /broc/,
-    );
-    const after = (await headerAvatar(page).boundingBox())!;
-    expect(after.width).toBe(44);
-    expect(after.height).toBe(44);
   });
 
   test("stored for the account: survives reload and a login on another device", async ({
@@ -210,51 +187,49 @@ test.describe("flow", () => {
     await expect(headerAvatar(page)).toHaveText(/^\s*E\s*$/);
   });
 
-  for (const how of ["Abbrechen", "Escape", "Browser-Zurück"] as const) {
-    test(`${how} discards the choice without asking and returns to the account page`, async ({
-      page,
-    }) => {
-      const puts = trackAvatarPuts(page);
-      await fresh(page);
-      await saveFigure(page, "Semmi");
+  test("cancel, Escape, browser back and the back button discard the choice without asking", async ({
+    page,
+  }) => {
+    const puts = trackAvatarPuts(page);
+    await fresh(page);
+    await saveFigure(page, "Semmi");
+    await expect(status(page, "Avatar gespeichert")).toBeVisible();
+    let dialog = false;
+    page.on("dialog", () => (dialog = true));
+
+    for (const how of [
+      "Abbrechen",
+      "Escape",
+      "Browser-Zurück",
+      "Zurück zu Konto",
+    ] as const) {
       await openAvatarPage(page);
+      // Shows the saved figure, also after the choice was discarded before.
+      await expect(avatarRadio(page, "Semmi"), how).toBeChecked();
+      expect((await previewCircle(page))!.img!.src).toMatch(/semmi/);
       await pickWithMouse(page, "Beeri");
-      let dialog = false;
-      page.on("dialog", () => (dialog = true));
 
       if (how === "Abbrechen") await cancelButton(page).click();
       else if (how === "Escape") await page.keyboard.press("Escape");
-      else await page.goBack();
+      else if (how === "Browser-Zurück") await page.goBack();
+      else await headerBack(page, "Konto").click();
 
-      await expect(page).toHaveURL(/\/account$/);
-      if (how !== "Browser-Zurück")
+      await expect(page, how).toHaveURL(/\/account$/);
+      if (how === "Abbrechen" || how === "Escape")
         await expect(
           page.getByRole("button", { name: "Avatar ändern", exact: true }),
+          how,
         ).toBeFocused();
-      await expect(status(page, "Avatar gespeichert")).toHaveCount(0);
-      await expect(headerAvatar(page).locator("img")).toHaveAttribute(
+      await expect(status(page, "Avatar gespeichert"), how).toHaveCount(0);
+      await expect(headerAvatar(page).locator("img"), how).toHaveAttribute(
         "src",
         /semmi/,
       );
-      expect(dialog, "no confirmation").toBe(false);
-      expect(puts, "only the first save").toHaveLength(1);
-      // Reopening shows the saved figure again.
-      await openAvatarPage(page);
-      await expect(avatarRadio(page, "Semmi")).toBeChecked();
-      expect((await previewCircle(page))!.img!.src).toMatch(/semmi/);
-    });
-  }
-
-  test("the floating back button 'Zurück zu Konto' leads to the account page", async ({
-    page,
-  }) => {
-    await fresh(page);
-    await pickWithMouse(page, "Peri");
-    const back = headerBack(page, "Konto");
-    await expect(back).toHaveAccessibleName("Zurück zu Konto");
-    await back.click();
-    await expect(page).toHaveURL(/\/account$/);
-    await expect(headerAvatar(page).locator("img")).toHaveCount(0);
+    }
+    await openAvatarPage(page);
+    await expect(avatarRadio(page, "Semmi")).toBeChecked();
+    expect(dialog, "no confirmation").toBe(false);
+    expect(puts, "only the first save").toHaveLength(1);
   });
 
   test("saving: apply disabled, choice locked, label stays; then done", async ({
@@ -276,159 +251,50 @@ test.describe("flow", () => {
     release();
     await expect(page).toHaveURL(/\/account$/);
   });
-
-  test("server error: alert above the buttons, choice stays in the preview, header unchanged", async ({
-    page,
-  }) => {
-    await fresh(page);
-    await saveFigure(page, "Semmi");
-    await openAvatarPage(page);
-    await page.route("**/api/account/avatar", (route) =>
-      route.fulfill({
-        status: 500,
-        contentType: "application/json",
-        body: '{"error":{"code":"INTERNAL"}}',
-      }),
-    );
-    await pickWithMouse(page, "Käsi");
-    await applyButton(page).click();
-
-    const alert = page
-      .getByRole("alert")
-      .filter({ hasText: AVATAR_UI.de.failed });
-    await expect(alert).toHaveText(AVATAR_UI.de.failed);
-    await expect(page).toHaveURL(/\/account\/avatar$/);
-    await expect(avatarRadio(page, "Käsi")).toBeChecked();
-    expect((await previewCircle(page))!.img!.src).toMatch(/kaesi/);
-    await expect(headerAvatar(page).locator("img")).toHaveAttribute(
-      "src",
-      /semmi/,
-    );
-    await expect(applyButton(page)).toBeEnabled();
-    const a = (await alert.boundingBox())!;
-    const b = (await applyButton(page).boundingBox())!;
-    expect(a.y + a.height, "alert above the buttons").toBeLessThanOrEqual(b.y);
-    const g = (await avatarGroup(page).boundingBox())!;
-    expect(a.y, "alert below the choice").toBeGreaterThanOrEqual(
-      g.y + g.height,
-    );
-  });
-
-  test("English error text", async ({ page }) => {
-    await fresh(page, "en");
-    await page.route("**/api/account/avatar", (route) =>
-      route.fulfill({
-        status: 500,
-        contentType: "application/json",
-        body: "{}",
-      }),
-    );
-    await pickWithMouse(page, "Apfi");
-    await applyButton(page, "en").click();
-    await expect(page.getByRole("alert")).toHaveText(AVATAR_UI.en.failed);
-  });
-
-  test("network lost while saving: error, choice stays, header unchanged", async ({
-    page,
-  }) => {
-    await fresh(page);
-    await page.route("**/api/account/avatar", (route) => route.abort("failed"));
-    await pickWithMouse(page, "Peri");
-    await applyButton(page).click();
-    await expect(page.getByRole("alert")).toHaveText(AVATAR_UI.de.failed);
-    await expect(avatarRadio(page, "Peri")).toBeChecked();
-    expect((await previewCircle(page))!.img!.src).toMatch(/peri/);
-    await expect(headerAvatar(page).locator("img")).toHaveCount(0);
-  });
-
-  test("logged out, /account/avatar leads to the login", async ({ page }) => {
-    await page.goto("/account/avatar");
-    await expect(page).toHaveURL(/\/login/);
-  });
-});
-
-test.describe("texts", () => {
-  for (const lang of LANGS) {
-    test(`all ten names and sayings in the preview and the live region (${lang})`, async ({
-      page,
-    }) => {
-      await fresh(page, lang);
-      const ui = AVATAR_UI[lang];
-      await expect(
-        page.getByRole("heading", { level: 1, name: ui.h1, exact: true }),
-      ).toBeVisible();
-      await expect(avatarGroup(page)).toBeVisible();
-      await expect(applyButton(page, lang)).toHaveText(ui.apply);
-      await expect(cancelButton(page, lang)).toHaveText(ui.cancel);
-      for (const choice of AVATAR_CHOICES) {
-        const [name, saying] = choice[lang];
-        await pickWithMouse(page, name);
-        expect(await previewText(page, name), `name ${name}`).not.toBeNull();
-        expect(
-          await previewText(page, saying),
-          `saying ${saying}`,
-        ).not.toBeNull();
-        await expect(
-          page.getByRole("status").filter({ hasText: `${name}. ${saying}` }),
-        ).toHaveCount(1);
-        const circle = (await previewCircle(page))!;
-        if (choice.code) expect(circle.img!.src, name).toContain(choice.code);
-        else expect(circle.text).toBe("E");
-      }
-    });
-  }
 });
 
 test.describe("keyboard and screen reader", () => {
-  test("radiogroup named 'Avatar', radios named by figure, labels contain the visible text", async ({
+  test("all ten names and sayings in the preview and once in the live region", async ({
     page,
   }) => {
     await fresh(page);
-    await expect(
-      page.getByRole("main").getByRole("radiogroup").or(avatarGroup(page)),
-    ).toBeVisible();
-    for (const choice of AVATAR_CHOICES)
-      await expect(avatarRadio(page, choice.de[0])).toBeVisible();
-    await expect(applyButton(page)).toHaveAccessibleName("Übernehmen");
-    await expect(cancelButton(page)).toHaveAccessibleName("Abbrechen");
-    await expect(headerAvatar(page)).toHaveAccessibleName("Konto-Menü");
-    const preview = (await previewCircle(page))!;
-    expect(preview).not.toBeNull();
-    await pickWithMouse(page, "Käsi");
-    expect((await previewCircle(page))!.img!.alt).toBe("");
-  });
-
-  test("live region says '<Name>. <Saying>' after a change, not on opening, no double announcement", async ({
-    page,
-  }) => {
-    await fresh(page);
-    const live = page.getByRole("status").filter({ hasText: /\S/ });
-    // Opening: nothing announced.
+    // Opening announces nothing.
     await expect(
       page.getByRole("status").filter({ hasText: "Dein Anfangsbuchstabe." }),
     ).toHaveCount(0);
+    for (const choice of AVATAR_CHOICES) {
+      const [name, saying] = choice.de;
+      await pickWithMouse(page, name);
+      expect(await previewText(page, name), `name ${name}`).not.toBeNull();
+      expect(
+        await previewText(page, saying),
+        `saying ${saying}`,
+      ).not.toBeNull();
+      await expect(
+        page.getByRole("status").filter({ hasText: `${name}. ${saying}` }),
+      ).toHaveCount(1);
+      const circle = (await previewCircle(page))!;
+      if (choice.code) expect(circle.img!.src, name).toContain(choice.code);
+      else expect(circle.text).toBe("E");
+    }
 
     await pickWithMouse(page, "Käsi");
     const region = page
       .getByRole("status")
       .filter({ hasText: "Käsi. Verspielt und gemütlich." });
-    await expect(region).toHaveCount(1);
     await expect(region).toHaveAttribute("aria-live", "polite");
     const box = (await region.boundingBox())!;
     expect(box.width, "visually hidden").toBeLessThanOrEqual(2);
     expect(box.height, "visually hidden").toBeLessThanOrEqual(2);
-    // The visible name and saying are not in any live region.
-    const name = (await previewText(page, "Käsi"))!;
-    const saying = (await previewText(page, "Verspielt und gemütlich."))!;
-    expect(name.liveAncestor, "name outside live region").toBe(false);
-    expect(saying.liveAncestor, "saying outside live region").toBe(false);
-    // Only that one live region carries the figure's text.
-    await expect(
-      live.filter({ hasText: "Verspielt und gemütlich." }),
-    ).toHaveCount(1);
+    // The visible name and saying are outside, so nothing is announced twice.
+    for (const text of ["Käsi", "Verspielt und gemütlich."])
+      expect(
+        (await previewText(page, text))!.liveAncestor,
+        `${text} outside the live region`,
+      ).toBe(false);
   });
 
-  test("one tab stop for the choice, on the chosen tile; arrows move and choose with wrap", async ({
+  test("one tab stop for the choice, on the chosen tile; arrows move and choose with wrap; Enter on apply saves", async ({
     page,
   }) => {
     const puts = trackAvatarPuts(page);
@@ -517,29 +383,8 @@ test.describe("keyboard and screen reader", () => {
     await page.keyboard.press("ArrowLeft");
     await expect(avatarRadio(page, last)).toBeChecked();
     expect(puts, "arrow keys never save").toEqual([]);
-  });
 
-  test("on opening, focus is on the heading or the chosen tile", async ({
-    page,
-  }) => {
-    await fresh(page);
-    const where = await page.evaluate(() => {
-      const el = document.activeElement as HTMLElement;
-      return {
-        h1: el.tagName === "H1",
-        radio:
-          el.getAttribute("role") === "radio" ||
-          (el as HTMLInputElement).type === "radio",
-        checked:
-          (el as HTMLInputElement).checked ??
-          el.getAttribute("aria-checked") === "true",
-      };
-    });
-    expect(where.h1 || (where.radio && where.checked)).toBe(true);
-  });
-
-  test("Enter on apply with the keyboard saves", async ({ page }) => {
-    await fresh(page);
+    // Save without the mouse.
     await avatarRadio(page, "Initiale").focus();
     await page.keyboard.press("ArrowRight");
     await page.keyboard.press("Tab");
@@ -552,7 +397,7 @@ test.describe("keyboard and screen reader", () => {
 });
 
 test.describe("offline", () => {
-  test("choosing works offline, apply disabled, hint above the buttons; online again without reload", async ({
+  test("choosing works offline, apply disabled, one hint; online again without reload; cancel works offline", async ({
     page,
     context,
   }) => {
@@ -573,12 +418,6 @@ test.describe("offline", () => {
     expect(await previewText(page, "Käsi")).not.toBeNull();
     await expect(applyButton(page)).toBeDisabled();
     await expect(cancelButton(page)).toBeEnabled();
-    // Permanent, directly above the buttons, not above the choice.
-    const h = (await hint.boundingBox())!;
-    const g = (await avatarGroup(page).boundingBox())!;
-    const b = (await applyButton(page).boundingBox())!;
-    expect(h.y, "below the choice").toBeGreaterThanOrEqual(g.y + g.height);
-    expect(h.y + h.height, "above the buttons").toBeLessThanOrEqual(b.y);
     // The header keeps the saved figure, not the initial.
     await expect(headerAvatar(page).locator("img")).toHaveAttribute(
       "src",
@@ -591,206 +430,37 @@ test.describe("offline", () => {
     await expect(avatarRadio(page, "Käsi")).toBeChecked();
     expect((await previewCircle(page))!.img!.src).toMatch(/kaesi/);
     expect(puts).toHaveLength(1);
-  });
 
-  test("cancel works offline", async ({ page, context }) => {
-    await fresh(page);
     await context.setOffline(true);
-    await pickWithMouse(page, "Brezi");
+    await expect(hint).toBeVisible();
     await cancelButton(page).click();
     await expect(page).toHaveURL(/\/account$/);
   });
-
-  test("English offline hint", async ({ page, context }) => {
-    await fresh(page, "en");
-    await context.setOffline(true);
-    await expect(
-      page.getByRole("status").filter({ hasText: AVATAR_UI.en.offline }),
-    ).toBeVisible();
-    await expect(applyButton(page, "en")).toBeDisabled();
-  });
 });
 
-test.describe("header on the avatar page", () => {
-  for (const lang of LANGS) {
-    test(`floating back button next to a fixed logo (${lang})`, async ({
-      page,
-    }) => {
-      await fresh(page, lang);
-      const word = lang === "de" ? "Konto" : "Account";
-      for (const width of [320, 360, 390, 479, 480, 768, 1280]) {
-        await page.setViewportSize({ width, height: 800 });
-        const back = headerBack(page, word);
-        await expect(back, `${width}`).toBeVisible();
-        await expect(back).toHaveAccessibleName(
-          lang === "de" ? "Zurück zu Konto" : "Back to Account",
-        );
-        const b = (await back.boundingBox())!;
-        expect(b.width, `${width}`).toBeCloseTo(44, 0);
-        expect(b.height, `${width}`).toBeCloseTo(44, 0);
-        const logo = page.getByRole("banner").locator(".brand img");
-        await expect(logo, `${width}: logo visible`).toBeVisible();
-        const l = (await logo.boundingBox())!;
-        expect(b.y, `${width}: below the header`).toBeGreaterThanOrEqual(
-          l.y + l.height,
-        );
-        const scroll = await page.evaluate(() => ({
-          page: document.documentElement.scrollWidth > window.innerWidth,
-          header:
-            document.querySelector("header")!.scrollWidth >
-            document.querySelector("header")!.clientWidth,
-        }));
-        expect(scroll, `${width}`).toEqual({ page: false, header: false });
-      }
-    });
-  }
-
-  test("word mark 'Jausi' from 400 px, none below, next to the back button", async ({
-    page,
-  }) => {
-    await fresh(page);
-    for (const width of [320, 360, 390, 399, 400, 479, 480, 1280]) {
-      await page.setViewportSize({ width, height: 800 });
-      const parts = await page.getByRole("banner").evaluate((h) => {
-        const out: string[] = [];
-        const walker = document.createTreeWalker(h, NodeFilter.SHOW_TEXT);
-        while (walker.nextNode()) {
-          const node = walker.currentNode as Text;
-          const text = node.textContent!.trim();
-          const el = node.parentElement!;
-          const r = el.getBoundingClientRect();
-          if (
-            text &&
-            r.width > 2 &&
-            getComputedStyle(el).visibility !== "hidden" &&
-            el.closest(".brand, a[href='/'], a[href='/recipes']")
-          )
-            out.push(text);
-        }
-        return out;
-      });
-      if (width >= 400)
-        expect(parts, `${width}`).toEqual(
-          expect.arrayContaining(["Jau", "si"]),
-        );
-      else expect(parts, `${width}`).not.toContain("Jau");
-      await expect(headerBack(page, "Konto"), `${width}`).toBeVisible();
-    }
-  });
-
-  test("no extra back link in the content, only 'Abbrechen'", async ({
-    page,
-  }) => {
-    await fresh(page);
-    const extra = page
-      .getByRole("main")
-      .getByRole("link")
-      .filter({ hasText: /‹|Zurück|Back/ })
-      .or(
-        page
-          .getByRole("main")
-          .getByRole("button")
-          .filter({ hasText: /‹|Zurück|Back/ }),
-      );
-    await expect(extra).toHaveCount(0);
-  });
-});
-
-test.describe("real mouse", () => {
-  for (const width of [320, 390, 1280]) {
-    test(`every tile can be pointed at and chosen at ${width} px`, async ({
-      page,
-    }) => {
-      await page.setViewportSize({ width, height: 800 });
-      await fresh(page);
-      for (const choice of AVATAR_CHOICES) {
-        const name = choice.de[0];
-        const radio = avatarRadio(page, name);
-        await radio.evaluate((el) => {
-          const id = el.getAttribute("id");
-          (
-            (id ? document.querySelector(`label[for="${id}"]`) : null) ?? el
-          ).scrollIntoView({ block: "center" });
-        });
-        const box = await tileBox(radio);
-        // The tile centre and a point near each side belong to the tile, nothing covers it.
-        const points = [
-          [0.5, 0.5],
-          [0.25, 0.5],
-          [0.75, 0.5],
-        ];
-        for (const [fx, fy] of points) {
-          const x = box.x + box.width * fx;
-          const y = box.y + box.height * fy;
-          const hit = await page.evaluate(
-            ([px, py, wanted]) => {
-              const el = document.elementFromPoint(px as number, py as number);
-              const input = (el?.closest("label")?.control ??
-                el?.closest("[role=radio]") ??
-                el?.closest("input")) as HTMLElement | null;
-              const id = input?.getAttribute("id");
-              const label = id
-                ? document.querySelector(`label[for="${id}"]`)
-                : null;
-              return (
-                (
-                  input?.getAttribute("aria-label") ??
-                  label?.textContent ??
-                  ""
-                ).trim() === wanted
-              );
-            },
-            [x, y, name] as const,
-          );
-          expect(hit, `${name} at ${width}: tile is hit at ${fx}`).toBe(true);
-        }
-        await pickWithMouse(page, name);
-        expect(await previewText(page, name), name).not.toBeNull();
-      }
-    });
-  }
-
-  test("a real mouse move over a tile does not choose; click does", async ({
-    page,
-  }) => {
-    await fresh(page);
-    const box = await tileBox(avatarRadio(page, "Peri"));
-    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-    await expect(avatarRadio(page, "Peri")).not.toBeChecked();
-    await expect(applyButton(page)).toBeDisabled();
-    await page.mouse.down();
-    await page.mouse.up();
-    await expect(avatarRadio(page, "Peri")).toBeChecked();
-    await expect(applyButton(page)).toBeEnabled();
-  });
-});
-
-test.describe("axe", () => {
-  for (const lang of LANGS)
-    for (const online of [true, false])
-      for (const changed of [false, true]) {
-        test(`${lang}, ${online ? "online" : "offline"}, ${changed ? "changed" : "unchanged"}: no violations`, async ({
-          page,
-          context,
-        }) => {
-          await fresh(page, lang);
-          if (!online) {
-            await context.setOffline(true);
-            await expect(
-              page
-                .getByRole("status")
-                .filter({ hasText: AVATAR_UI[lang].offline }),
-            ).toBeVisible();
-          }
-          if (changed) await pickWithMouse(page, AVATAR_CHOICES[4][lang][0]);
-          const results = await new AxeBuilder({ page })
-            .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
-            .analyze();
-          expect(results.violations).toEqual([]);
-          const names = await new AxeBuilder({ page })
-            .withRules(["label-content-name-mismatch"])
-            .analyze();
-          expect(names.violations).toEqual([]);
-        });
-      }
+test("axe: unchanged and changed online, changed offline, English", async ({
+  page,
+  context,
+}) => {
+  await fresh(page);
+  const check = async (what: string) => {
+    const { violations } = await new AxeBuilder({ page })
+      // One call: withTags and withRules would replace each other.
+      .options({
+        runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21aa"] },
+        rules: { "label-content-name-mismatch": { enabled: true } },
+      })
+      .analyze();
+    expect(violations, what).toEqual([]);
+  };
+  await check("unchanged");
+  await pickWithMouse(page, "Käsi");
+  await check("changed");
+  await context.setOffline(true);
+  await expect(status(page, AVATAR_UI.de.offline)).toBeVisible();
+  await check("changed, offline");
+  await context.setOffline(false);
+  await expect(status(page, AVATAR_UI.de.offline)).toHaveCount(0);
+  await chooseLanguage(page, "English");
+  await check("English");
 });

@@ -32,8 +32,7 @@ afterEach(() => {
 describe.each([502, 503, 504])("a change answered with HTTP %i", (status) => {
   function expectNoConnection(failure: { kind: string } | null): void {
     expect(writesBlocked.value).toBe(true);
-    // Either no page message at all or the "no connection" one, never a server error.
-    expect(failure?.kind ?? "offline").toBe("offline");
+    expect(failure).toEqual({ kind: "offline" });
   }
 
   async function loadedPantry() {

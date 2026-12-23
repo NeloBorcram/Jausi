@@ -6,3 +6,6 @@ app.jausi.at {
         header_up -X-Forwarded-Ssl
     }
 }
+
+# https://caddyserver.com/docs/caddyfile/directives/import
+import /etc/caddy/staging/*.caddy

@@ -16,15 +16,12 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.test.util.ReflectionTestUtils;
-import tools.jackson.databind.json.JsonMapper;
 
 /** Size and number of the entries kept by the login lock (ADR-0007). */
 @ApiTest
 class LoginEntryBoundsTest {
     /** Longest textual form of an IP address (IPv6 with an embedded IPv4 address). */
     private static final int MAX_ADDRESS_LENGTH = 45;
-
-    private static final JsonMapper JSON = JsonMapper.builder().build();
 
     @LocalServerPort int port;
     @Autowired LoginAttempts attempts;

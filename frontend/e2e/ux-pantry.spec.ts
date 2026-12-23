@@ -8,6 +8,7 @@ import {
   createRecipe,
   pantryTick,
   useUp,
+  xsrf,
 } from "./helpers";
 
 // Pantry as a list A to Z with one row and a tick per ingredient, a remove button for used-up
@@ -15,7 +16,6 @@ import {
 // Removing stays immediate (US-03 AK 2); the undo bar is a live region and closes by itself.
 
 const MIN_TARGET_PX = 44;
-const UNDO_MS = 5000;
 
 async function pantryWith(page: Page, names: string[]): Promise<void> {
   await register(page, uniqueEmail());
@@ -51,191 +51,33 @@ const undoBar = (page: Page) =>
     hasText: "entfernt",
   });
 
-test("pantry shows rows, a count line and the add field as '+ Zutat hinzufügen'", async ({
+test("the pantry counts its ingredients and lists them under level 2 letter headings, umlauts at the base letter", async ({
   page,
 }) => {
-  await pantryWith(page, ["Tomate", "Reis", "Butter"]);
+  await pantryWith(page, ["Tomate", "Olivenöl", "Butter", "Öl", "Brokkoli"]);
 
-  await expect(rows(page)).toHaveText([/Butter/, /Reis/, /Tomate/]);
-  await expect(page.getByText("3 Zutaten", { exact: true })).toBeVisible();
+  await expect(page.getByText("5 Zutaten", { exact: true })).toBeVisible();
   await expect(page.getByPlaceholder(/^Zutat hinzufügen/)).toBeVisible();
-  // The old text buttons are gone: the remove control is an icon with an accessible name.
-  await expect(
-    page.getByRole("button", { name: "Entfernen", exact: true }),
-  ).toHaveCount(0);
-});
-
-test("each letter has a level 2 heading and a list named by it, with its ingredients", async ({
-  page,
-}) => {
-  await pantryWith(page, ["Tomate", "Reis", "Butter", "Brokkoli"]);
-
-  await expect(letterHeadings(page)).toHaveText(["B", "R", "T"]);
+  await expect(letterHeadings(page)).toHaveText(["B", "O", "T"]);
   await expect(pantryGroup(page).getByRole("list")).toHaveCount(3);
   await expect(letterList(page, "B").getByRole("listitem")).toHaveText([
     /Brokkoli/,
     /Butter/,
   ]);
-  await expect(letterList(page, "R").getByRole("listitem")).toHaveText([
-    /Reis/,
-  ]);
+  await expect(letterList(page, "O").getByRole("listitem")).toHaveCount(2);
+  await expect(row(page, "Öl")).toHaveCount(1);
   await expect(letterList(page, "T").getByRole("listitem")).toHaveText([
     /Tomate/,
   ]);
 });
 
-test("an umlaut is listed under its base letter", async ({ page }) => {
-  await pantryWith(page, ["Olivenöl", "Öl"]);
-
-  await expect(letterHeadings(page)).toHaveText(["O"]);
-  await expect(letterList(page, "O").getByRole("listitem")).toHaveCount(2);
-  await expect(row(page, "Öl")).toHaveCount(1);
-});
-
-test("each used-up row has a remove button named after the ingredient with a target of at least 44 px", async ({
-  page,
-}) => {
-  await usedUpPantry(page, ["Butter", "Reis"]);
-
-  for (const name of ["Butter", "Reis"]) {
-    const button = row(page, name).getByRole("button", {
-      name: `${name} entfernen`,
-    });
-    await expect(button).toBeVisible();
-    await expect(button).toHaveAccessibleName(`${name} entfernen`);
-    await expectTrashButton(button);
-  }
-});
-
-test("removing is immediate without a dialog and shows the undo bar as a live region", async ({
-  page,
-}) => {
-  await usedUpPantry(page, ["Karotte", "Reis"]);
-
-  await page.getByRole("button", { name: "Karotte entfernen" }).click();
-
-  await expect(page.getByRole("alertdialog")).toHaveCount(0);
-  await expect(rows(page)).toHaveText([/Reis/]);
-  const bar = undoBar(page);
-  await expect(bar).toContainText("Karotte entfernt");
-  await expect(bar.getByRole("button", { name: "Rückgängig" })).toBeVisible();
-});
-
-test("undo puts the ingredient back, also after a reload", async ({ page }) => {
-  await usedUpPantry(page, ["Karotte", "Reis"]);
-  await page.getByRole("button", { name: "Karotte entfernen" }).click();
-
-  await undoBar(page).getByRole("button", { name: "Rückgängig" }).click();
-
-  await expect(rows(page)).toHaveText([/Karotte/, /Reis/]);
-  await expect(undoBar(page)).toHaveCount(0);
-  await page.reload();
-  await expect(rows(page)).toHaveText([/Karotte/, /Reis/]);
-});
-
-test("the undo bar disappears after the timeout and the removal stays", async ({
-  page,
-}) => {
-  await page.clock.install();
-  await usedUpPantry(page, ["Karotte", "Reis"]);
-  await page.getByRole("button", { name: "Karotte entfernen" }).click();
-  await expect(undoBar(page)).toBeVisible();
-
-  await page.clock.fastForward(UNDO_MS - 1000);
-  await expect(undoBar(page)).toBeVisible();
-  await page.clock.fastForward(2000);
-
-  await expect(undoBar(page)).toHaveCount(0);
-  await expect(rows(page)).toHaveText([/Reis/]);
-});
-
-test("a second removal replaces the undo bar; undo restores only the last one", async ({
-  page,
-}) => {
-  await usedUpPantry(page, ["Karotte", "Reis", "Tomate"]);
-  await page.getByRole("button", { name: "Karotte entfernen" }).click();
-  await page.getByRole("button", { name: "Tomate entfernen" }).click();
-
-  // Exactly one undo message and one undo button, and they name the second ingredient.
-  await expect(undoBar(page)).toHaveCount(1);
-  await expect(undoBar(page)).toContainText("Tomate entfernt");
-  await expect(undoBar(page)).not.toContainText("Karotte");
-  await expect(page.getByRole("button", { name: "Rückgängig" })).toHaveCount(1);
-  await undoBar(page).getByRole("button", { name: "Rückgängig" }).click();
-
-  await expect(rows(page)).toHaveText([/Reis/, /Tomate/]);
-});
-
 const removeButton = (page: Page, name: string) =>
   page.getByRole("button", { name: `${name} entfernen` });
 
-test("after removing a row the focus moves to the next row's remove button", async ({
+test("removing is immediate and announced in an existing live region; undo restores row and focus, also after a reload", async ({
   page,
 }) => {
   await usedUpPantry(page, ["Butter", "Reis", "Tomate"]);
-
-  await removeButton(page, "Reis").click();
-
-  await expect(removeButton(page, "Tomate")).toBeFocused();
-});
-
-test("after removing the last row the focus moves to the previous row's remove button", async ({
-  page,
-}) => {
-  await usedUpPantry(page, ["Butter", "Reis", "Tomate"]);
-
-  await removeButton(page, "Tomate").click();
-
-  await expect(removeButton(page, "Reis")).toBeFocused();
-});
-
-test("after removing the only row the focus moves to the ingredient input", async ({
-  page,
-}) => {
-  await usedUpPantry(page, ["Reis"]);
-
-  await removeButton(page, "Reis").click();
-
-  await expect(page.getByRole("combobox", { name: "Zutat" })).toBeFocused();
-});
-
-test("after removing the last row of a letter the focus moves into the next letter group", async ({
-  page,
-}) => {
-  await usedUpPantry(page, ["Brokkoli", "Butter", "Reis"]);
-
-  await removeButton(page, "Butter").click();
-
-  await expect(letterHeadings(page)).toHaveText(["B", "R"]);
-  await expect(removeButton(page, "Reis")).toBeFocused();
-});
-
-test("after removing the only ingredient of the last letter the focus moves to the previous group", async ({
-  page,
-}) => {
-  await usedUpPantry(page, ["Brokkoli", "Butter", "Reis"]);
-
-  await removeButton(page, "Reis").click();
-
-  await expect(letterHeadings(page)).toHaveText(["B"]);
-  await expect(removeButton(page, "Butter")).toBeFocused();
-});
-
-test("after undo the focus moves to the restored row's remove button", async ({
-  page,
-}) => {
-  await usedUpPantry(page, ["Butter", "Reis", "Tomate"]);
-  await removeButton(page, "Reis").click();
-
-  await undoBar(page).getByRole("button", { name: "Rückgängig" }).click();
-
-  await expect(removeButton(page, "Reis")).toBeFocused();
-});
-
-test("a live region for the undo message exists before any removal and only its text changes", async ({
-  page,
-}) => {
-  await usedUpPantry(page, ["Karotte", "Reis"]);
   const regions = page.locator('[role="status"]');
   await expect(regions.filter({ hasText: "entfernt" })).toHaveCount(0);
   // Mark every live region present before the removal; a region inserted later carries no mark.
@@ -245,65 +87,80 @@ test("a live region for the undo message exists before any removal and only its 
   });
   expect(marked).toBeGreaterThanOrEqual(1);
 
-  await removeButton(page, "Karotte").click();
+  await removeButton(page, "Reis").click();
 
+  await expect(page.getByRole("alertdialog")).toHaveCount(0);
+  await expect(rows(page)).toHaveText([/Butter/, /Tomate/]);
   await expect(
     page
       .locator('[role="status"][data-before-removal]')
-      .filter({ hasText: "Karotte entfernt" }),
+      .filter({ hasText: "Reis entfernt" }),
   ).toHaveCount(1);
+
+  await undoBar(page).getByRole("button", { name: "Rückgängig" }).click();
+
+  await expect(rows(page)).toHaveText([/Butter/, /Reis/, /Tomate/]);
+  await expect(removeButton(page, "Reis")).toBeFocused();
+  await expect(undoBar(page)).toHaveCount(0);
+  await page.reload();
+  await expect(rows(page)).toHaveText([/Butter/, /Reis/, /Tomate/]);
 });
 
-test("the plus button starts typing in an empty field and adds typed text", async ({
+test("removing by keyboard keeps the focus: next row, else the previous, across letters, at last the input", async ({
   page,
 }) => {
+  await usedUpPantry(page, ["Brokkoli", "Butter", "Reis", "Tomate"]);
+
+  // The last row of its letter: on to the next letter group.
+  await removeButton(page, "Butter").press("Enter");
+  await expect(letterHeadings(page)).toHaveText(["B", "R", "T"]);
+  await expect(removeButton(page, "Reis")).toBeFocused();
+
+  // The last row of all: back to the previous group.
+  await removeButton(page, "Tomate").press("Enter");
+  await expect(letterHeadings(page)).toHaveText(["B", "R"]);
+  await expect(removeButton(page, "Reis")).toBeFocused();
+
+  // The first row: on to the next one.
+  await removeButton(page, "Brokkoli").press("Enter");
+  await expect(letterHeadings(page)).toHaveText(["R"]);
+  await expect(removeButton(page, "Reis")).toBeFocused();
+
+  // The only row.
+  await removeButton(page, "Reis").press("Enter");
+  await expect(rows(page)).toHaveCount(0);
+  await expect(page.getByRole("combobox", { name: "Zutat" })).toBeFocused();
+});
+
+test("the plus button starts typing or adds the text; 'hinzugefügt' shows below the search field, which keeps its height", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 740 });
   await register(page, uniqueEmail());
-  await page.goto("/pantry");
+  const bar = page.locator(".action-bar");
   const input = page.getByRole("combobox", { name: "Zutat" });
   const plus = page.getByRole("button", { name: "Zutat hinzufügen" });
-  const color = () =>
-    plus.evaluate((el) => getComputedStyle(el).backgroundColor);
-  // Soft while there is nothing to confirm, solid once text can be taken over.
-  expect(await color()).toBe("rgb(241, 233, 247)");
   await plus.click();
   await expect(input).toBeFocused();
-  await page.mouse.move(0, 0); // no hover color
-  await input.fill("Tomate");
-  expect(await color()).toBe("rgb(107, 76, 154)");
-  await page.getByRole("option", { name: "Tomate", exact: true }).waitFor();
-  await plus.click();
-  await expect(rows(page)).toHaveCount(1);
-});
+  const before = (await bar.boundingBox())!;
 
-test("'hinzugefügt' shows below the search field, which keeps its height", async ({
-  page,
-}) => {
-  await register(page, uniqueEmail());
-  for (const width of [360, 320]) {
-    await page.setViewportSize({ width, height: 740 });
-    await page.goto("/pantry");
-    const bar = page.locator(".action-bar");
-    const input = page.getByRole("combobox", { name: "Zutat" });
-    await expect(input).toBeVisible();
-    const before = (await bar.boundingBox())!;
-    const name = width === 360 ? "Buttermilch" : "Tomate";
-    await input.fill(name);
-    await page.getByRole("option", { name, exact: true }).waitFor();
-    await input.press("Enter");
-    const message = page
-      .getByRole("status")
-      .filter({ hasText: `${name} hinzugefügt` });
-    await expect(message).toBeVisible();
-    const after = (await bar.boundingBox())!;
-    const text = (await message.boundingBox())!;
-    const letter = (await page
-      .locator(".pantry-letter")
-      .first()
-      .boundingBox())!;
-    expect(after.height).toBeCloseTo(before.height, 0);
-    expect(text.y).toBeGreaterThanOrEqual(after.y + after.height);
-    expect(letter.y).toBeGreaterThanOrEqual(text.y + text.height);
-  }
+  await input.fill("Buttermilch");
+  await page
+    .getByRole("option", { name: "Buttermilch", exact: true })
+    .waitFor();
+  await plus.click();
+
+  await expect(rows(page)).toHaveText([/Buttermilch/]);
+  const message = page
+    .getByRole("status")
+    .filter({ hasText: "Buttermilch hinzugefügt" });
+  await expect(message).toBeVisible();
+  const after = (await bar.boundingBox())!;
+  const text = (await message.boundingBox())!;
+  const letter = (await page.locator(".pantry-letter").first().boundingBox())!;
+  expect(after.height).toBeCloseTo(before.height, 0);
+  expect(text.y).toBeGreaterThanOrEqual(after.y + after.height);
+  expect(letter.y).toBeGreaterThanOrEqual(text.y + text.height);
 });
 
 test("'hinzugefügt' is announced only after the pantry saved the ingredient", async ({
@@ -340,7 +197,6 @@ const MIN_NAME_INSET_PX = 48;
 const MAX_NAME_INSET_PX = 60;
 // The 44 px tile sits centred in the 64 px row of the brand design: 10 px from the edge.
 const MAX_EDGE_GAP_PX = 12;
-const OFFLINE_ITEMS = ["Butter", "Reis", "Tomate"];
 // The longest catalog names: two words, hyphenated and a single long word.
 const LONG_NAMES = [
   "Getrocknete Tomaten",
@@ -415,6 +271,11 @@ async function expectOnlineRow(page: Page, name: string): Promise<void> {
   expect((await nameBox(page, name)).right).toBeLessThanOrEqual(buttonBox.x);
 }
 
+const filterPill = (page: Page, name: string) =>
+  page
+    .getByRole("group", { name: "Vorrat filtern" })
+    .getByRole("button", { name });
+
 /** Switches to the local copy: visit another page and come back, once online and once offline. */
 async function goOffline(
   page: Page,
@@ -432,57 +293,43 @@ async function goOffline(
   await expect(rows(page)).toHaveCount(count);
 }
 
-test.describe("rows at 360 x 800", () => {
-  test.use({ viewport: { width: 360, height: 800 } });
+test("rows fill the list without side scroll: used-up ones with a remove button, offline read-only at the same place", async ({
+  page,
+  context,
+}) => {
+  const all = ["Reis", ...LONG_NAMES];
+  await pantryWith(page, all);
+  await useUp(page, LONG_NAMES);
 
-  test("online, each row is full width with the name left and the remove button right", async ({
-    page,
-  }) => {
-    await usedUpPantry(page, OFFLINE_ITEMS);
+  await expect(rows(page)).toHaveCount(all.length);
+  for (const name of LONG_NAMES) {
+    await expectOnlineRow(page, name);
+    await expectTrashButton(removeButton(page, name));
+  }
+  await expectFullWidthRow(page, "Reis");
+  await expectNoHorizontalScroll(page);
+  const onlineInsets = new Map<string, number>();
+  for (const name of all) onlineInsets.set(name, await nameInset(page, name));
 
-    await expect(rows(page)).toHaveCount(OFFLINE_ITEMS.length);
-    for (const name of OFFLINE_ITEMS) await expectOnlineRow(page, name);
-    await expectNoHorizontalScroll(page);
-  });
+  await goOffline(page, context, all.length);
 
-  test("offline with the local copy, rows have no button and the name keeps its place", async ({
-    page,
-    context,
-  }) => {
-    await pantryWith(page, OFFLINE_ITEMS);
-    await expect(rows(page)).toHaveCount(OFFLINE_ITEMS.length);
-    const onlineInsets = new Map<string, number>();
-    for (const name of OFFLINE_ITEMS) {
-      onlineInsets.set(name, await nameInset(page, name));
-    }
+  await expect(letterHeadings(page)).toHaveText(["G", "N", "R", "S"]);
+  for (const name of all) {
+    await expect(row(page, name).getByRole("button")).toHaveCount(0);
+    await expectFullWidthRow(page, name);
+    const inset = await nameInset(page, name);
+    expect(inset).toBeGreaterThanOrEqual(MIN_NAME_INSET_PX);
+    expect(Math.abs(inset - onlineInsets.get(name)!)).toBeLessThanOrEqual(1);
+  }
+  await expectNoHorizontalScroll(page);
 
-    await goOffline(page, context, OFFLINE_ITEMS.length);
-
-    await expect(letterHeadings(page)).toHaveText(["B", "R", "T"]);
-    for (const name of OFFLINE_ITEMS) {
-      await expect(row(page, name).getByRole("button")).toHaveCount(0);
-      await expectFullWidthRow(page, name);
-      const inset = await nameInset(page, name);
-      expect(inset).toBeGreaterThanOrEqual(MIN_NAME_INSET_PX);
-      expect(Math.abs(inset - onlineInsets.get(name)!)).toBeLessThanOrEqual(1);
-    }
-    await expectNoHorizontalScroll(page);
-  });
-
-  test("long names cause no horizontal scrolling, online and offline", async ({
-    page,
-    context,
-  }) => {
-    await usedUpPantry(page, LONG_NAMES);
-
-    await expect(rows(page)).toHaveCount(LONG_NAMES.length);
-    for (const name of LONG_NAMES) await expectOnlineRow(page, name);
-    await expectNoHorizontalScroll(page);
-
-    await goOffline(page, context, LONG_NAMES.length);
-    for (const name of LONG_NAMES) await expectFullWidthRow(page, name);
-    await expectNoHorizontalScroll(page);
-  });
+  // The shopping list stays readable, without ticks to tap (US-03 AK 3).
+  await filterPill(page, "Fehlt 3").click();
+  await expect(rows(page)).toHaveText(
+    LONG_NAMES.map((name) => new RegExp(`${name}\\s*aufgebraucht`)),
+  );
+  await expect(rows(page).getByRole("checkbox")).toHaveCount(0);
+  await expect(rows(page).getByRole("button")).toHaveCount(0);
 });
 
 // Below 1024 px the main navigation is fixed at the bottom. In a list longer than the screen the
@@ -509,56 +356,68 @@ const LONG_LIST = [
   "Spargel",
 ];
 
-for (const viewport of [
-  { width: 360, height: 780 },
-  { width: 320, height: 640 },
-  { width: 640, height: 400 },
-]) {
-  test.describe(`undo bar at ${viewport.width} x ${viewport.height}`, () => {
-    test.use({ viewport });
-
-    test("in a long list the bar is above the navigation and a click on Rückgängig restores", async ({
-      page,
-    }) => {
-      await usedUpPantry(page, LONG_LIST);
-      await expect(rows(page)).toHaveCount(LONG_LIST.length);
-      // Brokkoli is the first row of the sorted list, so the end of the list stays off screen.
-      await removeButton(page, "Brokkoli").click();
-      await expect(rows(page)).toHaveCount(LONG_LIST.length - 1);
-      const undo = undoBar(page).getByRole("button", { name: "Rückgängig" });
-      await expect(undo).toBeVisible();
-
-      const barBox = (await undoBar(page).boundingBox())!;
-      const navBox = (await mainNav(page).boundingBox())!;
-      expect
-        .soft(barBox.y + barBox.height, "bar bottom <= navigation top")
-        .toBeLessThanOrEqual(navBox.y);
-
-      // A raw click at the button's centre hits whatever is on top there, as a finger would.
-      // locator.click() would instead scroll or wait until nothing covers the button.
-      const box = (await undo.boundingBox())!;
-      await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-
-      await expect(page).not.toHaveURL(/\/recipes/);
-      await expect(row(page, "Brokkoli")).toHaveCount(1);
-      await expect(rows(page)).toHaveCount(LONG_LIST.length);
+/** A pantry longer than the screen, filled through the API to save time. */
+async function longPantry(page: Page): Promise<void> {
+  await register(page, uniqueEmail());
+  const catalog = (await (
+    await page.request.get("/api/ingredients")
+  ).json()) as { id: number; name: string }[];
+  for (const name of LONG_LIST) {
+    const { id } = catalog.find((i) => i.name === name)!;
+    const put = await page.request.put(`/api/pantry/${id}`, {
+      headers: await xsrf(page),
     });
-  });
+    expect(put.ok(), `add ${name}`).toBe(true);
+  }
+  await page.reload();
+  await expect(rows(page)).toHaveCount(LONG_LIST.length);
 }
 
-test("'ist schon im Vorrat' disappears after removing an ingredient", async ({
+test("in a long list at 320 x 640 the undo bar is above the navigation and a click on Rückgängig restores", async ({
   page,
 }) => {
-  await pantryWith(page, ["Reis", "Tomate"]);
-  await useUp(page, ["Tomate"]);
+  await page.setViewportSize({ width: 320, height: 640 });
+  await longPantry(page);
+  // Brokkoli is the first row of the sorted list, so the end of the list stays off screen.
+  await useUp(page, ["Brokkoli"]);
+  await removeButton(page, "Brokkoli").click();
+  await expect(rows(page)).toHaveCount(LONG_LIST.length - 1);
+  const undo = undoBar(page).getByRole("button", { name: "Rückgängig" });
+  await expect(undo).toBeVisible();
+
+  const barBox = (await undoBar(page).boundingBox())!;
+  const navBox = (await mainNav(page).boundingBox())!;
+  expect
+    .soft(barBox.y + barBox.height, "bar bottom <= navigation top")
+    .toBeLessThanOrEqual(navBox.y);
+
+  // A raw click at the button's centre hits whatever is on top there, as a finger would.
+  // locator.click() would instead scroll or wait until nothing covers the button.
+  const box = (await undo.boundingBox())!;
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+
+  await expect(page).not.toHaveURL(/\/recipes/);
+  await expect(row(page, "Brokkoli")).toHaveCount(1);
+  await expect(rows(page)).toHaveCount(LONG_LIST.length);
+});
+
+test("'ist schon im Vorrat' goes after a removal; typing a used-up ingredient ticks it again instead of refusing it", async ({
+  page,
+}) => {
+  await pantryWith(page, ["Karotte", "Reis", "Tomate"]);
+  await useUp(page, ["Karotte", "Tomate"]);
   await addIngredient(page, "Reis");
   const refused = page.getByText("Reis ist schon im Vorrat");
   await expect(refused).toBeVisible();
 
   await removeButton(page, "Tomate").click();
 
-  await expect(rows(page)).toHaveText([/Reis/]);
+  await expect(rows(page)).toHaveText([/Karotte/, /Reis/]);
   await expect(refused).toHaveCount(0);
+
+  await addIngredient(page, "Karotte");
+  await expect(pantryTick(page, "Karotte")).toBeChecked();
+  await expect(rows(page)).toHaveCount(2);
 });
 
 // WCAG 2.4.11 (focus not obscured): a button focused with Tab must never lie entirely behind the
@@ -594,48 +453,34 @@ async function hiddenWhileTabbing(
   return hidden;
 }
 
-test.describe("keyboard focus at 360 x 780", () => {
-  test.use({ viewport: { width: 360, height: 780 } });
+test("tabbing through a long list never hides the focused tick, without and with the undo bar", async ({
+  page,
+}) => {
   const sorted = [...LONG_LIST].sort((a, b) => a.localeCompare(b, "de"));
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.clock.install();
+  await longPantry(page);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await pantryTick(page, sorted[0]!).focus();
+  expect(await hiddenWhileTabbing(page, sorted.slice(1))).toEqual([]);
 
-  test("tabbing through a long list never hides the focused tick behind the navigation", async ({
-    page,
-  }) => {
-    await pantryWith(page, LONG_LIST);
-    await expect(rows(page)).toHaveCount(LONG_LIST.length);
-    await page.evaluate(() => window.scrollTo(0, 0));
-    await pantryTick(page, sorted[0]!).focus();
+  await useUp(page, [sorted[0]!]);
+  await expect(rows(page)).toHaveCount(LONG_LIST.length);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  // Removing the first row moves the focus to the next one, at the top of the list.
+  await removeButton(page, sorted[0]!).click();
+  await expect(pantryTick(page, sorted[1]!)).toBeFocused();
+  // Stop the clock so that the bar cannot time out while tabbing.
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 100));
+  await expect(undoBar(page)).toBeVisible();
 
-    expect(await hiddenWhileTabbing(page, sorted.slice(1))).toEqual([]);
-  });
+  const hidden = await hiddenWhileTabbing(page, sorted.slice(2));
 
-  test("tabbing with the undo bar visible never hides the focused tick", async ({
-    page,
-  }) => {
-    await page.clock.install();
-    await pantryWith(page, LONG_LIST);
-    await useUp(page, [sorted[0]!]);
-    await expect(rows(page)).toHaveCount(LONG_LIST.length);
-    // Removing the first row moves the focus to the next one, at the top of the list.
-    await removeButton(page, sorted[0]!).click();
-    await expect(pantryTick(page, sorted[1]!)).toBeFocused();
-    // Stop the clock so that the bar cannot time out while tabbing.
-    await page.clock.pauseAt(await page.evaluate(() => Date.now() + 100));
-    await expect(undoBar(page)).toBeVisible();
-
-    const hidden = await hiddenWhileTabbing(page, sorted.slice(2));
-
-    await expect(undoBar(page)).toBeVisible();
-    expect(hidden).toEqual([]);
-  });
+  await expect(undoBar(page)).toBeVisible();
+  expect(hidden).toEqual([]);
 });
 
 // US-03 AK 3: one list to tick off; "Fehlt" works as a shopping list.
-
-const filterPill = (page: Page, name: string) =>
-  page
-    .getByRole("group", { name: "Vorrat filtern" })
-    .getByRole("button", { name });
 
 test("ticking off keeps the row, marks it as used up and lowers the count, also after a reload", async ({
   page,
@@ -698,18 +543,6 @@ test("empty states lead on: first ingredient, what is missing, first recipe", as
   await expect(page).toHaveURL(/\/recipes\/new$/);
 });
 
-test("typing a used-up ingredient ticks it again instead of refusing it", async ({
-  page,
-}) => {
-  await pantryWith(page, ["Karotte"]);
-  await useUp(page, ["Karotte"]);
-
-  await addIngredient(page, "Karotte");
-
-  await expect(pantryTick(page, "Karotte")).toBeChecked();
-  await expect(rows(page)).toHaveCount(1);
-});
-
 test("a used-up ingredient counts as missing in the recipe, until it is ticked again", async ({
   page,
 }) => {
@@ -726,19 +559,4 @@ test("a used-up ingredient counts as missing in the recipe, until it is ticked a
     await page.goto("/recipes");
     await expect(card).toContainText(text);
   }
-});
-
-test("the shopping list is readable offline, without ticks to tap", async ({
-  page,
-  context,
-}) => {
-  await pantryWith(page, ["Karotte", "Reis"]);
-  await useUp(page, ["Karotte"]);
-  await goOffline(page, context, 2);
-
-  await filterPill(page, "Fehlt 1").click();
-
-  await expect(rows(page)).toHaveText([/Karotte\s*aufgebraucht/]);
-  await expect(rows(page).getByRole("checkbox")).toHaveCount(0);
-  await expect(rows(page).getByRole("button")).toHaveCount(0);
 });

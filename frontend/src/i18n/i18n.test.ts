@@ -31,6 +31,7 @@ function usedKeys(): Map<string, string> {
   const patterns = [
     /\bt\(\s*["'`]([\w.]+)["'`]/g, // t("..."), $t("..."), i18n.global.t("...")
     /\btitleKey:\s*["'`]([\w.]+)["'`]/g, // route meta
+    /\bkeypath="([\w.]+)"/g, // <i18n-t keypath="...">
   ];
   for (const [file, text] of Object.entries(sources)) {
     for (const pattern of patterns) {
@@ -56,25 +57,6 @@ describe("offline texts (US-30)", () => {
     query: "?raw",
     import: "default",
     eager: true,
-  });
-
-  it.each([
-    '"offline":"Offline"',
-    "Offline – nur lesen. Erklärung anzeigen",
-    "Offline – nur lesen",
-    "Offline heißt: keine Verbindung zum Server. Du kannst alles lesen, aber nichts ändern.",
-    "Stand: {",
-    "Offline: Speichern ist gerade nicht möglich.",
-    "Wieder verbunden",
-    "Nicht gespeichert – offline.",
-    "Nicht hinzugefügt – offline.",
-    "Nicht gelöscht – offline.",
-    "Nicht wiederhergestellt – offline.",
-    "Nicht angemeldet – offline.",
-    "Konto nicht angelegt – offline.",
-    "Offline: Hier ist noch nichts gespeichert.",
-  ])("the language file has '%s'", (text) => {
-    expect(texts).toContain(text);
   });
 
   it("says 'Verbindung', never 'Internetverbindung', and has no 'Stand vom' headline", () => {

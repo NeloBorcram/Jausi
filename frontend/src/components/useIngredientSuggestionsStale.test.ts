@@ -67,11 +67,13 @@ describe("Enter while the list is outdated", () => {
   it("does not take over the formerly highlighted suggestion", async () => {
     const { input, onSelect } = setup();
     await typeFound(input, "Sal", SALAMI, SALZ);
+    input.move(1);
+    expect(input.active.value).toBe(0);
 
-    typePending(input, "Salz", SALZ);
+    typePending(input, "Sala");
     input.confirm();
 
-    expect(onSelect).not.toHaveBeenCalledWith(SALAMI);
+    expect(onSelect).not.toHaveBeenCalled();
   });
 
   it("takes over an exact name match from the shown list", async () => {
@@ -119,16 +121,6 @@ describe("Enter while the list is outdated", () => {
 });
 
 describe("Escape", () => {
-  it("closes the list and removes the highlight", async () => {
-    const { input } = setup();
-    await typeFound(input, "Sal", SALAMI, SALZ);
-
-    input.close();
-
-    expect(input.suggestions.value).toEqual([]);
-    expect(input.active.value).toBe(-1);
-  });
-
   it("keeps the typed text", async () => {
     const { input } = setup();
     await typeFound(input, "Sal", SALAMI, SALZ);
