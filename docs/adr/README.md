@@ -21,5 +21,6 @@ Ein ADR hält eine folgenreiche Entscheidung, ihre Alternativen und ihre Begrün
 | [0011](0011-kompatibilitaet-und-schema-versionierung.md) | Kompatible Releases und Schema-Versionierung | Vorgeschlagen |
 | [0012](0012-legacy-email-reservierung.md) | Alte E-Mail-Adressen bei Kontomigration reservieren | Vorgeschlagen |
 | [0013](0013-privilegierte-identitaet.md) | Privilegierter Zugriff und Notfallzugang | Vorgeschlagen |
+| [0014](0014-admin-audit.md) | Audit für Verwaltungsaktionen | Vorgeschlagen |
 
 Die Entscheidungen dazu stehen in [teamfragen.md](../team/teamfragen.md#entschieden) (T1 bis T9).
