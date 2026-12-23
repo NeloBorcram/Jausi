@@ -31,12 +31,12 @@ PRs bleiben klein (Richtwert unter 400 geänderte Zeilen) und leben Stunden bis 
 
 ## Prüfungen in der CI
 
-- **Repository checks** ([ci.yml](../../.github/workflows/ci.yml)): Dokumentation mit [`scripts/check-docs.py`](../../scripts/check-docs.py), API-Vertrag mit Redocly, Formatfehler und Konfliktmarker.
-- **App CI** ([app-ci.yml](../../.github/workflows/app-ci.yml)): Formatierung, Tests und Build. Bei Pull Requests laufen die Prüfungen der geänderten App-Teile. Auf main laufen alle Prüfungen inklusive Browser-Tests.
+- **Repository Checks** ([ci.yml](../../.github/workflows/ci.yml)): Dokumentation mit [`scripts/check-docs.py`](../../scripts/check-docs.py), API-Vertrag mit Redocly, Formatfehler und Konfliktmarker.
+- **App CI & Staging Deployment** ([app-ci.yml](../../.github/workflows/app-ci.yml)): Formatierung, Tests und Build. Bei Pull Requests laufen die Prüfungen der geänderten App-Teile. Auf main laufen alle Prüfungen inklusive Browser-Tests.
 
 ### Release-Test
 
-Nach Review und Merge auf main läuft der vollständige Release-Test automatisch: Er baut das JAR einmal und prüft genau dieses JAR im Browser. Nach Einrichtung von [Staging und Release-Promotion](staging-release.md) folgt die Staging-Auslieferung. Produktion wartet auf manuelle Promotion derselben Revision. Der vollständige Test lässt sich weiterhin von Hand starten.
+Nach Review und Merge auf main läuft der vollständige Release-Test automatisch: Er baut das JAR einmal und prüft genau dieses JAR im Browser. Danach folgt die [Staging-Auslieferung](staging-release.md). **Production - Promote / Rollback** ([netcup-deploy.yml](../../.github/workflows/netcup-deploy.yml)) übernimmt die geprüfte Revision nur auf manuellen Auftrag. Der vollständige Test samt Staging-Deployment lässt sich auch von Hand starten. **Azure Release (Legacy)** bleibt vorbereitet, ist aber bei aktivem netcup-Staging gesperrt.
 
 ## Schutz für main aktivieren
 

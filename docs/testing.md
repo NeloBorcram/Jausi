@@ -45,7 +45,7 @@ E2E: die App mit Datenbank starten ([implementation.md](implementation.md#datenb
 
 ## Qualitäts-Gates in der CI
 
-Workflow [app-ci.yml](../.github/workflows/app-ci.yml), bei Pull Requests und auf `main` nur für den geänderten Teil. E2E laufen im Release-Test per Knopfdruck.
+Workflow [App CI & Staging Deployment](../.github/workflows/app-ci.yml): bei Pull Requests nur betroffene App-Teile. Auf `main` und bei manuellem Release-Test laufen alle Prüfungen inklusive E2E; geprüft wird das auslieferbare JAR.
 
 | Gate | Wo | Schwelle | Status |
 | --- | --- | --- | --- |

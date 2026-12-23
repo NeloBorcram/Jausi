@@ -1,4 +1,4 @@
-name: App CI
+name: App CI & Staging Deployment
 # PRs: changed-part tests. Main and manual runs: full release tests, then optional staging.
 on:
   pull_request:
@@ -6,7 +6,7 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
-run-name: ${{ github.event_name == 'workflow_dispatch' && 'Release test' || '' }}
+run-name: ${{ github.event_name == 'workflow_dispatch' && 'Manual release test & staging' || '' }}
 permissions:
   contents: read
 concurrency:
