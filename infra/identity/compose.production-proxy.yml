@@ -1,0 +1,11 @@
+# Opt-in overlay over the existing netcup and staging-proxy Compose files.
+# Never loaded automatically. Caddy alone joins the production Identity edge.
+services:
+  caddy:
+    networks: [frontend, staging-edge, production-identity-edge]
+    volumes:
+      - /opt/jausi-production-identity/auth-production.caddy:/etc/caddy/staging/auth-production.caddy:ro
+networks:
+  production-identity-edge:
+    external: true
+    name: jausi-production-edge
