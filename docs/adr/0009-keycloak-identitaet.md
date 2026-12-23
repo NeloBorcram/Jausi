@@ -44,22 +44,33 @@ Manuel beauftragt eine direkte, zunächst opt-in Implementierung von Keycloak oh
 
 ## Produktionsvorbereitung (Vorschlag)
 
-Diese Prüfliste bereitet den Wechsel vor; sie ist keine Freigabe zur Installation oder Umschaltung. Die lokale Anmeldung bleibt bis zur Teamfreigabe aktiv.
+Keine Installations- oder Umschaltfreigabe. Die lokale Anmeldung bleibt aktiv.
 
-- **Kapazität:** Auf dem VPS `free -h`, `df -h /` und `sudo docker stats --no-stream` ausführen. Für einen zweiten Identity-Stack zunächst mindestens 1,8 GiB verfügbaren RAM und 3 GiB freien Speicher als Startgrenze nachweisen. Laufende Datenbanken und zusätzliche Sicherungen bei der Speicherplanung berücksichtigen. Der bestehende VPS hat 4 GB RAM; eine Lastmessung ist Pflicht, bei Ressourcenmangel zuerst aufrüsten.
-- **Trennung:** Eigene Compose-Instanz mit eigenem Realm, eigener Identity-Datenbank, Volume, Netzwerk, Admin- und Client-Secrets vorsehen. Keine Staging-Benutzer übernehmen. Nur Caddy ist öffentlich; Admin- und Master-Realm-Routen bleiben gesperrt.
-- **DNS und TLS:** `auth.jausi.at` auf die VPS-Adresse prüfen; `auth-staging.jausi.at` bleibt unverändert. HTTPS und den Issuer `https://auth.jausi.at/realms/jausi` nach separater Freigabe prüfen. Die App verwendet ausschließlich `https://app.jausi.at/login/oauth2/code/keycloak` als produktive Callback-Adresse.
-- **Zugangsdaten:** Eigener Brevo-SMTP-Key (Port 2525, STARTTLS) und eigener Google-OAuth-Client mit Callback `https://auth.jausi.at/realms/jausi/broker/google/endpoint`. Geheimnisse im Passwortmanager und in privaten root-Dateien auf dem VPS halten, nicht in Git oder Staging wiederverwenden.
-- **Sicherung:** Fachliche und Identity-Datenbanken getrennt sichern, verschlüsselt außerhalb des VPS aufbewahren und gemeinsam konsistent in isolierter Umgebung zurücksichern. Rückweg ohne Verlust neu verknüpfter Konten nachweisen.
-- **Cutover:** [Abnahmeliste](../team/identity.md#abnahme-vor-produktivbetrieb) und offene Grenzen abarbeiten. Kontolöschung, globale Sitzungswiderrufe, E-Mail-Wechsel und Migration müssen funktionieren. Erst nach Freigabe `SPRING_PROFILES_ACTIVE=identity` und die produktiven OIDC-Werte in `app.env` setzen. Feature Flags ändern keine Kontobindung und ersetzen keinen Rückweg.
+- **Kapazität:** Mindestens 1,8 GiB verfügbarer RAM und 3 GiB freier Speicher vor Start des zweiten Identity-Stacks. Lastmessung ist Pflicht; bei Ressourcenmangel zuerst aufrüsten.
+- **Trennung:** Eigener Compose-Stack, Realm, Identity-Datenbank, Volume, Netzwerk, Admin- und Client-Secrets. Keine Staging-Benutzer übernehmen. Admin- und Master-Realm bleiben privat.
+- **DNS/TLS:** `auth.jausi.at` auf VPS-Adresse; Issuer `https://auth.jausi.at/realms/jausi`; App-Callback ausschließlich `https://app.jausi.at/login/oauth2/code/keycloak`.
+- **Secrets:** Eigener Brevo-SMTP-Key (Port 2525, STARTTLS) und Google-OAuth-Client (Callback `https://auth.jausi.at/realms/jausi/broker/google/endpoint`). Niemals in Git oder Staging wiederverwenden.
+- **Sicherung:** Datenbanken separat sichern, verschlüsselt extern aufbewahren und gemeinsam konsistent isoliert zurücksichern. Rückweg ohne Verlust verknüpfter Konten nachweisen.
+- **Cutover:** [Abnahmeliste](../team/identity.md#abnahme-vor-produktivbetrieb) und offene Grenzen abarbeiten. Nach Freigabe `SPRING_PROFILES_ACTIVE=identity` und produktive OIDC-Werte in `app.env` setzen.
 
-Die vorbereiteten Produktionsdateien liegen unter `infra/identity/`. Nach Review eine eigene root-Datei `/opt/jausi-production-identity/.env` mit Modus 600 aus `production.env.example` erstellen. `bootstrap-production.sh --prepare-only` prüft getrennte Zugangsdaten und installiert ausschließlich Konfigurationsdateien. Es startet keine Container und ändert weder Caddy noch die App.
-
-Für eine spätere Freigabe den getrennten Edge `jausi-production-edge` und den Identity-Stack bereitstellen. Die zusätzliche Caddy-Compose-Datei muss mit der bestehenden Staging-Proxy-Datei geladen werden. Caddy kann dafür eine Neuerstellung benötigen; ein eigenes Wartungsfenster und Rückrollverfahren vorab festlegen. Google bleibt beim Realm-Import entfernt und wird separat mit produktiven Zugangsdaten eingerichtet.
+Nach Review eine root-Datei `/opt/jausi-production-identity/.env` (600) aus `production.env.example` erstellen. `bootstrap-production.sh --prepare-only` installiert nur geprüfte Konfigurationsdateien; keine Containeränderungen. Separaten Edge `jausi-production-edge` und Stack nach Freigabe bereitstellen. Google bleibt beim Realm-Import entfernt und wird separat deaktiviert vorbereitet.
 
 `sudo python3 infra/identity/check-production-proxy.py check-enable` prüft unter Release-Lock die installierten Dateien, Caddy und beide Compose-Modelle ohne Änderungen oder Geheimnisausgabe. `check-disable` prüft die Gegenrichtung. Kein Ersatz für die Abnahme.
 
-Bei Freigabe muss `/opt/jausi-netcup/.env` dauerhaft `COMPOSE_FILE=compose.yml:compose.staging-proxy.yml:/opt/jausi-production-identity/compose.production-proxy.yml` enthalten. Vorher private Sicherung und atomare Änderung/Rückweg prüfen. Nur Caddy neu erstellen; beide App-Health-Checks, Staging-Zugangsschutz sowie Admin-/Master-Sperren prüfen. Registrierung (Realm-Vorlage erlaubt diese) und Google bis Cutover sperren. Staging-Bootstrap lehnt das zusätzliche Overlay derzeit sicher ab.
+## Getrenntes Proxy-Wartungsfenster (vor App-Cutover)
+
+Nach Teamfreigabe, getesteten Sicherungen und Lastmessung die private Admin-CLI im Produktions-Keycloak authentifizieren. Registrierung dort abschalten; Google deaktiviert lassen. Den App-OIDC-Client, Redirect, PKCE und Google-Konfiguration prüfen. Keine Admin-Änderung außerhalb des Release-Locks.
+
+```bash
+sudo python3 infra/identity/check-production-proxy.py check-enable
+sudo python3 infra/identity/transition-production-proxy.py enable --approved-proxy-window
+```
+
+Der zweite Befehl verlangt unveränderte Legacy-App-Konfiguration und eine interaktive Bestätigung. Er prüft Caddy-Routen exakt, sichert die private Compose-Auswahl und ändert ausschließlich Caddy unter beiden Deployment-Locks. Bei Fehlern stellt er die vorherige Auswahl wieder her. Den ausgegebenen Sicherungspfad bei Unterbrechung für die manuelle Rückkehr bereithalten. Kein Wiederherstellen ohne Abnahme.
+
+Extern TLS, Issuer, Staging-Zugangsschutz sowie Admin-/Master-Sperren prüfen. Google-Callbacks zunächst nur in Staging testen. Den Rückweg mit `disable --approved-proxy-window` bei gesunder Legacy-App und unverändert geschlossenem Realm testen. Danach CLI-Kontext löschen. Staging-Bootstrap kann das zusätzliche Overlay ablehnen.
+
+Vor dem späteren App-Cutover die App nur mit dem jeweiligen Identity-Edge verbinden, nie mit der Identity-Datenbank. Separate minimal berechtigte Service-Konten für Sitzungsabfragen und Lifecycle-Aktionen anlegen. Den Live-Sitzungswiderruf in Staging beweisen; Registrierung und Google erst mit geprüfter Kontoverknüpfung freigeben.
 
 Ein JAR-Rollback setzt weder Identity-Daten noch Konfiguration zurück. Nach einer Kontomigration ist der alte lokale Passwort-Hash nicht mehr vorhanden. Abschalten der externen Anmeldung wäre dann kein sicherer Rückweg. Der manuelle Release-Workflow bleibt von der Identity-Umschaltung getrennt.
 

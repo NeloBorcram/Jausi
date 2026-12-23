@@ -33,8 +33,8 @@ if python3 -c "import yaml" 2>/dev/null; then
 else
     /usr/bin/python3 -m unittest scripts/test_production_identity.py
 fi
-python3 -m unittest scripts/test_production_proxy.py
-python3 -m py_compile infra/identity/check-production-proxy.py infra/identity/production_proxy_plan.py
+python3 -m unittest scripts/test_production_proxy.py scripts/test_production_proxy_transition.py
+python3 -m py_compile infra/identity/check-production-proxy.py infra/identity/production_proxy_plan.py infra/identity/production_proxy_transition.py infra/identity/transition-production-proxy.py
 # Compose validation uses disposable env files in a temporary project directory.
 cp infra/netcup/compose.yml infra/netcup/compose.staging-proxy.yml "$tmp/"
 touch "$tmp/staging-proxy.env" "$tmp/app.env"

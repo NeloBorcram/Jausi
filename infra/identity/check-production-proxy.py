@@ -75,34 +75,41 @@ def validate_live_proxy(enabled):
         require(not auth_mounts, "Production proxy mount already exists")
 
 
+def check_locked(enable):
+    """Check under the caller's release lock; return the exact persisted env bytes."""
+    require(os.geteuid() == 0, "Run the read-only preflight as root")
+    trusted(PROJECT_DIR, directory=True)
+    trusted(IDENTITY, private=True, directory=True)
+    trusted(ENV, private=True)
+    for path in (PROJECT_DIR / "compose.yml", PROJECT_DIR / "compose.staging-proxy.yml", PROJECT_DIR / "Caddyfile",
+                 PROJECT_DIR / "staging.caddy", PROJECT_DIR / "app.env", PROJECT_DIR / "staging-proxy.env",
+                 Path(OVERLAY), Path(AUTH_SOURCE)):
+        trusted(path)
+    # Deployed overlay and route must match this reviewed checkout exactly.
+    for deployed in (Path(OVERLAY), Path(AUTH_SOURCE)):
+        reviewed = Path(__file__).resolve().with_name(deployed.name)
+        require(deployed.read_bytes() == reviewed.read_bytes(), "Deployed production proxy configuration differs from reviewed source")
+    original = ENV.read_bytes()
+    update_compose_file(original.decode("utf-8"), enable)
+    baseline, candidate = compose_model(False), compose_model(True)
+    validate_overlay(baseline, candidate)
+    require(compose_model() == (baseline if enable else candidate), "Persisted Compose selection differs from the explicit current input files")
+    validate_live_proxy(not enable)
+    if enable:
+        network, = docker_json(["network", "inspect", NETWORK_NAME])
+        require(network["Name"] == NETWORK_NAME and network["Driver"] == "bridge", "Unexpected production identity edge")
+        identity, = docker_json(["inspect", "jausi-production-identity-production-keycloak-1"])
+        require(identity["State"]["Running"] and not identity["State"]["OOMKilled"] and
+                NETWORK_NAME in identity["NetworkSettings"]["Networks"], "Production Identity container is not ready for proxy preflight")
+    require(ENV.read_bytes() == original, "Production configuration changed during preflight")
+    return original
+
+
 def check(enable):
     require(os.geteuid() == 0, "Run the read-only preflight as root")
     with open("/run/lock/jausi-release.lock", "a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        trusted(PROJECT_DIR, directory=True)
-        trusted(IDENTITY, private=True, directory=True)
-        trusted(ENV, private=True)
-        for path in (PROJECT_DIR / "compose.yml", PROJECT_DIR / "compose.staging-proxy.yml", PROJECT_DIR / "Caddyfile",
-                     PROJECT_DIR / "staging.caddy", PROJECT_DIR / "app.env", PROJECT_DIR / "staging-proxy.env",
-                     Path(OVERLAY), Path(AUTH_SOURCE)):
-            trusted(path)
-        # Deployed overlay and route must match this reviewed checkout exactly.
-        for deployed in (Path(OVERLAY), Path(AUTH_SOURCE)):
-            reviewed = Path(__file__).resolve().with_name(deployed.name)
-            require(deployed.read_bytes() == reviewed.read_bytes(), "Deployed production proxy configuration differs from reviewed source")
-        original = ENV.read_bytes()
-        update_compose_file(original.decode("utf-8"), enable)
-        baseline, candidate = compose_model(False), compose_model(True)
-        validate_overlay(baseline, candidate)
-        require(compose_model() == (baseline if enable else candidate), "Persisted Compose selection differs from the explicit current input files")
-        validate_live_proxy(not enable)
-        if enable:
-            network, = docker_json(["network", "inspect", NETWORK_NAME])
-            require(network["Name"] == NETWORK_NAME and network["Driver"] == "bridge", "Unexpected production identity edge")
-            identity, = docker_json(["inspect", "jausi-production-identity-production-keycloak-1"])
-            require(identity["State"]["Running"] and not identity["State"]["OOMKilled"] and
-                    NETWORK_NAME in identity["NetworkSettings"]["Networks"], "Production Identity container is not ready for proxy preflight")
-        require(ENV.read_bytes() == original, "Production configuration changed during preflight")
+        check_locked(enable)
     print("Proxy persistence and exact Caddy-only Compose diff verified. No changes made.")
     print("Not a cutover approval: verify registration, broker, issuer, app health, backup and rollback before any publication.")
 
