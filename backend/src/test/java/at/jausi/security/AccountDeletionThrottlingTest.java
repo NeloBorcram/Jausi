@@ -8,6 +8,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import at.jausi.support.ApiClient;
 import at.jausi.support.ApiResponse;
 import at.jausi.support.ApiTest;
+import at.jausi.support.ControlledClock;
 import at.jausi.support.MutableClock;
 import at.jausi.support.TestAccount;
 import java.time.Duration;
@@ -22,33 +23,21 @@ import java.util.concurrent.Future;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.test.web.server.LocalServerPort;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Primary;
+import org.springframework.context.annotation.Import;
 import org.springframework.dao.QueryTimeoutException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
-import tools.jackson.databind.json.JsonMapper;
 
 /**
  * The password check of DELETE /api/account has its own limit: five wrong passwords per account
  * within 15 minutes, whatever the client address. It is independent of the login lock (ADR-0007).
  */
 @ApiTest
+@Import(ControlledClock.class)
 class AccountDeletionThrottlingTest {
     private static final Duration WINDOW = Duration.ofMinutes(15);
-    private static final JsonMapper JSON = JsonMapper.builder().build();
     private static final String WRONG = "wrong-password";
-
-    @TestConfiguration
-    static class ControlledTime {
-        @Bean
-        @Primary
-        MutableClock testClock() {
-            return new MutableClock();
-        }
-    }
 
     @LocalServerPort int port;
     @Autowired MutableClock clock;

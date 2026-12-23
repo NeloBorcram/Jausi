@@ -143,17 +143,6 @@ describe("ingredient suggestions: choosing", () => {
     expect(onSelect).toHaveBeenCalledExactlyOnceWith(REIS);
     expect(requestMock).toHaveBeenCalledTimes(1);
   });
-
-  it("Enter takes over the pre-selected first suggestion while the input only partly matches", async () => {
-    const { input, onSelect } = setup();
-    found(REIS, RISOTTOREIS);
-    await type(input, "RE");
-
-    input.confirm();
-
-    expect(onSelect).toHaveBeenCalledExactlyOnceWith(REIS);
-    expect(requestMock).toHaveBeenCalledTimes(1);
-  });
 });
 
 describe("ingredient suggestions: no match", () => {

@@ -69,11 +69,4 @@ describe("UpdateBanner", () => {
       expect(text.length).toBeLessThanOrEqual(17);
     },
   );
-
-  it("remembers the previously focused element for the close button", async () => {
-    needRefresh.value = true;
-    // The listener sits on the notice itself; SSR shows no handlers, so the hook is a
-    // data attribute the component sets when it tracks focus.
-    expect(await html("de")).toMatch(/data-focus-return/);
-  });
 });

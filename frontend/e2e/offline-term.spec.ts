@@ -4,13 +4,13 @@ import {
   addIngredient,
   mainNav,
   offlineBadge,
-  offlinePopover,
   register,
   uniqueEmail,
 } from "./helpers";
 
 // One term everywhere (decision Roger, #165 follow-up): the mark reads "Offline" and no page
-// says "Keine Verbindung". The mark at every width is in offline-header-layout.spec.ts.
+// says "Keine Verbindung". The mark at every width is in offline-header-layout.spec.ts,
+// the explanation behind it in offline-popover-a11y.spec.ts.
 
 /** Registers, saves one recipe and one pantry item, so every page has a local copy. */
 async function dataLoaded(page: Page): Promise<string> {
@@ -52,7 +52,7 @@ async function scan(page: Page): Promise<void> {
   expect(violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
 }
 
-test("the mark reads 'Offline'; pantry, recipes and recipe never say 'Keine Verbindung'", async ({
+test("the mark reads 'Offline'; pantry, recipes and recipe never say 'Keine Verbindung'; axe finds nothing", async ({
   page,
   context,
 }) => {
@@ -86,28 +86,4 @@ test("the mark reads 'Offline'; pantry, recipes and recipe never say 'Keine Verb
       }),
   ).toBeVisible();
   await checkPage();
-});
-
-test("the popover is titled 'Offline' and explains what offline means; axe finds nothing", async ({
-  page,
-  context,
-}) => {
-  await page.setViewportSize({ width: 1280, height: 800 });
-  await dataLoaded(page);
-  await context.setOffline(true);
-  await offlineBadge(page).click();
-  const popover = offlinePopover(page);
-  await expect(popover).toBeVisible();
-  await expect(
-    popover.getByText("Offline – nur lesen", { exact: true }),
-  ).toBeVisible();
-  await expect(
-    popover.getByText(
-      "Offline heißt: keine Verbindung zum Server. Du kannst alles lesen, aber nichts ändern.",
-    ),
-  ).toBeVisible();
-  await expect(
-    popover.getByText(/Stand: \d{2}\.\d{2}\.\d{4}, \d{2}:\d{2}/),
-  ).toBeVisible();
-  await scan(page);
 });

@@ -142,33 +142,26 @@ async function expectNoSideScroll(page: Page): Promise<void> {
 test.describe("at 360px", () => {
   test.use({ viewport: PHONE });
 
-  test("quantity before the name, status at the right, no dash", async ({
+  test("quantity before the name, status at the right, no dash, read in this order", async ({
     page,
   }) => {
     await openRecipe(page, LINES);
     await expectRows(page, LINES);
-    await expectNoSideScroll(page);
-  });
-
-  test("the reading order is quantity, name, status", async ({ page }) => {
-    await openRecipe(page, LINES);
     for (const line of LINES) await expectReadingOrder(page, line);
+    await expectNoSideScroll(page);
   });
 });
 
 test.describe("at 320px", () => {
   test.use({ viewport: SMALL });
 
-  test("long quantities and names wrap within the row", async ({ page }) => {
-    await openRecipe(page, WIDE_LINES);
-    await expectRows(page, WIDE_LINES);
-    await expectNoSideScroll(page);
-  });
-
-  test("200 % text size: nothing overlaps or leaves the screen", async ({
+  test("long quantities and names wrap within the row; with 200 % text nothing overlaps or leaves the screen", async ({
     page,
   }) => {
     await openRecipe(page, WIDE_LINES);
+    await expectRows(page, WIDE_LINES);
+    await expectNoSideScroll(page);
+
     await page.evaluate(() => {
       document.documentElement.style.fontSize = "200%";
     });

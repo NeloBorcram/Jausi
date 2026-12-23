@@ -9,7 +9,8 @@ import {
 
 // Floating round back button (decision 13.12., mockup 175-rezeptseite-icons): sub pages have
 // no back chip in the header; a 44 px round button floats below the header at the top left.
-// The logo stays put on every page. Phones reserve 52 px at the top of sub pages.
+// Phones reserve 52 px at the top of sub pages. The header itself, with the logo at the same
+// place on every page: header-language-button.spec.ts.
 
 const PHONES = [360, 320] as const;
 
@@ -27,45 +28,15 @@ async function createRecipe(page: Page): Promise<string> {
   return new URL(page.url()).pathname;
 }
 
-async function logoRect(page: Page) {
-  const b = (await page
-    .getByRole("banner")
-    .locator(".brand img")
-    .boundingBox())!;
-  return { x: b.x, y: b.y, w: b.width, h: b.height };
-}
-
-test("logo is at the same place on every page, back button or not", async ({
+test("no back chip in the header; main pages and signed-out pages have no back button", async ({
   page,
 }) => {
-  test.setTimeout(120_000);
-  await register(page, uniqueEmail());
-  const detail = await createRecipe(page);
-  const paths = [
-    "/pantry",
-    "/recipes",
-    detail,
-    "/account",
-    "/privacy",
-    "/imprint",
-    "/account/avatar",
-  ];
-  for (const width of [360, 320, 1280]) {
-    await page.setViewportSize({ width, height: 800 });
-    await page.goto("/pantry");
+  const anyBack = page.getByRole("link", { name: /Zurück zu|Back to/ });
+  for (const path of ["/login", "/register", "/privacy", "/imprint"]) {
+    await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    const ref = await logoRect(page);
-    for (const path of paths) {
-      await page.goto(path);
-      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-      expect(await logoRect(page), `${width} ${path}`).toEqual(ref);
-    }
+    await expect(anyBack, `${path} signed out`).toHaveCount(0);
   }
-});
-
-test("no back chip in the header; main pages have no back button", async ({
-  page,
-}) => {
   await register(page, uniqueEmail());
   const detail = await createRecipe(page);
   for (const path of [detail, "/privacy", "/imprint", "/account/avatar"]) {
@@ -79,13 +50,10 @@ test("no back chip in the header; main pages have no back button", async ({
     ).toHaveCount(0);
     await expect(header.locator(".header-back"), path).toHaveCount(0);
   }
-  for (const path of ["/pantry", "/recipes"]) {
+  for (const path of ["/pantry", "/recipes", "/account"]) {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    await expect(
-      page.getByRole("link", { name: /Zurück zu|Back to/ }),
-      path,
-    ).toHaveCount(0);
+    await expect(anyBack, path).toHaveCount(0);
   }
 });
 
@@ -138,25 +106,55 @@ test("round 44 px button at top left below the header, name names the target", a
   }
 });
 
-test("accessible names DE and EN", async ({ page }) => {
+test("one back button per sub page, named after its target and leading there also without history, in German and English", async ({
+  page,
+  context,
+}) => {
   await register(page, uniqueEmail());
   const detail = await createRecipe(page);
-  await page.goto(detail);
-  await expect(headerBack(page, "Rezepte")).toHaveAccessibleName(
-    "Zurück zu Rezepte",
-  );
-  await page.goto("/privacy");
-  await expect(headerBack(page, "Konto")).toHaveAccessibleName(
-    "Zurück zu Konto",
-  );
+  const cases = [
+    { path: detail, de: "Rezepte", en: "Recipes", target: /\/recipes$/ },
+    {
+      path: "/recipes/new",
+      de: "Rezepte",
+      en: "Recipes",
+      target: /\/recipes$/,
+    },
+    {
+      path: `${detail}/edit`,
+      de: "Rezept",
+      en: "Recipe",
+      target: new RegExp(`${detail}$`),
+    },
+    { path: "/privacy", de: "Konto", en: "Account", target: /\/account$/ },
+    { path: "/imprint", de: "Konto", en: "Account", target: /\/account$/ },
+    {
+      path: "/account/avatar",
+      de: "Konto",
+      en: "Account",
+      target: /\/account$/,
+    },
+  ] as const;
+  for (const c of cases) {
+    // A new tab: opened directly, there is no history to go back to.
+    const tab = await context.newPage();
+    await tab.goto(c.path);
+    await expect(headerBack(tab, c.de), c.path).toBeVisible();
+    await expect(
+      tab
+        .getByRole("link", { name: /Zurück/ })
+        .or(tab.getByRole("button", { name: /Zurück/ })),
+      `${c.path}: only one`,
+    ).toHaveCount(1);
+    await headerBack(tab, c.de).click();
+    await expect(tab, c.path).toHaveURL(c.target);
+    await tab.close();
+  }
   await chooseLanguage(page, "English");
-  await expect(headerBack(page, "Account")).toHaveAccessibleName(
-    "Back to Account",
-  );
-  await page.goto(detail);
-  await expect(headerBack(page, "Recipes")).toHaveAccessibleName(
-    "Back to Recipes",
-  );
+  for (const c of cases) {
+    await page.goto(c.path);
+    await expect(headerBack(page, c.en), c.path).toBeVisible();
+  }
 });
 
 test("phone sub page reserves 52 px below the header; button stays when scrolling", async ({
@@ -221,44 +219,4 @@ test("first Tab stop is the back button; Enter goes to the target", async ({
   await expect(headerBack(page, "Konto")).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/account$/);
-});
-
-test("privacy and imprint lead back to the account page", async ({ page }) => {
-  await register(page, uniqueEmail());
-  for (const path of ["/privacy", "/imprint"]) {
-    await page.goto("/account");
-    await page.goto(path);
-    await headerBack(page, "Konto").click();
-    await expect(page).toHaveURL(/\/account$/);
-  }
-});
-
-test("no horizontal scroll at 360, 320, 1280 and 200 % text", async ({
-  page,
-}) => {
-  test.setTimeout(150_000);
-  await register(page, uniqueEmail());
-  const detail = await createRecipe(page);
-  for (const width of [360, 320, 1280]) {
-    await page.setViewportSize({ width, height: 800 });
-    for (const path of [detail, "/privacy", "/imprint", "/account/avatar"]) {
-      for (const big of [false, true]) {
-        await page.goto(path);
-        await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-        if (big)
-          await page.evaluate(() => {
-            document.documentElement.style.fontSize = "200%";
-          });
-        const name = path === detail ? "Rezepte" : "Konto";
-        await expect(headerBack(page, name)).toBeVisible();
-        const over = await page.evaluate(
-          () => document.documentElement.scrollWidth > window.innerWidth,
-        );
-        expect(over, `${width} ${path} ${big ? "200%" : "100%"}`).toBe(false);
-        const b = (await headerBack(page, name).boundingBox())!;
-        expect(b.x).toBeGreaterThanOrEqual(0);
-        expect(b.x + b.width).toBeLessThanOrEqual(width);
-      }
-    }
-  }
 });

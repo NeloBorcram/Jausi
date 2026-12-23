@@ -251,27 +251,19 @@ async function tabThrough(page: Page, label: string): Promise<void> {
 test("focused controls are never hidden behind the pinned bars", async ({
   page,
 }) => {
-  const sizes = [
-    { width: 320, height: 640 },
-    { width: 360, height: 780 },
-  ];
+  // The narrow phone: the bars take the same height at 360 px, so it is the stricter case.
+  await page.setViewportSize({ width: 320, height: 640 });
 
   // Signed out on /register with the footer.
-  for (const size of sizes) {
-    await page.setViewportSize(size);
-    await page.goto("/register");
-    await expect(page.locator("footer.app-footer")).toBeVisible();
-    await tabThrough(page, `register ${size.width}x${size.height}`);
-  }
+  await page.goto("/register");
+  await expect(page.locator("footer.app-footer")).toBeVisible();
+  await tabThrough(page, "register");
 
   // Signed in on /recipes/new with the bottom navigation.
   await register(page, uniqueEmail());
-  for (const size of sizes) {
-    await page.setViewportSize(size);
-    await page.goto("/recipes/new");
-    await expect(page.locator(".main-nav--bar")).toBeVisible();
-    await tabThrough(page, `recipe form ${size.width}x${size.height}`);
-  }
+  await page.goto("/recipes/new");
+  await expect(page.locator(".main-nav--bar")).toBeVisible();
+  await tabThrough(page, "recipe form");
 });
 
 test("popovers and menus sit above the content and the account menu closes on outside click", async ({

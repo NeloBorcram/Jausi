@@ -71,13 +71,13 @@ Workflow [app-ci.yml](../.github/workflows/app-ci.yml), bei Pull Requests und au
 | US-03 Zutat entfernen | 1–3 | BE `PantryTest.us03*`, `RecipePantryIndependenceTest`; FE `usePantry.test.ts`, `usePantryUsedUp.test.ts`; E2E `acceptance.spec` › US-03 AK 2, `ux-pantry.spec` | ✅ |
 | US-13 Zutatenvorschläge | 1–4 | BE `IngredientSuggestionTest.ak1…, ak3…, ak4…`; FE `components/useIngredientSuggestions.test.ts` (AK 2 nur FE); E2E `ux-forms.spec` › Enter | ✅ |
 | US-04 Rezept anlegen | 1–4 | BE `RecipeCreateTest.ak1…ak4`; FE `recipes/useRecipeForm.test.ts`; E2E `recipes.spec`, `ux-forms.spec` | ✅ |
-| US-05 Archiv, Rezept öffnen | 1–3 | BE `RecipeArchiveTest`; FE `useMatching.test.ts`, `useRecipeDetail.test.ts`; E2E `acceptance.spec` › US-05 AK 3, `ux-matching.spec`, `ux-status.spec` | ✅ |
+| US-05 Archiv, Rezept öffnen | 1–3 | BE `RecipeArchiveTest`; FE `useMatching.test.ts`, `useRecipeDetail.test.ts`; E2E `acceptance.spec` › US-05 AK 3, `ux-matching.spec`, `back-button-error-states.spec` | ✅ |
 | US-06 Rezept bearbeiten | 1–3 | BE `RecipeEditTest`; FE `useRecipeForm.test.ts`; E2E `recipes.spec` | ✅ |
-| US-19 Rezept löschen | 1–3 | BE `RecipeDeleteTest`; FE `useRecipeDetail.test.ts`; E2E `acceptance.spec` › US-19 AK 1, `ux-matching.spec` | ✅ |
-| US-07 Rezepte suchen | 1–2 | FE `recipes/searchRecipes.test.ts` (Groß-/Kleinschreibung, kein Treffer), Suchtexte in `pages/listPages.test.ts`; kein E2E-Test des Suchfelds | 🟡 |
+| US-19 Rezept löschen | 1–3 | BE `RecipeDeleteTest`; FE `useRecipeDetail.test.ts`; E2E `acceptance.spec` › US-19 AK 1 | ✅ |
+| US-07 Rezepte suchen | 1–2 | FE `recipes/searchRecipes.test.ts`, gerenderte Suche in `pages/listPages.test.ts` | ✅ |
 | US-32 Ungespeicherte Änderungen | 1 | FE `recipes/useRecipeFormUx.test.ts`; E2E `ux-forms.spec` | ✅ |
 | US-08 Passende Rezepte | 1–3 | FE `matching/matching.test.ts` (13 CSV-Fälle), `useMatching.test.ts`; E2E `matching.spec` › US-08 AK 1 und AK 3, `ux-matching.spec` | ✅ |
-| US-09 Fehlende Zutaten | 1–3 | FE `matching.test.ts`, `useMatching.test.ts`; E2E `offline.spec` › AK 1 prüft „alles da“ und „1 fehlt“ im Archiv; `ux-matching.spec` (AK 1–3) | ✅ |
+| US-09 Fehlende Zutaten | 1–3 | FE `matching.test.ts`, `useMatching.test.ts`; E2E `offline.spec` › AK 1, `ux-matching.spec`. AK 2: Die App zeigt nur „alles da“, ohne „Mengen nicht geprüft“ | 🟡 |
 | US-23 Konto anlegen | 1–3 | BE `AccountRegistrationTest`; FE `account/useSession.test.ts`; E2E `pantry.spec` | ✅ |
 | US-24 Anmelden, abmelden | 1–4 | BE `SessionTest` (30 Minuten Inaktivität), `SessionCookie*Test`, `AccountIsolationTest`; FE `useSession.test.ts`; E2E `account.spec`, `acceptance.spec` › US-24 AK 1 (zweiter Browserkontext), `ux-nav.spec`, `ux-status.spec` | ✅ |
 | US-26 Konto löschen | 1–3 | BE `AccountDeletionTest`; FE `account/useAccountDeletion.test.ts`; E2E `account.spec` › account deletion | ✅ |
@@ -94,8 +94,8 @@ Workflow [app-ci.yml](../.github/workflows/app-ci.yml), bei Pull Requests und au
 | NFR-06 Datenschutz | BE `passwordIsStoredOnlyAsHash`, `sessionCookieIsHttpOnlyAndSameSiteLax`, `*IsolationTest`, `SecurityRulesTest`; EU-Hosting und Verschlüsselung nicht testbar in der CI | 🟡 |
 | NFR-07 Vorschläge ≤ 1 s | BE `IngredientSuggestionPerformanceTest`: Maximum weit unter 1 s, nur Server, nicht Testgerät | 🟡 |
 | NFR-08 Suche ≤ 1 s | Suche läuft im Browser über die geladene Liste (`searchRecipes.ts`); keine Zeitmessung | ⏳ |
-| NFR-09 Offline lesbar | wie US-30; Serverausfall (502–504) in `offlineRules.test.ts`; E2E nur mit getrennter Verbindung | ✅ |
-| NFR-10 Kontrast, Schrift | E2E `accessibility.spec` (axe, WCAG 2 A und AA), `ux-layout.spec` (Schrift ≥ 16 px); nicht auf dem Testgerät | 🟡 |
+| NFR-09 Offline lesbar | wie US-30; Serverausfall (502–504) in `offlineRules.test.ts`; E2E getrennte Verbindung und 502 | ✅ |
+| NFR-10 Kontrast, Schrift | E2E `accessibility.spec`, `style-b-login.spec`, `legal-redesign.spec` (axe, WCAG 2 A und AA), `ux-layout.spec` (Schrift ≥ 16 px); nicht auf dem Testgerät | 🟡 |
 
 Zusätzliche Tests, die keiner Story gehören:
 

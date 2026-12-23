@@ -34,7 +34,7 @@ describe("groupByLetter", () => {
     ["Überbackkäse", "U"],
     ["édamer", "E"],
     ["zimt", "Z"],
-    ["Äpfel", "A"],
+    ["A\u0308pfel", "A"], // decomposed umlaut
   ])("puts %s under %s", (name, letter) => {
     expect(grouped(name)).toEqual([[letter, [name]]]);
   });

@@ -1,7 +1,6 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import {
   accountMenuButton,
-  chooseLanguage,
   headerBack,
   register,
   uniqueEmail,
@@ -11,10 +10,8 @@ import {
 // pages themselves); signed in only in the account menu and on the account page. The
 // footer is not in the DOM when signed in.
 
-type Lang = "de" | "en";
-
-async function menuOf(page: Page, lang: Lang = "de"): Promise<Locator> {
-  const id = await accountMenuButton(page, lang).getAttribute("aria-controls");
+async function menuOf(page: Page): Promise<Locator> {
+  const id = await accountMenuButton(page).getAttribute("aria-controls");
   return page.locator(`[id="${id}"]`);
 }
 
@@ -25,11 +22,17 @@ const LEGAL = [
   { name: "Impressum", url: /\/imprint$/, title: "Impressum" },
 ];
 
-test("signed out: the footer leads to both pages and stays on them", async ({
+test("signed out: the footer keeps the links on every page and leads to both", async ({
   page,
 }) => {
   const footer = page.getByRole("contentinfo");
-  for (const path of ["/login", "/register", "/privacy", "/imprint"]) {
+  for (const path of [
+    "/login",
+    "/register",
+    "/privacy",
+    "/imprint",
+    "/gibt-es-nicht",
+  ]) {
     await page.goto(path);
     for (const name of ["Datenschutz", "Impressum", "Über Jausi"])
       await expect(footer.getByRole("link", { name }), path).toBeVisible();
@@ -86,34 +89,17 @@ test.describe("signed in", () => {
     }
   });
 
-  test("English: both links in the account menu and on the account page", async ({
-    page,
-  }) => {
-    await register(page, uniqueEmail());
-    await page.goto("/account");
-    await chooseLanguage(page, "English");
-    const targets = { Privacy: "/privacy", "Legal notice": "/imprint" };
-    for (const [name, href] of Object.entries(targets)) {
-      const link = page
-        .getByRole("main")
-        .getByRole("link", { name, exact: true });
-      await expect(link).toBeVisible();
-      await expect(link).toHaveAttribute("href", href);
-    }
-    await accountMenuButton(page, "en").click();
-    const menu = await menuOf(page, "en");
-    for (const [name, href] of Object.entries(targets)) {
-      const link = menu.getByRole("link", { name, exact: true });
-      await expect(link).toBeVisible();
-      await expect(link).toHaveAttribute("href", href);
-    }
-  });
-
   test("app pages have no footer and nothing covers the navigation bar", async ({
     page,
   }) => {
     await register(page, uniqueEmail());
-    for (const path of ["/pantry", "/recipes", "/account", "/account/avatar"]) {
+    for (const path of [
+      "/pantry",
+      "/recipes",
+      "/recipes/new",
+      "/account",
+      "/account/avatar",
+    ]) {
       await page.goto(path);
       await expect(h1(page), path).toBeVisible();
       await expect(page.getByRole("contentinfo"), path).toHaveCount(0);

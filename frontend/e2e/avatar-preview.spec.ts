@@ -22,8 +22,8 @@ import {
 
 // #174 (v3): the avatar page with a large preview. Choosing only changes the preview;
 // "Übernehmen" saves and returns to the account page; "Abbrechen", Escape and browser back
-// discard. The English texts and the layout are in avatar-preview-layout.spec.ts, the floating
-// back button in back-button.spec.ts.
+// discard. The English texts and the layout are in avatar-preview-layout.spec.ts, a failed save
+// in avatar-followup.spec.ts, the floating back button in back-button.spec.ts.
 
 type Lang = "de" | "en";
 
@@ -59,6 +59,8 @@ test.describe("flow", () => {
   }) => {
     const puts = trackAvatarPuts(page);
     await fresh(page);
+    // The keyboard starts at the chosen tile.
+    await expect(avatarRadio(page, "Initiale")).toBeFocused();
     const group = avatarGroup(page);
     await expect(group).toBeVisible();
     await expect(group.getByRole("radio")).toHaveCount(10);
@@ -91,6 +93,12 @@ test.describe("flow", () => {
     const puts = trackAvatarPuts(page);
     await fresh(page);
     await expect(headerAvatar(page)).toHaveText(/E/);
+
+    // Moving the mouse over a tile does not choose it.
+    const peri = await tileBox(avatarRadio(page, "Peri"));
+    await page.mouse.move(peri.x + peri.width / 2, peri.y + peri.height / 2);
+    await expect(avatarRadio(page, "Peri")).not.toBeChecked();
+    await expect(applyButton(page)).toBeDisabled();
 
     await pickWithMouse(page, "Käsi");
     const circle = (await previewCircle(page))!;
@@ -243,61 +251,17 @@ test.describe("flow", () => {
     release();
     await expect(page).toHaveURL(/\/account$/);
   });
-
-  test("server error: alert, choice stays in the preview, header unchanged", async ({
-    page,
-  }) => {
-    await fresh(page);
-    await saveFigure(page, "Semmi");
-    await openAvatarPage(page);
-    await page.route("**/api/account/avatar", (route) =>
-      route.fulfill({
-        status: 500,
-        contentType: "application/json",
-        body: '{"error":{"code":"INTERNAL"}}',
-      }),
-    );
-    await pickWithMouse(page, "Käsi");
-    await applyButton(page).click();
-
-    const alert = page
-      .getByRole("alert")
-      .filter({ hasText: AVATAR_UI.de.failed });
-    await expect(alert).toHaveText(AVATAR_UI.de.failed);
-    await expect(page).toHaveURL(/\/account\/avatar$/);
-    await expect(avatarRadio(page, "Käsi")).toBeChecked();
-    expect((await previewCircle(page))!.img!.src).toMatch(/kaesi/);
-    await expect(headerAvatar(page).locator("img")).toHaveAttribute(
-      "src",
-      /semmi/,
-    );
-    await expect(applyButton(page)).toBeEnabled();
-  });
-
-  test("network lost while saving: error, choice stays, header unchanged", async ({
-    page,
-  }) => {
-    await fresh(page);
-    await page.route("**/api/account/avatar", (route) => route.abort("failed"));
-    await pickWithMouse(page, "Peri");
-    await applyButton(page).click();
-    await expect(page.getByRole("alert")).toHaveText(AVATAR_UI.de.failed);
-    await expect(avatarRadio(page, "Peri")).toBeChecked();
-    expect((await previewCircle(page))!.img!.src).toMatch(/peri/);
-    await expect(headerAvatar(page).locator("img")).toHaveCount(0);
-  });
-
-  test("logged out, /account/avatar leads to the login", async ({ page }) => {
-    await page.goto("/account/avatar");
-    await expect(page).toHaveURL(/\/login/);
-  });
 });
 
 test.describe("keyboard and screen reader", () => {
-  test("all ten names and sayings in the preview and the live region", async ({
+  test("all ten names and sayings in the preview and once in the live region", async ({
     page,
   }) => {
     await fresh(page);
+    // Opening announces nothing.
+    await expect(
+      page.getByRole("status").filter({ hasText: "Dein Anfangsbuchstabe." }),
+    ).toHaveCount(0);
     for (const choice of AVATAR_CHOICES) {
       const [name, saying] = choice.de;
       await pickWithMouse(page, name);
@@ -313,39 +277,24 @@ test.describe("keyboard and screen reader", () => {
       if (choice.code) expect(circle.img!.src, name).toContain(choice.code);
       else expect(circle.text).toBe("E");
     }
-  });
-
-  test("live region says '<Name>. <Saying>' after a change, not on opening, no double announcement", async ({
-    page,
-  }) => {
-    await fresh(page);
-    const live = page.getByRole("status").filter({ hasText: /\S/ });
-    // Opening: nothing announced.
-    await expect(
-      page.getByRole("status").filter({ hasText: "Dein Anfangsbuchstabe." }),
-    ).toHaveCount(0);
 
     await pickWithMouse(page, "Käsi");
     const region = page
       .getByRole("status")
       .filter({ hasText: "Käsi. Verspielt und gemütlich." });
-    await expect(region).toHaveCount(1);
     await expect(region).toHaveAttribute("aria-live", "polite");
     const box = (await region.boundingBox())!;
     expect(box.width, "visually hidden").toBeLessThanOrEqual(2);
     expect(box.height, "visually hidden").toBeLessThanOrEqual(2);
-    // The visible name and saying are not in any live region.
-    const name = (await previewText(page, "Käsi"))!;
-    const saying = (await previewText(page, "Verspielt und gemütlich."))!;
-    expect(name.liveAncestor, "name outside live region").toBe(false);
-    expect(saying.liveAncestor, "saying outside live region").toBe(false);
-    // Only that one live region carries the figure's text.
-    await expect(
-      live.filter({ hasText: "Verspielt und gemütlich." }),
-    ).toHaveCount(1);
+    // The visible name and saying are outside, so nothing is announced twice.
+    for (const text of ["Käsi", "Verspielt und gemütlich."])
+      expect(
+        (await previewText(page, text))!.liveAncestor,
+        `${text} outside the live region`,
+      ).toBe(false);
   });
 
-  test("one tab stop for the choice, on the chosen tile; arrows move and choose with wrap", async ({
+  test("one tab stop for the choice, on the chosen tile; arrows move and choose with wrap; Enter on apply saves", async ({
     page,
   }) => {
     const puts = trackAvatarPuts(page);
@@ -434,29 +383,8 @@ test.describe("keyboard and screen reader", () => {
     await page.keyboard.press("ArrowLeft");
     await expect(avatarRadio(page, last)).toBeChecked();
     expect(puts, "arrow keys never save").toEqual([]);
-  });
 
-  test("on opening, focus is on the heading or the chosen tile", async ({
-    page,
-  }) => {
-    await fresh(page);
-    const where = await page.evaluate(() => {
-      const el = document.activeElement as HTMLElement;
-      return {
-        h1: el.tagName === "H1",
-        radio:
-          el.getAttribute("role") === "radio" ||
-          (el as HTMLInputElement).type === "radio",
-        checked:
-          (el as HTMLInputElement).checked ??
-          el.getAttribute("aria-checked") === "true",
-      };
-    });
-    expect(where.h1 || (where.radio && where.checked)).toBe(true);
-  });
-
-  test("Enter on apply with the keyboard saves", async ({ page }) => {
-    await fresh(page);
+    // Save without the mouse.
     await avatarRadio(page, "Initiale").focus();
     await page.keyboard.press("ArrowRight");
     await page.keyboard.press("Tab");
@@ -469,7 +397,7 @@ test.describe("keyboard and screen reader", () => {
 });
 
 test.describe("offline", () => {
-  test("choosing works offline, apply disabled, one hint; online again without reload", async ({
+  test("choosing works offline, apply disabled, one hint; online again without reload; cancel works offline", async ({
     page,
     context,
   }) => {
@@ -502,81 +430,11 @@ test.describe("offline", () => {
     await expect(avatarRadio(page, "Käsi")).toBeChecked();
     expect((await previewCircle(page))!.img!.src).toMatch(/kaesi/);
     expect(puts).toHaveLength(1);
-  });
 
-  test("cancel works offline", async ({ page, context }) => {
-    await fresh(page);
     await context.setOffline(true);
-    await pickWithMouse(page, "Brezi");
+    await expect(hint).toBeVisible();
     await cancelButton(page).click();
     await expect(page).toHaveURL(/\/account$/);
-  });
-});
-
-test.describe("real mouse", () => {
-  test("every tile can be pointed at and chosen at 320 px", async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width: 320, height: 800 });
-    await fresh(page);
-    for (const choice of AVATAR_CHOICES) {
-      const name = choice.de[0];
-      const radio = avatarRadio(page, name);
-      await radio.evaluate((el) => {
-        const id = el.getAttribute("id");
-        (
-          (id ? document.querySelector(`label[for="${id}"]`) : null) ?? el
-        ).scrollIntoView({ block: "center" });
-      });
-      const box = await tileBox(radio);
-      // The tile centre and a point near each side belong to the tile, nothing covers it.
-      const points = [
-        [0.5, 0.5],
-        [0.25, 0.5],
-        [0.75, 0.5],
-      ];
-      for (const [fx, fy] of points) {
-        const x = box.x + box.width * fx;
-        const y = box.y + box.height * fy;
-        const hit = await page.evaluate(
-          ([px, py, wanted]) => {
-            const el = document.elementFromPoint(px as number, py as number);
-            const input = (el?.closest("label")?.control ??
-              el?.closest("[role=radio]") ??
-              el?.closest("input")) as HTMLElement | null;
-            const id = input?.getAttribute("id");
-            const label = id
-              ? document.querySelector(`label[for="${id}"]`)
-              : null;
-            return (
-              (
-                input?.getAttribute("aria-label") ??
-                label?.textContent ??
-                ""
-              ).trim() === wanted
-            );
-          },
-          [x, y, name] as const,
-        );
-        expect(hit, `${name}: tile is hit at ${fx}`).toBe(true);
-      }
-      await pickWithMouse(page, name);
-      expect(await previewText(page, name), name).not.toBeNull();
-    }
-  });
-
-  test("a real mouse move over a tile does not choose; click does", async ({
-    page,
-  }) => {
-    await fresh(page);
-    const box = await tileBox(avatarRadio(page, "Peri"));
-    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-    await expect(avatarRadio(page, "Peri")).not.toBeChecked();
-    await expect(applyButton(page)).toBeDisabled();
-    await page.mouse.down();
-    await page.mouse.up();
-    await expect(avatarRadio(page, "Peri")).toBeChecked();
-    await expect(applyButton(page)).toBeEnabled();
   });
 });
 

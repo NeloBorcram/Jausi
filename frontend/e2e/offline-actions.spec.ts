@@ -66,7 +66,7 @@ test("archive: the sentence takes the place of 'Rezept anlegen' until back onlin
   await expect(archiveHint(page)).toHaveCount(0);
 });
 
-test("recipe: the sentence takes the place of 'Bearbeiten' and 'Löschen' until back online", async ({
+test("recipe: the sentence takes the place of 'Bearbeiten', 'Löschen' and an open delete question until back online", async ({
   page,
   context,
 }) => {
@@ -90,19 +90,11 @@ test("recipe: the sentence takes the place of 'Bearbeiten' and 'Löschen' until 
   await expect(edit(page)).toBeVisible();
   await expect(remove(page)).toBeVisible();
   await expect(recipeHint(page)).toHaveCount(0);
-});
 
-test("recipe: an open delete question that goes away offline leaves the sentence", async ({
-  page,
-  context,
-}) => {
-  await savedRecipe(page);
   await remove(page).click();
   const question = page.getByRole("alertdialog");
   await expect(question).toBeVisible();
-
   await context.setOffline(true);
-
   await expect(question).toHaveCount(0);
   await expect(recipeHint(page)).toBeVisible();
 });

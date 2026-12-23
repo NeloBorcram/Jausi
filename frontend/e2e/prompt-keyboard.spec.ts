@@ -26,11 +26,9 @@ async function openAccount(page: Page): Promise<void> {
 const cancel = (page: Page) =>
   page.getByRole("button", { name: "Abbrechen", exact: true });
 
-/** Opens a prompt with the keyboard; returns the opener's locator. */
-async function openWithKeyboard(opener: Locator): Promise<Locator> {
+async function openWithKeyboard(opener: Locator): Promise<void> {
   await opener.focus();
   await opener.press("Enter");
-  return opener;
 }
 
 const closing = [
@@ -38,71 +36,57 @@ const closing = [
   ["Abbrechen", (page: Page) => cancel(page).press("Enter")],
 ] as const;
 
-for (const [how, close] of closing) {
-  test(`delete recipe: ${how} closes the prompt and focuses 'Löschen' again`, async ({
-    page,
-  }) => {
-    await openRecipe(page);
-    const opener = await openWithKeyboard(
-      page.getByRole("button", { name: "Löschen", exact: true }),
-    );
-    await expect(cancel(page)).toBeFocused();
+test("delete recipe: the prompt takes the focus; Escape and 'Abbrechen' close it and focus 'Löschen' again", async ({
+  page,
+}) => {
+  await openRecipe(page);
+  const opener = page.getByRole("button", { name: "Löschen", exact: true });
+  for (const [how, close] of closing) {
+    await openWithKeyboard(opener);
+    await expect(cancel(page), how).toBeFocused();
 
     await close(page);
 
-    await expect(page.getByRole("alertdialog")).toHaveCount(0);
-    await expect(opener).toBeFocused();
+    await expect(page.getByRole("alertdialog"), how).toHaveCount(0);
+    await expect(opener, how).toBeFocused();
     await expect(
       page.getByRole("heading", { name: "Reisgericht", level: 1 }),
     ).toBeVisible();
-  });
+  }
+});
 
-  test(`delete account, password step: ${how} closes it and focuses 'Konto endgültig löschen' again`, async ({
-    page,
-  }) => {
-    await openAccount(page);
-    await page
-      .getByRole("button", { name: "Konto löschen …", exact: true })
-      .click();
-    const opener = await openWithKeyboard(
-      page.getByRole("button", {
-        name: "Konto endgültig löschen",
-        exact: true,
-      }),
-    );
-    const password = page.getByLabel("Passwort zur Bestätigung eingeben");
+test("delete account: Escape and 'Abbrechen' close the password step and the last question and focus 'Konto endgültig löschen' again", async ({
+  page,
+}) => {
+  await openAccount(page);
+  await page
+    .getByRole("button", { name: "Konto löschen …", exact: true })
+    .click();
+  const opener = page.getByRole("button", {
+    name: "Konto endgültig löschen",
+    exact: true,
+  });
+  const password = page.getByLabel("Passwort zur Bestätigung eingeben");
+  for (const [how, close] of closing) {
+    await openWithKeyboard(opener);
     // Escape is pressed from within the prompt, as a keyboard user would.
     await password.fill(PASSWORD);
 
     await close(page);
 
-    await expect(password).toHaveCount(0);
-    await expect(opener).toBeFocused();
-  });
+    await expect(password, `password step, ${how}`).toHaveCount(0);
+    await expect(opener, `password step, ${how}`).toBeFocused();
 
-  test(`delete account, last question: ${how} closes it and focuses 'Konto endgültig löschen' again`, async ({
-    page,
-  }) => {
-    await openAccount(page);
-    await page
-      .getByRole("button", { name: "Konto löschen …", exact: true })
-      .click();
-    const opener = await openWithKeyboard(
-      page.getByRole("button", {
-        name: "Konto endgültig löschen",
-        exact: true,
-      }),
-    );
-    await page.getByLabel("Passwort zur Bestätigung eingeben").fill(PASSWORD);
+    await openWithKeyboard(opener);
+    await password.fill(PASSWORD);
     await page.getByRole("button", { name: "Weiter" }).press("Enter");
-    await expect(cancel(page)).toBeFocused();
+    // The last question takes the focus.
+    await expect(cancel(page), how).toBeFocused();
 
     await close(page);
 
-    await expect(page.getByRole("dialog")).toHaveCount(0);
-    await expect(
-      page.getByLabel("Passwort zur Bestätigung eingeben"),
-    ).toHaveCount(0);
-    await expect(opener).toBeFocused();
-  });
-}
+    await expect(page.getByRole("dialog"), how).toHaveCount(0);
+    await expect(password, `last question, ${how}`).toHaveCount(0);
+    await expect(opener, `last question, ${how}`).toBeFocused();
+  }
+});

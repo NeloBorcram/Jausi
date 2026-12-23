@@ -78,7 +78,8 @@ class RecipeDeleteTest {
     void deleteWithoutSessionIsUnauthenticated() {
         ApiResponse response = new ApiClient(port).delete("/api/recipes/1");
 
-        assertThat(response.status()).as(response.toString()).isIn(401, 403);
+        assertThat(response.status()).as(response.toString()).isEqualTo(401);
+        assertThat(response.errorCode()).isEqualTo("UNAUTHENTICATED");
     }
 
     @Test

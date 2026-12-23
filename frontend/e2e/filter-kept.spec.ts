@@ -55,18 +55,17 @@ async function expectFilteredArchive(page: Page): Promise<void> {
   await expect(page.getByRole("link", { name: "Eierspeise" })).toHaveCount(0);
 }
 
-test("the filter is kept when returning through the back link", async ({
+test("the filter is kept when returning through the back link and with the browser's back button", async ({
   page,
 }) => {
   await openRecipeFromFilteredArchive(page);
   await headerBack(page, "Rezepte").click();
   await expectFilteredArchive(page);
-});
 
-test("the filter is kept when returning with the browser's back button", async ({
-  page,
-}) => {
-  await openRecipeFromFilteredArchive(page);
+  await page.getByRole("link", { name: "Milchreis", exact: true }).click();
+  await expect(
+    page.getByRole("heading", { name: "Milchreis", level: 1 }),
+  ).toBeVisible();
   await page.goBack();
   await expectFilteredArchive(page);
 });

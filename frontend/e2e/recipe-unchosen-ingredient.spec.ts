@@ -1,9 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
-import { addIngredient, register, uniqueEmail, openEditPage } from "./helpers";
+import { addIngredient, register, uniqueEmail } from "./helpers";
 
 // Issue #95 (US-04, US-06, WCAG 3.3.1): text typed into the ingredient field but not
 // taken over from the suggestions must not be dropped silently on save.
-// It reads and looks like the other field errors of the form.
+// It reads and looks like the other field errors of the form. The create form and "Zutaten
+// bearbeiten" on the recipe page each have their own code for it, so both are checked.
 const message = (text: string) =>
   `Zutaten: Bitte „${text}“ aus den Vorschlägen wählen oder das Feld leeren.`;
 const alreadyListed = (text: string) =>
@@ -18,6 +19,9 @@ const search = (page: Page) =>
   page.getByRole("combobox", { name: "Zutat", exact: true });
 const save = (page: Page) =>
   page.getByRole("button", { name: "Speichern" }).click();
+/** In the section the open suggestions lie over the save button, so it is pressed with Enter. */
+const saveWithKeyboard = (page: Page) =>
+  page.getByRole("button", { name: "Speichern" }).press("Enter");
 const removeButton = (page: Page, name: string) =>
   page.getByRole("button", { name: `${name} entfernen`, exact: true });
 
@@ -46,11 +50,12 @@ async function fillCreateForm(page: Page): Promise<void> {
     .fill("Alles in die Pfanne.");
 }
 
-async function openEditForm(page: Page): Promise<void> {
+/** The same recipe, saved, with "Zutaten bearbeiten" open on the recipe page. */
+async function openIngredientsSection(page: Page): Promise<void> {
   await fillCreateForm(page);
   await save(page);
-  await openEditPage(page);
-  await expect(page).toHaveURL(/\/recipes\/\d+\/edit$/);
+  await page.getByRole("button", { name: "Zutaten bearbeiten" }).click();
+  await expect(page).toHaveURL(/\/recipes\/\d+$/);
   await expect(removeButton(page, "Reis")).toBeVisible();
 }
 
@@ -81,177 +86,115 @@ async function expectSaved(page: Page, ingredients: string[]): Promise<void> {
   );
 }
 
-async function chooseSuggestion(page: Page, name: string): Promise<void> {
-  await search(page).fill(name);
-  await page.getByRole("option", { name, exact: true }).click();
-  await expect(removeButton(page, name)).toBeVisible();
-  await expect(page.getByText(message(name))).toHaveCount(0);
-}
-
-for (const [mode, open] of [
-  ["create", fillCreateForm],
-  ["edit", openEditForm],
+for (const [mode, open, submit] of [
+  ["create", fillCreateForm, save],
+  ["recipe page", openIngredientsSection, saveWithKeyboard],
 ] as const) {
-  test.describe(`unchosen ingredient text on ${mode}`, () => {
-    test("blocks saving; choosing the suggestion allows it", async ({
-      page,
-    }) => {
-      await open(page);
-      const url = page.url();
-      const writes = recipeWrites(page);
+  test(`${mode}: unchosen ingredient text blocks saving, each case with its own message, until chosen or cleared`, async ({
+    page,
+  }) => {
+    await open(page);
+    const url = page.url();
+    const writes = recipeWrites(page);
 
-      await search(page).fill("Ei");
-      await save(page);
+    // Not in the catalog, so there is nothing to choose; the error replaces the hint.
+    const hint = page.getByText("Zutat nicht im Katalog", { exact: true });
+    await search(page).fill("Xyzzy");
+    await expect(hint).toBeVisible();
+    await submit(page);
+    await expectBlocked(page, "Xyzzy", unknown("Xyzzy"));
+    await expect(hint).toHaveCount(0);
+    await expect(page.getByText("aus den Vorschlägen")).toHaveCount(0);
+    await search(page).fill("");
+    await expect(page.getByText(unknown("Xyzzy"))).toHaveCount(0);
 
-      await expectBlocked(page, "Ei");
-      expect(page.url()).toBe(url);
-      expect(writes).toEqual([]);
+    // Already in the recipe.
+    await search(page).fill("Reis");
+    await submit(page);
+    await expectBlocked(page, "Reis", alreadyListed("Reis"));
+    await expect(page.getByText(message("Reis"))).toHaveCount(0);
+    await search(page).fill("");
+    await expect(page.getByText(alreadyListed("Reis"))).toHaveCount(0);
+    await expect(search(page)).not.toHaveCSS("border-top-color", DANGER);
 
-      await chooseSuggestion(page, "Ei");
-      await save(page);
-      await expectSaved(page, ["Ei", "Reis"]);
-    });
+    // In the catalog, but not chosen.
+    await search(page).fill("Ei");
+    await submit(page);
+    await expectBlocked(page, "Ei");
+    expect(page.url()).toBe(url);
+    expect(writes).toEqual([]);
 
-    test("blocks saving; clearing the field allows it", async ({ page }) => {
-      await open(page);
-      const writes = recipeWrites(page);
-
-      // Not in the catalog, so there is nothing to choose.
-      await search(page).fill("Xyzzy");
-      await save(page);
-
-      await expectBlocked(page, "Xyzzy", unknown("Xyzzy"));
-      await expect(page.getByText("aus den Vorschlägen")).toHaveCount(0);
-      expect(writes).toEqual([]);
-
-      await search(page).fill("");
-      await expect(page.getByText(unknown("Xyzzy"))).toHaveCount(0);
-      await save(page);
-      await expectSaved(page, ["Reis"]);
-    });
-
-    test("text naming a listed ingredient asks to clear the field", async ({
-      page,
-    }) => {
-      await open(page);
-      const writes = recipeWrites(page);
-
-      await search(page).fill("Reis");
-      await save(page);
-
-      await expectBlocked(page, "Reis", alreadyListed("Reis"));
-      await expect(page.getByText(message("Reis"))).toHaveCount(0);
-      expect(writes).toEqual([]);
-
-      await search(page).fill("");
-      await expect(page.getByText(alreadyListed("Reis"))).toHaveCount(0);
-      await expect(search(page)).not.toHaveCSS("border-top-color", DANGER);
-      await save(page);
-      await expectSaved(page, ["Reis"]);
-    });
-
-    test("unknown text: the error replaces the catalog hint", async ({
-      page,
-    }) => {
-      await open(page);
-      const hint = page.getByText("Zutat nicht im Katalog", { exact: true });
-      await search(page).fill("Xyzzy");
-      await expect(hint).toBeVisible();
-
-      await save(page);
-
-      await expectBlocked(page, "Xyzzy", unknown("Xyzzy"));
-      await expect(hint).toHaveCount(0);
-    });
-
-    test("whitespace only counts as empty", async ({ page }) => {
-      await open(page);
-      await search(page).fill("   ");
-      await save(page);
-      await expectSaved(page, ["Reis"]);
-    });
+    await search(page).fill("Ei");
+    await page.getByRole("option", { name: "Ei", exact: true }).click();
+    await expect(removeButton(page, "Ei")).toBeVisible();
+    await expect(page.getByText(message("Ei"))).toHaveCount(0);
+    // Whitespace only counts as empty.
+    await search(page).fill("   ");
+    await submit(page);
+    await expectSaved(page, ["Ei", "Reis"]);
   });
 }
 
 // An earlier save left "ingredients missing" at the group; text not taken over then must not
 // add a second message.
-for (const [label, text, expected] of [
-  ["unknown text", "Xyzzy", unknown("Xyzzy")],
-  ["unchosen suggestion", "Ei", message("Ei")],
-] as const) {
-  test(`${label} after a save without ingredients: one message only`, async ({
-    page,
-  }) => {
-    await register(page, uniqueEmail());
-    await page.goto("/recipes/new");
-    await page.getByLabel("Name", { exact: true }).fill("Eierreis");
-    await page
-      .getByRole("textbox", { name: "Zubereitung", exact: true })
-      .fill("Alles in die Pfanne.");
-    const alerts = page
-      .getByRole("group", { name: "Zutaten" })
-      .getByRole("alert");
-    await save(page);
-    await expect(alerts).toHaveText(["Zutaten: Bitte ausfüllen."]);
+test("unchosen text after a save without ingredients: one message only", async ({
+  page,
+}) => {
+  await register(page, uniqueEmail());
+  await page.goto("/recipes/new");
+  await page.getByLabel("Name", { exact: true }).fill("Eierreis");
+  await page
+    .getByRole("textbox", { name: "Zubereitung", exact: true })
+    .fill("Alles in die Pfanne.");
+  const alerts = page
+    .getByRole("group", { name: "Zutaten" })
+    .getByRole("alert");
+  await save(page);
+  await expect(alerts).toHaveText(["Zutaten: Bitte ausfüllen."]);
 
-    await search(page).fill(text);
-    if (text === "Ei")
-      await page.getByRole("option", { name: text, exact: true }).waitFor();
-    else await expect(page.getByText("Zutat nicht im Katalog")).toBeVisible();
-    await save(page);
+  await search(page).fill("Xyzzy");
+  await expect(page.getByText("Zutat nicht im Katalog")).toBeVisible();
+  await save(page);
+  await expect(alerts).toHaveText([unknown("Xyzzy")]);
+  await expect(search(page)).toHaveAccessibleDescription(unknown("Xyzzy"));
 
-    await expect(alerts).toHaveText([expected]);
-    await expect(search(page)).toHaveAccessibleDescription(expected);
-  });
-}
+  await search(page).fill("");
+  await expect(alerts).toHaveText(["Zutaten: Bitte ausfüllen."]);
+  await search(page).fill("Ei");
+  await page.getByRole("option", { name: "Ei", exact: true }).waitFor();
+  await save(page);
+  await expect(alerts).toHaveText([message("Ei")]);
+  await expect(search(page)).toHaveAccessibleDescription(message("Ei"));
+});
 
 // Escape closes the list before the suggestions have arrived: without a matching ingredient,
 // saving must still say "not in catalog" instead of asking to choose from suggestions.
-
-/** Delays every ingredient search, so Escape is certainly pressed before the answer. */
-async function slowSearch(page: Page): Promise<void> {
-  await page.route(/\/ingredients\?/, async (route) => {
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-    await route.continue();
-  });
-}
-
-for (const [mode, open] of [
-  ["create", fillCreateForm],
-  ["edit", openEditForm],
-] as const) {
-  for (const [moment, prepare] of [
-    ["right after typing", async () => {}],
-    ["while the search is running", slowSearch],
-  ] as const) {
-    test(`${mode}: unknown text, Escape ${moment}: not in catalog on save`, async ({
-      page,
-    }) => {
-      await open(page);
-      await prepare(page);
-      const writes = recipeWrites(page);
-
-      await search(page).fill("Xyzzy");
-      await search(page).press("Escape");
-      await save(page);
-
-      await expectBlocked(page, "Xyzzy", unknown("Xyzzy"));
-      await expect(page.getByText("aus den Vorschlägen")).toHaveCount(0);
-      expect(writes).toEqual([]);
-    });
-  }
-}
-
-test("matching text, Escape right after typing: asks to choose on save", async ({
+test("Escape before the suggestions arrive: saving names the right reason", async ({
   page,
 }) => {
   await fillCreateForm(page);
   const writes = recipeWrites(page);
+  const typeEscapeSave = async (text: string) => {
+    await search(page).fill("");
+    await search(page).fill(text);
+    await search(page).press("Escape");
+    await save(page);
+  };
 
-  await search(page).fill("Ei");
-  await search(page).press("Escape");
-  await save(page);
-
+  // Right after typing.
+  await typeEscapeSave("Xyzzy");
+  await expectBlocked(page, "Xyzzy", unknown("Xyzzy"));
+  await expect(page.getByText("aus den Vorschlägen")).toHaveCount(0);
+  await typeEscapeSave("Ei");
   await expectBlocked(page, "Ei");
+
+  // While the search is running: every answer is delayed, so Escape certainly comes first.
+  await page.route(/\/ingredients\?/, async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    await route.continue();
+  });
+  await typeEscapeSave("Xyzzy");
+  await expectBlocked(page, "Xyzzy", unknown("Xyzzy"));
+  await expect(page.getByText("aus den Vorschlägen")).toHaveCount(0);
   expect(writes).toEqual([]);
 });

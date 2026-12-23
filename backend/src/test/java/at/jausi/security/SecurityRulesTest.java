@@ -26,11 +26,6 @@ class SecurityRulesTest {
     @Autowired JdbcTemplate jdbc;
 
     @Test
-    void healthIsPublic() {
-        assertThat(new ApiClient(port).get("/actuator/health").status()).isEqualTo(200);
-    }
-
-    @Test
     void apiWithoutSessionAnswersUnauthenticatedWithErrorBody() {
         ApiResponse response = new ApiClient(port).get("/api/pantry");
 

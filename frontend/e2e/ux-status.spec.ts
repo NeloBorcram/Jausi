@@ -8,21 +8,18 @@ import {
   uniqueEmail,
   offlineBadge,
   pantryTick,
+  reconnected,
 } from "./helpers";
 
-// UX findings 1, 7, 14, 15, 20: session state, expired-session hint, loading and retry,
-// one offline banner with disabled write actions, dedicated not-found view.
+// UX findings 1, 7, 14, 15: session state, expired-session hint, loading and retry, one offline
+// banner with disabled write actions. The not-found views (finding 20): ux-nav.spec.ts for
+// unknown addresses, back-button-error-states.spec.ts for recipes.
 
 const SERVER_ERROR = { error: { code: "UNKNOWN", fields: [] } };
 const UNAUTHENTICATED = { error: { code: "UNAUTHENTICATED", fields: [] } };
 
 function nav(page: Page): Locator {
   return page.getByRole("navigation", { name: "Hauptnavigation" });
-}
-
-/** The account icon lives in the page header, outside the main navigation. */
-function header(page: Page): Locator {
-  return page.getByRole("banner");
 }
 
 /** Passes when the control is gone or disabled (write actions must not be usable). */
@@ -66,46 +63,35 @@ async function expectKnownSignedInNav(page: Page): Promise<void> {
 }
 
 test.describe("finding 1: session state", () => {
-  test("server error on GET /session keeps the account navigation", async ({
+  test("a server error or an unreachable server on GET /session keeps the account navigation", async ({
     page,
   }) => {
     const email = uniqueEmail();
     await register(page, email);
-    await page.route("**/api/session", (route) =>
-      route.request().method() === "GET"
-        ? route.fulfill({ status: 500, json: SERVER_ERROR })
-        : route.continue(),
-    );
-    await Promise.all([page.waitForResponse("**/api/session"), page.reload()]);
-    await expectKnownSignedInNav(page);
+    for (const problem of ["error", "unreachable"] as const) {
+      await page.route("**/api/session", (route) => {
+        if (route.request().method() !== "GET") return route.continue();
+        return problem === "error"
+          ? route.fulfill({ status: 500, json: SERVER_ERROR })
+          : route.abort("failed");
+      });
+      await Promise.all([
+        problem === "error"
+          ? page.waitForResponse("**/api/session")
+          : page.waitForEvent("requestfailed", (r) =>
+              r.url().includes("/api/session"),
+            ),
+        page.reload(),
+      ]);
+      await expectKnownSignedInNav(page);
 
-    await page.goto("/account");
-    await expect(
-      page.getByRole("heading", { name: "Konto", exact: true }),
-    ).toBeVisible();
-    await expect(page.getByRole("main").getByText(email)).toBeVisible();
-  });
-
-  test("an unreachable server on GET /session keeps the account navigation", async ({
-    page,
-  }) => {
-    const email = uniqueEmail();
-    await register(page, email);
-    await page.route("**/api/session", (route) =>
-      route.request().method() === "GET"
-        ? route.abort("failed")
-        : route.continue(),
-    );
-    await Promise.all([
-      page.waitForEvent("requestfailed", (r) =>
-        r.url().includes("/api/session"),
-      ),
-      page.reload(),
-    ]);
-    await expectKnownSignedInNav(page);
-
-    await page.goto("/account");
-    await expect(page.getByRole("main").getByText(email)).toBeVisible();
+      await page.goto("/account");
+      await expect(
+        page.getByRole("heading", { name: "Konto", exact: true }),
+      ).toBeVisible();
+      await expect(page.getByRole("main").getByText(email)).toBeVisible();
+      await page.unroute("**/api/session");
+    }
   });
 
   test("while GET /session is still loading the navigation does not look signed out", async ({
@@ -120,16 +106,6 @@ test.describe("finding 1: session state", () => {
     });
     await page.reload({ waitUntil: "domcontentloaded" });
     await expectKnownSignedInNav(page);
-  });
-
-  test("a visitor who is signed out gets no account navigation", async ({
-    page,
-  }) => {
-    await page.goto("/privacy");
-    await expect(
-      header(page).getByRole("link", { name: "Anmelden", exact: true }),
-    ).toBeVisible();
-    await expect(accountMenuButton(page)).toHaveCount(0);
   });
 });
 
@@ -163,29 +139,24 @@ test.describe("finding 7: expired session", () => {
       page.getByRole("heading", { name: "Rezeptarchiv" }),
     ).toBeVisible();
   });
-
-  test("a plain visit to the login page shows no expiry hint", async ({
-    page,
-  }) => {
-    await page.goto("/login");
-    await expect(page.getByRole("heading", { name: "Anmelden" })).toBeVisible();
-    await expect(page.getByText(/Du wurdest abgemeldet/)).toHaveCount(0);
-  });
 });
 
 test.describe("finding 14: pantry loading and retry", () => {
   test("shows a loading indicator while the pantry loads", async ({ page }) => {
     await register(page, uniqueEmail());
+    let answer: () => void = () => {};
+    const held = new Promise<void>((resolve) => (answer = resolve));
     await page.route("**/api/pantry", async (route) => {
-      await new Promise((resolve) => setTimeout(resolve, 2500));
+      await held;
       await route.continue();
     });
     await page.goto("/pantry");
     await expect(page.getByText(/Wird geladen/)).toBeVisible();
+    answer();
     await expect(page.getByText(/Wird geladen/)).toHaveCount(0);
   });
 
-  test("a server error offers 'Erneut versuchen' and the retry shows the list", async ({
+  test("a server error offers 'Erneut versuchen' and the retry shows the list; so does an unreachable server without a local copy", async ({
     page,
   }) => {
     await register(page, uniqueEmail());
@@ -202,20 +173,12 @@ test.describe("finding 14: pantry loading and retry", () => {
     await retry.click();
     await expect(page.getByText("Reis", { exact: true })).toBeVisible();
     await expect(retry).toHaveCount(0);
-  });
 
-  test("an unreachable server without a local copy offers 'Erneut versuchen'", async ({
-    page,
-  }) => {
-    await register(page, uniqueEmail());
-    // The first pantry load writes a local copy; clear it only after that load has finished.
-    await expect(page.getByText("Noch keine Zutaten im Vorrat")).toBeVisible();
+    // An unreachable server without a local copy: the same way out.
     await page.evaluate(() => localStorage.clear());
     await page.route("**/api/pantry", (route) => route.abort("failed"));
     await page.goto("/pantry");
-    await expect(
-      page.getByRole("button", { name: "Erneut versuchen" }),
-    ).toBeVisible();
+    await expect(retry).toBeVisible();
   });
 });
 
@@ -301,8 +264,7 @@ test.describe("finding 15: the banner follows the connection", () => {
   test("after a server outage the banner goes away without a user action", async ({
     page,
   }) => {
-    // The probe delay grows up to 30 s.
-    test.setTimeout(90_000);
+    await page.clock.install();
     await register(page, uniqueEmail());
     await addIngredient(page, "Reis");
     const remove = pantryTick(page, "Reis");
@@ -318,37 +280,9 @@ test.describe("finding 15: the banner follows the connection", () => {
 
     // The server is back; from here on the user does nothing.
     await page.unroute("**/api/**");
-    await expect(offlineBadge(page)).toHaveCount(0, { timeout: 45_000 });
+    await reconnected(page);
     await expect(remove).toBeEnabled();
     await expect(page.getByRole("combobox", { name: "Zutat" })).toBeEnabled();
     expect(page.url()).toBe(url);
-  });
-});
-
-test.describe("finding 20: not found", () => {
-  test("an unknown URL shows a not-found view with a way back, signed out too", async ({
-    page,
-  }) => {
-    await page.goto("/does/not/exist");
-    await expect(page).toHaveURL(/\/does\/not\/exist$/);
-    await expect(
-      page.getByRole("heading", { name: "Seite nicht gefunden" }),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("link", { name: "Zum Vorrat" }),
-    ).toHaveAttribute("href", "/pantry");
-  });
-
-  test("a recipe that does not exist shows a not-found view with a way back", async ({
-    page,
-  }) => {
-    await register(page, uniqueEmail());
-    await page.goto("/recipes/999999");
-    await expect(
-      page.getByRole("heading", { name: "Rezept nicht gefunden" }),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("link", { name: "Zum Archiv" }),
-    ).toHaveAttribute("href", "/recipes");
   });
 });

@@ -6,7 +6,6 @@ import { usePantry } from "../pantry/usePantry";
 import { EIERREIS, TOMATENREIS, apiError, ok } from "../recipes/testData";
 import { useRecipeDetail } from "../recipes/useRecipeDetail";
 import {
-  MAX_COPY_AGE_MS,
   readPantry,
   readRecipes,
   registerOfflineCleanup,
@@ -110,7 +109,7 @@ describe("US-30 AK 1 proxy errors 502, 503, 504 mean the server is unreachable",
         expect(pantry.offlineSince.value).toEqual(LOAD_TIME);
       });
 
-      it("archive shows the copy", async () => {
+      it("archive shows the copy with its matching", async () => {
         const archive = useArchiveMatching();
         await archive.load();
 
@@ -118,6 +117,7 @@ describe("US-30 AK 1 proxy errors 502, 503, 504 mean the server is unreachable",
           EIERREIS,
           TOMATENREIS,
         ]);
+        expect(archive.items.value.map((m) => m.missingCount)).toEqual([0, 0]);
         expect(archive.failure.value).toBeNull();
         expect(archive.offlineSince.value).toEqual(LOAD_TIME);
       });
@@ -129,15 +129,6 @@ describe("US-30 AK 1 proxy errors 502, 503, 504 mean the server is unreachable",
         expect(detail.recipe.value).toEqual(TOMATENREIS);
         expect(detail.failure.value).toBeNull();
         expect(detail.offlineSince.value).toEqual(LOAD_TIME);
-      });
-
-      it("archive matching is computed from the copies", async () => {
-        const matching = useArchiveMatching();
-        await matching.load();
-
-        expect(matching.failure.value).toBeNull();
-        expect(matching.offlineSince.value).toEqual(LOAD_TIME);
-        expect(matching.items.value.map((m) => m.missingCount)).toEqual([0, 0]);
       });
 
       it("recipe matching is computed from the copies", async () => {
@@ -258,10 +249,6 @@ describe("US-30 the copy expires after 7 days", () => {
     saveRecipes([EIERREIS, TOMATENREIS], LOAD_TIME);
     savePantry([REIS, TOMATE], LOAD_TIME);
     status = "offline";
-  });
-
-  it("the maximum age is 7 days", () => {
-    expect(MAX_COPY_AGE_MS).toBe(7 * DAY);
   });
 
   it("a copy of 7 days minus a minute is still shown", async () => {

@@ -159,21 +159,7 @@ test("the explanation does not widen or move the header and stays in the window 
 test.describe("popover behaviour on a desktop window", () => {
   test.use({ viewport: { width: 1280, height: 740 } });
 
-  test("hover opens it, leaving closes it", async ({ page, context }) => {
-    await register(page, uniqueEmail());
-    await context.setOffline(true);
-    const badge = offlineBadge(page);
-    await expect(badge).toBeVisible();
-    await expect(offlinePopover(page).getByText(EXPLANATION)).toBeHidden();
-
-    await badge.hover();
-    await expect(offlinePopover(page).getByText(EXPLANATION)).toBeVisible();
-
-    await page.mouse.move(5, 400);
-    await expect(offlinePopover(page).getByText(EXPLANATION)).toBeHidden();
-  });
-
-  test("a still mouse does not reopen it when the connection drops again (#166)", async ({
+  test("hover opens it, leaving closes it; a still mouse does not reopen it when the connection drops again (#166)", async ({
     page,
     context,
   }) => {
@@ -181,6 +167,7 @@ test.describe("popover behaviour on a desktop window", () => {
     await context.setOffline(true);
     const badge = offlineBadge(page);
     await expect(badge).toBeVisible();
+    await expect(offlinePopover(page).getByText(EXPLANATION)).toBeHidden();
 
     // The pointer rests on the badge and opens the popover by hovering.
     const box = (await badge.boundingBox())!;
@@ -203,6 +190,9 @@ test.describe("popover behaviour on a desktop window", () => {
     // A new movement over the badge opens it as usual.
     await page.mouse.move(x + 1, y);
     await expect(offlinePopover(page).getByText(EXPLANATION)).toBeVisible();
+
+    await page.mouse.move(5, 400);
+    await expect(offlinePopover(page).getByText(EXPLANATION)).toBeHidden();
   });
 
   test("click and Enter toggle it, Escape closes it, the badge stays visible and names it", async ({
