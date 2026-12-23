@@ -1,14 +1,14 @@
 ---
-status: "vorgeschlagen"
+status: "angenommen"
 datum: "2026-12-23"
-entscheidende: []
+entscheidende: ["Manuel"]
 einbezogen: ["Manuel"]
 informiert: []
 ---
 
 # ADR-0017: Private Verwaltungsaktionen und Rollenvergabe
 
-Vorgeschlagen sind serverseitige Support-Aktionen und Rollenänderungen über getrennte, eng berechtigte Dienstclients. Benutzerverwaltung und Rollenzuweisung bleiben bis zur Freigabe und Abnahme deaktiviert.
+Serverseitige Support-Aktionen und Rollenänderungen nutzen getrennte, eng berechtigte Dienstclients. Das Design ist für Staging angenommen. Die Aktivierung bleibt bis zur Abnahme und geklärten Aufbewahrung gesperrt.
 
 ## Kontext und Fragestellung
 
@@ -30,9 +30,9 @@ Die Verwaltung soll Konten suchen, sperren, entsperren und Verifikations- oder R
 
 ## Entscheidung und Begründung
 
-Empfohlen sind getrennte Schreib-Dienstclients für Kontosupport und Rollen am Jausi-Client. Der lesende Dienst nach [ADR-0016](0016-live-sitzungspruefung.md) bleibt unverändert. Nur der private Keycloak-Zugang der jeweiligen Umgebung ist erlaubt. Die tatsächlichen fein abgestuften Rechte müssen vor Freigabe nachgewiesen sein. Keine pauschalen Realm-Admin-Rechte, keine Master-Realm-Zugriffe, keine Passwortvergabe, Löschung oder Änderungen anderer Clients.
+Vorgesehen sind getrennte Schreib-Dienstclients für Kontosupport und Rollen am Jausi-Client. Der lesende Dienst nach [ADR-0016](0016-live-sitzungspruefung.md) bleibt unverändert. Nur der private Keycloak-Zugang der jeweiligen Umgebung ist erlaubt. Die tatsächlichen fein abgestuften Rechte müssen vor Freigabe nachgewiesen sein. Keine pauschalen Realm-Admin-Rechte, keine Master-Realm-Zugriffe, keine Passwortvergabe, Löschung oder Änderungen anderer Clients.
 
-Owner und Admin erhalten Support-Aktionen; nur Owner dürfen bekannte Jausi-Client-Rollen verändern. Admin bearbeitet nur Konten ohne erhöhte Rollen. Moderator und DEV erhalten dafür zunächst keine Rechte. Die genaue Rollenmatrix ist Teil der Freigabe. Eigene Rechte lassen sich über die Verwaltung nicht ändern. Der Server bindet Zielkonten an die interne Konto-ID und die gespeicherte Identität. Die Suche liefert nur notwendige Kontaktdaten, Status und für den Zweck erlaubte Rollen; niemals Fachinhalte.
+Owner und Admin erhalten Support-Aktionen; nur Owner dürfen bekannte Jausi-Client-Rollen verändern. Admin bearbeitet nur Konten ohne erhöhte Rollen. Moderator und DEV erhalten dafür zunächst keine Rechte. Die Rollenmatrix gilt für die Staging-Implementierung. Eigene Rechte lassen sich über die Verwaltung nicht ändern. Der Server bindet Zielkonten an die interne Konto-ID und die gespeicherte Identität. Die Suche liefert nur notwendige Kontaktdaten, Status und für den Zweck erlaubte Rollen; niemals Fachinhalte.
 
 Sperren und Rollenentzug müssen alle betroffenen Sitzungen widerrufen. Neue Rechte setzen eine frische Anmeldung voraus. Vor jeder Änderung muss die letzte handlungsfähige Owner-Identität geschützt sein. Änderungen, die diese Invariante betreffen, werden je Realm serialisiert und bei unklarem Zustand gesperrt. Direkte Notfalländerungen dürfen nicht gleichzeitig stattfinden.
 
@@ -42,7 +42,7 @@ Sperren und Rollenentzug müssen alle betroffenen Sitzungen widerrufen. Neue Rec
 - Vor externen Änderungen müssen Auftrag und Absicht gespeichert sein. Bei unklarer Antwort, fehlendem Sitzungswiderruf oder verlorenem Ergebnisaudit bleibt der Auftrag offen. Erst bestätigter Zielzustand und gespeichertes Ergebnis erlauben Erfolg.
 - Ausstehende Sperren oder Entzüge verweigern betroffene Zugriffe. Ohne bestätigten Zustand werden keine neuen Rechte aktiviert. Wiederholung prüft Rollen und Zielzustand erneut; keine automatischen Mehrfach-Mails.
 - Aufträge und Audit enthalten nur technische Kennungen, interne Konto-IDs, Aktion, Zeit und Ergebnis. Keine Mailtexte, Zugangsdaten, Tokens oder Fachinhalte.
-- Änderungen an API, Auftrags- und Auditschema sowie Aufbewahrung folgen erst nach Freigabe ([T23](../team/teamfragen.md#offen)); der Notfallzugang bleibt getrennt.
+- API und Auftrags-/Auditschema folgen dem Design; Aufbewahrung und Aktivierung bleiben offen ([T23](../team/teamfragen.md#offen)); der Notfallzugang bleibt getrennt.
 
 ## Bestätigung
 

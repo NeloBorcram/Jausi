@@ -55,6 +55,41 @@ final class KeycloakHttpSessionClient implements KeycloakSessionClient {
     }
 
     @Override
+    public DirectoryUser directoryUser(String subject, String email) {
+        if (!validPathSegment(subject) || email == null || email.isBlank()) {
+            throw new IllegalArgumentException("Invalid directory target");
+        }
+        // Both metadata reads are bound to the same linked identity and read-only service token.
+        String token = bearer();
+        JsonNode user = transport.request(origin.resolve(USERS + subject), token, null);
+        if (user == null
+                || !user.isObject()
+                || !subject.equals(user.path("id").asString(""))
+                || !user.path("id").isString()
+                || !user.path("enabled").isBoolean()
+                || !user.path("emailVerified").isBoolean()
+                || !user.path("emailVerified").asBoolean()
+                || !user.path("email").isString()
+                || !email.equals(Account.normalizeEmail(user.path("email").asString()))
+                || user.path("serviceAccountClientId").isString()) {
+            throw new IllegalStateException("Directory target unavailable");
+        }
+        JsonNode mappings =
+                transport.request(
+                        origin.resolve(
+                                USERS
+                                        + subject
+                                        + "/role-mappings/clients/"
+                                        + applicationClientUuid
+                                        + "/composite"),
+                        token,
+                        null);
+        return new DirectoryUser(
+                user.path("enabled").asBoolean(),
+                KeycloakRoleResponse.directoryRoles(mappings, applicationClientUuid));
+    }
+
+    @Override
     public boolean userEnabled(String subject) {
         if (!validPathSegment(subject))
             throw new IllegalArgumentException("Invalid user identifier");

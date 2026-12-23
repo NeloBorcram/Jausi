@@ -4,6 +4,74 @@
  */
 
 export interface paths {
+  "/admin/users": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Search linked application accounts for support
+     * @description Disabled by default. Requires an authenticated session with fresh local OTP, authoritative current OWNER or ADMIN role, and separate directory activation. Returns bounded minimal account metadata only; no passwords, identity subjects, tokens, recipes or pantry contents. No partial results on identity-source failure. Results must not be cached.
+     */
+    get: {
+      parameters: {
+        query: {
+          /** @description Trimmed account email search text. */
+          q: string;
+          limit?: number;
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Bounded results from linked accounts. */
+        200: {
+          headers: {
+            "Cache-Control"?: string;
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              users: components["schemas"]["AdminUser"][];
+              /** @description Results may be incomplete due to the limit or role restrictions. Always true for ADMIN-only searches. */
+              truncated: boolean;
+            };
+          };
+        };
+        400: components["responses"]["Validation"];
+        401: components["responses"]["Unauthenticated"];
+        /** @description Feature disabled or insufficient role assurance (code FORBIDDEN). */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Current target status unavailable (code INTERNAL). */
+        503: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/admin/audit": {
     parameters: {
       query?: never;
@@ -92,6 +160,8 @@ export interface paths {
               roles: ("USER" | "OWNER" | "ADMIN" | "MODERATOR" | "DEV")[];
               /** @description Whether the dormant console is enabled for this current session; true only with an effective OWNER, ADMIN, MODERATOR or DEV role and the server-side activation flag. Missing means false. This does not authorize any administrative action. */
               adminConsole?: boolean;
+              /** @description Whether the separately enabled account search is available to this session. Missing means false. */
+              adminUsers?: boolean;
             };
           };
         };
@@ -1026,6 +1096,14 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
+    AdminUser: {
+      /** Format: int64 */
+      accountId: number;
+      /** Format: email */
+      email: string;
+      enabled: boolean;
+      roles: ("USER" | "OWNER" | "ADMIN" | "MODERATOR" | "DEV")[];
+    };
     AuditEvent: {
       /** Format: int64 */
       id: number;

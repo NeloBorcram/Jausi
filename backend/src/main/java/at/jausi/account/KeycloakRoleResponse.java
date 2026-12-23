@@ -34,4 +34,37 @@ final class KeycloakRoleResponse {
         }
         return Set.copyOf(result);
     }
+
+    /** Target lookups distinguish verified zero roles from malformed or unknown role data. */
+    static Set<AppRole> directoryRoles(JsonNode response, String clientUuid) {
+        if (response == null || !response.isArray() || clientUuid == null || clientUuid.isBlank()) {
+            throw invalidDirectoryRoles();
+        }
+        var result = EnumSet.of(AppRole.USER);
+        var seen = EnumSet.noneOf(AppRole.class);
+        for (int i = 0; i < response.size(); i++) {
+            JsonNode role = response.get(i);
+            if (!role.isObject()
+                    || !role.path("name").isString()
+                    || !role.path("clientRole").isBoolean()
+                    || !role.path("clientRole").asBoolean()
+                    || !role.path("containerId").isString()
+                    || !clientUuid.equals(role.path("containerId").asString())) {
+                throw invalidDirectoryRoles();
+            }
+            AppRole known;
+            try {
+                known = AppRole.valueOf(role.path("name").asString());
+            } catch (IllegalArgumentException unknown) {
+                throw invalidDirectoryRoles();
+            }
+            if (!seen.add(known)) throw invalidDirectoryRoles();
+            result.add(known);
+        }
+        return Set.copyOf(result);
+    }
+
+    private static IllegalStateException invalidDirectoryRoles() {
+        return new IllegalStateException("Directory role mappings unavailable");
+    }
 }
