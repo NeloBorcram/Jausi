@@ -26,21 +26,46 @@ Der Entwurf ist kein Ersatz für diese Prüfungen. Die lokal verwaltete Anmeldun
 - Nach Merge und grünem Staging-Deployment Registrierung, erneute Anmeldung, Abmeldung, Kontolöschung und Persistenz über einen Neustart mit Testdaten prüfen.
 - Produktion nicht automatisch übernehmen. Der Rückweg auf ein JAR mit anderem Migrationssatz ist gesperrt. Eine Rücksicherung vor der Migration kann zwischenzeitliche Änderungen verlieren. Daher vor Promotion einen abgestimmten Wiederherstellungsplan in einer separaten Datenbank testen.
 
-## Einrichtung des separaten Identity-Tests
+## Einrichtung in Staging
 
-1. Separaten Test-VPS bzw. eine getrennte Testinstanz mit eigenen Hostnamen, Zertifikaten und Datenbanken vorbereiten. Das Overlay bindet einen eigenen Caddy an Ports 80 und 443. Es darf nicht neben dem bestehenden gemeinsamen Proxy auf demselben Host gestartet werden. Ohne abgesprochenen Proxy-Umbau bleiben bestehendes Staging und Produktion unverändert.
-2. Google Cloud Console: OAuth-Webanwendung mit Redirect-URI `https://<AUTH_HOST>/realms/<IDENTITY_REALM>/broker/google/endpoint` einrichten. Für Testmodus die Testnutzer hinzufügen. Kein Nutzerpasswort an Jausi geben.
-3. Den eingerichteten Brevo-Relay `smtp-relay.brevo.com:587` mit STARTTLS nutzen. Den vereinbarten Absender (noreply der Jausi-Domain) in `SMTP_FROM` setzen. Domänenauthentifizierung und Zustellung noch prüfen; bei Testversand nur freigegebene Testempfänger verwenden. SMTP-Zugang, Bootstrap-Admin, getrennte DB-Passwörter und Client-Secret in einer privaten Datei gemäß [.env.example](../../infra/identity/.env.example) setzen. Je Umgebung eigene Zugangsdaten verwenden. Keine Geheimnisse ins Repository kopieren.
-4. App-Artefakt aus dem Feature-Branch für den Test bauen und als `infra/netcup/app.jar` bereitstellen. Nur auf der getrennten Instanz die Compose-Konfiguration prüfen und starten:
+1. DNS: `auth-staging.jausi.at` auf die VPS-IPv4 setzen. `auth.jausi.at` ist für Produktion reserviert. Noch keine Produktionsroute konfigurieren.
+2. Nach Review und mit gesundem Staging auf dem VPS ein eigenes Verzeichnis anlegen. Die privaten SMTP-Daten des Brevo-Relays (STARTTLS, Port 587) und neue DB-, Admin- und Client-Secrets eintragen. Für den Test nur freigegebene Empfänger nutzen.
 
-   ```sh
-   docker compose -p jausi-identity-test --env-file infra/identity/.env \
-     -f infra/netcup/compose.yml -f infra/identity/compose.override.yml config --quiet
-   docker compose -p jausi-identity-test --env-file infra/identity/.env \
-     -f infra/netcup/compose.yml -f infra/identity/compose.override.yml up -d
+   ```bash
+   sudo install -d -m 0700 /opt/jausi-staging-identity
+   sudo install -m 0600 -o root -g root infra/identity/staging.env.example /opt/jausi-staging-identity/.env
+   sudoedit /opt/jausi-staging-identity/.env
+   sudo bash infra/identity/bootstrap-staging.sh
    ```
 
-5. Der Realm-Import wirkt bei einer neuen Identity-Datenbank. Bestehende Realms werden durch den Startup-Import **nicht** überschrieben. Änderungen später administrativ bzw. mit einer kontrollierten Migration versionieren. Die Admin-Routen sind hinter Caddy öffentlich gesperrt; für Administration die Keycloak-CLI innerhalb des Containers über einen geschützten SSH-Zugang nutzen. Bootstrap-Konto nach Einrichtung durch persönliche Administratorkonten ersetzen und Zugangsdaten rotieren.
+   Die Datei nur beim ersten Mal aus der Vorlage erstellen. Secrets mit `openssl rand -hex 32` erzeugen und privat speichern. Das Skript nutzt das Staging-Edge-Netz, eine separate Datenbank und lädt Caddy neu. Es startet keine zweite öffentliche Proxy-Instanz. Google bleibt deaktiviert. Es verändert weder die App-Profile noch Produktionsdaten.
+
+3. TLS und OIDC mit gültigem Serverzertifikat prüfen. Der Issuer muss exakt dem Staging-Realm entsprechen. Ohne Staging-Passwort muss die Anmeldeseite 401 liefern; Admin und Master-Realm müssen 404 liefern.
+
+   ```bash
+   curl -fsS https://auth-staging.jausi.at/realms/jausi/.well-known/openid-configuration
+   curl -sS -o /dev/null -w '%{http_code}\n' https://auth-staging.jausi.at/admin/
+   ```
+
+4. Erst danach die Jausi-App umstellen. Unter dem Release-Lock die private Staging-Datei `/opt/jausi-staging/app.env` sichern und um folgende Werte ergänzen. Das Client-Secret muss exakt dem privaten Identity-Client-Secret entsprechen.
+
+   ```dotenv
+   SPRING_PROFILES_ACTIVE=identity
+   OIDC_ISSUER_URI=https://auth-staging.jausi.at/realms/jausi
+   OIDC_CLIENT_ID=jausi
+   OIDC_REDIRECT_URI=https://app-staging.jausi.at/login/oauth2/code/keycloak
+   OIDC_CLIENT_SECRET=
+   ```
+
+   Nur `staging-app` mit `docker compose up -d --no-deps --force-recreate staging-app` neu erstellen. HTTPS, Registrierung, Verifikation, Anmeldung und Passwortreset mit Testkonten prüfen. Bei Startfehler die gesicherte App-Konfiguration unter demselben Lock zurückspielen und die Staging-App erneut erstellen. Bereits verknüpfte Konten bleiben extern gebunden; nur Testkonten verwenden.
+
+5. Realm-Import wirkt nur bei einer neuen Identity-Datenbank. Bestehende Realms nicht überschreiben. Admin-Routen sind öffentlich gesperrt; Admin-CLI im Container über geschütztes SSH nutzen. Bootstrap-Konto durch persönliche Administratorkonten ersetzen.
+
+## Wartung
+
+- Vor Änderungen Identity separat mit `docker compose exec -T identity-db pg_dump -U keycloak -Fc identity` sichern; Ausgabe in eine private Datei umleiten. Rücksicherung vor Freigabe prüfen. Keine Volume-Löschung als Rückweg.
+- Für Abschaltung erst die Staging-App auf die alte Konfiguration zurückstellen. Dann unter Release-Lock den ursprünglichen Inhalt von `infra/netcup/staging.caddy` in die bestehende Proxy-Datei schreiben, Caddy validieren und neu laden. Identity-Stack stoppen, Volume behalten.
+- Der Release-Lock ist `/run/lock/jausi-release.lock`. Keine parallelen Änderungen am gemeinsamen Proxy.
 
 ## Grenzen des aktuellen Entwurfs
 
