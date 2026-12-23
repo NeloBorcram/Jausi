@@ -134,4 +134,7 @@ Jeder AI-Einsatz im Projekt mit Datum, Werkzeug, Aufgabe und menschlicher Entsch
 
 | 23.12.2026 | ChatGPT | Gemeinsame CI und Staging Quality Gate (#363) | AI vereinte die Repository- und App-Prüfungen im selben Workflow, prüfte die gezielten Job-Skips und behielt die getrennte Produktions-Promotion bei. Manuel beauftragte den Review-PR; Änderungen an den aktiven Branch-Regeln und die Staging-Abnahme bleiben noch offen. |
 
+| 23.12.2026 | ChatGPT | Administration und Zugriffsschutz (#368–#370, #377–#380) | AI legte die Epic mit Stories an, bereitete getrennte PRs für Audit, Rollen, Notfallzugang und MFA vor und ließ Sicherheitsgrenzen unabhängig prüfen. Manuel beauftragte parallele Review-PRs und aktualisierte das Project; produktive Freigabe und Live-Abnahme bleiben offen. |
+| 23.12.2026 | ChatGPT | Kontomigration mit Ersatzadresse (#376, #381) | AI trennte Tests, Backend und UI, ergänzte einmaligen Passwortnachweis und reservierte Altadressen; lokale Frontend-Prüfungen waren grün, die vollständige Abnahme bleibt offen. Manuel beauftragte die sichere Kontoübernahme ohne Verlust der bisherigen Daten. |
+
 Neue Einträge: eine Zeile pro Aufgabe oder Sitzung, höchstens zwei Sätze (AI-Beitrag, menschliche Entscheidung). Nicht übernommene Vorschläge halten wir mit Begründung fest. Personenbezogene Daten und Zugangsdaten gehören nicht in AI-Eingaben.

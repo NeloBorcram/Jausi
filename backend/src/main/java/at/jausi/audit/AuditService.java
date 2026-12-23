@@ -1,54 +1,34 @@
 package at.jausi.audit;
 
-import java.sql.ResultSet;
-import java.sql.SQLException;
 import java.util.List;
-import java.util.Objects;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /** Internal audit storage; no HTTP access or automatic writes until the authorization gate. */
 @Service
 public class AuditService {
-    private static final String COLUMNS =
-            "select id, actor_account_id, target_account_id, action, occurred_at, outcome from"
-                    + " audit_event ";
-    private final JdbcTemplate jdbc;
+    private final AuditRepository repository;
 
-    public AuditService(JdbcTemplate jdbc) {
-        this.jdbc = jdbc;
+    public AuditService(AuditRepository repository) {
+        this.repository = repository;
     }
 
     /** Joins the caller's transaction so a failed required append aborts the mutation. */
+    @Transactional
     public void append(
             long actorId, AuditAction action, Long targetAccountId, AuditOutcome outcome) {
-        jdbc.update(
-                "insert into audit_event (actor_account_id, action, target_account_id, outcome)"
-                        + " values (?, ?, ?, ?)",
-                actorId,
-                Objects.requireNonNull(action).name(),
-                targetAccountId,
-                Objects.requireNonNull(outcome).name());
+        repository.save(new AuditRow(actorId, action, targetAccountId, outcome));
     }
 
+    @Transactional(readOnly = true)
     public List<AuditEvent> recentFor(long actorId) {
-        return jdbc.query(
-                COLUMNS + "where actor_account_id = ? order by id desc limit 100",
-                this::map,
-                actorId);
+        return repository.findTop100ByActorAccountIdOrderByIdDesc(actorId).stream()
+                .map(AuditRow::toEvent)
+                .toList();
     }
 
+    @Transactional(readOnly = true)
     public List<AuditEvent> recentAll() {
-        return jdbc.query(COLUMNS + "order by id desc limit 100", this::map);
-    }
-
-    private AuditEvent map(ResultSet row, int rowNum) throws SQLException {
-        return new AuditEvent(
-                row.getLong("id"),
-                row.getLong("actor_account_id"),
-                row.getObject("target_account_id", Long.class),
-                AuditAction.valueOf(row.getString("action")),
-                row.getTimestamp("occurred_at").toInstant(),
-                AuditOutcome.valueOf(row.getString("outcome")));
+        return repository.findTop100ByOrderByIdDesc().stream().map(AuditRow::toEvent).toList();
     }
 }
