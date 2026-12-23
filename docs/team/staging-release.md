@@ -48,7 +48,7 @@ Neue Migrationen benötigen Staging-Abnahme, geprüfte Rücksicherung und einen 
 
 ## Feature Flags und Ressourcen
 
-Die Dateien `app.env` bleiben je Umgebung auf dem VPS. Nach AUTH-15 können die dort definierten Flags verschieden konfiguriert werden. Bis dahin bewirken Flag-Variablen keine Freigabe. Datenbank, Secrets und Rechte bleiben von Flags unabhängig. Geänderte Container-Umgebung benötigt ein kontrolliertes Neuerstellen:
+`app.env` bleibt je Umgebung auf dem VPS. Die Auswertung unterstützt aus, DEV, Kontokohorten und alle angemeldeten Konten. Unbekannte Flags sind aus; der Kill-Switch sperrt alle. Umgebungskonfiguration und Änderungs-Audit fehlen noch. Datenbank, Secrets und Rechte bleiben unabhängig. Geänderte Container-Umgebung benötigt ein kontrolliertes Neuerstellen:
 
 ```bash
 cd /opt/jausi-netcup
