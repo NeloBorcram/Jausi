@@ -189,62 +189,64 @@ for (const { path, kind } of PAGES) {
 test("text keeps 4.5:1 on the hero gradient where it sits", async ({
   page,
 }) => {
-  const path = "/privacy";
-  for (const width of [360, 1280]) {
-    await open(page, path, "de", width);
-    const worst = await hero(page).evaluate((el) => {
-      const stops = [
-        ...getComputedStyle(el).backgroundImage.matchAll(
-          /rgb\((\d+), (\d+), (\d+)\)(?: ([\d.]+)%)?/g,
-        ),
-      ].map((m, i, all): [number, number[]] => [
-        m[4] ? Number(m[4]) / 100 : i / (all.length - 1),
-        [Number(m[1]), Number(m[2]), Number(m[3])],
-      ]);
-      const hr = el.getBoundingClientRect();
-      const a = (135 * Math.PI) / 180;
-      const L =
-        Math.abs(hr.width * Math.sin(a)) + Math.abs(hr.height * Math.cos(a));
-      const colorAt = (x: number, y: number) => {
-        const t = Math.min(
-          1,
-          Math.max(
-            0,
-            ((x - hr.left - hr.width / 2) * Math.sin(a) -
-              (y - hr.top - hr.height / 2) * Math.cos(a)) /
-              L +
-              0.5,
+  for (const { path, kind } of PAGES) {
+    if (kind !== "privacy") continue;
+    for (const width of [360, 1280]) {
+      await open(page, path, "de", width);
+      const worst = await hero(page).evaluate((el) => {
+        const stops = [
+          ...getComputedStyle(el).backgroundImage.matchAll(
+            /rgb\((\d+), (\d+), (\d+)\)(?: ([\d.]+)%)?/g,
           ),
-        );
-        let i = 0;
-        while (i < stops.length - 2 && t > stops[i + 1][0]) i++;
-        const [t0, c0] = stops[i];
-        const [t1, c1] = stops[i + 1];
-        const f = (t - t0) / (t1 - t0);
-        return c0.map((v, k) => v + (c1[k] - v) * f);
-      };
-      const lum = (c: number[]) => {
-        const [r, g, b] = c.map((v) => {
-          const s = v / 255;
-          return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
-        });
-        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-      };
-      let min = 99;
-      for (const sel of ["h1", ".legal-stand"]) {
-        const t = el.querySelector(sel);
-        if (!t) continue;
-        const r = t.getBoundingClientRect();
-        const text = lum(
-          getComputedStyle(t).color.match(/\d+/g)!.slice(0, 3).map(Number),
-        );
-        for (const x of [r.left, r.right])
-          for (const y of [r.top, r.bottom])
-            min = Math.min(min, (text + 0.05) / (lum(colorAt(x, y)) + 0.05));
-      }
-      return min;
-    });
-    expect(worst, `${path} at ${width} px`).toBeGreaterThanOrEqual(4.5);
+        ].map((m, i, all): [number, number[]] => [
+          m[4] ? Number(m[4]) / 100 : i / (all.length - 1),
+          [Number(m[1]), Number(m[2]), Number(m[3])],
+        ]);
+        const hr = el.getBoundingClientRect();
+        const a = (135 * Math.PI) / 180;
+        const L =
+          Math.abs(hr.width * Math.sin(a)) + Math.abs(hr.height * Math.cos(a));
+        const colorAt = (x: number, y: number) => {
+          const t = Math.min(
+            1,
+            Math.max(
+              0,
+              ((x - hr.left - hr.width / 2) * Math.sin(a) -
+                (y - hr.top - hr.height / 2) * Math.cos(a)) /
+                L +
+                0.5,
+            ),
+          );
+          let i = 0;
+          while (i < stops.length - 2 && t > stops[i + 1][0]) i++;
+          const [t0, c0] = stops[i];
+          const [t1, c1] = stops[i + 1];
+          const f = (t - t0) / (t1 - t0);
+          return c0.map((v, k) => v + (c1[k] - v) * f);
+        };
+        const lum = (c: number[]) => {
+          const [r, g, b] = c.map((v) => {
+            const s = v / 255;
+            return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+          });
+          return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        };
+        let min = 99;
+        for (const sel of ["h1", ".legal-stand"]) {
+          const t = el.querySelector(sel);
+          if (!t) continue;
+          const r = t.getBoundingClientRect();
+          const text = lum(
+            getComputedStyle(t).color.match(/\d+/g)!.slice(0, 3).map(Number),
+          );
+          for (const x of [r.left, r.right])
+            for (const y of [r.top, r.bottom])
+              min = Math.min(min, (text + 0.05) / (lum(colorAt(x, y)) + 0.05));
+        }
+        return min;
+      });
+      expect(worst, `${path} at ${width} px`).toBeGreaterThanOrEqual(4.5);
+    }
   }
 });
 
