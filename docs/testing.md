@@ -45,7 +45,7 @@ E2E: die App mit Datenbank starten ([implementation.md](implementation.md#datenb
 
 ## Qualitäts-Gates in der CI
 
-Workflow [App CI & Staging Deployment](../.github/workflows/app-ci.yml): bei Pull Requests nur betroffene App-Teile. Auf `main` und bei manuellem Release-Test laufen alle Prüfungen inklusive E2E; geprüft wird das auslieferbare JAR.
+Workflow [App CI & Staging Deployment](../.github/workflows/app-ci.yml): bei Pull Requests die Repository-Prüfungen und betroffene App-Teile. Auf `main` und manuell laufen alle Prüfungen inklusive E2E; geprüft wird das auslieferbare JAR.
 
 | Gate | Wo | Schwelle | Status |
 | --- | --- | --- | --- |
@@ -56,7 +56,7 @@ Workflow [App CI & Staging Deployment](../.github/workflows/app-ci.yml): bei Pul
 | JUnit-Tests, JaCoCo | `./mvnw verify` | alle Tests grün, mindestens 80 % Zeilen | aktiv |
 | E2E mit Playwright | Release-Test | alle Tests grün, bei Fehler ein Wiederholungslauf | aktiv |
 | Barrierefreiheit (axe) | Teil der E2E-Tests | keine Verstöße der Stufe serious oder critical | aktiv |
-| Dokumentationsprüfung | eigener Workflow | Links, Budgets, Begriffe | aktiv |
+| Dokumentationsprüfung | „Repository checks“ | Links, Budgets, Begriffe | aktiv |
 | Mutation Testing | – | – | nicht durchgeführt |
 | Zeitmessung NFR-02, NFR-07 | Vitest- und JUnit-Test | höchstens 1 s je Lauf bzw. Anfrage | aktiv |
 
