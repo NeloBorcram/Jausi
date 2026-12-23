@@ -26,11 +26,13 @@ export function createAdminAccess(
   revision?: Readonly<Ref<number>>,
 ) {
   const allowed = ref(false);
+  const permissions = ref<unknown>(null);
   const checking = ref(false);
   let generation = 0;
 
   function invalidate(): void {
     generation++;
+    permissions.value = null;
     allowed.value = false;
     checking.value = false;
   }
@@ -48,6 +50,7 @@ export function createAdminAccess(
       const data = await loadPermissions();
       if (thisGeneration !== generation) return false;
       allowed.value = canOpenAdminConsole(data);
+      if (allowed.value) permissions.value = data;
       return allowed.value;
     } catch {
       return false;
@@ -58,6 +61,7 @@ export function createAdminAccess(
 
   return {
     allowed: readonly(allowed),
+    permissions: readonly(permissions),
     checking: readonly(checking),
     refresh,
     invalidate,

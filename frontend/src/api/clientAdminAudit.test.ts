@@ -17,7 +17,10 @@ afterEach(() => {
 describe("admin audit reads", () => {
   it("does not store privileged audit responses in browser HTTP cache", async () => {
     fetchMock.mockResolvedValue(new Response("[]", { status: 200 }));
-    expect(await request("get", "/admin/audit")).toEqual({ ok: true, data: [] });
+    expect(await request("get", "/admin/audit")).toEqual({
+      ok: true,
+      data: [],
+    });
     expect(fetchMock).toHaveBeenCalledWith(
       "/api/admin/audit",
       expect.objectContaining({ cache: "no-store" }),

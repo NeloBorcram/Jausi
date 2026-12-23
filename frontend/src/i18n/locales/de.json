@@ -64,7 +64,32 @@
   "pages": {
     "admin": {
       "title": "Verwaltung",
-      "noActions": "Für dieses Konto sind noch keine Verwaltungsaktionen verfügbar."
+      "noActions": "Für dieses Konto sind noch keine Verwaltungsaktionen verfügbar.",
+      "audit": {
+        "title": "Audit-Protokoll",
+        "hint": "Zeigt die für dein Konto freigegebenen Verwaltungsereignisse.",
+        "load": "Protokoll laden",
+        "loading": "Protokoll wird geladen …",
+        "unavailable": "Das Protokoll ist nicht verfügbar.",
+        "empty": "Keine Ereignisse vorhanden.",
+        "action": "Aktion",
+        "time": "Zeit (UTC)",
+        "actor": "Ausführendes Konto (ID)",
+        "target": "Betroffenes Konto (ID)",
+        "noTarget": "Kein Zielkonto",
+        "outcome": "Ergebnis",
+        "actions": {
+          "ROLE_CHANGE": "Rollenänderung",
+          "ACCOUNT_SUSPEND": "Kontosperre",
+          "INVITATION_CREATE": "Einladung erstellt",
+          "AUDIT_READ": "Protokoll gelesen"
+        },
+        "outcomes": {
+          "SUCCESS": "Erfolgreich",
+          "FAILURE": "Fehlgeschlagen",
+          "DENIED": "Abgewiesen"
+        }
+      }
     },
     "login": {
       "title": "Anmelden",
