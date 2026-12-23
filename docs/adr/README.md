@@ -22,5 +22,6 @@ Ein ADR hält eine folgenreiche Entscheidung, ihre Alternativen und ihre Begrün
 | [0012](0012-legacy-email-reservierung.md) | Alte E-Mail-Adressen bei Kontomigration reservieren | Vorgeschlagen |
 | [0013](0013-privilegierte-identitaet.md) | Privilegierter Zugriff und Notfallzugang | Vorgeschlagen |
 | [0014](0014-admin-audit.md) | Audit für Verwaltungsaktionen | Vorgeschlagen |
+| [0015](0015-verknuepftes-konto-loeschen.md) | Verknüpfte Konten sicher löschen | Vorgeschlagen |
 
 Die Entscheidungen dazu stehen in [teamfragen.md](../team/teamfragen.md#entschieden) (T1 bis T9).
