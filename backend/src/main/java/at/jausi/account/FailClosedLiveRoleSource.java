@@ -1,8 +1,7 @@
 package at.jausi.account;
 
-import org.springframework.stereotype.Component;
-
 import java.util.Set;
+import org.springframework.stereotype.Component;
 
 /** No privileged role is enabled without an independently proven authoritative live resolver. */
 @Component

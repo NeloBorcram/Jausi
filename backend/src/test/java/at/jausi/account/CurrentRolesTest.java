@@ -4,7 +4,6 @@ import static at.jausi.account.IdentityRoleMapperTest.CLIENT;
 import static at.jausi.account.IdentityRoleMapperTest.ISSUER;
 import static at.jausi.account.IdentityRoleMapperTest.clientRoles;
 import static at.jausi.account.IdentityRoleMapperTest.user;
-
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.mock;
@@ -12,7 +11,12 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import at.jausi.web.ApiException;
-
+import java.time.Clock;
+import java.time.Instant;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
@@ -20,13 +24,6 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.util.ReflectionTestUtils;
-
-import java.time.Clock;
-import java.time.Instant;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
 
 /** Live authorization is the intersection of token roles, recent MFA and current IdP roles. */
 class CurrentRolesTest {
