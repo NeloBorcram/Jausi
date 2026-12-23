@@ -1,0 +1,225 @@
+---
+# Apply only after the staging ADR and runbook have been reviewed.
+- name: Add isolated staging and promotion to an existing Jausi VPS
+  hosts: jausi
+  become: true
+  vars:
+    prod_dir: /opt/jausi-netcup
+    stage_dir: /opt/jausi-staging
+  tasks:
+    - name: Validate distinct deployment keys and hashed HTTPS access credential
+      ansible.builtin.assert:
+        that:
+          - (jausi_deploy_public_key | default('')) is match('^ssh-ed25519 [A-Za-z0-9+/=]+( [^\r\n]+)?$')
+          - (jausi_stage_public_key | default('')) is match('^ssh-ed25519 [A-Za-z0-9+/=]+( [^\r\n]+)?$')
+          - jausi_deploy_public_key.split()[1] != jausi_stage_public_key.split()[1]
+          - (staging_http_user | default('')) is match('^[a-zA-Z0-9_-]+$')
+          - (staging_http_password_hash | default('')) is match('^\$2[aby]\$[0-9]{2}\$[./A-Za-z0-9]{53}$')
+      no_log: true
+
+    - name: Check existing production prerequisites
+      ansible.builtin.stat:
+        path: "{{ item }}"
+      loop:
+        - "{{ prod_dir }}/compose.yml"
+        - "{{ prod_dir }}/.env"
+        - "{{ prod_dir }}/app.jar"
+        - /usr/local/sbin/jausi-backup
+        - /home/jausi-deploy/.ssh/authorized_keys
+      register: production_files
+    - name: Do not create or replace production
+      ansible.builtin.assert:
+        that: production_files.results | map(attribute='stat.exists') | min
+
+    - name: Read current production public key configuration
+      ansible.builtin.slurp:
+        src: /home/jausi-deploy/.ssh/authorized_keys
+      register: existing_production_key
+      no_log: true
+    - name: Require existing production key instead of replacing another key
+      ansible.builtin.assert:
+        that:
+          - (existing_production_key.content | b64decode).strip().splitlines() | length == 1
+          - jausi_deploy_public_key.split()[1] in (existing_production_key.content | b64decode).split()
+      no_log: true
+
+    - name: Check existing Compose override configuration
+      ansible.builtin.shell: |
+        set -eu
+        value=$(grep '^COMPOSE_FILE=' .env || true)
+        test -z "$value" || test "$value" = 'COMPOSE_FILE=compose.yml:compose.staging-proxy.yml'
+      args:
+        chdir: "{{ prod_dir }}"
+        executable: /bin/bash
+      changed_when: false
+
+    - name: Create staging app directory
+      ansible.builtin.file:
+        path: "{{ stage_dir }}"
+        state: directory
+        owner: root
+        group: root
+        mode: '0750'
+
+    - name: Generate and preserve separate staging DB password
+      ansible.builtin.stat:
+        path: "{{ stage_dir }}/.env"
+      register: stage_env
+    - name: Generate staging password
+      ansible.builtin.command: openssl rand -hex 32
+      register: stage_password
+      when: not stage_env.stat.exists
+      no_log: true
+      changed_when: false
+    - name: Store initial staging credentials
+      ansible.builtin.copy:
+        dest: "{{ stage_dir }}/.env"
+        content: "POSTGRES_PASSWORD={{ stage_password.stdout }}\n"
+        owner: root
+        group: root
+        mode: '0600'
+        force: false
+      when: not stage_env.stat.exists
+      no_log: true
+
+    - name: Preserve per-environment application configuration
+      ansible.builtin.copy:
+        dest: "{{ item }}/app.env"
+        content: "# Runtime app settings for this environment only.\n"
+        owner: root
+        group: root
+        mode: '0600'
+        force: false
+      loop:
+        - "{{ prod_dir }}"
+        - "{{ stage_dir }}"
+
+    - name: Install staging Compose definition
+      ansible.builtin.copy:
+        src: compose.staging.yml
+        dest: "{{ stage_dir }}/compose.yml"
+        owner: root
+        group: root
+        mode: '0644'
+
+    - name: Check dedicated proxy network
+      ansible.builtin.command: docker network inspect jausi-staging-edge
+      register: staging_network
+      failed_when: false
+      changed_when: false
+    - name: Create proxy network if needed
+      ansible.builtin.command: docker network create jausi-staging-edge
+      when: staging_network.rc != 0
+
+    - name: Install opt-in proxy overlay and staging route
+      ansible.builtin.copy:
+        src: "{{ item }}"
+        dest: "{{ prod_dir }}/{{ item }}"
+        owner: root
+        group: root
+        mode: '0644'
+        backup: true
+      loop:
+        - compose.staging-proxy.yml
+        - staging.caddy
+
+    - name: Add staging import without replacing the existing production proxy route
+      ansible.builtin.lineinfile:
+        path: "{{ prod_dir }}/Caddyfile"
+        line: "import /etc/caddy/staging/*.caddy"
+        backup: true
+
+    - name: Configure hashed staging access password
+      ansible.builtin.copy:
+        dest: "{{ prod_dir }}/staging-proxy.env"
+        content: |
+          STAGING_HTTP_USER={{ staging_http_user }}
+          STAGING_HTTP_PASSWORD_HASH='{{ staging_http_password_hash }}'
+        owner: root
+        group: root
+        mode: '0600'
+      no_log: true
+
+    - name: Validate Compose files without printing secrets
+      ansible.builtin.command: "{{ item.command }}"
+      args:
+        chdir: "{{ item.dir }}"
+      loop:
+        - {command: "docker compose config --quiet", dir: "{{ stage_dir }}"}
+        - {command: "docker compose -f compose.yml -f compose.staging-proxy.yml config --quiet", dir: "{{ prod_dir }}"}
+      changed_when: false
+      no_log: true
+
+    - name: Validate Caddy config in a temporary container before applying the proxy overlay
+      ansible.builtin.command: >-
+        docker compose -f compose.yml -f compose.staging-proxy.yml
+        run --rm --no-deps caddy caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+      args:
+        chdir: "{{ prod_dir }}"
+      changed_when: false
+      no_log: true
+
+    - name: Persist the validated proxy overlay for subsequent Compose operations
+      ansible.builtin.lineinfile:
+        path: "{{ prod_dir }}/.env"
+        regexp: '^COMPOSE_FILE='
+        line: "COMPOSE_FILE=compose.yml:compose.staging-proxy.yml"
+        backup: true
+
+    - name: Activate only the proxy change (may briefly interrupt HTTPS)
+      ansible.builtin.command: docker compose up -d --no-deps caddy
+      args:
+        chdir: "{{ prod_dir }}"
+      register: proxy_up
+      changed_when: true
+
+    - name: Install root-owned release commands
+      ansible.builtin.copy:
+        src: "{{ item.src }}"
+        dest: "{{ item.dest }}"
+        owner: root
+        group: root
+        mode: '0755'
+      loop:
+        - {src: release.sh, dest: /usr/local/sbin/jausi-release}
+        - {src: release-migrations.py, dest: /usr/local/sbin/jausi-release-migrations}
+
+    - name: Create separate restricted staging SSH account
+      ansible.builtin.user:
+        name: jausi-stage
+        shell: /bin/bash
+        password_lock: true
+        create_home: true
+
+    - name: Create staging account root-owned SSH directory
+      ansible.builtin.file:
+        path: /home/jausi-stage/.ssh
+        state: directory
+        owner: root
+        group: root
+        mode: '0755'
+
+    - name: Authorize only the respective forced release command
+      ansible.builtin.copy:
+        dest: "/home/{{ item.user }}/.ssh/authorized_keys"
+        content: |
+          restrict,command="sudo -n /usr/local/sbin/jausi-release {{ item.mode }}" {{ item.key }}
+        owner: root
+        group: root
+        mode: '0644'
+        backup: true
+      loop:
+        - {user: jausi-stage, mode: stage, key: "{{ jausi_stage_public_key }}"}
+        - {user: jausi-deploy, mode: production, key: "{{ jausi_deploy_public_key }}"}
+      no_log: true
+
+    - name: Restrict sudo to the fixed environment command
+      ansible.builtin.copy:
+        dest: /etc/sudoers.d/jausi-deploy
+        content: |
+          jausi-stage ALL=(root) NOPASSWD: /usr/local/sbin/jausi-release stage
+          jausi-deploy ALL=(root) NOPASSWD: /usr/local/sbin/jausi-release production
+        owner: root
+        group: root
+        mode: '0440'
+        validate: /usr/sbin/visudo -cf %s

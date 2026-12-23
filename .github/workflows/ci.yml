@@ -31,6 +31,11 @@ jobs:
       - name: Prüfe den Zutatenkatalog-Generator
         run: python3 -m unittest scripts/test_generate_ingredient_catalog.py
 
+      - name: Prüfe Release-Schutz und Rollback
+        run: |
+          python3 -m unittest scripts/test_release_management.py
+          bash -n infra/netcup/release.sh
+
       - name: Prüfe den API-Vertrag
         run: npx --yes @redocly/cli@2.80.0 lint api/openapi.yaml
 

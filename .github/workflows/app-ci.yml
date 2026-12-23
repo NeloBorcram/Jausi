@@ -1,6 +1,5 @@
 name: App CI
-# Pull requests and main: only the tests of the changed part. Started by hand (Run workflow):
-# the full release test with all browser tests; only that run on main may be deployed.
+# PRs: changed-part tests. Main and manual runs: full release tests, then optional staging.
 on:
   pull_request:
     branches: [main, develop, branding]
@@ -35,7 +34,7 @@ jobs:
         run: |
           frontend=true
           backend=true
-          if [[ "$EVENT" != workflow_dispatch ]] && git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
+          if [[ "$EVENT" == pull_request ]] && git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
             # Documentation and the landing page (website/) need no app tests; anything outside both parts (api/, data/, ...) runs both.
             changed=$(git diff --name-only --no-renames "$BASE_SHA...HEAD")
             files=$(grep -vE '^(docs/|website/|\.agents/|[^/]+\.md$)' <<< "$changed" || true)
@@ -95,7 +94,7 @@ jobs:
     needs: [frontend, backend, e2e]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'push'
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -127,7 +126,7 @@ jobs:
           retention-days: 14
   e2e:
     name: End-to-end tests (shard ${{ matrix.shard }}/5)
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'push'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     strategy:
@@ -201,3 +200,58 @@ jobs:
             frontend/playwright-report/
             frontend/test-results/
           retention-days: 7
+
+  staging:
+    name: Deploy staging
+    needs: release
+    if: github.ref == 'refs/heads/main' && vars.NETCUP_STAGING_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: netcup-staging
+    concurrency:
+      group: jausi-netcup-release
+      cancel-in-progress: false
+    steps:
+      - name: Reject superseded main commits
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          [[ "$latest" == "$GITHUB_SHA" ]] || { echo "A newer main commit exists; staging skipped."; exit 1; }
+
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: jausi-app
+
+      - name: Upload the tested artifact to staging
+        env:
+          VPS_HOST: ${{ vars.NETCUP_VPS_HOST }}
+          VPS_KEY: ${{ secrets.NETCUP_SSH_KEY }}
+          VPS_KNOWN_HOSTS: ${{ vars.NETCUP_SSH_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          : "${VPS_HOST:?Missing NETCUP_VPS_HOST}"
+          : "${VPS_KEY:?Missing NETCUP_SSH_KEY}"
+          : "${VPS_KNOWN_HOSTS:?Missing NETCUP_SSH_KNOWN_HOSTS}"
+          sha256sum --check app.jar.sha256
+          digest=$(sha256sum app.jar | cut -d' ' -f1)
+          ssh_dir=$(mktemp -d)
+          trap 'rm -rf -- "$ssh_dir"' EXIT
+          umask 077
+          printf '%s\n' "$VPS_KEY" > "$ssh_dir/key"
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > "$ssh_dir/known_hosts"
+          { printf '%s %s\n' "$GITHUB_SHA" "$digest"; cat app.jar; } |
+            ssh -T -i "$ssh_dir/key" -o BatchMode=yes -o IdentitiesOnly=yes \
+              -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$ssh_dir/known_hosts" \
+              -l jausi-stage -- "$VPS_HOST"
+
+      - name: Verify HTTPS and restricted staging access
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --retry 12 --retry-all-errors --retry-delay 5 \
+            --max-time 10 https://app-staging.jausi.at/actuator/health
+          status=$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
+            --max-time 10 https://app-staging.jausi.at/login)
+          [[ "$status" == 401 ]]
+          echo "Staged revision: $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
