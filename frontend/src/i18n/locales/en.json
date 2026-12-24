@@ -81,6 +81,8 @@
       "noActions": "No administrative actions are available for this account yet.",
       "users": {
         "filterHint": "Filter the returned accounts only.",
+        "onlyEnabled": "Only enabled accounts",
+        "onlyDisabled": "Only disabled accounts",
         "allStatuses": "All statuses",
         "allRoles": "All roles",
         "noFilterMatches": "No returned accounts match these filters.",

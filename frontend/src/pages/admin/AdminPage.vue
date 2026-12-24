@@ -191,10 +191,10 @@ function eventTime(value: string): string {
                   {{ t("pages.admin.users.allStatuses") }}
                 </option>
                 <option value="enabled">
-                  {{ t("pages.admin.users.enabled") }}
+                  {{ t("pages.admin.users.onlyEnabled") }}
                 </option>
                 <option value="disabled">
-                  {{ t("pages.admin.users.disabled") }}
+                  {{ t("pages.admin.users.onlyDisabled") }}
                 </option>
               </select>
             </div>
