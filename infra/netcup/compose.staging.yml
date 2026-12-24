@@ -13,6 +13,9 @@ services:
       SPRING_DATASOURCE_USERNAME: jausi
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?Set a staging DB password}
       SERVER_SERVLET_SESSION_COOKIE_SECURE: "true"
+      # T25: approved nonmedical preferences in protected staging, synthetic data only.
+      # Roll back in staging .env (Compose interpolation), not app.env (container env_file).
+      JAUSI_PROFILE_ENABLED: "${JAUSI_PROFILE_ENABLED:-true}"
     volumes:
       - ./app.jar:/app/app.jar:ro
     depends_on:
