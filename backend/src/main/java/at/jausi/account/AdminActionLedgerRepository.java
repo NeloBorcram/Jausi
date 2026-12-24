@@ -1,5 +1,6 @@
 package at.jausi.account;
 
+import java.util.List;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -62,6 +63,24 @@ interface AdminActionLedgerRepository extends Repository<AdminActionIntentRow, U
                     """,
             nativeQuery = true)
     Boolean isPending(@Param("operationId") UUID operationId);
+
+    /** Read one immutable pending snapshot without disclosing the stored binding digest. */
+    @Query(
+            value =
+                    """
+                    select p.operation_id as "operationId",
+                        i.actor_account_id as "actorId",
+                        i.target_account_id as "targetId",
+                        i.action as "action",
+                        i.target_role as "targetRole",
+                        cast(extract(epoch from i.occurred_at) * 1000 as bigint) as "occurredAtMillis",
+                        (r.operation_id is not null) as "resultPresent"
+                    from admin_action_pending p
+                        left join admin_action_intent i on i.operation_id = p.operation_id
+                        left join admin_action_result r on r.operation_id = p.operation_id
+                    """,
+            nativeQuery = true)
+    List<PendingAdminOperationRow> pendingOperations();
 
     /** Distinguish an occupied global slot from an intent ID that has already been used. */
     @Query(

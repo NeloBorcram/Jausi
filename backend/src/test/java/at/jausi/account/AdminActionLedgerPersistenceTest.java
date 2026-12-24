@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import at.jausi.support.ApiTest;
+import java.time.Instant;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
@@ -260,6 +261,32 @@ class AdminActionLedgerPersistenceTest {
         } finally {
             completeIfPending(first);
             completeIfPending(second);
+        }
+    }
+
+    @Test
+    void pendingDiagnosticReadsOneSnapshotWithoutReleasingTheReservation() {
+        var reader = new PendingAdminOperationReader(ledger);
+        UUID op = UUID.randomUUID();
+        try {
+            assertTrue(reader.read().isEmpty());
+            assertEquals(1, ledger.recordIntent(op, 101, 102, "GRANT_ROLE", "ADMIN", DIGEST));
+            var pending = reader.read().orElseThrow();
+            assertEquals(op, pending.operationId());
+            assertEquals(101, pending.actorId());
+            assertEquals(102, pending.targetId());
+            assertEquals(AdminActionPolicy.Action.GRANT_ROLE, pending.action());
+            assertEquals(AppRole.ADMIN, pending.role());
+            assertTrue(pending.occurredAt().isAfter(Instant.EPOCH));
+            assertEquals(pending, reader.read().orElseThrow());
+            assertEquals(0, count("admin_action_result", op));
+            assertEquals(1, count("admin_action_pending", op));
+            assertEquals(1, ledger.recordVerifiedResult(op, "SUCCESS"));
+            assertTrue(reader.read().isEmpty());
+            assertEquals(1, count("admin_action_intent", op));
+            assertEquals(1, count("admin_action_result", op));
+        } finally {
+            completeIfPending(op);
         }
     }
 
