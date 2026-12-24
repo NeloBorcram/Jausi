@@ -112,20 +112,22 @@ class PersonalSessionRevocationIntegrationTest {
         var loaded = new CountDownLatch(1);
         var revoked = new CountDownLatch(1);
         try (var executor = Executors.newSingleThreadExecutor()) {
-            var save = executor.submit(() -> {
-                S stale = store.findById(target);
-                assertThat(stale).isNotNull();
-                loaded.countDown();
-                assertThat(revoked.await(10, TimeUnit.SECONDS)).isTrue();
-                stale.setLastAccessedTime(Instant.now());
-                stale.setAttribute("in-flight-change", "test");
-                try {
-                    store.save(stale);
-                } catch (DataAccessException rejected) {
-                    // A database-rejected stale write is safe only while the row stays absent.
-                }
-                return null;
-            });
+            var save =
+                    executor.submit(() -> {
+                        S stale = store.findById(target);
+                        assertThat(stale).isNotNull();
+                        loaded.countDown();
+                        assertThat(revoked.await(10, TimeUnit.SECONDS)).isTrue();
+                        stale.setLastAccessedTime(Instant.now());
+                        stale.setAttribute("in-flight-change", "test");
+                        try {
+                            store.save(stale);
+                        } catch (DataAccessException rejected) {
+                            // A database-rejected stale write is safe only while the row stays
+                            // absent.
+                        }
+                        return null;
+                    });
             try {
                 assertThat(loaded.await(10, TimeUnit.SECONDS)).isTrue();
                 assertThat(new PersonalSessionRevocation(store).revokeOthers(account, request))
