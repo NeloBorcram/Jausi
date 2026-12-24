@@ -25,5 +25,6 @@ Ein ADR hält eine folgenreiche Entscheidung, ihre Alternativen und ihre Begrün
 | [0015](0015-verknuepftes-konto-loeschen.md) | Verknüpfte Konten sicher löschen | Vorgeschlagen |
 | [0016](0016-live-sitzungspruefung.md) | Private lesende Live-Sitzungsprüfung | Vorgeschlagen |
 | [0017](0017-private-verwaltungsaktionen.md) | Private Verwaltungsaktionen und Rollenvergabe | Angenommen für Staging (24.12.2026) |
+| [0018](0018-stabile-kontozuordnung.md) | Stabile Kontozuordnung und mehrere Anmeldemethoden | Vorgeschlagen |
 
 Die Entscheidungen dazu stehen in [teamfragen.md](../team/teamfragen.md#entschieden) (T1 bis T9).
