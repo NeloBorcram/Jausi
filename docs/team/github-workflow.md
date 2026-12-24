@@ -52,7 +52,7 @@ Entwicklungsstände in 0.x werden lokal geprüft. Mehrere Stories können gemein
 - Kein Zwang, jeden offenen Branch nach jedem anderen Merge zu aktualisieren. Konflikte und Integrationsfehler werden vor der Release-Freigabe behoben.
 - Direkte Pushes, Force-Pushes und Löschen von main sind gesperrt; keine regulären Ausnahmen.
 
-Ein Repository-Admin importiert die Vorlage unter **Settings → Rules → Rulesets → New ruleset → Import a ruleset**. Als Quelle des erforderlichen Checks GitHub Actions auswählen und Regeln aktivieren.
+Das [aktive Ruleset](https://github.com/NeloBorcram/Jausi/settings/rules/30424170) entspricht der Vorlage. Zur Wiederherstellung importiert ein Repository-Admin die Vorlage unter **Settings → Rules → Rulesets → New ruleset → Import a ruleset**. Die Quelle des erforderlichen Checks ist GitHub Actions.
 
 Spätestens vor der ersten stabilen Version gemeinsame Review-Pflicht, aktuelle Basisrevision, Merge Queue und strengere Funktionsfreigaben mit dem Team prüfen. Eine Freigabe für Produktion bleibt von diesem Entwicklungsmodus getrennt.
 
