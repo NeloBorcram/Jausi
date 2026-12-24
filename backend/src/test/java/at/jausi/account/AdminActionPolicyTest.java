@@ -2,13 +2,11 @@ package at.jausi.account;
 
 import static at.jausi.account.AdminActionPolicy.Action.*;
 import static at.jausi.account.AppRole.*;
-
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import org.junit.jupiter.api.Test;
-
 import java.util.Set;
+import org.junit.jupiter.api.Test;
 
 class AdminActionPolicyTest {
     private static final Set<AppRole> MEMBER = Set.of(USER);
