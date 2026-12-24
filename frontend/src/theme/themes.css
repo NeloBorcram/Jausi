@@ -264,3 +264,13 @@ html[data-theme="contrast"] a:not(.brand):not(.router-link-active) {
 html[data-theme="contrast"] :focus-visible {
   outline-width: 4px;
 }
+
+/* The quieter editorial treatment, only in Elegant. Keep illustrations intact. */
+html[data-theme="elegant"] :is(h1, h2, .hero-card__title) {
+  font-family: Georgia, ui-serif, serif;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+html[data-theme="elegant"] :is(.surface, .card, .pantry-row, .ingredient-card) {
+  border-radius: 12px;
+}

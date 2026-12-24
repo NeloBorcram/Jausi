@@ -5,7 +5,7 @@ import de from "../i18n/theme/de.json";
 import en from "../i18n/theme/en.json";
 import { selectedTheme, setTheme, themes } from "./preferences";
 
-const { t } = useI18n({ useScope: "local", messages: { de, en } });
+const { t: themeText } = useI18n({ useScope: "local", messages: { de, en } });
 const selectId = useId();
 </script>
 
@@ -14,9 +14,9 @@ const selectId = useId();
     class="surface theme-preferences"
     :aria-labelledby="selectId + '-heading'"
   >
-    <h2 :id="selectId + '-heading'">{{ t("title") }}</h2>
-    <p :id="selectId + '-description'">{{ t("description") }}</p>
-    <label :for="selectId">{{ t("label") }}</label>
+    <h2 :id="selectId + '-heading'">{{ themeText("title") }}</h2>
+    <p :id="selectId + '-description'">{{ themeText("description") }}</p>
+    <label :for="selectId">{{ themeText("label") }}</label>
     <select
       :id="selectId"
       :value="selectedTheme"
@@ -24,7 +24,7 @@ const selectId = useId();
       @change="setTheme(($event.target as HTMLSelectElement).value)"
     >
       <option v-for="theme in themes" :key="theme" :value="theme">
-        {{ t(theme) }}
+        {{ themeText(theme) }}
       </option>
     </select>
   </section>

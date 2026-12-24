@@ -81,3 +81,15 @@ describe("device appearance preference", () => {
     expect(dataset).toEqual({});
   });
 });
+
+describe("appearance labels", () => {
+  it("defines a German and English name for every theme", async () => {
+    const { default: de } = await import("../i18n/theme/de.json");
+    const { default: en } = await import("../i18n/theme/en.json");
+    expect(Object.keys(de).sort()).toEqual(Object.keys(en).sort());
+    for (const theme of themes) {
+      expect(de[theme]).not.toBe("");
+      expect(en[theme]).not.toBe("");
+    }
+  });
+});
