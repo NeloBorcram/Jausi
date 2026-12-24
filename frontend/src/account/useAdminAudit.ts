@@ -13,6 +13,7 @@ const ACTIONS = new Set([
   "ACCOUNT_SUSPEND",
   "INVITATION_CREATE",
   "AUDIT_READ",
+  "USER_DIRECTORY_READ",
 ]);
 const OUTCOMES = new Set(["SUCCESS", "FAILURE", "DENIED"]);
 

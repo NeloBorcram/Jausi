@@ -112,7 +112,8 @@
           "ROLE_CHANGE": "Rollenänderung",
           "ACCOUNT_SUSPEND": "Kontosperre",
           "INVITATION_CREATE": "Einladung erstellt",
-          "AUDIT_READ": "Protokoll gelesen"
+          "AUDIT_READ": "Protokoll gelesen",
+          "USER_DIRECTORY_READ": "Benutzerübersicht gelesen"
         },
         "outcomes": {
           "SUCCESS": "Erfolgreich",

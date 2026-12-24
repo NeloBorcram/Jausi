@@ -5,8 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import at.jausi.support.ApiTest;
 import at.jausi.support.TestAccount;
-import java.time.Instant;
-import java.util.Arrays;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.web.server.LocalServerPort;
@@ -14,6 +13,9 @@ import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
+
+import java.time.Instant;
+import java.util.Arrays;
 
 /** Audit rows retain outcomes and stable IDs, cannot be edited or deleted via normal app DB use. */
 @ApiTest
@@ -46,6 +48,21 @@ class AuditPersistenceTest {
         assertThat(audit.recentFor(other).getFirst().outcome()).isEqualTo(AuditOutcome.DENIED);
         assertThat(audit.recentAll())
                 .anySatisfy(event -> assertThat(event.actorAccountId()).isEqualTo(other));
+    }
+
+    @Test
+    void directoryReadAuditPersistsActorAndNoTargetOrSearchString() {
+        long actor = accountId(TestAccount.register(port));
+        audit.append(actor, AuditAction.USER_DIRECTORY_READ, null, AuditOutcome.SUCCESS);
+
+        assertThat(audit.recentFor(actor))
+                .singleElement()
+                .satisfies(event -> {
+                    assertThat(event.actorAccountId()).isEqualTo(actor);
+                    assertThat(event.targetAccountId()).isNull();
+                    assertThat(event.action()).isEqualTo(AuditAction.USER_DIRECTORY_READ);
+                    assertThat(event.outcome()).isEqualTo(AuditOutcome.SUCCESS);
+                });
     }
 
     @Test

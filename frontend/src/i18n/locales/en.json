@@ -112,7 +112,8 @@
           "ROLE_CHANGE": "Role changed",
           "ACCOUNT_SUSPEND": "Account suspended",
           "INVITATION_CREATE": "Invitation created",
-          "AUDIT_READ": "Audit log read"
+          "AUDIT_READ": "Audit log read",
+          "USER_DIRECTORY_READ": "User directory read"
         },
         "outcomes": {
           "SUCCESS": "Success",

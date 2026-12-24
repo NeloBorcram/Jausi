@@ -4,1333 +4,1301 @@
  */
 
 export interface paths {
-  "/admin/users": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Search linked application accounts for support
-     * @description Disabled by default. Requires an authenticated session with fresh local OTP, authoritative current OWNER or ADMIN role, and separate directory activation. Returns bounded minimal account metadata only; no passwords, identity subjects, tokens, recipes or pantry contents. No partial results on identity-source failure. Results must not be cached.
-     */
-    get: {
-      parameters: {
-        query: {
-          /** @description Trimmed account email search text. */
-          q: string;
-          limit?: number;
+    "/admin/users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
         };
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description Bounded results from linked accounts. */
-        200: {
-          headers: {
-            "Cache-Control"?: string;
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": {
-              users: components["schemas"]["AdminUser"][];
-              /** @description Results may be incomplete due to the limit or role restrictions. Always true for ADMIN-only searches. */
-              truncated: boolean;
+        /**
+         * Search linked application accounts for support
+         * @description Disabled by default. Requires an authenticated session with fresh local OTP, authoritative current OWNER or ADMIN role, and separate directory and audit activation. Returns bounded minimal account metadata only; no passwords, identity subjects, tokens, recipes or pantry contents. No partial results on identity-source failure. Results must not be cached. A successful search is audited before returning metadata.
+         */
+        get: {
+            parameters: {
+                query: {
+                    /** @description Trimmed account email search text. */
+                    q: string;
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
             };
-          };
-        };
-        400: components["responses"]["Validation"];
-        401: components["responses"]["Unauthenticated"];
-        /** @description Feature disabled or insufficient role assurance (code FORBIDDEN). */
-        403: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
-        };
-        /** @description Current target status unavailable (code INTERNAL). */
-        503: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/admin/audit": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Read recent administrative audit events
-     * @description Disabled by default. Requires an authenticated session and effective OWNER, ADMIN or MODERATOR role with current role assurance and fresh MFA. OWNER and ADMIN can read all events; MODERATOR reads only events of the current actor. No client-supplied actor or role is used. Returns at most 100 events in descending event ID order. A successful read must itself be recorded before any events are returned.
-     */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description Recent audit events; no credentials, email addresses or content. */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["AuditEvent"][];
-          };
-        };
-        401: components["responses"]["Unauthenticated"];
-        /** @description Feature disabled or insufficient role assurance (code FORBIDDEN). */
-        403: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
-        };
-        /** @description Audit storage unavailable; no audit events returned (code INTERNAL). */
-        500: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/auth/permissions": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Discover effective roles of the current application account
-     * @description Requires an authenticated application session. Privileged roles require matching validated ID-token client roles, current authoritative roles and recent local OTP. Roles are independent; missing or unavailable assurance yields only USER.
-     */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description Effective roles; always includes USER. */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": {
-              roles: ("USER" | "OWNER" | "ADMIN" | "MODERATOR" | "DEV")[];
-              /** @description Whether the dormant console is enabled for this current session; true only with an effective OWNER, ADMIN, MODERATOR or DEV role and the server-side activation flag. Missing means false. This does not authorize any administrative action. */
-              adminConsole?: boolean;
-              /** @description Whether the separately enabled account search is available to this session. Missing means false. */
-              adminUsers?: boolean;
+            requestBody?: never;
+            responses: {
+                /** @description Bounded results from linked accounts. */
+                200: {
+                    headers: {
+                        "Cache-Control"?: string;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            users: components["schemas"]["AdminUser"][];
+                            /** @description Results may be incomplete due to the limit or role restrictions. Always true for ADMIN-only searches. */
+                            truncated: boolean;
+                        };
+                    };
+                };
+                400: components["responses"]["Validation"];
+                401: components["responses"]["Unauthenticated"];
+                /** @description Feature disabled or insufficient role assurance (code FORBIDDEN). */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Current target status or required audit storage unavailable (code INTERNAL). */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
             };
-          };
         };
-        401: components["responses"]["Unauthenticated"];
-      };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/auth/backchannel-logout": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * Receive a signed identity-provider logout token
-     * @description Optional private provider endpoint, disabled by default and blocked at public proxies. The signed logout token replaces browser-session and CSRF authentication for this route only. Success acknowledges durable revocation, including an identical retry.
-     */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody: {
-        content: {
-          "application/x-www-form-urlencoded": {
-            logout_token: string;
-          };
+    "/admin/audit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
         };
-      };
-      responses: {
-        /** @description Revocation durably recorded or identical replay. */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-        /** @description Invalid or conflicting logout token. */
-        400: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-        /** @description Endpoint disabled or request not authorized. */
-        401: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-        /** @description Endpoint disabled. */
-        403: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-        /** @description Endpoint disabled or unavailable through the public proxy. */
-        404: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-        413: components["responses"]["PayloadTooLarge"];
-        /** @description Unsupported request media type. */
-        415: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-        /** @description Revocation storage unavailable. */
-        503: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/auth/options": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Discover configured authentication mode */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description Whether centralized identity is enabled and the current session can migrate. */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": {
-              enabled: boolean;
-              canMigrate: boolean;
-              linked: boolean;
+        /**
+         * Read recent administrative audit events
+         * @description Disabled by default. Requires an authenticated session and effective OWNER, ADMIN or MODERATOR role with current role assurance and fresh MFA. OWNER and ADMIN can read all events; MODERATOR reads only events of the current actor. No client-supplied actor or role is used. Returns at most 100 events in descending event ID order. A successful read must itself be recorded before any events are returned.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
             };
-          };
+            requestBody?: never;
+            responses: {
+                /** @description Recent audit events; no credentials, email addresses or content. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AuditEvent"][];
+                    };
+                };
+                401: components["responses"]["Unauthenticated"];
+                /** @description Feature disabled or insufficient role assurance (code FORBIDDEN). */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Audit storage unavailable; no audit events returned (code INTERNAL). */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
         };
-      };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/auth/migrate": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/auth/permissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Discover effective roles of the current application account
+         * @description Requires an authenticated application session. Privileged roles require matching validated ID-token client roles, current authoritative roles and recent local OTP. Roles are independent; missing or unavailable assurance yields only USER.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Effective roles; always includes USER. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            roles: ("USER" | "OWNER" | "ADMIN" | "MODERATOR" | "DEV")[];
+                            /** @description Whether the dormant console is enabled for this current session; true only with an effective OWNER, ADMIN, MODERATOR or DEV role and the server-side activation flag. Missing means false. This does not authorize any administrative action. */
+                            adminConsole?: boolean;
+                            /** @description Whether the separately enabled and audited account search is available to this session. Missing means false. */
+                            adminUsers?: boolean;
+                        };
+                    };
+                };
+                401: components["responses"]["Unauthenticated"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    get?: never;
-    put?: never;
-    /**
-     * Start a one-time migration from the current legacy session
-     * @description Requires CSRF and a valid legacy session. Without a replacement address, the verified OIDC email must equal the legacy email. An explicit replacement requires fresh, single-use legacy password proof from POST /session and the verified OIDC email must equal that replacement address. Follow with the fixed OIDC authorization endpoint.
-     */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          "application/json": {
-            /** Format: email */
-            replacementEmail: string;
-          };
+    "/auth/backchannel-logout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
         };
-      };
-      responses: {
-        /** @description Migration prepared; no account changes yet. */
-        204: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
+        get?: never;
+        put?: never;
+        /**
+         * Receive a signed identity-provider logout token
+         * @description Optional private provider endpoint, disabled by default and blocked at public proxies. The signed logout token replaces browser-session and CSRF authentication for this route only. Success acknowledges durable revocation, including an identical retry.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/x-www-form-urlencoded": {
+                        logout_token: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Revocation durably recorded or identical replay. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Invalid or conflicting logout token. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Endpoint disabled or request not authorized. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Endpoint disabled. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Endpoint disabled or unavailable through the public proxy. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                413: components["responses"]["PayloadTooLarge"];
+                /** @description Unsupported request media type. */
+                415: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Revocation storage unavailable. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
         };
-        400: components["responses"]["Validation"];
-        401: components["responses"]["Unauthenticated"];
-        403: components["responses"]["Forbidden"];
-      };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/auth/normal-view": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/auth/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Discover configured authentication mode */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Whether centralized identity is enabled and the current session can migrate. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            enabled: boolean;
+                            canMigrate: boolean;
+                            linked: boolean;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    get?: never;
-    put?: never;
-    /**
-     * Restrict the current session to ordinary user permissions
-     * @description Requires an authenticated session and CSRF. Enabling suppresses every elevated application role in this session. Disabling requires fresh local MFA and an independently confirmed current elevated role. No roles are assigned or changed.
-     */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody: {
-        content: {
-          "application/json": {
-            enabled: boolean;
-          };
+    "/auth/migrate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
         };
-      };
-      responses: {
-        /** @description Session restriction changed. */
-        204: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
+        get?: never;
+        put?: never;
+        /**
+         * Start a one-time migration from the current legacy session
+         * @description Requires CSRF and a valid legacy session. Without a replacement address, the verified OIDC email must equal the legacy email. An explicit replacement requires fresh, single-use legacy password proof from POST /session and the verified OIDC email must equal that replacement address. Follow with the fixed OIDC authorization endpoint.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        /** Format: email */
+                        replacementEmail: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Migration prepared; no account changes yet. */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                400: components["responses"]["Validation"];
+                401: components["responses"]["Unauthenticated"];
+                403: components["responses"]["Forbidden"];
+            };
         };
-        400: components["responses"]["Validation"];
-        401: components["responses"]["Unauthenticated"];
-        403: components["responses"]["Forbidden"];
-      };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/account": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/auth/normal-view": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Restrict the current session to ordinary user permissions
+         * @description Requires an authenticated session and CSRF. Enabling suppresses every elevated application role in this session. Disabling requires fresh local MFA and an independently confirmed current elevated role. No roles are assigned or changed.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        enabled: boolean;
+                    };
+                };
+            };
+            responses: {
+                /** @description Session restriction changed. */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                400: components["responses"]["Validation"];
+                401: components["responses"]["Unauthenticated"];
+                403: components["responses"]["Forbidden"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    get?: never;
-    put?: never;
-    /** Create an account and log in */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody: {
-        content: {
-          /**
-           * @example {
-           *       "email": "Lena@example.org",
-           *       "password": "secret123"
-           *     }
-           */
-          "application/json": components["schemas"]["Credentials"];
+    "/account": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
         };
-      };
-      responses: {
-        /** @description Account created, session cookie set; the e-mail is returned normalized. */
-        201: {
-          headers: {
-            "Set-Cookie": components["headers"]["SessionCookie"];
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Account"];
-          };
+        get?: never;
+        put?: never;
+        /** Create an account and log in */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    /**
+                     * @example {
+                     *       "email": "Lena@example.org",
+                     *       "password": "secret123"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["Credentials"];
+                };
+            };
+            responses: {
+                /** @description Account created, session cookie set; the e-mail is returned normalized. */
+                201: {
+                    headers: {
+                        "Set-Cookie": components["headers"]["SessionCookie"];
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Account"];
+                    };
+                };
+                400: components["responses"]["Validation"];
+                403: components["responses"]["Forbidden"];
+                409: components["responses"]["Conflict"];
+                413: components["responses"]["PayloadTooLarge"];
+                /** @description More than five registrations from one client address or more than fifty in total within 15 minutes (code TOO_MANY_ATTEMPTS). Invalid requests count as well. No account is created. */
+                429: {
+                    headers: {
+                        /** @description Seconds until the next registration is allowed. */
+                        "Retry-After"?: number;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
         };
-        400: components["responses"]["Validation"];
-        403: components["responses"]["Forbidden"];
-        409: components["responses"]["Conflict"];
-        413: components["responses"]["PayloadTooLarge"];
-        /** @description More than five registrations from one client address or more than fifty in total within 15 minutes (code TOO_MANY_ATTEMPTS). Invalid requests count as well. No account is created. */
-        429: {
-          headers: {
-            /** @description Seconds until the next registration is allowed. */
-            "Retry-After"?: number;
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
+        /**
+         * Delete the account with all data and sessions
+         * @description Requires the password. All sessions of the account end; old sessions get 401 afterwards. Wrong passwords are limited per account, independently of the login lock.
+         */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @description At most 72 bytes in UTF-8 (limit of the password hash); longer is TOO_LONG. */
+                        password: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Deleted, session cookie removed. */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                400: components["responses"]["Validation"];
+                401: components["responses"]["Unauthenticated"];
+                403: components["responses"]["Forbidden"];
+                413: components["responses"]["PayloadTooLarge"];
+                /** @description Five wrong passwords for deleting this account within 15 minutes, from any client address; deletion is refused for 15 minutes, even with the right password (code TOO_MANY_ATTEMPTS). Failed logins do not count here, and these failures do not count for the login. */
+                429: {
+                    headers: {
+                        /** @description Seconds until the next attempt is allowed. */
+                        "Retry-After"?: number;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
         };
-      };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /**
-     * Delete the account with all data and sessions
-     * @description Requires the password. All sessions of the account end; old sessions get 401 afterwards. Wrong passwords are limited per account, independently of the login lock.
-     */
-    delete: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody: {
-        content: {
-          "application/json": {
-            /** @description At most 72 bytes in UTF-8 (limit of the password hash); longer is TOO_LONG. */
-            password: string;
-          };
+    "/account/avatar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
         };
-      };
-      responses: {
-        /** @description Deleted, session cookie removed. */
-        204: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
+        get?: never;
+        /**
+         * Choose the avatar of the logged-in account
+         * @description Always changes the account of the session; the body cannot name another account. null means the initial instead of a figure. A value that is not an Avatar is VALIDATION on field avatar (INVALID); a missing field is REQUIRED.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    /**
+                     * @example {
+                     *       "avatar": "apfi"
+                     *     }
+                     */
+                    "application/json": {
+                        avatar: components["schemas"]["Avatar"];
+                    };
+                };
+            };
+            responses: {
+                /** @description Saved. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Account"];
+                    };
+                };
+                400: components["responses"]["Validation"];
+                401: components["responses"]["Unauthenticated"];
+                403: components["responses"]["Forbidden"];
+                413: components["responses"]["PayloadTooLarge"];
+            };
         };
-        400: components["responses"]["Validation"];
-        401: components["responses"]["Unauthenticated"];
-        403: components["responses"]["Forbidden"];
-        413: components["responses"]["PayloadTooLarge"];
-        /** @description Five wrong passwords for deleting this account within 15 minutes, from any client address; deletion is refused for 15 minutes, even with the right password (code TOO_MANY_ATTEMPTS). Failed logins do not count here, and these failures do not count for the login. */
-        429: {
-          headers: {
-            /** @description Seconds until the next attempt is allowed. */
-            "Retry-After"?: number;
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
-        };
-      };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/account/avatar": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/session": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Check whether logged in */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Logged in. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Account"];
+                    };
+                };
+                401: components["responses"]["Unauthenticated"];
+            };
+        };
+        put?: never;
+        /**
+         * Log in
+         * @description E-mail and password are not validated here. Values that cannot belong to an account (e-mail longer than 254 characters, password longer than 72 bytes in UTF-8) answer 401 like wrong credentials. 400 only for a body that is not valid JSON.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["Credentials"];
+                };
+            };
+            responses: {
+                /** @description Logged in, session cookie set. */
+                200: {
+                    headers: {
+                        "Set-Cookie": components["headers"]["SessionCookie"];
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Account"];
+                    };
+                };
+                400: components["responses"]["Validation"];
+                /** @description E-mail or password wrong, without revealing which (code LOGIN_FAILED). */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                403: components["responses"]["Forbidden"];
+                413: components["responses"]["PayloadTooLarge"];
+                /** @description Five failed logins for this e-mail address from this client, or twenty from all clients, within 15 minutes; further attempts are refused for 15 minutes, even with the right password (code TOO_MANY_ATTEMPTS). Client addresses can be forged, so the per-address limit alone is not relied on. If the server cannot track more e-mail addresses (flooding), new login attempts are refused the same way until entries expire. */
+                429: {
+                    headers: {
+                        /** @description Seconds until the next attempt is allowed. */
+                        "Retry-After"?: number;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        /** Log out */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Logged out, session cookie removed; the CSRF cookie gets a new token. */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                401: components["responses"]["Unauthenticated"];
+                403: components["responses"]["Forbidden"];
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    get?: never;
-    /**
-     * Choose the avatar of the logged-in account
-     * @description Always changes the account of the session; the body cannot name another account. null means the initial instead of a figure. A value that is not an Avatar is VALIDATION on field avatar (INVALID); a missing field is REQUIRED.
-     */
-    put: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody: {
-        content: {
-          /**
-           * @example {
-           *       "avatar": "apfi"
-           *     }
-           */
-          "application/json": {
-            avatar: components["schemas"]["Avatar"];
-          };
+    "/ingredients": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
         };
-      };
-      responses: {
-        /** @description Saved. */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Account"];
-          };
+        /**
+         * Ingredient suggestions from the catalog
+         * @description Ingredients whose name in the requested language contains the search text or one of whose synonyms in that language starts with it or has a later word starting with it, case-insensitive, ranked by the best matching term: the exact term first, then terms starting with the text, then terms with a later word starting with it, then all other matches; within each group alphabetical by name. Every match is returned once, always with its catalog name. A match found only through a synonym, whose catalog name does not contain the search text, also carries that synonym in matchedSynonym (the best ranked one). Without or with an empty search text the whole catalog is returned, sorted alphabetically. An empty list makes the web app show "ingredient not in catalog".
+         */
+        get: {
+            parameters: {
+                query?: {
+                    /** @example eis */
+                    search?: string;
+                };
+                header?: {
+                    /**
+                     * @description Language of the catalog names (ADR-0006). The first supported entry wins, quality values are ignored. Supported are de and en, also with region (en-GB); missing or unsupported means de. Recipe names and instructions stay as entered.
+                     * @example en
+                     */
+                    "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Matching ingredients. */
+                200: {
+                    headers: {
+                        "Content-Language": components["headers"]["ContentLanguage"];
+                        Vary: components["headers"]["VaryLanguage"];
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        /**
+                         * @example [
+                         *       {
+                         *         "id": 7,
+                         *         "name": "Eis"
+                         *       },
+                         *       {
+                         *         "id": 3,
+                         *         "name": "Reis"
+                         *       }
+                         *     ]
+                         */
+                        "application/json": components["schemas"]["Ingredient"][];
+                    };
+                };
+                401: components["responses"]["Unauthenticated"];
+            };
         };
-        400: components["responses"]["Validation"];
-        401: components["responses"]["Unauthenticated"];
-        403: components["responses"]["Forbidden"];
-        413: components["responses"]["PayloadTooLarge"];
-      };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/session": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/pantry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Show the pantry */
+        get: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /**
+                     * @description Language of the catalog names (ADR-0006). The first supported entry wins, quality values are ignored. Supported are de and en, also with region (en-GB); missing or unsupported means de. Recipe names and instructions stay as entered.
+                     * @example en
+                     */
+                    "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Pantry items, sorted alphabetically in the requested language. Used-up ingredients are included and carry usedUp; they do not count as present. */
+                200: {
+                    headers: {
+                        "Content-Language": components["headers"]["ContentLanguage"];
+                        Vary: components["headers"]["VaryLanguage"];
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PantryItem"][];
+                    };
+                };
+                401: components["responses"]["Unauthenticated"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /** Check whether logged in */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description Logged in. */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Account"];
-          };
+    "/pantry/{ingredientId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ingredientId: components["parameters"]["IngredientId"];
+            };
+            cookie?: never;
         };
-        401: components["responses"]["Unauthenticated"];
-      };
+        get?: never;
+        /**
+         * Add an ingredient to the pantry
+         * @description Idempotent; adding twice results in one item. A used-up ingredient is present again.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    ingredientId: components["parameters"]["IngredientId"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The ingredient is in the pantry. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PantryItem"];
+                    };
+                };
+                400: components["responses"]["Validation"];
+                401: components["responses"]["Unauthenticated"];
+                403: components["responses"]["Forbidden"];
+                404: components["responses"]["NotFound"];
+            };
+        };
+        post?: never;
+        /**
+         * Remove an ingredient from the pantry
+         * @description No confirmation; also 204 if the ingredient was not in the pantry.
+         */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    ingredientId: components["parameters"]["IngredientId"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The ingredient is not (or no longer) in the pantry. */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                400: components["responses"]["Validation"];
+                401: components["responses"]["Unauthenticated"];
+                403: components["responses"]["Forbidden"];
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    put?: never;
-    /**
-     * Log in
-     * @description E-mail and password are not validated here. Values that cannot belong to an account (e-mail longer than 254 characters, password longer than 72 bytes in UTF-8) answer 401 like wrong credentials. 400 only for a body that is not valid JSON.
-     */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody: {
-        content: {
-          "application/json": components["schemas"]["Credentials"];
+    "/pantry/{ingredientId}/used-up": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ingredientId: components["parameters"]["IngredientId"];
+            };
+            cookie?: never;
         };
-      };
-      responses: {
-        /** @description Logged in, session cookie set. */
-        200: {
-          headers: {
-            "Set-Cookie": components["headers"]["SessionCookie"];
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Account"];
-          };
+        get?: never;
+        /**
+         * Mark an ingredient as used up
+         * @description Idempotent. The ingredient stays in the list with usedUp and counts as missing in recipes. An ingredient that was not in the pantry is added as used up.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    ingredientId: components["parameters"]["IngredientId"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The ingredient is marked as used up. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PantryItem"];
+                    };
+                };
+                400: components["responses"]["Validation"];
+                401: components["responses"]["Unauthenticated"];
+                403: components["responses"]["Forbidden"];
+                404: components["responses"]["NotFound"];
+            };
         };
-        400: components["responses"]["Validation"];
-        /** @description E-mail or password wrong, without revealing which (code LOGIN_FAILED). */
-        401: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
-        };
-        403: components["responses"]["Forbidden"];
-        413: components["responses"]["PayloadTooLarge"];
-        /** @description Five failed logins for this e-mail address from this client, or twenty from all clients, within 15 minutes; further attempts are refused for 15 minutes, even with the right password (code TOO_MANY_ATTEMPTS). Client addresses can be forged, so the per-address limit alone is not relied on. If the server cannot track more e-mail addresses (flooding), new login attempts are refused the same way until entries expire. */
-        429: {
-          headers: {
-            /** @description Seconds until the next attempt is allowed. */
-            "Retry-After"?: number;
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
-        };
-      };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /** Log out */
-    delete: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description Logged out, session cookie removed; the CSRF cookie gets a new token. */
-        204: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
+    "/recipes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
         };
-        401: components["responses"]["Unauthenticated"];
-        403: components["responses"]["Forbidden"];
-      };
+        /** Recipe archive */
+        get: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /**
+                     * @description Language of the catalog names (ADR-0006). The first supported entry wins, quality values are ignored. Supported are de and en, also with region (en-GB); missing or unsupported means de. Recipe names and instructions stay as entered.
+                     * @example en
+                     */
+                    "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description All recipes of the account with ingredients and instructions, sorted alphabetically. The web app computes the matching from them and keeps them as a local copy (ADR-0005, US-30). */
+                200: {
+                    headers: {
+                        "Content-Language": components["headers"]["ContentLanguage"];
+                        Vary: components["headers"]["VaryLanguage"];
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Recipe"][];
+                    };
+                };
+                401: components["responses"]["Unauthenticated"];
+            };
+        };
+        put?: never;
+        /** Create a recipe */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    /**
+                     * @example {
+                     *       "name": "Tomatenreis",
+                     *       "ingredients": [
+                     *         {
+                     *           "ingredientId": 3,
+                     *           "quantity": "200 g"
+                     *         },
+                     *         {
+                     *           "ingredientId": 5
+                     *         }
+                     *       ],
+                     *       "instructions": "Reis kochen, Tomaten unterheben."
+                     *     }
+                     */
+                    "application/json": components["schemas"]["RecipeInput"];
+                };
+            };
+            responses: {
+                /** @description Recipe created. */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Recipe"];
+                    };
+                };
+                400: components["responses"]["Validation"];
+                401: components["responses"]["Unauthenticated"];
+                403: components["responses"]["Forbidden"];
+                409: components["responses"]["Conflict"];
+                413: components["responses"]["PayloadTooLarge"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/ingredients": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/recipes/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["RecipeId"];
+            };
+            cookie?: never;
+        };
+        /** Show a recipe */
+        get: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /**
+                     * @description Language of the catalog names (ADR-0006). The first supported entry wins, quality values are ignored. Supported are de and en, also with region (en-GB); missing or unsupported means de. Recipe names and instructions stay as entered.
+                     * @example en
+                     */
+                    "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+                };
+                path: {
+                    id: components["parameters"]["RecipeId"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Recipe with all details; the web app computes missing ingredients (ADR-0005). */
+                200: {
+                    headers: {
+                        "Content-Language": components["headers"]["ContentLanguage"];
+                        Vary: components["headers"]["VaryLanguage"];
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Recipe"];
+                    };
+                };
+                400: components["responses"]["Validation"];
+                401: components["responses"]["Unauthenticated"];
+                404: components["responses"]["NotFound"];
+            };
+        };
+        /**
+         * Edit a recipe
+         * @description Replaces name, ingredients and instructions completely.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: components["parameters"]["RecipeId"];
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["RecipeInput"];
+                };
+            };
+            responses: {
+                /** @description Recipe saved. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Recipe"];
+                    };
+                };
+                400: components["responses"]["Validation"];
+                401: components["responses"]["Unauthenticated"];
+                403: components["responses"]["Forbidden"];
+                404: components["responses"]["NotFound"];
+                409: components["responses"]["Conflict"];
+                413: components["responses"]["PayloadTooLarge"];
+            };
+        };
+        post?: never;
+        /**
+         * Delete a recipe
+         * @description The web app shows the confirmation beforehand.
+         */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: components["parameters"]["RecipeId"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Deleted. */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                400: components["responses"]["Validation"];
+                401: components["responses"]["Unauthenticated"];
+                403: components["responses"]["Forbidden"];
+                404: components["responses"]["NotFound"];
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /**
-     * Ingredient suggestions from the catalog
-     * @description Ingredients whose name in the requested language contains the search text or one of whose synonyms in that language starts with it or has a later word starting with it, case-insensitive, ranked by the best matching term: the exact term first, then terms starting with the text, then terms with a later word starting with it, then all other matches; within each group alphabetical by name. Every match is returned once, always with its catalog name. A match found only through a synonym, whose catalog name does not contain the search text, also carries that synonym in matchedSynonym (the best ranked one). Without or with an empty search text the whole catalog is returned, sorted alphabetically. An empty list makes the web app show "ingredient not in catalog".
-     */
-    get: {
-      parameters: {
-        query?: {
-          /** @example eis */
-          search?: string;
-        };
-        header?: {
-          /**
-           * @description Language of the catalog names (ADR-0006). The first supported entry wins, quality values are ignored. Supported are de and en, also with region (en-GB); missing or unsupported means de. Recipe names and instructions stay as entered.
-           * @example en
-           */
-          "Accept-Language"?: components["parameters"]["AcceptLanguage"];
-        };
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description Matching ingredients. */
-        200: {
-          headers: {
-            "Content-Language": components["headers"]["ContentLanguage"];
-            Vary: components["headers"]["VaryLanguage"];
-            [name: string]: unknown;
-          };
-          content: {
-            /**
-             * @example [
-             *       {
-             *         "id": 7,
-             *         "name": "Eis"
-             *       },
-             *       {
-             *         "id": 3,
-             *         "name": "Reis"
-             *       }
-             *     ]
-             */
-            "application/json": components["schemas"]["Ingredient"][];
-          };
-        };
-        401: components["responses"]["Unauthenticated"];
-      };
-    };
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/pantry": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Show the pantry */
-    get: {
-      parameters: {
-        query?: never;
-        header?: {
-          /**
-           * @description Language of the catalog names (ADR-0006). The first supported entry wins, quality values are ignored. Supported are de and en, also with region (en-GB); missing or unsupported means de. Recipe names and instructions stay as entered.
-           * @example en
-           */
-          "Accept-Language"?: components["parameters"]["AcceptLanguage"];
-        };
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description Pantry items, sorted alphabetically in the requested language. Used-up ingredients are included and carry usedUp; they do not count as present. */
-        200: {
-          headers: {
-            "Content-Language": components["headers"]["ContentLanguage"];
-            Vary: components["headers"]["VaryLanguage"];
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["PantryItem"][];
-          };
-        };
-        401: components["responses"]["Unauthenticated"];
-      };
-    };
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/pantry/{ingredientId}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        ingredientId: components["parameters"]["IngredientId"];
-      };
-      cookie?: never;
-    };
-    get?: never;
-    /**
-     * Add an ingredient to the pantry
-     * @description Idempotent; adding twice results in one item. A used-up ingredient is present again.
-     */
-    put: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          ingredientId: components["parameters"]["IngredientId"];
-        };
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description The ingredient is in the pantry. */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["PantryItem"];
-          };
-        };
-        400: components["responses"]["Validation"];
-        401: components["responses"]["Unauthenticated"];
-        403: components["responses"]["Forbidden"];
-        404: components["responses"]["NotFound"];
-      };
-    };
-    post?: never;
-    /**
-     * Remove an ingredient from the pantry
-     * @description No confirmation; also 204 if the ingredient was not in the pantry.
-     */
-    delete: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          ingredientId: components["parameters"]["IngredientId"];
-        };
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description The ingredient is not (or no longer) in the pantry. */
-        204: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-        400: components["responses"]["Validation"];
-        401: components["responses"]["Unauthenticated"];
-        403: components["responses"]["Forbidden"];
-      };
-    };
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/pantry/{ingredientId}/used-up": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        ingredientId: components["parameters"]["IngredientId"];
-      };
-      cookie?: never;
-    };
-    get?: never;
-    /**
-     * Mark an ingredient as used up
-     * @description Idempotent. The ingredient stays in the list with usedUp and counts as missing in recipes. An ingredient that was not in the pantry is added as used up.
-     */
-    put: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          ingredientId: components["parameters"]["IngredientId"];
-        };
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description The ingredient is marked as used up. */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["PantryItem"];
-          };
-        };
-        400: components["responses"]["Validation"];
-        401: components["responses"]["Unauthenticated"];
-        403: components["responses"]["Forbidden"];
-        404: components["responses"]["NotFound"];
-      };
-    };
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/recipes": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Recipe archive */
-    get: {
-      parameters: {
-        query?: never;
-        header?: {
-          /**
-           * @description Language of the catalog names (ADR-0006). The first supported entry wins, quality values are ignored. Supported are de and en, also with region (en-GB); missing or unsupported means de. Recipe names and instructions stay as entered.
-           * @example en
-           */
-          "Accept-Language"?: components["parameters"]["AcceptLanguage"];
-        };
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description All recipes of the account with ingredients and instructions, sorted alphabetically. The web app computes the matching from them and keeps them as a local copy (ADR-0005, US-30). */
-        200: {
-          headers: {
-            "Content-Language": components["headers"]["ContentLanguage"];
-            Vary: components["headers"]["VaryLanguage"];
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Recipe"][];
-          };
-        };
-        401: components["responses"]["Unauthenticated"];
-      };
-    };
-    put?: never;
-    /** Create a recipe */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody: {
-        content: {
-          /**
-           * @example {
-           *       "name": "Tomatenreis",
-           *       "ingredients": [
-           *         {
-           *           "ingredientId": 3,
-           *           "quantity": "200 g"
-           *         },
-           *         {
-           *           "ingredientId": 5
-           *         }
-           *       ],
-           *       "instructions": "Reis kochen, Tomaten unterheben."
-           *     }
-           */
-          "application/json": components["schemas"]["RecipeInput"];
-        };
-      };
-      responses: {
-        /** @description Recipe created. */
-        201: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Recipe"];
-          };
-        };
-        400: components["responses"]["Validation"];
-        401: components["responses"]["Unauthenticated"];
-        403: components["responses"]["Forbidden"];
-        409: components["responses"]["Conflict"];
-        413: components["responses"]["PayloadTooLarge"];
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/recipes/{id}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: components["parameters"]["RecipeId"];
-      };
-      cookie?: never;
-    };
-    /** Show a recipe */
-    get: {
-      parameters: {
-        query?: never;
-        header?: {
-          /**
-           * @description Language of the catalog names (ADR-0006). The first supported entry wins, quality values are ignored. Supported are de and en, also with region (en-GB); missing or unsupported means de. Recipe names and instructions stay as entered.
-           * @example en
-           */
-          "Accept-Language"?: components["parameters"]["AcceptLanguage"];
-        };
-        path: {
-          id: components["parameters"]["RecipeId"];
-        };
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description Recipe with all details; the web app computes missing ingredients (ADR-0005). */
-        200: {
-          headers: {
-            "Content-Language": components["headers"]["ContentLanguage"];
-            Vary: components["headers"]["VaryLanguage"];
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Recipe"];
-          };
-        };
-        400: components["responses"]["Validation"];
-        401: components["responses"]["Unauthenticated"];
-        404: components["responses"]["NotFound"];
-      };
-    };
-    /**
-     * Edit a recipe
-     * @description Replaces name, ingredients and instructions completely.
-     */
-    put: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          id: components["parameters"]["RecipeId"];
-        };
-        cookie?: never;
-      };
-      requestBody: {
-        content: {
-          "application/json": components["schemas"]["RecipeInput"];
-        };
-      };
-      responses: {
-        /** @description Recipe saved. */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Recipe"];
-          };
-        };
-        400: components["responses"]["Validation"];
-        401: components["responses"]["Unauthenticated"];
-        403: components["responses"]["Forbidden"];
-        404: components["responses"]["NotFound"];
-        409: components["responses"]["Conflict"];
-        413: components["responses"]["PayloadTooLarge"];
-      };
-    };
-    post?: never;
-    /**
-     * Delete a recipe
-     * @description The web app shows the confirmation beforehand.
-     */
-    delete: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          id: components["parameters"]["RecipeId"];
-        };
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description Deleted. */
-        204: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-        400: components["responses"]["Validation"];
-        401: components["responses"]["Unauthenticated"];
-        403: components["responses"]["Forbidden"];
-        404: components["responses"]["NotFound"];
-      };
-    };
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
-  schemas: {
-    AdminUser: {
-      /** Format: int64 */
-      accountId: number;
-      /** Format: email */
-      email: string;
-      enabled: boolean;
-      roles: ("USER" | "OWNER" | "ADMIN" | "MODERATOR" | "DEV")[];
+    schemas: {
+        AdminUser: {
+            /** Format: int64 */
+            accountId: number;
+            /** Format: email */
+            email: string;
+            enabled: boolean;
+            roles: ("USER" | "OWNER" | "ADMIN" | "MODERATOR" | "DEV")[];
+        };
+        AuditEvent: {
+            /** Format: int64 */
+            id: number;
+            /** Format: int64 */
+            actorAccountId: number;
+            /** Format: int64 */
+            targetAccountId: number | null;
+            /** @enum {string} */
+            action: "ROLE_CHANGE" | "ACCOUNT_SUSPEND" | "INVITATION_CREATE" | "AUDIT_READ" | "USER_DIRECTORY_READ";
+            /** Format: date-time */
+            occurredAt: string;
+            /** @enum {string} */
+            outcome: "SUCCESS" | "FAILURE" | "DENIED";
+        };
+        Credentials: {
+            /** Format: email */
+            email: string;
+            /** @description At most 64 characters and 72 bytes in UTF-8 (limit of the password hash); longer is TOO_LONG. */
+            password: string;
+        };
+        Account: {
+            /**
+             * Format: email
+             * @description normalized
+             */
+            email: string;
+            avatar: components["schemas"]["Avatar"];
+        };
+        /**
+         * @description Mascot figure code; null shows the initial. A new account has null.
+         * @enum {string|null}
+         */
+        Avatar: "moehrchen" | "apfi" | "banani" | "beeri" | "brezi" | "broc" | "kaesi" | "peri" | "semmi" | null;
+        Ingredient: {
+            id: number;
+            /** @description Catalog name in the requested language (Accept-Language) */
+            name: string;
+            /** @description Only for a suggestion found through a synonym in the requested language whose catalog name does not contain the search text: that synonym in catalog spelling (the best ranked one). Absent otherwise, never null, and always absent without a search text. */
+            matchedSynonym?: string;
+        };
+        PantryItem: {
+            ingredientId: number;
+            name: string;
+            /** @description True when the ingredient is used up. Absent otherwise, never null or false. */
+            usedUp?: boolean;
+        };
+        RecipeIngredient: {
+            ingredientId: number;
+            name: string;
+            /** @description Free text for quantity and notes */
+            quantity: string | null;
+        };
+        RecipeIngredientInput: {
+            ingredientId: number;
+            quantity?: string | null;
+        };
+        /**
+         * @description Valid according to the domain rules in docs/requirements.md.
+         * @example {
+         *       "name": "Kaiserschmarrn",
+         *       "ingredients": [
+         *         {
+         *           "ingredientId": 108,
+         *           "quantity": "200 g"
+         *         }
+         *       ],
+         *       "instructions": "Eier trennen und Teig anrühren.",
+         *       "servings": 4,
+         *       "preparationMinutes": 40
+         *     }
+         */
+        RecipeInput: {
+            name: string;
+            /** @description More than 50 is TOO_MANY on field ingredients. */
+            ingredients: components["schemas"]["RecipeIngredientInput"][];
+            instructions: string;
+            /** @description Number of portions. Optional; missing or null means not set. PUT replaces the whole recipe, so a missing value clears it. Invalid values are VALIDATION on field servings (OUT_OF_RANGE). */
+            servings?: number | null;
+            /** @description Preparation time in minutes (at most 24 hours). Same rules as servings, field preparationMinutes. */
+            preparationMinutes?: number | null;
+        };
+        Recipe: {
+            id: number;
+            name: string;
+            ingredients: components["schemas"]["RecipeIngredient"][];
+            instructions: string;
+            /** @description Number of portions; null if not set */
+            servings: number | null;
+            /** @description Preparation time in minutes; null if not set */
+            preparationMinutes: number | null;
+        };
+        /**
+         * @description Language-neutral error. The web app shows a translated message for `code` and, per field, for `reason` (NFR-04, ADR-0006). `message` is an English hint for developers only and is never shown to users. Unexpected server errors answer 500 in this format with code INTERNAL and no details.
+         * @example {
+         *       "error": {
+         *         "code": "VALIDATION",
+         *         "message": "Recipe could not be saved.",
+         *         "fields": [
+         *           {
+         *             "field": "ingredients",
+         *             "reason": "REQUIRED"
+         *           }
+         *         ]
+         *       }
+         *     }
+         */
+        Error: {
+            error: {
+                /** @enum {string} */
+                code: "VALIDATION" | "UNAUTHENTICATED" | "LOGIN_FAILED" | "TOO_MANY_ATTEMPTS" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "PAYLOAD_TOO_LARGE" | "INTERNAL";
+                message?: string;
+                /** @description Affected field and reason for input errors (NFR-04). */
+                fields?: {
+                    field: string;
+                    /** @enum {string} */
+                    reason: "REQUIRED" | "INVALID_EMAIL" | "INVALID_CHARACTERS" | "TOO_SHORT" | "TOO_LONG" | "TOO_MANY" | "DUPLICATE" | "NOT_IN_CATALOG" | "OUT_OF_RANGE" | "WRONG_PASSWORD" | "ALREADY_EXISTS" | "INVALID";
+                }[];
+            };
+        };
     };
-    AuditEvent: {
-      /** Format: int64 */
-      id: number;
-      /** Format: int64 */
-      actorAccountId: number;
-      /** Format: int64 */
-      targetAccountId: number | null;
-      /** @enum {string} */
-      action:
-        "ROLE_CHANGE" | "ACCOUNT_SUSPEND" | "INVITATION_CREATE" | "AUDIT_READ";
-      /** Format: date-time */
-      occurredAt: string;
-      /** @enum {string} */
-      outcome: "SUCCESS" | "FAILURE" | "DENIED";
+    responses: {
+        /** @description Invalid input, e.g. required field empty, invalid e-mail, password too short or too long, duplicate ingredient or not in catalog, wrong password when deleting the account, a body that is not valid JSON or a path id that is not a number (code VALIDATION). */
+        Validation: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["Error"];
+            };
+        };
+        /** @description No valid session, including sessions of a deleted account (code UNAUTHENTICATED). */
+        Unauthenticated: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["Error"];
+            };
+        };
+        /** @description CSRF check failed (code FORBIDDEN): every POST, PUT and DELETE must send the token from cookie XSRF-TOKEN in header X-XSRF-TOKEN, also for registration, login and logout. */
+        Forbidden: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["Error"];
+            };
+        };
+        /** @description Does not exist or belongs to another account (code NOT_FOUND). */
+        NotFound: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["Error"];
+            };
+        };
+        /** @description E-mail address already registered or recipe name already exists in the account (code CONFLICT). */
+        Conflict: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["Error"];
+            };
+        };
+        /** @description Request body larger than 262144 bytes, with or without Content-Length; nothing is changed (code PAYLOAD_TOO_LARGE). */
+        PayloadTooLarge: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["Error"];
+            };
+        };
     };
-    Credentials: {
-      /** Format: email */
-      email: string;
-      /** @description At most 64 characters and 72 bytes in UTF-8 (limit of the password hash); longer is TOO_LONG. */
-      password: string;
+    parameters: {
+        /**
+         * @description Language of the catalog names (ADR-0006). The first supported entry wins, quality values are ignored. Supported are de and en, also with region (en-GB); missing or unsupported means de. Recipe names and instructions stay as entered.
+         * @example en
+         */
+        AcceptLanguage: string;
+        IngredientId: number;
+        RecipeId: number;
     };
-    Account: {
-      /**
-       * Format: email
-       * @description normalized
-       */
-      email: string;
-      avatar: components["schemas"]["Avatar"];
+    requestBodies: never;
+    headers: {
+        /** @description Sets the session cookie. */
+        SessionCookie: string;
+        /** @description Language of the catalog names in the response (ADR-0006). */
+        ContentLanguage: "de" | "en";
+        /** @description The response depends on Accept-Language; caches keep one copy per language. */
+        VaryLanguage: string;
     };
-    /**
-     * @description Mascot figure code; null shows the initial. A new account has null.
-     * @enum {string|null}
-     */
-    Avatar:
-      | "moehrchen"
-      | "apfi"
-      | "banani"
-      | "beeri"
-      | "brezi"
-      | "broc"
-      | "kaesi"
-      | "peri"
-      | "semmi"
-      | null;
-    Ingredient: {
-      id: number;
-      /** @description Catalog name in the requested language (Accept-Language) */
-      name: string;
-      /** @description Only for a suggestion found through a synonym in the requested language whose catalog name does not contain the search text: that synonym in catalog spelling (the best ranked one). Absent otherwise, never null, and always absent without a search text. */
-      matchedSynonym?: string;
-    };
-    PantryItem: {
-      ingredientId: number;
-      name: string;
-      /** @description True when the ingredient is used up. Absent otherwise, never null or false. */
-      usedUp?: boolean;
-    };
-    RecipeIngredient: {
-      ingredientId: number;
-      name: string;
-      /** @description Free text for quantity and notes */
-      quantity: string | null;
-    };
-    RecipeIngredientInput: {
-      ingredientId: number;
-      quantity?: string | null;
-    };
-    /**
-     * @description Valid according to the domain rules in docs/requirements.md.
-     * @example {
-     *       "name": "Kaiserschmarrn",
-     *       "ingredients": [
-     *         {
-     *           "ingredientId": 108,
-     *           "quantity": "200 g"
-     *         }
-     *       ],
-     *       "instructions": "Eier trennen und Teig anrühren.",
-     *       "servings": 4,
-     *       "preparationMinutes": 40
-     *     }
-     */
-    RecipeInput: {
-      name: string;
-      /** @description More than 50 is TOO_MANY on field ingredients. */
-      ingredients: components["schemas"]["RecipeIngredientInput"][];
-      instructions: string;
-      /** @description Number of portions. Optional; missing or null means not set. PUT replaces the whole recipe, so a missing value clears it. Invalid values are VALIDATION on field servings (OUT_OF_RANGE). */
-      servings?: number | null;
-      /** @description Preparation time in minutes (at most 24 hours). Same rules as servings, field preparationMinutes. */
-      preparationMinutes?: number | null;
-    };
-    Recipe: {
-      id: number;
-      name: string;
-      ingredients: components["schemas"]["RecipeIngredient"][];
-      instructions: string;
-      /** @description Number of portions; null if not set */
-      servings: number | null;
-      /** @description Preparation time in minutes; null if not set */
-      preparationMinutes: number | null;
-    };
-    /**
-     * @description Language-neutral error. The web app shows a translated message for `code` and, per field, for `reason` (NFR-04, ADR-0006). `message` is an English hint for developers only and is never shown to users. Unexpected server errors answer 500 in this format with code INTERNAL and no details.
-     * @example {
-     *       "error": {
-     *         "code": "VALIDATION",
-     *         "message": "Recipe could not be saved.",
-     *         "fields": [
-     *           {
-     *             "field": "ingredients",
-     *             "reason": "REQUIRED"
-     *           }
-     *         ]
-     *       }
-     *     }
-     */
-    Error: {
-      error: {
-        /** @enum {string} */
-        code:
-          | "VALIDATION"
-          | "UNAUTHENTICATED"
-          | "LOGIN_FAILED"
-          | "TOO_MANY_ATTEMPTS"
-          | "FORBIDDEN"
-          | "NOT_FOUND"
-          | "CONFLICT"
-          | "PAYLOAD_TOO_LARGE"
-          | "INTERNAL";
-        message?: string;
-        /** @description Affected field and reason for input errors (NFR-04). */
-        fields?: {
-          field: string;
-          /** @enum {string} */
-          reason:
-            | "REQUIRED"
-            | "INVALID_EMAIL"
-            | "INVALID_CHARACTERS"
-            | "TOO_SHORT"
-            | "TOO_LONG"
-            | "TOO_MANY"
-            | "DUPLICATE"
-            | "NOT_IN_CATALOG"
-            | "OUT_OF_RANGE"
-            | "WRONG_PASSWORD"
-            | "ALREADY_EXISTS"
-            | "INVALID";
-        }[];
-      };
-    };
-  };
-  responses: {
-    /** @description Invalid input, e.g. required field empty, invalid e-mail, password too short or too long, duplicate ingredient or not in catalog, wrong password when deleting the account, a body that is not valid JSON or a path id that is not a number (code VALIDATION). */
-    Validation: {
-      headers: {
-        [name: string]: unknown;
-      };
-      content: {
-        "application/json": components["schemas"]["Error"];
-      };
-    };
-    /** @description No valid session, including sessions of a deleted account (code UNAUTHENTICATED). */
-    Unauthenticated: {
-      headers: {
-        [name: string]: unknown;
-      };
-      content: {
-        "application/json": components["schemas"]["Error"];
-      };
-    };
-    /** @description CSRF check failed (code FORBIDDEN): every POST, PUT and DELETE must send the token from cookie XSRF-TOKEN in header X-XSRF-TOKEN, also for registration, login and logout. */
-    Forbidden: {
-      headers: {
-        [name: string]: unknown;
-      };
-      content: {
-        "application/json": components["schemas"]["Error"];
-      };
-    };
-    /** @description Does not exist or belongs to another account (code NOT_FOUND). */
-    NotFound: {
-      headers: {
-        [name: string]: unknown;
-      };
-      content: {
-        "application/json": components["schemas"]["Error"];
-      };
-    };
-    /** @description E-mail address already registered or recipe name already exists in the account (code CONFLICT). */
-    Conflict: {
-      headers: {
-        [name: string]: unknown;
-      };
-      content: {
-        "application/json": components["schemas"]["Error"];
-      };
-    };
-    /** @description Request body larger than 262144 bytes, with or without Content-Length; nothing is changed (code PAYLOAD_TOO_LARGE). */
-    PayloadTooLarge: {
-      headers: {
-        [name: string]: unknown;
-      };
-      content: {
-        "application/json": components["schemas"]["Error"];
-      };
-    };
-  };
-  parameters: {
-    /**
-     * @description Language of the catalog names (ADR-0006). The first supported entry wins, quality values are ignored. Supported are de and en, also with region (en-GB); missing or unsupported means de. Recipe names and instructions stay as entered.
-     * @example en
-     */
-    AcceptLanguage: string;
-    IngredientId: number;
-    RecipeId: number;
-  };
-  requestBodies: never;
-  headers: {
-    /** @description Sets the session cookie. */
-    SessionCookie: string;
-    /** @description Language of the catalog names in the response (ADR-0006). */
-    ContentLanguage: "de" | "en";
-    /** @description The response depends on Accept-Language; caches keep one copy per language. */
-    VaryLanguage: string;
-  };
-  pathItems: never;
+    pathItems: never;
 }
 export type $defs = Record<string, never>;
 export type operations = Record<string, never>;

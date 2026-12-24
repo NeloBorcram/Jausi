@@ -32,6 +32,8 @@ Empfohlen ist eine separate, additive Audit-Tabelle ohne externe Abhängigkeit. 
 
 ## Folgen
 
+- Die Kontosuche benötigt die Audit-Freigabe. Erfolgreiche Suchen speichern nur die Konto-ID des Handelnden, Aktion und Ergebnis vor der Ausgabe. Suchbegriffe und Treffer werden nicht gespeichert.
+- Erst aktivieren, wenn die Rückfallversion den neuen Ereignistyp versteht. Keine Suchdaten in Zugriffsprotokollen.
 - Die Lese-API bleibt mit `jausi.admin.audit.enabled=false` standardmäßig deaktiviert. Aktivierung erst nach Freigabe der Rollenprüfung und Aufbewahrung.
 - Die freigegebene Verwaltungsoberfläche kann die Ereignisse auf Anforderung lesen. Sie verwirft angezeigte Ereignisse bei Sitzungswechsel, fehlender Rollenfreigabe oder fehlender Verbindung. Keine Offline-Kopie.
 - Konto-IDs sind weiterhin personenbezogen. Vor Nutzung müssen Aufbewahrungsfrist, Löschung und Berechtigungen geprüft werden.

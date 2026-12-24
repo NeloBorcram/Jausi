@@ -1,26 +1,40 @@
 package at.jausi.account;
 
+import at.jausi.audit.AuditAction;
+import at.jausi.audit.AuditOutcome;
+import at.jausi.audit.AuditService;
 import at.jausi.web.ApiException;
-import java.util.List;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
+
 @RestController
 class AdminUserDirectoryController {
     private final CurrentRoles roles;
     private final AdminUserDirectory directory;
+    private final CurrentAccount current;
+    private final AuditService audit;
     private final boolean enabled;
 
     AdminUserDirectoryController(
             CurrentRoles roles,
             AdminUserDirectory directory,
-            @Value("#{${jausi.admin.console.enabled:false} and ${jausi.admin.users.enabled:false}}")
+            CurrentAccount current,
+            AuditService audit,
+            @Value(
+                            "#{${jausi.admin.console.enabled:false} and"
+                                + " ${jausi.admin.users.enabled:false} and"
+                                + " ${jausi.admin.audit.enabled:false}}")
                     boolean enabled) {
         this.roles = roles;
         this.directory = directory;
+        this.current = current;
+        this.audit = audit;
         this.enabled = enabled;
     }
 
@@ -40,6 +54,17 @@ class AdminUserDirectoryController {
             throw ApiException.validation("q", "INVALID_CHARACTERS");
         }
         if (limit < 1 || limit > 50) throw ApiException.validation("limit", "INVALID");
-        return directory.search(query, limit);
+        long actor = current.id();
+        var result = directory.search(query, limit);
+        try {
+            audit.append(actor, AuditAction.USER_DIRECTORY_READ, null, AuditOutcome.SUCCESS);
+        } catch (RuntimeException unavailable) {
+            throw new ApiException(
+                    HttpStatus.SERVICE_UNAVAILABLE,
+                    "INTERNAL",
+                    "User directory unavailable.",
+                    List.of());
+        }
+        return result;
     }
 }
