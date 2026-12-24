@@ -9,9 +9,9 @@
 - [ ] Kontobezogene Endpunkte: Test mit einem zweiten Konto liefert 404 (NFR-06).
 - [ ] Aus Onlinequellen übernommener Code nennt die exakte URL im Kommentar.
 - [ ] Neue Abhängigkeiten geprüft und hier begründet (oder keine).
-- [ ] `scripts/build.ps1` bzw. `scripts/build.sh` und `scripts/check-docs.py` laufen lokal grün.
+- [ ] Betroffene Prüfungen lokal ausgeführt; fehlende Prüfungen und Gründe unten dokumentiert. Der erforderliche Quality Gate muss grün sein.
 - [ ] Betroffene Dokumente aktualisiert; neue Dokumente oder höhere Wortbudgets begründet.
-- [ ] AI-Beitrag für den gebündelten Eintrag der Sitzung im [AI-Protokoll](../docs/team/ai-protokoll.md) vorgemerkt (eigener Doku-PR); AI-Code und AI-Doku hat ein Mensch gelesen und versteht sie.
+- [ ] AI-Beitrag für den gebündelten Eintrag der Sitzung im [AI-Protokoll](../docs/team/ai-protokoll.md) vorgemerkt (eigener Doku-PR); AI-Code und AI-Doku hat Manuel gelesen und versteht sie.
 
 ## Wie wurde geprüft?
 

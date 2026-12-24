@@ -1,6 +1,6 @@
 # Zusammenarbeit auf GitHub
 
-**Kurzfassung:** Jede Änderung läuft über einen kurzen Branch und einen Pull Request mit Review; `main` bleibt immer lauffähig.
+**Kurzfassung:** Jede Änderung läuft über einen kurzen Branch und einen Pull Request. In 0.x prüft Manuel selbst und entscheidet über den Merge; CI schützt `main`.
 Eine Story ist ein Branch, ein PR, möglichst klein.
 Mehrere Personen und Agenten arbeiten parallel, jeweils im eigenen Worktree.
 
@@ -24,7 +24,7 @@ Mehrere Personen und Agenten arbeiten parallel, jeweils im eigenen Worktree.
    python scripts\check-docs.py
    ```
 
-6. **PR öffnen** mit „Closes #…“ und der Checkliste aus der PR-Vorlage. Ein anderes Teammitglied prüft; danach **Squash and merge**, Branch und Worktree löschen.
+6. **PR öffnen** mit „Closes #…“ und der Checkliste aus der PR-Vorlage. Manuel prüft den Diff und die CI-Ergebnisse; weitere Reviews sind freiwillig. Erst nach seiner Freigabe **Squash and merge**, Branch und Worktree löschen.
 7. **Nach jedem Merge** holen alle, die weiterarbeiten, den neuen Stand (`git fetch origin; git rebase origin/main`). Gemergt wird in der Reihenfolge der Abhängigkeiten aus den Issues.
 
 PRs bleiben klein (Richtwert unter 400 geänderte Zeilen) und leben Stunden bis höchstens zwei Tage. Das Backlog sind die [GitHub Issues](https://github.com/NeloBorcram/Jausi/issues) im Milestone „Phase 3 – MVP“.
@@ -33,24 +33,27 @@ PRs bleiben klein (Richtwert unter 400 geänderte Zeilen) und leben Stunden bis 
 
 **App CI & Staging Deployment** ([app-ci.yml](../../.github/workflows/app-ci.yml)) zeigt alle Prüfungen in einem Lauf:
 
-- **Repository checks:** Dokumentation, API-Vertrag, Katalog, Identity- und Release-Konfiguration sowie Formatfehler.
-- **Frontend / Backend / Build:** Bei Pull Requests laufen die Prüfungen der betroffenen App-Teile und bei App-Änderungen die N−1-Prüfung.
-- Auf main laufen alle Prüfungen inklusive fünf paralleler Browser-Testgruppen.
-- **Quality gate:** Erforderliche Prüfungen müssen erfolgreich sein; nur gezielt ausgelassene Prüfungen sind zulässig. Staging wartet auf diesen Check.
+- **Repository checks:** Dokumentation, API-Vertrag, Konfiguration und Formatfehler.
+- **Frontend / Backend:** Bei Pull Requests und Push auf main laufen die Prüfungen der betroffenen App-Teile.
+- **Quality gate:** Erforderliche Prüfungen müssen erfolgreich sein; nur gezielt ausgelassene Prüfungen sind zulässig.
 
 ### Release-Test
 
-Nach Review und Merge auf main läuft der vollständige Release-Test automatisch: Er baut das JAR einmal und prüft genau dieses JAR im Browser. Danach folgt die [Staging-Auslieferung](staging-release.md). **Production - Promote / Rollback** ([netcup-deploy.yml](../../.github/workflows/netcup-deploy.yml)) übernimmt die geprüfte Revision nur auf manuellen Auftrag. Der vollständige Test samt Staging-Deployment lässt sich auch von Hand starten. **Azure Release (Legacy)** bleibt vorbereitet, ist aber bei aktivem netcup-Staging gesperrt.
+Entwicklungsstände in 0.x werden lokal geprüft. Mehrere Stories können gemeinsam als Kandidat nach Staging gelangen. Die vollständige CI samt Browser- und N−1-Prüfung wird auf main manuell gestartet. Nur das geprüfte Artefakt darf nach erfolgreicher Prüfung in [Staging](staging-release.md) laufen.
 
-Nach erfolgreicher Staging-Auslieferung prüft ein separater Job die [Zugangsgrenzen und Erreichbarkeit](staging-acceptance.md). **Staging - Acceptance smoke** erlaubt den manuellen Wiederholungstest. Beide ersetzen keine fachliche Abnahme.
+**Production - Promote / Rollback** ([netcup-deploy.yml](../../.github/workflows/netcup-deploy.yml)) übernimmt die geprüfte Revision nur auf manuellen Auftrag. Die [Staging-Abnahme](staging-acceptance.md) prüft zusätzlich Erreichbarkeit und Zugangsgrenzen. Fachliche Abnahme bleibt erforderlich.
 
 ## Schutz für main aktivieren
 
-Ohne aktives Ruleset kann jeder direkt auf `main` pushen und die Prüfungen umgehen. Aktivieren kann das nur ein Repository-Admin:
+[Ruleset main.json](../../.github/rulesets/main.json) ist die Vorlage für den aktuellen Entwicklungsmodus:
 
-1. **Settings → Rules → Rulesets → New ruleset → Import a ruleset** öffnen und [main.json](../../.github/rulesets/main.json) importieren.
-2. `main` als Ziel und **Quality gate** als erforderlichen Check bestätigen; als Quelle **GitHub Actions** wählen.
-3. Ein bestehendes Ruleset erst nach dem Merge der CI-Zusammenführung umstellen: Der Check **Repository checks** behält bis dahin seinen Namen.
-4. Aktiv speichern. Danach braucht jeder Merge eine Freigabe und grüne Checks; direkte Pushes, Force-Pushes und Löschen von `main` sind gesperrt.
+- Pull Request und erfolgreicher **Quality gate** sind Pflicht.
+- Keine Pflichtfreigabe durch weitere Personen; Manuel entscheidet manuell über den Merge. GitHub erlaubt keine eigene formelle PR-Freigabe.
+- Kein Zwang, jeden offenen Branch nach jedem anderen Merge zu aktualisieren. Konflikte und Integrationsfehler werden vor der Release-Freigabe behoben.
+- Direkte Pushes, Force-Pushes und Löschen von main sind gesperrt; keine regulären Ausnahmen.
+
+Das [aktive Ruleset](https://github.com/NeloBorcram/Jausi/settings/rules/30424170) entspricht der Vorlage. Zur Wiederherstellung importiert ein Repository-Admin die Vorlage unter **Settings → Rules → Rulesets → New ruleset → Import a ruleset**. Die Quelle des erforderlichen Checks ist GitHub Actions.
+
+Spätestens vor der ersten stabilen Version gemeinsame Review-Pflicht, aktuelle Basisrevision, Merge Queue und strengere Funktionsfreigaben mit dem Team prüfen. Eine Freigabe für Produktion bleibt von diesem Entwicklungsmodus getrennt.
 
 Hosting und Release-Ablauf: [hosting.md](../hosting.md) und [ADR-0004](../adr/0004-ausfuehrbare-basis.md). Anleitung von GitHub: [Rulesets erstellen und importieren](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/creating-rulesets-for-a-repository).
