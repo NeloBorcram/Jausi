@@ -37,6 +37,30 @@ class SecurityRulesTest {
     }
 
     @Test
+    void featureExposureRequiresSession() {
+        var response = new ApiClient(port).get("/api/auth/features");
+
+        assertThat(response.status()).isEqualTo(401);
+        assertThat(response.errorCode()).isEqualTo("UNAUTHENTICATED");
+    }
+
+    @Test
+    void featureExposureReturnsOnlyTheOffHintWithoutChangingRights() {
+        var account = TestAccount.register(port);
+        var client = account.client();
+        var before = client.get("/api/auth/permissions");
+
+        var response = client.get("/api/auth/features");
+
+        assertThat(response.status()).isEqualTo(200);
+        assertThat(response.headers().firstValue("cache-control")).contains("no-store");
+        assertThat(response.json().size()).isEqualTo(1);
+        assertThat(response.json().path("developerPreview").isBoolean()).isTrue();
+        assertThat(response.json().path("developerPreview").asBoolean()).isFalse();
+        assertThat(client.get("/api/auth/permissions").json()).isEqualTo(before.json());
+    }
+
+    @Test
     void unknownApiPathWithoutSessionIsUnauthenticatedNotTheWebApp() {
         ApiResponse response = new ApiClient(port).get("/api/does-not-exist");
 
