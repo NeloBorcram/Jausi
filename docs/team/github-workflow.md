@@ -39,7 +39,7 @@ PRs bleiben klein (Richtwert unter 400 geänderte Zeilen) und leben Stunden bis 
 
 ### Release-Test
 
-Entwicklungsstände in 0.x werden lokal geprüft. Mehrere Stories können gemeinsam als Kandidat nach Staging gelangen. Die vollständige CI samt Browser- und N−1-Prüfung wird auf main manuell gestartet. Nur das geprüfte Artefakt darf nach erfolgreicher Prüfung in [Staging](staging-release.md) laufen.
+Entwicklungsstände in 0.x werden lokal geprüft. Mehrere Stories können gemeinsam als Kandidat nach Staging gelangen. Die vollständige CI samt Browser- und N−1-Prüfung wird auf main manuell gestartet. Nur das geprüfte Artefakt darf nach erfolgreicher Prüfung in [Staging](staging-release.md) laufen. Eine vorgesehene Auslassung des separaten Backend-Jobs blockiert Staging nicht; erfolgreiche Gate- und Deployment-Ergebnisse sowie ein nicht abgebrochener Lauf bleiben Voraussetzung.
 
 **Production - Promote / Rollback** ([netcup-deploy.yml](../../.github/workflows/netcup-deploy.yml)) übernimmt die geprüfte Revision nur auf manuellen Auftrag. Die [Staging-Abnahme](staging-acceptance.md) prüft zusätzlich Erreichbarkeit und Zugangsgrenzen. Fachliche Abnahme bleibt erforderlich.
 
