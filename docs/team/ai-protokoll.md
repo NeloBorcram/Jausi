@@ -172,4 +172,6 @@ Jeder AI-Einsatz im Projekt mit Datum, Werkzeug, Aufgabe und menschlicher Entsch
 
 | 24.12.2026 | ChatGPT | Schnellauswahl im Vorrat | AI verglich die Webseiten-Demo, ergänzte unabhängige Tests und die Schnellauswahl sowie eine getrennte Regel für den späteren Detailmodus. Manuel beauftragte einen schlanken Standard; Mengen, Umrechnung und Verbrauchsbuchung bleiben außerhalb des MVP. |
 
+| 24.12.2026 | ChatGPT | CI/CD für 0.x (#483–#489) | AI analysierte CI-Fehler, bereitete schnelle PR-Prüfungen, manuelle Release-Tests, lokale Demo- und Admin-Vorschau, Abhängigkeitsprüfung und CI-Kennzahlen vor und aktivierte den schlanken main-Schutz. Manuel beauftragte parallele Review-PRs mit eigener Merge-Entscheidung; produktive Promotion und VPS-Helfer bleiben separat zu prüfen. |
+
 Neue Einträge: eine Zeile pro Aufgabe oder Sitzung, höchstens zwei Sätze (AI-Beitrag, menschliche Entscheidung). Nicht übernommene Vorschläge halten wir mit Begründung fest. Personenbezogene Daten und Zugangsdaten gehören nicht in AI-Eingaben.
