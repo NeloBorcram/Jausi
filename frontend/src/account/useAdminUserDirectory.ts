@@ -65,6 +65,16 @@ export function createAdminUserDirectory(
 ) {
   const rows = ref<DirectoryUser[]>([]);
   const status = ref<Status>("idle");
+  const statusFilter = ref<"" | "enabled" | "disabled">("");
+  const roleFilter = ref<"" | DirectoryUser["roles"][number]>("");
+  const visibleRows = computed(() =>
+    rows.value.filter(
+      (user) =>
+        (!statusFilter.value ||
+          user.enabled === (statusFilter.value === "enabled")) &&
+        (!roleFilter.value || user.roles.includes(roleFilter.value)),
+    ),
+  );
   const truncated = ref(false);
   const loading = computed(() => status.value === "loading");
   const allowed = computed(
@@ -79,6 +89,7 @@ export function createAdminUserDirectory(
   function invalidate(): void {
     generation++;
     rows.value = [];
+    statusFilter.value = roleFilter.value = "";
     truncated.value = false;
     status.value = "idle";
   }
@@ -120,6 +131,9 @@ export function createAdminUserDirectory(
   return {
     allowed,
     rows: readonly(rows),
+    visibleRows,
+    statusFilter,
+    roleFilter,
     status: readonly(status),
     truncated: readonly(truncated),
     loading,

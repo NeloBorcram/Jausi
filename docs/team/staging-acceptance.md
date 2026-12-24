@@ -21,7 +21,7 @@ Mit eigens eingerichteten Staging-Testkonten die Fälle aus der [Identity-Abnahm
 | Google | Nur bei aktivem Staging-Broker: neues Testkonto anmelden, erneut anmelden und dieselbe fachliche ID prüfen. Kollision ohne Nachweis darf keine Übernahme erlauben. |
 | Migration | Testkonto mit Daten übernehmen; vorhandene ID und Daten prüfen. Auch Ersatzadresse und Ablehnung ohne gültigen Nachweis testen. |
 | Abmeldung | In zwei Browsern anmelden, abmelden und Widerruf gemäß Zielverhalten prüfen. |
-| Verwaltung | Ohne Rolle kein Zugriff. Falls freigegeben und aktiviert: Verwaltungsrechte, Mehrfaktor-Nachweis und Audit-Zugriff mit Testrollen prüfen. Auf schmalen Displays Benutzer suchen und das Audit nach Aktion und Ergebnis filtern. |
+| Verwaltung | Ohne Rolle kein Zugriff. Falls freigegeben und aktiviert: Verwaltungsrechte, Mehrfaktor-Nachweis und Audit-Zugriff mit Testrollen prüfen. Auf schmalen Displays Benutzer suchen, geladene Konten nach Status und Rolle filtern und das Audit nach Aktion und Ergebnis filtern. |
 | Kontolöschung | Nur freigegebene Funktion und entbehrliche Testkonten verwenden. Ein gesperrter Löschpfad gilt nicht als erfolgreiche Löschung. |
 
 Revision, GitHub-Lauf, Szenarioname, Ergebnis und offene Abweichungen notieren. Keine E-Mail-Adressen, IDs, Sitzungsdaten, Links aus E-Mails oder Bildschirmfotos mit Personendaten ablegen.

@@ -80,6 +80,11 @@
       "title": "Administration",
       "noActions": "No administrative actions are available for this account yet.",
       "users": {
+        "filterHint": "Filter the returned accounts only.",
+        "allStatuses": "All statuses",
+        "allRoles": "All roles",
+        "noFilterMatches": "No returned accounts match these filters.",
+        "filteredCount": "Showing {count} of {total} returned accounts.",
         "resultCount": "{count} matching account | {count} matching accounts",
         "title": "Users",
         "hint": "Search for accounts and review their current status and roles. This view is read-only.",
