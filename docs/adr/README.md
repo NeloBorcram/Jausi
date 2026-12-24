@@ -33,4 +33,3 @@ Ein ADR hält eine folgenreiche Entscheidung, ihre Alternativen und ihre Begrün
 | [0024](0024-mobile-betrieb.md) | Mobiler Betrieb über GitHub Actions | Vorgeschlagen |
 
 Die Entscheidungen dazu stehen in [teamfragen.md](../team/teamfragen.md#entschieden) (T1 bis T9).
-
