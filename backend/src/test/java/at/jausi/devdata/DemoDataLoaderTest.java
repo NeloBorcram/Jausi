@@ -1,11 +1,13 @@
 package at.jausi.devdata;
 
 import static at.jausi.support.TestAccount.credentials;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
 import at.jausi.support.ApiClient;
 import at.jausi.support.ApiResponse;
 import at.jausi.support.ApiTest;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.ApplicationArguments;
@@ -63,6 +65,21 @@ class DemoDataLoaderTest {
                 .withUserConfiguration(DemoDataLoader.class)
                 .withInitializer(c -> c.getEnvironment().setActiveProfiles("demo", "azure"))
                 .run(context -> assertThat(context).doesNotHaveBean(DemoDataLoader.class));
+    }
+
+    @Test
+    void developmentDataCannotStartWithIdentityOrSecureDeployment() {
+        for (String profile : new String[] {"dev", "demo"}) {
+            new ApplicationContextRunner()
+                    .withUserConfiguration(DemoNotInProduction.class)
+                    .withInitializer(c -> c.getEnvironment().setActiveProfiles(profile, "identity"))
+                    .run(context -> assertThat(context).hasFailed());
+            new ApplicationContextRunner()
+                    .withUserConfiguration(DemoNotInProduction.class)
+                    .withInitializer(c -> c.getEnvironment().setActiveProfiles(profile))
+                    .withPropertyValues("server.servlet.session.cookie.secure=true")
+                    .run(context -> assertThat(context).hasFailed());
+        }
     }
 
     private int demoCount(String table) {

@@ -1,0 +1,12 @@
+{
+  "session": { "email": "admin@mock.invalid", "avatar": null },
+  "users": [
+    { "accountId": 1, "email": "alex@example.invalid", "enabled": true, "roles": ["USER"] },
+    { "accountId": 2, "email": "lena@example.invalid", "enabled": false, "roles": ["USER"] },
+    { "accountId": 3, "email": "admin@mock.invalid", "enabled": true, "roles": ["USER", "ADMIN"] }
+  ],
+  "audit": [
+    { "id": 2, "actorAccountId": 3, "targetAccountId": 2, "action": "ACCOUNT_SUSPEND", "occurredAt": "2026-12-01T10:00:00Z", "outcome": "SUCCESS" },
+    { "id": 1, "actorAccountId": 3, "targetAccountId": null, "action": "USER_DIRECTORY_READ", "occurredAt": "2026-12-01T09:00:00Z", "outcome": "SUCCESS" }
+  ]
+}

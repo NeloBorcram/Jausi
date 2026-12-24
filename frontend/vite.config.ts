@@ -2,6 +2,7 @@ import { defineConfig } from "vite";
 import vue from "@vitejs/plugin-vue";
 import { VitePWA } from "vite-plugin-pwa";
 import { manifest } from "./src/pwa/manifest";
+import { adminMockPlugin } from "./scripts/dev-admin-mock.mjs";
 
 // Mode "mock" (npm run dev:mock): /api goes to the Prism mock instead of the backend.
 // Prism knows the paths without /api and requires the session cookie from the contract.
@@ -11,9 +12,17 @@ const mockProxy = {
   headers: { cookie: "SESSION=mock" },
 };
 
-export default defineConfig(({ mode }) => ({
+const apiPort = process.env.JAUSI_LOCAL_API_PORT ?? "8080";
+if (!/^\d+$/.test(apiPort) || Number(apiPort) < 1 || Number(apiPort) > 65535)
+  throw new Error("Invalid local API port");
+const localApi = `http://127.0.0.1:${apiPort}`;
+
+export default defineConfig(({ mode, command }) => ({
   plugins: [
     vue(),
+    ...(command === "serve" && mode === "mock-admin"
+      ? [adminMockPlugin()]
+      : []),
     // App shell service worker for offline reading (US-30, ADR-0005): it caches only the
     // built files; data comes from the local copy in the browser, never from this cache.
     // Source: https://vite-pwa-org.netlify.app/guide/
@@ -62,10 +71,13 @@ export default defineConfig(({ mode }) => ({
   },
   server: {
     proxy: {
-      "/api": mode === "mock" ? mockProxy : "http://localhost:8080",
-      "/actuator": "http://localhost:8080",
-      "/oauth2": "http://localhost:8080",
-      "/login/oauth2": "http://localhost:8080",
+      "/api":
+        command === "serve" && (mode === "mock" || mode === "mock-admin")
+          ? mockProxy
+          : localApi,
+      "/actuator": localApi,
+      "/oauth2": localApi,
+      "/login/oauth2": localApi,
     },
   },
 }));
