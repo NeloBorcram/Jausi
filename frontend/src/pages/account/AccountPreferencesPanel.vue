@@ -19,10 +19,22 @@ const allowed = computed(
     !writesBlocked.value,
 );
 const stored = ref<Preferences | null>(null);
+const extended = computed(
+  () => stored.value !== null && "cookingSkill" in stored.value,
+);
 const open = ref(false);
 const busy = ref(false);
 const message = ref<"saved" | "failed" | "">("");
 const diet = ref<Diet>(null);
+const householdSize = ref("");
+const cookingSkill = ref<Exclude<Input["cookingSkill"], undefined>>(null);
+const preferredEffort = ref<Exclude<Input["preferredEffort"], undefined>>(null);
+const preferredCuisine =
+  ref<Exclude<Input["preferredCuisine"], undefined>>(null);
+const preferredBudget = ref<Exclude<Input["preferredBudget"], undefined>>(null);
+const dislikedIngredients = ref<NonNullable<Input["dislikedIngredients"]>>([]);
+const availableEquipment = ref<NonNullable<Input["availableEquipment"]>>([]);
+const preferredCategories = ref<NonNullable<Input["preferredCategories"]>>([]);
 const minutes = ref("");
 const servings = ref("");
 let generation = 0;
@@ -31,6 +43,14 @@ function resetFields(): void {
   diet.value = stored.value?.diet ?? null;
   minutes.value = String(stored.value?.preferredCookingMinutes ?? "");
   servings.value = String(stored.value?.preferredServings ?? "");
+  householdSize.value = String(stored.value?.householdSize ?? "");
+  cookingSkill.value = stored.value?.cookingSkill ?? null;
+  preferredEffort.value = stored.value?.preferredEffort ?? null;
+  preferredCuisine.value = stored.value?.preferredCuisine ?? null;
+  preferredBudget.value = stored.value?.preferredBudget ?? null;
+  dislikedIngredients.value = [...(stored.value?.dislikedIngredients ?? [])];
+  availableEquipment.value = [...(stored.value?.availableEquipment ?? [])];
+  preferredCategories.value = [...(stored.value?.preferredCategories ?? [])];
 }
 
 function invalidate(): void {
@@ -57,12 +77,67 @@ function validNumber(value: unknown, maximum: number): boolean {
   );
 }
 
+function validCodes(value: unknown, allowed: string[]): boolean {
+  return (
+    value == null ||
+    (Array.isArray(value) &&
+      value.length <= allowed.length &&
+      new Set(value).size === value.length &&
+      value.every((code) => typeof code === "string" && allowed.includes(code)))
+  );
+}
+
 function valid(value: Preferences): boolean {
   return (
     typeof value?.enabled === "boolean" &&
     [null, "FLEXIBLE", "VEGETARIAN", "VEGAN"].includes(value.diet) &&
     validNumber(value.preferredCookingMinutes, 240) &&
-    validNumber(value.preferredServings, 12)
+    validNumber(value.preferredServings, 12) &&
+    (value.householdSize === undefined ||
+      validNumber(value.householdSize, 20)) &&
+    [undefined, null, "BEGINNER", "INTERMEDIATE", "EXPERIENCED"].includes(
+      value.cookingSkill,
+    ) &&
+    [undefined, null, "SIMPLE", "STANDARD", "PROJECT"].includes(
+      value.preferredEffort,
+    ) &&
+    [
+      undefined,
+      null,
+      "AUSTRIAN",
+      "MEDITERRANEAN",
+      "ASIAN",
+      "LATIN_AMERICAN",
+      "MIDDLE_EASTERN",
+      "OTHER",
+    ].includes(value.preferredCuisine) &&
+    [undefined, null, "ECONOMICAL", "BALANCED", "FLEXIBLE"].includes(
+      value.preferredBudget,
+    ) &&
+    validCodes(value.dislikedIngredients, [
+      "MUSHROOMS",
+      "OLIVES",
+      "ONION",
+      "GARLIC",
+      "CILANTRO",
+      "CHILI",
+    ]) &&
+    validCodes(value.availableEquipment, [
+      "OVEN",
+      "STOVETOP",
+      "MICROWAVE",
+      "AIR_FRYER",
+      "BLENDER",
+      "PRESSURE_COOKER",
+    ]) &&
+    validCodes(value.preferredCategories, [
+      "BREAKFAST",
+      "LUNCH",
+      "DINNER",
+      "SNACK",
+      "DESSERT",
+      "MEAL_PREP",
+    ])
   );
 }
 
@@ -118,9 +193,20 @@ async function save(clear = false): Promise<void> {
         preferredCookingMinutes: optionalNumber(minutes.value),
         preferredServings: optionalNumber(servings.value),
       };
+  if (extended.value) {
+    body.householdSize = clear ? null : optionalNumber(householdSize.value);
+    body.cookingSkill = clear ? null : cookingSkill.value;
+    body.preferredEffort = clear ? null : preferredEffort.value;
+    body.preferredCuisine = clear ? null : preferredCuisine.value;
+    body.preferredBudget = clear ? null : preferredBudget.value;
+    body.dislikedIngredients = clear ? null : dislikedIngredients.value;
+    body.availableEquipment = clear ? null : availableEquipment.value;
+    body.preferredCategories = clear ? null : preferredCategories.value;
+  }
   if (
     !validNumber(body.preferredCookingMinutes, 240) ||
-    !validNumber(body.preferredServings, 12)
+    !validNumber(body.preferredServings, 12) ||
+    (extended.value && !validNumber(body.householdSize, 20))
   ) {
     message.value = "failed";
     return;
@@ -199,6 +285,270 @@ async function save(clear = false): Promise<void> {
             step="1"
             inputmode="numeric"
           />
+          <template v-if="extended">
+            <label for="profile-household">{{
+              t("profile.householdSize")
+            }}</label>
+            <input
+              id="profile-household"
+              v-model="householdSize"
+              type="number"
+              min="1"
+              max="20"
+              step="1"
+              inputmode="numeric"
+            />
+            <label for="profile-skill">{{ t("profile.skill") }}</label>
+            <select id="profile-skill" v-model="cookingSkill">
+              <option :value="null">{{ t("profile.unset") }}</option>
+              <option value="BEGINNER">{{ t("profile.beginner") }}</option>
+              <option value="INTERMEDIATE">
+                {{ t("profile.intermediate") }}
+              </option>
+              <option value="EXPERIENCED">
+                {{ t("profile.experienced") }}
+              </option>
+            </select>
+            <label for="profile-effort">{{ t("profile.effort") }}</label>
+            <select id="profile-effort" v-model="preferredEffort">
+              <option :value="null">{{ t("profile.unset") }}</option>
+              <option value="SIMPLE">{{ t("profile.simple") }}</option>
+              <option value="STANDARD">{{ t("profile.standard") }}</option>
+              <option value="PROJECT">{{ t("profile.project") }}</option>
+            </select>
+            <label for="profile-cuisine">{{ t("profile.cuisine") }}</label>
+            <select id="profile-cuisine" v-model="preferredCuisine">
+              <option :value="null">{{ t("profile.unset") }}</option>
+              <option value="AUSTRIAN">{{ t("profile.austrian") }}</option>
+              <option value="MEDITERRANEAN">
+                {{ t("profile.mediterranean") }}
+              </option>
+              <option value="ASIAN">{{ t("profile.asian") }}</option>
+              <option value="LATIN_AMERICAN">
+                {{ t("profile.latinAmerican") }}
+              </option>
+              <option value="MIDDLE_EASTERN">
+                {{ t("profile.middleEastern") }}
+              </option>
+              <option value="OTHER">{{ t("profile.otherCuisine") }}</option>
+            </select>
+            <label for="profile-budget">{{ t("profile.budget") }}</label>
+            <select id="profile-budget" v-model="preferredBudget">
+              <option :value="null">{{ t("profile.unset") }}</option>
+              <option value="ECONOMICAL">{{ t("profile.economical") }}</option>
+              <option value="BALANCED">{{ t("profile.balanced") }}</option>
+              <option value="FLEXIBLE">
+                {{ t("profile.flexibleBudget") }}
+              </option>
+            </select>
+            <fieldset class="profile-choices">
+              <legend>{{ t("profile.dislikes") }}</legend>
+              <div class="profile-choice">
+                <input
+                  id="profile-dislikedIngredients-mushrooms"
+                  v-model="dislikedIngredients"
+                  type="checkbox"
+                  value="MUSHROOMS"
+                />
+                <label for="profile-dislikedIngredients-mushrooms">{{
+                  t("profile.mushrooms")
+                }}</label>
+              </div>
+              <div class="profile-choice">
+                <input
+                  id="profile-dislikedIngredients-olives"
+                  v-model="dislikedIngredients"
+                  type="checkbox"
+                  value="OLIVES"
+                />
+                <label for="profile-dislikedIngredients-olives">{{
+                  t("profile.olives")
+                }}</label>
+              </div>
+              <div class="profile-choice">
+                <input
+                  id="profile-dislikedIngredients-onion"
+                  v-model="dislikedIngredients"
+                  type="checkbox"
+                  value="ONION"
+                />
+                <label for="profile-dislikedIngredients-onion">{{
+                  t("profile.onion")
+                }}</label>
+              </div>
+              <div class="profile-choice">
+                <input
+                  id="profile-dislikedIngredients-garlic"
+                  v-model="dislikedIngredients"
+                  type="checkbox"
+                  value="GARLIC"
+                />
+                <label for="profile-dislikedIngredients-garlic">{{
+                  t("profile.garlic")
+                }}</label>
+              </div>
+              <div class="profile-choice">
+                <input
+                  id="profile-dislikedIngredients-cilantro"
+                  v-model="dislikedIngredients"
+                  type="checkbox"
+                  value="CILANTRO"
+                />
+                <label for="profile-dislikedIngredients-cilantro">{{
+                  t("profile.cilantro")
+                }}</label>
+              </div>
+              <div class="profile-choice">
+                <input
+                  id="profile-dislikedIngredients-chili"
+                  v-model="dislikedIngredients"
+                  type="checkbox"
+                  value="CHILI"
+                />
+                <label for="profile-dislikedIngredients-chili">{{
+                  t("profile.chili")
+                }}</label>
+              </div>
+            </fieldset>
+            <fieldset class="profile-choices">
+              <legend>{{ t("profile.equipment") }}</legend>
+              <div class="profile-choice">
+                <input
+                  id="profile-availableEquipment-oven"
+                  v-model="availableEquipment"
+                  type="checkbox"
+                  value="OVEN"
+                />
+                <label for="profile-availableEquipment-oven">{{
+                  t("profile.oven")
+                }}</label>
+              </div>
+              <div class="profile-choice">
+                <input
+                  id="profile-availableEquipment-stovetop"
+                  v-model="availableEquipment"
+                  type="checkbox"
+                  value="STOVETOP"
+                />
+                <label for="profile-availableEquipment-stovetop">{{
+                  t("profile.stovetop")
+                }}</label>
+              </div>
+              <div class="profile-choice">
+                <input
+                  id="profile-availableEquipment-microwave"
+                  v-model="availableEquipment"
+                  type="checkbox"
+                  value="MICROWAVE"
+                />
+                <label for="profile-availableEquipment-microwave">{{
+                  t("profile.microwave")
+                }}</label>
+              </div>
+              <div class="profile-choice">
+                <input
+                  id="profile-availableEquipment-air_fryer"
+                  v-model="availableEquipment"
+                  type="checkbox"
+                  value="AIR_FRYER"
+                />
+                <label for="profile-availableEquipment-air_fryer">{{
+                  t("profile.airFryer")
+                }}</label>
+              </div>
+              <div class="profile-choice">
+                <input
+                  id="profile-availableEquipment-blender"
+                  v-model="availableEquipment"
+                  type="checkbox"
+                  value="BLENDER"
+                />
+                <label for="profile-availableEquipment-blender">{{
+                  t("profile.blender")
+                }}</label>
+              </div>
+              <div class="profile-choice">
+                <input
+                  id="profile-availableEquipment-pressure_cooker"
+                  v-model="availableEquipment"
+                  type="checkbox"
+                  value="PRESSURE_COOKER"
+                />
+                <label for="profile-availableEquipment-pressure_cooker">{{
+                  t("profile.pressureCooker")
+                }}</label>
+              </div>
+            </fieldset>
+            <fieldset class="profile-choices">
+              <legend>{{ t("profile.categories") }}</legend>
+              <div class="profile-choice">
+                <input
+                  id="profile-preferredCategories-breakfast"
+                  v-model="preferredCategories"
+                  type="checkbox"
+                  value="BREAKFAST"
+                />
+                <label for="profile-preferredCategories-breakfast">{{
+                  t("profile.breakfast")
+                }}</label>
+              </div>
+              <div class="profile-choice">
+                <input
+                  id="profile-preferredCategories-lunch"
+                  v-model="preferredCategories"
+                  type="checkbox"
+                  value="LUNCH"
+                />
+                <label for="profile-preferredCategories-lunch">{{
+                  t("profile.lunch")
+                }}</label>
+              </div>
+              <div class="profile-choice">
+                <input
+                  id="profile-preferredCategories-dinner"
+                  v-model="preferredCategories"
+                  type="checkbox"
+                  value="DINNER"
+                />
+                <label for="profile-preferredCategories-dinner">{{
+                  t("profile.dinner")
+                }}</label>
+              </div>
+              <div class="profile-choice">
+                <input
+                  id="profile-preferredCategories-snack"
+                  v-model="preferredCategories"
+                  type="checkbox"
+                  value="SNACK"
+                />
+                <label for="profile-preferredCategories-snack">{{
+                  t("profile.snack")
+                }}</label>
+              </div>
+              <div class="profile-choice">
+                <input
+                  id="profile-preferredCategories-dessert"
+                  v-model="preferredCategories"
+                  type="checkbox"
+                  value="DESSERT"
+                />
+                <label for="profile-preferredCategories-dessert">{{
+                  t("profile.dessert")
+                }}</label>
+              </div>
+              <div class="profile-choice">
+                <input
+                  id="profile-preferredCategories-meal_prep"
+                  v-model="preferredCategories"
+                  type="checkbox"
+                  value="MEAL_PREP"
+                />
+                <label for="profile-preferredCategories-meal_prep">{{
+                  t("profile.mealPrep")
+                }}</label>
+              </div>
+            </fieldset>
+          </template>
           <p>{{ t("profile.allergyNotice") }}</p>
           <p v-if="message === 'failed'" role="alert">
             {{ t("profile.failed") }}
@@ -260,5 +610,22 @@ async function save(clear = false): Promise<void> {
   min-height: 44px;
   margin: 0;
   white-space: normal;
+}
+.profile-choice {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  gap: var(--space-2);
+}
+.profile-choice input {
+  width: 24px;
+  min-height: 24px;
+  flex: 0 0 24px;
+}
+.profile-choice label {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  flex: 1;
 }
 </style>

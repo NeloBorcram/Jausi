@@ -81,7 +81,15 @@ class AccountPreferencesTest {
                 "{\"diet\":\"unknown\",\"preferredCookingMinutes\":30,\"preferredServings\":2}",
                 "{\"diet\":null,\"preferredCookingMinutes\":null}",
                 "{\"diet\":null,\"preferredCookingMinutes\":null,\"preferredServings\":null,\"allergy\":\"test\"}",
-                "{\"diet\":null,\"preferredCookingMinutes\":null,\"preferredServings\":\"2\"}"
+                "{\"diet\":null,\"preferredCookingMinutes\":null,\"preferredServings\":\"2\"}",
+                "{\"diet\":null,\"preferredCookingMinutes\":null,\"preferredServings\":null,\"cookingSkill\":\"EXPERT\"}",
+                "{\"diet\":null,\"preferredCookingMinutes\":null,\"preferredServings\":null,\"preferredEffort\":42}",
+                "{\"diet\":null,\"preferredCookingMinutes\":null,\"preferredServings\":null,\"householdSize\":21}",
+                "{\"diet\":null,\"preferredCookingMinutes\":null,\"preferredServings\":null,\"preferredCategories\":[\"DINNER\",\"DINNER\"]}",
+                "{\"diet\":null,\"preferredCookingMinutes\":null,\"preferredServings\":null,\"dislikedIngredients\":[\"health data\"]}",
+                "{\"diet\":null,\"preferredCookingMinutes\":null,\"preferredServings\":null,\"availableEquipment\":[\"OVEN\",null]}",
+                "{\"diet\":null,\"preferredCookingMinutes\":null,\"preferredServings\":null,\"preferredBudget\":\"unknown\"}",
+                "{\"diet\":null,\"preferredCookingMinutes\":null,\"preferredServings\":null,\"preferredCuisine\":\"unknown\"}"
             })
     void invalidInputCannotChangeExistingPreferences(String body) {
         TestAccount account = TestAccount.register(port);
@@ -90,6 +98,42 @@ class AccountPreferencesTest {
         assertThat(rejected.status()).isEqualTo(400);
         assertThat(rejected.errorCode()).isEqualTo("VALIDATION");
         assertThat(account.client().get(PATH).json()).isEqualTo(saved.json());
+    }
+
+    @Test
+    void extendedPreferencesAreOptionalAndOldClientsDoNotEraseThem() {
+        TestAccount account = TestAccount.register(port);
+        TestAccount other = TestAccount.register(port);
+        String body =
+                """
+                {"diet":null,"preferredCookingMinutes":null,"preferredServings":null,
+                "cookingSkill":"BEGINNER","preferredEffort":"SIMPLE",
+                "preferredCuisine":"AUSTRIAN","preferredBudget":"ECONOMICAL",
+                "householdSize":3,"dislikedIngredients":["OLIVES","ONION"],
+                "availableEquipment":["OVEN"],"preferredCategories":["DINNER"]}
+                """;
+        ApiResponse saved = account.client().put(PATH, body);
+        assertThat(saved.status()).isEqualTo(200);
+        assertThat(saved.json().path("cookingSkill").asString()).isEqualTo("BEGINNER");
+        assertThat(saved.json().path("householdSize").intValue()).isEqualTo(3);
+        assertThat(saved.json().path("dislikedIngredients").size()).isEqualTo(2);
+        assertThat(account.loginOnNewDevice(port).get(PATH).json()).isEqualTo(saved.json());
+        assertEmpty(other.client().get(PATH));
+        ApiResponse oldClient = account.client().put(PATH, VEGAN);
+        assertThat(oldClient.status()).isEqualTo(200);
+        assertThat(oldClient.json().path("cookingSkill"))
+                .isEqualTo(saved.json().path("cookingSkill"));
+        assertThat(oldClient.json().path("availableEquipment"))
+                .isEqualTo(saved.json().path("availableEquipment"));
+        String cleared =
+                """
+                {"diet":null,"preferredCookingMinutes":null,"preferredServings":null,
+                "cookingSkill":null,"preferredEffort":null,"preferredCuisine":null,
+                "preferredBudget":null,"householdSize":null,"dislikedIngredients":[],
+                "availableEquipment":[],"preferredCategories":[]}
+                """;
+        assertEmpty(account.client().put(PATH, cleared));
+        assertThat(preferences.findById(id(account))).isEmpty();
     }
 
     @Test
@@ -123,7 +167,12 @@ class AccountPreferencesTest {
         assertThat(result.status()).isEqualTo(200);
         assertThat(result.headers().firstValue("cache-control")).hasValue("no-store");
         assertThat(result.json().path("enabled").asBoolean()).isTrue();
-        for (String field : new String[] {"diet", "preferredCookingMinutes", "preferredServings"}) {
+        for (String field :
+                new String[] {
+                    "diet", "preferredCookingMinutes", "preferredServings", "cookingSkill",
+                    "preferredEffort", "preferredCuisine", "preferredBudget", "householdSize",
+                    "dislikedIngredients", "availableEquipment", "preferredCategories"
+                }) {
             assertThat(result.json().path(field).isNull()).isTrue();
         }
     }

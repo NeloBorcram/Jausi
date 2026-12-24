@@ -3,6 +3,7 @@ package at.jausi.account;
 import at.jausi.web.ApiException;
 import java.util.List;
 import java.util.Set;
+import java.util.TreeSet;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
@@ -16,6 +17,36 @@ import tools.jackson.databind.JsonNode;
 @RestController
 class AccountPreferencesController {
     private static final Set<String> DIETS = Set.of("FLEXIBLE", "VEGETARIAN", "VEGAN");
+    private static final Set<String> SKILLS = Set.of("BEGINNER", "INTERMEDIATE", "EXPERIENCED");
+    private static final Set<String> EFFORTS = Set.of("SIMPLE", "STANDARD", "PROJECT");
+    private static final Set<String> CUISINES =
+            Set.of(
+                    "AUSTRIAN",
+                    "MEDITERRANEAN",
+                    "ASIAN",
+                    "LATIN_AMERICAN",
+                    "MIDDLE_EASTERN",
+                    "OTHER");
+    private static final Set<String> BUDGETS = Set.of("ECONOMICAL", "BALANCED", "FLEXIBLE");
+    private static final Set<String> DISLIKES =
+            Set.of("MUSHROOMS", "OLIVES", "ONION", "GARLIC", "CILANTRO", "CHILI");
+    private static final Set<String> EQUIPMENT =
+            Set.of("OVEN", "STOVETOP", "MICROWAVE", "AIR_FRYER", "BLENDER", "PRESSURE_COOKER");
+    private static final Set<String> CATEGORIES =
+            Set.of("BREAKFAST", "LUNCH", "DINNER", "SNACK", "DESSERT", "MEAL_PREP");
+    private static final Set<String> FIELDS =
+            Set.of(
+                    "diet",
+                    "preferredCookingMinutes",
+                    "preferredServings",
+                    "cookingSkill",
+                    "preferredEffort",
+                    "preferredCuisine",
+                    "preferredBudget",
+                    "householdSize",
+                    "dislikedIngredients",
+                    "availableEquipment",
+                    "preferredCategories");
     private final CurrentAccount currentAccount;
     private final AccountPreferencesService preferences;
     private final boolean enabled;
@@ -44,33 +75,60 @@ class AccountPreferencesController {
         }
         if (body == null
                 || !body.isObject()
-                || body.size() != 3
+                || body.size() != FIELDS.stream().filter(body::has).count()
                 || !body.has("diet")
                 || !body.has("preferredCookingMinutes")
                 || !body.has("preferredServings")) {
             throw ApiException.validation("other", "INVALID");
         }
-        JsonNode value = body.get("diet");
-        String diet = null;
-        if (!value.isNull()) {
-            if (!value.isString() || !DIETS.contains(value.asString())) {
-                throw ApiException.validation("diet", "INVALID");
-            }
-            diet = value.asString();
-        }
-        return noStore(
-                preferences.replace(
-                        id,
-                        diet,
+        Preferences values =
+                new Preferences(
+                        true,
+                        choice(body.get("diet"), "diet", DIETS),
                         bounded(
                                 body.get("preferredCookingMinutes"),
                                 "preferredCookingMinutes",
                                 240),
-                        bounded(body.get("preferredServings"), "preferredServings", 12)));
+                        bounded(body.get("preferredServings"), "preferredServings", 12),
+                        choice(body.get("cookingSkill"), "cookingSkill", SKILLS),
+                        choice(body.get("preferredEffort"), "preferredEffort", EFFORTS),
+                        choice(body.get("preferredCuisine"), "preferredCuisine", CUISINES),
+                        choice(body.get("preferredBudget"), "preferredBudget", BUDGETS),
+                        bounded(body.get("householdSize"), "householdSize", 20),
+                        choices(body.get("dislikedIngredients"), "dislikedIngredients", DISLIKES),
+                        choices(body.get("availableEquipment"), "availableEquipment", EQUIPMENT),
+                        choices(
+                                body.get("preferredCategories"),
+                                "preferredCategories",
+                                CATEGORIES));
+        return noStore(preferences.replace(id, values, body));
+    }
+
+    private static List<String> choices(JsonNode node, String field, Set<String> allowed) {
+        if (node == null || node.isNull()) return null;
+        if (!node.isArray() || node.size() > allowed.size()) {
+            throw ApiException.validation(field, "INVALID");
+        }
+        TreeSet<String> unique = new TreeSet<>();
+        for (int i = 0; i < node.size(); i++) {
+            String code = choice(node.get(i), field, allowed);
+            if (code == null || !unique.add(code)) {
+                throw ApiException.validation(field, "INVALID");
+            }
+        }
+        return unique.isEmpty() ? null : List.copyOf(unique);
+    }
+
+    private static String choice(JsonNode node, String field, Set<String> allowed) {
+        if (node == null || node.isNull()) return null;
+        if (!node.isString() || !allowed.contains(node.asString())) {
+            throw ApiException.validation(field, "INVALID");
+        }
+        return node.asString();
     }
 
     private static Integer bounded(JsonNode node, String field, int maximum) {
-        if (node.isNull()) return null;
+        if (node == null || node.isNull()) return null;
         if (!node.isIntegralNumber()
                 || !node.canConvertToInt()
                 || node.intValue() < 1
@@ -88,9 +146,54 @@ class AccountPreferencesController {
             boolean enabled,
             String diet,
             Integer preferredCookingMinutes,
-            Integer preferredServings) {
+            Integer preferredServings,
+            String cookingSkill,
+            String preferredEffort,
+            String preferredCuisine,
+            String preferredBudget,
+            Integer householdSize,
+            List<String> dislikedIngredients,
+            List<String> availableEquipment,
+            List<String> preferredCategories) {
         static Preferences empty(boolean enabled) {
-            return new Preferences(enabled, null, null, null);
+            return new Preferences(
+                    enabled, null, null, null, null, null, null, null, null, null, null, null);
+        }
+
+        boolean isEmpty() {
+            return diet == null
+                    && preferredCookingMinutes == null
+                    && preferredServings == null
+                    && cookingSkill == null
+                    && preferredEffort == null
+                    && preferredCuisine == null
+                    && preferredBudget == null
+                    && householdSize == null
+                    && dislikedIngredients == null
+                    && availableEquipment == null
+                    && preferredCategories == null;
+        }
+
+        Preferences preserveMissing(Preferences previous, JsonNode body) {
+            return new Preferences(
+                    true,
+                    diet,
+                    preferredCookingMinutes,
+                    preferredServings,
+                    body.has("cookingSkill") ? cookingSkill : previous.cookingSkill(),
+                    body.has("preferredEffort") ? preferredEffort : previous.preferredEffort(),
+                    body.has("preferredCuisine") ? preferredCuisine : previous.preferredCuisine(),
+                    body.has("preferredBudget") ? preferredBudget : previous.preferredBudget(),
+                    body.has("householdSize") ? householdSize : previous.householdSize(),
+                    body.has("dislikedIngredients")
+                            ? dislikedIngredients
+                            : previous.dislikedIngredients(),
+                    body.has("availableEquipment")
+                            ? availableEquipment
+                            : previous.availableEquipment(),
+                    body.has("preferredCategories")
+                            ? preferredCategories
+                            : previous.preferredCategories());
         }
     }
 }
