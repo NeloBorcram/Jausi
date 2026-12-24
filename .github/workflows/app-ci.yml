@@ -447,8 +447,12 @@ jobs:
   staging:
     name: Deploy staging
     # The gate includes repository checks, all app tests and the release artifact.
+    # Override implicit success(): manual releases intentionally skip the separate Backend job.
     needs: quality-gate
-    if: github.event_name == 'workflow_dispatch' && inputs.deploy_staging && github.ref == 'refs/heads/main' && vars.NETCUP_STAGING_ENABLED == 'true'
+    if: >-
+      ${{ !cancelled() && needs.quality-gate.result == 'success'
+      && github.event_name == 'workflow_dispatch' && inputs.deploy_staging
+      && github.ref == 'refs/heads/main' && vars.NETCUP_STAGING_ENABLED == 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     environment: netcup-staging
@@ -511,7 +515,8 @@ jobs:
   staging-acceptance:
     name: Staging public acceptance
     needs: staging
-    if: github.ref == 'refs/heads/main' && needs.staging.result == 'success'
+    # Inspect the immediate prerequisite rather than inheriting an intentional upstream skip.
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && needs.staging.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
