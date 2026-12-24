@@ -209,6 +209,61 @@ class AdminActionLedgerPersistenceTest {
     }
 
     @Test
+    void exactPendingIntentPredicateBindsAllFieldsAndTerminalEventsCannotBeReplayed() {
+        var adapter = new AdminActionLedgerAdapter(ledger);
+        UUID first = UUID.randomUUID();
+        UUID second = UUID.randomUUID();
+        var operation =
+                new AdminActionCoordinator.Intent(
+                        first, 101, 102, DIGEST, AdminActionPolicy.Action.SUSPEND, null);
+        var other =
+                new AdminActionCoordinator.Intent(
+                        second,
+                        101,
+                        103,
+                        DIGEST,
+                        AdminActionPolicy.Action.GRANT_ROLE,
+                        AppRole.ADMIN);
+        try {
+            assertTrue(adapter.reserve(operation));
+            assertTrue(ledger.hasIntent(first));
+            assertEquals(false, ledger.hasIntent(second));
+            assertTrue(ledger.matchesPendingIntent(first, 101, 102, "SUSPEND", null, DIGEST));
+            assertEquals(
+                    false, ledger.matchesPendingIntent(first, 999, 102, "SUSPEND", null, DIGEST));
+            assertEquals(
+                    false, ledger.matchesPendingIntent(first, 101, 999, "SUSPEND", null, DIGEST));
+            assertEquals(
+                    false, ledger.matchesPendingIntent(first, 101, 102, "RESUME", null, DIGEST));
+            assertEquals(
+                    false,
+                    ledger.matchesPendingIntent(first, 101, 102, "SUSPEND", "OWNER", DIGEST));
+            assertEquals(
+                    false,
+                    ledger.matchesPendingIntent(first, 101, 102, "SUSPEND", null, "b".repeat(64)));
+            assertEquals(false, adapter.reserve(other));
+            assertThrows(IllegalStateException.class, () -> adapter.reserve(operation));
+            assertTrue(
+                    adapter.recordVerifiedResult(
+                            operation, AdminActionCoordinator.Outcome.CONFIRMED_FAILURE));
+            assertTrue(ledger.hasIntent(first));
+            assertEquals(
+                    false, ledger.matchesPendingIntent(first, 101, 102, "SUSPEND", null, DIGEST));
+            assertThrows(IllegalStateException.class, () -> adapter.reserve(operation));
+            assertTrue(adapter.reserve(other));
+            assertTrue(
+                    ledger.matchesPendingIntent(second, 101, 103, "GRANT_ROLE", "ADMIN", DIGEST));
+            assertEquals(
+                    false,
+                    ledger.matchesPendingIntent(second, 101, 103, "GRANT_ROLE", null, DIGEST));
+            assertTrue(adapter.recordVerifiedResult(other, AdminActionCoordinator.Outcome.SUCCESS));
+        } finally {
+            completeIfPending(first);
+            completeIfPending(second);
+        }
+    }
+
+    @Test
     void simultaneousIntentsCannotBothReserveTheGlobalSlot() throws Exception {
         UUID first = UUID.randomUUID();
         UUID second = UUID.randomUUID();
@@ -248,8 +303,8 @@ class AdminActionLedgerPersistenceTest {
             UUID op, long actor, long target, String action, String role, String digest) {
         jdbc.update(
                 "insert into"
-                        + " admin_action_intent(operation_id,actor_account_id,target_account_id,action,target_role,target_binding_digest)"
-                        + " values(?,?,?,?,?,?)",
+                    + " admin_action_intent(operation_id,actor_account_id,target_account_id,action,target_role,target_binding_digest)"
+                    + " values(?,?,?,?,?,?)",
                 op,
                 actor,
                 target,
