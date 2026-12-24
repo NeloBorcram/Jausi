@@ -79,6 +79,14 @@
       "navigation": "Administration sections",
       "title": "Administration",
       "noActions": "No administrative actions are available for this account yet.",
+      "access": {
+        "title": "Your administration access",
+        "roles": "Roles from the last permission check",
+        "readOnly": "Read-only administration areas",
+        "users": "User directory (read-only)",
+        "audit": "Audit log (read-only)",
+        "hint": "Every request checks your permission again. Account and role changes are not available here yet."
+      },
       "users": {
         "summaryTitle": "Status of displayed accounts",
         "summaryEnabled": "Enabled accounts: {count}",

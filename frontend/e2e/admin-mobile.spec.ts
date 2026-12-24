@@ -94,6 +94,18 @@ for (const width of [320, 360]) {
     await expect(
       page.getByRole("heading", { name: "Verwaltung", exact: true }),
     ).toBeVisible();
+    const access = page.getByRole("region", {
+      name: "Dein Verwaltungszugriff",
+      exact: true,
+    });
+    await expect(access.getByText("Eigentümer", { exact: true })).toBeVisible();
+    await expect(
+      access.getByText("Benutzerübersicht (nur lesen)"),
+    ).toBeVisible();
+    await expect(access.getByText("Audit-Protokoll (nur lesen)")).toBeVisible();
+    await expect(access.getByRole("button")).toHaveCount(0);
+    expect(userRequests).toBe(0);
+    expect(auditRequests).toBe(0);
     const nav = page.getByRole("navigation", { name: "Verwaltungsbereiche" });
     const users = page.getByRole("region", { name: "Benutzer", exact: true });
     const audit = page.getByRole("region", { name: "Audit-Protokoll" });
