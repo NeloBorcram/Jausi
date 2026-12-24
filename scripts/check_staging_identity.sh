@@ -25,6 +25,8 @@ docker run --rm \
     -v "$tmp/staging.caddy:/etc/caddy/staging/staging.caddy:ro" \
     caddy:2-alpine caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
 python3 -m unittest scripts/test_identity_google.py scripts/test_google_readiness.py
+python3 -m unittest scripts/test_staging_mail_readiness.py
+python3 -m py_compile infra/identity/check-staging-mail-readiness.py
 python3 -m unittest scripts/test_staging_app_roles.py
 python3 -m py_compile infra/identity/prepare-staging-app-roles.py
 python3 -m py_compile infra/identity/google_readiness.py

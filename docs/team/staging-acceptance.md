@@ -11,6 +11,16 @@ Der Betriebscheck ergänzt die [Identity-Abnahme](identity.md#abnahme-vor-produk
 
 Fehlerhafte TLS-Zertifikate, unerwartete Antworten, Weiterleitungen und Netzfehler schlagen fehl. Es werden nur Status und Prüfergebnis protokolliert. Der automatische Repository-Test verwendet simulierte Antworten und benötigt weder Netzwerk noch Secrets.
 
+## E-Mail-Konfiguration
+
+Mit [privatem CLI-Kontext](identity.md#darstellung-in-staging) ausführen:
+
+```bash
+sudo python3 infra/identity/check-staging-mail-readiness.py
+```
+
+Prüft Realm, erforderliche Aktionen und SMTP ohne Versand. Linkablauf, neutrale Reset-Antworten und Zustellung separat testen. CLI-Kontext anschließend löschen.
+
 ## Fachliche Abnahme im Browser
 
 Mit eigens eingerichteten Staging-Testkonten die Fälle aus der [Identity-Abnahme](identity.md#abnahme-vor-produktivbetrieb) durchführen. Für den Nachweis insbesondere:
