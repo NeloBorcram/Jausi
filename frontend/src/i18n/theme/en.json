@@ -6,5 +6,6 @@
   "elegant": "Elegant – sage & cream",
   "light": "Light – minimal",
   "dark": "Dark – night",
-  "contrast": "High contrast"
+  "contrast": "High contrast",
+  "system": "System – automatic light or dark"
 }
