@@ -48,7 +48,7 @@ Neue Migrationen benötigen Staging-Abnahme, geprüfte Rücksicherung und einen 
 
 ## Feature Flags und Ressourcen
 
-`app.env` bleibt je VPS-Umgebung privat. Standard: `jausi.features.kill-switch=true`, `jausi.features.rules` leer. Semikolongetrennte Regeln wie `developer-preview=DEV` (OFF, DEV, ALL, COHORT mit positiven IDs). Fehler sperren alle Flags. Auswertung nutzt Sitzungskonto und wirksame Rollen. Aufrufer und Änderungs-Audit fehlen; Rechte bleiben unabhängig. Container kontrolliert neu erstellen:
+`app.env` bleibt je VPS-Umgebung privat. Standard: `jausi.features.kill-switch=true`, `jausi.features.rules` leer. Semikolongetrennte Regeln wie `developer-preview=DEV` (OFF, DEV, ALL, COHORT mit positiven IDs). Fehler sperren Flags. `GET /api/auth/features` (Sitzung, no-store): `developerPreview`, unabhängig von Rechten. Kein UI-Konsument/Änderungs-Audit. Produktion: aus. Container kontrolliert neu erstellen:
 
 ```bash
 cd /opt/jausi-netcup

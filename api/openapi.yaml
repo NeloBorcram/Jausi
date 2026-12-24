@@ -137,6 +137,28 @@ paths:
                     type: boolean
                     description: Whether the separately enabled and audited account search is available to this session. Missing means false.
         '401': { $ref: '#/components/responses/Unauthenticated' }
+  /auth/features:
+    get:
+      tags: [Account]
+      summary: Discover feature exposure of the current application session
+      description: >-
+        Read-only exposure hints, independent of authorization. Defaults to false;
+        evaluated from server-owned rollout configuration and current effective roles.
+      responses:
+        '200':
+          description: Current session feature exposure.
+          headers:
+            Cache-Control:
+              schema: { type: string, enum: [no-store] }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [developerPreview]
+                additionalProperties: false
+                properties:
+                  developerPreview: { type: boolean }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
   /auth/backchannel-logout:
     post:
       tags: [Account]

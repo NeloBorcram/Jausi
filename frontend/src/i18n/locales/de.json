@@ -79,6 +79,14 @@
       "navigation": "Verwaltungsbereiche",
       "title": "Verwaltung",
       "noActions": "Für dieses Konto sind noch keine Verwaltungsaktionen verfügbar.",
+      "access": {
+        "title": "Dein Verwaltungszugriff",
+        "roles": "Rollen laut letzter Berechtigungsprüfung",
+        "readOnly": "Lesende Verwaltungsbereiche",
+        "users": "Benutzerübersicht (nur lesen)",
+        "audit": "Audit-Protokoll (nur lesen)",
+        "hint": "Jede Abfrage prüft deine Berechtigung erneut. Änderungen an Konten und Rollen sind hier noch nicht verfügbar."
+      },
       "users": {
         "summaryTitle": "Status der angezeigten Konten",
         "summaryEnabled": "Aktive Konten: {count}",
