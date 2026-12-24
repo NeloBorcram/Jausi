@@ -218,7 +218,8 @@ WORD_BUDGETS = {
     "docs/team/identity.md": 850,  # separater Identitätsdienst, Abnahme und Betrieb
     "docs/team/staging-acceptance.md": 550,  # manueller Betriebscheck und Abnahmebelege
     "docs/team/staging-release.md": 950,  # eigener Betriebsablauf mit sicherer Promotion und Rückweg
-    "docs/team/geraetetest.md": 450,  # Vorlage mit leerer Protokolltabelle
+    "docs/team/geraetetest.md": 450,
+    "docs/team/agent-workflow.md": 650,  # Navigation und bedarfsweiser Kontext, keine zweite Architektur  # Vorlage mit leerer Protokolltabelle
 }
 ADR_BUDGET = 1000
 MAX_SENTENCE_WORDS = 40
@@ -254,7 +255,7 @@ def check_length():
 
 # Neue Dokumente sind eine bewusste Entscheidung: eintragen statt einfach anlegen (Regeln in AGENTS.md).
 ALLOWED_MARKDOWN = {
-    "README.md", "AGENTS.md", "CLAUDE.md",
+    "README.md", "AGENTS.md", "CLAUDE.md", "GEMINI.md", ".github/copilot-instructions.md",
     "docs/branding.md",  # ohne Budget, besteht vor allem aus Bildern und Farbwerten
     "docs/adr/README.md", "docs/adr/adr-template.md",
     "docs/team/kursvorgaben.md", "docs/team/teamfragen.md",

@@ -39,4 +39,4 @@ Danach kurz: was gut ist und nicht geändert werden sollte.
 - Ändere keine Dateien, solange der Nutzer nicht zustimmt.
 - Erfinde keine Teamfreigaben. Markiere Annahmen als Annahmen.
 - Schlage keine Technologie- oder Architekturentscheidungen vor, solange die Phase das nicht vorsieht (siehe `AGENTS.md`).
-- Nach der Prüfung eine Zeile im Protokoll von `docs/ai-usage.md` ergänzen.
+- Bei wesentlichem AI-Beitrag das Protokollverfahren in `docs/team/agent-workflow.md` beachten.
