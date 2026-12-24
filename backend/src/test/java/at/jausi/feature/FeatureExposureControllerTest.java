@@ -27,8 +27,7 @@ class FeatureExposureControllerTest {
     @Test
     void developerExposureIsReadOnlyAndReevaluatedFromCurrentEffectiveRoles() {
         var controller = controller(explicitDeveloperRollout());
-        when(roles.roles())
-                .thenReturn(Set.of(AppRole.USER, AppRole.DEV), Set.of(AppRole.USER));
+        when(roles.roles()).thenReturn(Set.of(AppRole.USER, AppRole.DEV), Set.of(AppRole.USER));
         var result = controller.features();
         assertThat(result.getHeaders().getCacheControl()).isEqualTo("no-store");
         assertThat(result.getBody()).isEqualTo(new FeatureExposureController.Features(true));
@@ -62,8 +61,7 @@ class FeatureExposureControllerTest {
 
     @Test
     void noSessionCannotEvaluateAnyRoles() {
-        when(account.id())
-                .thenThrow(new AuthenticationCredentialsNotFoundException("No session"));
+        when(account.id()).thenThrow(new AuthenticationCredentialsNotFoundException("No session"));
         assertThatThrownBy(() -> controller(explicitDeveloperRollout()).features())
                 .isInstanceOf(AuthenticationCredentialsNotFoundException.class);
         verifyNoInteractions(roles);
