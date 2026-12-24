@@ -5,6 +5,12 @@ import { fileURLToPath } from "node:url";
 
 const resolve = (relative) => fileURLToPath(new URL(relative, import.meta.url));
 
+const admin = process.argv.includes("--admin");
+if (admin)
+  console.log(
+    "Read-only synthetic admin UI preview; no real authentication or database.",
+  );
+
 const children = [
   [
     resolve("../node_modules/@stoplight/prism-cli/dist/index.js"),
@@ -20,7 +26,7 @@ const children = [
     "--host",
     "127.0.0.1",
     "--mode",
-    "mock",
+    admin ? "mock-admin" : "mock",
   ],
 ].map((args) =>
   spawn(process.execPath, args, {

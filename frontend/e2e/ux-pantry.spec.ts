@@ -132,7 +132,7 @@ test("removing by keyboard keeps the focus: next row, else the previous, across 
   await expect(page.getByRole("combobox", { name: "Zutat" })).toBeFocused();
 });
 
-test("the plus button starts typing or adds the text; 'hinzugefügt' shows below the search field, which keeps its height", async ({
+test("the empty CTA starts typing and typed plus adds the text; 'hinzugefügt' shows below the search field, which keeps its height", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 740 });
@@ -140,7 +140,7 @@ test("the plus button starts typing or adds the text; 'hinzugefügt' shows below
   const bar = page.locator(".action-bar");
   const input = page.getByRole("combobox", { name: "Zutat" });
   const plus = page.getByRole("button", { name: "Zutat hinzufügen" });
-  await plus.click();
+  await page.getByRole("button", { name: "Los geht’s" }).click();
   await expect(input).toBeFocused();
   const before = (await bar.boundingBox())!;
 

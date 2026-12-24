@@ -7,6 +7,7 @@ const props = defineProps<{
   modelValue: string;
   placeholder: string;
   actionLabel: string;
+  actionPopup?: "dialog";
   variant: "pantry" | "recipes";
   shortLabel?: string;
   longLabel?: string;
@@ -65,6 +66,7 @@ function onInput(event: Event): void {
         'action-bar__button--quiet': quiet,
       }"
       :aria-label="actionName"
+      :aria-haspopup="actionPopup"
       @click="!to && emit('action')"
     >
       <AppIcon name="plus" :size="20" :stroke-width="2.6" />

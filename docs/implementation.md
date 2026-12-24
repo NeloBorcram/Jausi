@@ -6,19 +6,18 @@
 
 Einmalig installieren: Git, Java 21 LTS, den Node-Version-Manager und Docker (für Backend-Tests und Datenbank). npm kommt mit Node, Maven über den Wrapper.
 
+### Schnelle lokale Entwicklung
+
+`node scripts/dev-local.mjs` in `frontend/` nach `npm ci`: temporäres PostgreSQL mit Zufallspasswort, Backend und Vite an 127.0.0.1. Die URL steht im Terminal. Demo-Konto wie im [README](../README.md#mit-docker-starten), ohne Identity. `Ctrl+C` verwirft die Datenbank. Backend-Änderungen brauchen einen Neustart. Kein Prüflauf: vollständigen Build vor dem PR ausführen.
+
 ### Windows / PowerShell
 
-[nvm-windows installieren](https://github.com/nvm-windows/nvm/releases), danach das Terminal neu öffnen. Die Symlink-Umschaltung kann Administratorrechte brauchen.
-
-Im geklonten Repository:
+[nvm-windows](https://github.com/nvm-windows/nvm/releases) installieren; Terminal neu öffnen. Für Versionswechsel ggf. Administratorrechte.
 
 ```powershell
 $nodeVersion = (Get-Content .nvmrc -Raw).Trim()
 nvm install $nodeVersion
 nvm use $nodeVersion
-node --version
-npm.cmd --version
-java -version
 $env:POSTGRES_PASSWORD = '<selbst gewählt>'
 docker compose --profile database up -d postgres
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\build.ps1
@@ -28,7 +27,7 @@ java -jar .\backend\target\jausi-0.0.1-SNAPSHOT.jar
 
 Ohne Testdaten `SPRING_PROFILES_ACTIVE` weglassen und `SPRING_DATASOURCE_URL` (`jdbc:postgresql://localhost:5432/jausi`), `_USERNAME` (`jausi`) und `_PASSWORD` setzen.
 
-`npm.cmd` umgeht die Blockade des unsignierten `npm.ps1`; die Ausnahme für `build.ps1` gilt nur für diesen Prozess.
+`npm.cmd` umgeht das unsignierte `npm.ps1`; die Ausnahme gilt pro Build-Prozess.
 
 ### macOS / Linux
 
@@ -38,9 +37,6 @@ Ohne Testdaten `SPRING_PROFILES_ACTIVE` weglassen und `SPRING_DATASOURCE_URL` (`
 # Im Repository-Verzeichnis:
 nvm install
 nvm use
-node --version
-npm --version
-java -version
 export POSTGRES_PASSWORD='<selbst gewählt>'
 docker compose --profile database up -d postgres
 bash scripts/build.sh
@@ -48,16 +44,11 @@ export SPRING_PROFILES_ACTIVE=dev
 java -jar backend/target/jausi-0.0.1-SNAPSHOT.jar
 ```
 
-Ohne Testdaten gilt dasselbe wie unter Windows.
-
 ### Build und laufende Entwicklung
 
-Nach dem Start [localhost:8080](http://localhost:8080) öffnen; `/actuator/health` meldet `UP`. `Ctrl+C` beendet den Server, `docker compose --profile database down` die Datenbank (`-v` löscht auch ihre Daten). Der Build prüft das Frontend, testet das Backend (Docker nötig) und verpackt Vue ins JAR.
+[localhost:8080](http://localhost:8080); `/actuator/health` meldet `UP`. Stop: `Ctrl+C`, `docker compose --profile database down` (`-v` löscht Daten). Der Build prüft Format, Lint, Tests und Abdeckung, verpackt Vue ins JAR.
 
-Für schnelle Frontend-Arbeit zwei Terminals nutzen:
-
-- Backend: `cd backend`, dann Windows `./mvnw.cmd spring-boot:run`, macOS/Linux `bash mvnw spring-boot:run`.
-- Frontend: im Repo `nvm use` (Windows mit Version wie oben), dann `cd frontend`, `npm ci` und `npm run dev` (Windows `npm.cmd`). Vite leitet API-Anfragen an Port 8080 weiter.
+Direkter Backend-Start: `cd backend`, `./mvnw.cmd spring-boot:run` (Windows) oder `bash mvnw spring-boot:run`. Separat `npm run dev` in `frontend/` startet Vite mit API-Proxy zu Port 8080.
 
 | Problem | Lösung |
 | --- | --- |
@@ -70,7 +61,7 @@ Für schnelle Frontend-Arbeit zwei Terminals nutzen:
 
 ### Frontend mit Mock-Server
 
-Ohne Backend: in `frontend/` `npm run dev:mock` starten (Windows `npm.cmd`). Prism liefert Testdaten aus `api/openapi.yaml` auf Port 4010, Vite leitet `/api` dorthin. `Ctrl+C` beendet beide.
+In `frontend/`: `npm run dev:mock` startet Prism (API-Vertrag, Port 4010) und Vite. `npm run dev:mock -- --admin`: synthetische Admin-Leseansicht unter `/admin` aus `data/test/local-admin.json`. Schreibanfragen gesperrt; keine echten Rechte. `Ctrl+C` beendet beide.
 
 ## Struktur und Abhängigkeiten
 
@@ -83,8 +74,8 @@ Ohne Backend: in `frontend/` `npm run dev:mock` starten (Windows `npm.cmd`). Pri
 
 ## Datenbank
 
-- Das JAR braucht PostgreSQL. Der Modus `dev` (`application-dev.yml`) verbindet mit der Compose-Datenbank, sonst gilt `SPRING_DATASOURCE_*`.
-- `TestDataLoader` lädt `data/test/` nur mit `dev`, einmalig beim Start; das Testkonto ist gesperrt.
+- PostgreSQL: `dev` nutzt Compose, sonst `SPRING_DATASOURCE_*`.
+- `dev` lädt `data/test/` einmalig (gesperrtes Konto), `demo` ein anmeldbares Beispielkonto. Beide verweigern Identity, Azure und sichere Sitzungscookies.
 - Flyway legt Schema und Zutatenkatalog an; `scripts/generate-ingredient-catalog.py` erzeugt die Katalog-Migrationen aus `data/seed/ingredients.csv`.
 - Migrationen versionieren wir per Zeitstempel (`V202612131000__name`); kleinere Versionen scheitern.
 - Backend-Tests starten PostgreSQL per Testcontainers und brauchen ein laufendes Docker.
@@ -112,13 +103,13 @@ az deployment sub what-if --location germanywestcentral --template-file infra/ap
 az deployment sub create --location germanywestcentral --template-file infra/app/bootstrap.bicep
 ```
 
-**Ablauf:** Erstes JAR manuell laden. **Azure Release (Legacy)** übernimmt erfolgreiche manuelle [Release-Tests](team/github-workflow.md#release-test) von `main` nur bei aktiver Azure-Freigabe und deaktiviertem netcup-Staging. Gleiches JAR, Health-Prüfung, geschützte Freigabe, Produktion. Kein Slot-Tausch.
+**Ablauf:** Azure hat keinen aktiven Release-Workflow. Bei einem beschlossenen Hostingwechsel muss die Auslieferung separat geprüft und neu eingerichtet werden. Für netcup gilt der [Release-Test](team/github-workflow.md#release-test).
 
 **Vor Aktivierung:**
 
 1. GitHub-Umgebungen `staging` und `production` auf `main` beschränken und Produktionsreviewer setzen.
 2. Die Variablen `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `AZURE_RESOURCE_GROUP`, `AZURE_APP_NAME` und `APP_URL` aus den Bicep-Ausgaben setzen. Secrets braucht OIDC nicht.
-3. Nur bei einem beschlossenen Wechsel zu Azure und deaktiviertem netcup-Staging `APP_RELEASE_ENABLED=true` setzen.
+3. Nur bei einem beschlossenen Wechsel Azure-Deployment mit geprüftem Artefakt, Health-Prüfung und eigener Produktionsfreigabe einrichten.
 
 Schritte 1 und 2 erledigt nach dem Hosting-Deployment `scripts/configure-release.ps1 -DeploymentName <Name-des-Ressourcengruppen-Deployments> -ReviewerIds <numerische-GitHub-ID>` (braucht Repository-Adminrechte).
 

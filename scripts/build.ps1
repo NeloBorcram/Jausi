@@ -19,7 +19,11 @@ try {
         if ($LASTEXITCODE -ne 0) { throw 'npm ci failed' }
         npm.cmd run format:check
         if ($LASTEXITCODE -ne 0) { throw 'Frontend formatting failed' }
-        npm.cmd test
+        npm.cmd run lint
+        if ($LASTEXITCODE -ne 0) { throw 'Frontend lint failed' }
+        npm.cmd run --if-present typecheck:e2e
+        if ($LASTEXITCODE -ne 0) { throw 'Browser test type checking failed' }
+        npm.cmd run test:coverage
         if ($LASTEXITCODE -ne 0) { throw 'Frontend tests failed' }
         npm.cmd run build
         if ($LASTEXITCODE -ne 0) { throw 'Frontend build failed' }

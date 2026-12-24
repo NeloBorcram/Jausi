@@ -586,5 +586,20 @@
     "available": "New version ready",
     "reload": "Reload",
     "close": "Close notice"
+  },
+  "quickPantry": {
+    "open": "Quick ingredient selection",
+    "title": "Choose ingredients",
+    "intro": "Choose multiple ingredients. They are saved only when you confirm.",
+    "search": "Search ingredients",
+    "all": "Whole catalogue",
+    "choices": "Available ingredients",
+    "empty": "No matching ingredients.",
+    "interrupted": "Saving was interrupted. Added ingredients remain in the pantry. Retry the remaining selection.",
+    "selected": "{count} selected",
+    "cancel": "Cancel",
+    "confirm": "Add selection",
+    "unavailable": "Saving is currently unavailable.",
+    "loadFailed": "The ingredient catalogue could not be loaded."
   }
 }
