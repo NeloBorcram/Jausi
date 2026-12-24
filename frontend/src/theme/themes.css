@@ -1,0 +1,276 @@
+/* Only explicitly selected themes override the original appearance. */
+html[data-theme="elegant"] {
+  --background: #f2f1e9;
+  --surface: #fdfcf8;
+  --text: #222c26;
+  --text-muted: #52615a;
+  --border: #d3dbd1;
+  --border-strong: #65756a;
+  --violet: #375d50;
+  --violet-dark: #193b30;
+  --violet-light: #537866;
+  --green-text: #3b6335;
+  --theme-primary: #294d3f;
+  --theme-primary-hover: #15382c;
+  --theme-soft: #e4ebe3;
+  --theme-focus: #215e47;
+  --theme-card-shadow: 0 2px 10px rgb(0 0 0 / 12%);
+}
+html[data-theme="light"] {
+  --background: #f5f7fa;
+  --surface: #ffffff;
+  --text: #172436;
+  --text-muted: #536274;
+  --border: #d8dfe8;
+  --border-strong: #64748b;
+  --violet: #245397;
+  --violet-dark: #173c70;
+  --violet-light: #3874b7;
+  --green-text: #27623e;
+  --theme-primary: #245397;
+  --theme-primary-hover: #173c70;
+  --theme-soft: #e8eef8;
+  --theme-focus: #164c9e;
+  --theme-card-shadow: 0 2px 10px rgb(0 0 0 / 12%);
+}
+html[data-theme="dark"] {
+  --background: #111720;
+  --surface: #1d2734;
+  --text: #f2f4f8;
+  --text-muted: #c4cfdd;
+  --border: #435267;
+  --border-strong: #8496ac;
+  --violet: #bdcfff;
+  --violet-dark: #e0e9ff;
+  --violet-light: #6484b0;
+  --green-text: #b6e4b7;
+  --theme-primary: #385789;
+  --theme-primary-hover: #29416b;
+  --theme-soft: #303e50;
+  --theme-focus: #b5ceff;
+  --theme-card-shadow: 0 2px 10px rgb(0 0 0 / 12%);
+  color-scheme: dark;
+  --danger: #ffb4b1;
+  --ok-text: #c0efcb;
+  --ok-pill-bg: #244835;
+  --missing-text: #ffd5ae;
+  --missing-pill-bg: #593923;
+  --missing-row-bg: #342b25;
+  --color-orange: #ffd5ae;
+  --color-orange-bg: #593923;
+  --color-orange-tile: #593923;
+  --color-red: #ffb4b1;
+  --color-red-bg: #552b32;
+}
+html[data-theme="contrast"] {
+  --background: #ffffff;
+  --surface: #ffffff;
+  --text: #000000;
+  --text-muted: #202020;
+  --border: #333333;
+  --border-strong: #000000;
+  --violet: #1021a3;
+  --violet-dark: #071271;
+  --violet-light: #1021a3;
+  --green-text: #154e14;
+  --theme-primary: #1021a3;
+  --theme-primary-hover: #071271;
+  --theme-soft: #e3e5ff;
+  --theme-focus: #1021a3;
+  --theme-card-shadow: none;
+}
+html[data-theme] {
+  --color-violet: var(--violet);
+  --color-violet-dark: var(--violet-dark);
+  --color-violet-light: var(--violet-light);
+  --color-violet-deep: var(--violet-dark);
+  --color-green: var(--theme-primary);
+  --color-green-dark: var(--green-text);
+  --color-green-mid: var(--green-text);
+  --color-card-border: var(--border);
+  --color-page: var(--background);
+  --shadow-card: var(--theme-card-shadow);
+  --shadow-ui-card: var(--theme-card-shadow);
+  --legal-ink: var(--violet-dark);
+  --legal-card-border: var(--border);
+  --legal-card-shadow: var(--theme-card-shadow);
+  --legal-hero-gradient: linear-gradient(
+    135deg,
+    var(--theme-primary-hover),
+    var(--theme-primary)
+  );
+  --legal-violet: var(--theme-primary);
+}
+html[data-theme] body {
+  background-image: none;
+}
+html[data-theme]
+  :is(
+    .surface,
+    .card,
+    .pantry-row,
+    .ingredient-card,
+    .state-card,
+    .ui-card,
+    .danger,
+    .action-bar,
+    .recipe-card--white,
+    .legal-glance,
+    .legal-section,
+    .legal-imprint-document
+  ) {
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--border);
+  box-shadow: var(--theme-card-shadow);
+}
+html[data-theme]
+  :is(
+    .row-title,
+    .card-link,
+    .state-card__title,
+    .card-arrow,
+    .back-button,
+    .pantry-letter
+  ) {
+  color: var(--violet-dark);
+}
+html[data-theme]
+  :is(
+    .row-sub,
+    .secondary,
+    .archive-results,
+    .state-card__text,
+    .ic-label,
+    .chev,
+    .number
+  ) {
+  color: var(--text-muted);
+}
+html[data-theme]
+  :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+  background: var(--surface);
+  color: var(--text);
+}
+html[data-theme] :is(.recipe-head, .create-head, .account-head, .hero-card) {
+  background: linear-gradient(
+    135deg,
+    var(--theme-primary-hover),
+    var(--theme-primary)
+  );
+  color: white;
+  box-shadow: var(--theme-card-shadow);
+}
+html[data-theme]
+  :is(
+    button[type="submit"],
+    .main-nav a.router-link-active,
+    .ingredient-suggestions li.active,
+    .action-bar__button:not(.action-bar__button--quiet),
+    .account-avatar:not(.figure),
+    .btn-primary,
+    .apply,
+    .filter-pills__pill[aria-pressed="true"],
+    .ic-pill[aria-pressed="true"],
+    .recipe-card-number,
+    .step-number,
+    .jausi-login-identity-primary,
+    .act-save,
+    .auth-notice-tile
+  ) {
+  background: var(--theme-primary);
+  color: white;
+}
+html[data-theme]
+  :is(
+    button[type="submit"],
+    .btn-primary,
+    .action-bar__button:not(.action-bar__button--quiet)
+  ):hover:not(:disabled) {
+  background: var(--theme-primary-hover);
+  color: white;
+}
+html[data-theme]
+  :is(
+    .language-pill,
+    .back-button,
+    .btn-secondary,
+    .act-cancel,
+    .filter-pills__pill:not([aria-pressed="true"]),
+    .round,
+    .btn-danger,
+    .err
+  ) {
+  background: var(--surface);
+  border-color: var(--border-strong);
+}
+html[data-theme]
+  :is(
+    .filter-pills__count,
+    .recipe-card-tile,
+    .action-bar__clear,
+    .action-bar__button--quiet,
+    .ic-remove,
+    .ic-pill:not([aria-pressed="true"]),
+    .ghost-edit,
+    .pantry-remove,
+    .gutter-bg,
+    .admin-heading-icon,
+    .auth-notice,
+    .menu-tile-violet,
+    .tile-violet,
+    .btn-icon,
+    .ui-tile--violet
+  ) {
+  background: var(--theme-soft);
+  border-color: var(--border);
+  color: var(--violet-dark);
+}
+html[data-theme] :is(.badge-ok, .menu-tile-green, .tile-green) {
+  background: var(--ok-pill-bg);
+  color: var(--ok-text);
+}
+html[data-theme] :is(.badge-missing, .menu-tile-orange, .tile-orange) {
+  background: var(--missing-pill-bg);
+  color: var(--missing-text);
+}
+html[data-theme]
+  :is(
+    .account-menu-panel a,
+    .account-menu-panel button,
+    .row,
+    .language-list button
+  ):hover:not(:disabled) {
+  background: var(--theme-soft);
+}
+html[data-theme] :focus-visible {
+  outline: 3px solid var(--theme-focus);
+  outline-offset: 2px;
+}
+html[data-theme="dark"]
+  :is(.pantry-row--used-up, .pantry-row--used-up .pantry-tick__mark) {
+  background: var(--theme-soft);
+}
+html[data-theme="dark"] .undo-bar {
+  background: var(--theme-primary);
+  color: white;
+}
+html[data-theme="dark"] .archive-mark {
+  color: black;
+}
+html[data-theme="contrast"] a:not(.brand):not(.router-link-active) {
+  text-decoration: underline;
+}
+html[data-theme="contrast"] :focus-visible {
+  outline-width: 4px;
+}
+
+/* The quieter editorial treatment, only in Elegant. Keep illustrations intact. */
+html[data-theme="elegant"] :is(h1, h2, .hero-card__title) {
+  font-family: Georgia, ui-serif, serif;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+html[data-theme="elegant"] :is(.surface, .card, .pantry-row, .ingredient-card) {
+  border-radius: 12px;
+}
