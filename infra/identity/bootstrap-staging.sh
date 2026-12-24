@@ -26,13 +26,15 @@ stack() { (cd "$identity" && docker compose -p jausi-staging-identity --env-file
 candidate=$(mktemp)
 original=$(mktemp)
 previous=$(mktemp)
-trap 'rm -f "$candidate" "$original" "$previous"' EXIT
+previous_google=$(mktemp)
+trap 'rm -f "$candidate" "$original" "$previous" "$previous_google"' EXIT
 cat "$src/../netcup/staging.caddy" "$src/auth-staging.caddy" > "$candidate"
-# Accept the exact prior reviewed proxy (before Google); never arbitrary customizations.
-sed 's| /realms/jausi/broker/google/login /realms/jausi/broker/google/endpoint||' "$candidate" > "$previous"
+# Accept both exact prior reviewed proxy versions; never arbitrary customizations.
+sed 's| /realms/jausi/broker/after-first-broker-login /realms/jausi/broker/after-post-broker-login||' "$candidate" > "$previous_google"
+sed 's| /realms/jausi/broker/google/login /realms/jausi/broker/google/endpoint||' "$previous_google" > "$previous"
 cp "$prod/staging.caddy" "$original"
 if ! cmp -s "$original" "$src/../netcup/staging.caddy" &&
-   ! cmp -s "$original" "$previous" && ! cmp -s "$original" "$candidate"; then
+   ! cmp -s "$original" "$previous" && ! cmp -s "$original" "$previous_google" && ! cmp -s "$original" "$candidate"; then
     fail "Unexpected staging proxy configuration; review manually"
 fi
 proxy exec -T caddy cat /etc/caddy/staging/staging.caddy | cmp -s "$original" - ||

@@ -22,7 +22,7 @@ auth-staging.jausi.at {
         }
     }
 
-    @browser path /realms/jausi/protocol/openid-connect/auth /realms/jausi/protocol/openid-connect/logout /realms/jausi/login-actions/* /realms/jausi/broker/google/login /realms/jausi/broker/google/endpoint
+    @browser path /realms/jausi/protocol/openid-connect/auth /realms/jausi/protocol/openid-connect/logout /realms/jausi/login-actions/* /realms/jausi/broker/google/login /realms/jausi/broker/google/endpoint /realms/jausi/broker/after-first-broker-login /realms/jausi/broker/after-post-broker-login
     handle @browser {
         basic_auth {
             {$STAGING_HTTP_USER} {$STAGING_HTTP_PASSWORD_HASH}
