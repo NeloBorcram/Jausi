@@ -170,4 +170,6 @@ Jeder AI-Einsatz im Projekt mit Datum, Werkzeug, Aufgabe und menschlicher Entsch
 
 | 24.12.2026 | ChatGPT | Staging-Abnahme und Feature-Zugriff | AI glich die Branches für Kontovorlieben ab, korrigierte Browser-Testfehler, ergänzte einen Staging-Hinweis und entwarf getrennte Feature-Zugriffsstufen. Manuel bestätigte die Teamfreigabe der Zugriffsstufen und nicht sensiblen Kontovorlieben für geschütztes Staging; Live-Aktivierung und sensible Angaben bleiben getrennt. |
 
+| 24.12.2026 | ChatGPT | Schnellauswahl im Vorrat | AI verglich die Webseiten-Demo, ergänzte unabhängige Tests und die Schnellauswahl sowie eine getrennte Regel für den späteren Detailmodus. Manuel beauftragte einen schlanken Standard; Mengen, Umrechnung und Verbrauchsbuchung bleiben außerhalb des MVP. |
+
 Neue Einträge: eine Zeile pro Aufgabe oder Sitzung, höchstens zwei Sätze (AI-Beitrag, menschliche Entscheidung). Nicht übernommene Vorschläge halten wir mit Begründung fest. Personenbezogene Daten und Zugangsdaten gehören nicht in AI-Eingaben.
