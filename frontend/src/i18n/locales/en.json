@@ -63,9 +63,11 @@
   },
   "pages": {
     "admin": {
+      "navigation": "Administration sections",
       "title": "Administration",
       "noActions": "No administrative actions are available for this account yet.",
       "users": {
+        "resultCount": "{count} matching account | {count} matching accounts",
         "title": "Users",
         "hint": "Search for accounts and review their current status and roles. This view is read-only.",
         "searchLabel": "Search accounts by email",
@@ -89,6 +91,11 @@
         }
       },
       "audit": {
+        "refresh": "Refresh audit log",
+        "allActions": "All actions",
+        "allOutcomes": "All outcomes",
+        "noMatches": "No loaded events match the filters.",
+        "resultCount": "Showing {count} of {total} loaded events",
         "title": "Audit log",
         "hint": "Shows administrative events permitted for your account.",
         "load": "Load audit log",
