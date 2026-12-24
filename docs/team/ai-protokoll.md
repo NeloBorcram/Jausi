@@ -180,4 +180,6 @@ Jeder AI-Einsatz im Projekt mit Datum, Werkzeug, Aufgabe und menschlicher Entsch
 
 | 24.12.2026 | ChatGPT | Google-Liveprüfung und CI-Nachbesserung (#500–#502, #491) | AI korrigierte die eng erlaubten Broker-Abschlussrouten, den Staging-Jobstatus und die unsichere Prism-Entwicklungsabhängigkeit mit Regressionstests. Manuel führte die Staging-Änderung und erfolgreiche Google-Anmeldung aus und beauftragte die Review-PRs; Edge-Cases, vollständige Staging-Auslieferung, privilegierte MFA und Produktionsfreigabe bleiben offen. |
 
+| 24.12.2026 | ChatGPT | Staging-Rollenmapper und mobiler Betrieb (#504, #505) | AI reproduzierte den Fehler fehlender Mapper-Metadaten und bereitete den beschränkten Operations-Zugang mit Tests und ADR vor. Manuel beauftragte Review-PRs; Live-Installation, privilegierte Identität und Produktionsfreigabe bleiben getrennt. |
+
 Neue Einträge: eine Zeile pro Aufgabe oder Sitzung, höchstens zwei Sätze (AI-Beitrag, menschliche Entscheidung). Nicht übernommene Vorschläge halten wir mit Begründung fest. Personenbezogene Daten und Zugangsdaten gehören nicht in AI-Eingaben.
