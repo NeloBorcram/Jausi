@@ -6,6 +6,9 @@ import {
   starterCatalogMessages,
 } from "../../recipes/starterCatalog";
 
+import type { guidedRecipeControls } from "../../recipes/starterGuide";
+import StarterGuide from "./StarterGuide.vue";
+
 const { locale } = useI18n();
 const messages = computed(() => starterCatalogMessages(locale.value));
 const query = ref("");
@@ -24,6 +27,11 @@ const filtered = computed(
   () =>
     query.value !== "" || filter.value !== "all" || sort.value !== "curated",
 );
+function applyGuide(controls: ReturnType<typeof guidedRecipeControls>): void {
+  query.value = controls.query;
+  filter.value = controls.filter;
+  sort.value = controls.sort;
+}
 function reset(): void {
   query.value = "";
   filter.value = "all";
@@ -36,6 +44,7 @@ function reset(): void {
   <details class="starter-catalog surface">
     <summary>{{ messages.heading }}</summary>
     <p>{{ messages.intro }}</p>
+    <StarterGuide @apply="applyGuide" />
     <div class="starter-catalog__controls">
       <label class="starter-catalog__search" :for="`${controlsId}-query`">
         {{ messages.search }}

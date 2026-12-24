@@ -476,5 +476,16 @@
   "reset": "Reset selection",
   "empty": "No matching starter recipes",
   "results": "Matching starter recipes",
-  "dietHint": "Diet labels only describe the listed recipe ingredients. Check the product labels for processed ingredients."
+  "dietHint": "Diet labels only describe the listed recipe ingredients. Check the product labels for processed ingredients.",
+  "guide": {
+    "start": "Help me choose",
+    "intro": "Two optional questions to start a new recipe search. Nothing is saved to your profile.",
+    "dietQuestion": "Diet for this search",
+    "orderQuestion": "Order of suggestions",
+    "noPreference": "No preference",
+    "next": "Next",
+    "back": "Back",
+    "cancel": "Cancel",
+    "apply": "Show suggestions"
+  }
 }
