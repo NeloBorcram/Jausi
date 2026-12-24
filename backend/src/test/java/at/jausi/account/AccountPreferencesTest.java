@@ -64,7 +64,8 @@ class AccountPreferencesTest {
         String spoof =
                 """
                 {"diet":"FLEXIBLE","preferredCookingMinutes":null,"preferredServings":null,"accountId":%d}
-                """.formatted(id(owner));
+                """
+                        .formatted(id(owner));
         assertThat(other.client().put(PATH, spoof).status()).isEqualTo(400);
         assertThat(owner.client().get(PATH).json().path("diet").asString()).isEqualTo("VEGAN");
         assertEmpty(other.client().get(PATH));
@@ -107,7 +108,9 @@ class AccountPreferencesTest {
         long id = id(account);
         assertThat(account.client().put(PATH, VEGAN).status()).isEqualTo(200);
         assertThat(
-                        account.client().delete("/api/account", Map.of("password", account.password())).status())
+                        account.client()
+                                .delete("/api/account", Map.of("password", account.password()))
+                                .status())
                 .isEqualTo(204);
         assertThat(preferences.findById(id)).isEmpty();
     }

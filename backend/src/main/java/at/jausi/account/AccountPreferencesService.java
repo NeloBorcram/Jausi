@@ -17,7 +17,8 @@ class AccountPreferencesService {
 
     @Transactional(readOnly = true)
     AccountPreferencesController.Preferences read(long id) {
-        return preferences.findById(id)
+        return preferences
+                .findById(id)
                 .map(AccountPreferencesService::toResponse)
                 .orElseGet(() -> AccountPreferencesController.Preferences.empty(true));
     }

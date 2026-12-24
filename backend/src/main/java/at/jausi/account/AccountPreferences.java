@@ -24,7 +24,10 @@ class AccountPreferences {
     protected AccountPreferences() {}
 
     AccountPreferences(
-            long accountId, String diet, Integer preferredCookingMinutes, Integer preferredServings) {
+            long accountId,
+            String diet,
+            Integer preferredCookingMinutes,
+            Integer preferredServings) {
         this.accountId = accountId;
         this.diet = diet;
         this.preferredCookingMinutes = preferredCookingMinutes;

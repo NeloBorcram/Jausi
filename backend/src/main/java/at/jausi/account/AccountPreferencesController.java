@@ -58,11 +58,12 @@ class AccountPreferencesController {
             }
             diet = value.asString();
         }
-        return noStore(preferences.replace(
-                id,
-                diet,
-                bounded(body.get("preferredCookingMinutes"), "preferredCookingMinutes", 240),
-                bounded(body.get("preferredServings"), "preferredServings", 12)));
+        return noStore(
+                preferences.replace(
+                        id,
+                        diet,
+                        bounded(body.get("preferredCookingMinutes"), "preferredCookingMinutes", 240),
+                        bounded(body.get("preferredServings"), "preferredServings", 12)));
     }
 
     private static Integer bounded(JsonNode node, String field, int maximum) {
@@ -81,7 +82,10 @@ class AccountPreferencesController {
     }
 
     record Preferences(
-            boolean enabled, String diet, Integer preferredCookingMinutes, Integer preferredServings) {
+            boolean enabled,
+            String diet,
+            Integer preferredCookingMinutes,
+            Integer preferredServings) {
         static Preferences empty(boolean enabled) {
             return new Preferences(enabled, null, null, null);
         }
