@@ -1,14 +1,14 @@
 ---
-status: "vorgeschlagen"
+status: "angenommen"
 datum: "2026-12-24"
-entscheidende: []
+entscheidende: ["Manuel"]
 einbezogen: []
 informiert: []
 ---
 
 # ADR-0019: Freiwillige Profilvorlieben
 
-**Kurzfassung:** Optionale Kochvorlieben soll später den Einstieg und Rezeptvorschläge vereinfachen. Die Vorbereitung bleibt deaktiviert. Allergie- und Gesundheitsdaten werden nicht erfasst.
+**Kurzfassung:** Optionale Kochvorlieben sollen den Einstieg und Rezeptvorschläge vereinfachen. Nur geschütztes Staging ist freigegeben; standardmäßig bleibt die Funktion aus. Allergie- und Gesundheitsdaten werden nicht erfasst.
 
 ## Kontext und Fragestellung
 
@@ -31,7 +31,7 @@ Nach dem MVP wünschen wir persönliche Vorlieben. Bestehende Konten und die Reg
 
 ## Entscheidung und Begründung
 
-Vorgeschlagen wird die eigene Tabelle mit einem optionalen Datensatz je Konto. Eine neue Funktion ist standardmäßig ausgeschaltet. Erst nach fachlicher und datenschutzrechtlicher Freigabe (T25) kann eine Umgebung sie aktivieren.
+Eine eigene Tabelle enthält einen optionalen Datensatz je Konto. Standardmäßig bleibt die Funktion aus. T25 erlaubt nur nichtmedizinische Vorlieben im geschützten Staging; die Produktivfreigabe bleibt separat. Keine Allergie- oder Gesundheitsdaten.
 
 Fest definierte Vorlieben: flexible, vegetarische oder vegane Küche, gewünschte Zubereitungszeit, übliche Portionsanzahl, Kocherfahrung, bevorzugter Kochaufwand, bevorzugte Küche, Budgetkategorie, Haushaltsgröße sowie optionale Auswahllisten zu Küchengeräten, Rezeptkategorien und geschmacklich nicht gemochten Zutaten. Es werden ausschließlich feste Auswahlcodes ohne Freitext, Begründung oder Gesundheitsbezug gespeichert. Keine Angaben sind Pflicht. Das Speichern aller Werte als leer entfernt den Datensatz. Ältere Clients dürfen neue Felder beim Speichern weglassen; diese werden dadurch nicht überschrieben. Leere Listen und explizites null setzen die betreffende Vorliebe zurück. Die Löschung des Kontos entfernt ihn ebenfalls.
 
@@ -41,7 +41,7 @@ Allergien und Unverträglichkeiten können Gesundheitsdaten offenbaren. Vor eine
 
 - Vorlieben ändern weder Kontoberechtigungen noch das bestehende Matching.
 - Ein optionaler Einrichtungsdialog kann später dieselben Felder verwenden.
-- Datenschutzhinweise und tatsächliche Verarbeitung vor Freigabe prüfen.
+- Datenschutzhinweise, Aufbewahrung und tatsächliche Verarbeitung vor einer Produktivfreigabe prüfen (T25b).
 
 ## Bestätigung
 

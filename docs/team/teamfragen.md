@@ -13,9 +13,8 @@ Alle Fragen, die das Team gemeinsam entscheiden muss, stehen nur hier; die ander
 | T22 | Löschauftrag für verknüpfte Konten mit frischer OIDC-Bestätigung statt lokalem Passwort freigeben, Aufbewahrung und Wiederherstellung festlegen ([ADR-0015](../adr/0015-verknuepftes-konto-loeschen.md))? | Manuel und Team | Vor Produktivumschaltung |
 | T23 | Auftrags-/Audit-Aufbewahrung und Aktivierung freigeben ([ADR-0017](../adr/0017-private-verwaltungsaktionen.md))? | Manuel und Team | Vor Aktivierung der Verwaltungsaktionen |
 | T24 | Stabile Kontozuordnung bei Adresswechsel und zusätzliche Anmeldemethoden ([ADR-0018](../adr/0018-stabile-kontozuordnung.md)) freigeben? | Manuel und Team | Vor Adresswechsel und produktiver Verknüpfung |
-| T25 | Freiwillige Profilvorlieben, Umfang, Aufbewahrung und Datenschutzhinweise gemäß [ADR-0019](../adr/0019-freiwillige-profilvorlieben.md) freigeben? | Manuel und Team | Vor Aktivierung |
+| T25b | Produktivfreigabe, Aufbewahrung und Datenschutzhinweise zu Profilvorlieben ([ADR-0019](../adr/0019-freiwillige-profilvorlieben.md)) festlegen? | Manuel und Team | Vor Produktivaktivierung |
 | T28 | Separate Redaktionsrolle und redaktionelle Rezept- und Zutatenpflege ([ADR-0022](../adr/0022-redaktionelle-kataloge.md)) einschließlich Staging-Umsetzung freigeben? | Manuel und Team | Vor Implementierung der Rolle |
-| T29 | Stufen BASIC, BETA und FULL, geschützte Staging-Freigabe und persönliche Schalter ([ADR-0023](../adr/0023-funktionsfreigabe.md)) freigeben? | Manuel und Team | Vor Laufzeitverdrahtung |
 
 Neue Fragen mit der nächsten freien Nummer eintragen.
 
@@ -43,3 +42,5 @@ Neue Fragen mit der nächsten freien Nummer eintragen.
 | T16 | Roger fiel auf, dass der Code deutsche Bezeichner enthält, obwohl das nie beschlossen war. Code und Kommentare sind englisch, die Doku bleibt deutsch, die Oberfläche ist über Sprachdateien für weitere Sprachen vorbereitet ([ADR-0006](../adr/0006-sprache-im-code-und-mehrsprachigkeit.md)). | Roger, 02.12.2026 |
 | T17 | Das Team bestätigt, dass die Login-Sperre zum MVP gehört, ohne Einspruch ([ADR-0007](../adr/0007-login-sperre.md)). | Manuela, 13.12.2026 |
 | T23a | Rollenmatrix und private Verwaltungs-Dienstclients nach [ADR-0017](../adr/0017-private-verwaltungsaktionen.md) für Staging-Implementierung freigegeben. Keine Aktivierung oder Produktionsfreigabe. | Manuel (Teamentscheidung bestätigt), 24.12.2026 |
+| T25 | Nichtmedizinische Profilvorlieben ([ADR-0019](../adr/0019-freiwillige-profilvorlieben.md)) nur für geschütztes Staging freigegeben. Keine Gesundheitsdaten oder Produktivaktivierung. | Manuel (Teamentscheidung bestätigt), 24.12.2026 |
+| T29 | Freigabestufen und persönliche Schalter nach [ADR-0023](../adr/0023-funktionsfreigabe.md) für die geschützte Staging-Umsetzung freigegeben. Keine Privilegienänderung oder Produktivaktivierung. | Manuel (Teamentscheidung bestätigt), 24.12.2026 |

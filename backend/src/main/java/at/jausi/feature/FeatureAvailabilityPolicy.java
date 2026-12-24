@@ -99,8 +99,7 @@ final class FeatureAvailabilityPolicy {
             return Optional.empty();
         }
         Tier defaultTier;
-        if (deployment.environment() == Environment.PRODUCTION
-                && !deployment.protectedStaging()) {
+        if (deployment.environment() == Environment.PRODUCTION && !deployment.protectedStaging()) {
             defaultTier = Tier.BASIC;
         } else if (deployment.environment() == Environment.STAGING
                 && deployment.protectedStaging()
@@ -145,8 +144,7 @@ final class FeatureAvailabilityPolicy {
             Map<String, Preconditions> prerequisites,
             Map<String, Boolean> preferences) {
         Map<String, Hint> result = new LinkedHashMap<>();
-        registry.keySet()
-                .stream()
+        registry.keySet().stream()
                 .sorted()
                 .forEach(feature -> {
                     Hint hint =
@@ -172,7 +170,8 @@ final class FeatureAvailabilityPolicy {
                                     || (!entry.getValue().serverEnabled()
                                             && entry.getValue().visibility()
                                                     == Visibility.VISIBLE_TOGGLEABLE)
-                                    || entry.getValue().environments()
+                                    || entry.getValue()
+                                            .environments()
                                             .contains(Environment.UNKNOWN))) {
                 return Map.of();
             }

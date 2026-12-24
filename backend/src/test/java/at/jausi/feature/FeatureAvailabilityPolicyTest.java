@@ -52,8 +52,7 @@ class FeatureAvailabilityPolicyTest {
                                 session(tier, false),
                                 ALLOWED,
                                 true);
-                assertThat(hint.visibility() != HIDDEN)
-                        .isEqualTo(tier.compareTo(minimum) >= 0);
+                assertThat(hint.visibility() != HIDDEN).isEqualTo(tier.compareTo(minimum) >= 0);
             }
         }
         // A claimed preference never grants a higher tier.
@@ -91,9 +90,8 @@ class FeatureAvailabilityPolicyTest {
             assertThat(policy.evaluate("full", current, new Preconditions(true, true, false), true))
                     .isEqualTo(new Hint(HIDDEN, false));
         }
-        assertThat(policy.effectiveTier(
-                        new SessionAccess(1, Set.of(AppRole.USER, AppRole.MODERATOR), null, false)))
-                .contains(BASIC);
+        var moderator = new SessionAccess(1, Set.of(AppRole.USER, AppRole.MODERATOR), null, false);
+        assertThat(policy.effectiveTier(moderator)).contains(BASIC);
         assertThat(policy.effectiveTier(new SessionAccess(1, Set.of(AppRole.DEV), FULL, false)))
                 .isEmpty();
         assertThat(policy.effectiveTier(new SessionAccess(1, null, FULL, false))).isEmpty();
@@ -102,16 +100,18 @@ class FeatureAvailabilityPolicyTest {
     @Test
     void invalidConfigurationAndGlobalKillSwitchOverrideEveryTier() {
         var production = List.of("PRODUCTION", "STAGING");
-        for (String environment : Arrays.asList(null, "", "staging", "https://app-staging.jausi.at",
-                "UNKNOWN", "PRODUCTION ")) {
+        var malformedEnvironments = Arrays.asList(null, "", "staging", "UNKNOWN", "PRODUCTION ");
+        for (String environment : malformedEnvironments) {
             assertThat(policy(environment, "true", "false").effectiveTier(session(FULL, true)))
                     .isEmpty();
         }
+        var hostname = policy("https://app-staging.jausi.at", "true", "false");
+        assertThat(hostname.effectiveTier(session(FULL, true))).isEmpty();
         for (String environment : production) {
             String protectedStaging = "STAGING".equals(environment) ? "true" : "false";
             for (String kill : Arrays.asList(null, "", "TRUE", " true", "true")) {
-                assertThat(policy(environment, protectedStaging, kill)
-                                .evaluate("basic", session(FULL, true), ALLOWED, true))
+                var killed = policy(environment, protectedStaging, kill);
+                assertThat(killed.evaluate("basic", session(FULL, true), ALLOWED, true))
                         .isEqualTo(new Hint(HIDDEN, false));
             }
         }
@@ -145,7 +145,8 @@ class FeatureAvailabilityPolicyTest {
                 .isEqualTo(new Hint(VISIBLE_LOCKED, true));
         assertThat(policy.evaluate("locked-off", session, ALLOWED, true))
                 .isEqualTo(new Hint(VISIBLE_LOCKED, false));
-        assertThat(policy.evaluate("locked-off", session, new Preconditions(false, true, true), true))
+        var denied = new Preconditions(false, true, true);
+        assertThat(policy.evaluate("locked-off", session, denied, true))
                 .isEqualTo(new Hint(HIDDEN, false));
         assertThat(policy.evaluate("beta", session, ALLOWED, null))
                 .isEqualTo(new Hint(VISIBLE_TOGGLEABLE, true));
@@ -162,8 +163,8 @@ class FeatureAvailabilityPolicyTest {
                         "full", ALLOWED,
                         "hidden", ALLOWED,
                         "locked-off", ALLOWED);
-        assertThat(policy.visibleHints(
-                        session, prerequisites, Map.of("beta", false, "full", true, "unknown", true)))
+        var preferences = Map.of("beta", false, "full", true, "unknown", true);
+        assertThat(policy.visibleHints(session, prerequisites, preferences))
                 .containsExactly(
                         Map.entry("basic", new Hint(VISIBLE_LOCKED, true)),
                         Map.entry("beta", new Hint(VISIBLE_TOGGLEABLE, false)),
@@ -175,12 +176,11 @@ class FeatureAvailabilityPolicyTest {
 
     @Test
     void malformedRegistryDisablesEveryEntry() {
+        var rule = new Rule(BASIC, BOTH, Visibility.VISIBLE_LOCKED, true);
         var invalid =
                 new FeatureAvailabilityPolicy(
                         Deployment.parse("PRODUCTION", "false", "false"),
-                        Map.of(
-                                "basic", REGISTRY.get("basic"),
-                                "invalid key", new Rule(BASIC, BOTH, Visibility.VISIBLE_LOCKED, true)));
+                        Map.of("basic", REGISTRY.get("basic"), "invalid key", rule));
         assertThat(invalid.evaluate("basic", session(FULL, false), ALLOWED, true))
                 .isEqualTo(new Hint(HIDDEN, false));
     }

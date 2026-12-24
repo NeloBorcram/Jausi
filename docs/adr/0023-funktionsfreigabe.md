@@ -1,18 +1,18 @@
 ---
-status: "vorgeschlagen"
+status: "angenommen"
 datum: "2026-12-24"
-entscheidende: []
+entscheidende: ["Manuel"]
 einbezogen: ["Manuel"]
 informiert: []
 ---
 
 # ADR-0023: Stufen der Funktionsfreigabe
 
-Vorgeschlagen sind serverseitige Freigabestufen BASIC, BETA und FULL. Sie steuern Sichtbarkeit und persönliche Schalter, niemals Zugriffsrechte. Die Einführung und Freigabe erfordern die Teamentscheidung T29.
+Serverseitige Freigabestufen BASIC, BETA und FULL steuern Sichtbarkeit und persönliche Schalter, niemals Zugriffsrechte. Die kontrollierte Umsetzung gilt für geschütztes Staging; keine Produktivaktivierung.
 
 ## Kontext und Fragestellung
 
-Stabile Funktionen sollen für alle angemeldeten Konten verfügbar sein. Neue Funktionen benötigen kontrollierte Erprobung ohne Abstriche bei FR-16 und NFR-06. Die vorhandene Vorschau-Auswertung und [Staging-Freigabe](0010-staging-promotion.md) bleiben bis zur Einführung unverändert.
+Stabile Funktionen sollen für alle angemeldeten Konten verfügbar sein. Neue Funktionen benötigen kontrollierte Erprobung ohne Abstriche bei FR-16 und NFR-06. Die vorhandene Vorschau-Auswertung und [Staging-Freigabe](0010-staging-promotion.md) bleiben bis zur kontrollierten Einführung unverändert.
 
 ## Entscheidungskriterien
 
@@ -28,7 +28,7 @@ Stabile Funktionen sollen für alle angemeldeten Konten verfügbar sein. Neue Fu
 | Freigabestufen getrennt von Zugriffsrollen | Verständliche Auswahl, gezielte Erprobung | Zusätzliche serverseitige Auswertung und Testmatrix |
 | Berechtigungsrollen direkt für Funktionen | Bestehende Rollen nutzbar | Vermischt Oberflächenfreigabe und sicherheitskritische Rechte |
 
-## Empfehlung
+## Entscheidung und Begründung
 
 | Stufe | Bedeutung |
 | --- | --- |
@@ -51,7 +51,7 @@ Registrierte Funktionen besitzen Mindeststufe, Umgebungsfreigabe und Darstellung
 ## Folgen
 
 - Keine automatische Rechtevergabe, API-Freigabe, Datenverarbeitung oder Änderung des MVP-Umfangs. Jede Fachoperation prüft ihre Zugriffsrechte weiter selbst.
-- Freigabestufen und persönliche Schalter benötigen nach T29 einen getrennten Daten- und API-Vertrag. Entscheidungen und Änderungen müssen nachvollziehbar sein.
+- Freigabestufen und persönliche Schalter benötigen einen getrennten Daten- und API-Vertrag. Entscheidungen und Änderungen müssen nachvollziehbar sein.
 - Der Server bewertet die aktuelle Sitzung bei jedem Abruf. Fehlende, veraltete oder ungültige Daten führen zu keiner Vorschau. Die Oberfläche speichert keine privilegierte Freigabe offline.
 
 ## Bestätigung
@@ -60,4 +60,4 @@ Geplant: Testmatrix aus Stufen, wirksamen Rollen, Umgebungen und Darstellungsreg
 
 ## Erneute Prüfung und Referenzen
 
-Bei Änderungen an Rollengrenzen, Freigabe- oder Datenschutzanforderungen erneut prüfen. Ergänzt ADR-0010 und ADR-0013; der bestehende Feature-Schalter bleibt bis zur Teamentscheidung unverändert.
+Bei Änderungen an Rollengrenzen, Freigabe- oder Datenschutzanforderungen erneut prüfen. Ergänzt ADR-0010 und ADR-0013; der bestehende Feature-Schalter bleibt bis zur kontrollierten Laufzeitverdrahtung unverändert.
