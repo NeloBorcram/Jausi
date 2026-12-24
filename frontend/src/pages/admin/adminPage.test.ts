@@ -147,6 +147,44 @@ describe("administration page", () => {
     expect(request).not.toHaveBeenCalled();
   });
 
+  it("shows deduplicated permission response roles and read-only areas without additional requests", async () => {
+    await permissions({ ...OWNER, roles: ["USER", "OWNER", "OWNER"] });
+    const html = await render();
+    const summary = html.match(
+      /<section[^>]*aria-labelledby="admin-access-title"[^>]*>[\s\S]*?<\/section>/,
+    )?.[0];
+    expect(summary).toContain("Your administration access");
+    expect(summary).toContain("Roles from the last permission check");
+    expect(summary?.match(/>Owner<\/li>/g)).toHaveLength(1);
+    expect(summary).toContain("User directory (read-only)");
+    expect(summary).toContain("Audit log (read-only)");
+    expect(summary).toContain(
+      "Account and role changes are not available here yet.",
+    );
+    expect(summary).not.toContain("<button");
+    expect(request).not.toHaveBeenCalled();
+  });
+
+  it("shows only the moderator's permitted areas and localizes the summary", async () => {
+    await permissions(MODERATOR);
+    i18n.global.locale.value = "de";
+    const html = await render();
+    expect(html).toContain("Dein Verwaltungszugriff");
+    expect(html).toContain("Audit-Protokoll (nur lesen)");
+    expect(html).not.toContain("Benutzerübersicht (nur lesen)");
+    expect(request).not.toHaveBeenCalled();
+  });
+
+  it("hides the summary after loss of connectivity or invalid permissions", async () => {
+    await permissions(OWNER);
+    expect(await render()).toContain('id="admin-access-title"');
+    isOffline.value = true;
+    expect(await render()).not.toContain('id="admin-access-title"');
+    isOffline.value = false;
+    await permissions({ ...OWNER, roles: ["USER", "UNKNOWN", "OWNER"] });
+    expect(await render()).not.toContain('id="admin-access-title"');
+  });
+
   it("offers a labelled read-only search only to the explicitly authorized role", async () => {
     await permissions(OWNER);
     const html = await render();

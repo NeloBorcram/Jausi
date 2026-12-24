@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import { computed, onUnmounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
-import { useAdminAccess } from "../../account/useAdminAccess";
+import {
+  canOpenAdminConsole,
+  useAdminAccess,
+} from "../../account/useAdminAccess";
 import { createAdminAudit } from "../../account/useAdminAudit";
 import {
   createAdminUserDirectory,
@@ -57,6 +60,21 @@ const {
 );
 const userQuery = ref("");
 const userRoles = ["USER", "OWNER", "ADMIN", "MODERATOR", "DEV"] as const;
+// Display only the verified permission response, never the token or profile claims.
+const ownRoles = computed(() => {
+  const grant = permissions.value;
+  if (
+    !allowed.value ||
+    isOffline.value ||
+    session.state.value !== "signedIn" ||
+    !session.email.value ||
+    !canOpenAdminConsole(grant)
+  ) {
+    return [];
+  }
+  const verified = new Set((grant as { roles: string[] }).roles);
+  return userRoles.filter((role) => verified.has(role));
+});
 const auditActions = [
   "ROLE_CHANGE",
   "ACCOUNT_SUSPEND",
@@ -110,6 +128,27 @@ function eventTime(value: string): string {
         {{ t("nav.backAccountLabel") }}
       </RouterLink>
     </header>
+    <section
+      v-if="ownRoles.length"
+      class="admin-access-summary"
+      aria-labelledby="admin-access-title"
+    >
+      <h2 id="admin-access-title">{{ t("pages.admin.access.title") }}</h2>
+      <ul class="admin-role-list" :aria-label="t('pages.admin.access.roles')">
+        <li v-for="role in ownRoles" :key="role">
+          {{ t(`pages.admin.users.roleNames.${role}`) }}
+        </li>
+      </ul>
+      <ul
+        v-if="usersAllowed || auditAllowed"
+        class="admin-access-list"
+        :aria-label="t('pages.admin.access.readOnly')"
+      >
+        <li v-if="usersAllowed">{{ t("pages.admin.access.users") }}</li>
+        <li v-if="auditAllowed">{{ t("pages.admin.access.audit") }}</li>
+      </ul>
+      <p>{{ t("pages.admin.access.hint") }}</p>
+    </section>
     <nav
       v-if="usersAllowed && auditAllowed"
       class="admin-nav"
@@ -523,6 +562,49 @@ function eventTime(value: string): string {
 .admin-back svg,
 .admin-nav svg {
   flex: none;
+}
+
+.admin-access-summary {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: clamp(0.75rem, 3vw, 1.25rem);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card, 12px);
+}
+
+.admin-access-summary h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.admin-role-list,
+.admin-access-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.admin-role-list li {
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  font-weight: 600;
+}
+
+.admin-access-list li,
+.admin-access-summary p {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.admin-access-summary p {
+  margin: 0;
 }
 
 .admin-nav {
