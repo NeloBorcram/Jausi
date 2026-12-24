@@ -32,6 +32,9 @@ const {
 const {
   allowed: usersAllowed,
   rows: users,
+  visibleRows: visibleUsers,
+  statusFilter: userStatusFilter,
+  roleFilter: userRoleFilter,
   status: usersStatus,
   loading: usersLoading,
   truncated: usersTruncated,
@@ -45,6 +48,7 @@ const {
   isOffline,
 );
 const userQuery = ref("");
+const userRoles = ["USER", "OWNER", "ADMIN", "MODERATOR", "DEV"] as const;
 const auditActions = [
   "ROLE_CHANGE",
   "ACCOUNT_SUSPEND",
@@ -172,6 +176,39 @@ function eventTime(value: string): string {
             {{ t("pages.admin.users.queryHint") }}
           </p>
         </form>
+        <div
+          v-if="usersStatus === 'ready' && users.length"
+          class="user-filter-group"
+        >
+          <p class="users-hint">{{ t("pages.admin.users.filterHint") }}</p>
+          <div class="audit-filters">
+            <div>
+              <label for="user-status">{{
+                t("pages.admin.users.status")
+              }}</label>
+              <select id="user-status" v-model="userStatusFilter">
+                <option value="">
+                  {{ t("pages.admin.users.allStatuses") }}
+                </option>
+                <option value="enabled">
+                  {{ t("pages.admin.users.enabled") }}
+                </option>
+                <option value="disabled">
+                  {{ t("pages.admin.users.disabled") }}
+                </option>
+              </select>
+            </div>
+            <div>
+              <label for="user-role">{{ t("pages.admin.users.roles") }}</label>
+              <select id="user-role" v-model="userRoleFilter">
+                <option value="">{{ t("pages.admin.users.allRoles") }}</option>
+                <option v-for="role in userRoles" :key="role" :value="role">
+                  {{ t(`pages.admin.users.roleNames.${role}`) }}
+                </option>
+              </select>
+            </div>
+          </div>
+        </div>
         <div role="status" class="admin-status">
           <p v-if="usersStatus === 'loading'">
             {{ t("pages.admin.users.loading") }}
@@ -181,6 +218,21 @@ function eventTime(value: string): string {
           </p>
           <p v-else-if="usersStatus === 'ready' && !users.length">
             {{ t("pages.admin.users.empty") }}
+          </p>
+          <p v-else-if="usersStatus === 'ready' && !visibleUsers.length">
+            {{ t("pages.admin.users.noFilterMatches") }}
+          </p>
+          <p
+            v-else-if="
+              usersStatus === 'ready' && (userStatusFilter || userRoleFilter)
+            "
+          >
+            {{
+              t("pages.admin.users.filteredCount", {
+                count: visibleUsers.length,
+                total: users.length,
+              })
+            }}
           </p>
           <p v-else-if="usersStatus === 'ready'">
             {{
@@ -195,9 +247,9 @@ function eventTime(value: string): string {
             {{ t("pages.admin.users.truncated") }}
           </p>
         </div>
-        <ul v-if="users.length" class="user-results">
+        <ul v-if="visibleUsers.length" class="user-results">
           <li
-            v-for="user in users"
+            v-for="user in visibleUsers"
             :key="user.accountId"
             :data-enabled="user.enabled"
           >
@@ -549,6 +601,7 @@ function eventTime(value: string): string {
 }
 
 .users-search-controls,
+.user-filter-group,
 .audit-filters {
   display: grid;
   gap: var(--space-2);

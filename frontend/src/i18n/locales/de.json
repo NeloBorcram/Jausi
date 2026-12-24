@@ -80,6 +80,11 @@
       "title": "Verwaltung",
       "noActions": "Für dieses Konto sind noch keine Verwaltungsaktionen verfügbar.",
       "users": {
+        "filterHint": "Nur die geladenen Konten filtern.",
+        "allStatuses": "Alle Status",
+        "allRoles": "Alle Rollen",
+        "noFilterMatches": "Kein geladenes Konto entspricht diesen Filtern.",
+        "filteredCount": "{count} von {total} geladenen Konten angezeigt.",
         "resultCount": "{count} passendes Konto | {count} passende Konten",
         "title": "Benutzer",
         "hint": "Konten suchen und ihren aktuellen Status und ihre Rollen einsehen. Diese Ansicht ist schreibgeschützt.",
