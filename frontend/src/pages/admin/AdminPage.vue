@@ -367,7 +367,7 @@ function eventTime(value: string): string {
   flex: 0 0 48px;
   height: 48px;
   color: var(--violet-dark);
-  background: #eee5f6;
+  background: #efe7f6;
   border-radius: 12px;
 }
 
@@ -379,7 +379,7 @@ function eventTime(value: string): string {
 }
 
 .section-heading h2 {
-  font-size: 1.3rem;
+  font-size: 1.25rem;
   scroll-margin-top: calc(var(--header-height) + var(--space-3));
 }
 
@@ -406,7 +406,7 @@ function eventTime(value: string): string {
 
 .admin-back:hover,
 .admin-nav a:hover {
-  background: #eee5f6;
+  background: #efe7f6;
 }
 
 .admin-back svg,
@@ -435,7 +435,7 @@ function eventTime(value: string): string {
   border: 1px solid var(--border);
   border-radius: var(--radius-card, 12px);
   background: var(--surface);
-  box-shadow: 0 3px 12px #30213d0b;
+  box-shadow: 0 3px 12px rgb(48 33 61 / 5%);
 }
 
 .admin-card p {
@@ -515,7 +515,7 @@ function eventTime(value: string): string {
   justify-self: start;
   padding: var(--space-1) var(--space-2);
   border-radius: var(--radius);
-  background: #eee5f6;
+  background: #efe7f6;
   color: var(--violet-dark);
 }
 
