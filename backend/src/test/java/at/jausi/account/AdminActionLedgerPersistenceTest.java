@@ -303,8 +303,8 @@ class AdminActionLedgerPersistenceTest {
             UUID op, long actor, long target, String action, String role, String digest) {
         jdbc.update(
                 "insert into"
-                    + " admin_action_intent(operation_id,actor_account_id,target_account_id,action,target_role,target_binding_digest)"
-                    + " values(?,?,?,?,?,?)",
+                        + " admin_action_intent(operation_id,actor_account_id,target_account_id,action,target_role,target_binding_digest)"
+                        + " values(?,?,?,?,?,?)",
                 op,
                 actor,
                 target,
