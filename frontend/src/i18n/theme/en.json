@@ -1,0 +1,10 @@
+{
+  "title": "Appearance",
+  "description": "Choose a design for this browser. The original Jausi design remains the default.",
+  "label": "Theme",
+  "classic": "Jausi Original",
+  "elegant": "Elegant – sage & cream",
+  "light": "Light – minimal",
+  "dark": "Dark – night",
+  "contrast": "High contrast"
+}

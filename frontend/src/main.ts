@@ -16,6 +16,10 @@ import { isChunkLoadError, reloadForStaleChunk } from "./staleChunk";
 import { registerUpdatePrompt } from "./pwa/updatePrompt";
 import { registerSW } from "virtual:pwa-register";
 import "./style.css";
+import "./theme/themes.css";
+import { initializeTheme } from "./theme/preferences";
+
+initializeTheme();
 
 const router = createAppRouter(undefined, () => initialSession);
 const session = useSession();
