@@ -77,7 +77,7 @@ Separaten OAuth-Webclient mit Redirect `https://auth-staging.jausi.at/realms/jau
 sudo python3 infra/identity/configure-staging-google.py
 ```
 
-Vor Produktionsfreigabe beide privaten Admin-CLI-Kontexte anmelden und `sudo python3 infra/identity/google_readiness.py` ausführen. Google-Konsole und echte Staging-Flows gemäß Checkliste prüfen; erst dann gesonderte Freigabe. CLI-Kontexte anschließend löschen.
+Admin-Tunnel schließen: `sudo python3 infra/identity/update-broker-proxy.py staging` (bzw. `production-prepared`, ohne Veröffentlichung). CLI anmelden, `sudo python3 infra/identity/google_readiness.py` ausführen, Staging-Login prüfen, CLI löschen.
 
 ## Wartung
 
