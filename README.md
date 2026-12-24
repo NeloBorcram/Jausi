@@ -9,7 +9,7 @@
 </p>
 
 > [!TIP]
-> **Jausi ist live:** Webseite [jausi.at](https://jausi.at), App [app.jausi.at](https://app.jausi.at) (Konto anlegen, bitte nur Testdaten).
+> **Jausi ausprobieren:** [Webseite](https://jausi.at) · [App](https://app.jausi.at) · [Staging](https://app-staging.jausi.at) (geschützt). Bitte nur Testdaten verwenden.
 
 > [!NOTE]
 > **Auf einen Blick**
@@ -20,7 +20,7 @@
 
 ## Problem
 
-Menschen, die unkompliziert kochen möchten, allen voran Studierende, verlieren den Überblick über ihre Lebensmittel. Jausi beantwortet die Frage **„Was kann ich heute mit meinem Vorrat kochen?“** und hilft, Zutaten zu nutzen und Einkäufe zu vermeiden.
+Jausi beantwortet **„Was kann ich heute mit meinem Vorrat kochen?“** und hilft, Lebensmittel zu nutzen und Einkäufe zu vermeiden.
 
 **Warum das relevant ist:**
 
@@ -32,7 +32,7 @@ Zu Studierenden fehlt eine Erhebung.
 
 ## Zielgruppe
 
-Nutzer wollen wissen: **Was habe ich da? Was kann ich damit kochen? Was muss ich nachkaufen?** Drei fiktive [Personas](docs/personas.md):
+Drei fiktive [Personas](docs/personas.md):
 
 | Persona | Motivation |
 | --- | --- |
@@ -54,11 +54,11 @@ flowchart LR
     M --> F["🛒 Fehlende Zutaten<br/>je Rezept"]
 ```
 
-Zutaten kommen aus einem vom Team gepflegten Katalog; eigene Zutaten folgen später. Das Matching prüft nur, **ob** eine Zutat vorhanden ist, nicht die Menge.
+Der Zutatenkatalog wird vom Team gepflegt. Das Matching prüft nur das Vorhandensein, nicht die Menge.
 
 ## Funktionsumfang (MVP)
 
-Der MVP umfasst Konto, Vorrat, Rezeptarchiv und Matching mit fehlenden Zutaten. Er läuft im Smartphone-Browser, ist offline lesbar und speichert DSGVO-konform in der EU. Mengenvergleich, eigene Zutaten, Einkaufsliste und eigene App kommen später; keine AI-Funktion in der App. Details: [MVP-Scope](docs/mvp.md).
+Der MVP umfasst Konto, Vorrat, Rezeptarchiv und Matching mit fehlenden Zutaten. Er läuft im Smartphone-Browser, ist offline lesbar und speichert Daten in der EU. Die Abnahme für echte Nutzerdaten steht noch aus. Mengenvergleich, eigene Zutaten, Einkaufsliste und eigene App kommen später; keine AI-Funktion in der App. Details: [MVP-Scope](docs/mvp.md).
 
 ## Wegweiser
 
@@ -73,7 +73,7 @@ Der MVP umfasst Konto, Vorrat, Rezeptarchiv und Matching mit fehlenden Zutaten. 
 | Phase 2: Architekturentscheidungen | [adr/](docs/adr/README.md) |
 | Phase 2: Datenmodell | [datenmodell.md](docs/datenmodell.md) |
 | Phase 2: API-Design | [api.md](docs/api.md), [openapi.yaml](api/openapi.yaml) |
-| Phase 3: Implementierung, Einrichtung, Azure | [implementation.md](docs/implementation.md) |
+| Phase 3: Implementierung und Einrichtung | [implementation.md](docs/implementation.md) |
 | Phase 4: Tests, Review | [testing.md](docs/testing.md), [ai-code-review.md](docs/ai-code-review.md) |
 | Phase 5: Evaluation und Reflexion | [evaluation.md](docs/evaluation.md) |
 
@@ -83,11 +83,9 @@ Ergänzend: [Personas](docs/personas.md), [Branding](docs/branding.md), [Datensc
 
 Manuela, Alex, Manuel und Roger.
 
-In der Projektdokumentation verwenden wir ausschließlich Vornamen.
-
 ## Mit Docker starten
 
-Nötig ist nur Docker; der erste Start dauert.
+Nötig ist Docker.
 
 ```bash
 docker compose up
@@ -136,3 +134,6 @@ java -jar backend/target/jausi-0.0.1-SNAPSHOT.jar
 ## Projektstand
 
 Phasen und Abgaben: [kursvorgaben.md](docs/team/kursvorgaben.md). Teamentscheidungen: [teamfragen.md](docs/team/teamfragen.md).
+
+- Auslieferung: [Staging und Release-Promotion](docs/team/staging-release.md).
+- Weiterentwicklung: [Identität und Zugriff](https://github.com/NeloBorcram/Jausi/issues/320), [Administration](https://github.com/NeloBorcram/Jausi/issues/368), [Beispielrezepte](https://github.com/NeloBorcram/Jausi/issues/293).

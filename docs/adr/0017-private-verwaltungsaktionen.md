@@ -45,6 +45,7 @@ Sperren und Rollenentzug müssen alle betroffenen Sitzungen widerrufen. Neue Rec
 - Der vorbereitete Mutationsadapter prüft die gebundene Zielidentität und den exakten Zielzustand nach der Änderung. Sperren und Rollenänderungen verlangen zusätzlich bestätigten Sitzungswiderruf. Mailbestätigungen ohne Zustellnachweis lassen den Auftrag offen.
 - Die vorbereitete lesende Zielprüfung bindet die Konto-ID an Issuer und Subject. Sie prüft verifizierte Kontaktdaten, Client-Rollen und Online- sowie Offline-Sitzungen. Die Bindung wird anschließend erneut gelesen. Die Staging-Adapter bleiben ohne Laufzeitverdrahtung. Die autorisierende Beobachtung begrenzt Akteursrollen auf frische Sitzungs- und IdP-Rechte. Ein anderer bestätigter aktiver Owner bleibt bei Owner-Entzug erhalten; eine Realm-weite Zählung entfällt.
 - Aufträge und Audit enthalten nur technische Kennungen, interne Konto-IDs, Aktion, Zeit und Ergebnis. Keine Mailtexte, Zugangsdaten, Tokens oder Fachinhalte.
+- Der interne Staging-Befehl bindet den Akteur an die Sitzung und erzeugt die Auftrags-ID serverseitig. Nur bestätigbare Zustandsänderungen gelangen zum Koordinator; Mail-Aufträge bleiben gesperrt.
 - API und Auftrags-/Auditschema folgen dem Design; Aufbewahrung und Aktivierung bleiben offen ([T23](../team/teamfragen.md#offen)); der Notfallzugang bleibt getrennt.
 
 ## Bestätigung
