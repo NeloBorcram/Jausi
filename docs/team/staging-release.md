@@ -48,7 +48,7 @@ Neue Migrationen benötigen Staging-Abnahme, geprüfte Rücksicherung und einen 
 
 ## Feature Flags und Ressourcen
 
-`app.env` bleibt je Umgebung auf dem VPS. Der vorbereitete Parser akzeptiert bekannte Flags: OFF, DEV, ALL, COHORT mit eindeutigen positiven Konto-IDs. Fehler und Kill-Switch sperren alle Flags. Laufzeitverdrahtung und Änderungs-Audit fehlen; Rechte bleiben unabhängig. Container nach Umgebungsänderungen kontrolliert neu erstellen:
+`app.env` bleibt privat je VPS-Umgebung. Beim Start gelten `jausi.features.kill-switch=true` und leere `jausi.features.rules` als Standard. Regeln wie `developer-preview=DEV` werden durch Semikolon getrennt (OFF, DEV, ALL, COHORT mit positiven IDs). Fehler sperren alle Flags. Aufrufer und Änderungs-Audit fehlen; Rechte bleiben unabhängig. Container kontrolliert neu erstellen:
 
 ```bash
 cd /opt/jausi-netcup
