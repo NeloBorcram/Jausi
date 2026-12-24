@@ -1,20 +1,88 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, ref, useId } from "vue";
 import { useI18n } from "vue-i18n";
 import {
-  starterCatalog,
+  selectStarterRecipes,
   starterCatalogMessages,
 } from "../../recipes/starterCatalog";
 
 const { locale } = useI18n();
 const messages = computed(() => starterCatalogMessages(locale.value));
-const recipes = computed(() => starterCatalog(locale.value));
+const query = ref("");
+const searchInput = ref<HTMLInputElement | null>(null);
+const filter = ref("all");
+const sort = ref("curated");
+const controlsId = useId();
+const recipes = computed(() =>
+  selectStarterRecipes(locale.value, {
+    query: query.value,
+    filter: filter.value,
+    sort: sort.value,
+  }),
+);
+const filtered = computed(
+  () =>
+    query.value !== "" || filter.value !== "all" || sort.value !== "curated",
+);
+function reset(): void {
+  query.value = "";
+  filter.value = "all";
+  sort.value = "curated";
+  searchInput.value?.focus();
+}
 </script>
 
 <template>
   <details class="starter-catalog surface">
     <summary>{{ messages.heading }}</summary>
     <p>{{ messages.intro }}</p>
+    <div class="starter-catalog__controls">
+      <label class="starter-catalog__search" :for="`${controlsId}-query`">
+        {{ messages.search }}
+        <input
+          :id="`${controlsId}-query`"
+          ref="searchInput"
+          v-model="query"
+          type="search"
+          maxlength="100"
+        />
+      </label>
+      <label :for="`${controlsId}-filter`">
+        {{ messages.filter }}
+        <select :id="`${controlsId}-filter`" v-model="filter">
+          <option value="all">{{ messages.all }}</option>
+          <option value="quick">{{ messages.quick }}</option>
+          <option value="few">{{ messages.few }}</option>
+          <option value="vegetarian">{{ messages.vegetarian }}</option>
+          <option value="vegan">{{ messages.vegan }}</option>
+        </select>
+      </label>
+      <label :for="`${controlsId}-sort`">
+        {{ messages.sort }}
+        <select :id="`${controlsId}-sort`" v-model="sort">
+          <option value="curated">{{ messages.curated }}</option>
+          <option value="time">{{ messages.time }}</option>
+          <option value="ingredients">{{ messages.ingredients }}</option>
+        </select>
+      </label>
+    </div>
+    <div class="starter-catalog__status">
+      <p role="status">
+        {{
+          recipes.length === 0
+            ? messages.empty
+            : `${recipes.length}: ${messages.results}`
+        }}
+      </p>
+      <button
+        v-if="filtered"
+        type="button"
+        class="btn-secondary"
+        @click="reset"
+      >
+        {{ messages.reset }}
+      </button>
+    </div>
     <div class="starter-catalog__grid">
       <article
         v-for="recipe in recipes"
@@ -28,6 +96,9 @@ const recipes = computed(() => starterCatalog(locale.value));
           {{ recipe.name }}
         </RouterLink>
         <p>{{ recipe.summary }}</p>
+        <p v-if="recipe.diet" class="starter-catalog__diet">
+          {{ messages[recipe.diet] }}
+        </p>
         <p class="starter-catalog__meta">
           {{ recipe.minutes }} {{ messages.minutes }} {{ " · " }}
           {{ recipe.servings }}
@@ -40,6 +111,7 @@ const recipes = computed(() => starterCatalog(locale.value));
         </p>
       </article>
     </div>
+    <p class="starter-catalog__ingredients">{{ messages.dietHint }}</p>
     <p class="starter-catalog__ingredients">{{ messages.ingredientHint }}</p>
   </details>
 </template>
@@ -55,6 +127,58 @@ const recipes = computed(() => starterCatalog(locale.value));
   min-height: 44px;
   align-content: center;
   font-weight: 700;
+}
+.starter-catalog__controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+.starter-catalog__controls label {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+  font-weight: 600;
+}
+.starter-catalog__search {
+  grid-column: 1 / -1;
+}
+.starter-catalog__controls select,
+.starter-catalog__controls input {
+  min-height: 44px;
+  min-width: 0;
+  width: 100%;
+  margin: 0;
+  color: inherit;
+  background: var(--surface);
+  border: 1px solid currentColor;
+  border-radius: 8px;
+  font: inherit;
+  padding: var(--space-1);
+}
+@media (max-width: 390px) {
+  .starter-catalog__controls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.starter-catalog__status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1);
+  margin-block: var(--space-2);
+}
+.starter-catalog__status p {
+  margin: 0;
+}
+.starter-catalog__diet {
+  width: fit-content;
+  max-width: 100%;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 600;
 }
 .starter-catalog__grid {
   display: grid;

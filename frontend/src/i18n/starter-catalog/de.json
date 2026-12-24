@@ -40,7 +40,7 @@
       "id": "tomato-pasta",
       "name": "Tomaten-Knoblauch-Nudeln",
       "summary": "Ein unkompliziertes Abendessen mit einer schnellen Tomatensauce.",
-      "instructions": "Nudeln nach Packungsangabe in Salzwasser kochen. Knoblauch fein hacken und in Olivenöl kurz anschwitzen.\nPassierte Tomaten, Oregano, Salz und Pfeffer hinzufügen und 10 Minuten köcheln lassen. Abgetropfte Nudeln unterheben.",
+      "instructions": "Vegetarische Nudeln nach Packungsangabe in Salzwasser kochen. Knoblauch fein hacken und in Olivenöl kurz anschwitzen.\nPassierte Tomaten, Oregano, Salz und Pfeffer hinzufügen und 10 Minuten köcheln lassen. Abgetropfte Nudeln unterheben.",
       "servings": 2,
       "minutes": 20,
       "ingredients": [
@@ -85,7 +85,7 @@
       "id": "lentil-soup",
       "name": "Rote-Linsen-Suppe",
       "summary": "Ein sättigender Topf für zwei Portionen.",
-      "instructions": "Zwiebel und Karotte klein schneiden und in Öl anschwitzen. Rote Linsen abspülen und mit Gemüsebrühe hinzufügen.\nEtwa 20 Minuten sanft köcheln, bis die Linsen weich sind. Mit Kreuzkümmel, Zitronensaft, Salz und Pfeffer abschmecken.",
+      "instructions": "Zwiebel und Karotte klein schneiden und in Öl anschwitzen. Rote Linsen abspülen und mit als vegan gekennzeichneter Gemüsebrühe hinzufügen.\nEtwa 20 Minuten sanft köcheln, bis die Linsen weich sind. Mit Kreuzkümmel, Zitronensaft, Salz und Pfeffer abschmecken.",
       "servings": 2,
       "minutes": 30,
       "ingredients": [
@@ -270,7 +270,7 @@
       "id": "tofu-rice-bowl",
       "name": "Tofu-Gemüse-Reis",
       "summary": "Eine schnelle Reispfanne mit Sojasauce.",
-      "instructions": "Reis nach Packungsangabe kochen. Tofu würfeln, Karotte und Paprika klein schneiden.\nTofu in Öl goldbraun braten, Gemüse hinzufügen und bissfest braten. Mit Reis und Sojasauce mischen.",
+      "instructions": "Reis nach Packungsangabe kochen. Tofu würfeln, Karotte und Paprika klein schneiden.\nTofu in Öl goldbraun braten, Gemüse hinzufügen und bissfest braten. Mit Reis und veganer Sojasauce mischen.",
       "servings": 2,
       "minutes": 25,
       "ingredients": [
@@ -350,6 +350,131 @@
           "quantity": "nach Geschmack"
         }
       ]
+    },
+    {
+      "id": "tomato-bean-pot",
+      "name": "Tomaten-Bohnen-Topf",
+      "summary": "Schnelles Essen aus Dosentomaten und gekochten Bohnen.",
+      "instructions": "Zwiebel klein schneiden und in Öl glasig anschwitzen. Gekochte weiße Bohnen abspülen und abtropfen lassen.\nBohnen und Dosentomaten zur Zwiebel geben und etwa 10 Minuten köcheln. Mit Paprikapulver und Salz abschmecken.",
+      "servings": 2,
+      "minutes": 20,
+      "ingredients": [
+        {
+          "ingredientId": 3,
+          "name": "Zwiebel",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 166,
+          "name": "Öl",
+          "quantity": "1 EL"
+        },
+        {
+          "ingredientId": 163,
+          "name": "Weiße Bohnen",
+          "quantity": "240 g gekocht"
+        },
+        {
+          "ingredientId": 180,
+          "name": "Dosentomaten",
+          "quantity": "400 g"
+        },
+        {
+          "ingredientId": 188,
+          "name": "Paprikapulver",
+          "quantity": "1 TL"
+        },
+        {
+          "ingredientId": 186,
+          "name": "Salz",
+          "quantity": "nach Geschmack"
+        }
+      ]
+    },
+    {
+      "id": "potato-quark",
+      "name": "Erdäpfel mit Kräutertopfen",
+      "summary": "Ein einfaches Gericht mit Erdäpfeln und frischem Kräuter-Dip.",
+      "instructions": "Erdäpfel waschen und in Salzwasser je nach Größe 15–25 Minuten weich kochen.\nVegetarischen Topfen (ohne tierisches Lab) mit Schnittlauch, Salz und Pfeffer verrühren. Erdäpfel abgießen, halbieren und den Dip dazu servieren.",
+      "servings": 2,
+      "minutes": 25,
+      "ingredients": [
+        {
+          "ingredientId": 2,
+          "name": "Erdäpfel",
+          "quantity": "500 g"
+        },
+        {
+          "ingredientId": 77,
+          "name": "Topfen",
+          "quantity": "250 g"
+        },
+        {
+          "ingredientId": 197,
+          "name": "Schnittlauch",
+          "quantity": "2 EL"
+        },
+        {
+          "ingredientId": 186,
+          "name": "Salz",
+          "quantity": "nach Geschmack"
+        },
+        {
+          "ingredientId": 187,
+          "name": "Pfeffer",
+          "quantity": "nach Geschmack"
+        }
+      ]
+    },
+    {
+      "id": "banana-oat-pancakes",
+      "name": "Bananen-Hafer-Pancakes",
+      "summary": "Reife Bananen verwerten und ein warmes Frühstück zubereiten.",
+      "instructions": "Banane mit einer Gabel fein zerdrücken. Haferflocken, Pflanzendrink und Zimt einrühren. Den Teig 3 Minuten quellen lassen.\nÖl in einer Pfanne erhitzen. Kleine flache Portionen formen und bei mittlerer Hitze auf beiden Seiten goldbraun und durchgegart braten.",
+      "servings": 2,
+      "minutes": 18,
+      "ingredients": [
+        {
+          "ingredientId": 51,
+          "name": "Banane",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 118,
+          "name": "Haferflocken",
+          "quantity": "100 g"
+        },
+        {
+          "ingredientId": 90,
+          "name": "Pflanzendrink",
+          "quantity": "150 ml"
+        },
+        {
+          "ingredientId": 201,
+          "name": "Zimt",
+          "quantity": "½ TL"
+        },
+        {
+          "ingredientId": 166,
+          "name": "Öl",
+          "quantity": "1 EL"
+        }
+      ]
     }
-  ]
+  ],
+  "search": "Rezept oder Zutat",
+  "filter": "Filtern",
+  "sort": "Sortieren",
+  "all": "Alle Rezepte",
+  "quick": "Bis 20 Minuten",
+  "few": "Maximal 6 Zutaten",
+  "vegetarian": "Vegetarisch",
+  "vegan": "Vegan",
+  "curated": "Empfohlen",
+  "time": "Schnellste zuerst",
+  "ingredients": "Wenigste Zutaten zuerst",
+  "reset": "Auswahl zurücksetzen",
+  "empty": "Keine passenden Beispielrezepte",
+  "results": "Passende Beispielrezepte",
+  "dietHint": "Die Ernährungsangabe bezieht sich nur auf die angegebenen Rezeptzutaten. Prüfe bei verarbeiteten Zutaten die Produktkennzeichnung."
 }

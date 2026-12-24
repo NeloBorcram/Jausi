@@ -53,3 +53,40 @@ test("starter recipes are optional, editable and copied into the current account
     await independent.close();
   }
 });
+
+test("starter catalogue filters, sorts, announces empty results and resets", async ({
+  page,
+}) => {
+  await register(page, uniqueEmail());
+  await page.goto("/recipes");
+  await page.getByText("Beispielrezepte entdecken", { exact: true }).click();
+  const search = page.getByRole("searchbox", { name: "Rezept oder Zutat" });
+  const filter = page.getByLabel("Filtern");
+  const sort = page.getByLabel("Sortieren");
+  const tuna = page.getByRole("link", {
+    name: "Zitronen-Couscous mit Thunfisch",
+  });
+  await expect(tuna).toBeVisible();
+  await filter.selectOption("vegan");
+  await expect(tuna).toHaveCount(0);
+  await expect(
+    page.getByRole("link", { name: "Apfel-Zimt-Porridge" }),
+  ).toBeVisible();
+  await search.fill("Thunfisch");
+  await expect(
+    page
+      .getByRole("status")
+      .filter({ hasText: "Keine passenden Beispielrezepte" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Auswahl zurücksetzen" }).click();
+  await expect(search).toHaveValue("");
+  await expect(search).toBeFocused();
+  await expect(filter).toHaveValue("all");
+  await expect(tuna).toBeVisible();
+  await sort.selectOption("time");
+  await expect(page.locator(".starter-catalog__card").first()).toContainText(
+    "12 Min.",
+  );
+  await page.getByRole("button", { name: "Auswahl zurücksetzen" }).click();
+  await expect(sort).toHaveValue("curated");
+});
