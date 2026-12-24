@@ -12,6 +12,10 @@
     "replacementHint": "If you can no longer use your previous address, enter a reachable address here. You must verify it during central sign-in.",
     "replacementInvalid": "Enter a valid email address.",
     "migrate": "Link account",
+    "migrationStartFailed": "The transfer could not be started. Your account is still available. You can try linking again.",
+    "migrationStarting": "Preparing transfer…",
+    "accountLinked": "Account connected",
+    "accountLinkedHint": "Use the central sign-in page for your password and connected sign-in methods.",
     "deletionPending": "Account deletion for centrally managed test accounts is not available yet."
   },
   "app": {
@@ -63,9 +67,11 @@
   },
   "pages": {
     "admin": {
+      "navigation": "Administration sections",
       "title": "Administration",
       "noActions": "No administrative actions are available for this account yet.",
       "users": {
+        "resultCount": "{count} matching account | {count} matching accounts",
         "title": "Users",
         "hint": "Search for accounts and review their current status and roles. This view is read-only.",
         "searchLabel": "Search accounts by email",
@@ -89,6 +95,11 @@
         }
       },
       "audit": {
+        "refresh": "Refresh audit log",
+        "allActions": "All actions",
+        "allOutcomes": "All outcomes",
+        "noMatches": "No loaded events match the filters.",
+        "resultCount": "Showing {count} of {total} loaded events",
         "title": "Audit log",
         "hint": "Shows administrative events permitted for your account.",
         "load": "Load audit log",
@@ -105,7 +116,8 @@
           "ROLE_CHANGE": "Role changed",
           "ACCOUNT_SUSPEND": "Account suspended",
           "INVITATION_CREATE": "Invitation created",
-          "AUDIT_READ": "Audit log read"
+          "AUDIT_READ": "Audit log read",
+          "USER_DIRECTORY_READ": "User directory read"
         },
         "outcomes": {
           "SUCCESS": "Success",

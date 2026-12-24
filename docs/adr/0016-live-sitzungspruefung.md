@@ -64,7 +64,7 @@ Ein interner Widerrufsspeicher bindet die Token-ID an Issuer, Client, Sitzung, o
 
 4. In Staging gültige Anmeldung, falsche Sitzungsbindung, Provider-Ausfall, abgelaufene Sitzung, Sperre des Benutzers und administrativen Sitzungswiderruf prüfen.
 5. Rollenquelle separat in Staging einschalten. Entzug einer Rolle muss trotz unverändertem ID-Token sofort beim nächsten Zugriff wirksam sein. Schreibrechte und fehlende MFA weiterhin verweigern.
-6. Vor dem Backchannel-Test die geprüfte Staging-Proxy-Sperre installieren und öffentlich 404 nachweisen. Nur danach in Staging `JAUSI_IDENTITY_BACKCHANNEL_LOGOUT_ENABLED=true` setzen. Den privaten Client-Callback `http://staging-app:8080/api/auth/backchannel-logout` im Jausi-Client konfigurieren (Sitzungs-ID erforderlich).
+6. Vor dem Backchannel-Test die Staging-Proxy-Sperre installieren, öffentlichen 404 prüfen und Aufbewahrung freigeben. Erst dann in Staging `JAUSI_IDENTITY_BACKCHANNEL_LOGOUT_ENABLED=true` setzen. Mit `sudo --preserve-env=SSH_CONNECTION python3 infra/identity/prepare-staging-backchannel.py` private und öffentliche Negativproben ausführen. Nach Freigabe mit `--apply` ausschließlich die private Callback-Bindung und erforderliche Sitzungs-ID setzen; vorher erfolgt ein Identity-Backup.
 7. Gültige Zustellung, Wiederholung, falsche Signatur, Datenbankausfall und Widerruf bei zwei Browsern prüfen. Lokaler Logout bleibt lokal. Kürzere Timeouts, Passwortwechsel, zentraler Logout und Kontolebenszyklus bleiben separat abzunehmen.
 
 ## Erneute Prüfung und Referenzen

@@ -15,19 +15,22 @@ class RolePermissionsController {
     private final CurrentRoles current;
     private final boolean adminConsoleEnabled;
     private final boolean adminUsersEnabled;
+    private final boolean adminAuditEnabled;
 
     @Autowired
     RolePermissionsController(
             CurrentRoles current,
             @Value("${jausi.admin.console.enabled:false}") boolean adminConsoleEnabled,
-            @Value("${jausi.admin.users.enabled:false}") boolean adminUsersEnabled) {
+            @Value("${jausi.admin.users.enabled:false}") boolean adminUsersEnabled,
+            @Value("${jausi.admin.audit.enabled:false}") boolean adminAuditEnabled) {
         this.current = current;
         this.adminConsoleEnabled = adminConsoleEnabled;
         this.adminUsersEnabled = adminUsersEnabled;
+        this.adminAuditEnabled = adminAuditEnabled;
     }
 
     RolePermissionsController(CurrentRoles current, boolean adminConsoleEnabled) {
-        this(current, adminConsoleEnabled, false);
+        this(current, adminConsoleEnabled, false, false);
     }
 
     @GetMapping("/api/auth/permissions")
@@ -38,6 +41,7 @@ class RolePermissionsController {
         boolean adminUsers =
                 adminConsole
                         && adminUsersEnabled
+                        && adminAuditEnabled
                         && (effectiveRoles.contains(AppRole.OWNER)
                                 || effectiveRoles.contains(AppRole.ADMIN));
         return new Permissions(effectiveRoles.stream().sorted().toList(), adminConsole, adminUsers);

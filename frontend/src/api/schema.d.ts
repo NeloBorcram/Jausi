@@ -13,7 +13,7 @@ export interface paths {
     };
     /**
      * Search linked application accounts for support
-     * @description Disabled by default. Requires an authenticated session with fresh local OTP, authoritative current OWNER or ADMIN role, and separate directory activation. Returns bounded minimal account metadata only; no passwords, identity subjects, tokens, recipes or pantry contents. No partial results on identity-source failure. Results must not be cached.
+     * @description Disabled by default. Requires an authenticated session with fresh local OTP, authoritative current OWNER or ADMIN role, and separate directory and audit activation. Returns bounded minimal account metadata only; no passwords, identity subjects, tokens, recipes or pantry contents. No partial results on identity-source failure. Results must not be cached. A successful search is audited before returning metadata.
      */
     get: {
       parameters: {
@@ -53,7 +53,7 @@ export interface paths {
             "application/json": components["schemas"]["Error"];
           };
         };
-        /** @description Current target status unavailable (code INTERNAL). */
+        /** @description Current target status or required audit storage unavailable (code INTERNAL). */
         503: {
           headers: {
             [name: string]: unknown;
@@ -160,7 +160,7 @@ export interface paths {
               roles: ("USER" | "OWNER" | "ADMIN" | "MODERATOR" | "DEV")[];
               /** @description Whether the dormant console is enabled for this current session; true only with an effective OWNER, ADMIN, MODERATOR or DEV role and the server-side activation flag. Missing means false. This does not authorize any administrative action. */
               adminConsole?: boolean;
-              /** @description Whether the separately enabled account search is available to this session. Missing means false. */
+              /** @description Whether the separately enabled and audited account search is available to this session. Missing means false. */
               adminUsers?: boolean;
             };
           };
@@ -1113,7 +1113,11 @@ export interface components {
       targetAccountId: number | null;
       /** @enum {string} */
       action:
-        "ROLE_CHANGE" | "ACCOUNT_SUSPEND" | "INVITATION_CREATE" | "AUDIT_READ";
+        | "ROLE_CHANGE"
+        | "ACCOUNT_SUSPEND"
+        | "INVITATION_CREATE"
+        | "AUDIT_READ"
+        | "USER_DIRECTORY_READ";
       /** Format: date-time */
       occurredAt: string;
       /** @enum {string} */

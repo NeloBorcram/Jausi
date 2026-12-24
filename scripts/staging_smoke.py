@@ -17,10 +17,17 @@ BODY_LIMIT = 256 * 1024
 APP_PATHS = ("/login", "/api/session", "/api/auth/permissions", "/api/admin/audit")
 DISCOVERY = "/realms/jausi/.well-known/openid-configuration"
 BROWSER_AUTH = "/realms/jausi/protocol/openid-connect/auth"
+BROWSER_ROUTES = (
+    BROWSER_AUTH,
+    "/realms/jausi/protocol/openid-connect/logout",
+    "/realms/jausi/login-actions/authenticate",
+    "/realms/jausi/broker/google/login",
+    "/realms/jausi/broker/google/endpoint",
+)
 BLOCKED_AUTH = ("/admin/", "/realms/master/.well-known/openid-configuration")
 ALLOWED_PATHS = {
     APP_HOST: frozenset(("/actuator/health", *APP_PATHS)),
-    AUTH_HOST: frozenset((DISCOVERY, BROWSER_AUTH, *BLOCKED_AUTH)),
+    AUTH_HOST: frozenset((DISCOVERY, *BROWSER_ROUTES, *BLOCKED_AUTH)),
 }
 
 
@@ -80,7 +87,8 @@ def run_checks(fetch, credentials=None):
         check(f"App proxy protects {path}", APP_HOST, path, 401)
 
     check("OIDC discovery issuer", AUTH_HOST, DISCOVERY, 200, ("issuer", ISSUER))
-    check("Identity sign-in proxy protection", AUTH_HOST, BROWSER_AUTH, 401)
+    for path in BROWSER_ROUTES:
+        check(f"Identity proxy protects {path}", AUTH_HOST, path, 401)
     for path in BLOCKED_AUTH:
         check(f"Identity blocks {path}", AUTH_HOST, path, 404)
 
