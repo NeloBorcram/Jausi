@@ -8,7 +8,7 @@ import {
   ref,
   watch,
 } from "vue";
-import { RouterLink, useRouter } from "vue-router";
+import { RouterLink, useRoute, useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { useAccountDeletion } from "../../account/useAccountDeletion";
 import WriteAlert from "../../components/WriteAlert.vue";
@@ -25,8 +25,23 @@ import { writesBlocked } from "../../offline/offlineStatus";
 
 const { t } = useI18n();
 const router = useRouter();
+const route = useRoute();
 const session = useSession();
 const { options, failed, migrate } = useIdentity();
+const migrationBusy = ref(false);
+const migrationFailed = computed(
+  () => failed.value || route.query.migrationFailed === "1",
+);
+
+async function retryMigration(): Promise<void> {
+  if (migrationBusy.value || writesBlocked.value) return;
+  migrationBusy.value = true;
+  try {
+    await migrate();
+  } finally {
+    migrationBusy.value = false;
+  }
+}
 const deletion = useAccountDeletion();
 const initial = computed(() =>
   (session.email.value || "?").charAt(0).toLocaleUpperCase(),
@@ -185,6 +200,9 @@ async function confirmDeletion(): Promise<void> {
       {{ t("account.offlineNote") }}
     </OfflineHint>
     <p v-if="formError" role="alert">{{ formError }}</p>
+    <p v-if="migrationFailed && !options?.linked" role="alert" class="notice">
+      {{ t("identity.migrationStartFailed") }}
+    </p>
 
     <section aria-labelledby="settings-heading" class="group">
       <h2 id="settings-heading">{{ t("account.settings") }}</h2>
@@ -241,10 +259,29 @@ async function confirmDeletion(): Promise<void> {
       <h2 id="identity-heading">{{ t("identity.title") }}</h2>
       <div class="card">
         <p>{{ t("identity.migrationHint") }}</p>
-        <button type="button" :disabled="writesBlocked" @click="migrate()">
-          {{ t("identity.migrate") }}
+        <button
+          type="button"
+          :disabled="writesBlocked || migrationBusy"
+          @click="retryMigration"
+        >
+          {{
+            t(migrationBusy ? "identity.migrationStarting" : "identity.migrate")
+          }}
         </button>
-        <p v-if="failed" role="alert">{{ t("identity.loginFailed") }}</p>
+      </div>
+    </section>
+
+    <section
+      v-else-if="options?.linked"
+      class="group"
+      aria-labelledby="identity-linked-heading"
+    >
+      <h2 id="identity-linked-heading">{{ t("identity.title") }}</h2>
+      <div class="card">
+        <p>
+          <strong>{{ t("identity.accountLinked") }}</strong>
+        </p>
+        <p>{{ t("identity.accountLinkedHint") }}</p>
       </div>
     </section>
 
