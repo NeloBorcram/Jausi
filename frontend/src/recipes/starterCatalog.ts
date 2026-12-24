@@ -47,6 +47,7 @@ export function starterCatalogMessages(locale: string) {
     empty,
     results,
     dietHint,
+    guide,
   } = dictionary(locale);
   return {
     heading,
@@ -70,6 +71,7 @@ export function starterCatalogMessages(locale: string) {
     empty,
     results,
     dietHint,
+    guide,
   };
 }
 

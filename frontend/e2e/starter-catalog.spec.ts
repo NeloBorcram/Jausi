@@ -90,3 +90,42 @@ test("starter catalogue filters, sorts, announces empty results and resets", asy
   await page.getByRole("button", { name: "Auswahl zurücksetzen" }).click();
   await expect(sort).toHaveValue("curated");
 });
+
+test("optional recipe guide is cancelable and only changes browse controls on apply", async ({
+  page,
+}) => {
+  await register(page, uniqueEmail());
+  await page.goto("/recipes");
+  await page.getByText("Beispielrezepte entdecken", { exact: true }).click();
+  const search = page.getByRole("searchbox", { name: "Rezept oder Zutat" });
+  await search.fill("Apfel");
+  const guide = page.getByRole("button", { name: "Hilf mir bei der Auswahl" });
+  await guide.click();
+  await page
+    .getByLabel("Ernährungsweise für diese Suche")
+    .selectOption("vegan");
+  await page.getByRole("button", { name: "Weiter" }).click();
+  await page.getByLabel("Reihenfolge der Vorschläge").selectOption("time");
+  await page.getByRole("button", { name: "Abbrechen" }).click();
+  await expect(guide).toBeFocused();
+  await expect(search).toHaveValue("Apfel");
+  await expect(page.getByLabel("Filtern")).toHaveValue("all");
+  await guide.click();
+  await expect(page.getByLabel("Ernährungsweise für diese Suche")).toHaveValue(
+    "all",
+  );
+  await page
+    .getByLabel("Ernährungsweise für diese Suche")
+    .selectOption("vegan");
+  await page.getByRole("button", { name: "Weiter" }).click();
+  await page.getByLabel("Reihenfolge der Vorschläge").selectOption("time");
+  await page.getByRole("button", { name: "Vorschläge anzeigen" }).click();
+  await expect(guide).toBeFocused();
+  await expect(search).toHaveValue("");
+  await expect(page.getByLabel("Filtern")).toHaveValue("vegan");
+  await expect(page.getByLabel("Sortieren")).toHaveValue("time");
+  await expect(page.getByText("Noch keine Rezepte")).toBeVisible();
+  await page.reload();
+  await page.getByText("Beispielrezepte entdecken", { exact: true }).click();
+  await expect(page.getByLabel("Filtern")).toHaveValue("all");
+});

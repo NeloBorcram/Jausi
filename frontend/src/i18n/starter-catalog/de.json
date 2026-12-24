@@ -476,5 +476,16 @@
   "reset": "Auswahl zurücksetzen",
   "empty": "Keine passenden Beispielrezepte",
   "results": "Passende Beispielrezepte",
-  "dietHint": "Die Ernährungsangabe bezieht sich nur auf die angegebenen Rezeptzutaten. Prüfe bei verarbeiteten Zutaten die Produktkennzeichnung."
+  "dietHint": "Die Ernährungsangabe bezieht sich nur auf die angegebenen Rezeptzutaten. Prüfe bei verarbeiteten Zutaten die Produktkennzeichnung.",
+  "guide": {
+    "start": "Hilf mir bei der Auswahl",
+    "intro": "Zwei freiwillige Fragen für eine neue Rezept-Suche. Es wird nichts im Profil gespeichert.",
+    "dietQuestion": "Ernährungsweise für diese Suche",
+    "orderQuestion": "Reihenfolge der Vorschläge",
+    "noPreference": "Keine Präferenz",
+    "next": "Weiter",
+    "back": "Zurück",
+    "cancel": "Abbrechen",
+    "apply": "Vorschläge anzeigen"
+  }
 }
