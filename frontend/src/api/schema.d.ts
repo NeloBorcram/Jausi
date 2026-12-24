@@ -573,6 +573,79 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/account/preferences": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Read optional cooking preferences
+     * @description Returns empty preferences without reading stored preferences when the feature is disabled.
+     */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The current account's preferences and feature state. */
+        200: {
+          headers: {
+            "Cache-Control"?: "no-store";
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["AccountPreferences"];
+          };
+        };
+        401: components["responses"]["Unauthenticated"];
+      };
+    };
+    /**
+     * Replace the current account's optional cooking preferences
+     * @description Requires an enabled feature and a session. No account identifier or other fields are accepted. The original three keys are required but accept null. Omitted additional fields retain their current values. Explicit null and empty lists clear values; clearing every value removes the profile. The preferences do not infer recipe suitability for allergies.
+     */
+    put: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["AccountPreferenceInput"];
+        };
+      };
+      responses: {
+        /** @description Saved preferences. */
+        200: {
+          headers: {
+            "Cache-Control"?: "no-store";
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["AccountPreferences"];
+          };
+        };
+        400: components["responses"]["Validation"];
+        401: components["responses"]["Unauthenticated"];
+        403: components["responses"]["Forbidden"];
+        413: components["responses"]["PayloadTooLarge"];
+      };
+    };
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/account/avatar": {
     parameters: {
       query?: never;
@@ -1267,6 +1340,87 @@ export interface components {
        */
       email: string;
       avatar: components["schemas"]["Avatar"];
+    };
+    AccountPreferenceInput: {
+      /** @enum {string|null} */
+      diet: "FLEXIBLE" | "VEGETARIAN" | "VEGAN" | null;
+      preferredCookingMinutes: number | null;
+      preferredServings: number | null;
+      /** @enum {string|null} */
+      cookingSkill?: "BEGINNER" | "INTERMEDIATE" | "EXPERIENCED" | null;
+      /** @enum {string|null} */
+      preferredEffort?: "SIMPLE" | "STANDARD" | "PROJECT" | null;
+      /** @enum {string|null} */
+      preferredCuisine?:
+        | "AUSTRIAN"
+        | "MEDITERRANEAN"
+        | "ASIAN"
+        | "LATIN_AMERICAN"
+        | "MIDDLE_EASTERN"
+        | "OTHER"
+        | null;
+      /** @enum {string|null} */
+      preferredBudget?: "ECONOMICAL" | "BALANCED" | "FLEXIBLE" | null;
+      householdSize?: number | null;
+      dislikedIngredients?:
+        | ("MUSHROOMS" | "OLIVES" | "ONION" | "GARLIC" | "CILANTRO" | "CHILI")[]
+        | null;
+      availableEquipment?:
+        | (
+            | "OVEN"
+            | "STOVETOP"
+            | "MICROWAVE"
+            | "AIR_FRYER"
+            | "BLENDER"
+            | "PRESSURE_COOKER"
+          )[]
+        | null;
+      preferredCategories?:
+        | (
+            "BREAKFAST" | "LUNCH" | "DINNER" | "SNACK" | "DESSERT" | "MEAL_PREP"
+          )[]
+        | null;
+    };
+    AccountPreferences: {
+      enabled: boolean;
+      /** @enum {string|null} */
+      diet: "FLEXIBLE" | "VEGETARIAN" | "VEGAN" | null;
+      preferredCookingMinutes: number | null;
+      preferredServings: number | null;
+      /** @enum {string|null} */
+      cookingSkill?: "BEGINNER" | "INTERMEDIATE" | "EXPERIENCED" | null;
+      /** @enum {string|null} */
+      preferredEffort?: "SIMPLE" | "STANDARD" | "PROJECT" | null;
+      /** @enum {string|null} */
+      preferredCuisine?:
+        | "AUSTRIAN"
+        | "MEDITERRANEAN"
+        | "ASIAN"
+        | "LATIN_AMERICAN"
+        | "MIDDLE_EASTERN"
+        | "OTHER"
+        | null;
+      /** @enum {string|null} */
+      preferredBudget?: "ECONOMICAL" | "BALANCED" | "FLEXIBLE" | null;
+      householdSize?: number | null;
+      dislikedIngredients?:
+        | ("MUSHROOMS" | "OLIVES" | "ONION" | "GARLIC" | "CILANTRO" | "CHILI")[]
+        | null;
+      availableEquipment?:
+        | (
+            | "OVEN"
+            | "STOVETOP"
+            | "MICROWAVE"
+            | "AIR_FRYER"
+            | "BLENDER"
+            | "PRESSURE_COOKER"
+          )[]
+        | null;
+      preferredCategories?:
+        | (
+            "BREAKFAST" | "LUNCH" | "DINNER" | "SNACK" | "DESSERT" | "MEAL_PREP"
+          )[]
+        | null;
     };
     /**
      * @description Mascot figure code; null shows the initial. A new account has null.

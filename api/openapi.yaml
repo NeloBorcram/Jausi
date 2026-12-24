@@ -357,6 +357,48 @@ paths:
               schema: { $ref: '#/components/schemas/Error' }
         '413': { $ref: '#/components/responses/PayloadTooLarge' }
 
+  /account/preferences:
+    get:
+      tags: [Account]
+      summary: Read optional cooking preferences
+      description: Returns empty preferences without reading stored preferences when the feature is disabled.
+      responses:
+        '200':
+          description: The current account's preferences and feature state.
+          headers:
+            Cache-Control:
+              schema: { type: string, enum: [no-store] }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AccountPreferences' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+    put:
+      tags: [Account]
+      summary: Replace the current account's optional cooking preferences
+      description: >-
+        Requires an enabled feature and a session. No account identifier or other fields are accepted.
+        The original three keys are required but accept null. Omitted additional fields retain
+        their current values. Explicit null and empty lists clear values; clearing every value removes the profile.
+        The preferences do not infer recipe suitability for allergies.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AccountPreferenceInput' }
+      responses:
+        '200':
+          description: Saved preferences.
+          headers:
+            Cache-Control:
+              schema: { type: string, enum: [no-store] }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AccountPreferences' }
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '413': { $ref: '#/components/responses/PayloadTooLarge' }
+
   /account/avatar:
     put:
       tags: [Account]
@@ -779,6 +821,112 @@ components:
       properties:
         email: { type: string, format: email, description: normalized }
         avatar: { $ref: '#/components/schemas/Avatar' }
+    AccountPreferenceInput:
+      type: object
+      additionalProperties: false
+      required: [diet, preferredCookingMinutes, preferredServings]
+      properties:
+        diet:
+          type: [string, 'null']
+          enum: [FLEXIBLE, VEGETARIAN, VEGAN, null]
+        preferredCookingMinutes:
+          type: [integer, 'null']
+          minimum: 1
+          maximum: 240
+        preferredServings:
+          type: [integer, 'null']
+          minimum: 1
+          maximum: 12
+        cookingSkill:
+          type: [string, 'null']
+          enum: [BEGINNER, INTERMEDIATE, EXPERIENCED, null]
+        preferredEffort:
+          type: [string, 'null']
+          enum: [SIMPLE, STANDARD, PROJECT, null]
+        preferredCuisine:
+          type: [string, 'null']
+          enum: [AUSTRIAN, MEDITERRANEAN, ASIAN, LATIN_AMERICAN, MIDDLE_EASTERN, OTHER, null]
+        preferredBudget:
+          type: [string, 'null']
+          enum: [ECONOMICAL, BALANCED, FLEXIBLE, null]
+        householdSize:
+          type: [integer, 'null']
+          minimum: 1
+          maximum: 20
+        dislikedIngredients:
+          type: [array, 'null']
+          uniqueItems: true
+          maxItems: 6
+          items:
+            type: string
+            enum: [MUSHROOMS, OLIVES, ONION, GARLIC, CILANTRO, CHILI]
+        availableEquipment:
+          type: [array, 'null']
+          uniqueItems: true
+          maxItems: 6
+          items:
+            type: string
+            enum: [OVEN, STOVETOP, MICROWAVE, AIR_FRYER, BLENDER, PRESSURE_COOKER]
+        preferredCategories:
+          type: [array, 'null']
+          uniqueItems: true
+          maxItems: 6
+          items:
+            type: string
+            enum: [BREAKFAST, LUNCH, DINNER, SNACK, DESSERT, MEAL_PREP]
+    AccountPreferences:
+      type: object
+      required: [enabled, diet, preferredCookingMinutes, preferredServings]
+      properties:
+        enabled: { type: boolean }
+        diet:
+          type: [string, 'null']
+          enum: [FLEXIBLE, VEGETARIAN, VEGAN, null]
+        preferredCookingMinutes:
+          type: [integer, 'null']
+          minimum: 1
+          maximum: 240
+        preferredServings:
+          type: [integer, 'null']
+          minimum: 1
+          maximum: 12
+        cookingSkill:
+          type: [string, 'null']
+          enum: [BEGINNER, INTERMEDIATE, EXPERIENCED, null]
+        preferredEffort:
+          type: [string, 'null']
+          enum: [SIMPLE, STANDARD, PROJECT, null]
+        preferredCuisine:
+          type: [string, 'null']
+          enum: [AUSTRIAN, MEDITERRANEAN, ASIAN, LATIN_AMERICAN, MIDDLE_EASTERN, OTHER, null]
+        preferredBudget:
+          type: [string, 'null']
+          enum: [ECONOMICAL, BALANCED, FLEXIBLE, null]
+        householdSize:
+          type: [integer, 'null']
+          minimum: 1
+          maximum: 20
+        dislikedIngredients:
+          type: [array, 'null']
+          uniqueItems: true
+          maxItems: 6
+          items:
+            type: string
+            enum: [MUSHROOMS, OLIVES, ONION, GARLIC, CILANTRO, CHILI]
+        availableEquipment:
+          type: [array, 'null']
+          uniqueItems: true
+          maxItems: 6
+          items:
+            type: string
+            enum: [OVEN, STOVETOP, MICROWAVE, AIR_FRYER, BLENDER, PRESSURE_COOKER]
+        preferredCategories:
+          type: [array, 'null']
+          uniqueItems: true
+          maxItems: 6
+          items:
+            type: string
+            enum: [BREAKFAST, LUNCH, DINNER, SNACK, DESSERT, MEAL_PREP]
     Avatar:
       type: [string, 'null']
       enum: [moehrchen, apfi, banani, beeri, brezi, broc, kaesi, peri, semmi, null]
