@@ -62,8 +62,7 @@ final class StagingAdminWriteTransport
                 || !BEARER.matcher(authorization).matches()) {
             throw unavailable();
         }
-        byte[] body =
-                jsonBody == null ? new byte[0] : jsonBody.getBytes(StandardCharsets.US_ASCII);
+        byte[] body = jsonBody == null ? new byte[0] : jsonBody.getBytes(StandardCharsets.US_ASCII);
         HttpURLConnection connection = null;
         try {
             connection = connections.open(endpoint, Proxy.NO_PROXY);
