@@ -1,11 +1,11 @@
 import { expect, test } from "@playwright/test";
-import { register } from "./helpers";
+import { register, uniqueEmail } from "./helpers";
 
 test("appearance is optional, persists on this device and returns to original", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 360, height: 800 });
-  await register(page);
+  await register(page, uniqueEmail());
   await page.goto("/account");
   const theme = page.getByLabel("Design", { exact: true });
   const html = page.locator("html");
