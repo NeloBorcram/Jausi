@@ -14,6 +14,7 @@ Alle Fragen, die das Team gemeinsam entscheiden muss, stehen nur hier; die ander
 | T23 | Auftrags-/Audit-Aufbewahrung und Aktivierung freigeben ([ADR-0017](../adr/0017-private-verwaltungsaktionen.md))? | Manuel und Team | Vor Aktivierung der Verwaltungsaktionen |
 | T24 | Stabile Kontozuordnung bei Adresswechsel und zusätzliche Anmeldemethoden ([ADR-0018](../adr/0018-stabile-kontozuordnung.md)) freigeben? | Manuel und Team | Vor Adresswechsel und produktiver Verknüpfung |
 | T28 | Separate Redaktionsrolle und redaktionelle Rezept- und Zutatenpflege ([ADR-0022](../adr/0022-redaktionelle-kataloge.md)) einschließlich Staging-Umsetzung freigeben? | Manuel und Team | Vor Implementierung der Rolle |
+| T29 | Stufen BASIC, BETA und FULL, geschützte Staging-Freigabe und persönliche Schalter ([ADR-0023](../adr/0023-funktionsfreigabe.md)) freigeben? | Manuel und Team | Vor Laufzeitverdrahtung |
 
 Neue Fragen mit der nächsten freien Nummer eintragen.
 
