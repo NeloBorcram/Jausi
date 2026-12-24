@@ -1,6 +1,6 @@
 # API-Design
 
-`GET /actuator/health` ist ohne Anmeldung erreichbar und kein Fachendpunkt des OpenAPI-Vertrags.
+`GET /actuator/health` ist öffentlich und kein Fachendpunkt.
 
 > [!NOTE]
 > Mit AI erarbeitet. Grundregeln und Begründungen zur [Spezifikation](../api/openapi.yaml); Namen wie im [Datenmodell](datenmodell.md).
@@ -17,7 +17,7 @@
 
 `GET /api/auth/permissions` meldet wirksame Sitzungsrollen und aktivierte Verwaltungsfunktionen (Standard: aus). Serverseitige Berechtigungsprüfung je Aktion; die Kontosuche folgt [ADR-0017](adr/0017-private-verwaltungsaktionen.md).
 
-Sitzungsübersicht: nur anwendungsseitige Sitzungen, keine Sitzungskennungen (#332).
+Sitzungsübersicht: nur anwendungsseitige Sitzungen, keine Sitzungskennungen (#332). Kochvorlieben: [ADR-0019](adr/0019-freiwillige-profilvorlieben.md).
 
 ## Endpunkte und Datenformate
 

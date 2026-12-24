@@ -3,7 +3,7 @@
 > [!NOTE]
 > Mit AI erarbeitet; Stand in [kursvorgaben.md](team/kursvorgaben.md#phase-2--architecture--design). Grundlage: [Begriffe](requirements.md#begriffe) und [Architektur](architecture.md). Typen technologieneutral; Schnittstellen in [api.md](api.md).
 
-Das Modell enthält nur den MVP-Umfang aus [mvp.md](mvp.md). Bezeichner sind englisch wie im Code ([ADR-0006](adr/0006-sprache-im-code-und-mehrsprachigkeit.md)); Tabellen heißen in der Datenbank `account`, `ingredient`, `pantry_item`, `recipe` und `recipe_ingredient`. Vorrat und Rezeptarchiv sind keine eigenen Tabellen: Der Vorrat eines Kontos ist die Menge seiner Vorratseinträge, das Rezeptarchiv die Menge seiner Rezepte.
+Kern: MVP aus [mvp.md](mvp.md). Bezeichner sind englisch wie im Code ([ADR-0006](adr/0006-sprache-im-code-und-mehrsprachigkeit.md)); Tabellen heißen in der Datenbank `account`, `ingredient`, `pantry_item`, `recipe` und `recipe_ingredient`. Vorrat und Rezeptarchiv sind keine eigenen Tabellen: Der Vorrat eines Kontos ist die Menge seiner Vorratseinträge, das Rezeptarchiv die Menge seiner Rezepte.
 
 ```mermaid
 erDiagram
@@ -54,7 +54,7 @@ erDiagram
 | avatar | Text | Figurencode, `null` = Initiale. |
 | oidcIssuer, oidcSubject | Text | Optionales eindeutiges Paar; ersetzt passwordHash bei verknüpften Konten ([ADR-0009](adr/0009-keycloak-identitaet.md)). |
 
-Sitzungen verwaltet das Framework. Adressreservierungen (`account_email_claim`): [ADR-0012](adr/0012-legacy-email-reservierung.md).
+Sitzungen verwaltet das Framework. Kochvorlieben: [ADR-0019](adr/0019-freiwillige-profilvorlieben.md). Adressreservierungen (`account_email_claim`): [ADR-0012](adr/0012-legacy-email-reservierung.md).
 
 **Löschen** eines lokalen Kontos (US-26) entfernt in einer Transaktion per Kaskade alle Vorratseinträge, Rezepte und Rezeptzutaten sowie alle Sitzungen des Kontos; der Katalog bleibt. Ausnahme von der [Modulregel](architecture.md#komponenten-und-verantwortlichkeiten), damit kein Rest bleibt. In Sicherungen des Hosting-Anbieters bleiben die Daten bis zum Ablauf der Aufbewahrungsfrist; das gehört in die Datenschutzerklärung (US-31).
 

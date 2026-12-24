@@ -206,6 +206,7 @@ export async function request<P extends PathWith<M>, M extends Method>(
   // must not sign out a newly established session or disturb unsaved input.
   const privilegedSnapshot =
     path === "/auth/normal-view" ||
+    path === "/account/preferences" ||
     (method === "get" &&
       (path === "/account/sessions" ||
         path === "/auth/permissions" ||
@@ -235,6 +236,7 @@ export async function request<P extends PathWith<M>, M extends Method>(
       response.status === 403 &&
       method !== "get" &&
       path !== "/auth/normal-view" &&
+      path !== "/account/preferences" &&
       !headers.has("X-XSRF-TOKEN") &&
       csrfToken()
     ) {
