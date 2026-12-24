@@ -50,6 +50,7 @@ const auditActions = [
   "ACCOUNT_SUSPEND",
   "INVITATION_CREATE",
   "AUDIT_READ",
+  "USER_DIRECTORY_READ",
 ] as const;
 const auditOutcomes = ["SUCCESS", "FAILURE", "DENIED"] as const;
 const actionFilter = ref<(typeof auditActions)[number] | "">("");
