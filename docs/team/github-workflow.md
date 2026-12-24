@@ -24,7 +24,7 @@ Mehrere Personen und Agenten arbeiten parallel, jeweils im eigenen Worktree.
    python scripts\check-docs.py
    ```
 
-6. **PR öffnen** mit „Closes #…“ und der Checkliste aus der PR-Vorlage. Manuel prüft den Diff und die CI-Ergebnisse; weitere Reviews sind freiwillig. Erst nach seiner Freigabe **Squash and merge**, Branch und Worktree löschen.
+6. **PR öffnen** mit „Closes #…“ und der Checkliste aus der PR-Vorlage. Manuel prüft den Diff und die CI-Ergebnisse; weitere Reviews sind freiwillig. Erst nach seiner Freigabe **Squash and merge**. GitHub löscht den gemergten Head-Branch automatisch; lokale Worktrees erst nach Prüfung auf offene Änderungen entfernen.
 7. **Nach jedem Merge** holen alle, die weiterarbeiten, den neuen Stand (`git fetch origin; git rebase origin/main`). Gemergt wird in der Reihenfolge der Abhängigkeiten aus den Issues.
 
 PRs bleiben klein (Richtwert unter 400 geänderte Zeilen) und leben Stunden bis höchstens zwei Tage. Das Backlog sind die [GitHub Issues](https://github.com/NeloBorcram/Jausi/issues) im Milestone „Phase 3 – MVP“.

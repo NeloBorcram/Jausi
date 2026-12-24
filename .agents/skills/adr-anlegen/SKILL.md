@@ -22,7 +22,7 @@ Die aktuelle Phase erlaubt Architekturarbeit (siehe `AGENTS.md`), oder der Nutze
    - Status **vorgeschlagen**. Entscheidende erst nach tatsächlicher Teamfreigabe eintragen.
 4. Ergänze die Tabelle in `docs/adr/README.md`.
 5. Widerspricht der ADR einem bestehenden ADR oder einer Anforderung, das ausdrücklich nennen statt still zu überschreiben.
-6. Eine Zeile im Protokoll von `docs/ai-usage.md` ergänzen; dabei festhalten, welche AI-Empfehlungen kritisch hinterfragt wurden (Vorgabe aus Phase 2).
+6. AI-Beitrag und kritische Bewertung nach dem Protokollverfahren in `docs/team/agent-workflow.md` festhalten.
 
 ## Regeln
 

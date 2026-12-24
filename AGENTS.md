@@ -1,38 +1,32 @@
 # Projektanweisungen für Jausi
 
-- Erstelle oder ändere Git-Commits nur auf ausdrücklichen Auftrag des Nutzers. Ein Auftrag gilt für die konkret angeforderte Aktion und ist keine dauerhafte Commit-Erlaubnis. Änderungen bleiben ansonsten uncommitted.
-- Halte `README.md`, `docs/requirements.md`, `docs/mvp.md`, `docs/ai-usage.md` und `docs/personas.md` dauerhaft vorhanden und aktuell.
-- Aktualisiere betroffene Inhalte im selben Änderungssatz und führe vor dem Commit `python3 scripts/check-docs.py` aus (Links, Anker, MVP-Umfang, Story Map, Personas, Begriffe, ADR-Status); die CI prüft dasselbe. Vermeide inhaltslose Änderungen an unveränderten Dokumenten.
-- Lege zusätzliche Projektdokumentation immer in `docs/` ab. `README.md` und diese Projektanweisungen bleiben im Repository-Stamm.
-- Sprache ([ADR-0006](docs/adr/0006-sprache-im-code-und-mehrsprachigkeit.md)): Projektdokumentation auf Deutsch. Code, Bezeichner, API, Datenbank und Kommentare auf Englisch, Fachbegriffe nach der Spalte „Im Code“ im Glossar. Texte der Oberfläche nur über die Sprachdateien in `frontend/src/i18n/`, nie fest im Code; die API liefert Codes statt Texten.
-- Halte die Dokumentation kompakt und wiederhole nichts: Jedes Thema steht in genau einer Datei, andere Dateien verlinken dorthin. Ein ADR umfasst etwa eine Seite.
-- Schreibe für Menschen, kurz und direkt:
-  - Oben in jedem Dokument eine Kurzfassung mit höchstens fünf Zeilen: worum es geht, was gilt.
-  - Ein Gedanke pro Satz; Sätze mit höchstens 25 Wörtern anstreben, mehr als 40 lehnt die Prüfung ab.
-  - IDs wie US-, FR-, NFR-, T- oder ADR- nur dort nennen, wo sie dem Leser helfen; mehrere Verweise am Ende des Absatzes oder in einer Tabellenspalte bündeln statt in jeder Klammer.
-  - Keine Historie im Fließtext („bis … galt, dann …“); die steht in Git, im ADR und im AI-Protokoll.
-  - Lieber eine Liste oder Tabelle als ein langer Absatz; keine Füllwörter, keine Wiederholung der Überschrift.
-  - Jedes Dokument hat ein Wortbudget in `scripts/check-docs.py`; wird es knapp, kürzen statt das Budget zu erhöhen.
-- Ordner: Was der Kurs vorgibt, liegt direkt in `docs/` (siehe `docs/team/kursvorgaben.md`); Team-interne Arbeitsdokumente liegen in `docs/team/`. Neue Markdown-Dateien und neue Ordner in `docs/` lehnt die Prüfung ab, bis sie in `scripts/check-docs.py` eingetragen sind; vorher prüfen, ob der Inhalt in ein bestehendes Dokument passt, und die neue Datei im PR begründen.
-- Status steht nur an je einer Stelle: Phasenstand und Abgaben in `docs/team/kursvorgaben.md`, ADR-Status in `docs/adr/README.md` (und im Frontmatter des ADR), Teamentscheidungen in `docs/team/teamfragen.md`. Andere Dokumente verlinken dorthin, ohne Status, „Stand“-Datum oder Zähler wie Anzahl von Endpunkten oder Einträgen zu wiederholen.
-- Fragen, die das Team gemeinsam entscheiden muss, stehen nur in `docs/team/teamfragen.md` mit Nummer, Zuständigen und Frist; andere Dokumente verweisen auf die Nummer.
-- Das Team besteht aus vier Personen. Plane einen kleinen, realistischen Semesterprojekt-MVP.
-- Team: Manuela, Alex, Manuel und Roger. Verwende ausschließlich Vornamen. E-Mail-Adressen gehören nicht ins Repository.
-- Die Aufgabenstellungen des Kurses stehen zusammengefasst in `docs/team/kursvorgaben.md`. Richte Inhalte und Deliverables einer Phase danach aus und ergänze die Datei, sobald weitere Phasen veröffentlicht sind; maßgeblich bleibt Moodle.
-- Phase 1 (Projektdefinition und Requirements) ist abgeschlossen und vom Team bestätigt. Phase 2 (Architecture & Design) ist seit 13.11.2026 freigegeben: Architekturvarianten, Technologieauswahl, Architekturdiagramm, Datenmodell, API-Design, ADRs und Hosting gemäß `docs/team/kursvorgaben.md`. Die Architektur muss die Anforderungen aus Phase 1 unterstützen. Phase 3 bis 5 sind abgeschlossen oder laufen; den Stand führt `docs/team/kursvorgaben.md`. Neue Phasen beginnen erst nach ausdrücklichem Auftrag des Nutzers; ein Kalenderdatum oder ein in Moodle freigeschalteter Abschnitt allein ist keine Freigabe.
-- Git-Ablauf: Jede Änderung, auch reine Dokumentation, läuft über Branch, Pull Request und Review nach `docs/team/github-workflow.md`; parallele Arbeit jeweils im eigenen Worktree.
-- Manuel hat Phase 3 am 23.11.2026 ausdrücklich für das Spring-Boot-/Vue-Grundgerüst inklusive Dummy-Frontend und Azure-Bereitstellung beauftragt. Fachfunktionen nur entsprechend API-Vertrag und Akzeptanzkriterien schrittweise umsetzen.
-- Feste Prompts für wiederkehrende Aufgaben liegen als Skills unter `.agents/skills/` (offener Standard „Agent Skills“). Passt eine Aufgabe zu einem Skill, lies dessen `SKILL.md` und folge ihm. Die Skills sind Vorschläge; das Team kann sie anpassen.
-- Behalte Mengenvergleich, automatische Verbrauchsbuchung und AI-Rezeptgenerierung außerhalb des MVP, solange das Team keine dokumentierte Scope-Änderung beschließt.
-- Funktionen unter „Für später vorgemerkt“ in `docs/mvp.md` werden im Kurs nicht umgesetzt. Schlage sie nicht erneut als Scope vor, außer das Team beschließt es ausdrücklich.
-- Halte die Architektur bewusst einfach (Leitlinie in `docs/architecture.md`): ein Programm, eine Datenbank, Anmeldung über die Bausteine des Frameworks, keine zusätzlichen Dienste ohne Anforderung.
-- Dokumentiere tatsächlichen AI-Einsatz und offene Entscheidungen ehrlich. Erfinde keine Teamfreigaben, Tests oder implementierten Funktionen.
-- Ergänze im Protokoll `docs/team/ai-protokoll.md` einen Eintrag pro Aufgabe oder Sitzung mit nennenswertem AI-Beitrag, nicht pro Arbeitsschritt. Fasse Folgeschritte derselben Aufgabe im bestehenden Eintrag zusammen. Ein Eintrag hat höchstens zwei Sätze (AI-Beitrag, menschliche Entscheidung); Details stehen in den Dateien und in Git, nicht im Protokoll. Die Einträge einer Sitzung kommen gebündelt in einem eigenen Doku-PR, nicht in die einzelnen Änderungs-PRs.
-- Regeln für App-Code (gelten ab Phase 3):
-  - Setze die API genau nach `api/openapi.yaml` um. Ändert sich eine Schnittstelle, passe zuerst die Spezifikation an, im selben PR.
-  - Füge nur Pakete hinzu, die es im offiziellen Paketverzeichnis gibt und die gepflegt werden; prüfe Name und Version, statt einem AI-Vorschlag zu vertrauen, und begründe neue Abhängigkeiten im PR.
-  - Übernimmst du Code aus einer Onlinequelle (Doku, Beispiel, Forum), schreibe die exakte URL als Kommentar dazu. Fehlt sie, gilt das als Plagiat der ganzen Gruppe.
-  - Leite zuerst Tests aus den Akzeptanzkriterien ab. Erzeuge Code und Tests einer Story nicht im selben AI-Durchgang. Lösche, schwäche oder überspringe Tests nie ohne Begründung im PR.
-  - Bestimme das Konto immer aus der Sitzung, nie aus Anfragedaten; halte die Modulregel aus `docs/architecture.md` ein.
-  - Gib keine Zugangsdaten, Tokens oder echten Personendaten in Code, Prompts oder Testdaten; Testdaten stammen aus `data/test/`.
-- Dokumentiere folgenreiche Architektur-, Infrastruktur- und Deploymententscheidungen vor ihrer Umsetzung mit der Vorlage unter `docs/adr/adr-template.md`. Führe vorgeschlagene Entscheidungen in `docs/adr/README.md`; markiere sie erst nach tatsächlicher Teamfreigabe als angenommen.
+## Einstieg: nur relevanten Kontext lesen
+
+- Prüfe Git-Stand, Ziel-Branch, Issue, Akzeptanzkriterien und offene Abhängigkeiten. Bei reinem Connector-Zugriff prüfe stattdessen den aktuellen Remote-Stand.
+- Nutze den [Wegweiser für Entwicklungsaufgaben](docs/team/agent-workflow.md), um betroffene Quellen, Tests, Verträge und Skills zu finden. Lade nicht alle Dokumente oder ADRs pauschal.
+- Lies [MVP](docs/mvp.md), [Anforderungen](docs/requirements.md) und [Kursvorgaben](docs/team/kursvorgaben.md) gezielt für die Aufgabe. Neue Kursphasen starten nur auf ausdrücklichen Auftrag; Moodle und die Kursvorgaben sind maßgeblich.
+- Wiederkehrende Aufgaben haben portable Skills in `.agents/skills/`. Lies nur den passenden `SKILL.md`; der Wegweiser enthält die Auswahl.
+
+## Zusammenarbeit und Freigaben
+
+- Erstelle oder ändere Git-Commits nur auf ausdrücklichen Auftrag. Commit, Push, Merge und Deployment sind getrennte Aktionen; ein Auftrag gilt nicht dauerhaft.
+- Jede Änderung läuft über Branch, PR und Review nach [GitHub-Ablauf](docs/team/github-workflow.md). Parallele Arbeit erfolgt in getrennten Worktrees; keine fremden Änderungen überschreiben. Manuel entscheidet über den Merge.
+- Dokumentiere tatsächlichen AI-Einsatz, Prüfungen und offene Entscheidungen ehrlich. Keine erfundenen Teamfreigaben. Folge dem Protokollverfahren im [Wegweiser](docs/team/agent-workflow.md#ai-protokoll).
+- Das Team besteht aus Manuela, Alex, Manuel und Roger. Verwende nur Vornamen. Teamfragen stehen ausschließlich in [teamfragen.md](docs/team/teamfragen.md) mit Nummer, Zuständigen und Frist.
+- Umfang: realistischer Semesterprojekt-MVP für vier Personen. Mengenvergleich, automatische Verbrauchsbuchung, AI-Rezeptgenerierung und in MVP als später vorgemerkte Funktionen nicht ohne dokumentierte Scope-Änderung umsetzen oder wieder vorschlagen.
+- Folgenreiche Architektur-, Infrastruktur- und Deploymententscheidungen vor der Umsetzung als ADR nach [Vorlage](docs/adr/adr-template.md) und [Übersicht](docs/adr/README.md) dokumentieren. Status erst nach tatsächlicher Teamfreigabe als angenommen markieren.
+
+## Regeln für Code
+
+- API nach [OpenAPI-Vertrag](api/openapi.yaml); bei Änderungen zuerst die Spezifikation im selben PR anpassen.
+- Halte die [Architektur](docs/architecture.md) einfach: ein Programm, eine Datenbank, Framework-Anmeldung, keine weiteren Dienste ohne Anforderung. Beachte Modulgrenzen.
+- Bestimme Konten aus der Sitzung, nie aus Anfragedaten. Autorisierung muss serverseitig gelten. Zugangsdaten, Tokens, persönliche E-Mail-Adressen und echte Personendaten gehören nicht in Code, Prompts oder Testdaten; verwende `data/test/`.
+- Leite Tests zuerst aus Akzeptanzkriterien ab; Tests und Story-Code nicht im selben AI-Durchgang erzeugen. Tests nie ohne Begründung im PR löschen, schwächen oder überspringen.
+- Nur tatsächlich verfügbare, gepflegte Pakete aus offiziellen Paketverzeichnissen hinzufügen; Name und Version prüfen und neue Abhängigkeiten begründen. Übernommenen Online-Code mit exakter Quell-URL kommentieren.
+- Sprache nach [ADR-0006](docs/adr/0006-sprache-im-code-und-mehrsprachigkeit.md): Dokumentation Deutsch, Code, API, Datenbank und Kommentare Englisch, Begriffe nach Glossar. Oberflächentexte nur in `frontend/src/i18n/`; API liefert Codes.
+
+## Dokumentation und Prüfung
+
+- Pflichtdokumente dauerhaft aktuell halten: README, Anforderungen, MVP, AI-Einsatz und Personas. Betroffene Inhalte im selben Änderungssatz aktualisieren.
+- Dokumentation kompakt, pro Thema eine Quelle. Beachte [Dokumentationsregeln](docs/team/agent-workflow.md#dokumentation); zusätzliche Projektdokumentation liegt in `docs/`.
+- Vor dem Commit `python3 scripts/check-docs.py` ausführen und die betroffenen Prüfungen aus [testing.md](docs/testing.md) befolgen. Nicht ausgeführte Prüfungen nennen; lokaler Build oder grüne CI sind keine Live-Abnahme.

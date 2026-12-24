@@ -86,6 +86,11 @@ jobs:
       - name: Prüfe Dokumentation auf Konsistenz
         run: python3 scripts/check-docs.py
 
+      - name: Prüfe Repository-Karte
+        run: |
+          python3 scripts/repo-map.py --check
+          python3 -m unittest discover -s scripts -p test_repo_map.py
+
       - name: Prüfe CI-Änderungserkennung und Maven-Fehlerbehandlung
         run: |
           python3 -m unittest discover -s scripts -p test_ci_changes.py
