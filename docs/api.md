@@ -15,9 +15,9 @@
 - **Größe:** Anfragekörper über 256 KB ergeben `413`, auch ohne `Content-Length`.
 - **Sortierung:** Listen kommen alphabetisch nach Name, ohne Beachtung der Groß-/Kleinschreibung.
 
-`GET /api/auth/permissions`: Sitzungsrollen und Verwaltungsfunktionen (Standard: aus; [ADR-0017](adr/0017-private-verwaltungsaktionen.md)). `GET /api/auth/features`: `developerPreview` (Standard: aus, `Cache-Control: no-store`). Rechteprüfung je Aktion.
+`GET /api/auth/permissions`: Sitzungsrechte ([ADR-0017](adr/0017-private-verwaltungsaktionen.md)); `GET /api/auth/features`: `developerPreview` (`Cache-Control: no-store`). Beides standardmäßig aus; Rechteprüfung je Aktion.
 
-Sitzungsübersicht: nur anwendungsseitige Sitzungen, keine Sitzungskennungen (#332). Kochvorlieben: [ADR-0019](adr/0019-freiwillige-profilvorlieben.md).
+Sitzungsübersicht ohne Sitzungskennungen (#332). Kochvorlieben: [ADR-0019](adr/0019-freiwillige-profilvorlieben.md).
 
 ## Endpunkte und Datenformate
 
