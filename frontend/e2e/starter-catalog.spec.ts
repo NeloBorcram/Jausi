@@ -1,0 +1,131 @@
+import { expect, test } from "@playwright/test";
+import { register, uniqueEmail } from "./helpers";
+
+test("starter recipes are optional, editable and copied into the current account only", async ({
+  page,
+  browser,
+}) => {
+  await register(page, uniqueEmail());
+  const discovery = page.getByText("Beispielrezepte entdecken", {
+    exact: true,
+  });
+  await expect(discovery).toBeVisible();
+  await page.goto("/recipes");
+  await expect(discovery).toBeVisible();
+  await expect(page.getByText("Noch keine Rezepte")).toBeVisible();
+
+  const choose = page.getByRole("link", { name: "Apfel-Zimt-Porridge" });
+  await expect(choose).not.toBeVisible();
+  await discovery.focus();
+  await discovery.press("Enter");
+  await expect(choose).toBeVisible();
+  await choose.click();
+  await expect(page.getByLabel("Name", { exact: true })).toHaveValue(
+    "Apfel-Zimt-Porridge",
+  );
+  await expect(page.getByText("Haferflocken", { exact: true })).toBeVisible();
+  await page.getByRole("link", { name: "Abbrechen" }).click();
+  await expect(page.getByText("Noch keine Rezepte")).toBeVisible();
+
+  await discovery.click();
+  await choose.click();
+  await page.getByLabel("Name", { exact: true }).fill("Mein Frühstück");
+  await page.getByRole("button", { name: "Speichern" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Mein Frühstück", level: 1 }),
+  ).toBeVisible();
+  await page.goto("/recipes");
+  await expect(
+    page.getByRole("link", { name: "Mein Frühstück" }),
+  ).toBeVisible();
+  await expect(discovery).toBeVisible();
+
+  const independent = await browser.newContext();
+  try {
+    const other = await independent.newPage();
+    await register(other, uniqueEmail());
+    await other.goto("/recipes");
+    await expect(other.getByText("Noch keine Rezepte")).toBeVisible();
+    await expect(
+      other.getByRole("link", { name: "Mein Frühstück" }),
+    ).toHaveCount(0);
+  } finally {
+    await independent.close();
+  }
+});
+
+test("starter catalogue filters, sorts, announces empty results and resets", async ({
+  page,
+}) => {
+  await register(page, uniqueEmail());
+  await page.goto("/recipes");
+  await page.getByText("Beispielrezepte entdecken", { exact: true }).click();
+  const search = page.getByRole("searchbox", { name: "Rezept oder Zutat" });
+  const filter = page.getByLabel("Filtern");
+  const sort = page.getByLabel("Sortieren");
+  const tuna = page.getByRole("link", {
+    name: "Zitronen-Couscous mit Thunfisch",
+  });
+  await expect(tuna).toBeVisible();
+  await filter.selectOption("vegan");
+  await expect(tuna).toHaveCount(0);
+  await expect(
+    page.getByRole("link", { name: "Apfel-Zimt-Porridge" }),
+  ).toBeVisible();
+  await search.fill("Thunfisch");
+  await expect(
+    page
+      .getByRole("status")
+      .filter({ hasText: "Keine passenden Beispielrezepte" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Auswahl zurücksetzen" }).click();
+  await expect(search).toHaveValue("");
+  await expect(search).toBeFocused();
+  await expect(filter).toHaveValue("all");
+  await expect(tuna).toBeVisible();
+  await sort.selectOption("time");
+  await expect(page.locator(".starter-catalog__card").first()).toContainText(
+    "12 Min.",
+  );
+  await page.getByRole("button", { name: "Auswahl zurücksetzen" }).click();
+  await expect(sort).toHaveValue("curated");
+});
+
+test("optional recipe guide is cancelable and only changes browse controls on apply", async ({
+  page,
+}) => {
+  await register(page, uniqueEmail());
+  await page.goto("/recipes");
+  await page.getByText("Beispielrezepte entdecken", { exact: true }).click();
+  const search = page.getByRole("searchbox", { name: "Rezept oder Zutat" });
+  await search.fill("Apfel");
+  const guide = page.getByRole("button", { name: "Hilf mir bei der Auswahl" });
+  await guide.click();
+  await page
+    .getByLabel("Ernährungsweise für diese Suche")
+    .selectOption("vegan");
+  await page.getByRole("button", { name: "Weiter" }).click();
+  await page.getByLabel("Reihenfolge der Vorschläge").selectOption("time");
+  await page.getByRole("button", { name: "Abbrechen" }).click();
+  await expect(guide).toBeFocused();
+  await expect(search).toHaveValue("Apfel");
+  await expect(page.getByLabel("Filtern")).toHaveValue("all");
+  await guide.click();
+  await expect(page.getByLabel("Ernährungsweise für diese Suche")).toHaveValue(
+    "all",
+  );
+  await page
+    .getByLabel("Ernährungsweise für diese Suche")
+    .selectOption("vegan");
+  await page.getByRole("button", { name: "Weiter" }).click();
+  await page.getByLabel("Reihenfolge der Vorschläge").selectOption("time");
+  await page.getByRole("button", { name: "Vorschläge anzeigen" }).click();
+  await expect(guide).toBeFocused();
+  await expect(search).toHaveValue("");
+  await expect(page.getByLabel("Filtern")).toHaveValue("vegan");
+  await expect(page.getByLabel("Sortieren")).toHaveValue("time");
+  await expect(page.getByText("Noch keine Rezepte")).toBeVisible();
+  await page.reload();
+  await page.getByText("Beispielrezepte entdecken", { exact: true }).click();
+  await expect(page.getByLabel("Filtern")).toHaveValue("all");
+});

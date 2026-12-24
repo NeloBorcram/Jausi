@@ -4,6 +4,7 @@ import ActionBar from "../../components/ActionBar.vue";
 import AppIcon from "../../components/AppIcon.vue";
 import HeroCard from "../../components/HeroCard.vue";
 import StateCard from "../../components/StateCard.vue";
+import StarterCatalog from "./StarterCatalog.vue";
 import carrotImage from "../../assets/avatars/moehrchen.webp";
 import appleImage from "../../assets/figures/apfi.webp";
 import bananaImage from "../../assets/figures/banani.webp";
@@ -294,6 +295,9 @@ function ingredientCountText(item: Item): string {
       </li>
     </ul>
   </template>
+  <StarterCatalog
+    v-if="!writesBlocked && !loading && (archiveEmpty || hasRecipes)"
+  />
 </template>
 
 <style scoped>

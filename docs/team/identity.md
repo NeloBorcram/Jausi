@@ -13,7 +13,7 @@ Keycloak für Jausi und spätere Studienprojekte. Vor Freigabe nur in Staging mi
 | Callback | Falscher State, Nonce, Issuer, Replay oder fehlendes PKCE wird abgewiesen |
 | Passwort vergessen | Nur zeitlich begrenzter Einmal-Link, keine Kontoauskunft, Mailversand und Sitzungswiderruf prüfen |
 | E-Mail-Änderung | Erst nach Verifikation; keine Übernahme eines anderen Kontos; Offline-Daten bleiben isoliert |
-| Sitzung | CSRF, Logout, Timeout, Session-Fixation, Passwortreset, Keycloak-Sitzungswiderruf und Neustart überprüfen |
+| Sitzung | CSRF, Logout, Timeout, Session-Fixation, Passwortreset, Keycloak-Sitzungswiderruf, Neustart und parallele Speicherung nach lokalem Widerruf prüfen |
 | Kontolöschung | Fachliche Daten und IdP-Identität löschen; keine Wiederherstellung durch alte Sitzung |
 | Betrieb | Getrennte Backups, Rücksicherung, Admin-Zugriff, DNS/TLS und Lastmessung; keine Geheimnisse in Logs/Git |
 

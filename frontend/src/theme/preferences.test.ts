@@ -21,8 +21,8 @@ function setup() {
 }
 
 afterEach(() => {
+  setTheme("classic");
   vi.unstubAllGlobals();
-  selectedTheme.value = "classic";
 });
 
 describe("device appearance preference", () => {
@@ -33,15 +33,17 @@ describe("device appearance preference", () => {
     expect(dataset).toEqual({});
   });
 
-  it("accepts only the five supported themes", () => {
+  it("accepts only the supported themes", () => {
     for (const theme of themes) expect(normalizeTheme(theme)).toBe(theme);
-    for (const invalid of ["", "system", "dark;classic", null, 2, {}])
+    for (const invalid of ["", "auto", "dark;classic", null, 2, {}])
       expect(normalizeTheme(invalid)).toBe("classic");
   });
 
   it("persists and restores each alternative; resetting leaves other preferences alone", () => {
     const { dataset, values } = setup();
-    for (const theme of themes.slice(1)) {
+    for (const theme of themes.filter(
+      (theme) => theme !== "classic" && theme !== "system",
+    )) {
       setTheme(theme);
       expect(dataset.theme).toBe(theme);
       expect(values.get(themeStorageKey)).toBe(theme);
@@ -78,6 +80,85 @@ describe("device appearance preference", () => {
     setTheme("dark");
     expect(dataset.theme).toBe("dark");
     setTheme("classic");
+    expect(dataset).toEqual({});
+  });
+});
+
+describe("optional system appearance", () => {
+  function systemPreference(prefersDark: boolean) {
+    const listeners = new Set<(event: { matches: boolean }) => void>();
+    const media = {
+      matches: prefersDark,
+      addEventListener: vi.fn(
+        (_event: string, listener: (event: { matches: boolean }) => void) =>
+          listeners.add(listener),
+      ),
+      removeEventListener: vi.fn(
+        (_event: string, listener: (event: { matches: boolean }) => void) =>
+          listeners.delete(listener),
+      ),
+    };
+    vi.stubGlobal(
+      "matchMedia",
+      vi.fn(() => media),
+    );
+    return {
+      media,
+      change(matches: boolean) {
+        media.matches = matches;
+        for (const listener of listeners) listener({ matches });
+      },
+    };
+  }
+
+  it("only follows OS preferences when explicitly selected", () => {
+    const { dataset, values } = setup();
+    const system = systemPreference(true);
+    initializeTheme();
+    expect(dataset).toEqual({});
+    expect(system.media.addEventListener).not.toHaveBeenCalled();
+    setTheme("system");
+    expect(selectedTheme.value).toBe("system");
+    expect(dataset.theme).toBe("dark");
+    expect(values.get(themeStorageKey)).toBe("system");
+    system.change(false);
+    expect(dataset.theme).toBe("light");
+    expect(selectedTheme.value).toBe("system");
+    initializeTheme();
+    expect(dataset.theme).toBe("light");
+    expect(system.media.addEventListener).toHaveBeenCalledTimes(2);
+    expect(system.media.removeEventListener).toHaveBeenCalledTimes(1);
+    setTheme("elegant");
+    system.change(true);
+    expect(dataset.theme).toBe("elegant");
+    expect(system.media.removeEventListener).toHaveBeenCalledTimes(2);
+    setTheme("classic");
+    expect(dataset).toEqual({});
+  });
+
+  it("restores the literal system choice on launch and listens for changes", () => {
+    const { dataset, values } = setup();
+    values.set(themeStorageKey, "system");
+    const system = systemPreference(false);
+    initializeTheme();
+    expect(selectedTheme.value).toBe("system");
+    expect(dataset.theme).toBe("light");
+    system.change(true);
+    expect(dataset.theme).toBe("dark");
+    expect(values.get(themeStorageKey)).toBe("system");
+  });
+
+  it("falls back to the original appearance when matchMedia is unavailable", () => {
+    const { dataset, values } = setup();
+    vi.stubGlobal("matchMedia", undefined);
+    setTheme("system");
+    expect(selectedTheme.value).toBe("system");
+    expect(dataset).toEqual({});
+    expect(values.get(themeStorageKey)).toBe("system");
+    vi.stubGlobal("matchMedia", () => {
+      throw new Error("blocked");
+    });
+    initializeTheme();
     expect(dataset).toEqual({});
   });
 });
