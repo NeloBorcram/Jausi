@@ -31,6 +31,8 @@ python3 -m py_compile infra/identity/google_readiness.py
 python3 -m unittest scripts/test_identity_backup_units.py
 python3 -m unittest scripts/test_staging_role_mapper.py
 python3 -m py_compile infra/identity/prepare-staging-role-mapper.py
+python3 -m unittest scripts/test_staging_role_readiness.py
+python3 -m py_compile infra/identity/check-staging-app-roles.py
 python3 -m unittest scripts/test_staging_backchannel.py
 python3 -m py_compile infra/identity/prepare-staging-backchannel.py
 # The production configuration is validated without creating networks or services.

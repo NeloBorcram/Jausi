@@ -65,7 +65,7 @@ Nach Freigabe und Backup, nur Staging.
 - Unter `https://auth-staging.jausi.at/admin/master/console/` mit getrennten Browsersitzungen die Einrichtung und Erzwingung von OTP prüfen. Erst dann Admin-Rechte vergeben.
 - Nach Abschluss private Browserfenster und SSH-Weiterleitung schließen, im ersten Terminal Enter drücken. Nach einem Verbindungsabbruch gegebenenfalls den Container `jausi-staging-private-admin` gezielt entfernen. Temporäre CLI-Konfiguration löschen.
 
-Für die erste App-Rolle nach Freigabe und Backup `sudo --preserve-env=SSH_CONNECTION python3 infra/identity/grant-staging-app-role.py` verwenden. Das Werkzeug vergibt nur die vorhandene Jausi-Clientrolle OWNER an ein eindeutig verifiziertes Konto mit lokalem OTP. Es aktiviert keine erhöhten App-Funktionen; MFA-Abnahme und Live-Rollenzugriff bleiben Pflicht.
+Nach Freigabe und Backup `sudo --preserve-env=SSH_CONNECTION python3 infra/identity/grant-staging-app-role.py` verwenden. Es vergibt OWNER an ein eindeutig verifiziertes Konto mit lokalem OTP. App-Funktionen bleiben deaktiviert; MFA-Abnahme und Live-Rollenzugriff sind Pflicht.
 
 Wiederherstellung der getrennten Identity-Datenbank testen. Für offizielles Bootstrap-Recovery alle Keycloak-Instanzen der Umgebung stoppen. Temporären Recovery-Zugang entfernen.
 
@@ -75,9 +75,9 @@ Wiederherstellung der getrennten Identity-Datenbank testen. Für offizielles Boo
 2. Im privaten Admin-Zugang unter Authentication einen eigenen Browser-Flow auf Basis der bestehenden Anmeldung vorbereiten. Primäranmeldung erhalten. Bedingten Unterflow mit verpflichtender LoA-Bedingung (Stufe 2, Max Age 300) und verpflichtendem OTP-Formular ergänzen.
 3. Separaten Google-Post-Login-Flow mit gleicher LoA/OTP-Struktur einrichten; First Broker Login, E-Mail-Prüfung und bestehende Kontoverknüpfung unverändert lassen. Nur im erfolgreichen lokalen OTP-Schritt `default.reference.value=otp` und `default.reference.maxAge=300` setzen.
 4. Client `jausi`: Browser-Flow binden, bei Bedarf Default ACR 2 nur im Wartungsfenster einstellen (betrifft alle Anmeldungen). ACR- und AMR-Mapper jeweils einmal in einem Default-Scope oder direkt auf dem Client aktivieren, ID-Token einschließen. Clientrollen-Mapper mit `sudo --preserve-env=SSH_CONNECTION python3 infra/identity/prepare-staging-role-mapper.py` vorbereiten, nach Schließen des Tunnels. Keine Rollenzuweisung.
-5. Tunnel schließen; private CLI anmelden. `sudo python3 infra/identity/check-staging-privileged-mfa.py` ausführen. Konfigurationsprüfung ersetzt keinen Anmeldenachweis.
+5. Tunnel schließen; private CLI anmelden. `sudo --preserve-env=SSH_CONNECTION python3 infra/identity/check-staging-app-roles.py` prüft Rollen und Mapper lesend. `sudo python3 infra/identity/check-staging-privileged-mfa.py` prüft die Mehrfaktorkonfiguration. Beide ersetzen keinen Anmeldenachweis.
 6. Mit Live-Rollenprüfung und Testrolle bei deaktivierter Konsole lokal sowie über Google anmelden. Tatsächliches OTP eingeben; `/api/auth/permissions` muss die Testrolle liefern. Ohne oder mit falschem OTP, nach 300 Sekunden und nach Rollenentzug darf sie nicht erscheinen.
-7. Nur Status, Rolle und Zeit dokumentieren; keine Tokens, Cookies oder OTP-Werte. Testwert zurücksetzen. Bei Abweichung Schalter auslassen, bisherige Bindungen und Mapper wiederherstellen, private CLI entfernen.
+7. Nur Status, Rolle und Zeit dokumentieren; keine Tokens, Cookies oder OTP-Werte. Testwert zurücksetzen. Bei Abweichung Schalter auslassen und Konfiguration wiederherstellen. CLI-Kontext entfernen.
 
 ## Erneute Prüfung und Referenzen
 
