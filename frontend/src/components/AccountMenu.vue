@@ -6,6 +6,7 @@ import { signOutAndLeave } from "../account/signOut";
 import { landingPageUrl } from "../landingPage";
 import AccountAvatar from "./AccountAvatar.vue";
 import AppIcon from "./AppIcon.vue";
+import NormalViewControl from "./NormalViewControl.vue";
 
 /**
  * #173: the account menu at the avatar in the header. A disclosure with links and one
@@ -162,6 +163,7 @@ onUnmounted(() => {
         </span>
         <span>{{ t("pages.admin.title") }}</span>
       </RouterLink>
+      <NormalViewControl v-if="open" />
       <RouterLink :to="{ name: 'privacy' }" @click="close(false)">
         <span class="menu-tile menu-tile-green">
           <AppIcon name="shield" :size="18" />

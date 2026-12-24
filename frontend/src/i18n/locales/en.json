@@ -40,6 +40,15 @@
     "loading": "Loading …",
     "retry": "Try again"
   },
+  "normalView": {
+    "active": "Normal view is active",
+    "privileged": "Currently using privileged access",
+    "enter": "Switch to normal view",
+    "restore": "Restore privileged access",
+    "reauthenticate": "Sign out and sign in again with MFA to restore privileged access.",
+    "failed": "The change could not be confirmed. Refresh the current session status before trying again.",
+    "retry": "Refresh view status"
+  },
   "offline": {
     "badgeShort": "Offline",
     "badgeLabel": "Offline – read only. Show explanation",

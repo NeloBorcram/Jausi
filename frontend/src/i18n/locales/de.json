@@ -40,6 +40,15 @@
     "loading": "Wird geladen …",
     "retry": "Erneut versuchen"
   },
+  "normalView": {
+    "active": "Normalansicht ist aktiv",
+    "privileged": "Erhöhte Zugriffsrechte sind aktiv",
+    "enter": "Zur Normalansicht wechseln",
+    "restore": "Erhöhte Zugriffsrechte wiederherstellen",
+    "reauthenticate": "Melde dich ab und erneut mit MFA an, um erhöhte Zugriffsrechte wiederherzustellen.",
+    "failed": "Die Änderung konnte nicht bestätigt werden. Aktualisiere den Sitzungsstatus, bevor du es erneut versuchst.",
+    "retry": "Ansichtsstatus aktualisieren"
+  },
   "offline": {
     "badgeShort": "Offline",
     "badgeLabel": "Offline – nur lesen. Erklärung anzeigen",
