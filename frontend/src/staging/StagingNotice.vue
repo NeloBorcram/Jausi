@@ -4,7 +4,7 @@ import de from "../i18n/staging/de.json";
 import en from "../i18n/staging/en.json";
 import { isStagingNoticeHost } from "./stagingNotice";
 
-const { t } = useI18n({ useScope: "local", messages: { de, en } });
+const { t: noticeText } = useI18n({ useScope: "local", messages: { de, en } });
 const visible = isStagingNoticeHost(globalThis.location?.hostname);
 </script>
 
@@ -13,10 +13,10 @@ const visible = isStagingNoticeHost(globalThis.location?.hostname);
     v-if="visible"
     class="staging-notice"
     role="note"
-    :aria-label="t('title')"
+    :aria-label="noticeText('title')"
   >
-    <strong>{{ t("title") }}</strong>
-    <p>{{ t("description") }}</p>
+    <strong>{{ noticeText("title") }}</strong>
+    <p>{{ noticeText("description") }}</p>
   </aside>
 </template>
 
