@@ -15,7 +15,7 @@
 - **Größe:** Anfragekörper über 256 KB ergeben `413`, auch ohne `Content-Length`.
 - **Sortierung:** Listen kommen alphabetisch nach Name, ohne Beachtung der Groß-/Kleinschreibung.
 
-`GET /api/auth/permissions` meldet wirksame Sitzungsrollen und aktivierte Verwaltungsfunktionen (Standard: aus). Serverseitige Berechtigungsprüfung je Aktion; die Kontosuche folgt [ADR-0017](adr/0017-private-verwaltungsaktionen.md).
+`GET /api/auth/permissions`: Sitzungsrollen und Verwaltungsfunktionen (Standard: aus; [ADR-0017](adr/0017-private-verwaltungsaktionen.md)). `GET /api/auth/features`: `developerPreview` (Standard: aus, `Cache-Control: no-store`). Rechteprüfung je Aktion.
 
 Sitzungsübersicht: nur anwendungsseitige Sitzungen, keine Sitzungskennungen (#332).
 

@@ -176,6 +176,49 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/auth/features": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Discover feature exposure of the current application session
+     * @description Read-only exposure hints, independent of authorization. Defaults to false; evaluated from server-owned rollout configuration and current effective roles.
+     */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Current session feature exposure. */
+        200: {
+          headers: {
+            "Cache-Control"?: "no-store";
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              developerPreview: boolean;
+            };
+          };
+        };
+        401: components["responses"]["Unauthenticated"];
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/auth/backchannel-logout": {
     parameters: {
       query?: never;
