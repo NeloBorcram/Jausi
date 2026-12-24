@@ -40,7 +40,7 @@
       "id": "tomato-pasta",
       "name": "Tomato and garlic pasta",
       "summary": "An easy dinner with a quick tomato sauce.",
-      "instructions": "Cook the pasta in salted water according to the packet. Finely chop the garlic and gently fry it in olive oil.\nAdd the passata, oregano, salt and pepper. Simmer for 10 minutes and stir in the drained pasta.",
+      "instructions": "Cook vegetarian pasta in salted water according to the packet. Finely chop the garlic and gently fry it in olive oil.\nAdd the passata, oregano, salt and pepper. Simmer for 10 minutes and stir in the drained pasta.",
       "servings": 2,
       "minutes": 20,
       "ingredients": [
@@ -85,7 +85,7 @@
       "id": "lentil-soup",
       "name": "Red lentil soup",
       "summary": "A filling one-pot meal for two.",
-      "instructions": "Dice the onion and carrot and soften in oil. Rinse the lentils and add them with the vegetable stock.\nSimmer gently for about 20 minutes until the lentils are soft. Season with cumin, lemon juice, salt and pepper.",
+      "instructions": "Dice the onion and carrot and soften in oil. Rinse the lentils and add them with vegetable stock labelled vegan.\nSimmer gently for about 20 minutes until the lentils are soft. Season with cumin, lemon juice, salt and pepper.",
       "servings": 2,
       "minutes": 30,
       "ingredients": [
@@ -270,7 +270,7 @@
       "id": "tofu-rice-bowl",
       "name": "Tofu and vegetable rice",
       "summary": "A quick rice bowl with soy sauce.",
-      "instructions": "Cook the rice according to the packet. Dice the tofu, carrot and bell pepper.\nFry the tofu in oil until golden, add the vegetables and cook until tender-crisp. Mix with the rice and soy sauce.",
+      "instructions": "Cook the rice according to the packet. Dice the tofu, carrot and bell pepper.\nFry the tofu in oil until golden, add the vegetables and cook until tender-crisp. Mix with the rice and vegan soy sauce.",
       "servings": 2,
       "minutes": 25,
       "ingredients": [
@@ -350,6 +350,131 @@
           "quantity": "to taste"
         }
       ]
+    },
+    {
+      "id": "tomato-bean-pot",
+      "name": "Tomato and white bean pot",
+      "summary": "A quick meal made with tinned tomatoes and cooked beans.",
+      "instructions": "Dice the onion and soften it in oil. Rinse and drain the cooked white beans.\nAdd the beans and tinned tomatoes and simmer for about 10 minutes. Season with paprika and salt.",
+      "servings": 2,
+      "minutes": 20,
+      "ingredients": [
+        {
+          "ingredientId": 3,
+          "name": "Onion",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 166,
+          "name": "Oil",
+          "quantity": "1 tbsp"
+        },
+        {
+          "ingredientId": 163,
+          "name": "White beans",
+          "quantity": "240 g cooked"
+        },
+        {
+          "ingredientId": 180,
+          "name": "Tinned tomatoes",
+          "quantity": "400 g"
+        },
+        {
+          "ingredientId": 188,
+          "name": "Paprika",
+          "quantity": "1 tsp"
+        },
+        {
+          "ingredientId": 186,
+          "name": "Salt",
+          "quantity": "to taste"
+        }
+      ]
+    },
+    {
+      "id": "potato-quark",
+      "name": "Potatoes with chive quark",
+      "summary": "A simple dish with potatoes and a fresh herb dip.",
+      "instructions": "Wash the potatoes and boil in salted water for 15–25 minutes, depending on size, until tender.\nMix vegetarian quark (made without animal rennet) with chives, salt and pepper. Drain and halve the potatoes, then serve with the dip.",
+      "servings": 2,
+      "minutes": 25,
+      "ingredients": [
+        {
+          "ingredientId": 2,
+          "name": "Potatoes",
+          "quantity": "500 g"
+        },
+        {
+          "ingredientId": 77,
+          "name": "Quark",
+          "quantity": "250 g"
+        },
+        {
+          "ingredientId": 197,
+          "name": "Chives",
+          "quantity": "2 tbsp"
+        },
+        {
+          "ingredientId": 186,
+          "name": "Salt",
+          "quantity": "to taste"
+        },
+        {
+          "ingredientId": 187,
+          "name": "Pepper",
+          "quantity": "to taste"
+        }
+      ]
+    },
+    {
+      "id": "banana-oat-pancakes",
+      "name": "Banana and oat pancakes",
+      "summary": "Use ripe bananas and make a warm breakfast.",
+      "instructions": "Mash the banana well with a fork. Stir in the oats, plant-based drink and cinnamon. Allow the batter to stand for 3 minutes.\nHeat oil in a frying pan. Shape small flat portions and cook over medium heat until golden on both sides and cooked through.",
+      "servings": 2,
+      "minutes": 18,
+      "ingredients": [
+        {
+          "ingredientId": 51,
+          "name": "Banana",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 118,
+          "name": "Rolled oats",
+          "quantity": "100 g"
+        },
+        {
+          "ingredientId": 90,
+          "name": "Plant-based drink",
+          "quantity": "150 ml"
+        },
+        {
+          "ingredientId": 201,
+          "name": "Cinnamon",
+          "quantity": "½ tsp"
+        },
+        {
+          "ingredientId": 166,
+          "name": "Oil",
+          "quantity": "1 tbsp"
+        }
+      ]
     }
-  ]
+  ],
+  "search": "Recipe or ingredient",
+  "filter": "Filter",
+  "sort": "Sort",
+  "all": "All recipes",
+  "quick": "Up to 20 minutes",
+  "few": "At most 6 ingredients",
+  "vegetarian": "Vegetarian",
+  "vegan": "Vegan",
+  "curated": "Recommended",
+  "time": "Quickest first",
+  "ingredients": "Fewest ingredients first",
+  "reset": "Reset selection",
+  "empty": "No matching starter recipes",
+  "results": "Matching starter recipes",
+  "dietHint": "Diet labels only describe the listed recipe ingredients. Check the product labels for processed ingredients."
 }
