@@ -1,6 +1,5 @@
 package at.jausi.account;
 
-import java.util.UUID;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.Repository;
@@ -8,11 +7,14 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.UUID;
+
 /**
- * Dormant storage for private admin operations. No API or service invokes it. Each append commits
- * independently; the caller must authorize and verify target state under proper serialization
- * before external writes. A later unknown, unconfirmed or partially completed operation must remain
- * pending: never append a terminal result merely because an external HTTP response was received.
+ * Storage for private admin operations. No API can write administrative intents. Each append
+ * commits independently; the caller must authorize and verify target state under proper
+ * serialization before external writes. A later unknown, unconfirmed or partially completed
+ * operation must remain pending: never append a terminal result merely because an external HTTP
+ * response was received.
  */
 @Transactional(readOnly = true)
 interface AdminActionLedgerRepository extends Repository<AdminActionIntentRow, UUID> {
@@ -72,4 +74,16 @@ interface AdminActionLedgerRepository extends Repository<AdminActionIntentRow, U
                     """,
             nativeQuery = true)
     Boolean hasPendingRestriction(@Param("targetId") long targetId);
+
+    /** Block both restrictive and enabling changes until the result is verified and committed. */
+    @Query(
+            value =
+                    """
+                    select exists (select 1 from admin_action_pending p join admin_action_intent i
+                        on i.operation_id = p.operation_id
+                        where i.target_account_id = :targetId
+                        and i.action in ('SUSPEND', 'RESUME', 'GRANT_ROLE', 'REVOKE_ROLE'))
+                    """,
+            nativeQuery = true)
+    Boolean hasPendingAccessChange(@Param("targetId") long targetId);
 }

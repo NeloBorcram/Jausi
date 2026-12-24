@@ -3,15 +3,13 @@ package at.jausi.account;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
-import java.time.Instant;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -22,6 +20,12 @@ import org.springframework.security.oauth2.core.oidc.OidcUserInfo;
 import org.springframework.security.oauth2.core.oidc.user.DefaultOidcUser;
 import org.springframework.test.util.ReflectionTestUtils;
 
+import java.time.Instant;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
 /** Strict session enforcement is opt-in until a genuine authoritative status source is proven. */
 class IdentitySessionStatusTest {
     private static final long ID = 42L;
@@ -30,7 +34,13 @@ class IdentitySessionStatusTest {
     private static final String SUBJECT = "subject-a";
     private final AccountRepository accounts = mock(AccountRepository.class);
     private final IdentitySessionStatus status = mock(IdentitySessionStatus.class);
-    private final CurrentAccount current = new CurrentAccount(accounts, status);
+    private final AdminActionLedgerRepository ledger = mock(AdminActionLedgerRepository.class);
+    private final CurrentAccount current = new CurrentAccount(accounts, status, ledger);
+
+    @BeforeEach
+    void allowAccountUnlessPending() {
+        when(ledger.hasPendingAccessChange(ID)).thenReturn(false);
+    }
 
     @AfterEach
     void clearAuthentication() {
@@ -44,7 +54,7 @@ class IdentitySessionStatusTest {
         when(accounts.findById(ID)).thenReturn(Optional.of(linked));
         authenticate(oidc(Map.of("sid", "test-session"), null));
         assertThat(current.get()).isSameAs(linked);
-        verifyNoInteractions(status);
+        verifyNoInteractions(status, ledger);
     }
 
     @Test
@@ -95,7 +105,7 @@ class IdentitySessionStatusTest {
         when(accounts.findById(ID))
                 .thenReturn(Optional.of(linkedAccount(ID, "https://other.example.org", SUBJECT)));
         assertUnauthorized();
-        verifyNoInteractions(status);
+        verifyNoInteractions(status, ledger);
     }
 
     @Test
@@ -109,7 +119,50 @@ class IdentitySessionStatusTest {
                         ID, EMAIL, "test-hash", List.of(new SimpleGrantedAuthority("ROLE_USER")));
         authenticate(principal);
         assertThat(current.get()).isSameAs(legacy);
-        verifyNoInteractions(status);
+        verifyNoInteractions(status, ledger);
+    }
+
+    @Test
+    void pendingOperationVetoIsRecheckedForEveryLinkedRequest() {
+        configure(true);
+        Account linked = linkedAccount(ID, ISSUER, SUBJECT);
+        when(accounts.findById(ID)).thenReturn(Optional.of(linked));
+        LinkedOidcUser user = oidc(Map.of("sid", "test-session"), null);
+        authenticate(user);
+        when(status.isActive(user)).thenReturn(true);
+        when(ledger.hasPendingAccessChange(ID)).thenReturn(false, true, false);
+
+        assertThat(current.get()).isSameAs(linked);
+        assertUnauthorized();
+        assertThat(current.get()).isSameAs(linked);
+        verify(ledger, times(3)).hasPendingAccessChange(ID);
+    }
+
+    @Test
+    void pendingLedgerFailureCannotBeMistakenForNoPendingOperation() {
+        configure(true);
+        when(accounts.findById(ID)).thenReturn(Optional.of(linkedAccount(ID, ISSUER, SUBJECT)));
+        LinkedOidcUser user = oidc(Map.of("sid", "test-session"), null);
+        authenticate(user);
+        when(status.isActive(user)).thenReturn(true);
+        when(ledger.hasPendingAccessChange(ID))
+                .thenThrow(new IllegalStateException("test ledger outage"));
+
+        assertUnauthorized();
+        verify(ledger).hasPendingAccessChange(ID);
+    }
+
+    @Test
+    void nullPendingAccessChangeResponseIsNotAnAuthoritativeNegative() {
+        configure(true);
+        when(accounts.findById(ID)).thenReturn(Optional.of(linkedAccount(ID, ISSUER, SUBJECT)));
+        LinkedOidcUser user = oidc(Map.of("sid", "test-session"), null);
+        authenticate(user);
+        when(status.isActive(user)).thenReturn(true);
+        when(ledger.hasPendingAccessChange(ID)).thenReturn(null);
+
+        assertUnauthorized();
+        verify(ledger).hasPendingAccessChange(ID);
     }
 
     @Test

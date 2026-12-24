@@ -15,7 +15,9 @@ class IdentitySessionStartupGateTest {
     void strictModeCannotStartWithPlaceholderStatusSource() {
         CurrentAccount current =
                 new CurrentAccount(
-                        mock(AccountRepository.class), new FailClosedIdentitySessionStatus());
+                        mock(AccountRepository.class),
+                        new FailClosedIdentitySessionStatus(),
+                        mock(AdminActionLedgerRepository.class));
         ReflectionTestUtils.setField(current, "identityEnabled", true);
         ReflectionTestUtils.setField(current, "strictSessionValidation", true);
         assertThatThrownBy(current::validateConfiguration)
@@ -26,7 +28,9 @@ class IdentitySessionStartupGateTest {
     void existingDefaultConfigurationCanStartWithoutLiveStatusResolver() {
         CurrentAccount current =
                 new CurrentAccount(
-                        mock(AccountRepository.class), new FailClosedIdentitySessionStatus());
+                        mock(AccountRepository.class),
+                        new FailClosedIdentitySessionStatus(),
+                        mock(AdminActionLedgerRepository.class));
         ReflectionTestUtils.setField(current, "identityEnabled", true);
         ReflectionTestUtils.setField(current, "strictSessionValidation", false);
         assertThatCode(current::validateConfiguration).doesNotThrowAnyException();
@@ -36,7 +40,9 @@ class IdentitySessionStartupGateTest {
     void configuredStatusSourceAllowsStrictModeStartup() {
         CurrentAccount current =
                 new CurrentAccount(
-                        mock(AccountRepository.class), mock(IdentitySessionStatus.class));
+                        mock(AccountRepository.class),
+                        mock(IdentitySessionStatus.class),
+                        mock(AdminActionLedgerRepository.class));
         ReflectionTestUtils.setField(current, "identityEnabled", true);
         ReflectionTestUtils.setField(current, "strictSessionValidation", true);
         assertThatCode(current::validateConfiguration).doesNotThrowAnyException();
