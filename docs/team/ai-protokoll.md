@@ -164,4 +164,6 @@ Jeder AI-Einsatz im Projekt mit Datum, Werkzeug, Aufgabe und menschlicher Entsch
 
 | 24.12.2026 | ChatGPT | Verwaltungs- und Sitzungsintegration (#446–#452) | AI erstellte unabhängige Tests, Flag-Konfiguration, Autoritäts- und Diagnoseadapter, lokalen Sitzungswiderruf und Auditfilter; ergänzte die Tastaturprüfung. Manuel beauftragte parallele Review-PRs; VPS-Arbeiten, Aktivierung und Live-Abnahme bleiben offen. |
 
+| 24.12.2026 | ChatGPT | Identität, Einstieg, Profile und Erscheinungsbilder | AI erstellte parallele Review-Entwürfe für Verwaltungsbefehle, sichere Rollenübersicht, Beispielrezepte, optionale Kochvorlieben und browserlokale Designs sowie aktualisierte Dokumentation. Manuel beauftragte die Umsetzung mit unverändertem Originaldesign; Profilfreigabe, Katalogpflege, Allergieangaben, Live-Abnahme und Aktivierung bleiben offen. |
+
 Neue Einträge: eine Zeile pro Aufgabe oder Sitzung, höchstens zwei Sätze (AI-Beitrag, menschliche Entscheidung). Nicht übernommene Vorschläge halten wir mit Begründung fest. Personenbezogene Daten und Zugangsdaten gehören nicht in AI-Eingaben.
