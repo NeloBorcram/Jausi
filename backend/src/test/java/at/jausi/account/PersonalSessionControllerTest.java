@@ -39,9 +39,9 @@ class PersonalSessionControllerTest {
     private final FindByIndexNameSessionRepository<MapSession> sessions =
             mock(FindByIndexNameSessionRepository.class);
 
-    private final PersonalSessionController controller =
-            new PersonalSessionController(current, sessions);
     private final MockHttpServletRequest request = new MockHttpServletRequest();
+    private final PersonalSessionController controller =
+            new PersonalSessionController(current, new PersonalSessionOverview(sessions));
 
     @AfterEach
     void clearAuthentication() {
@@ -87,8 +87,8 @@ class PersonalSessionControllerTest {
         assertThat(result.getHeaders().getCacheControl()).isEqualTo("no-store");
         assertThat(result.getBody().sessions())
                 .containsExactly(
-                        new PersonalSessionController.Summary(true, active.getLastAccessedTime()),
-                        new PersonalSessionController.Summary(false, recent.getLastAccessedTime()));
+                        new PersonalSessionOverview.Summary(true, active.getLastAccessedTime()),
+                        new PersonalSessionOverview.Summary(false, recent.getLastAccessedTime()));
         assertThat(result.getBody().truncated()).isFalse();
         String json = JsonMapper.builder().build().writeValueAsString(result.getBody());
         assertThat(json)
@@ -125,7 +125,7 @@ class PersonalSessionControllerTest {
                                 legacy));
         assertThat(controller.overview(request).getBody().sessions())
                 .containsExactly(
-                        new PersonalSessionController.Summary(true, active.getLastAccessedTime()));
+                        new PersonalSessionOverview.Summary(true, active.getLastAccessedTime()));
     }
 
     @Test
@@ -148,7 +148,7 @@ class PersonalSessionControllerTest {
         var result = controller.overview(request).getBody();
         assertThat(result.sessions()).hasSize(25);
         assertThat(result.sessions().getFirst().current()).isTrue();
-        assertThat(result.sessions().stream().map(PersonalSessionController.Summary::lastActiveAt))
+        assertThat(result.sessions().stream().map(PersonalSessionOverview.Summary::lastActiveAt))
                 .containsExactlyElementsOf(expected);
         assertThat(result.truncated()).isTrue();
     }
