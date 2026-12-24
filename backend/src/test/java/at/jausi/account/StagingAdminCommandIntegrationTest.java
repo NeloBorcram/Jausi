@@ -58,7 +58,11 @@ class StagingAdminCommandIntegrationTest {
         sequence.verify(reader).read(4L);
         sequence.verify(ledger)
                 .recordIntent(
-                        operation.capture(), eq(4L), eq(8L), eq("SUSPEND"), isNull(),
+                        operation.capture(),
+                        eq(4L),
+                        eq(8L),
+                        eq("SUSPEND"),
+                        isNull(),
                         eq(TARGET_DIGEST));
         sequence.verify(reader).read(8L);
         sequence.verify(reader).read(4L);
