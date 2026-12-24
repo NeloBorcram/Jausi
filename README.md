@@ -77,7 +77,7 @@ Der MVP umfasst Konto, Vorrat, Rezeptarchiv und Matching mit fehlenden Zutaten. 
 | Phase 4: Tests, Review | [testing.md](docs/testing.md), [ai-code-review.md](docs/ai-code-review.md) |
 | Phase 5: Evaluation und Reflexion | [evaluation.md](docs/evaluation.md) |
 
-Ergänzend: [Personas](docs/personas.md), [Branding](docs/branding.md), [Datenschutzerklärung und Impressum](frontend/src/legal/). Team-interne Dokumente: [docs/team/](docs/team/). Backlog: [Issues](https://github.com/NeloBorcram/Jausi/issues).
+Ergänzend: [Personas](docs/personas.md), [Branding](docs/branding.md), [Datenschutzerklärung und Impressum](frontend/src/legal/). [Team](docs/team/) · [Entwickler-Wegweiser](docs/team/agent-workflow.md). Backlog: [Issues](https://github.com/NeloBorcram/Jausi/issues).
 
 ## Team
 
