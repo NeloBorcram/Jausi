@@ -20,7 +20,13 @@ class AccountPreferencesController {
     private static final Set<String> SKILLS = Set.of("BEGINNER", "INTERMEDIATE", "EXPERIENCED");
     private static final Set<String> EFFORTS = Set.of("SIMPLE", "STANDARD", "PROJECT");
     private static final Set<String> CUISINES =
-            Set.of("AUSTRIAN", "MEDITERRANEAN", "ASIAN", "LATIN_AMERICAN", "MIDDLE_EASTERN", "OTHER");
+            Set.of(
+                    "AUSTRIAN",
+                    "MEDITERRANEAN",
+                    "ASIAN",
+                    "LATIN_AMERICAN",
+                    "MIDDLE_EASTERN",
+                    "OTHER");
     private static final Set<String> BUDGETS = Set.of("ECONOMICAL", "BALANCED", "FLEXIBLE");
     private static final Set<String> DISLIKES =
             Set.of("MUSHROOMS", "OLIVES", "ONION", "GARLIC", "CILANTRO", "CHILI");
@@ -91,7 +97,10 @@ class AccountPreferencesController {
                         bounded(body.get("householdSize"), "householdSize", 20),
                         choices(body.get("dislikedIngredients"), "dislikedIngredients", DISLIKES),
                         choices(body.get("availableEquipment"), "availableEquipment", EQUIPMENT),
-                        choices(body.get("preferredCategories"), "preferredCategories", CATEGORIES));
+                        choices(
+                                body.get("preferredCategories"),
+                                "preferredCategories",
+                                CATEGORIES));
         return noStore(preferences.replace(id, values, body));
     }
 
@@ -176,9 +185,15 @@ class AccountPreferencesController {
                     body.has("preferredCuisine") ? preferredCuisine : previous.preferredCuisine(),
                     body.has("preferredBudget") ? preferredBudget : previous.preferredBudget(),
                     body.has("householdSize") ? householdSize : previous.householdSize(),
-                    body.has("dislikedIngredients") ? dislikedIngredients : previous.dislikedIngredients(),
-                    body.has("availableEquipment") ? availableEquipment : previous.availableEquipment(),
-                    body.has("preferredCategories") ? preferredCategories : previous.preferredCategories());
+                    body.has("dislikedIngredients")
+                            ? dislikedIngredients
+                            : previous.dislikedIngredients(),
+                    body.has("availableEquipment")
+                            ? availableEquipment
+                            : previous.availableEquipment(),
+                    body.has("preferredCategories")
+                            ? preferredCategories
+                            : previous.preferredCategories());
         }
     }
 }

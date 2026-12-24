@@ -31,8 +31,7 @@ class AccountPreferencesService {
         accounts.findByIdForUpdate(id)
                 .orElseThrow(() ->
                         new AuthenticationCredentialsNotFoundException("Account no longer exists"));
-        AccountPreferencesController.Preferences complete =
-                values.preserveMissing(read(id), body);
+        AccountPreferencesController.Preferences complete = values.preserveMissing(read(id), body);
         if (complete.isEmpty()) {
             preferences.deleteById(id);
             return AccountPreferencesController.Preferences.empty(true);

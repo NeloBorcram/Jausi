@@ -121,7 +121,8 @@ class AccountPreferencesTest {
         assertEmpty(other.client().get(PATH));
         ApiResponse oldClient = account.client().put(PATH, VEGAN);
         assertThat(oldClient.status()).isEqualTo(200);
-        assertThat(oldClient.json().path("cookingSkill")).isEqualTo(saved.json().path("cookingSkill"));
+        assertThat(oldClient.json().path("cookingSkill"))
+                .isEqualTo(saved.json().path("cookingSkill"));
         assertThat(oldClient.json().path("availableEquipment"))
                 .isEqualTo(saved.json().path("availableEquipment"));
         String cleared =
@@ -166,7 +167,8 @@ class AccountPreferencesTest {
         assertThat(result.status()).isEqualTo(200);
         assertThat(result.headers().firstValue("cache-control")).hasValue("no-store");
         assertThat(result.json().path("enabled").asBoolean()).isTrue();
-        for (String field : new String[] {
+        for (String field :
+                new String[] {
                     "diet", "preferredCookingMinutes", "preferredServings", "cookingSkill",
                     "preferredEffort", "preferredCuisine", "preferredBudget", "householdSize",
                     "dislikedIngredients", "availableEquipment", "preferredCategories"
