@@ -51,6 +51,8 @@ jobs:
             successful_jobs=$(gh run view "$run_id" --repo "$GITHUB_REPOSITORY" --json jobs \
               --jq '.jobs[] | select(.conclusion == "success") | .name')
             if grep -Fxq 'Quality gate' <<< "$successful_jobs" &&
+               grep -Fxq 'Deployable artifact' <<< "$successful_jobs" &&
+               grep -Fxq 'N-1 database and API compatibility' <<< "$successful_jobs" &&
                grep -Fxq 'Deploy staging' <<< "$successful_jobs" &&
                grep -Fxq 'Staging public acceptance' <<< "$successful_jobs"; then
               echo "run-id=$run_id" >> "$GITHUB_OUTPUT"
@@ -58,7 +60,7 @@ jobs:
               exit 0
             fi
           done
-          echo "::error::This revision has no successful manual quality gate, staging deployment and acceptance in the same CI run."
+          echo "::error::This revision has no complete manual release, compatibility test, staging deployment and acceptance in the same CI run."
           exit 1
 
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
