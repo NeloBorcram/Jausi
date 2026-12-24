@@ -48,7 +48,7 @@ Neue Migrationen benötigen Staging-Abnahme, geprüfte Rücksicherung und einen 
 
 ## Feature Flags und Ressourcen
 
-`app.env` bleibt je Umgebung auf dem VPS. Die Auswertung unterstützt aus, DEV, Kontokohorten und alle angemeldeten Konten. Unbekannte Flags sind aus; der Kill-Switch sperrt alle. Umgebungskonfiguration und Änderungs-Audit fehlen noch. Datenbank, Secrets und Rechte bleiben unabhängig. Geänderte Container-Umgebung benötigt ein kontrolliertes Neuerstellen:
+`app.env` bleibt je Umgebung auf dem VPS. Der vorbereitete Parser akzeptiert bekannte Flags: OFF, DEV, ALL, COHORT mit eindeutigen positiven Konto-IDs. Fehler und Kill-Switch sperren alle Flags. Laufzeitverdrahtung und Änderungs-Audit fehlen; Rechte bleiben unabhängig. Container nach Umgebungsänderungen kontrolliert neu erstellen:
 
 ```bash
 cd /opt/jausi-netcup
