@@ -147,6 +147,7 @@ class AdminActionLedgerPersistenceTest {
             assertTrue(ledger.isPending(suspension));
             assertEquals(1, count("admin_action_intent", suspension));
             assertTrue(ledger.hasPendingRestriction(102));
+            assertEquals(false, ledger.hasPendingRestriction(101));
             assertEquals(false, ledger.hasPendingRestriction(103));
             assertEquals(1, ledger.recordVerifiedResult(suspension, "CONFIRMED_FAILURE"));
             assertEquals(false, ledger.isPending(suspension));
@@ -158,6 +159,8 @@ class AdminActionLedgerPersistenceTest {
 
             assertEquals(1, ledger.recordIntent(revoke, 101, 102, "REVOKE_ROLE", "ADMIN", DIGEST));
             assertTrue(ledger.hasPendingRestriction(102));
+            assertEquals(false, ledger.hasPendingRestriction(101));
+            assertEquals(false, ledger.hasPendingRestriction(103));
             assertEquals(1, ledger.recordVerifiedResult(revoke, "SUCCESS"));
             assertEquals(false, ledger.hasPendingRestriction(102));
         } finally {
@@ -165,6 +168,44 @@ class AdminActionLedgerPersistenceTest {
             completeIfPending(resume);
             completeIfPending(revoke);
         }
+    }
+
+    @Test
+    void pendingAccessChangesVetoOnlyTheirTargetBeforeAConfirmedResult() {
+        for (String action :
+                new String[] {
+                    "SUSPEND",
+                    "RESUME",
+                    "GRANT_ROLE",
+                    "REVOKE_ROLE",
+                    "SEND_VERIFICATION_EMAIL",
+                    "SEND_PASSWORD_RESET"
+                }) {
+            boolean accessChanging = !action.startsWith("SEND_");
+            boolean roleChange = action.endsWith("_ROLE");
+            for (String outcome : new String[] {"SUCCESS", "CONFIRMED_FAILURE"}) {
+                UUID operation = UUID.randomUUID();
+                try {
+                    assertEquals(
+                            1,
+                            ledger.recordIntent(
+                                    operation,
+                                    101,
+                                    102,
+                                    action,
+                                    roleChange ? "ADMIN" : null,
+                                    DIGEST));
+                    assertEquals(accessChanging, ledger.hasPendingAccessChange(102), action);
+                    assertEquals(false, ledger.hasPendingAccessChange(101));
+                    assertEquals(false, ledger.hasPendingAccessChange(103));
+                    assertEquals(1, ledger.recordVerifiedResult(operation, outcome));
+                    assertEquals(false, ledger.hasPendingAccessChange(102), action + " " + outcome);
+                } finally {
+                    completeIfPending(operation);
+                }
+            }
+        }
+        assertEquals(false, ledger.hasPendingAccessChange(104));
     }
 
     @Test

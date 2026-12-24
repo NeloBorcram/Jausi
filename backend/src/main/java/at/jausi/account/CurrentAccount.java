@@ -17,6 +17,7 @@ import org.springframework.stereotype.Component;
 public class CurrentAccount {
     private final AccountRepository accounts;
     private final IdentitySessionStatus sessionStatus;
+    private final AdminActionLedgerRepository adminActions;
 
     @Value("${jausi.identity.enabled:false}")
     private boolean identityEnabled;
@@ -26,18 +27,24 @@ public class CurrentAccount {
     private boolean strictSessionValidation;
 
     @Autowired
-    CurrentAccount(AccountRepository accounts, IdentitySessionStatus sessionStatus) {
+    CurrentAccount(
+            AccountRepository accounts,
+            IdentitySessionStatus sessionStatus,
+            AdminActionLedgerRepository adminActions) {
         this.accounts = accounts;
         this.sessionStatus = sessionStatus;
+        this.adminActions = adminActions;
     }
 
     CurrentAccount(AccountRepository accounts) {
-        this(accounts, new FailClosedIdentitySessionStatus());
+        this(accounts, new FailClosedIdentitySessionStatus(), null);
     }
 
     @PostConstruct
     void validateConfiguration() {
-        if (strictSessionValidation && sessionStatus instanceof FailClosedIdentitySessionStatus) {
+        if (strictSessionValidation
+                && (sessionStatus instanceof FailClosedIdentitySessionStatus
+                        || adminActions == null)) {
             throw new IllegalStateException(
                     "Strict identity session validation requires an authoritative source.");
         }
@@ -62,7 +69,8 @@ public class CurrentAccount {
                             .orElseThrow(() ->
                                     new AuthenticationCredentialsNotFoundException(
                                             "Invalid identity session"));
-            if (strictSessionValidation && !activeIdentitySession(user)) {
+            if (strictSessionValidation
+                    && (!activeIdentitySession(user) || !noPendingAccessChange(linked.getId()))) {
                 throw new AuthenticationCredentialsNotFoundException("Invalid identity session");
             }
             return linked;
@@ -91,6 +99,15 @@ public class CurrentAccount {
                     && sessionId.length() <= 255
                     && sessionId.chars().noneMatch(Character::isISOControl)
                     && sessionStatus.isActive(user);
+        } catch (RuntimeException unavailable) {
+            return false;
+        }
+    }
+
+    private boolean noPendingAccessChange(long accountId) {
+        try {
+            // A missing or failed primary-database response cannot authorize an identity session.
+            return Boolean.FALSE.equals(adminActions.hasPendingAccessChange(accountId));
         } catch (RuntimeException unavailable) {
             return false;
         }
