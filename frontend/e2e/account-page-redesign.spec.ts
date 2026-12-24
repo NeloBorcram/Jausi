@@ -209,7 +209,12 @@ test("tab order through the rows; the danger zone opens on demand; focus returns
   page,
 }) => {
   await open(page);
-  const names = ROWS.de.map(([title]) => title);
+  // The personal security panel is a separate group, between settings and legal.
+  const names = [
+    ...ROWS.de.slice(0, 2).map(([title]) => title),
+    "Jausi-Sitzungen anzeigen",
+    ...ROWS.de.slice(2).map(([title]) => title),
+  ];
   await row(page, names[0]!).focus();
   for (const name of names) {
     await expect(row(page, name), name).toBeFocused();
