@@ -43,10 +43,10 @@ Nur nach bestätigter geschützter Staging-Grenze und regulärer Anmeldung gilt 
 | Darstellung | Verhalten |
 | --- | --- |
 | HIDDEN | Kein Hinweis in Oberfläche oder API. |
-| VISIBLE_LOCKED | Sichtbar; keine persönliche Änderung. |
-| VISIBLE_TOGGLEABLE | Sichtbar; persönliche Abwahl oder Wiederwahl innerhalb der serverseitigen Freigabe. |
+| VISIBLE_LOCKED | Sichtbar und serverseitig an oder aus; keine persönliche Änderung. |
+| VISIBLE_TOGGLEABLE | Sichtbar und serverseitig erlaubt; persönliche Abwahl oder Wiederwahl. |
 
-Registrierte Funktionen besitzen Mindeststufe, Umgebungsfreigabe und Darstellungsregel. Der globale Kill-Switch, die Funktions-, Sicherheits- und Datenschutzfreigaben gehen jeder Stufe vor. Ein Schalter kann nur serverseitig erlaubte Nutzung einschränken, nicht erweitern.
+Registrierte Funktionen besitzen Mindeststufe, Umgebungsfreigabe und Darstellungsregel. Der globale Kill-Switch sowie fehlende Sichtbarkeits-, Sicherheits- oder Datenschutzfreigaben verbergen die Funktion unabhängig von der Stufe. Ein Schalter kann nur serverseitig erlaubte Nutzung einschränken, nicht erweitern.
 
 ## Folgen
 
