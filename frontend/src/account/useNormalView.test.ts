@@ -161,4 +161,110 @@ describe("normal view control", () => {
     await loading;
     expect(view.status.value).toBeNull();
   });
+
+  it("fails closed when the server does not confirm the requested transition", async () => {
+    const load = vi.fn(async () => privileged);
+    const refreshAdmin = vi.fn();
+    const view = createNormalView(
+      session(),
+      load,
+      async () => true,
+      vi.fn(),
+      refreshAdmin,
+    );
+    await view.refresh();
+    expect(await view.change(true)).toBe(false);
+    expect(view.status.value).toBeNull();
+    expect(view.failed.value).toBe(true);
+    expect(refreshAdmin).not.toHaveBeenCalled();
+  });
+
+  it("clears state on same-account session revision and network loss", async () => {
+    const revision = ref(0);
+    const offline = ref(false);
+    const load = vi.fn(async () => privileged);
+    const send = vi.fn(async () => true);
+    const view = createNormalView(
+      session(),
+      load,
+      send,
+      vi.fn(),
+      vi.fn(),
+      revision,
+      offline,
+    );
+    await view.refresh();
+    revision.value++;
+    expect(view.status.value).toBeNull();
+    await view.refresh();
+    offline.value = true;
+    expect(view.status.value).toBeNull();
+    expect(await view.refresh()).toBe(false);
+    expect(await view.change(true)).toBe(false);
+    expect(send).not.toHaveBeenCalled();
+    expect(load).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not submit a second change while the first is pending", async () => {
+    const answer = deferred<boolean>();
+    const send = vi.fn(() => answer.promise);
+    const view = createNormalView(
+      session(),
+      async () => privileged,
+      send,
+      vi.fn(),
+      vi.fn(),
+    );
+    await view.refresh();
+    const first = view.change(true);
+    expect(view.working.value).toBe(true);
+    expect(await view.change(true)).toBe(false);
+    expect(await view.refresh()).toBe(false);
+    answer.finish(false);
+    expect(await first).toBe(false);
+    expect(send).toHaveBeenCalledOnce();
+    expect(view.working.value).toBe(false);
+  });
+
+  it("treats a failed status read as unknown and a thrown write as uncertain", async () => {
+    const load = vi
+      .fn<() => Promise<unknown>>()
+      .mockRejectedValueOnce(new Error("network"))
+      .mockResolvedValueOnce(privileged);
+    const send = vi.fn(async () => {
+      throw new Error("network");
+    });
+    const view = createNormalView(session(), load, send, vi.fn(), vi.fn());
+    expect(await view.refresh()).toBe(false);
+    expect(view.status.value).toBeNull();
+    expect(await view.refresh()).toBe(true);
+    expect(await view.change(true)).toBe(false);
+    expect(view.failed.value).toBe(true);
+  });
+
+  it("refuses a session-invalidated confirmation after the POST response", async () => {
+    const answer = deferred<unknown>();
+    const load = vi
+      .fn<() => Promise<unknown>>()
+      .mockResolvedValueOnce(privileged)
+      .mockImplementationOnce(() => answer.promise);
+    const refreshAdmin = vi.fn();
+    const revision = ref(0);
+    const view = createNormalView(
+      session(),
+      load,
+      async () => true,
+      vi.fn(),
+      refreshAdmin,
+      revision,
+    );
+    await view.refresh();
+    const mutation = view.change(true);
+    await Promise.resolve();
+    revision.value++;
+    answer.finish(normal);
+    expect(await mutation).toBe(false);
+    expect(refreshAdmin).not.toHaveBeenCalled();
+    expect(view.status.value).toBeNull();
+  });
 });
