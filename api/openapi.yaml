@@ -357,6 +357,47 @@ paths:
               schema: { $ref: '#/components/schemas/Error' }
         '413': { $ref: '#/components/responses/PayloadTooLarge' }
 
+  /account/preferences:
+    get:
+      tags: [Account]
+      summary: Read optional cooking preferences
+      description: Returns empty preferences without reading stored preferences when the feature is disabled.
+      responses:
+        '200':
+          description: The current account's preferences and feature state.
+          headers:
+            Cache-Control:
+              schema: { type: string, enum: [no-store] }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AccountPreferences' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+    put:
+      tags: [Account]
+      summary: Replace the current account's optional cooking preferences
+      description: >-
+        Requires an enabled feature and a session. No account identifier or other fields are accepted.
+        All three fields must be supplied; null clears a preference. All-null removes the profile.
+        The preferences do not infer recipe suitability for allergies.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AccountPreferenceInput' }
+      responses:
+        '200':
+          description: Saved preferences.
+          headers:
+            Cache-Control:
+              schema: { type: string, enum: [no-store] }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AccountPreferences' }
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '413': { $ref: '#/components/responses/PayloadTooLarge' }
+
   /account/avatar:
     put:
       tags: [Account]
@@ -779,6 +820,38 @@ components:
       properties:
         email: { type: string, format: email, description: normalized }
         avatar: { $ref: '#/components/schemas/Avatar' }
+    AccountPreferenceInput:
+      type: object
+      additionalProperties: false
+      required: [diet, preferredCookingMinutes, preferredServings]
+      properties:
+        diet:
+          type: [string, 'null']
+          enum: [FLEXIBLE, VEGETARIAN, VEGAN, null]
+        preferredCookingMinutes:
+          type: [integer, 'null']
+          minimum: 1
+          maximum: 240
+        preferredServings:
+          type: [integer, 'null']
+          minimum: 1
+          maximum: 12
+    AccountPreferences:
+      type: object
+      required: [enabled, diet, preferredCookingMinutes, preferredServings]
+      properties:
+        enabled: { type: boolean }
+        diet:
+          type: [string, 'null']
+          enum: [FLEXIBLE, VEGETARIAN, VEGAN, null]
+        preferredCookingMinutes:
+          type: [integer, 'null']
+          minimum: 1
+          maximum: 240
+        preferredServings:
+          type: [integer, 'null']
+          minimum: 1
+          maximum: 12
     Avatar:
       type: [string, 'null']
       enum: [moehrchen, apfi, banani, beeri, brezi, broc, kaesi, peri, semmi, null]

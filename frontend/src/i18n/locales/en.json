@@ -522,6 +522,25 @@
     "truncated": "Only the most recent 25 sessions are shown, including this session if present.",
     "logoutHint": "Use Sign out above to end this session. Signing out everywhere is not yet available here."
   },
+  "profile": {
+    "title": "My cooking preferences",
+    "hint": "Optional: choose preferences for future recipe suggestions. Change or remove them any time.",
+    "edit": "Edit cooking preferences",
+    "optional": "All fields are optional",
+    "diet": "Preferred cooking style",
+    "unset": "Not specified",
+    "flexible": "Flexible",
+    "vegetarian": "Vegetarian",
+    "vegan": "Vegan",
+    "minutes": "Preferred preparation time (minutes, 1–240)",
+    "servings": "Usual servings (1–12)",
+    "allergyNotice": "Allergies and intolerances are not recorded here. Check ingredients and packaging yourself; preferences do not guarantee suitability.",
+    "saved": "Cooking preferences saved.",
+    "failed": "Could not save cooking preferences. Try again online.",
+    "save": "Save",
+    "clear": "Remove all preferences",
+    "cancel": "Cancel"
+  },
   "update": {
     "available": "New version ready",
     "reload": "Reload",
