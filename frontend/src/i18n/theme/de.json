@@ -1,0 +1,10 @@
+{
+  "title": "Erscheinungsbild",
+  "description": "Wähle das Design für diesen Browser. Das ursprüngliche Jausi-Design bleibt die Voreinstellung.",
+  "label": "Design",
+  "classic": "Jausi Original",
+  "elegant": "Elegant – Salbei & Creme",
+  "light": "Hell – Minimal",
+  "dark": "Dunkel – Nacht",
+  "contrast": "Hoher Kontrast"
+}
