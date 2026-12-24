@@ -377,7 +377,8 @@ paths:
       summary: Replace the current account's optional cooking preferences
       description: >-
         Requires an enabled feature and a session. No account identifier or other fields are accepted.
-        All three fields must be supplied; null clears a preference. All-null removes the profile.
+        The original three keys are required but accept null. Omitted additional fields retain
+        their current values. Explicit null and empty lists clear values; clearing every value removes the profile.
         The preferences do not infer recipe suitability for allergies.
       requestBody:
         required: true
@@ -836,6 +837,43 @@ components:
           type: [integer, 'null']
           minimum: 1
           maximum: 12
+        cookingSkill:
+          type: [string, 'null']
+          enum: [BEGINNER, INTERMEDIATE, EXPERIENCED, null]
+        preferredEffort:
+          type: [string, 'null']
+          enum: [SIMPLE, STANDARD, PROJECT, null]
+        preferredCuisine:
+          type: [string, 'null']
+          enum: [AUSTRIAN, MEDITERRANEAN, ASIAN, LATIN_AMERICAN, MIDDLE_EASTERN, OTHER, null]
+        preferredBudget:
+          type: [string, 'null']
+          enum: [ECONOMICAL, BALANCED, FLEXIBLE, null]
+        householdSize:
+          type: [integer, 'null']
+          minimum: 1
+          maximum: 20
+        dislikedIngredients:
+          type: [array, 'null']
+          uniqueItems: true
+          maxItems: 6
+          items:
+            type: string
+            enum: [MUSHROOMS, OLIVES, ONION, GARLIC, CILANTRO, CHILI]
+        availableEquipment:
+          type: [array, 'null']
+          uniqueItems: true
+          maxItems: 6
+          items:
+            type: string
+            enum: [OVEN, STOVETOP, MICROWAVE, AIR_FRYER, BLENDER, PRESSURE_COOKER]
+        preferredCategories:
+          type: [array, 'null']
+          uniqueItems: true
+          maxItems: 6
+          items:
+            type: string
+            enum: [BREAKFAST, LUNCH, DINNER, SNACK, DESSERT, MEAL_PREP]
     AccountPreferences:
       type: object
       required: [enabled, diet, preferredCookingMinutes, preferredServings]
@@ -852,6 +890,43 @@ components:
           type: [integer, 'null']
           minimum: 1
           maximum: 12
+        cookingSkill:
+          type: [string, 'null']
+          enum: [BEGINNER, INTERMEDIATE, EXPERIENCED, null]
+        preferredEffort:
+          type: [string, 'null']
+          enum: [SIMPLE, STANDARD, PROJECT, null]
+        preferredCuisine:
+          type: [string, 'null']
+          enum: [AUSTRIAN, MEDITERRANEAN, ASIAN, LATIN_AMERICAN, MIDDLE_EASTERN, OTHER, null]
+        preferredBudget:
+          type: [string, 'null']
+          enum: [ECONOMICAL, BALANCED, FLEXIBLE, null]
+        householdSize:
+          type: [integer, 'null']
+          minimum: 1
+          maximum: 20
+        dislikedIngredients:
+          type: [array, 'null']
+          uniqueItems: true
+          maxItems: 6
+          items:
+            type: string
+            enum: [MUSHROOMS, OLIVES, ONION, GARLIC, CILANTRO, CHILI]
+        availableEquipment:
+          type: [array, 'null']
+          uniqueItems: true
+          maxItems: 6
+          items:
+            type: string
+            enum: [OVEN, STOVETOP, MICROWAVE, AIR_FRYER, BLENDER, PRESSURE_COOKER]
+        preferredCategories:
+          type: [array, 'null']
+          uniqueItems: true
+          maxItems: 6
+          items:
+            type: string
+            enum: [BREAKFAST, LUNCH, DINNER, SNACK, DESSERT, MEAL_PREP]
     Avatar:
       type: [string, 'null']
       enum: [moehrchen, apfi, banani, beeri, brezi, broc, kaesi, peri, semmi, null]

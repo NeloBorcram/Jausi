@@ -33,9 +33,9 @@ Nach dem MVP wünschen wir persönliche Vorlieben. Bestehende Konten und die Reg
 
 Vorgeschlagen wird die eigene Tabelle mit einem optionalen Datensatz je Konto. Eine neue Funktion ist standardmäßig ausgeschaltet. Erst nach fachlicher und datenschutzrechtlicher Freigabe (T25) kann eine Umgebung sie aktivieren.
 
-Fest definierte Vorlieben: flexible, vegetarische oder vegane Küche, gewünschte Zubereitungszeit und übliche Portionsanzahl. Keine Angaben sind Pflicht. Das Speichern aller Werte als leer entfernt den Datensatz. Die Löschung des Kontos entfernt ihn ebenfalls.
+Fest definierte Vorlieben: flexible, vegetarische oder vegane Küche, gewünschte Zubereitungszeit, übliche Portionsanzahl, Kocherfahrung, bevorzugter Kochaufwand, bevorzugte Küche, Budgetkategorie, Haushaltsgröße sowie optionale Auswahllisten zu Küchengeräten, Rezeptkategorien und geschmacklich nicht gemochten Zutaten. Es werden ausschließlich feste Auswahlcodes ohne Freitext, Begründung oder Gesundheitsbezug gespeichert. Keine Angaben sind Pflicht. Das Speichern aller Werte als leer entfernt den Datensatz. Ältere Clients dürfen neue Felder beim Speichern weglassen; diese werden dadurch nicht überschrieben. Leere Listen und explizites null setzen die betreffende Vorliebe zurück. Die Löschung des Kontos entfernt ihn ebenfalls.
 
-Allergien und Unverträglichkeiten können Gesundheitsdaten offenbaren. Vor einem eigenen Konzept zu Rechtsgrundlage, Einwilligung, Datenminimierung, Sicherheit und Widerruf werden sie nicht erfasst. Rezeptinformationen garantieren nie die Eignung bei Allergien.
+Allergien und Unverträglichkeiten können Gesundheitsdaten offenbaren. Vor einem eigenen Konzept zu Rechtsgrundlage, Einwilligung, Datenminimierung, Sicherheit und Widerruf werden sie nicht erfasst. Rezeptinformationen garantieren nie die Eignung bei Allergien. Auch die Auswahlliste für geschmacklich nicht gemochte Zutaten wird nicht zur Erkennung oder Ableitung von Allergien verwendet. Eine spätere Allergiefunktion benötigt eine separate freiwillige Einwilligungsoberfläche, Widerruf/Löschung, Zweckbindung, Zugriffskontroll- und Datensicherheitsprüfung sowie eine explizite fachliche Freigabe und unabhängige Tests. Bis dahin darf kein solcher Wert in API, Speicherung, Telemetrie oder Onboarding erscheinen.
 
 ## Folgen
 

@@ -608,7 +608,7 @@ export interface paths {
     };
     /**
      * Replace the current account's optional cooking preferences
-     * @description Requires an enabled feature and a session. No account identifier or other fields are accepted. All three fields must be supplied; null clears a preference. All-null removes the profile. The preferences do not infer recipe suitability for allergies.
+     * @description Requires an enabled feature and a session. No account identifier or other fields are accepted. The original three keys are required but accept null. Omitted additional fields retain their current values. Explicit null and empty lists clear values; clearing every value removes the profile. The preferences do not infer recipe suitability for allergies.
      */
     put: {
       parameters: {
@@ -1346,6 +1346,40 @@ export interface components {
       diet: "FLEXIBLE" | "VEGETARIAN" | "VEGAN" | null;
       preferredCookingMinutes: number | null;
       preferredServings: number | null;
+      /** @enum {string|null} */
+      cookingSkill?: "BEGINNER" | "INTERMEDIATE" | "EXPERIENCED" | null;
+      /** @enum {string|null} */
+      preferredEffort?: "SIMPLE" | "STANDARD" | "PROJECT" | null;
+      /** @enum {string|null} */
+      preferredCuisine?:
+        | "AUSTRIAN"
+        | "MEDITERRANEAN"
+        | "ASIAN"
+        | "LATIN_AMERICAN"
+        | "MIDDLE_EASTERN"
+        | "OTHER"
+        | null;
+      /** @enum {string|null} */
+      preferredBudget?: "ECONOMICAL" | "BALANCED" | "FLEXIBLE" | null;
+      householdSize?: number | null;
+      dislikedIngredients?:
+        | ("MUSHROOMS" | "OLIVES" | "ONION" | "GARLIC" | "CILANTRO" | "CHILI")[]
+        | null;
+      availableEquipment?:
+        | (
+            | "OVEN"
+            | "STOVETOP"
+            | "MICROWAVE"
+            | "AIR_FRYER"
+            | "BLENDER"
+            | "PRESSURE_COOKER"
+          )[]
+        | null;
+      preferredCategories?:
+        | (
+            "BREAKFAST" | "LUNCH" | "DINNER" | "SNACK" | "DESSERT" | "MEAL_PREP"
+          )[]
+        | null;
     };
     AccountPreferences: {
       enabled: boolean;
@@ -1353,6 +1387,40 @@ export interface components {
       diet: "FLEXIBLE" | "VEGETARIAN" | "VEGAN" | null;
       preferredCookingMinutes: number | null;
       preferredServings: number | null;
+      /** @enum {string|null} */
+      cookingSkill?: "BEGINNER" | "INTERMEDIATE" | "EXPERIENCED" | null;
+      /** @enum {string|null} */
+      preferredEffort?: "SIMPLE" | "STANDARD" | "PROJECT" | null;
+      /** @enum {string|null} */
+      preferredCuisine?:
+        | "AUSTRIAN"
+        | "MEDITERRANEAN"
+        | "ASIAN"
+        | "LATIN_AMERICAN"
+        | "MIDDLE_EASTERN"
+        | "OTHER"
+        | null;
+      /** @enum {string|null} */
+      preferredBudget?: "ECONOMICAL" | "BALANCED" | "FLEXIBLE" | null;
+      householdSize?: number | null;
+      dislikedIngredients?:
+        | ("MUSHROOMS" | "OLIVES" | "ONION" | "GARLIC" | "CILANTRO" | "CHILI")[]
+        | null;
+      availableEquipment?:
+        | (
+            | "OVEN"
+            | "STOVETOP"
+            | "MICROWAVE"
+            | "AIR_FRYER"
+            | "BLENDER"
+            | "PRESSURE_COOKER"
+          )[]
+        | null;
+      preferredCategories?:
+        | (
+            "BREAKFAST" | "LUNCH" | "DINNER" | "SNACK" | "DESSERT" | "MEAL_PREP"
+          )[]
+        | null;
     };
     /**
      * @description Mascot figure code; null shows the initial. A new account has null.
