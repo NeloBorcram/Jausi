@@ -45,6 +45,38 @@ const {
   isOffline,
 );
 const userQuery = ref("");
+const auditActions = [
+  "ROLE_CHANGE",
+  "ACCOUNT_SUSPEND",
+  "INVITATION_CREATE",
+  "AUDIT_READ",
+] as const;
+const auditOutcomes = ["SUCCESS", "FAILURE", "DENIED"] as const;
+const actionFilter = ref<(typeof auditActions)[number] | "">("");
+const outcomeFilter = ref<(typeof auditOutcomes)[number] | "">("");
+const visibleEvents = computed(() =>
+  rows.value.filter(
+    (event) =>
+      (!actionFilter.value || event.action === actionFilter.value) &&
+      (!outcomeFilter.value || event.outcome === outcomeFilter.value),
+  ),
+);
+// Filter only events that the server returned; no cross-session filter state.
+watch(
+  status,
+  (current) => {
+    if (current !== "ready") actionFilter.value = outcomeFilter.value = "";
+  },
+  { flush: "sync" },
+);
+
+// Native in-page links with focus transfer, without re-running the auth router guard.
+function focusSection(id: string): void {
+  const heading = document.getElementById(id);
+  heading?.focus({ preventScroll: true });
+  heading?.scrollIntoView({ block: "start" });
+}
+
 const queryValid = computed(() => validUserQuery(userQuery.value));
 watch(userQuery, clearUsers, { flush: "sync" });
 watch(
@@ -71,12 +103,47 @@ function eventTime(value: string): string {
 
 <template>
   <section v-if="allowed" class="admin-page" aria-labelledby="admin-title">
-    <h1 id="admin-title">{{ t("pages.admin.title") }}</h1>
-    <div class="admin-card">
-      <AppIcon name="shield" :size="28" aria-hidden="true" />
-      <section v-if="usersAllowed" class="users" aria-labelledby="users-title">
-        <h2 id="users-title">{{ t("pages.admin.users.title") }}</h2>
-        <p>{{ t("pages.admin.users.hint") }}</p>
+    <header class="admin-header">
+      <div class="admin-heading">
+        <div class="admin-heading-icon">
+          <AppIcon name="shield" :size="26" />
+        </div>
+        <h1 id="admin-title">{{ t("pages.admin.title") }}</h1>
+      </div>
+      <RouterLink class="admin-back" :to="{ name: 'account' }">
+        <AppIcon name="chevron-left" :size="18" />
+        {{ t("nav.backAccountLabel") }}
+      </RouterLink>
+    </header>
+    <nav
+      v-if="usersAllowed && auditAllowed"
+      class="admin-nav"
+      :aria-label="t('pages.admin.navigation')"
+    >
+      <a href="#users-title" @click.prevent="focusSection('users-title')">
+        <AppIcon name="user" :size="20" />
+        {{ t("pages.admin.users.title") }}
+      </a>
+      <a href="#audit-title" @click.prevent="focusSection('audit-title')">
+        <AppIcon name="file-text" :size="20" />
+        {{ t("pages.admin.audit.title") }}
+      </a>
+    </nav>
+    <div
+      class="admin-grid"
+      :class="{ 'admin-grid--dual': usersAllowed && auditAllowed }"
+    >
+      <section
+        v-if="usersAllowed"
+        class="admin-card users"
+        aria-labelledby="users-title"
+      >
+        <div class="section-heading">
+          <h2 id="users-title" tabindex="-1">
+            {{ t("pages.admin.users.title") }}
+          </h2>
+          <p>{{ t("pages.admin.users.hint") }}</p>
+        </div>
         <form
           class="users-search"
           autocomplete="off"
@@ -104,7 +171,7 @@ function eventTime(value: string): string {
             {{ t("pages.admin.users.queryHint") }}
           </p>
         </form>
-        <div role="status">
+        <div role="status" class="admin-status">
           <p v-if="usersStatus === 'loading'">
             {{ t("pages.admin.users.loading") }}
           </p>
@@ -114,10 +181,25 @@ function eventTime(value: string): string {
           <p v-else-if="usersStatus === 'ready' && !users.length">
             {{ t("pages.admin.users.empty") }}
           </p>
-          <p v-if="usersTruncated">{{ t("pages.admin.users.truncated") }}</p>
+          <p v-else-if="usersStatus === 'ready'">
+            {{
+              t(
+                "pages.admin.users.resultCount",
+                { count: users.length },
+                users.length,
+              )
+            }}
+          </p>
+          <p v-if="usersTruncated" class="admin-note">
+            {{ t("pages.admin.users.truncated") }}
+          </p>
         </div>
         <ul v-if="users.length" class="user-results">
-          <li v-for="user in users" :key="user.accountId">
+          <li
+            v-for="user in users"
+            :key="user.accountId"
+            :data-enabled="user.enabled"
+          >
             <h3>{{ user.email }}</h3>
             <dl>
               <dt>{{ t("pages.admin.users.accountId") }}</dt>
@@ -144,13 +226,64 @@ function eventTime(value: string): string {
           </li>
         </ul>
       </section>
-      <section v-if="auditAllowed" class="audit" aria-labelledby="audit-title">
-        <h2 id="audit-title">{{ t("pages.admin.audit.title") }}</h2>
-        <p>{{ t("pages.admin.audit.hint") }}</p>
-        <button type="button" :disabled="loading" @click="refresh">
-          {{ t("pages.admin.audit.load") }}
+      <section
+        v-if="auditAllowed"
+        class="admin-card audit"
+        aria-labelledby="audit-title"
+      >
+        <div class="section-heading">
+          <h2 id="audit-title" tabindex="-1">
+            {{ t("pages.admin.audit.title") }}
+          </h2>
+          <p>{{ t("pages.admin.audit.hint") }}</p>
+        </div>
+        <button
+          class="audit-load"
+          type="button"
+          :disabled="loading"
+          @click="refresh"
+        >
+          {{
+            t(
+              status === "ready"
+                ? "pages.admin.audit.refresh"
+                : "pages.admin.audit.load",
+            )
+          }}
         </button>
-        <div role="status">
+        <div v-if="status === 'ready' && rows.length" class="audit-filters">
+          <div>
+            <label for="audit-action">{{
+              t("pages.admin.audit.action")
+            }}</label>
+            <select id="audit-action" v-model="actionFilter">
+              <option value="">{{ t("pages.admin.audit.allActions") }}</option>
+              <option
+                v-for="action in auditActions"
+                :key="action"
+                :value="action"
+              >
+                {{ t(`pages.admin.audit.actions.${action}`) }}
+              </option>
+            </select>
+          </div>
+          <div>
+            <label for="audit-outcome">{{
+              t("pages.admin.audit.outcome")
+            }}</label>
+            <select id="audit-outcome" v-model="outcomeFilter">
+              <option value="">{{ t("pages.admin.audit.allOutcomes") }}</option>
+              <option
+                v-for="outcome in auditOutcomes"
+                :key="outcome"
+                :value="outcome"
+              >
+                {{ t(`pages.admin.audit.outcomes.${outcome}`) }}
+              </option>
+            </select>
+          </div>
+        </div>
+        <div role="status" class="admin-status">
           <p v-if="status === 'loading'">
             {{ t("pages.admin.audit.loading") }}
           </p>
@@ -160,9 +293,24 @@ function eventTime(value: string): string {
           <p v-else-if="status === 'ready' && !rows.length">
             {{ t("pages.admin.audit.empty") }}
           </p>
+          <p v-else-if="status === 'ready' && !visibleEvents.length">
+            {{ t("pages.admin.audit.noMatches") }}
+          </p>
+          <p v-else-if="status === 'ready'">
+            {{
+              t("pages.admin.audit.resultCount", {
+                count: visibleEvents.length,
+                total: rows.length,
+              })
+            }}
+          </p>
         </div>
-        <ol v-if="rows.length" class="audit-events">
-          <li v-for="event in rows" :key="event.id">
+        <ol v-if="visibleEvents.length" class="audit-events">
+          <li
+            v-for="event in visibleEvents"
+            :key="event.id"
+            :data-outcome="event.outcome"
+          >
             <dl>
               <dt>{{ t("pages.admin.audit.action") }}</dt>
               <dd>{{ t(`pages.admin.audit.actions.${event.action}`) }}</dd>
@@ -184,92 +332,257 @@ function eventTime(value: string): string {
           </li>
         </ol>
       </section>
-      <p v-if="!auditAllowed && !usersAllowed">
+      <p v-if="!auditAllowed && !usersAllowed" class="admin-card">
         {{ t("pages.admin.noActions") }}
       </p>
-      <RouterLink :to="{ name: 'account' }">
-        {{ t("nav.backAccountLabel") }}
-      </RouterLink>
     </div>
   </section>
 </template>
 
 <style scoped>
 .admin-page {
-  max-width: 700px;
-  margin-inline: auto;
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
 }
+
+.admin-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.admin-heading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.admin-heading-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 48px;
+  height: 48px;
+  color: var(--violet-dark);
+  background: #efe7f6;
+  border-radius: 12px;
+}
+
+.admin-heading h1,
+.section-heading h2 {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.section-heading h2 {
+  font-size: 1.25rem;
+  scroll-margin-top: calc(var(--header-height) + var(--space-3));
+}
+
+.section-heading p {
+  margin-top: var(--space-2);
+  color: var(--text-muted);
+}
+
+.admin-back,
+.admin-nav a {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: var(--space-2) 0.75rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius, 8px);
+  background: var(--surface);
+  text-decoration: none;
+  color: var(--violet-dark);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.admin-back:hover,
+.admin-nav a:hover {
+  background: #efe7f6;
+}
+
+.admin-back svg,
+.admin-nav svg {
+  flex: none;
+}
+
+.admin-nav {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  gap: var(--space-2);
+}
+
+.admin-grid {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+  align-items: start;
+}
+
 .admin-card {
   display: grid;
   gap: var(--space-3);
-  justify-items: start;
+  min-width: 0;
+  padding: clamp(0.75rem, 3vw, 1.5rem);
   border: 1px solid var(--border);
   border-radius: var(--radius-card, 12px);
-  padding: var(--space-4);
   background: var(--surface);
+  box-shadow: 0 3px 12px rgb(48 33 61 / 5%);
 }
+
 .admin-card p {
-  margin: 0;
+  margin-bottom: 0;
+  overflow-wrap: anywhere;
 }
-.audit,
-.users {
+
+.admin-page button {
+  margin: 0;
+  min-width: 44px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.admin-status {
   display: grid;
-  gap: var(--space-3);
-  justify-items: start;
-  width: 100%;
-  min-width: 0;
+  gap: var(--space-1);
+  font-size: 0.9375rem;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
 }
-.audit h2,
-.users h2 {
+
+.admin-status p {
   margin: 0;
 }
+
+.admin-note {
+  font-size: 0.875rem;
+}
+
 .audit-events,
 .user-results {
+  display: grid;
   list-style: none;
+  gap: var(--space-2);
   padding: 0;
   margin: 0;
-  width: 100%;
+  min-width: 0;
 }
+
 .audit-events li,
 .user-results li {
-  border-top: 1px solid var(--border);
-  padding-block: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.75rem;
+  min-width: 0;
 }
+
 .audit-events dl,
 .user-results dl {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: var(--space-2);
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.3fr);
+  gap: var(--space-2) var(--space-3);
   margin: 0;
+  align-items: start;
+  font-size: 0.9375rem;
 }
+
 .audit-events dt,
 .user-results dt {
-  font-weight: 600;
+  color: var(--text-muted);
+  font-weight: 500;
+  overflow-wrap: anywhere;
 }
+
 .audit-events dd,
 .user-results dd {
   margin: 0;
+  min-width: 0;
   overflow-wrap: anywhere;
+  font-weight: 600;
 }
+
+/* The enabled state and outcome are always rendered as text; color is supplementary. */
+.user-results dd:nth-of-type(2),
+.audit-events dd:last-child {
+  justify-self: start;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius);
+  background: #efe7f6;
+  color: var(--violet-dark);
+}
+
+.user-results li[data-enabled="true"] dd:nth-of-type(2),
+.audit-events li[data-outcome="SUCCESS"] dd:last-child {
+  background: var(--ok-pill-bg);
+  color: var(--ok-text);
+}
+
+.user-results li[data-enabled="false"] dd:nth-of-type(2),
+.audit-events li:not([data-outcome="SUCCESS"]) dd:last-child {
+  background: var(--missing-pill-bg);
+  color: var(--missing-text);
+}
+
 .users-search {
   display: grid;
-  gap: var(--space-2);
-  width: 100%;
+  gap: var(--space-1);
+  min-width: 0;
 }
 
-.users-search-controls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
+.users-search label {
+  margin: 0;
 }
 
-.users-search-controls input {
-  flex: 1 1 220px;
+.users-hint {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  margin: 0;
+}
+
+.users-search-controls,
+.audit-filters {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.users-search-controls input,
+.audit-filters > div,
+.audit-filters select {
   min-width: 0;
 }
 
 .user-results h3 {
-  margin: 0 0 var(--space-2);
+  margin: 0 0 var(--space-3);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--border);
+  font-size: 1rem;
   overflow-wrap: anywhere;
+}
+
+@media (min-width: 480px) {
+  .users-search-controls {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .audit-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .audit-load {
+    justify-self: start;
+  }
+}
+
+@media (min-width: 850px) {
+  .admin-grid--dual {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
 }
 </style>
