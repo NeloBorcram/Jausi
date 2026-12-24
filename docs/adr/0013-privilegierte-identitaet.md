@@ -34,16 +34,16 @@ Empfohlen wird ein lokales Notfallkonto im Master-Realm ohne App- oder Google-Ve
 
 OWNER, ADMIN, MODERATOR und DEV benötigen einen frischen lokalen OTP-Nachweis, auch bei Google-Anmeldung. Der validierte ID-Token enthält `acr="2"`, `otp` im `amr`-Array und ganzzahliges `auth_time` (Alter 0–300 Sekunden). Der IdP bestätigt Rollen aktuell; fehlende oder widersprüchliche Nachweise sperren den Zugriff.
 
-Nur tatsächlich ausgeführte lokale OTP-Prüfung zählt, keine statischen Mapper oder Google-Angaben. Die geplante erneute Anmeldung fordert `prompt=login`, `max_age=0` und `acr_values=2` an. Die Anforderung allein ist kein Nachweis.
+Nur tatsächlich ausgeführte lokale OTP-Prüfung zählt, keine statischen Mapper oder Google-Angaben. Die geplante erneute Anmeldung fordert `prompt=login`, `max_age=0` und `acr_values=2` an. Anforderungen sind keine Nachweise.
 
 ## Folgen
 
-- Normalansicht unterdrückt Sitzungsprivilegien. Rückkehr nur mit frischer MFA und aktuellen IdP-Rollen; keine Rollenvergabe. Kontomenü: ungecachter Sitzungsstatus, nur bei aktiver Admin-Konsole.
+- Normalansicht unterdrückt Sitzungsprivilegien. Rückkehr nur mit frischer MFA und aktuellen IdP-Rollen; keine Rollenvergabe. Kontomenü: ungecachter Sitzungsstatus bei aktiver Admin-Konsole.
 
 - Erhöhte App-Funktionen bleiben bis zur bestätigten Abnahme deaktiviert.
 - Jeder Umgebung zugeordnetes Passwort und OTP getrennt verwahren. Notfallzugang regelmäßig prüfen; keine Nutzung im Tagesbetrieb.
 - Das Bootstrap-Konto erst nach erfolgreicher privater Mehrfaktor-Anmeldung und überprüftem Wiederherstellungsweg entfernen.
-- Die Produktions-Umschaltung bleibt ein eigener Freigabeschritt.
+- Produktions-Umschaltung separat freigeben.
 
 ## Bestätigung
 
