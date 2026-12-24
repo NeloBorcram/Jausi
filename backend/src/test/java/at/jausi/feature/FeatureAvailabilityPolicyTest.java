@@ -117,8 +117,7 @@ class FeatureAvailabilityPolicyTest {
         }
         assertThat(policy("PRODUCTION", "true", "false").effectiveTier(session(FULL, true)))
                 .isEmpty();
-        assertThat(policy("STAGING", "TRUE", "false").effectiveTier(session(FULL, true)))
-                .isEmpty();
+        assertThat(policy("STAGING", "TRUE", "false").effectiveTier(session(FULL, true))).isEmpty();
     }
 
     @Test
