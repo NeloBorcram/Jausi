@@ -130,6 +130,7 @@ async function directoryWith(data: ResponseData<"/admin/users", "get"> | null) {
   )!;
   await directory.search("example.org");
   loaded.directory = directory;
+  return directory;
 }
 
 describe("administration page", () => {
@@ -175,6 +176,36 @@ describe("administration page", () => {
       "Results may be limited by permissions or search limits.",
     );
     expect(html.match(/<button\b/g)).toHaveLength(2); // Search and audit only
+  });
+
+  it("shows a clearly limited overview and one expandable read-only account detail", async () => {
+    await permissions(OWNER);
+    const directory = await directoryWith(USERS);
+    directory.toggleAccount(43);
+    const html = await render();
+    expect(html).toContain("Status of displayed accounts");
+    expect(html).toContain(
+      "Results may be limited by permissions or search limits.",
+    );
+    const details = html.match(/<details\b[^>]*>/g) ?? [];
+    expect(details).toHaveLength(2);
+    expect(details[0]).not.toMatch(/\sopen(?:[\s=>])/);
+    expect(details[1]).toMatch(/\sopen(?:[\s=>])/);
+    expect(html.match(/<summary\b/g)).toHaveLength(2);
+    expect(html.match(/<button\b/g)).toHaveLength(2);
+    expect(request).not.toHaveBeenCalled();
+  });
+
+  it("hides the overview and account details after permission or session loss", async () => {
+    await permissions(OWNER);
+    const directory = await directoryWith(USERS);
+    directory.toggleAccount(42);
+    isOffline.value = true;
+    const html = await render();
+    expect(html).not.toContain("Status of displayed accounts");
+    expect(html).not.toContain("first@example.org");
+    expect(html).not.toContain("<details");
+    expect(request).not.toHaveBeenCalled();
   });
 
   it("preserves audit access but does not show directory search for a moderator", async () => {

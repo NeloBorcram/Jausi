@@ -75,6 +75,33 @@ export function createAdminUserDirectory(
         (!roleFilter.value || user.roles.includes(roleFilter.value)),
     ),
   );
+  const resultSummary = computed(() => {
+    const total = visibleRows.value.length;
+    const enabled = visibleRows.value.filter((user) => user.enabled).length;
+    return { total, enabled, disabled: total - enabled };
+  });
+  const selectedAccountId = ref<number | null>(null);
+  watch(
+    visibleRows,
+    (visible) => {
+      if (!visible.some((user) => user.accountId === selectedAccountId.value)) {
+        selectedAccountId.value = null;
+      }
+    },
+    { flush: "sync" },
+  );
+
+  function toggleAccount(accountId: number): void {
+    if (
+      !allowed.value ||
+      status.value !== "ready" ||
+      !visibleRows.value.some((user) => user.accountId === accountId)
+    )
+      return;
+    selectedAccountId.value =
+      selectedAccountId.value === accountId ? null : accountId;
+  }
+
   const truncated = ref(false);
   const loading = computed(() => status.value === "loading");
   const allowed = computed(
@@ -88,6 +115,7 @@ export function createAdminUserDirectory(
 
   function invalidate(): void {
     generation++;
+    selectedAccountId.value = null;
     rows.value = [];
     statusFilter.value = roleFilter.value = "";
     truncated.value = false;
@@ -132,6 +160,9 @@ export function createAdminUserDirectory(
     allowed,
     rows: readonly(rows),
     visibleRows,
+    resultSummary,
+    selectedAccountId: readonly(selectedAccountId),
+    toggleAccount,
     statusFilter,
     roleFilter,
     status: readonly(status),

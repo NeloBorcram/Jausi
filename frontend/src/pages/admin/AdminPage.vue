@@ -33,6 +33,9 @@ const {
   allowed: usersAllowed,
   rows: users,
   visibleRows: visibleUsers,
+  resultSummary: userResultSummary,
+  selectedAccountId,
+  toggleAccount,
   statusFilter: userStatusFilter,
   roleFilter: userRoleFilter,
   status: usersStatus,
@@ -247,6 +250,31 @@ function eventTime(value: string): string {
             {{ t("pages.admin.users.truncated") }}
           </p>
         </div>
+        <section
+          v-if="usersStatus === 'ready' && visibleUsers.length"
+          class="user-result-summary"
+          aria-labelledby="user-result-summary-title"
+        >
+          <h3 id="user-result-summary-title">
+            {{ t("pages.admin.users.summaryTitle") }}
+          </h3>
+          <div class="user-result-counts">
+            <p>
+              {{
+                t("pages.admin.users.summaryEnabled", {
+                  count: userResultSummary.enabled,
+                })
+              }}
+            </p>
+            <p>
+              {{
+                t("pages.admin.users.summaryDisabled", {
+                  count: userResultSummary.disabled,
+                })
+              }}
+            </p>
+          </div>
+        </section>
         <ul v-if="visibleUsers.length" class="user-results">
           <li
             v-for="user in visibleUsers"
@@ -254,9 +282,7 @@ function eventTime(value: string): string {
             :data-enabled="user.enabled"
           >
             <h3>{{ user.email }}</h3>
-            <dl>
-              <dt>{{ t("pages.admin.users.accountId") }}</dt>
-              <dd>{{ user.accountId }}</dd>
+            <dl class="user-state">
               <dt>{{ t("pages.admin.users.status") }}</dt>
               <dd>
                 {{
@@ -267,15 +293,29 @@ function eventTime(value: string): string {
                   )
                 }}
               </dd>
-              <dt>{{ t("pages.admin.users.roles") }}</dt>
-              <dd>
-                {{
-                  user.roles
-                    .map((role) => t(`pages.admin.users.roleNames.${role}`))
-                    .join(", ")
-                }}
-              </dd>
             </dl>
+            <details :open="selectedAccountId === user.accountId">
+              <summary
+                :aria-label="
+                  t('pages.admin.users.detailsFor', { email: user.email })
+                "
+                @click.prevent="toggleAccount(user.accountId)"
+              >
+                {{ t("pages.admin.users.details") }}
+              </summary>
+              <dl>
+                <dt>{{ t("pages.admin.users.accountId") }}</dt>
+                <dd>{{ user.accountId }}</dd>
+                <dt>{{ t("pages.admin.users.roles") }}</dt>
+                <dd>
+                  {{
+                    user.roles
+                      .map((role) => t(`pages.admin.users.roleNames.${role}`))
+                      .join(", ")
+                  }}
+                </dd>
+              </dl>
+            </details>
           </li>
         </ul>
       </section>
@@ -563,7 +603,7 @@ function eventTime(value: string): string {
 }
 
 /* The enabled state and outcome are always rendered as text; color is supplementary. */
-.user-results dd:nth-of-type(2),
+.user-results .user-state dd,
 .audit-events dd:last-child {
   justify-self: start;
   padding: var(--space-1) var(--space-2);
@@ -572,13 +612,13 @@ function eventTime(value: string): string {
   color: var(--violet-dark);
 }
 
-.user-results li[data-enabled="true"] dd:nth-of-type(2),
+.user-results li[data-enabled="true"] .user-state dd,
 .audit-events li[data-outcome="SUCCESS"] dd:last-child {
   background: var(--ok-pill-bg);
   color: var(--ok-text);
 }
 
-.user-results li[data-enabled="false"] dd:nth-of-type(2),
+.user-results li[data-enabled="false"] .user-state dd,
 .audit-events li:not([data-outcome="SUCCESS"]) dd:last-child {
   background: var(--missing-pill-bg);
   color: var(--missing-text);
@@ -620,6 +660,50 @@ function eventTime(value: string): string {
   border-bottom: 1px solid var(--border);
   font-size: 1rem;
   overflow-wrap: anywhere;
+}
+
+/* Counts describe only the currently displayed page, never the entire directory. */
+.user-result-summary {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.user-result-summary h3 {
+  margin: 0;
+  font-size: 0.9375rem;
+  overflow-wrap: anywhere;
+}
+
+.user-result-counts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  gap: var(--space-2);
+}
+
+.user-result-counts p {
+  margin: 0;
+  padding: var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.user-results summary {
+  min-height: 44px;
+  padding: var(--space-2) 0;
+  color: var(--violet-dark);
+  font-weight: 600;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.user-results details[open] {
+  margin-top: var(--space-1);
 }
 
 @media (min-width: 480px) {
