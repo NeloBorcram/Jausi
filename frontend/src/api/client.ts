@@ -207,6 +207,7 @@ export async function request<P extends PathWith<M>, M extends Method>(
   const privilegedSnapshot =
     path === "/auth/features" ||
     path === "/auth/normal-view" ||
+    path === "/account/preferences" ||
     (method === "get" &&
       (path === "/account/sessions" ||
         path === "/auth/permissions" ||
@@ -236,6 +237,7 @@ export async function request<P extends PathWith<M>, M extends Method>(
       response.status === 403 &&
       method !== "get" &&
       path !== "/auth/normal-view" &&
+      path !== "/account/preferences" &&
       !headers.has("X-XSRF-TOKEN") &&
       csrfToken()
     ) {

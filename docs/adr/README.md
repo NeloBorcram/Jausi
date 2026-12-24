@@ -26,6 +26,7 @@ Ein ADR hält eine folgenreiche Entscheidung, ihre Alternativen und ihre Begrün
 | [0016](0016-live-sitzungspruefung.md) | Private lesende Live-Sitzungsprüfung | Vorgeschlagen |
 | [0017](0017-private-verwaltungsaktionen.md) | Private Verwaltungsaktionen und Rollenvergabe | Angenommen für Staging (24.12.2026) |
 | [0018](0018-stabile-kontozuordnung.md) | Stabile Kontozuordnung und mehrere Anmeldemethoden | Vorgeschlagen |
+| [0019](0019-freiwillige-profilvorlieben.md) | Freiwillige Profilvorlieben | Vorgeschlagen |
 | [0022](0022-redaktionelle-kataloge.md) | Redaktionelle Rezept- und Zutatenkataloge | Vorgeschlagen (T28) |
 | [0023](0023-funktionsfreigabe.md) | Stufen der Funktionsfreigabe | Vorgeschlagen (T29) |
 

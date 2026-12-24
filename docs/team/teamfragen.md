@@ -13,6 +13,7 @@ Alle Fragen, die das Team gemeinsam entscheiden muss, stehen nur hier; die ander
 | T22 | Löschauftrag für verknüpfte Konten mit frischer OIDC-Bestätigung statt lokalem Passwort freigeben, Aufbewahrung und Wiederherstellung festlegen ([ADR-0015](../adr/0015-verknuepftes-konto-loeschen.md))? | Manuel und Team | Vor Produktivumschaltung |
 | T23 | Auftrags-/Audit-Aufbewahrung und Aktivierung freigeben ([ADR-0017](../adr/0017-private-verwaltungsaktionen.md))? | Manuel und Team | Vor Aktivierung der Verwaltungsaktionen |
 | T24 | Stabile Kontozuordnung bei Adresswechsel und zusätzliche Anmeldemethoden ([ADR-0018](../adr/0018-stabile-kontozuordnung.md)) freigeben? | Manuel und Team | Vor Adresswechsel und produktiver Verknüpfung |
+| T25 | Freiwillige Profilvorlieben, Umfang, Aufbewahrung und Datenschutzhinweise gemäß [ADR-0019](../adr/0019-freiwillige-profilvorlieben.md) freigeben? | Manuel und Team | Vor Aktivierung |
 | T28 | Separate Redaktionsrolle und redaktionelle Rezept- und Zutatenpflege ([ADR-0022](../adr/0022-redaktionelle-kataloge.md)) einschließlich Staging-Umsetzung freigeben? | Manuel und Team | Vor Implementierung der Rolle |
 | T29 | Stufen BASIC, BETA und FULL, geschützte Staging-Freigabe und persönliche Schalter ([ADR-0023](../adr/0023-funktionsfreigabe.md)) freigeben? | Manuel und Team | Vor Laufzeitverdrahtung |
 
