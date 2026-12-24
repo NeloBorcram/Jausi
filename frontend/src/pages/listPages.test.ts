@@ -4,6 +4,7 @@ import { renderToString } from "vue/server-renderer";
 import { createMemoryHistory, createRouter } from "vue-router";
 import { isOffline, request } from "../api/client";
 import { i18n } from "../i18n";
+import { useSession } from "../account/useSession";
 import type { useArchiveMatching } from "../matching/useMatching";
 import type { usePantry } from "../pantry/usePantry";
 import { apiError, EIERREIS, ok, TOMATENREIS } from "../recipes/testData";
@@ -99,12 +100,14 @@ const elements = (html: string, tag: string) =>
 
 beforeEach(() => {
   vi.mocked(request).mockReset();
+  useSession().state.value = "signedIn";
 });
 afterEach(() => {
   loaded.pantry = undefined;
   loaded.archive = undefined;
   loaded.onBar = undefined;
   isOffline.value = false;
+  useSession().state.value = "unknown";
 });
 
 describe("pantry page", () => {
@@ -146,6 +149,8 @@ describe("pantry page", () => {
     const html = await pantryPage(ok([]));
     expect(text(html)).toContain("Noch keine Zutaten im Vorrat");
     expect(elements(html, "button").map(text)).toContain("Los geht’s");
+    expect(html).toContain('aria-label="Zutaten schnell auswählen"');
+    expect(html).not.toContain("<dialog");
     expect(html).not.toContain("<li");
   });
 

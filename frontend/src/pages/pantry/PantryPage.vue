@@ -9,12 +9,14 @@ import {
   watch,
 } from "vue";
 import { useI18n } from "vue-i18n";
+import { sessionRevision, useSession } from "../../account/useSession";
 import OfflineHint from "../../offline/OfflineHint.vue";
 import AppIcon from "../../components/AppIcon.vue";
 import ActionBar from "../../components/ActionBar.vue";
 import HeroCard from "../../components/HeroCard.vue";
 import StateCard from "../../components/StateCard.vue";
 import StarterCatalog from "../recipes/StarterCatalog.vue";
+import QuickPantryPicker from "./QuickPantryPicker.vue";
 import carrotImage from "../../assets/moehrchen-tasche.webp";
 import breziImage from "../../assets/figures/brezi.webp";
 import cheeseImage from "../../assets/figures/kaesi.webp";
@@ -63,6 +65,27 @@ watch(locale, () => void load());
 onUnmounted(onReconnect(load));
 
 const addField = ref<InstanceType<typeof IngredientInput> | null>(null);
+const quickOpen = ref(false);
+const session = useSession();
+let openedRevision = -1;
+const canQuickWrite = () =>
+  session.state.value === "signedIn" &&
+  !writesBlocked.value &&
+  loaded.value &&
+  !loading.value;
+const canSaveQuick = () =>
+  canQuickWrite() && openedRevision === sessionRevision.value;
+watch(sessionRevision, () => {
+  quickOpen.value = false;
+});
+function plusAction() {
+  if (addField.value?.hasText || !canQuickWrite()) {
+    addField.value?.submitOrFocus();
+  } else {
+    openedRevision = sessionRevision.value;
+    quickOpen.value = true;
+  }
+}
 /** The suggestions could not be loaded. */
 const searchAlert = computed(() => alertText(addField.value?.failure ?? null));
 const list = ref<HTMLElement | null>(null);
@@ -185,9 +208,14 @@ async function undoAndFocus({ kind, item }: UndoOffer): Promise<void> {
     variant="pantry"
     model-value=""
     :placeholder="t('pantry.add')"
-    :action-label="t('pantry.addButton')"
+    :action-label="
+      addField?.hasText || !canQuickWrite()
+        ? t('pantry.addButton')
+        : t('quickPantry.open')
+    "
+    :action-popup="!addField?.hasText && canQuickWrite() ? 'dialog' : undefined"
     :quiet="!addField?.hasText"
-    @action="addField?.submitOrFocus()"
+    @action="plusAction"
   >
     <template #field>
       <IngredientInput
@@ -200,6 +228,14 @@ async function undoAndFocus({ kind, item }: UndoOffer): Promise<void> {
       />
     </template>
   </ActionBar>
+  <QuickPantryPicker
+    v-if="quickOpen"
+    :pantry="items"
+    :blocked="!canSaveQuick()"
+    :can-write="canSaveQuick"
+    :save="save"
+    @close="quickOpen = false"
+  />
   <!-- Below the pill, not inside it. Permanent live region: only its text changes. -->
   <div v-show="!writesBlocked" class="pantry-messages">
     <AppIcon v-if="addField?.status.done" name="check" :size="20" />

@@ -586,5 +586,20 @@
     "available": "Neue Version da",
     "reload": "Neu laden",
     "close": "Hinweis schließen"
+  },
+  "quickPantry": {
+    "open": "Zutaten schnell auswählen",
+    "title": "Zutaten auswählen",
+    "intro": "Wähle mehrere Zutaten. Erst beim Hinzufügen wird gespeichert.",
+    "search": "Zutaten suchen",
+    "all": "Gesamter Katalog",
+    "choices": "Verfügbare Zutaten",
+    "empty": "Keine passenden Zutaten.",
+    "interrupted": "Speicherung unterbrochen. Bereits hinzugefügte Zutaten bleiben im Vorrat. Versuche die übrigen erneut.",
+    "selected": "{count} ausgewählt",
+    "cancel": "Abbrechen",
+    "confirm": "Auswahl hinzufügen",
+    "unavailable": "Speichern ist gerade nicht möglich.",
+    "loadFailed": "Der Zutatenkatalog konnte nicht geladen werden."
   }
 }
