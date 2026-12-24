@@ -62,7 +62,10 @@ class AccountPreferencesController {
                 preferences.replace(
                         id,
                         diet,
-                        bounded(body.get("preferredCookingMinutes"), "preferredCookingMinutes", 240),
+                        bounded(
+                                body.get("preferredCookingMinutes"),
+                                "preferredCookingMinutes",
+                                240),
                         bounded(body.get("preferredServings"), "preferredServings", 12)));
     }
 
