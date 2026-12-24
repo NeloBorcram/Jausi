@@ -70,3 +70,7 @@ Das Einzelbild von Beeri stammt vom 22.12.2026, eingebracht durch Roger: dunkle 
 
 - **Namenskonflikt Apfel:** Die AI-Beschreibung nennt den Apfel „Anton“, das Bild „Apfi“. Hier wird „Apfi“ verwendet, passend zum Namensmuster (Semmi, Käsi, Banani).
 - **Nutzungsrechte:** Die Nutzungsbedingungen von Gemini sind vor einer Verwendung über das Semesterprojekt hinaus zu prüfen.
+
+## Optionale Erscheinungsbilder
+
+Im Konto lässt sich ein Design für den aktuellen Browser auswählen: Original (Voreinstellung), Elegant, Hell, Dunkel und hoher Kontrast. Die Auswahl ändert keine Berechtigungen oder Kontodaten. Die alternativen Designs benötigen eine Prüfung auf echten Geräten.
