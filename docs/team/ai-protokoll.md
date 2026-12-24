@@ -174,4 +174,6 @@ Jeder AI-Einsatz im Projekt mit Datum, Werkzeug, Aufgabe und menschlicher Entsch
 
 | 24.12.2026 | ChatGPT | CI/CD für 0.x (#483–#489) | AI analysierte CI-Fehler, bereitete schnelle PR-Prüfungen, manuelle Release-Tests, lokale Demo- und Admin-Vorschau, Abhängigkeitsprüfung und CI-Kennzahlen vor und aktivierte den schlanken main-Schutz. Manuel beauftragte parallele Review-PRs mit eigener Merge-Entscheidung; produktive Promotion und VPS-Helfer bleiben separat zu prüfen. |
 
+| 24.12.2026 | ChatGPT | Entwicklungs-Wegweiser und Skills (#495) | AI kürzte den Einstieg, ergänzte eine begrenzte Repository-Karte, prüfte bestehende Skills und PR-Zustände und aktivierte die automatische Bereinigung gemergter Branches. Manuel beauftragte die Vorbereitung zur Review; die Projektregeln bleiben unabhängig vom eingesetzten Werkzeug. |
+
 Neue Einträge: eine Zeile pro Aufgabe oder Sitzung, höchstens zwei Sätze (AI-Beitrag, menschliche Entscheidung). Nicht übernommene Vorschläge halten wir mit Begründung fest. Personenbezogene Daten und Zugangsdaten gehören nicht in AI-Eingaben.
