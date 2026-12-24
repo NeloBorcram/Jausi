@@ -126,6 +126,25 @@ class StagingRoleMapperTest(unittest.TestCase):
         self.write.assert_not_called()
         self.assertEqual(self.direct, [exact_mapper()])
 
+    def test_builtin_access_only_mapper_without_id_token_flag(self):
+        builtin = old_roles_mapper()
+        del builtin["config"]["id.token.claim"]
+        self.scope_mappers[DEFAULT_ID] = [builtin]
+        self.assertTrue(self.run_prepare())
+        self.write.assert_called_once()
+        self.assertNotIn("id.token.claim", builtin["config"])
+
+    def test_missing_id_token_flag_on_unknown_overlapping_mapper_is_rejected(self):
+        unexpected = old_roles_mapper()
+        del unexpected["config"]["id.token.claim"]
+        unexpected["protocolMapper"] = "oidc-hardcoded-claim-mapper"
+        self.scope_mappers[DEFAULT_ID] = [unexpected]
+        self.assert_rejected()
+
+    def test_malformed_id_token_flag_is_not_treated_as_missing(self):
+        self.scope_mappers[DEFAULT_ID] = [old_roles_mapper(**{"id.token.claim": None})]
+        self.assert_rejected()
+
     def test_other_projects_cannot_read_or_write(self):
         for project in ("jausi-production-identity", "", "unexpected"):
             with self.subTest(project=project):

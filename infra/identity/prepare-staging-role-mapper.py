@@ -79,6 +79,17 @@ def inspect(read, client):
         require(isinstance(config, dict), "Malformed mapper configuration")
         if config.get("id.token.claim") == "false":
             continue
+        # Keycloak's built-in access-only client-role mapper can omit the ID-token flag.
+        # Its OIDC helper includes ID-token claims only for an explicit string "true".
+        # https://github.com/keycloak/keycloak/blob/main/services/src/main/java/org/keycloak/protocol/oidc/mappers/OIDCAttributeMapperHelper.java
+        # Limit the exception to the known mapper shape; unknown or malformed metadata
+        # and explicitly enabled ID-token claims still go through conflict detection.
+        if ("id.token.claim" not in config and mapper.get("name") == "client roles"
+                and mapper.get("protocol") == "openid-connect"
+                and mapper.get("protocolMapper") == MAPPER
+                and config.get("claim.name") == "resource_access.${client_id}.roles"
+                and config.get("access.token.claim") == "true"):
+            continue
         claim = config.get("claim.name", "")
         require(isinstance(claim, str), "Malformed mapper claim")
         # Reject resource_access parent, dynamic client-role claims and escaped variants.
