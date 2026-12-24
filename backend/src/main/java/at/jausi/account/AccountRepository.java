@@ -28,6 +28,16 @@ public interface AccountRepository extends JpaRepository<Account, Long> {
     List<AdminUserDirectoryCandidate> adminCandidates(
             @Param("issuer") String issuer, @Param("query") String query, Pageable page);
 
+    /** Current minimal binding of a single linked administrative target to the expected issuer. */
+    @Query(
+            """
+            select new at.jausi.account.AdminUserDirectoryCandidate(a.id, a.email, a.oidcSubject)
+            from Account a
+            where a.id = :id and a.oidcIssuer = :issuer and a.oidcSubject is not null
+            """)
+    Optional<AdminUserDirectoryCandidate> adminTarget(
+            @Param("id") long id, @Param("issuer") String issuer);
+
     /**
      * Locks the account row until the transaction ends; empty if the account is already deleted.
      */
