@@ -49,6 +49,21 @@ class AuditPersistenceTest {
     }
 
     @Test
+    void directoryReadAuditPersistsActorAndNoTargetOrSearchString() {
+        long actor = accountId(TestAccount.register(port));
+        audit.append(actor, AuditAction.USER_DIRECTORY_READ, null, AuditOutcome.SUCCESS);
+
+        assertThat(audit.recentFor(actor))
+                .singleElement()
+                .satisfies(event -> {
+                    assertThat(event.actorAccountId()).isEqualTo(actor);
+                    assertThat(event.targetAccountId()).isNull();
+                    assertThat(event.action()).isEqualTo(AuditAction.USER_DIRECTORY_READ);
+                    assertThat(event.outcome()).isEqualTo(AuditOutcome.SUCCESS);
+                });
+    }
+
+    @Test
     void scopedReadsReturnOnlyLatestHundredRowsInStableOrder() {
         long actor = accountId(TestAccount.register(port));
         for (int i = 0; i < 105; i++) {

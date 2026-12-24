@@ -12,8 +12,9 @@ Alle Fragen, die das Team gemeinsam entscheiden muss, stehen nur hier; die ander
 | T21 | N−1-Kompatibilitätsregel und Schema-Major-Grenzen ([ADR-0011](../adr/0011-kompatibilitaet-und-schema-versionierung.md)) freigeben? | Manuel und Team | Vor Umstellung des Rollback-Schutzes |
 | T22 | Löschauftrag für verknüpfte Konten mit frischer OIDC-Bestätigung statt lokalem Passwort freigeben, Aufbewahrung und Wiederherstellung festlegen ([ADR-0015](../adr/0015-verknuepftes-konto-loeschen.md))? | Manuel und Team | Vor Produktivumschaltung |
 | T23 | Auftrags-/Audit-Aufbewahrung und Aktivierung freigeben ([ADR-0017](../adr/0017-private-verwaltungsaktionen.md))? | Manuel und Team | Vor Aktivierung der Verwaltungsaktionen |
+| T24 | Stabile Kontozuordnung bei Adresswechsel und zusätzliche Anmeldemethoden ([ADR-0018](../adr/0018-stabile-kontozuordnung.md)) freigeben? | Manuel und Team | Vor Adresswechsel und produktiver Verknüpfung |
 
-Neue Fragen mit der nächsten freien Nummer (T24) eintragen.
+Neue Fragen mit der nächsten freien Nummer (T25) eintragen.
 
 ## Entschieden
 

@@ -5,7 +5,7 @@ Der Betriebscheck ergänzt die [Identity-Abnahme](identity.md#abnahme-vor-produk
 ## GitHub Actions
 
 1. Nach erfolgreicher Staging-Auslieferung läuft der öffentliche Betriebscheck automatisch. Für eine erneute Prüfung **Staging - Acceptance smoke** starten: Branch `main`, Option `with_basic` zunächst aus.
-2. In der Zusammenfassung müssen App-Health und OIDC-Issuer erfolgreich sein. Der Proxy muss Browser- und API-Routen ohne HTTP Basic mit 401 ablehnen; Admin und Master-Realm mit 404.
+2. In der Zusammenfassung müssen App-Health und OIDC-Issuer erfolgreich sein. Der Proxy muss Browser- und API-Routen ohne HTTP Basic mit 401 ablehnen; Admin und Master-Realm mit 404. Die Browserprüfung umfasst auch Google-Broker-Routen, Abmeldung und Login-Aktionen.
 3. Optional für die zweite Schutzschicht: GitHub-Environment `netcup-staging-smoke` anlegen und ausschließlich `main` zulassen. Darin die Secrets `STAGING_SMOKE_HTTP_USER` und `STAGING_SMOKE_HTTP_PASSWORD` aus dem Staging-Passwortmanager hinterlegen. Keine Produktions-, App- oder Keycloak-Zugangsdaten verwenden.
 4. Mit `with_basic` erneut starten. Die Anmeldeseite muss erreichbar sein. Die geschützten API-Routen für Sitzung, Berechtigungen und Audit müssen ohne App-Sitzung den Fehlercode `UNAUTHENTICATED` liefern.
 
@@ -21,7 +21,7 @@ Mit eigens eingerichteten Staging-Testkonten die Fälle aus der [Identity-Abnahm
 | Google | Nur bei aktivem Staging-Broker: neues Testkonto anmelden, erneut anmelden und dieselbe fachliche ID prüfen. Kollision ohne Nachweis darf keine Übernahme erlauben. |
 | Migration | Testkonto mit Daten übernehmen; vorhandene ID und Daten prüfen. Auch Ersatzadresse und Ablehnung ohne gültigen Nachweis testen. |
 | Abmeldung | In zwei Browsern anmelden, abmelden und Widerruf gemäß Zielverhalten prüfen. |
-| Verwaltung | Ohne Rolle kein Zugriff. Falls freigegeben und aktiviert: Verwaltungsrechte, Mehrfaktor-Nachweis und Audit-Zugriff mit Testrollen prüfen. |
+| Verwaltung | Ohne Rolle kein Zugriff. Falls freigegeben und aktiviert: Verwaltungsrechte, Mehrfaktor-Nachweis und Audit-Zugriff mit Testrollen prüfen. Auf schmalen Displays Benutzer suchen und das Audit nach Aktion und Ergebnis filtern. |
 | Kontolöschung | Nur freigegebene Funktion und entbehrliche Testkonten verwenden. Ein gesperrter Löschpfad gilt nicht als erfolgreiche Löschung. |
 
 Revision, GitHub-Lauf, Szenarioname, Ergebnis und offene Abweichungen notieren. Keine E-Mail-Adressen, IDs, Sitzungsdaten, Links aus E-Mails oder Bildschirmfotos mit Personendaten ablegen.
@@ -42,6 +42,12 @@ sudo docker inspect --format='{{.Name}} {{.State.Status}} restart={{.RestartCoun
       awk '/ERROR|FATAL/ {e++} /WARN/ {w++} END {printf "Error lines: %d; Warning lines: %d\n", e, w}'
   done
 )
+```
+
+Für die Fehlersuche bei der Anmeldung liefert ein weiterer Helfer feste, zusammengefasste Fehlerkategorien. Er liest höchstens die letzten 500 Zeilen je Staging-Container und prüft dessen Compose-Kennung.
+
+```bash
+sudo python3 scripts/staging_auth_diagnostics.py --minutes 15
 ```
 
 Anzahlen sind nur Diagnosehinweise, kein fachlicher Audit-Nachweis. Rohlogs können vertrauliche Daten enthalten: nur berechtigte Personen prüfen sie lokal; nicht in GitHub, CI oder Chats kopieren. Für fachliche Prüfungen die vorgesehene geschützte Audit-Funktion nutzen.

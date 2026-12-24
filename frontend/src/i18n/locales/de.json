@@ -67,9 +67,11 @@
   },
   "pages": {
     "admin": {
+      "navigation": "Verwaltungsbereiche",
       "title": "Verwaltung",
       "noActions": "Für dieses Konto sind noch keine Verwaltungsaktionen verfügbar.",
       "users": {
+        "resultCount": "{count} passendes Konto | {count} passende Konten",
         "title": "Benutzer",
         "hint": "Konten suchen und ihren aktuellen Status und ihre Rollen einsehen. Diese Ansicht ist schreibgeschützt.",
         "searchLabel": "Konten anhand der E-Mail-Adresse suchen",
@@ -93,6 +95,11 @@
         }
       },
       "audit": {
+        "refresh": "Audit-Protokoll aktualisieren",
+        "allActions": "Alle Aktionen",
+        "allOutcomes": "Alle Ergebnisse",
+        "noMatches": "Keine geladenen Ereignisse entsprechen den Filtern.",
+        "resultCount": "{count} von {total} geladenen Ereignissen",
         "title": "Audit-Protokoll",
         "hint": "Zeigt die für dein Konto freigegebenen Verwaltungsereignisse.",
         "load": "Protokoll laden",
@@ -109,7 +116,8 @@
           "ROLE_CHANGE": "Rollenänderung",
           "ACCOUNT_SUSPEND": "Kontosperre",
           "INVITATION_CREATE": "Einladung erstellt",
-          "AUDIT_READ": "Protokoll gelesen"
+          "AUDIT_READ": "Protokoll gelesen",
+          "USER_DIRECTORY_READ": "Benutzerübersicht gelesen"
         },
         "outcomes": {
           "SUCCESS": "Erfolgreich",
