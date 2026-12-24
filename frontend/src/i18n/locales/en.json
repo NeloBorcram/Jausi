@@ -80,6 +80,11 @@
       "title": "Administration",
       "noActions": "No administrative actions are available for this account yet.",
       "users": {
+        "summaryTitle": "Status of displayed accounts",
+        "summaryEnabled": "Enabled accounts: {count}",
+        "summaryDisabled": "Disabled accounts: {count}",
+        "details": "Account details",
+        "detailsFor": "Account details for {email}",
         "filterHint": "Filter the returned accounts only.",
         "onlyEnabled": "Only enabled accounts",
         "onlyDisabled": "Only disabled accounts",

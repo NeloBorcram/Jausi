@@ -80,6 +80,11 @@
       "title": "Verwaltung",
       "noActions": "Für dieses Konto sind noch keine Verwaltungsaktionen verfügbar.",
       "users": {
+        "summaryTitle": "Status der angezeigten Konten",
+        "summaryEnabled": "Aktive Konten: {count}",
+        "summaryDisabled": "Deaktivierte Konten: {count}",
+        "details": "Kontodetails",
+        "detailsFor": "Kontodetails für {email}",
         "filterHint": "Nur die geladenen Konten filtern.",
         "onlyEnabled": "Nur aktivierte Konten",
         "onlyDisabled": "Nur deaktivierte Konten",
