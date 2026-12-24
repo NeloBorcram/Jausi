@@ -12,6 +12,10 @@
     "replacementHint": "Wenn du die bisherige Adresse nicht mehr nutzen kannst, gib hier eine erreichbare Adresse ein. Diese musst du bei der zentralen Anmeldung verifizieren.",
     "replacementInvalid": "Gib eine gültige E-Mail-Adresse ein.",
     "migrate": "Konto verknüpfen",
+    "migrationStartFailed": "Die Übernahme konnte nicht gestartet werden. Dein Konto ist weiterhin verfügbar. Du kannst die Verknüpfung erneut versuchen.",
+    "migrationStarting": "Übernahme wird vorbereitet…",
+    "accountLinked": "Konto verknüpft",
+    "accountLinkedHint": "Verwende die zentrale Anmeldung für dein Passwort und verknüpfte Anmeldemethoden.",
     "deletionPending": "Die Kontolöschung für zentral verwaltete Testkonten ist noch nicht verfügbar."
   },
   "app": {
