@@ -356,7 +356,37 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    get?: never;
+    /**
+     * Read the current session's normal-view controls
+     * @description Read-only, uncached UI status for the current authenticated session. Availability requires the admin-console flag. Entering and restoring are advertised only with fresh MFA and independently confirmed elevated roles; POST authorizes separately.
+     */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Current session view and available transitions. */
+        200: {
+          headers: {
+            "Cache-Control"?: "no-store";
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              available: boolean;
+              enabled: boolean;
+              canEnter: boolean;
+              canRestore: boolean;
+            };
+          };
+        };
+        401: components["responses"]["Unauthenticated"];
+      };
+    };
     put?: never;
     /**
      * Restrict the current session to ordinary user permissions

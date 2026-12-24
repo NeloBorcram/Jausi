@@ -38,7 +38,7 @@ Nur tatsächlich ausgeführte lokale OTP-Prüfung zählt, keine statischen Mappe
 
 ## Folgen
 
-- Normalansicht unterdrückt erhöhte Rollen für folgende Anfragen derselben Sitzung. Die Rückkehr erfordert frische MFA und aktuelle IdP-Rollen; keine Rollenvergabe.
+- Normalansicht unterdrückt Sitzungsprivilegien. Rückkehr nur mit frischer MFA und aktuellen IdP-Rollen; keine Rollenvergabe. Kontomenü: ungecachter Sitzungsstatus, nur bei aktiver Admin-Konsole.
 
 - Erhöhte App-Funktionen bleiben bis zur bestätigten Abnahme deaktiviert.
 - Jeder Umgebung zugeordnetes Passwort und OTP getrennt verwahren. Notfallzugang regelmäßig prüfen; keine Nutzung im Tagesbetrieb.

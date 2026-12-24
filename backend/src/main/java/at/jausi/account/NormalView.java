@@ -18,8 +18,12 @@ final class NormalView {
         }
     }
 
+    boolean owned(HttpSession session, long accountId) {
+        return session != null && Long.valueOf(accountId).equals(session.getAttribute(ATTRIBUTE));
+    }
+
     void disable(HttpSession session, long accountId) {
-        if (session != null && Long.valueOf(accountId).equals(session.getAttribute(ATTRIBUTE))) {
+        if (owned(session, accountId)) {
             session.removeAttribute(ATTRIBUTE);
         }
     }

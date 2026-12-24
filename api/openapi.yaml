@@ -217,6 +217,30 @@ paths:
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '403': { $ref: '#/components/responses/Forbidden' }
   /auth/normal-view:
+    get:
+      tags: [Account]
+      summary: Read the current session's normal-view controls
+      description: >-
+        Read-only, uncached UI status for the current authenticated session. Availability
+        requires the admin-console flag. Entering and restoring are advertised only with
+        fresh MFA and independently confirmed elevated roles; POST authorizes separately.
+      responses:
+        '200':
+          description: Current session view and available transitions.
+          headers:
+            Cache-Control:
+              schema: { type: string, enum: [no-store] }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [available, enabled, canEnter, canRestore]
+                properties:
+                  available: { type: boolean }
+                  enabled: { type: boolean }
+                  canEnter: { type: boolean }
+                  canRestore: { type: boolean }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
     post:
       tags: [Account]
       summary: Restrict the current session to ordinary user permissions
