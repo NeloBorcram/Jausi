@@ -584,6 +584,64 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/account/sessions": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Read the current account's stored Jausi sessions
+     * @description Read-only, uncached snapshot of unexpired application sessions bound to the currently authenticated account. Not an authoritative list of identity provider sessions or devices. No session identifiers, account identifiers or credentials are returned. The current session is first, if present; remaining sessions are ordered by most recent application access. At most 25 entries.
+     */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Bounded application session metadata. */
+        200: {
+          headers: {
+            "Cache-Control"?: "no-store";
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              sessions: {
+                current: boolean;
+                /** Format: date-time */
+                lastActiveAt: string;
+              }[];
+              /** @description More eligible stored sessions exist than are returned. */
+              truncated: boolean;
+            };
+          };
+        };
+        401: components["responses"]["Unauthenticated"];
+        /** @description Session storage unavailable (code INTERNAL). */
+        500: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/session": {
     parameters: {
       query?: never;

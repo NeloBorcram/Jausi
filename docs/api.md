@@ -17,6 +17,8 @@
 
 `GET /api/auth/permissions` meldet wirksame Sitzungsrollen und aktivierte Verwaltungsfunktionen (Standard: aus). Serverseitige Berechtigungsprüfung je Aktion; die Kontosuche folgt [ADR-0017](adr/0017-private-verwaltungsaktionen.md).
 
+Sitzungsübersicht: nur anwendungsseitige Sitzungen, keine Sitzungskennungen (#332).
+
 ## Endpunkte und Datenformate
 
 Maßgeblich ist der Vertrag [api/openapi.yaml](../api/openapi.yaml) (OpenAPI 3.1): alle Endpunkte, Anfrage- und Antwortformate sowie das einheitliche Fehlerformat. Gültige Rezepte nach den [fachlichen Regeln](requirements.md#fachliche-regeln). `GET /api/recipes` liefert alle Rezepte des Kontos vollständig, damit die Web-App mit zwei Anfragen (Vorrat, Rezepte) Archiv, Matching und lokale Kopie füllt ([ADR-0005](adr/0005-offline-lesen-und-matching-im-client.md)).
