@@ -14,18 +14,15 @@ import at.jausi.audit.AuditAction;
 import at.jausi.audit.AuditOutcome;
 import at.jausi.audit.AuditService;
 import at.jausi.web.ApiException;
-
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 import org.springframework.core.env.MapPropertySource;
 import org.springframework.http.HttpStatus;
-
 import tools.jackson.databind.json.JsonMapper;
-
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
 
 /** Directory acceptance: disabled by default, effective roles only and a minimal response. */
 class AdminUserDirectoryControllerTest {

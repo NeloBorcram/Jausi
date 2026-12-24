@@ -4,14 +4,12 @@ import at.jausi.audit.AuditAction;
 import at.jausi.audit.AuditOutcome;
 import at.jausi.audit.AuditService;
 import at.jausi.web.ApiException;
-
+import java.util.List;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.util.List;
 
 @RestController
 class AdminUserDirectoryController {
@@ -28,8 +26,8 @@ class AdminUserDirectoryController {
             AuditService audit,
             @Value(
                             "#{${jausi.admin.console.enabled:false} and"
-                                + " ${jausi.admin.users.enabled:false} and"
-                                + " ${jausi.admin.audit.enabled:false}}")
+                                    + " ${jausi.admin.users.enabled:false} and"
+                                    + " ${jausi.admin.audit.enabled:false}}")
                     boolean enabled) {
         this.roles = roles;
         this.directory = directory;
