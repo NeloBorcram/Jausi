@@ -81,6 +81,8 @@
       "noActions": "Für dieses Konto sind noch keine Verwaltungsaktionen verfügbar.",
       "users": {
         "filterHint": "Nur die geladenen Konten filtern.",
+        "onlyEnabled": "Nur aktivierte Konten",
+        "onlyDisabled": "Nur deaktivierte Konten",
         "allStatuses": "Alle Status",
         "allRoles": "Alle Rollen",
         "noFilterMatches": "Kein geladenes Konto entspricht diesen Filtern.",
