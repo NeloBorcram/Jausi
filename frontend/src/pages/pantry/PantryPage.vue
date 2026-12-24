@@ -14,6 +14,7 @@ import AppIcon from "../../components/AppIcon.vue";
 import ActionBar from "../../components/ActionBar.vue";
 import HeroCard from "../../components/HeroCard.vue";
 import StateCard from "../../components/StateCard.vue";
+import StarterCatalog from "../recipes/StarterCatalog.vue";
 import carrotImage from "../../assets/moehrchen-tasche.webp";
 import breziImage from "../../assets/figures/brezi.webp";
 import cheeseImage from "../../assets/figures/kaesi.webp";
@@ -371,6 +372,7 @@ async function undoAndFocus({ kind, item }: UndoOffer): Promise<void> {
       </template>
     </div>
   </div>
+  <StarterCatalog v-if="isEmpty && !writesBlocked && !loading" />
 </template>
 
 <style scoped>

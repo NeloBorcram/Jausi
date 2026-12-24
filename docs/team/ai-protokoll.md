@@ -166,4 +166,6 @@ Jeder AI-Einsatz im Projekt mit Datum, Werkzeug, Aufgabe und menschlicher Entsch
 
 | 24.12.2026 | ChatGPT | Identität, Einstieg, Profile und Erscheinungsbilder | AI erstellte parallele Review-Entwürfe für Verwaltungsbefehle, sichere Rollenübersicht, Beispielrezepte, optionale Kochvorlieben und browserlokale Designs sowie aktualisierte Dokumentation. Manuel beauftragte die Umsetzung mit unverändertem Originaldesign; Profilfreigabe, Katalogpflege, Allergieangaben, Live-Abnahme und Aktivierung bleiben offen. |
 
+| 24.12.2026 | ChatGPT | PR-Abgleich, Einstieg und Profile | AI glich die Review-Branches ab, ergänzte unabhängige Prüfungen für Systemdesign und Sitzungswiderruf und bereitete den freiwilligen Einstieg sowie erweiterte Profilvorlieben vor. Manuel bestätigte die weitere Umsetzung ohne Merge; Katalogrollen, sensible Angaben und Live-Aktivierung bleiben an die jeweiligen Freigaben gebunden. |
+
 Neue Einträge: eine Zeile pro Aufgabe oder Sitzung, höchstens zwei Sätze (AI-Beitrag, menschliche Entscheidung). Nicht übernommene Vorschläge halten wir mit Begründung fest. Personenbezogene Daten und Zugangsdaten gehören nicht in AI-Eingaben.

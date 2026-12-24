@@ -79,13 +79,30 @@ export type RecipeForm = {
   firstErrorField: ComputedRef<string | undefined>;
 };
 
+/** Optional public starter recipe; initially a clean new form, not a saved recipe. */
+type RecipeDraft = {
+  name: string;
+  instructions: string;
+  servings: number;
+  minutes: number;
+  ingredients: FormLine[];
+};
+
 /** US-04 create and US-06 edit. Without an id the form creates. */
-export function useRecipeForm(id?: number): RecipeForm {
-  const name = ref("");
-  const instructions = ref("");
-  const servings = ref<number | "">("");
-  const minutes = ref<number | "">("");
-  const lines = ref<FormLine[]>([]);
+export function useRecipeForm(id?: number, draft?: RecipeDraft): RecipeForm {
+  const name = ref(id === undefined ? (draft?.name ?? "") : "");
+  const instructions = ref(id === undefined ? (draft?.instructions ?? "") : "");
+  const servings = ref<number | "">(
+    id === undefined ? (draft?.servings ?? "") : "",
+  );
+  const minutes = ref<number | "">(
+    id === undefined ? (draft?.minutes ?? "") : "",
+  );
+  const lines = ref<FormLine[]>(
+    id === undefined
+      ? (draft?.ingredients.map((line) => ({ ...line })) ?? [])
+      : [],
+  );
   const duplicateHint = ref(false);
   const duplicateName = ref("");
   const limitHint = ref(false);

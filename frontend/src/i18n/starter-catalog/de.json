@@ -1,0 +1,491 @@
+{
+  "heading": "Beispielrezepte entdecken",
+  "intro": "Wähle ein Rezept und passe es im Formular an. Erst beim Speichern landet es in deinem Archiv.",
+  "ingredientHint": "Prüfe Zutaten und Produktangaben selbst, besonders bei Unverträglichkeiten oder Allergien.",
+  "minutes": "Min.",
+  "servings": "Portionen",
+  "review": "Beispielrezept übernommen. Du kannst Zutaten, Mengen und Zubereitung ändern. Speichere es, wenn du zufrieden bist.",
+  "recipes": [
+    {
+      "id": "apple-oats",
+      "name": "Apfel-Zimt-Porridge",
+      "summary": "Ein warmes Frühstück aus wenigen Vorratszutaten.",
+      "instructions": "Den Apfel klein würfeln. Haferflocken und Pflanzendrink in einem Topf mischen.\nUnter Rühren 5–7 Minuten sanft köcheln. Den Apfel und Zimt unterheben und kurz ziehen lassen.",
+      "servings": 2,
+      "minutes": 12,
+      "ingredients": [
+        {
+          "ingredientId": 118,
+          "name": "Haferflocken",
+          "quantity": "100 g"
+        },
+        {
+          "ingredientId": 90,
+          "name": "Pflanzendrink",
+          "quantity": "400 ml"
+        },
+        {
+          "ingredientId": 49,
+          "name": "Apfel",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 201,
+          "name": "Zimt",
+          "quantity": "½ TL"
+        }
+      ]
+    },
+    {
+      "id": "tomato-pasta",
+      "name": "Tomaten-Knoblauch-Nudeln",
+      "summary": "Ein unkompliziertes Abendessen mit einer schnellen Tomatensauce.",
+      "instructions": "Vegetarische Nudeln nach Packungsangabe in Salzwasser kochen. Knoblauch fein hacken und in Olivenöl kurz anschwitzen.\nPassierte Tomaten, Oregano, Salz und Pfeffer hinzufügen und 10 Minuten köcheln lassen. Abgetropfte Nudeln unterheben.",
+      "servings": 2,
+      "minutes": 20,
+      "ingredients": [
+        {
+          "ingredientId": 110,
+          "name": "Nudeln",
+          "quantity": "200 g"
+        },
+        {
+          "ingredientId": 6,
+          "name": "Knoblauch",
+          "quantity": "2 Zehen"
+        },
+        {
+          "ingredientId": 167,
+          "name": "Olivenöl",
+          "quantity": "1 EL"
+        },
+        {
+          "ingredientId": 179,
+          "name": "Passierte Tomaten",
+          "quantity": "250 ml"
+        },
+        {
+          "ingredientId": 192,
+          "name": "Oregano",
+          "quantity": "1 TL"
+        },
+        {
+          "ingredientId": 186,
+          "name": "Salz",
+          "quantity": "nach Geschmack"
+        },
+        {
+          "ingredientId": 187,
+          "name": "Pfeffer",
+          "quantity": "nach Geschmack"
+        }
+      ]
+    },
+    {
+      "id": "lentil-soup",
+      "name": "Rote-Linsen-Suppe",
+      "summary": "Ein sättigender Topf für zwei Portionen.",
+      "instructions": "Zwiebel und Karotte klein schneiden und in Öl anschwitzen. Rote Linsen abspülen und mit als vegan gekennzeichneter Gemüsebrühe hinzufügen.\nEtwa 20 Minuten sanft köcheln, bis die Linsen weich sind. Mit Kreuzkümmel, Zitronensaft, Salz und Pfeffer abschmecken.",
+      "servings": 2,
+      "minutes": 30,
+      "ingredients": [
+        {
+          "ingredientId": 3,
+          "name": "Zwiebel",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 7,
+          "name": "Karotte",
+          "quantity": "2"
+        },
+        {
+          "ingredientId": 166,
+          "name": "Öl",
+          "quantity": "1 EL"
+        },
+        {
+          "ingredientId": 161,
+          "name": "Rote Linsen",
+          "quantity": "150 g"
+        },
+        {
+          "ingredientId": 181,
+          "name": "Gemüsebrühe",
+          "quantity": "600 ml"
+        },
+        {
+          "ingredientId": 190,
+          "name": "Kreuzkümmel",
+          "quantity": "½ TL"
+        },
+        {
+          "ingredientId": 52,
+          "name": "Zitrone",
+          "quantity": "½"
+        },
+        {
+          "ingredientId": 186,
+          "name": "Salz",
+          "quantity": "nach Geschmack"
+        },
+        {
+          "ingredientId": 187,
+          "name": "Pfeffer",
+          "quantity": "nach Geschmack"
+        }
+      ]
+    },
+    {
+      "id": "spinach-omelette",
+      "name": "Spinat-Omelett",
+      "summary": "Schnelle Mahlzeit mit Eiern und Spinat.",
+      "instructions": "Den Spinat waschen und in einer Pfanne mit etwas Öl zusammenfallen lassen. Die Eier mit Salz und Pfeffer verquirlen.\nEier über den Spinat gießen und bei geringer Hitze stocken lassen. Sobald das Ei vollständig gestockt ist, das Omelett zusammenklappen.",
+      "servings": 2,
+      "minutes": 15,
+      "ingredients": [
+        {
+          "ingredientId": 71,
+          "name": "Ei",
+          "quantity": "4"
+        },
+        {
+          "ingredientId": 22,
+          "name": "Spinat",
+          "quantity": "100 g"
+        },
+        {
+          "ingredientId": 166,
+          "name": "Öl",
+          "quantity": "1 EL"
+        },
+        {
+          "ingredientId": 186,
+          "name": "Salz",
+          "quantity": "nach Geschmack"
+        },
+        {
+          "ingredientId": 187,
+          "name": "Pfeffer",
+          "quantity": "nach Geschmack"
+        }
+      ]
+    },
+    {
+      "id": "chickpea-salad",
+      "name": "Kichererbsen-Gurken-Salat",
+      "summary": "Frisch, unkompliziert und ohne Herd.",
+      "instructions": "Gekochte Kichererbsen abspülen und abtropfen lassen. Gurke und Tomaten klein schneiden.\nAlles mit Olivenöl, Zitronensaft, Petersilie, Salz und Pfeffer mischen. Kurz ziehen lassen.",
+      "servings": 2,
+      "minutes": 12,
+      "ingredients": [
+        {
+          "ingredientId": 162,
+          "name": "Kichererbsen",
+          "quantity": "240 g gekocht"
+        },
+        {
+          "ingredientId": 9,
+          "name": "Gurke",
+          "quantity": "½"
+        },
+        {
+          "ingredientId": 1,
+          "name": "Tomate",
+          "quantity": "2"
+        },
+        {
+          "ingredientId": 167,
+          "name": "Olivenöl",
+          "quantity": "2 EL"
+        },
+        {
+          "ingredientId": 52,
+          "name": "Zitrone",
+          "quantity": "½"
+        },
+        {
+          "ingredientId": 196,
+          "name": "Petersilie",
+          "quantity": "2 EL"
+        },
+        {
+          "ingredientId": 186,
+          "name": "Salz",
+          "quantity": "nach Geschmack"
+        },
+        {
+          "ingredientId": 187,
+          "name": "Pfeffer",
+          "quantity": "nach Geschmack"
+        }
+      ]
+    },
+    {
+      "id": "potato-carrot-pan",
+      "name": "Erdäpfel-Karotten-Pfanne",
+      "summary": "Ein günstiges Pfannengericht aus wenigen Zutaten.",
+      "instructions": "Erdäpfel und Karotten schälen, klein würfeln und in Salzwasser etwa 10 Minuten vorkochen. Abgießen.\nZwiebel in Öl anbraten. Erdäpfel und Karotten hinzufügen und 10 Minuten goldbraun braten. Mit Paprikapulver, Salz und Pfeffer abschmecken.",
+      "servings": 2,
+      "minutes": 30,
+      "ingredients": [
+        {
+          "ingredientId": 2,
+          "name": "Erdäpfel",
+          "quantity": "400 g"
+        },
+        {
+          "ingredientId": 7,
+          "name": "Karotte",
+          "quantity": "200 g"
+        },
+        {
+          "ingredientId": 3,
+          "name": "Zwiebel",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 166,
+          "name": "Öl",
+          "quantity": "2 EL"
+        },
+        {
+          "ingredientId": 188,
+          "name": "Paprikapulver",
+          "quantity": "1 TL"
+        },
+        {
+          "ingredientId": 186,
+          "name": "Salz",
+          "quantity": "nach Geschmack"
+        },
+        {
+          "ingredientId": 187,
+          "name": "Pfeffer",
+          "quantity": "nach Geschmack"
+        }
+      ]
+    },
+    {
+      "id": "tofu-rice-bowl",
+      "name": "Tofu-Gemüse-Reis",
+      "summary": "Eine schnelle Reispfanne mit Sojasauce.",
+      "instructions": "Reis nach Packungsangabe kochen. Tofu würfeln, Karotte und Paprika klein schneiden.\nTofu in Öl goldbraun braten, Gemüse hinzufügen und bissfest braten. Mit Reis und veganer Sojasauce mischen.",
+      "servings": 2,
+      "minutes": 25,
+      "ingredients": [
+        {
+          "ingredientId": 108,
+          "name": "Reis",
+          "quantity": "150 g"
+        },
+        {
+          "ingredientId": 165,
+          "name": "Tofu",
+          "quantity": "200 g"
+        },
+        {
+          "ingredientId": 7,
+          "name": "Karotte",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 8,
+          "name": "Paprika",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 166,
+          "name": "Öl",
+          "quantity": "1 EL"
+        },
+        {
+          "ingredientId": 175,
+          "name": "Sojasauce",
+          "quantity": "2 EL"
+        }
+      ]
+    },
+    {
+      "id": "tuna-lemon-couscous",
+      "name": "Zitronen-Couscous mit Thunfisch",
+      "summary": "Ein schnelles Essen mit Zutaten aus dem Vorrat.",
+      "instructions": "Couscous mit heißer Gemüsebrühe nach Packungsangabe quellen lassen und mit einer Gabel auflockern.\nAbgetropften Thunfisch, gewürfelte Tomaten, Zitronensaft und Olivenöl unterheben. Mit Pfeffer abschmecken.",
+      "servings": 2,
+      "minutes": 15,
+      "ingredients": [
+        {
+          "ingredientId": 113,
+          "name": "Couscous",
+          "quantity": "150 g"
+        },
+        {
+          "ingredientId": 181,
+          "name": "Gemüsebrühe",
+          "quantity": "200 ml"
+        },
+        {
+          "ingredientId": 104,
+          "name": "Thunfisch",
+          "quantity": "150 g aus der Dose"
+        },
+        {
+          "ingredientId": 1,
+          "name": "Tomate",
+          "quantity": "2"
+        },
+        {
+          "ingredientId": 52,
+          "name": "Zitrone",
+          "quantity": "½"
+        },
+        {
+          "ingredientId": 167,
+          "name": "Olivenöl",
+          "quantity": "1 EL"
+        },
+        {
+          "ingredientId": 187,
+          "name": "Pfeffer",
+          "quantity": "nach Geschmack"
+        }
+      ]
+    },
+    {
+      "id": "tomato-bean-pot",
+      "name": "Tomaten-Bohnen-Topf",
+      "summary": "Schnelles Essen aus Dosentomaten und gekochten Bohnen.",
+      "instructions": "Zwiebel klein schneiden und in Öl glasig anschwitzen. Gekochte weiße Bohnen abspülen und abtropfen lassen.\nBohnen und Dosentomaten zur Zwiebel geben und etwa 10 Minuten köcheln. Mit Paprikapulver und Salz abschmecken.",
+      "servings": 2,
+      "minutes": 20,
+      "ingredients": [
+        {
+          "ingredientId": 3,
+          "name": "Zwiebel",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 166,
+          "name": "Öl",
+          "quantity": "1 EL"
+        },
+        {
+          "ingredientId": 163,
+          "name": "Weiße Bohnen",
+          "quantity": "240 g gekocht"
+        },
+        {
+          "ingredientId": 180,
+          "name": "Dosentomaten",
+          "quantity": "400 g"
+        },
+        {
+          "ingredientId": 188,
+          "name": "Paprikapulver",
+          "quantity": "1 TL"
+        },
+        {
+          "ingredientId": 186,
+          "name": "Salz",
+          "quantity": "nach Geschmack"
+        }
+      ]
+    },
+    {
+      "id": "potato-quark",
+      "name": "Erdäpfel mit Kräutertopfen",
+      "summary": "Ein einfaches Gericht mit Erdäpfeln und frischem Kräuter-Dip.",
+      "instructions": "Erdäpfel waschen und in Salzwasser je nach Größe 15–25 Minuten weich kochen.\nVegetarischen Topfen (ohne tierisches Lab) mit Schnittlauch, Salz und Pfeffer verrühren. Erdäpfel abgießen, halbieren und den Dip dazu servieren.",
+      "servings": 2,
+      "minutes": 25,
+      "ingredients": [
+        {
+          "ingredientId": 2,
+          "name": "Erdäpfel",
+          "quantity": "500 g"
+        },
+        {
+          "ingredientId": 77,
+          "name": "Topfen",
+          "quantity": "250 g"
+        },
+        {
+          "ingredientId": 197,
+          "name": "Schnittlauch",
+          "quantity": "2 EL"
+        },
+        {
+          "ingredientId": 186,
+          "name": "Salz",
+          "quantity": "nach Geschmack"
+        },
+        {
+          "ingredientId": 187,
+          "name": "Pfeffer",
+          "quantity": "nach Geschmack"
+        }
+      ]
+    },
+    {
+      "id": "banana-oat-pancakes",
+      "name": "Bananen-Hafer-Pancakes",
+      "summary": "Reife Bananen verwerten und ein warmes Frühstück zubereiten.",
+      "instructions": "Banane mit einer Gabel fein zerdrücken. Haferflocken, Pflanzendrink und Zimt einrühren. Den Teig 3 Minuten quellen lassen.\nÖl in einer Pfanne erhitzen. Kleine flache Portionen formen und bei mittlerer Hitze auf beiden Seiten goldbraun und durchgegart braten.",
+      "servings": 2,
+      "minutes": 18,
+      "ingredients": [
+        {
+          "ingredientId": 51,
+          "name": "Banane",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 118,
+          "name": "Haferflocken",
+          "quantity": "100 g"
+        },
+        {
+          "ingredientId": 90,
+          "name": "Pflanzendrink",
+          "quantity": "150 ml"
+        },
+        {
+          "ingredientId": 201,
+          "name": "Zimt",
+          "quantity": "½ TL"
+        },
+        {
+          "ingredientId": 166,
+          "name": "Öl",
+          "quantity": "1 EL"
+        }
+      ]
+    }
+  ],
+  "search": "Rezept oder Zutat",
+  "filter": "Filtern",
+  "sort": "Sortieren",
+  "all": "Alle Rezepte",
+  "quick": "Bis 20 Minuten",
+  "few": "Maximal 6 Zutaten",
+  "vegetarian": "Vegetarisch",
+  "vegan": "Vegan",
+  "curated": "Empfohlen",
+  "time": "Schnellste zuerst",
+  "ingredients": "Wenigste Zutaten zuerst",
+  "reset": "Auswahl zurücksetzen",
+  "empty": "Keine passenden Beispielrezepte",
+  "results": "Passende Beispielrezepte",
+  "dietHint": "Die Ernährungsangabe bezieht sich nur auf die angegebenen Rezeptzutaten. Prüfe bei verarbeiteten Zutaten die Produktkennzeichnung.",
+  "guide": {
+    "start": "Hilf mir bei der Auswahl",
+    "intro": "Zwei freiwillige Fragen für eine neue Rezept-Suche. Es wird nichts im Profil gespeichert.",
+    "dietQuestion": "Ernährungsweise für diese Suche",
+    "orderQuestion": "Reihenfolge der Vorschläge",
+    "noPreference": "Keine Präferenz",
+    "next": "Weiter",
+    "back": "Zurück",
+    "cancel": "Abbrechen",
+    "apply": "Vorschläge anzeigen"
+  }
+}
