@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { nextTick, ref } from "vue";
 import { useI18n } from "vue-i18n";
-import { useRouter } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 import LeaveDialog from "../../components/LeaveDialog.vue";
 import WriteAlert from "../../components/WriteAlert.vue";
 import { alertText } from "../../i18n";
@@ -10,10 +10,18 @@ import OfflineHint from "../../offline/OfflineHint.vue";
 import RecipeFormSections from "./RecipeFormSections.vue";
 import { useLeaveGuard } from "../../recipes/useLeaveGuard";
 import { useRecipeForm } from "../../recipes/useRecipeForm";
+import {
+  starterCatalogMessages,
+  starterRecipe,
+} from "../../recipes/starterCatalog";
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const router = useRouter();
-const form = useRecipeForm();
+const route = useRoute();
+const starter = writesBlocked.value
+  ? undefined
+  : starterRecipe(route.query.starter, locale.value);
+const form = useRecipeForm(undefined, starter);
 const CANCEL = { name: "archive" };
 
 const leave = useLeaveGuard(form.dirty);
@@ -46,6 +54,9 @@ async function submit(): Promise<void> {
 <template>
   <div class="recipe-form-page">
     <form class="recipe-form" novalidate @submit.prevent="submit()">
+      <p v-if="starter && !writesBlocked" role="status">
+        {{ starterCatalogMessages(locale).review }}
+      </p>
       <RecipeFormSections ref="ingredients" :form="form" create />
 
       <WriteAlert
