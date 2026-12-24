@@ -16,6 +16,16 @@ async function openPantry(page: Page, language: "de" | "en" = "de") {
   });
 }
 
+// Only the listbox labelled by this ingredient input is part of the suggestion
+// widget. Other controls (such as recipe catalogue selects) have options too.
+async function suggestionsOf(page: Page, input: Locator): Promise<Locator> {
+  await expect(input).toHaveAttribute("id", /.+/);
+  const inputId = (await input.getAttribute("id"))!;
+  return page
+    .getByRole("listbox")
+    .and(page.locator(`[aria-labelledby=${JSON.stringify(inputId)}]`));
+}
+
 function hintOf(option: Locator): Locator {
   return option.getByText(/^\s*·\s/);
 }
@@ -64,16 +74,15 @@ async function visibleText(option: Locator): Promise<string> {
   });
 }
 
-async function noSideScroll(page: Page): Promise<void> {
-  const overflow = await page.evaluate(() => {
-    const list = document.querySelector('[role="listbox"]');
-    return {
-      page: document.documentElement.scrollWidth - window.innerWidth,
-      list: list ? list.scrollWidth - list.clientWidth : 0,
-      right: list ? list.getBoundingClientRect().right - window.innerWidth : 0,
-    };
-  });
-  expect(overflow.page, "page scrolls sideways").toBeLessThanOrEqual(0);
+async function noSideScroll(page: Page, suggestions: Locator): Promise<void> {
+  const pageOverflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth,
+  );
+  const overflow = await suggestions.evaluate((list) => ({
+    list: list.scrollWidth - list.clientWidth,
+    right: list.getBoundingClientRect().right - window.innerWidth,
+  }));
+  expect(pageOverflow, "page scrolls sideways").toBeLessThanOrEqual(0);
   expect(overflow.list, "list scrolls sideways").toBeLessThanOrEqual(0);
   expect(overflow.right, "list leaves the viewport").toBeLessThanOrEqual(0);
 }
@@ -81,13 +90,15 @@ async function noSideScroll(page: Page): Promise<void> {
 /** With 200 % text at 320 px the hint wraps below the name in one piece; nothing overlaps. */
 async function expectLargeTextFits(
   page: Page,
+  input: Locator,
   text: string,
   name: string,
 ): Promise<void> {
   await page.setViewportSize({ width: 320, height: 720 });
   await page.evaluate(() => (document.documentElement.style.fontSize = "200%"));
-  await page.getByRole("combobox").fill(text);
-  const option = page.getByRole("option", { name, exact: true });
+  await input.fill(text);
+  const suggestions = await suggestionsOf(page, input);
+  const option = suggestions.getByRole("option", { name, exact: true });
   await expect(option).toBeVisible();
   const hint = hintOf(option);
   const [o, h] = [(await option.boundingBox())!, (await hint.boundingBox())!];
@@ -110,8 +121,8 @@ async function expectLargeTextFits(
   );
   expect(o.height).toBeGreaterThanOrEqual(44);
   expect(await visibleText(option)).not.toContain("…");
-  await noSideScroll(page);
-  const boxes = await page
+  await noSideScroll(page, suggestions);
+  const boxes = await suggestions
     .getByRole("option")
     .evaluateAll((els) =>
       els.map((e) => e.getBoundingClientRect()).map((r) => [r.top, r.bottom]),
@@ -127,8 +138,12 @@ test("a synonym hit shows catalog name and synonym, readable also when highlight
   page,
 }) => {
   const input = await openPantry(page);
+  // Regression: catalogue options coexist with the ingredient autocomplete.
+  await page.getByText("Beispielrezepte entdecken", { exact: true }).click();
+  await expect(page.getByLabel("Sortieren", { exact: true })).toBeVisible();
+  const suggestions = await suggestionsOf(page, input);
   await input.fill("Quark");
-  const option = page.getByRole("option", {
+  const option = suggestions.getByRole("option", {
     name: "Topfen, auch Quark",
     exact: true,
   });
@@ -143,7 +158,7 @@ test("a synonym hit shows catalog name and synonym, readable also when highlight
   await expect(hint).toHaveText(/^\s*·\s+Quark\s*$/);
 
   // Not a second entry, nothing added to the live region.
-  await expect(page.getByRole("option")).toHaveCount(1);
+  await expect(suggestions.getByRole("option")).toHaveCount(1);
   await expect(page.locator(".ingredient-hint")).toHaveText("");
 
   // Contrast of at least 4.5:1, plain and highlighted (WCAG 1.4.3).
@@ -158,7 +173,7 @@ test("a synonym hit shows catalog name and synonym, readable also when highlight
     .getByRole("listitem");
   await expect(list).toHaveText([/^\s*Topfen\s*(?!.*Quark)/]);
   await expect(list).not.toContainText("Quark");
-  await expect(page.getByRole("listbox")).toHaveCount(0);
+  await expect(suggestions).toHaveCount(0);
   await expect(input).not.toHaveValue(/Quark/);
   await expect(page.locator(".ingredient-hint")).toContainText("Topfen");
   await expect(page.locator(".ingredient-hint")).not.toContainText("Quark");
@@ -168,8 +183,9 @@ test("English: the hint follows the language, a name hit has none, and it fits w
   page,
 }) => {
   const input = await openPantry(page, "en");
+  const suggestions = await suggestionsOf(page, input);
   await input.fill("Eggplant");
-  const option = page.getByRole("option", {
+  const option = suggestions.getByRole("option", {
     name: "Aubergine, also Eggplant",
     exact: true,
   });
@@ -179,7 +195,7 @@ test("English: the hint follows the language, a name hit has none, and it fits w
 
   await input.fill("Heavy");
   await expect(
-    page.getByRole("option", {
+    suggestions.getByRole("option", {
       name: "Whipping cream, also Heavy cream",
       exact: true,
     }),
@@ -187,18 +203,24 @@ test("English: the hint follows the language, a name hit has none, and it fits w
 
   // "Quark" is the English catalog name of Topfen: a name hit, no hint.
   await input.fill("Quark");
-  const quark = page.getByRole("option", { name: "Quark", exact: true });
+  const quark = suggestions.getByRole("option", { name: "Quark", exact: true });
   await expect(quark).toBeVisible();
   expect(await visibleText(quark)).toBe("Quark");
   await expect(hintOf(quark)).toHaveCount(0);
 
-  await expectLargeTextFits(page, "Heavy", "Whipping cream, also Heavy cream");
+  await expectLargeTextFits(
+    page,
+    input,
+    "Heavy",
+    "Whipping cream, also Heavy cream",
+  );
 });
 
 test("layout at 320, 360 and 1280 px and with 200 % text: no side scroll, options >= 44 px", async ({
   page,
 }) => {
   const input = await openPantry(page);
+  const suggestions = await suggestionsOf(page, input);
   for (const width of [320, 360, 1280]) {
     await page.setViewportSize({ width, height: 720 });
     for (const [text, name] of [
@@ -206,10 +228,10 @@ test("layout at 320, 360 and 1280 px and with 200 % text: no side scroll, option
       ["Hack", "Faschiertes, auch Hack"],
     ] as const) {
       await input.fill(text);
-      const option = page.getByRole("option", { name, exact: true });
+      const option = suggestions.getByRole("option", { name, exact: true });
       await expect(option).toBeVisible();
       expect((await option.boundingBox())!.height).toBeGreaterThanOrEqual(44);
-      await noSideScroll(page);
+      await noSideScroll(page, suggestions);
     }
   }
   // The visible text and the accessible name fit together (WCAG 2.5.3).
@@ -220,6 +242,7 @@ test("layout at 320, 360 and 1280 px and with 200 % text: no side scroll, option
 
   await expectLargeTextFits(
     page,
+    input,
     "Schlagsahne",
     "Schlagobers, auch Schlagsahne",
   );
