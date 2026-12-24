@@ -4,18 +4,19 @@ import { VitePWA } from "vite-plugin-pwa";
 import { manifest } from "./src/pwa/manifest";
 import { adminMockPlugin } from "./scripts/dev-admin-mock.mjs";
 
-// Mode "mock" (npm run dev:mock): /api goes to the Prism mock instead of the backend.
-// Prism knows the paths without /api and requires the session cookie from the contract.
+// Mode "mock" (npm run dev:mock): /api goes to the loopback contract preview.
+// It generates synthetic responses, not authenticated sessions.
 const mockProxy = {
   target: "http://127.0.0.1:4010",
   rewrite: (path: string) => path.replace(/^\/api/, ""),
-  headers: { cookie: "SESSION=mock" },
 };
 
 const apiPort = process.env.JAUSI_LOCAL_API_PORT ?? "8080";
 if (!/^\d+$/.test(apiPort) || Number(apiPort) < 1 || Number(apiPort) > 65535)
   throw new Error("Invalid local API port");
 const localApi = `http://127.0.0.1:${apiPort}`;
+const isMock = (mode: string, command: string) =>
+  command === "serve" && (mode === "mock" || mode === "mock-admin");
 
 export default defineConfig(({ mode, command }) => ({
   plugins: [
@@ -71,13 +72,10 @@ export default defineConfig(({ mode, command }) => ({
   },
   server: {
     proxy: {
-      "/api":
-        command === "serve" && (mode === "mock" || mode === "mock-admin")
-          ? mockProxy
-          : localApi,
-      "/actuator": localApi,
-      "/oauth2": localApi,
-      "/login/oauth2": localApi,
+      "/api": isMock(mode, command) ? mockProxy : localApi,
+      "/actuator": isMock(mode, command) ? mockProxy.target : localApi,
+      "/oauth2": isMock(mode, command) ? mockProxy.target : localApi,
+      "/login/oauth2": isMock(mode, command) ? mockProxy.target : localApi,
     },
   },
 }));
