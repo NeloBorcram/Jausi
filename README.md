@@ -101,35 +101,17 @@ Demo-Login: `demo@jausi.invalid`, `demo-passwort-2026` (nur lokal). Stop: `docke
 
 ## Lokal starten
 
-Nötig: Java 21, Node 24, Docker (auch beim Bauen); `POSTGRES_PASSWORD` frei wählen.
-Node per [nvm](https://github.com/nvm-sh/nvm#installing-and-updating) oder [nvm-windows](https://github.com/nvm-windows/nvm/releases); mit Node 24 entfallen die `nvm`-Zeilen.
-
-Windows (PowerShell, mit nvm-windows):
-
-```powershell
-$nodeVersion = (Get-Content .nvmrc -Raw).Trim()
-nvm install $nodeVersion
-nvm use $nodeVersion
-$env:POSTGRES_PASSWORD = '<selbst gewählt>'
-docker compose --profile database up -d postgres
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\build.ps1
-$env:SPRING_PROFILES_ACTIVE = 'dev'
-java -jar .\backend\target\jausi-0.0.1-SNAPSHOT.jar
-```
-
-macOS/Linux (bash):
+Einmalig Java 21, Node 24 und Docker installieren. Im Repository:
 
 ```bash
-nvm install
-nvm use
-export POSTGRES_PASSWORD='<selbst gewählt>'
-docker compose --profile database up -d postgres
-bash scripts/build.sh
-export SPRING_PROFILES_ACTIVE=dev
-java -jar backend/target/jausi-0.0.1-SNAPSHOT.jar
+cd frontend
+npm ci
+node scripts/dev-local.mjs
 ```
 
-`dev` legt Testrezepte in einem nicht anmeldbaren Konto an; ein eigenes Konto anlegen. Dann [localhost:8080](http://localhost:8080) öffnen. Stop: `Ctrl+C`, `docker compose --profile database down`. [Einrichtung](docs/implementation.md#einrichtung-für-das-team).
+Unter Windows bei Bedarf `npm.cmd ci`. Der Starthelfer zeigt die lokale URL, startet eine separate PostgreSQL-Datenbank und Vite mit Hot Reload. Das Demo-Konto (siehe oben) ist sofort verfügbar; externe Anmeldung bleibt aus. `Ctrl+C` beendet beide Server und verwirft diese Datenbank.
+
+Ohne Backend: `npm run dev:mock`, für die Admin-Oberfläche `npm run dev:mock -- --admin` (nur synthetische Leseansicht, keine echten Rechte). Dauerhafte lokale Datenbank und vollständiger Build: [Einrichtung](docs/implementation.md#einrichtung-für-das-team).
 
 ## Projektstand
 

@@ -65,6 +65,21 @@ class DemoDataLoaderTest {
                 .run(context -> assertThat(context).doesNotHaveBean(DemoDataLoader.class));
     }
 
+    @Test
+    void developmentDataCannotStartWithIdentityOrSecureDeployment() {
+        for (String profile : new String[] {"dev", "demo"}) {
+            new ApplicationContextRunner()
+                    .withUserConfiguration(DemoNotInProduction.class)
+                    .withInitializer(c -> c.getEnvironment().setActiveProfiles(profile, "identity"))
+                    .run(context -> assertThat(context).hasFailed());
+            new ApplicationContextRunner()
+                    .withUserConfiguration(DemoNotInProduction.class)
+                    .withInitializer(c -> c.getEnvironment().setActiveProfiles(profile))
+                    .withPropertyValues("server.servlet.session.cookie.secure=true")
+                    .run(context -> assertThat(context).hasFailed());
+        }
+    }
+
     private int demoCount(String table) {
         return jdbc.queryForObject(
                 "select count(*) from "
