@@ -81,6 +81,58 @@ class GoogleReadinessTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate_google_pair(self.stage, self.prod)
 
+    def test_keycloak_omits_authentication_flow_on_leaf_executions(self):
+        for item in (self.stage, self.prod):
+            for row in item["flow"]:
+                if row["authenticationFlow"] is False:
+                    del row["authenticationFlow"]
+            item["flow"][-1]["index"] = 2
+            item["flow"].insert(-1, dict(displayName="Condition - credential",
+                                        providerId="conditional-credential",
+                                        requirement="REQUIRED", level=5, index=1))
+            item["flow"].extend([
+                dict(displayName="WebAuthn Authenticator", providerId="webauthn-authenticator",
+                     requirement="DISABLED", level=5, index=3),
+                dict(displayName="Recovery Authentication Code Form", providerId="auth-recovery-authn-code-form",
+                     requirement="DISABLED", level=5, index=4),
+                dict(displayName="First Broker Login - Conditional Organization", authenticationFlow=True,
+                     requirement="CONDITIONAL", level=0, index=2),
+                dict(displayName="Condition - user configured", providerId="conditional-user-configured",
+                     requirement="REQUIRED", level=1, index=0),
+                dict(displayName="Organization Member Onboard", providerId="idp-add-organization-member",
+                     requirement="REQUIRED", level=1, index=1),
+            ])
+        self.assertTrue(validate_google_pair(self.stage, self.prod))
+
+    def test_omitted_flag_on_subflow_rejected(self):
+        for item in (self.stage, self.prod):
+            del item["flow"][1]["authenticationFlow"]
+        with self.assertRaises(ValueError):
+            validate_google_pair(self.stage, self.prod)
+
+    def test_omitted_flag_with_flow_id_rejected(self):
+        for item in (self.stage, self.prod):
+            del item["flow"][0]["authenticationFlow"]
+            item["flow"][0]["flowId"] = "unexpected"
+        with self.assertRaises(ValueError):
+            validate_google_pair(self.stage, self.prod)
+
+    def test_explicit_malformed_flag_rejected(self):
+        for value in (None, 0, "false"):
+            stage = deepcopy(self.stage)
+            stage["flow"][0]["authenticationFlow"] = value
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                validate_google_pair(stage, self.prod)
+
+    def test_missing_flag_does_not_allow_unknown_or_disabled_authenticator(self):
+        for key, value in (("providerId", "idp-auto-link"), ("requirement", "DISABLED")):
+            stage, prod = deepcopy(self.stage), deepcopy(self.prod)
+            for item in (stage, prod):
+                del item["flow"][4]["authenticationFlow"]
+                item["flow"][4][key] = value
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                validate_google_pair(stage, prod)
+
 
 if __name__ == "__main__":
     unittest.main()

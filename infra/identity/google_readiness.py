@@ -33,7 +33,12 @@ def normalize_flow(flow):
     normalized = []
     for row in flow:
         require(isinstance(row, dict), "Malformed broker execution")
-        subflow = row.get("authenticationFlow")
+        # Keycloak omits authenticationFlow for ordinary authenticators.
+        # Only infer a leaf when a provider ID is present and no flow ID is set.
+        if "authenticationFlow" not in row:
+            require(isinstance(row.get("providerId"), str) and bool(row["providerId"])
+                    and row.get("flowId") is None, "Malformed broker execution metadata")
+        subflow = row.get("authenticationFlow", False)
         level, index = row.get("level"), row.get("index")
         require(type(subflow) is bool and type(level) is int and
                 type(index) is int and level >= 0 and index >= 0,
