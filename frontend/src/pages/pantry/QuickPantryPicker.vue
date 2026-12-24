@@ -1,14 +1,9 @@
 <script setup lang="ts">
-import { computed, onMounted, onBeforeUnmount, ref, useId } from "vue";
+import { onMounted, onBeforeUnmount, ref, useId } from "vue";
 import { useI18n } from "vue-i18n";
-import { request } from "../../api/client";
-import { alertText } from "../../i18n";
 import type { Ingredient } from "../../components/useIngredientSuggestions";
-import {
-  quickCandidates,
-  saveQuickSelection,
-} from "../../pantry/quickSelection";
 import type { PantryItem } from "../../pantry/usePantry";
+import { useQuickPicker } from "../../pantry/useQuickPicker";
 
 const props = defineProps<{
   pantry: PantryItem[];
@@ -21,83 +16,31 @@ const { t } = useI18n();
 const id = useId();
 const dialog = ref<HTMLDialogElement | null>(null);
 const title = ref<HTMLHeadingElement | null>(null);
-const catalog = ref<Ingredient[]>([]);
-const selected = ref<number[]>([]);
-const query = ref("");
-const selectedNames = computed(() =>
-  selected.value
-    .map((id) => catalog.value.find((ingredient) => ingredient.id === id)?.name)
-    .filter(Boolean)
-    .join(", "),
-);
-const all = ref(false);
-const loading = ref(false);
-const loadError = ref("");
-const ready = ref(false);
-const saving = ref(false);
-const interrupted = ref(false);
-let disposed = false;
-const options = computed(() =>
-  quickCandidates(catalog.value, props.pantry, query.value, all.value),
-);
-const present = (ingredientId: number) =>
-  props.pantry.some(
-    (item) => item.ingredientId === ingredientId && !item.usedUp,
-  );
-
-async function load() {
-  if (props.blocked || loading.value || saving.value) return;
-  loading.value = true;
-  ready.value = false;
-  loadError.value = "";
-  const result = await request("get", "/ingredients", {});
-  if (disposed) return;
-  loading.value = false;
-  if (!result.ok) {
-    loadError.value =
-      alertText(
-        result.kind === "offline"
-          ? { kind: "offline" }
-          : { kind: "error", error: result.error },
-      ) ?? t("quickPantry.loadFailed");
-    return;
-  }
-  catalog.value = result.data;
-  ready.value = true;
-}
-
-function close() {
-  if (saving.value) return;
-  dialog.value?.close();
-  emit("close");
-}
-
-async function confirmSelection() {
-  if (
-    saving.value ||
-    !ready.value ||
-    !props.canWrite() ||
-    !selected.value.length
-  )
-    return;
-  saving.value = true;
-  interrupted.value = false;
-  try {
-    interrupted.value = !(await saveQuickSelection(
-      selected.value,
-      catalog.value,
-      () => !disposed && props.canWrite(),
-      present,
-      props.save,
-      (id) => (selected.value = selected.value.filter((value) => value !== id)),
-    ));
-  } catch {
-    interrupted.value = true;
-  } finally {
-    saving.value = false;
-  }
-  if (!interrupted.value && !disposed) close();
-}
+const {
+  selected,
+  query,
+  all,
+  loading,
+  loadError,
+  ready,
+  saving,
+  interrupted,
+  selectedNames,
+  options,
+  load,
+  close,
+  confirmSelection,
+  dispose,
+} = useQuickPicker({
+  pantry: () => props.pantry,
+  blocked: () => props.blocked,
+  canWrite: props.canWrite,
+  save: props.save,
+  onClose: () => {
+    dialog.value?.close();
+    emit("close");
+  },
+});
 
 onMounted(() => {
   dialog.value?.showModal();
@@ -105,7 +48,7 @@ onMounted(() => {
   void load();
 });
 onBeforeUnmount(() => {
-  disposed = true;
+  dispose();
   dialog.value?.close();
 });
 </script>
