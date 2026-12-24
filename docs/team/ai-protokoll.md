@@ -176,4 +176,6 @@ Jeder AI-Einsatz im Projekt mit Datum, Werkzeug, Aufgabe und menschlicher Entsch
 
 | 24.12.2026 | ChatGPT | Entwicklungs-Wegweiser und Skills (#495) | AI kürzte den Einstieg, ergänzte eine begrenzte Repository-Karte, prüfte bestehende Skills und PR-Zustände und aktivierte die automatische Bereinigung gemergter Branches. Manuel beauftragte die Vorbereitung zur Review; die Projektregeln bleiben unabhängig vom eingesetzten Werkzeug. |
 
+| 24.12.2026 | ChatGPT | Google-Readiness und VPS-Abnahme (#497) | AI analysierte die beiden identischen Broker-Flows und ergänzte unabhängige Regressionstests sowie die Auswertung fehlender Keycloak-Metadaten. Manuel führte die lesenden VPS-Prüfungen aus und beauftragte den Review-PR; Google-Anmeldung, MFA und Produktionsfreigabe bleiben offen. |
+
 Neue Einträge: eine Zeile pro Aufgabe oder Sitzung, höchstens zwei Sätze (AI-Beitrag, menschliche Entscheidung). Nicht übernommene Vorschläge halten wir mit Begründung fest. Personenbezogene Daten und Zugangsdaten gehören nicht in AI-Eingaben.
