@@ -158,4 +158,6 @@ Jeder AI-Einsatz im Projekt mit Datum, Werkzeug, Aufgabe und menschlicher Entsch
 
 | 24.12.2026 | ChatGPT | Authentifizierung und Administration weiterführen (#423, #424, #425, #428, #431) | AI erstellte unabhängige Tests sowie Auditpflicht, Staging-Rollenprüfung, Auftragszugriffssperre und private Schreibclients mit Transport. Manuel beauftragte Review-PRs für Staging; Bean-Anbindung, Dienstrechte, Aufbewahrung und Live-Abnahme bleiben offen. |
 
+| 24.12.2026 | ChatGPT | Vier parallele Auth- und Verwaltungsstränge (#433–#437) | AI erstellte unabhängige Tests, private Tokenquellen, einen Mutationsadapter mit Nachkontrolle, eine E-Mail-Konfigurationsprüfung und Benutzerfilter; korrigierte die Dokumentationsprüfung. Manuel beauftragte parallele Review-PRs für Staging; Bean-Anbindung, Live-Rechte und Abnahme bleiben offen. |
+
 Neue Einträge: eine Zeile pro Aufgabe oder Sitzung, höchstens zwei Sätze (AI-Beitrag, menschliche Entscheidung). Nicht übernommene Vorschläge halten wir mit Begründung fest. Personenbezogene Daten und Zugangsdaten gehören nicht in AI-Eingaben.
