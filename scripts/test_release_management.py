@@ -65,6 +65,7 @@ exit 0''')
         jar(self.migrated, "new", {"V1__schema.sql": "select 1", "V2__change.sql": "select 2"})
         (self.prod / "app.jar").write_bytes(self.old.read_bytes())
         (self.prod / "app.jar.last-good").write_bytes(self.old.read_bytes())
+        (self.prod / "release.current").write_text(f"{REV1} {sha(self.old)}\n")
 
     def mock(self, name, body):
         path = self.bin / name
@@ -85,13 +86,13 @@ exit 0''')
         path = path or self.new
         return self.invoke("stage", f"{rev} {sha(path)}", path, **env)
 
-    def promote(self, path=None, rev=REV2, **env):
+    def promote(self, path=None, rev=REV2, baseline=REV1, **env):
         path = path or self.new
-        return self.invoke("production", f"promote {rev} {sha(path)}", **env)
+        return self.invoke("production", f"promote {rev} {sha(path)} {baseline}", **env)
 
     def approve_migration(self, artifact=None, rev=REV2, current=None, mode=0o600):
         artifact = artifact or self.migrated
-        current = current or f"legacy {sha(self.old)}"
+        current = current or f"{REV1} {sha(self.old)}"
         self.approval.write_text(f"{current}\n{rev} {sha(artifact)}\n")
         self.approval.chmod(mode)
 
@@ -126,6 +127,35 @@ exit 0''')
         self.assert_failed(self.promote(self.old))
         (self.stage / "app.jar").write_bytes(self.old.read_bytes())
         self.assert_failed(self.promote())
+        self.assertEqual(sha(self.prod / "app.jar"), sha(self.old))
+
+    def test_promotion_rejects_stale_or_missing_compatibility_baseline(self):
+        self.assert_ok(self.stage_artifact())
+        self.assert_failed(self.promote(baseline="c" * 40))
+        self.assert_failed(self.invoke("production", f"promote {REV2} {sha(self.new)}"))
+        self.assertEqual(sha(self.prod / "app.jar"), sha(self.old))
+        self.assertEqual((self.prod / "release.current").read_text().strip(),
+                         f"{REV1} {sha(self.old)}")
+        self.assertFalse((self.root / "backups").exists())
+
+    def test_status_reports_verified_revisions_without_mutation(self):
+        self.assert_ok(self.stage_artifact())
+        before = (self.root / "events").read_text()
+        result = self.invoke("production", "status")
+        self.assert_ok(result)
+        self.assertIn(f"Production: {REV1} {sha(self.old)}", result.stdout.decode())
+        self.assertIn(f"Staging: {REV2} {sha(self.new)}", result.stdout.decode())
+        self.assertEqual((self.root / "events").read_text(), before)
+        self.assertFalse((self.root / "backups").exists())
+        self.assert_failed(self.invoke("stage", "status"))
+        (self.prod / "app.jar").write_bytes(self.new.read_bytes())
+        self.assert_failed(self.invoke("production", "status"))
+
+    def test_promotion_refuses_unknown_baseline_without_creating_manifest(self):
+        self.assert_ok(self.stage_artifact())
+        (self.prod / "release.current").unlink()
+        self.assert_failed(self.promote())
+        self.assertFalse((self.prod / "release.current").exists())
         self.assertEqual(sha(self.prod / "app.jar"), sha(self.old))
 
     def test_promote_and_compatible_rollback(self):
@@ -163,7 +193,7 @@ exit 0''')
         # Neither a different candidate, a different baseline nor public access is accepted.
         self.approve_migration(self.new)
         self.assert_failed(self.promote(self.migrated))
-        self.approve_migration(current=f"{REV1} {sha(self.old)}")
+        self.approve_migration(current=f"{REV2} {sha(self.old)}")
         self.assert_failed(self.promote(self.migrated))
         self.approve_migration(mode=0o644)
         self.assert_failed(self.promote(self.migrated))
@@ -189,6 +219,7 @@ exit 0''')
         jar(self.old, "old", {"V1__schema.sql": "select 1", "V2__change.sql": "select 2"})
         (self.prod / "app.jar").write_bytes(self.old.read_bytes())
         (self.prod / "app.jar.last-good").write_bytes(self.old.read_bytes())
+        (self.prod / "release.current").write_text(f"{REV1} {sha(self.old)}\n")
         self.assert_ok(self.stage_artifact(self.new))
         self.approve_migration(self.new)
         self.assert_failed(self.promote(self.new))
@@ -208,7 +239,7 @@ exit 0''')
         self.assert_ok(self.stage_artifact())
         self.assert_failed(self.promote(MOCK_HEALTH_FAIL=sha(self.new)))
         self.assertEqual(sha(self.prod / "app.jar"), sha(self.old))
-        self.assertEqual((self.prod / "release.current").read_text().split()[0], "legacy")
+        self.assertEqual((self.prod / "release.current").read_text().split()[0], REV1)
 
     def test_failed_migration_retains_backup_and_blocks_automatic_retry(self):
         self.assert_ok(self.stage_artifact(self.migrated))

@@ -1,20 +1,20 @@
 # Staging und Release-Promotion
 
-**Kurzfassung:** Die beiden Compose-Projekte behalten eigene Datenbanken. Nach Review und Merge auf main wird der getestete Release automatisch nach Staging übertragen. Produktion erhält erst auf manuellen Auftrag den gleichen Release. Grundlage: [ADR-0010](../adr/0010-staging-promotion.md), [#342](https://github.com/NeloBorcram/Jausi/issues/342).
+**Kurzfassung:** Die beiden Compose-Projekte behalten eigene Datenbanken. Ein gebündelter Stand auf main wird nur auf manuellen Auftrag vollständig geprüft und nach Staging übertragen. Produktion erhält nach eigener Freigabe den identischen Release. Grundlage: [ADR-0010](../adr/0010-staging-promotion.md), [#342](https://github.com/NeloBorcram/Jausi/issues/342).
 
 ## Einmalige Einrichtung
 
-1. Vor dem Umbau aktuelle Produktionssicherung und Health-Check durchführen. Verfügbaren RAM und Speicherplatz prüfen. Die bestehende Produktionsumgebung und ihr Datenbank-Volume nicht neu anlegen.
-2. In easyname ausschließlich einen A-Eintrag für `app-staging` auf die VPS-IPv4 anlegen. Den Eintrag für `app`, die Root-Domain und Mail-Einträge unverändert lassen.
-3. Separaten Staging-Deployment-Schlüssel erzeugen: `ssh-keygen -t ed25519 -N '' -f ~/.ssh/jausi-stage-deploy`. Der bestehende Produktionsschlüssel wird weiterverwendet, aber an die neue Produktionsanweisung gebunden.
-4. Eine private YAML-Datei außerhalb des Repos anlegen: `jausi_deploy_public_key` (bestehend), `jausi_stage_public_key`, `staging_http_user` und `staging_http_password_hash`. Den bcrypt-Hash interaktiv mit `sudo docker run --rm -it caddy:2-alpine caddy hash-password` erzeugen. Nur den einzelnen Staging-Login über einen Passwortmanager teilen. Bei Entzug des Zugangs das gemeinsame Passwort wechseln.
+1. Produktionssicherung, Health, RAM und freien Speicher prüfen. Produktion und ihr Datenbank-Volume unverändert lassen.
+2. In easyname nur den A-Eintrag `app-staging` auf die VPS-IPv4 setzen.
+3. Staging-Schlüssel: `ssh-keygen -t ed25519 -N '' -f ~/.ssh/jausi-stage-deploy`. Produktionsschlüssel separat weiterverwenden.
+4. Private YAML außerhalb des Repos: `jausi_deploy_public_key`, `jausi_stage_public_key`, `staging_http_user`, `staging_http_password_hash`. bcrypt-Hash mit `sudo docker run --rm -it caddy:2-alpine caddy hash-password` erzeugen. Staging-Login per Passwortmanager teilen, bei Zugangsentzug wechseln.
 5. Playbook erst nach Review des Proxy-Umbaus mit dem vorhandenen [Admin-Inventar](netcup-vps.md#vps-einrichten) ausführen:
 
    ```bash
    ansible-playbook -i ~/jausi-netcup.ini infra/netcup/bootstrap-staging.yml -e @~/jausi-staging-private.yml
    ```
 
-   Alternativ Ansible Core und Git auf dem VPS installieren und einen geprüften Commit auschecken. Nur öffentliche Deployment-Schlüssel übertragen, Inventar und private Variablen mit Dateirechten 0600 außerhalb des Repos anlegen. Lokal auf dem VPS:
+   Alternativ geprüften Commit mit Ansible Core auf dem VPS ausführen. Nur öffentliche Schlüssel übertragen; Inventar und private Variablen außerhalb des Repos (0600):
 
    ```ini
    [jausi]
@@ -25,16 +25,19 @@
    ansible-playbook -i ~/jausi-staging.ini infra/netcup/bootstrap-staging.yml -e @~/jausi-staging-private.yml --ask-become-pass
    ```
 
-   Es erstellt separate Datenbank-Zugangsdaten, das Proxy-Netz und die eingeschränkten SSH-Kommandos. Caddy wird validiert und einmal neu erstellt; HTTPS kann kurz ausfallen. Die laufende Produktions-App und Datenbank werden nicht neu erstellt.
+   Das Playbook erstellt getrennte Datenbank-Zugänge, Proxy-Netz und SSH-Kommandos. Caddy wird neu erstellt; HTTPS kann kurz ausfallen. Produktions-App und Datenbank bleiben bestehen.
 6. GitHub **Settings → Environments**: `netcup-staging` (ohne manuelle Freigabe) und `netcup-production` (mit Review-Freigabe, sofern verfügbar) nur für main zulassen. Je Environment die Variablen `NETCUP_VPS_HOST` und `NETCUP_SSH_KNOWN_HOSTS` mit geprüftem Hostschlüssel setzen. Die getrennten privaten Schlüssel jeweils als Secret `NETCUP_SSH_KEY` hinterlegen. Branch-Schutz nach [GitHub-Ablauf](github-workflow.md#schutz-für-main-aktivieren) prüfen.
-7. Erst danach die Repository-Variable `NETCUP_STAGING_ENABLED` auf `true` setzen. **App CI & Staging Deployment** auf main starten. `/actuator/health` muss ohne Anmeldung 200 liefern; `/login` ohne oder mit falschem Kennwort 401. Testkonto anlegen und Persistenz über eine weitere Auslieferung prüfen.
+7. Erst danach `NETCUP_STAGING_ENABLED=true` setzen. Release-Test und [Staging-Abnahme](staging-acceptance.md) durchführen. Testkonto über eine erneute Auslieferung prüfen.
 
 ## Betrieb und Promotion
 
 - Staging: `/opt/jausi-staging`, eigene Datenbank und private Zugangsdaten. Nur Testdaten, kein Import von Produktionsdaten. Keine Datenbank-Ports am Host.
 - Produktion: `/opt/jausi-netcup`. Caddy ist der einzige gemeinsame Dienst. Das separate Edge-Netz verbindet ihn nur mit der Staging-App.
-- Nach erfolgreicher CI und Staging-Test: **Actions → Production - Promote / Rollback → Run workflow → main**. Aktion `promote`, exakten Commit aus der Staging-Zusammenfassung eingeben. Derselbe CI-Lauf benötigt erfolgreiche Checks **Quality gate** und **Deploy staging**. Die Prüfsumme des geprüften CI-Artefakts muss mit der aktuellen Staging-Datei übereinstimmen.
-- Die Produktionsdatei `release.current` nennt den laufenden Commit und die Prüfsumme. Eine Sicherung erfolgt vor jeder Änderung.
+- Vor dem Release **Actions → Production - Promote / Rollback → Run workflow → main**, Aktion `status` ohne Revision ausführen. Die verifizierte Produktionsrevision ist die Baseline; bei `legacy` oder fehlender Revision ist eine manuelle Klärung erforderlich.
+- **App CI & Staging Deployment** auf main starten. Die produktive SHA als `compatibility_base` und für Staging ausdrücklich `deploy_staging=true` angeben. Ohne diese Option erfolgt nur der vollständige Test.
+- Nach fachlicher Staging-Abnahme **Production - Promote / Rollback** mit `promote` und exakter Staging-SHA starten. Derselbe manuelle CI-Lauf benötigt **Quality gate**, **Deploy staging** und **Staging public acceptance**. Der Server vergleicht Artefaktprüfsumme, Staging-Revision und getestete Produktionsbaseline.
+- Die Produktionsdatei `release.current` nennt Revision und Prüfsumme. Das CI-Artefakt enthält das Release-Manifest und bleibt 90 Tage verfügbar. Vor jeder Änderung erfolgt eine Sicherung.
+- Workflow und VPS-Protokoll gemeinsam aktualisieren: beide PRs für CI und Release prüfen und mergen. Vor dem nächsten Produktionsauftrag die neuen Release-Kommandos per Staging-Playbook mit `--tags release_commands` installieren. Ohne aktualisierten Helfer wird die neue Promotion abgelehnt; keine alte Workflow-Version als Ersatz verwenden.
 - Zum Rückweg denselben Workflow mit `rollback` und dem **aktuell produktiven** Commit ausführen. Die vorige geprüfte JAR wird nur bei unveränderten Migrationen übernommen; der Datenbestand bleibt erhalten. Auch dann können fachliche Änderungen inkompatibel sein. Bei geänderten Migrationen manuell prüfen; keine automatische Wiederherstellung.
 - Bei fehlgeschlagener inkompatibler Migration bleibt die vorige JAR erhalten. Die App bleibt gestoppt, falls die vorherige Version nicht sicher startbar ist. Mit [Sicherung und Wiederherstellung](netcup-vps.md#sicherung-und-wiederherstellung) fortfahren. Niemals blind ein altes Backup einspielen.
 
@@ -63,7 +66,7 @@ sudo docker compose stop
 sudo docker stats --no-stream
 ```
 
-Ein späteres Deployment startet Staging wieder. Die Upload-Grenze schützt den Speicher; bei weniger als 1,4 GB verfügbarem RAM wird eine gestoppte Staging-Instanz nicht automatisch gestartet. Die Grenzen am VPS messen. Identity-Produktionsvorbereitung: [ADR-0009](../adr/0009-keycloak-identitaet.md#produktionsvorbereitung-vorschlag).
+Ein Deployment startet Staging bei mindestens 1,4 GB verfügbarem RAM wieder. Die Grenzen am VPS messen. Identity-Produktionsvorbereitung: [ADR-0009](../adr/0009-keycloak-identitaet.md#produktionsvorbereitung-vorschlag).
 
 ## Abnahme vor Freigabe
 
@@ -75,4 +78,4 @@ Ein späteres Deployment startet Staging wieder. Die Upload-Grenze schützt den 
 
 **Produktionswechsel am 23.12.2026:** Manuel bestätigte die Teamfreigabe für den Wechsel und Rückweg. Promotion, Rollback auf `legacy` und erneute Promotion waren erfolgreich; jede Aktion sicherte die Produktionsdatenbank und prüfte HTTPS. Die Auslieferungsnachweise stehen in [#342](https://github.com/NeloBorcram/Jausi/issues/342). Das bisherige und das neue JAR hatten dieselbe Prüfsumme; ein Rollback zwischen unterschiedlichen JAR-Inhalten bleibt zu testen.
 
-**Noch zu prüfen:** Persistenz der Staging-Testdaten über eine erneute Auslieferung, Ablehnung ungetesteter Promotion, Rollback mit unterschiedlichen kompatiblen Artefakten und verweigerter Rollback bei geänderten Migrationen. Einschränkungen der SSH-Benutzer und Fehlerzustände auch am VPS testen. Lokale Simulation ersetzt diese Abnahme nicht. Weitere Abnahme: [T20](teamfragen.md#offen).
+**Noch zu prüfen am VPS:** Status, veraltete Baseline, Staging-Persistenz, ungetestete Promotion, Rollback unterschiedlicher kompatibler Artefakte, verweigerter Schema-Rollback, SSH-Einschränkungen und Fehlerzustände. Lokale Simulation ersetzt die Abnahme nicht. Weitere Abnahme: [T20](teamfragen.md#offen).

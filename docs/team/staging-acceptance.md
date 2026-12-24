@@ -4,7 +4,7 @@ Der Betriebscheck ergänzt die [Identity-Abnahme](identity.md#abnahme-vor-produk
 
 ## GitHub Actions
 
-1. Nach erfolgreicher Staging-Auslieferung läuft der öffentliche Betriebscheck automatisch. Für eine erneute Prüfung **Staging - Acceptance smoke** starten: Branch `main`, Option `with_basic` zunächst aus.
+1. Nach manuell beauftragter Staging-Auslieferung läuft der öffentliche Betriebscheck im selben serialisierten Release-Lauf. Die Production-Promotion benötigt dessen Erfolg. Für eine erneute Prüfung **Staging - Acceptance smoke** starten: Branch `main`, Option `with_basic` zunächst aus.
 2. In der Zusammenfassung müssen App-Health und OIDC-Issuer erfolgreich sein. Der Proxy muss Browser- und API-Routen ohne HTTP Basic mit 401 ablehnen; Admin und Master-Realm mit 404. Die Browserprüfung umfasst auch Google-Broker-Routen, Abmeldung und Login-Aktionen.
 3. Optional für die zweite Schutzschicht: GitHub-Environment `netcup-staging-smoke` anlegen und ausschließlich `main` zulassen. Darin die Secrets `STAGING_SMOKE_HTTP_USER` und `STAGING_SMOKE_HTTP_PASSWORD` aus dem Staging-Passwortmanager hinterlegen. Keine Produktions-, App- oder Keycloak-Zugangsdaten verwenden.
 4. Mit `with_basic` erneut starten. Die Anmeldeseite muss erreichbar sein. Die geschützten API-Routen für Sitzung, Berechtigungen und Audit müssen ohne App-Sitzung den Fehlercode `UNAUTHENTICATED` liefern.
