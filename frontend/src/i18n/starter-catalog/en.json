@@ -1,0 +1,355 @@
+{
+  "heading": "Explore starter recipes",
+  "intro": "Choose a recipe and personalise it in the form. It only goes into your archive when you save.",
+  "ingredientHint": "Check ingredients and packaging yourself, especially for intolerances or allergies.",
+  "minutes": "min",
+  "servings": "servings",
+  "review": "Starter recipe loaded. You can change ingredients, quantities and instructions. Save when you are happy with it.",
+  "recipes": [
+    {
+      "id": "apple-oats",
+      "name": "Apple and cinnamon porridge",
+      "summary": "A warm breakfast using a few pantry staples.",
+      "instructions": "Dice the apple. Combine the rolled oats and plant-based drink in a saucepan.\nSimmer gently, stirring, for 5–7 minutes. Fold in the apple and cinnamon and allow to stand briefly.",
+      "servings": 2,
+      "minutes": 12,
+      "ingredients": [
+        {
+          "ingredientId": 118,
+          "name": "Rolled oats",
+          "quantity": "100 g"
+        },
+        {
+          "ingredientId": 90,
+          "name": "Plant-based drink",
+          "quantity": "400 ml"
+        },
+        {
+          "ingredientId": 49,
+          "name": "Apple",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 201,
+          "name": "Cinnamon",
+          "quantity": "½ tsp"
+        }
+      ]
+    },
+    {
+      "id": "tomato-pasta",
+      "name": "Tomato and garlic pasta",
+      "summary": "An easy dinner with a quick tomato sauce.",
+      "instructions": "Cook the pasta in salted water according to the packet. Finely chop the garlic and gently fry it in olive oil.\nAdd the passata, oregano, salt and pepper. Simmer for 10 minutes and stir in the drained pasta.",
+      "servings": 2,
+      "minutes": 20,
+      "ingredients": [
+        {
+          "ingredientId": 110,
+          "name": "Pasta",
+          "quantity": "200 g"
+        },
+        {
+          "ingredientId": 6,
+          "name": "Garlic",
+          "quantity": "2 cloves"
+        },
+        {
+          "ingredientId": 167,
+          "name": "Olive oil",
+          "quantity": "1 tbsp"
+        },
+        {
+          "ingredientId": 179,
+          "name": "Passata",
+          "quantity": "250 ml"
+        },
+        {
+          "ingredientId": 192,
+          "name": "Oregano",
+          "quantity": "1 tsp"
+        },
+        {
+          "ingredientId": 186,
+          "name": "Salt",
+          "quantity": "to taste"
+        },
+        {
+          "ingredientId": 187,
+          "name": "Pepper",
+          "quantity": "to taste"
+        }
+      ]
+    },
+    {
+      "id": "lentil-soup",
+      "name": "Red lentil soup",
+      "summary": "A filling one-pot meal for two.",
+      "instructions": "Dice the onion and carrot and soften in oil. Rinse the lentils and add them with the vegetable stock.\nSimmer gently for about 20 minutes until the lentils are soft. Season with cumin, lemon juice, salt and pepper.",
+      "servings": 2,
+      "minutes": 30,
+      "ingredients": [
+        {
+          "ingredientId": 3,
+          "name": "Onion",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 7,
+          "name": "Carrot",
+          "quantity": "2"
+        },
+        {
+          "ingredientId": 166,
+          "name": "Oil",
+          "quantity": "1 tbsp"
+        },
+        {
+          "ingredientId": 161,
+          "name": "Red lentils",
+          "quantity": "150 g"
+        },
+        {
+          "ingredientId": 181,
+          "name": "Vegetable stock",
+          "quantity": "600 ml"
+        },
+        {
+          "ingredientId": 190,
+          "name": "Cumin",
+          "quantity": "½ tsp"
+        },
+        {
+          "ingredientId": 52,
+          "name": "Lemon",
+          "quantity": "½"
+        },
+        {
+          "ingredientId": 186,
+          "name": "Salt",
+          "quantity": "to taste"
+        },
+        {
+          "ingredientId": 187,
+          "name": "Pepper",
+          "quantity": "to taste"
+        }
+      ]
+    },
+    {
+      "id": "spinach-omelette",
+      "name": "Spinach omelette",
+      "summary": "A quick meal made with eggs and spinach.",
+      "instructions": "Wash the spinach and wilt it in a pan with a little oil. Beat the eggs with salt and pepper.\nPour the eggs over the spinach and cook over low heat. Once the eggs have fully set, fold the omelette.",
+      "servings": 2,
+      "minutes": 15,
+      "ingredients": [
+        {
+          "ingredientId": 71,
+          "name": "Egg",
+          "quantity": "4"
+        },
+        {
+          "ingredientId": 22,
+          "name": "Spinach",
+          "quantity": "100 g"
+        },
+        {
+          "ingredientId": 166,
+          "name": "Oil",
+          "quantity": "1 tbsp"
+        },
+        {
+          "ingredientId": 186,
+          "name": "Salt",
+          "quantity": "to taste"
+        },
+        {
+          "ingredientId": 187,
+          "name": "Pepper",
+          "quantity": "to taste"
+        }
+      ]
+    },
+    {
+      "id": "chickpea-salad",
+      "name": "Chickpea and cucumber salad",
+      "summary": "Fresh, easy and no cooking required.",
+      "instructions": "Rinse and drain cooked chickpeas. Dice the cucumber and tomatoes.\nToss everything with olive oil, lemon juice, parsley, salt and pepper. Let the flavours mingle briefly.",
+      "servings": 2,
+      "minutes": 12,
+      "ingredients": [
+        {
+          "ingredientId": 162,
+          "name": "Chickpeas",
+          "quantity": "240 g cooked"
+        },
+        {
+          "ingredientId": 9,
+          "name": "Cucumber",
+          "quantity": "½"
+        },
+        {
+          "ingredientId": 1,
+          "name": "Tomato",
+          "quantity": "2"
+        },
+        {
+          "ingredientId": 167,
+          "name": "Olive oil",
+          "quantity": "2 tbsp"
+        },
+        {
+          "ingredientId": 52,
+          "name": "Lemon",
+          "quantity": "½"
+        },
+        {
+          "ingredientId": 196,
+          "name": "Parsley",
+          "quantity": "2 tbsp"
+        },
+        {
+          "ingredientId": 186,
+          "name": "Salt",
+          "quantity": "to taste"
+        },
+        {
+          "ingredientId": 187,
+          "name": "Pepper",
+          "quantity": "to taste"
+        }
+      ]
+    },
+    {
+      "id": "potato-carrot-pan",
+      "name": "Potato and carrot skillet",
+      "summary": "An inexpensive pan dish with a short ingredient list.",
+      "instructions": "Peel and dice the potatoes and carrots, then parboil them in salted water for about 10 minutes. Drain.\nFry the onion in oil. Add the potatoes and carrots and cook for 10 minutes until golden. Season with paprika, salt and pepper.",
+      "servings": 2,
+      "minutes": 30,
+      "ingredients": [
+        {
+          "ingredientId": 2,
+          "name": "Potatoes",
+          "quantity": "400 g"
+        },
+        {
+          "ingredientId": 7,
+          "name": "Carrot",
+          "quantity": "200 g"
+        },
+        {
+          "ingredientId": 3,
+          "name": "Onion",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 166,
+          "name": "Oil",
+          "quantity": "2 tbsp"
+        },
+        {
+          "ingredientId": 188,
+          "name": "Paprika",
+          "quantity": "1 tsp"
+        },
+        {
+          "ingredientId": 186,
+          "name": "Salt",
+          "quantity": "to taste"
+        },
+        {
+          "ingredientId": 187,
+          "name": "Pepper",
+          "quantity": "to taste"
+        }
+      ]
+    },
+    {
+      "id": "tofu-rice-bowl",
+      "name": "Tofu and vegetable rice",
+      "summary": "A quick rice bowl with soy sauce.",
+      "instructions": "Cook the rice according to the packet. Dice the tofu, carrot and bell pepper.\nFry the tofu in oil until golden, add the vegetables and cook until tender-crisp. Mix with the rice and soy sauce.",
+      "servings": 2,
+      "minutes": 25,
+      "ingredients": [
+        {
+          "ingredientId": 108,
+          "name": "Rice",
+          "quantity": "150 g"
+        },
+        {
+          "ingredientId": 165,
+          "name": "Tofu",
+          "quantity": "200 g"
+        },
+        {
+          "ingredientId": 7,
+          "name": "Carrot",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 8,
+          "name": "Bell pepper",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 166,
+          "name": "Oil",
+          "quantity": "1 tbsp"
+        },
+        {
+          "ingredientId": 175,
+          "name": "Soy sauce",
+          "quantity": "2 tbsp"
+        }
+      ]
+    },
+    {
+      "id": "tuna-lemon-couscous",
+      "name": "Lemon couscous with tuna",
+      "summary": "A quick meal made with pantry ingredients.",
+      "instructions": "Prepare the couscous with hot vegetable stock according to the packet and fluff with a fork.\nFold in the drained tuna, diced tomatoes, lemon juice and olive oil. Season with pepper.",
+      "servings": 2,
+      "minutes": 15,
+      "ingredients": [
+        {
+          "ingredientId": 113,
+          "name": "Couscous",
+          "quantity": "150 g"
+        },
+        {
+          "ingredientId": 181,
+          "name": "Vegetable stock",
+          "quantity": "200 ml"
+        },
+        {
+          "ingredientId": 104,
+          "name": "Tuna",
+          "quantity": "150 g tinned"
+        },
+        {
+          "ingredientId": 1,
+          "name": "Tomato",
+          "quantity": "2"
+        },
+        {
+          "ingredientId": 52,
+          "name": "Lemon",
+          "quantity": "½"
+        },
+        {
+          "ingredientId": 167,
+          "name": "Olive oil",
+          "quantity": "1 tbsp"
+        },
+        {
+          "ingredientId": 187,
+          "name": "Pepper",
+          "quantity": "to taste"
+        }
+      ]
+    }
+  ]
+}
