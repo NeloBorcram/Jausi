@@ -14,8 +14,9 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
-    "format:check": "prettier --check src scripts e2e playwright.config.ts index.html vite.config.ts tsconfig.json package.json",
-    "lint": "eslint ."
+    "format:check": "prettier --check src scripts e2e playwright.config.ts index.html vite.config.ts tsconfig.json tsconfig.e2e.json package.json",
+    "lint": "eslint .",
+    "typecheck:e2e": "tsc -p tsconfig.e2e.json"
   },
   "dependencies": {
     "vue": "3.5.46",
@@ -24,7 +25,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.0",
-    "@playwright/test": "1.65.1",
+    "@playwright/test": "1.65.2",
     "@stoplight/prism-cli": "5.16.0",
     "@vitejs/plugin-vue": "6.0.11",
     "@vitest/coverage-v8": "5.1.1",

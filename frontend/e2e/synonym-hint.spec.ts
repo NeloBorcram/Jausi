@@ -140,7 +140,11 @@ test("a synonym hit shows catalog name and synonym, readable also when highlight
   const input = await openPantry(page);
   // Regression: catalogue options coexist with the ingredient autocomplete.
   await page.getByText("Beispielrezepte entdecken", { exact: true }).click();
-  await expect(page.getByLabel("Sortieren", { exact: true })).toBeVisible();
+  await expect(
+    page
+      .locator(".starter-catalog")
+      .getByRole("combobox", { name: /^Sortieren/ }),
+  ).toBeVisible();
   const suggestions = await suggestionsOf(page, input);
   await input.fill("Quark");
   const option = suggestions.getByRole("option", {
