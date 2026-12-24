@@ -19,6 +19,7 @@ import BackButton from "./components/BackButton.vue";
 import LanguageButton from "./components/LanguageButton.vue";
 import { landingPageUrl } from "./landingPage";
 import ThemePreferences from "./theme/ThemePreferences.vue";
+import StagingNotice from "./staging/StagingNotice.vue";
 
 const { t, locale } = useI18n();
 const session = useSession();
@@ -201,6 +202,7 @@ onUnmounted(() => {
       'content--update-banner': needRefresh,
     }"
   >
+    <StagingNotice />
     <RouterView />
     <ThemePreferences v-if="showAccount && route.name === 'account'" />
   </main>
