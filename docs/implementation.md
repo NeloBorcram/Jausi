@@ -61,13 +61,13 @@ Direkter Backend-Start: `cd backend`, `./mvnw.cmd spring-boot:run` (Windows) ode
 
 ### Frontend mit Mock-Server
 
-In `frontend/`: `npm run dev:mock` startet Prism (API-Vertrag, Port 4010) und Vite. `npm run dev:mock -- --admin`: synthetische Admin-Leseansicht unter `/admin` aus `data/test/local-admin.json`. Schreibanfragen gesperrt; keine echten Rechte. `Ctrl+C` beendet beide.
+`npm run dev:mock` in `frontend/`: zustandsloser Node-Mock aus API-Vertrag (Loopback: 4010), Vite (5173), keine Authentifizierung/Eingabevalidierung. `npm run dev:mock -- --admin`: synthetische Admin-Leseansicht unter `/admin` aus `data/test/local-admin.json`. Schreibanfragen gesperrt; keine echten Rechte. `Ctrl+C` beendet beide.
 
 ## Struktur und Abhängigkeiten
 
 | Teil | Inhalt |
 | --- | --- |
-| `frontend/` | Vue 3.5.46, TypeScript 5.9.3, Vite, vue-router, vue-i18n; Typen aus dem API-Vertrag mit openapi-typescript, Mock mit Prism. |
+| `frontend/` | Vue 3.5.46, TypeScript 5.9.3, Vite, vue-router, vue-i18n; Typen aus dem API-Vertrag mit openapi-typescript, lokaler Vertragsmock (yaml). |
 | `backend/` | Java-21-Ziel, Spring Boot 4.2.0, Starter: MVC, Security (Sitzung, CSRF), Actuator (nur Health), Validation; Data JPA, Flyway, Session JDBC mit PostgreSQL; Testcontainers. |
 | Prüfwerkzeuge | Prettier, ESLint, Spotless, Vitest, JUnit mit JaCoCo, Playwright mit axe-core ([testing.md](testing.md)). |
 | `compose.yml` | Entwicklungsdatenbank (`postgres`) und Start mit Docker (`db`, `app`). |
