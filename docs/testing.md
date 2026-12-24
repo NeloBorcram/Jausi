@@ -36,7 +36,7 @@ Claude Code erzeugte die Tests je Story aus den Akzeptanzkriterien, meist in ein
 ### Tests ausführen
 
 ```bash
-cd frontend && npm ci && npm run format:check && npm run lint && npm run test:coverage
+cd frontend && npm ci && npm run format:check && npm run lint && npm run typecheck:e2e && npm run test:coverage
 cd ../backend && bash mvnw verify   # braucht Docker; Windows: .\mvnw.cmd verify
 bash mvnw spotless:apply   # Java-Formatierung beheben
 ```
@@ -45,13 +45,13 @@ E2E: die App mit Datenbank starten ([implementation.md](implementation.md#datenb
 
 ## Qualitäts-Gates in der CI
 
-Workflow [App CI & Staging Deployment](../.github/workflows/app-ci.yml): bei Pull Requests die Repository-Prüfungen und betroffene App-Teile. Auf `main` und manuell laufen alle Prüfungen inklusive E2E; geprüft wird das auslieferbare JAR.
+Workflow [App CI & Staging Deployment](../.github/workflows/app-ci.yml): Pull Requests und `main`: betroffene Prüfungen. Release-Test: E2E und Datenbank-Kompatibilität am auslieferbaren JAR. Staging nur auf Auswahl.
 
 | Gate | Wo | Schwelle | Status |
 | --- | --- | --- | --- |
 | Formatierung (Prettier, Spotless) | „Frontend“, „Backend“ | keine Abweichung | aktiv |
 | ESLint (Vue, TypeScript) | „Frontend“ | keine Fehler | aktiv |
-| Typprüfung (`vue-tsc`) | Frontend-Build | keine Fehler | aktiv |
+| Typprüfung (`vue-tsc`, `tsc`) | Frontend-Build und E2E-Quellen | keine Fehler | aktiv |
 | Vitest mit Coverage | „Frontend“ | alle Tests grün, mindestens 80 % Zeilen | aktiv |
 | JUnit-Tests, JaCoCo | `./mvnw verify` | alle Tests grün, mindestens 80 % Zeilen | aktiv |
 | E2E mit Playwright | Release-Test | alle Tests grün, bei Fehler ein Wiederholungslauf | aktiv |

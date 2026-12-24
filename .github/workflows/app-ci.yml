@@ -1,5 +1,5 @@
 name: App CI & Staging Deployment
-# PRs: changed-part tests and N-1 compatibility. Main and manual runs: full release tests.
+# PRs and main: changed-part verification. Manual main runs: full release verification and optional staging.
 on:
   pull_request:
     branches: [main, develop, branding]
@@ -8,65 +8,23 @@ on:
   workflow_dispatch:
     inputs:
       compatibility_base:
-        description: Optional exact previous release commit SHA for the N-1 test (must be an ancestor)
+        description: Exact deployed production commit SHA for the N-1 test (must be an ancestor)
         type: string
-        required: false
-run-name: ${{ github.event_name == 'workflow_dispatch' && 'Manual release test & staging' || '' }}
+        required: true
+      deploy_staging:
+        description: Deploy the tested snapshot to staging after every full release check passes
+        type: boolean
+        required: true
+        default: false
+run-name: ${{ github.event_name == 'workflow_dispatch' && (inputs.deploy_staging && 'Manual release test & staging' || 'Manual release test only') || '' }}
 permissions:
   contents: read
 concurrency:
-  # A new push to a pull request cancels its older run; other runs always finish.
-  group: app-ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
-  cancel-in-progress: true
+  # A newer push cancels only its own PR validation. Each main push checks its own diff.
+  # Manual releases share the production lock through staging acceptance.
+  group: ${{ github.event_name == 'workflow_dispatch' && 'jausi-netcup-release' || format('app-ci-{0}', github.event_name == 'pull_request' && github.ref || github.run_id) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
-  repository-checks:
-    name: Repository checks
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-
-      - name: Prüfe Dokumentation auf Konsistenz
-        run: python3 scripts/check-docs.py
-
-      - name: Prüfe den Zutatenkatalog-Generator
-        run: python3 -m unittest scripts/test_generate_ingredient_catalog.py
-
-      - name: Prüfe Release-Schutz und Rollback
-        run: |
-          python3 -m unittest scripts/test_release_management.py
-          bash -n infra/netcup/release.sh
-
-      - name: Prüfe Staging-Identity-Konfiguration
-        run: bash scripts/check_staging_identity.sh
-      - name: Prüfe privaten Identity-Netzwerkzugriff der App
-        run: bash scripts/check_identity_app_edge.sh
-
-      - name: Prüfe Staging-Profilfreigabe
-        run: python3 -m unittest scripts/test_staging_profile_config.py
-
-      - name: Prüfe Staging-Abnahme-Helfer
-        run: |
-          python3 -m unittest discover -s scripts -p test_staging_smoke.py
-          python3 -m unittest discover -s scripts -p test_staging_auth_diagnostics.py
-
-      - name: Prüfe den API-Vertrag
-        run: npx --yes @redocly/cli@2.80.0 lint api/openapi.yaml
-
-      - name: Prüfe Änderungen auf Formatfehler
-        shell: bash
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
-        run: |
-          if [[ -n "$BASE_SHA" && ! "$BASE_SHA" =~ ^0+$ ]]; then
-            git diff --check "$BASE_SHA" HEAD
-          else
-            git show --format= --check HEAD
-          fi
-
   changes:
     name: Detect changes
     runs-on: ubuntu-24.04
@@ -74,33 +32,115 @@ jobs:
     outputs:
       frontend: ${{ steps.filter.outputs.frontend }}
       backend: ${{ steps.filter.outputs.backend }}
+      infra: ${{ steps.filter.outputs.infra }}
+      workflows: ${{ steps.filter.outputs.workflows }}
+      api: ${{ steps.filter.outputs.api }}
+      catalog: ${{ steps.filter.outputs.catalog }}
       azure: ${{ steps.filter.outputs.azure }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Find the changed parts
+      - name: Validate manual release selection
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          BASELINE: ${{ inputs.compatibility_base }}
+          DEPLOY_STAGING: ${{ inputs.deploy_staging }}
+          STAGING_ENABLED: ${{ vars.NETCUP_STAGING_ENABLED }}
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REF" == refs/heads/main ]] || { echo "::error::Release tests require main"; exit 1; }
+          [[ "$BASELINE" =~ ^[0-9a-f]{40}$ && "$BASELINE" != "$GITHUB_SHA" ]] || { echo "::error::Supply the exact previous production revision as a full SHA"; exit 1; }
+          git merge-base --is-ancestor "$BASELINE" "$GITHUB_SHA"
+          if [[ "$DEPLOY_STAGING" == true && "$STAGING_ENABLED" != true ]]; then
+            echo "::error::Staging deployment is not enabled"
+            exit 1
+          fi
+      - name: Find changed parts
         id: filter
         env:
           EVENT: ${{ github.event_name }}
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
-          frontend=true
-          backend=true
-          azure=true
-          if [[ "$EVENT" == pull_request ]] && git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
-            # Documentation, the landing page (website/) and the server setup need no app tests; anything outside both parts (api/, data/, ...) runs both.
-            changed=$(git diff --name-only --no-renames "$BASE_SHA...HEAD")
-            files=$(grep -vE '^(docs/|website/|infra/netcup/|\.agents/|[^/]+\.md$)' <<< "$changed" || true)
-            echo "$files"
-            grep -qvE '^(backend/|$)' <<< "$files" || frontend=false
-            grep -qE '^infra/app/' <<< "$files" || azure=false
-            grep -qvE '^(frontend/|$)' <<< "$files" || backend=false
+          set -euo pipefail
+          if [[ "$EVENT" == workflow_dispatch ]] || ! git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
+            python3 scripts/ci_changes.py --all | tee -a "$GITHUB_OUTPUT"
+          elif [[ "$EVENT" == pull_request ]]; then
+            git diff --name-only --no-renames -z "$BASE_SHA...HEAD" | python3 scripts/ci_changes.py | tee -a "$GITHUB_OUTPUT"
+          else
+            git diff --name-only --no-renames -z "$BASE_SHA..HEAD" | python3 scripts/ci_changes.py | tee -a "$GITHUB_OUTPUT"
           fi
-          echo "frontend=$frontend" | tee -a "$GITHUB_OUTPUT"
-          echo "backend=$backend" | tee -a "$GITHUB_OUTPUT"
-          echo "azure=$azure" | tee -a "$GITHUB_OUTPUT"
+
+  repository-checks:
+    name: Repository checks
+    needs: changes
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Prüfe Dokumentation auf Konsistenz
+        run: python3 scripts/check-docs.py
+
+      - name: Prüfe CI-Änderungserkennung und Maven-Fehlerbehandlung
+        run: |
+          python3 -m unittest discover -s scripts -p test_ci_changes.py
+          python3 -m unittest discover -s scripts -p test_mvn_ci.py
+
+      - name: Prüfe den Zutatenkatalog-Generator
+        if: needs.changes.outputs.catalog == 'true'
+        run: python3 -m unittest scripts/test_generate_ingredient_catalog.py
+
+      - name: Prüfe Release- und Identity-Konfiguration
+        if: needs.changes.outputs.infra == 'true'
+        run: |
+          python3 -m venv --system-site-packages "$RUNNER_TEMP/infra-tests"
+          "$RUNNER_TEMP/infra-tests/bin/python" -m pip install 'PyYAML==6.0.3'
+          "$RUNNER_TEMP/infra-tests/bin/python" -m unittest discover -s scripts -p 'test_*.py'
+          bash scripts/check_staging_identity.sh
+          bash scripts/check_identity_app_edge.sh
+          while IFS= read -r -d '' script; do
+            bash -n "$script"
+            shellcheck --severity=error "$script"
+          done < <(git ls-files -z '*.sh')
+
+      - name: Prüfe GitHub Actions Workflows
+        if: needs.changes.outputs.workflows == 'true'
+        run: |
+          set -euo pipefail
+          # Official release: https://github.com/rhysd/actionlint/releases/tag/v1.7.12
+          curl --fail --location --silent --show-error --retry 2 \
+            https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz \
+            -o "$RUNNER_TEMP/actionlint.tar.gz"
+          printf '%s  %s\n' 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8 "$RUNNER_TEMP/actionlint.tar.gz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/actionlint.tar.gz" -C "$RUNNER_TEMP" actionlint
+          "$RUNNER_TEMP/actionlint" -shellcheck="" -pyflakes=""
+
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        if: needs.changes.outputs.api == 'true'
+        with:
+          node-version-file: '.nvmrc'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Prüfe den API-Vertrag
+        if: needs.changes.outputs.api == 'true'
+        run: npx --yes @redocly/cli@2.80.0 lint api/openapi.yaml
+
+      - name: Prüfe Änderungen auf Formatfehler
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [[ -n "$BASE_SHA" && ! "$BASE_SHA" =~ ^0+$ ]] && git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
+            git diff --check "$BASE_SHA" HEAD
+          else
+            git show --format= --check HEAD
+          fi
+
   frontend:
     name: Frontend
     needs: changes
@@ -116,18 +156,38 @@ jobs:
           node-version-file: '.nvmrc'
           cache: npm
           cache-dependency-path: frontend/package-lock.json
-      - name: Check, test and build
+      - name: Install dependencies
+        working-directory: frontend
+        run: npm ci
+      - name: Check formatting and lint
         working-directory: frontend
         run: |
-          npm ci
           npm run format:check
           npm run lint
-          npm run test:coverage
-          npm run build
+      - name: Verify generated API types and browser test types
+        working-directory: frontend
+        run: |
+          npm run api:types
+          git diff --exit-code -- src/api/schema.d.ts
+          npm run typecheck:e2e
+      - name: Unit tests and coverage
+        working-directory: frontend
+        run: npm run test:coverage
+      - name: Build frontend
+        working-directory: frontend
+        run: npm run build
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: github.event_name == 'workflow_dispatch'
+        with:
+          name: jausi-frontend-dist
+          path: frontend/dist/
+          if-no-files-found: error
+          retention-days: 1
+
   backend:
     name: Backend
     needs: changes
-    if: needs.changes.outputs.backend == 'true'
+    if: github.event_name != 'workflow_dispatch' && needs.changes.outputs.backend == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -139,12 +199,13 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
+          cache-dependency-path: backend/pom.xml
       - name: Check, test and package
         run: |
           cd backend
           chmod +x mvnw
           # Three test processes side by side, each with its own database container.
-          ./mvnw verify -B -DforkCount=3
+          bash ../scripts/mvn-ci.sh verify -DforkCount=3
       - name: Validate Azure infrastructure
         if: needs.changes.outputs.azure == 'true' && github.event_name == 'pull_request'
         run: az bicep build --file infra/app/main.bicep --stdout > /dev/null
@@ -153,42 +214,50 @@ jobs:
   build:
     name: Deployable artifact
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    needs: changes
-    if: github.event_name != 'pull_request' || needs.changes.outputs.frontend == 'true' || needs.changes.outputs.backend == 'true'
+    timeout-minutes: 20
+    needs: [changes, repository-checks, frontend]
+    if: github.event_name == 'workflow_dispatch'
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
-        with:
-          node-version-file: '.nvmrc'
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
       - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         with:
           distribution: temurin
           java-version: '21'
           cache: maven
-      - name: Package the app
+          cache-dependency-path: backend/pom.xml
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: jausi-frontend-dist
+          path: backend/target/classes/static/
+      - name: Verify and package backend with the tested frontend
         run: |
-          (cd frontend && npm ci && npm run build)
-          mkdir -p backend/target/classes/static release
-          cp -r frontend/dist/. backend/target/classes/static/
           chmod +x backend/mvnw
-          (cd backend && ./mvnw -B -q -DskipTests package)
+          (cd backend && bash ../scripts/mvn-ci.sh verify -DforkCount=3)
+      - name: Create checksummed release and manifest
+        env:
+          COMPATIBILITY_BASE: ${{ inputs.compatibility_base }}
+        run: |
+          set -euo pipefail
+          mkdir -p release
           cp backend/target/jausi-0.0.1-SNAPSHOT.jar release/app.jar
           cd release
           sha256sum app.jar > app.jar.sha256
+          jq -n --arg revision "$GITHUB_SHA" --arg sha256 "$(cut -d' ' -f1 app.jar.sha256)" \
+            --arg compatibility_base "$COMPATIBILITY_BASE" --arg run_id "$GITHUB_RUN_ID" \
+            '{revision: $revision, sha256: $sha256, compatibility_base: $compatibility_base, run_id: $run_id}' > release-manifest.json
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: jausi-app
           path: release/
-          retention-days: 14
+          if-no-files-found: error
+          retention-days: 90
+
   e2e:
     name: End-to-end tests (shard ${{ matrix.shard }}/5)
     needs: build
-    if: github.event_name != 'pull_request'
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     strategy:
@@ -258,11 +327,13 @@ jobs:
           path: |
             frontend/playwright-report/
             frontend/test-results/
+            app.log
           retention-days: 7
 
   compatibility:
     name: N-1 database and API compatibility
     needs: build
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     services:
@@ -289,35 +360,25 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
+          cache-dependency-path: backend/pom.xml
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:
           name: jausi-app
           path: release/
       - name: Build the previous API server
         env:
-          EVENT: ${{ github.event_name }}
-          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
-          REQUESTED_BASE: ${{ inputs.compatibility_base }}
+          BASELINE: ${{ inputs.compatibility_base }}
         run: |
           set -euo pipefail
-          if [[ -n "$REQUESTED_BASE" ]]; then
-            baseline="$REQUESTED_BASE"
-          elif [[ "$EVENT" == pull_request || "$EVENT" == push ]]; then
-            baseline="$BASE_SHA"
-          elif [[ "$GITHUB_REF" == refs/heads/main ]]; then
-            baseline=$(git rev-parse HEAD^)
-          else
-            baseline=$(git merge-base HEAD origin/main)
-          fi
-          [[ "$baseline" =~ ^[0-9a-f]{40}$ ]]
-          git cat-file -e "$baseline^{commit}"
-          git merge-base --is-ancestor "$baseline" HEAD
-          [[ "$baseline" != "$(git rev-parse HEAD)" ]]
-          printf 'N-1 source: %s\nCandidate: %s\n' "$baseline" "$(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
-          git worktree add --detach "$RUNNER_TEMP/nminus-one" "$baseline"
+          [[ "$BASELINE" =~ ^[0-9a-f]{40}$ ]]
+          git cat-file -e "$BASELINE^{commit}"
+          git merge-base --is-ancestor "$BASELINE" HEAD
+          [[ "$BASELINE" != "$(git rev-parse HEAD)" ]]
+          printf 'N-1 source: %s\nCandidate: %s\n' "$BASELINE" "$(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
+          git worktree add --detach "$RUNNER_TEMP/nminus-one" "$BASELINE"
           cd "$RUNNER_TEMP/nminus-one/backend"
           chmod +x mvnw
-          ./mvnw -B -q -DskipTests package
+          bash "$GITHUB_WORKSPACE/scripts/mvn-ci.sh" -q -DskipTests package
           cp target/jausi-0.0.1-SNAPSHOT.jar "$RUNNER_TEMP/previous-api.jar"
       - name: Test upgrade, app rollback and re-promotion without restoring the database
         run: |
@@ -340,11 +401,11 @@ jobs:
           REPOSITORY_RESULT: ${{ needs.repository-checks.result }}
           FRONTEND_EXPECTED: ${{ needs.changes.outputs.frontend }}
           FRONTEND_RESULT: ${{ needs.frontend.result }}
-          BACKEND_EXPECTED: ${{ needs.changes.outputs.backend }}
+          BACKEND_EXPECTED: ${{ github.event_name != 'workflow_dispatch' && needs.changes.outputs.backend == 'true' }}
           BACKEND_RESULT: ${{ needs.backend.result }}
-          BUILD_EXPECTED: ${{ github.event_name != 'pull_request' || needs.changes.outputs.frontend == 'true' || needs.changes.outputs.backend == 'true' }}
+          BUILD_EXPECTED: ${{ github.event_name == 'workflow_dispatch' }}
           BUILD_RESULT: ${{ needs.build.result }}
-          E2E_EXPECTED: ${{ github.event_name != 'pull_request' }}
+          E2E_EXPECTED: ${{ github.event_name == 'workflow_dispatch' }}
           E2E_RESULT: ${{ needs.e2e.result }}
           COMPATIBILITY_RESULT: ${{ needs.compatibility.result }}
         run: |
@@ -382,21 +443,18 @@ jobs:
     name: Deploy staging
     # The gate includes repository checks, all app tests and the release artifact.
     needs: quality-gate
-    if: github.ref == 'refs/heads/main' && vars.NETCUP_STAGING_ENABLED == 'true'
+    if: github.event_name == 'workflow_dispatch' && inputs.deploy_staging && github.ref == 'refs/heads/main' && vars.NETCUP_STAGING_ENABLED == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     environment: netcup-staging
-    concurrency:
-      group: jausi-netcup-release
-      cancel-in-progress: false
     steps:
-      - name: Reject superseded main commits
+      - name: Verify selected snapshot remains on main
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          latest=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
-          [[ "$latest" == "$GITHUB_SHA" ]] || { echo "A newer main commit exists; staging skipped."; exit 1; }
+          comparison=$(gh api "repos/$GITHUB_REPOSITORY/compare/$GITHUB_SHA...main" --jq .status)
+          [[ "$comparison" == ahead || "$comparison" == identical ]] || { echo "::error::Selected release is no longer on main"; exit 1; }
 
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:
@@ -415,6 +473,8 @@ jobs:
           : "${VPS_KNOWN_HOSTS:?Missing NETCUP_SSH_KNOWN_HOSTS}"
           sha256sum --check app.jar.sha256
           digest=$(sha256sum app.jar | cut -d' ' -f1)
+          jq -e --arg revision "$GITHUB_SHA" --arg sha256 "$digest" --arg run_id "$GITHUB_RUN_ID" \
+            '.revision == $revision and .sha256 == $sha256 and .run_id == $run_id' release-manifest.json >/dev/null
           ssh_dir=$(mktemp -d)
           trap 'rm -rf -- "$ssh_dir"' EXIT
           umask 077
