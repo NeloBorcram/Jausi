@@ -42,7 +42,8 @@ Ein interner Widerrufsspeicher bindet die Token-ID an Issuer, Client, Sitzung, o
 
 - Jede Anfrage benötigt aktuelle lesende Admin-Aufrufe. Last und Timeouts messen; kein Cache für Benutzer- oder Sitzungsstatus.
 - Der Realm und die Client-Timeouts dürfen keine kürzeren Grenzen als geprüft erzwingen. Lokale App-Aktivität verlängert die Keycloak-Sitzung nicht.
-- Keine Schreibrechte oder globale Session-Verwaltung. Die Rollenquelle bleibt ohne eigenen Schalter deaktiviert.
+- Keine Schreibrechte beim IdP oder globale Sitzungsverwaltung. Die Rollenquelle bleibt ohne eigenen Schalter deaktiviert.
+- Der vorbereitete lokale Widerruf prüft Konto und aktuelle Sitzung vor dem Löschen anderer App-Sitzungen. Er zählt nur nach dem Löschversuch fehlende Datensätze. Ohne Endpunkt; konkurrierende Anfragen und Neuanlage bleiben vor Freigabe abzunehmen.
 - Der standardmäßig deaktivierte Backchannel-Endpunkt akzeptiert nur signierte, kurzlebige Logout-Tokens mit Sitzungs-ID. Strikte Live-Sitzungsprüfung und Widerrufsspeicher sind Pflicht. Vor Aktivierung Aufbewahrung, Löschung und Wiederherstellung klären.
 - Der Ablauf des Logout-Tokens beendet keinen gespeicherten Widerruf. Keine automatische Löschung bis zur sicheren Regelung der Sitzungslebensdauer.
 - Der App-Start im strikten Modus bleibt ohne Live-Quelle gesperrt. Eine vorhandene Quelle muss in Staging abgenommen sein.

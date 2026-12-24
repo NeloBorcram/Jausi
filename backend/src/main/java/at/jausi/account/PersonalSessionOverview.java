@@ -7,11 +7,8 @@ import java.util.List;
 import java.util.Objects;
 import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.session.FindByIndexNameSessionRepository;
-import org.springframework.session.Session;
 import org.springframework.stereotype.Service;
 
 /** The local application session store only; never infer identity-provider session activity. */
@@ -26,7 +23,7 @@ class PersonalSessionOverview {
 
     Overview read(Account account, HttpServletRequest request) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (!bound(account, authentication)) {
+        if (!PersonalSessionBinding.matches(account, authentication)) {
             throw new AuthenticationCredentialsNotFoundException("Invalid session");
         }
         var httpSession = request.getSession(false);
@@ -37,14 +34,7 @@ class PersonalSessionOverview {
         var eligible =
                 stored.values().stream()
                         .filter(session -> !session.isExpired())
-                        .filter(session -> {
-                            Object context =
-                                    session.getAttribute(
-                                            HttpSessionSecurityContextRepository
-                                                    .SPRING_SECURITY_CONTEXT_KEY);
-                            return context instanceof SecurityContext security
-                                    && bound(account, security.getAuthentication());
-                        })
+                        .filter(session -> PersonalSessionBinding.matches(account, session))
                         .map(session ->
                                 new Summary(
                                         Objects.equals(currentId, session.getId()),
@@ -57,20 +47,6 @@ class PersonalSessionOverview {
                         .limit(LIMIT + 1L)
                         .toList();
         return new Overview(eligible.stream().limit(LIMIT).toList(), eligible.size() > LIMIT);
-    }
-
-    private static boolean bound(Account account, Authentication authentication) {
-        if (authentication == null || !authentication.isAuthenticated()) return false;
-        Object principal = authentication.getPrincipal();
-        if (account.isLinked()) {
-            return principal instanceof LinkedOidcUser user
-                    && account.getId() == user.accountId()
-                    && user.getIssuer() != null
-                    && account.matchesIdentity(user.getIssuer().toString(), user.getSubject());
-        }
-        return principal instanceof AccountPrincipal legacy
-                && account.getId() == legacy.accountId()
-                && account.getEmail().equals(legacy.getUsername());
     }
 
     record Summary(boolean current, Instant lastActiveAt) {}
