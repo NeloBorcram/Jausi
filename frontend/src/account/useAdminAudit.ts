@@ -40,6 +40,14 @@ function isAuditEvent(value: unknown): value is AuditEvent {
   );
 }
 
+/** An empty filter matches every returned row; otherwise require an exact canonical ID. */
+function matchesAccountId(filter: string, id: number | null): boolean {
+  return (
+    filter === "" ||
+    (id !== null && Number.isSafeInteger(id) && id > 0 && filter === String(id))
+  );
+}
+
 export function createAdminAudit(
   session: Pick<Session, "state" | "email">,
   permissions: Readonly<Ref<unknown>>,
@@ -49,6 +57,19 @@ export function createAdminAudit(
 ) {
   const rows = ref<Events>([]);
   const status = ref<Status>("idle");
+  const actionFilter = ref<AuditEvent["action"] | "">("");
+  const outcomeFilter = ref<AuditEvent["outcome"] | "">("");
+  const actorFilter = ref("");
+  const targetFilter = ref("");
+  const visibleRows = computed(() =>
+    rows.value.filter(
+      (event) =>
+        (!actionFilter.value || event.action === actionFilter.value) &&
+        (!outcomeFilter.value || event.outcome === outcomeFilter.value) &&
+        matchesAccountId(actorFilter.value, event.actorAccountId) &&
+        matchesAccountId(targetFilter.value, event.targetAccountId),
+    ),
+  );
   const loading = computed(() => status.value === "loading");
   const allowed = computed(
     () =>
@@ -62,6 +83,11 @@ export function createAdminAudit(
   function invalidate(): void {
     generation++;
     rows.value = [];
+    actionFilter.value =
+      outcomeFilter.value =
+      actorFilter.value =
+      targetFilter.value =
+        "";
     status.value = "idle";
   }
 
@@ -114,6 +140,11 @@ export function createAdminAudit(
   return {
     allowed,
     rows: readonly(rows),
+    visibleRows,
+    actionFilter,
+    outcomeFilter,
+    actorFilter,
+    targetFilter,
     loading,
     status: readonly(status),
     refresh,
