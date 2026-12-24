@@ -1,4 +1,4 @@
-// Starts the Prism mock from api/openapi.yaml and Vite in mode "mock" together.
+// Starts the local contract mock and Vite in mode "mock" together.
 // Runs directly via Node instead of a shell so that Ctrl+C stops both processes.
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
@@ -12,19 +12,14 @@ if (admin)
   );
 
 const children = [
-  [
-    resolve("../node_modules/@stoplight/prism-cli/dist/index.js"),
-    "mock",
-    resolve("../../api/openapi.yaml"),
-    "--host",
-    "127.0.0.1",
-    "--port",
-    "4010",
-  ],
+  [resolve("./dev-contract-mock.mjs")],
   [
     resolve("../node_modules/vite/bin/vite.js"),
     "--host",
     "127.0.0.1",
+    "--port",
+    "5173",
+    "--strictPort",
     "--mode",
     admin ? "mock-admin" : "mock",
   ],
@@ -43,6 +38,12 @@ function stopAll(code) {
   process.exitCode = code ?? 0;
 }
 
-for (const child of children) child.on("exit", stopAll);
+for (const child of children) {
+  child.on("exit", (code) => stopAll(code ?? 1));
+  child.on("error", (error) => {
+    console.error(error.message);
+    stopAll(1);
+  });
+}
 process.on("SIGINT", () => stopAll(0));
 process.on("SIGTERM", () => stopAll(0));
