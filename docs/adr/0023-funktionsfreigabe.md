@@ -51,6 +51,7 @@ Registrierte Funktionen besitzen Mindeststufe, Umgebungsfreigabe und Darstellung
 ## Folgen
 
 - Keine automatische Rechtevergabe, API-Freigabe, Datenverarbeitung oder Änderung des MVP-Umfangs. Jede Fachoperation prüft ihre Zugriffsrechte weiter selbst.
+- Der einfache Vorratsmodus QUICK bleibt unverändert und ist keine Vorschaufunktion. DETAILED ist zunächst nur als FULL-Vorschau für geschütztes Staging vorbereitet. Erst eine gesonderte Umfangsfreigabe und alle technischen Freigaben erlauben die Auswahl. Ohne sie fällt jede persönliche Wahl auf QUICK zurück. Mengen und Verbrauchsbuchung bleiben außerhalb des [MVP](../mvp.md).
 - Freigabestufen und persönliche Schalter benötigen einen getrennten Daten- und API-Vertrag. Entscheidungen und Änderungen müssen nachvollziehbar sein.
 - Der Server bewertet die aktuelle Sitzung bei jedem Abruf. Fehlende, veraltete oder ungültige Daten führen zu keiner Vorschau. Die Oberfläche speichert keine privilegierte Freigabe offline.
 
