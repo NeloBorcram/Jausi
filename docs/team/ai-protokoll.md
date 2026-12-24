@@ -172,7 +172,7 @@ Jeder AI-Einsatz im Projekt mit Datum, Werkzeug, Aufgabe und menschlicher Entsch
 
 | 24.12.2026 | ChatGPT | Schnellauswahl im Vorrat | AI verglich die Webseiten-Demo, ergänzte unabhängige Tests und die Schnellauswahl sowie eine getrennte Regel für den späteren Detailmodus. Manuel beauftragte einen schlanken Standard; Mengen, Umrechnung und Verbrauchsbuchung bleiben außerhalb des MVP. |
 
-| 24.12.2026 | ChatGPT | CI/CD für 0.x (#483–#489) | AI analysierte CI-Fehler, bereitete schnelle PR-Prüfungen, manuelle Release-Tests, lokale Demo- und Admin-Vorschau, Abhängigkeitsprüfung und CI-Kennzahlen vor und aktivierte den schlanken main-Schutz. Manuel beauftragte parallele Review-PRs mit eigener Merge-Entscheidung; produktive Promotion und VPS-Helfer bleiben separat zu prüfen. |
+| 24.12.2026 | ChatGPT | CI/CD für 0.x (#483–#489, #493, #498) | AI analysierte CI-Fehler, bereitete schnelle PR-Prüfungen, manuelle Release-Tests, lokale Demo- und Admin-Vorschau, Abhängigkeitsprüfung und CI-Kennzahlen vor, aktivierte den schlanken main-Schutz und prüfte später die drei verbliebenen PRs einschließlich Wrapper-Format und Release-Vertrag. Manuel beauftragte parallele Review-PRs mit eigener Merge-Entscheidung; produktive Promotion und VPS-Helfer bleiben separat zu prüfen. |
 
 | 24.12.2026 | ChatGPT | Entwicklungs-Wegweiser und Skills (#495) | AI kürzte den Einstieg, ergänzte eine begrenzte Repository-Karte, prüfte bestehende Skills und PR-Zustände und aktivierte die automatische Bereinigung gemergter Branches. Manuel beauftragte die Vorbereitung zur Review; die Projektregeln bleiben unabhängig vom eingesetzten Werkzeug. |
 
