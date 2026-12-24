@@ -63,6 +63,41 @@ interface AdminActionLedgerRepository extends Repository<AdminActionIntentRow, U
             nativeQuery = true)
     Boolean isPending(@Param("operationId") UUID operationId);
 
+    /** Distinguish an occupied global slot from an intent ID that has already been used. */
+    @Query(
+            value =
+                    """
+                    select exists (
+                        select 1 from admin_action_intent where operation_id = :operationId)
+                    """,
+            nativeQuery = true)
+    Boolean hasIntent(@Param("operationId") UUID operationId);
+
+    /**
+     * Match the exact immutable intent and its currently reserved slot before recording a result.
+     */
+    @Query(
+            value =
+                    """
+                    select exists (
+                        select 1 from admin_action_pending p join admin_action_intent i
+                            on i.operation_id = p.operation_id
+                        where i.operation_id = :operationId
+                            and i.actor_account_id = :actorId
+                            and i.target_account_id = :targetId
+                            and i.action = :action
+                            and i.target_role is not distinct from cast(:targetRole as text)
+                            and i.target_binding_digest = :bindingDigest)
+                    """,
+            nativeQuery = true)
+    Boolean matchesPendingIntent(
+            @Param("operationId") UUID operationId,
+            @Param("actorId") long actorId,
+            @Param("targetId") long targetId,
+            @Param("action") String action,
+            @Param("targetRole") String targetRole,
+            @Param("bindingDigest") String bindingDigest);
+
     /** Future fail-closed access checks must use a live primary-database read, never a cache. */
     @Query(
             value =
