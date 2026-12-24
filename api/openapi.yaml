@@ -25,10 +25,10 @@ paths:
       summary: Search linked application accounts for support
       description: >-
         Disabled by default. Requires an authenticated session with fresh local OTP,
-        authoritative current OWNER or ADMIN role, and separate directory activation.
+        authoritative current OWNER or ADMIN role, and separate directory and audit activation.
         Returns bounded minimal account metadata only; no passwords, identity subjects,
         tokens, recipes or pantry contents. No partial results on identity-source failure.
-        Results must not be cached.
+        Results must not be cached. A successful search is audited before returning metadata.
       parameters:
         - name: q
           in: query
@@ -67,7 +67,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
         '503':
-          description: Current target status unavailable (code INTERNAL).
+          description: Current target status or required audit storage unavailable (code INTERNAL).
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -135,7 +135,7 @@ paths:
                       This does not authorize any administrative action.
                   adminUsers:
                     type: boolean
-                    description: Whether the separately enabled account search is available to this session. Missing means false.
+                    description: Whether the separately enabled and audited account search is available to this session. Missing means false.
         '401': { $ref: '#/components/responses/Unauthenticated' }
   /auth/backchannel-logout:
     post:
@@ -694,7 +694,7 @@ components:
           format: int64
         action:
           type: string
-          enum: [ROLE_CHANGE, ACCOUNT_SUSPEND, INVITATION_CREATE, AUDIT_READ]
+          enum: [ROLE_CHANGE, ACCOUNT_SUSPEND, INVITATION_CREATE, AUDIT_READ, USER_DIRECTORY_READ]
         occurredAt: { type: string, format: date-time }
         outcome:
           type: string
