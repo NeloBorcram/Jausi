@@ -44,4 +44,10 @@ sudo docker inspect --format='{{.Name}} {{.State.Status}} restart={{.RestartCoun
 )
 ```
 
+Für die Fehlersuche bei der Anmeldung liefert ein weiterer Helfer feste, zusammengefasste Fehlerkategorien. Er liest höchstens die letzten 500 Zeilen je Staging-Container und prüft dessen Compose-Kennung.
+
+```bash
+sudo python3 scripts/staging_auth_diagnostics.py --minutes 15
+```
+
 Anzahlen sind nur Diagnosehinweise, kein fachlicher Audit-Nachweis. Rohlogs können vertrauliche Daten enthalten: nur berechtigte Personen prüfen sie lokal; nicht in GitHub, CI oder Chats kopieren. Für fachliche Prüfungen die vorgesehene geschützte Audit-Funktion nutzen.
