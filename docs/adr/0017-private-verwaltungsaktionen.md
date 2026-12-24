@@ -42,6 +42,7 @@ Sperren und Rollenentzug müssen alle betroffenen Sitzungen widerrufen. Neue Rec
 - Vor externen Änderungen müssen Auftrag und Absicht gespeichert sein. Die Policy prüft aktuelle Rollen und Zielbindung vor und nach Reservierung. Bei unklarer Antwort, fehlendem Sitzungswiderruf oder verlorenem Ergebnisaudit bleibt der Auftrag offen. Erst bestätigter Zielzustand und gespeichertes Ergebnis erlauben Erfolg.
 - Der vorbereitete Auftragsspeicher reserviert je App-Datenbank einen offenen Auftrag. Unveränderliche Absicht und Abschluss sind über dieselbe UUID korreliert. Ein unklarer Ausgang hält auch weitere Aufträge gesperrt.
 - Die strikte Sitzungsprüfung verweigert betroffenen Konten Zugriff bei offenen Sperren, Entsperrungen und Rollenänderungen. Ein nicht erreichbarer Auftragsspeicher führt ebenfalls zur Ablehnung. Wiederholung prüft Rollen und Zielzustand erneut; keine automatischen Mehrfach-Mails.
+- Der vorbereitete Mutationsadapter prüft die gebundene Zielidentität und den exakten Zielzustand nach der Änderung. Sperren und Rollenänderungen verlangen zusätzlich bestätigten Sitzungswiderruf. Mailbestätigungen ohne Zustellnachweis lassen den Auftrag offen.
 - Aufträge und Audit enthalten nur technische Kennungen, interne Konto-IDs, Aktion, Zeit und Ergebnis. Keine Mailtexte, Zugangsdaten, Tokens oder Fachinhalte.
 - API und Auftrags-/Auditschema folgen dem Design; Aufbewahrung und Aktivierung bleiben offen ([T23](../team/teamfragen.md#offen)); der Notfallzugang bleibt getrennt.
 
