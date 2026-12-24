@@ -1,0 +1,111 @@
+name: Jausi Operations
+run-name: Operations - ${{ inputs.operation }}
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: Select an operation (production changes are not available here)
+        type: choice
+        required: true
+        default: status
+        options:
+          - status
+          - diagnostics
+          - backup-staging
+          - deploy-staging
+permissions: {}
+concurrency:
+  group: jausi-netcup-operations
+  cancel-in-progress: false
+jobs:
+  authorize:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Require owner, main and explicit activation
+        env:
+          ACTOR: ${{ github.actor }}
+          TRIGGERING_ACTOR: ${{ github.triggering_actor }}
+          OWNER: ${{ github.repository_owner }}
+          ENABLED: ${{ vars.JAUSI_OPERATIONS_ENABLED }}
+          OPERATION: ${{ inputs.operation }}
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REF" == refs/heads/main && "$ACTOR" == "$OWNER" && "$TRIGGERING_ACTOR" == "$OWNER" && "$ENABLED" == true ]] || { echo '::error::Operations is disabled or not requested by the owner on main'; exit 1; }
+          case "$OPERATION" in status|diagnostics|backup-staging|deploy-staging) ;; *) exit 1 ;; esac
+  remote:
+    needs: authorize
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    environment: netcup-operations
+    outputs:
+      baseline: ${{ steps.operation.outputs.baseline }}
+    steps:
+      - name: Run restricted VPS operation
+        id: operation
+        env:
+          OPERATION: ${{ inputs.operation }}
+          HOST: ${{ vars.NETCUP_VPS_HOST }}
+          KNOWN_HOSTS: ${{ vars.NETCUP_SSH_KNOWN_HOSTS }}
+          SSH_KEY: ${{ secrets.NETCUP_OPERATIONS_SSH_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          [[ "$HOST" =~ ^[a-zA-Z0-9][a-zA-Z0-9.-]*$ && -n "$KNOWN_HOSTS" && -n "$SSH_KEY" ]]
+          temp=$(mktemp -d)
+          trap 'rm -rf -- "$temp"' EXIT
+          printf '%s\n' "$SSH_KEY" > "$temp/key"
+          printf '%s\n' "$KNOWN_HOSTS" > "$temp/known_hosts"
+          unset SSH_KEY KNOWN_HOSTS
+          action="$OPERATION"
+          if [[ "$action" == deploy-staging ]]; then action=status; fi
+          case "$action" in status|diagnostics|backup-staging) ;; *) exit 1 ;; esac
+          printf '%s\n' "$action" | ssh -F /dev/null -T -i "$temp/key" \
+            -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile="$temp/known_hosts" -o GlobalKnownHostsFile=/dev/null \
+            -o ConnectTimeout=15 -o ServerAliveInterval=20 -o ServerAliveCountMax=3 \
+            "jausi-ops@$HOST" > "$temp/result.json"
+          jq -e 'type == "object"' "$temp/result.json" >/dev/null
+          if [[ "$action" == status ]]; then
+            baseline=$(jq -er '.production_revision | strings | select(test("^[0-9a-f]{40}$") or . == "legacy")' "$temp/result.json")
+            if [[ "$OPERATION" == deploy-staging && ! "$baseline" =~ ^[0-9a-f]{40}$ ]]; then
+              echo '::error::Production must have a verified Git revision before staging dispatch'; exit 1
+            fi
+            printf 'baseline=%s\n' "$baseline" >> "$GITHUB_OUTPUT"
+          fi
+          {
+            printf '### VPS operation: %s\n\n```json\n' "$action"
+            jq . "$temp/result.json"
+            printf '\n```\n'
+          } >> "$GITHUB_STEP_SUMMARY"
+  staging:
+    if: inputs.operation == 'deploy-staging'
+    needs: remote
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - name: Dispatch the existing full release workflow and follow its result
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASELINE: ${{ needs.remote.outputs.baseline }}
+        run: |
+          set -euo pipefail
+          [[ "$BASELINE" =~ ^[0-9a-f]{40}$ ]]
+          # Explicit run details bind this operation to exactly the dispatched CI run.
+          response=$(jq -n --arg baseline "$BASELINE" '{ref:"main",inputs:{compatibility_base:$baseline,deploy_staging:"true"},return_run_details:true}' | gh api --method POST -H 'X-GitHub-Api-Version: 2022-11-28' "repos/$GITHUB_REPOSITORY/actions/workflows/app-ci.yml/dispatches" --input -)
+          run_id=$(jq -er '.workflow_run_id | numbers | select(. > 0) | tostring | select(test("^[0-9]+$"))' <<< "$response")
+          printf '### Staging release\n\n[Follow full CI and staging acceptance](https://github.com/%s/actions/runs/%s)\n\nProduction baseline: `%s`\n' "$GITHUB_REPOSITORY" "$run_id" "$BASELINE" >> "$GITHUB_STEP_SUMMARY"
+          for attempt in {1..5}; do
+            if gh run view "$run_id" --repo "$GITHUB_REPOSITORY" --json databaseId >/dev/null 2>&1; then break; fi
+            if [[ "$attempt" == 5 ]]; then exit 1; fi
+            sleep 3
+          done
+          gh run watch "$run_id" --repo "$GITHUB_REPOSITORY" --interval 10 --exit-status
+          successful=$(gh run view "$run_id" --repo "$GITHUB_REPOSITORY" --json jobs --jq '.jobs[] | select(.conclusion == "success") | .name')
+          for check in 'Quality gate' 'N-1 database and API compatibility' 'Deploy staging' 'Staging public acceptance'; do
+            grep -Fxq "$check" <<< "$successful" || { echo "::error::Missing successful job: $check"; exit 1; }
+          done
+          echo 'Staging deployment and public acceptance succeeded.' >> "$GITHUB_STEP_SUMMARY"

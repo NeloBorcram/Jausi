@@ -30,4 +30,6 @@ Ein ADR hält eine folgenreiche Entscheidung, ihre Alternativen und ihre Begrün
 | [0022](0022-redaktionelle-kataloge.md) | Redaktionelle Rezept- und Zutatenkataloge | Vorgeschlagen (T28) |
 | [0023](0023-funktionsfreigabe.md) | Stufen der Funktionsfreigabe | Angenommen für geschütztes Staging (24.12.2026) |
 
+| [0024](0024-mobile-betrieb.md) | Mobiler Betrieb über GitHub Actions | Vorgeschlagen |
+
 Die Entscheidungen dazu stehen in [teamfragen.md](../team/teamfragen.md#entschieden) (T1 bis T9).
