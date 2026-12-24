@@ -96,7 +96,9 @@ async function submit(): Promise<void> {
       // The user explicitly chose migration and just proved the old credentials.
       // The server binds the next OIDC login to this authenticated session.
       await migrate(replacementEmail.value.trim() || undefined);
-      if (failed.value) await router.push({ name: "account" });
+      if (failed.value) {
+        await router.push({ name: "account", query: { migrationFailed: "1" } });
+      }
     } else {
       await router.push(afterLoginTarget(route.query));
     }

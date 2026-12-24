@@ -12,6 +12,10 @@
     "replacementHint": "If you can no longer use your previous address, enter a reachable address here. You must verify it during central sign-in.",
     "replacementInvalid": "Enter a valid email address.",
     "migrate": "Link account",
+    "migrationStartFailed": "The transfer could not be started. Your account is still available. You can try linking again.",
+    "migrationStarting": "Preparing transfer…",
+    "accountLinked": "Account connected",
+    "accountLinkedHint": "Use the central sign-in page for your password and connected sign-in methods.",
     "deletionPending": "Account deletion for centrally managed test accounts is not available yet."
   },
   "app": {

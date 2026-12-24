@@ -88,7 +88,7 @@ Vor Produktionsfreigabe beide privaten Admin-CLI-Kontexte anmelden und `sudo pyt
 ## Grenzen des aktuellen Entwurfs
 
 - E-Mail-Registrierung, Verifikation und Passwortreset wurden in Staging manuell geprüft. Verknüpfung, E-Mail-Änderung und Google-Callback bleiben zu prüfen.
-- Kontoübernahme nach ausdrücklicher Auswahl und Legacy-Login. Eine neue verifizierte Adresse benötigt frischen Passwortnachweis ([ADR-0012](../adr/0012-legacy-email-reservierung.md)). Verknüpfung entfernt den lokalen Hash und sperrt alte Sitzungen. Rückmigration erfordert einen Wiederherstellungsplan.
+- Kontoübernahme nach ausdrücklicher Auswahl und Legacy-Login. In den Kontoeinstellungen zeigt Jausi die zentrale Verknüpfung oder einen gescheiterten Übernahmestart an. Eine neue verifizierte Adresse benötigt frischen Passwortnachweis ([ADR-0012](../adr/0012-legacy-email-reservierung.md)). Verknüpfung entfernt den lokalen Hash und sperrt alte Sitzungen. Rückmigration erfordert einen Wiederherstellungsplan.
 - Lokaler Logout beendet die Jausi-Sitzung. Der Backchannel-Prüfer akzeptiert nur gültig signierte, kurzlebige Logout-Tokens mit Sitzungs-ID. Der interne Widerrufsspeicher ist vorhanden; Endpunkt, Sitzungsintegration und zentrale Abmeldung fehlen.
 - Live-Sitzungsprüfung ([ADR-0016](../adr/0016-live-sitzungspruefung.md)) bis Staging-Abnahme aus. Strikter Modus ohne Live-Quelle verhindert App-Start. Unbestätigte Sitzungen: 401.
 - Adressänderungen verknüpfter Konten bleiben gesperrt. Adressersetzung erfordert Offline-Datenisolation. Vor Produktion muss ADR-0012 freigegeben sein: Das Schema reserviert Altadressen auch bei deaktivierter zentraler Anmeldung. Fehlende Kontolöschung blockiert den Cutover.
