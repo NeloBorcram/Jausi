@@ -1,13 +1,11 @@
 package at.jausi.devdata;
 
 import static at.jausi.support.TestAccount.credentials;
-
 import static org.assertj.core.api.Assertions.assertThat;
 
 import at.jausi.support.ApiClient;
 import at.jausi.support.ApiResponse;
 import at.jausi.support.ApiTest;
-
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.ApplicationArguments;
