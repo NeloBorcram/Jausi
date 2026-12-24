@@ -364,6 +364,47 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '413': { $ref: '#/components/responses/PayloadTooLarge' }
 
+  /account/sessions:
+    get:
+      tags: [Account]
+      summary: Read the current account's stored Jausi sessions
+      description: >-
+        Read-only, uncached snapshot of unexpired application sessions bound to the
+        currently authenticated account. Not an authoritative list of identity provider
+        sessions or devices. No session identifiers, account identifiers or credentials
+        are returned. The current session is first, if present; remaining sessions
+        are ordered by most recent application access. At most 25 entries.
+      responses:
+        '200':
+          description: Bounded application session metadata.
+          headers:
+            Cache-Control:
+              schema: { type: string, enum: [no-store] }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [sessions, truncated]
+                properties:
+                  sessions:
+                    type: array
+                    maxItems: 25
+                    items:
+                      type: object
+                      required: [current, lastActiveAt]
+                      properties:
+                        current: { type: boolean }
+                        lastActiveAt: { type: string, format: date-time }
+                  truncated:
+                    type: boolean
+                    description: More eligible stored sessions exist than are returned.
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '500':
+          description: Session storage unavailable (code INTERNAL).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
   /session:
     post:
       tags: [Account]

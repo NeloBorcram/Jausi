@@ -497,6 +497,20 @@
     "de": "Deutsch",
     "en": "English"
   },
+  "personalSecurity": {
+    "title": "Sicherheit",
+    "hint": "Zeige gespeicherte Jausi-Sitzungen an. Dies ist keine Liste aktiver Sitzungen des Anmeldediensts oder Geräte.",
+    "show": "Jausi-Sitzungen anzeigen",
+    "refresh": "Sitzungen aktualisieren",
+    "loading": "Sitzungen werden geladen…",
+    "unavailable": "Die Sitzungsübersicht ist nicht verfügbar. Versuche es online erneut.",
+    "empty": "Es wurden keine gespeicherten Jausi-Sitzungen zurückgegeben.",
+    "current": "Aktuelle Sitzung",
+    "other": "Andere gespeicherte Sitzung",
+    "lastActive": "Letzter Zugriff auf die Anwendung:",
+    "truncated": "Es werden höchstens 25 Sitzungen angezeigt, einschließlich dieser Sitzung, falls vorhanden.",
+    "logoutHint": "Melde dich oben ab, um diese Sitzung zu beenden. Das Abmelden auf allen Geräten ist hier noch nicht verfügbar."
+  },
   "update": {
     "available": "Neue Version da",
     "reload": "Neu laden",

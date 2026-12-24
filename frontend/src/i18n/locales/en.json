@@ -497,6 +497,20 @@
     "de": "Deutsch",
     "en": "English"
   },
+  "personalSecurity": {
+    "title": "Security",
+    "hint": "View stored Jausi sessions. This is not a list of active identity provider sessions or devices.",
+    "show": "Show Jausi sessions",
+    "refresh": "Refresh sessions",
+    "loading": "Loading sessions…",
+    "unavailable": "The session overview is unavailable. Try again when online.",
+    "empty": "No stored Jausi sessions were returned.",
+    "current": "Current session",
+    "other": "Other stored session",
+    "lastActive": "Last application access:",
+    "truncated": "Only the most recent 25 sessions are shown, including this session if present.",
+    "logoutHint": "Use Sign out above to end this session. Signing out everywhere is not yet available here."
+  },
   "update": {
     "available": "New version ready",
     "reload": "Reload",

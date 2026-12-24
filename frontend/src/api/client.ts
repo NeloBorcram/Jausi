@@ -202,12 +202,13 @@ export async function request<P extends PathWith<M>, M extends Method>(
     "Accept-Language": i18n.global.locale.value,
   });
   if (body !== undefined) headers.set("Content-Type", "application/json");
-  // Administrative reads and normal-view controls are transient, not connectivity probes. A stale 401
+  // Security snapshots and normal-view controls are transient, not connectivity probes. A stale 401
   // must not sign out a newly established session or disturb unsaved input.
   const privilegedSnapshot =
     path === "/auth/normal-view" ||
     (method === "get" &&
-      (path === "/auth/permissions" ||
+      (path === "/account/sessions" ||
+        path === "/auth/permissions" ||
         path === "/admin/audit" ||
         path === "/admin/users"));
   const send = () => {
