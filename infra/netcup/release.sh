@@ -1,6 +1,6 @@
 #!/bin/bash
 # Forced SSH command. Only the server administrator installs it.
-# Stage key can upload; production key can promote a verified candidate or roll back.
+# Stage key can upload; production key can inspect, promote a verified candidate or roll back.
 set -euo pipefail
 umask 077
 stage=/opt/jausi-staging
@@ -65,7 +65,7 @@ verify_migration_approval() {
     [[ "$(cat "$migration_approval")" == "$1"$'\n'"$2" ]]
 }
 
-read -r -t 20 -n 120 header || fail "No release request"
+read -r -t 20 -n 180 header || fail "No release request"
 if [[ "$mode" == stage ]]; then
     [[ "$header" =~ ^([0-9a-f]{40})\ ([0-9a-f]{64})$ ]] || fail "Invalid staging release"
     digest=${BASH_REMATCH[2]}
@@ -101,8 +101,20 @@ if [[ "$mode" == stage ]]; then
 fi
 
 cd "$prod"
-if [[ "$header" =~ ^promote\ ([0-9a-f]{40})\ ([0-9a-f]{64})$ ]]; then
+if [[ "$header" == status ]]; then
+    valid_release release.current app.jar || fail "No verified current release"
+    printf 'Production: %s\n' "$(cat release.current)"
+    if valid_release "$stage/staged.release" "$stage/app.jar"; then
+        printf 'Staging: %s\n' "$(cat "$stage/staged.release")"
+    else
+        echo "Staging: no verified candidate"
+    fi
+    exit 0
+fi
+if [[ "$header" =~ ^promote\ ([0-9a-f]{40})\ ([0-9a-f]{64})\ ([0-9a-f]{40})$ ]]; then
     target="${BASH_REMATCH[1]} ${BASH_REMATCH[2]}"
+    baseline=${BASH_REMATCH[3]}
+    [[ "${target%% *}" != "$baseline" ]] || fail "Candidate must differ from compatibility baseline"
     valid_release "$stage/staged.release" "$stage/app.jar" || fail "No healthy staged candidate"
     [[ "$(cat "$stage/staged.release")" == "$target" ]] || fail "Staged revision/checksum changed"
     source_jar="$stage/app.jar"
@@ -118,15 +130,13 @@ else
     fail "Unsupported production release request"
 fi
 
-# Migrate an existing verified legacy deployment without claiming a commit SHA.
-if [[ ! -f release.current ]]; then
-    [[ -s app.jar.last-good && -s app.jar ]] &&
-        cmp -s app.jar app.jar.last-good || fail "Existing production artifact not verified"
-    health app || fail "Existing production unhealthy"
-    record release.current "legacy $(checksum app.jar)"
-fi
+# Never invent a baseline for an untracked or interrupted production deployment.
 valid_release release.current app.jar || fail "Production state requires manual recovery"
 current=$(cat release.current)
+if [[ -n "${baseline:-}" ]]; then
+    [[ "${current%% *}" == "$baseline" ]] ||
+        fail "Production revision changed since compatibility testing"
+fi
 if [[ "$current" == "$target" ]]; then
     health app || fail "Production unhealthy"
     echo "Already at $current"

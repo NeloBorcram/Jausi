@@ -28,7 +28,7 @@ Nach Review soll ein Release zuerst in Staging laufen. Erst eine manuelle Freiga
 
 ## Entscheidung und Begründung
 
-Empfohlen ist die Artefakt-Promotion. Review und Merge nach main lösen die vollständige CI in einem Workflow aus. Erst wenn auch die Repository-Prüfungen bestanden sind, gibt das Quality Gate Staging frei. Die Produktion übernimmt erst auf manuellen Auftrag den dort erfolgreich geprüften Commit anhand der Prüfsumme. Kein Tausch von Datenbanken oder Konfigurationsdateien. Ein separates Compose-Projekt nutzt nur den vorhandenen HTTPS-Proxy. Staging bleibt mit zusätzlichen Zugangsdaten geschützt.
+Empfohlen ist die Artefakt-Promotion. Für frühe 0.x-Entwicklung laufen schnelle Prüfungen bei Änderungen; vollständige Release-Tests starten bewusst für gebündelte Stände auf main. Das Quality Gate gibt Staging nur bei ausdrücklichem Auftrag frei. Die Kompatibilitätsprüfung baut den Server aus der tatsächlich produktiven Revision neu. Sie prüft nicht das bytegleiche frühere Produktionsartefakt. Die Produktion übernimmt nur das dort erfolgreich abgenommene Artefakt nach manueller Freigabe und prüft die Baseline erneut auf dem Server. Kein Tausch von Datenbanken oder Konfigurationsdateien. Ein separates Compose-Projekt nutzt nur den vorhandenen HTTPS-Proxy. Staging bleibt mit zusätzlichen Zugangsdaten geschützt.
 
 Umgebungsabhängige Feature Flags können eine Nutzung in der Produktion deaktivieren, ohne das Release zurückzunehmen. Sie ersetzen weder Autorisierung noch Sicherheitsprüfungen. Konfiguration bleibt je Umgebung auf dem Server. Die fachliche Flag-Auswertung gehört zu [AUTH-15](https://github.com/NeloBorcram/Jausi/issues/333).
 
