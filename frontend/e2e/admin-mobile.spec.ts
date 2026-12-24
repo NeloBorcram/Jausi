@@ -62,30 +62,33 @@ for (const width of [320, 360]) {
         });
       },
     );
-    await page.route("**/api/admin/audit", async (route) => {
-      auditRequests++;
-      expect(route.request().method()).toBe("GET");
-      await route.fulfill({
-        json: [
-          {
-            id: 2,
-            actorAccountId: 42,
-            targetAccountId: 43,
-            action: "ACCOUNT_SUSPEND",
-            occurredAt: "2026-12-01T10:00:00Z",
-            outcome: "SUCCESS",
-          },
-          {
-            id: 1,
-            actorAccountId: 42,
-            targetAccountId: null,
-            action: "AUDIT_READ",
-            occurredAt: "2026-12-01T09:00:00Z",
-            outcome: "DENIED",
-          },
-        ],
-      });
-    });
+    await page.route(
+      (url) => url.pathname === "/api/admin/audit",
+      async (route) => {
+        auditRequests++;
+        expect(route.request().method()).toBe("GET");
+        await route.fulfill({
+          json: [
+            {
+              id: 2,
+              actorAccountId: 42,
+              targetAccountId: 43,
+              action: "ACCOUNT_SUSPEND",
+              occurredAt: "2026-12-01T10:00:00Z",
+              outcome: "SUCCESS",
+            },
+            {
+              id: 1,
+              actorAccountId: 42,
+              targetAccountId: null,
+              action: "AUDIT_READ",
+              occurredAt: "2026-12-01T09:00:00Z",
+              outcome: "DENIED",
+            },
+          ],
+        });
+      },
+    );
 
     await page.goto("/admin");
     await expect(
@@ -134,6 +137,53 @@ for (const width of [320, 360]) {
     await expect(audit.getByRole("listitem")).toHaveCount(0);
     expect(auditRequests).toBe(1);
 
+    // All four filters are combined on the already-loaded records. Account IDs
+    // are exact canonical matches; a targetless event matches only without a target filter.
+    const action = audit.getByLabel("Aktion", { exact: true });
+    const outcome = audit.getByLabel("Ergebnis", { exact: true });
+    const actor = audit.getByLabel("Nach Akteur-Konto-ID filtern", {
+      exact: true,
+    });
+    const target = audit.getByLabel("Nach Zielkonto-ID filtern", {
+      exact: true,
+    });
+    await expect(actor).toHaveAttribute("inputmode", "numeric");
+    await expect(target).toHaveAttribute("inputmode", "numeric");
+    await expect(
+      audit.getByText(
+        "Filter gelten nur für geladene Ereignisse. Genaue Konto-ID eingeben oder leer lassen.",
+      ),
+    ).toBeVisible();
+
+    await outcome.selectOption("SUCCESS");
+    await expect(audit.getByRole("listitem")).toHaveCount(1);
+    await actor.fill("4");
+    await expect(audit.getByRole("listitem")).toHaveCount(0);
+    await actor.fill("42");
+    await target.fill("4");
+    await expect(audit.getByRole("listitem")).toHaveCount(0);
+    await target.fill("043");
+    await expect(audit.getByRole("listitem")).toHaveCount(0);
+    await target.fill("43");
+    await expect(audit.getByRole("listitem")).toHaveCount(1);
+    await expect(
+      audit.getByText("1 von 2 geladenen Ereignissen"),
+    ).toBeVisible();
+
+    await action.selectOption("AUDIT_READ");
+    await outcome.selectOption("DENIED");
+    await expect(audit.getByRole("listitem")).toHaveCount(0);
+    await target.clear();
+    await expect(audit.getByRole("listitem")).toHaveCount(1);
+    await expect(
+      audit.getByText("Kein Zielkonto", { exact: true }),
+    ).toBeVisible();
+    await actor.clear();
+    await action.selectOption("");
+    await outcome.selectOption("");
+    await expect(audit.getByRole("listitem")).toHaveCount(2);
+    expect(auditRequests).toBe(1);
+
     const overflow = await page.evaluate(
       () =>
         document.documentElement.scrollWidth -
@@ -147,6 +197,8 @@ for (const width of [320, 360]) {
       submit,
       audit.getByLabel("Aktion", { exact: true }),
       audit.getByLabel("Ergebnis", { exact: true }),
+      actor,
+      target,
     ]) {
       const box = await control.boundingBox();
       expect(box?.height).toBeGreaterThanOrEqual(44);

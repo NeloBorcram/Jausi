@@ -116,6 +116,9 @@
         }
       },
       "audit": {
+        "actorFilter": "Nach Akteur-Konto-ID filtern",
+        "targetFilter": "Nach Zielkonto-ID filtern",
+        "filterHint": "Filter gelten nur für geladene Ereignisse. Genaue Konto-ID eingeben oder leer lassen.",
         "refresh": "Audit-Protokoll aktualisieren",
         "allActions": "Alle Aktionen",
         "allOutcomes": "Alle Ergebnisse",

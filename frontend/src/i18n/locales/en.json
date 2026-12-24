@@ -116,6 +116,9 @@
         }
       },
       "audit": {
+        "actorFilter": "Filter by acting account ID",
+        "targetFilter": "Filter by affected account ID",
+        "filterHint": "Filters apply only to loaded events. Enter an exact account ID or leave blank.",
         "refresh": "Refresh audit log",
         "allActions": "All actions",
         "allOutcomes": "All outcomes",

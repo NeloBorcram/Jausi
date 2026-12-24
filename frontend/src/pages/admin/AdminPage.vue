@@ -18,6 +18,11 @@ const session = useSession();
 const {
   allowed: auditAllowed,
   rows,
+  visibleRows: visibleEvents,
+  actionFilter,
+  outcomeFilter,
+  actorFilter,
+  targetFilter,
   loading,
   status,
   refresh,
@@ -60,24 +65,6 @@ const auditActions = [
   "USER_DIRECTORY_READ",
 ] as const;
 const auditOutcomes = ["SUCCESS", "FAILURE", "DENIED"] as const;
-const actionFilter = ref<(typeof auditActions)[number] | "">("");
-const outcomeFilter = ref<(typeof auditOutcomes)[number] | "">("");
-const visibleEvents = computed(() =>
-  rows.value.filter(
-    (event) =>
-      (!actionFilter.value || event.action === actionFilter.value) &&
-      (!outcomeFilter.value || event.outcome === outcomeFilter.value),
-  ),
-);
-// Filter only events that the server returned; no cross-session filter state.
-watch(
-  status,
-  (current) => {
-    if (current !== "ready") actionFilter.value = outcomeFilter.value = "";
-  },
-  { flush: "sync" },
-);
-
 // Native in-page links with focus transfer, without re-running the auth router guard.
 function focusSection(id: string): void {
   const heading = document.getElementById(id);
@@ -375,6 +362,37 @@ function eventTime(value: string): string {
               </option>
             </select>
           </div>
+          <div>
+            <label for="audit-actor-filter">{{
+              t("pages.admin.audit.actorFilter")
+            }}</label>
+            <input
+              id="audit-actor-filter"
+              v-model="actorFilter"
+              type="text"
+              inputmode="numeric"
+              autocomplete="off"
+              maxlength="16"
+              aria-describedby="audit-filter-hint"
+            />
+          </div>
+          <div>
+            <label for="audit-target-filter">{{
+              t("pages.admin.audit.targetFilter")
+            }}</label>
+            <input
+              id="audit-target-filter"
+              v-model="targetFilter"
+              type="text"
+              inputmode="numeric"
+              autocomplete="off"
+              maxlength="16"
+              aria-describedby="audit-filter-hint"
+            />
+          </div>
+          <p id="audit-filter-hint" class="users-hint audit-filter-hint">
+            {{ t("pages.admin.audit.filterHint") }}
+          </p>
         </div>
         <div role="status" class="admin-status">
           <p v-if="status === 'loading'">
@@ -650,6 +668,7 @@ function eventTime(value: string): string {
 
 .users-search-controls input,
 .audit-filters > div,
+.audit-filters input,
 .audit-filters select {
   min-width: 0;
 }
@@ -712,6 +731,9 @@ function eventTime(value: string): string {
   }
   .audit-filters {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .audit-filter-hint {
+    grid-column: 1 / -1;
   }
   .audit-load {
     justify-self: start;
