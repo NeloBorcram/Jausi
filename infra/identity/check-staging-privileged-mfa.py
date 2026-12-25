@@ -38,22 +38,39 @@ def mappers(client, policy):
     direct = read("/clients/" + client["id"] + "/protocol-mappers/models")
     scopes = read("/clients/" + client["id"] + "/default-client-scopes")
     optional = read("/clients/" + client["id"] + "/optional-client-scopes")
-    effective = direct[:]
+    effective = [(mapper, False) for mapper in direct]
     for scope in scopes:
-        effective.extend(read("/client-scopes/" + scope["id"] + "/protocol-mappers/models"))
+        effective.extend((mapper, scope.get("name") == "basic") for mapper in
+                         read("/client-scopes/" + scope["id"] + "/protocol-mappers/models"))
     all_mappers = effective[:]
     for scope in optional:
-        all_mappers.extend(read("/client-scopes/" + scope["id"] + "/protocol-mappers/models"))
+        all_mappers.extend((mapper, False) for mapper in
+                           read("/client-scopes/" + scope["id"] + "/protocol-mappers/models"))
     for mapper_id in policy["requiredIdTokenMappers"]:
-        matching = [m for m in effective if m.get("protocolMapper") == mapper_id]
+        matching = [mapper for mapper, _ in effective if mapper.get("protocolMapper") == mapper_id]
         require(len(matching) == 1
                 and matching[0].get("config", {}).get("id.token.claim") == "true",
                 "Required default ID-token ACR/AMR mapper missing or ambiguous")
-        require(sum(m.get("protocolMapper") == mapper_id for m in all_mappers) == 1,
+        require(sum(mapper.get("protocolMapper") == mapper_id for mapper, _ in all_mappers) == 1,
                 "Duplicate ACR/AMR mapper")
-    for mapper in all_mappers:
-        require(mapper.get("config", {}).get("claim.name") not in {"acr", "amr", "auth_time"},
-                "Custom mapper could override privileged proof claims")
+    auth_time_mappers = 0
+    for mapper, default_basic in all_mappers:
+        config = mapper.get("config", {})
+        claim = config.get("claim.name")
+        # Keycloak's default basic scope uses its internal authentication timestamp.
+        # https://github.com/keycloak/keycloak/blob/26.8.4/services/src/main/java/org/keycloak/protocol/oidc/OIDCLoginProtocolFactory.java
+        if (claim == "auth_time" and default_basic
+                and mapper.get("name") == "auth_time"
+                and mapper.get("protocol") == "openid-connect"
+                and mapper.get("protocolMapper") == "oidc-usersessionmodel-note-mapper"
+                and config.get("user.session.note") == "AUTH_TIME"
+                and config.get("jsonType.label") == "long"
+                and config.get("id.token.claim") == "true"):
+            auth_time_mappers += 1
+            require(auth_time_mappers == 1, "Duplicate default auth_time mapper")
+        else:
+            require(claim not in {"acr", "amr", "auth_time"},
+                    "Custom mapper could override privileged proof claims")
 
 
 def flow_checks(alias, policy):
