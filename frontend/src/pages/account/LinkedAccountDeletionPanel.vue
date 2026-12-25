@@ -27,10 +27,7 @@ const flow = createLinkedDeletion(
       return r.ok ? r.data : null;
     },
     start: async () => {
-      const r = await request(
-        "post",
-        "/account/deletion/reauthenticate",
-      );
+      const r = await request("post", "/account/deletion/reauthenticate");
       return r.ok ? r.data : null;
     },
     remove: async () => {
