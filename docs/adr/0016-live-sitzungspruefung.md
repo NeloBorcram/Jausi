@@ -48,6 +48,12 @@ Ein interner Widerrufsspeicher bindet die Token-ID an Issuer, Client, Sitzung, o
 - Der Ablauf des Logout-Tokens beendet keinen gespeicherten Widerruf. Keine automatische Löschung bis zur sicheren Regelung der Sitzungslebensdauer.
 - Der App-Start im strikten Modus bleibt ohne Live-Quelle gesperrt. Eine vorhandene Quelle muss in Staging abgenommen sein.
 
+## Persönlicher App-Sitzungswiderruf
+
+Der vorbereitete `POST /api/account/sessions/revoke-others` verlangt `jausi.sessions.revocation-enabled`, exaktes `jausi.deployment.environment=STAGING` und bestätigtes `jausi.deployment.protected-staging`. Alle Voreinstellungen sperren die Funktion. Die Sitzungsübersicht meldet dieselbe Freigabe als Capability.
+
+Nach ausdrücklicher Bestätigung werden höchstens 100 weitere, erneut kontogebundene App-Sitzungen geprüft und entfernt. Nur bestätigte Löschungen zählen; Unsicherheit liefert keinen Erfolg. Die aktuelle Sitzung bleibt bestehen; Google- und IdP-Sitzungen werden nicht beendet. Gleichzeitiges Speichern, fremde Konten und alte Cookies müssen vor Aktivierung mit PostgreSQL geprüft werden.
+
 ## Bestätigung
 
 1. Einen separaten Dienstclient im Jausi-Realm mit minimalen Leserechten anlegen. Nur Benutzer, zugehörige Client-Sitzungen und bei Rollenprüfung Client-Rollenzuordnungen müssen lesbar sein. Den tatsächlichen Rechteumfang prüfen; Schreiboperationen und Master-Realm-Zugriff müssen scheitern.

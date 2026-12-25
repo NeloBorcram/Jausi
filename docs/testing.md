@@ -1,7 +1,7 @@
 # Qualitätssicherung und Tests
 
 **Kurzfassung:** Jausi wird auf drei Ebenen getestet: Unit-Tests im Frontend, API-Integrationstests im Backend, E2E-Tests im Browser.
-Die CI testet je Pull Request den geänderten Teil, die E2E-Tests laufen im Release-Test. Gerätetest und Mutation Testing waren vorgesehen, sind in Phase 4 nicht verlangt und wurden nicht protokolliert durchgeführt. Auf dem Handy wurde die App nur informell ausprobiert, ohne Messwerte.
+Die CI prüft App-Änderungen jedes PRs. Vollständige E2E laufen im Release-Test; vorhandene Fokusregressionen zusätzlich in Chromium mit synthetischen API-Antworten. Gerätetest und Mutation Testing fehlen; Handynutzung blieb informell.
 
 ## Teststrategie und Testpyramide
 
@@ -20,7 +20,7 @@ Die CI testet je Pull Request den geänderten Teil, die E2E-Tests laufen im Rele
 
 Testdaten stammen aus `data/test/`, das Matching nutzt `matching-cases.csv`.
 
-**Backend ohne isolierte Unit-Tests:** Seine Regeln stecken in Datenbank-Constraints und Sicherheitskonfiguration, die nur Tests über HTTP erreichen.
+**Backend:** Eigenständige JUnit-Tests prüfen Policies und Adapterfehler; HTTP-Integrationstests prüfen Datenbank- und Sicherheitsgrenzen.
 
 ### AI-erzeugte Tests und unabhängige Prüfung
 
@@ -45,7 +45,7 @@ E2E: die App mit Datenbank starten ([implementation.md](implementation.md#datenb
 
 ## Qualitäts-Gates in der CI
 
-Workflow [App CI & Staging Deployment](../.github/workflows/app-ci.yml): Pull Requests und `main`: betroffene Prüfungen. Release-Test: E2E und Datenbank-Kompatibilität am auslieferbaren JAR. Staging nur auf Auswahl.
+Workflow [App CI & Staging Deployment](../.github/workflows/app-ci.yml): PRs und `main`: betroffene Prüfungen. Release: E2E und Datenbank-Kompatibilität am JAR. Staging optional.
 
 | Gate | Wo | Schwelle | Status |
 | --- | --- | --- | --- |
@@ -55,6 +55,7 @@ Workflow [App CI & Staging Deployment](../.github/workflows/app-ci.yml): Pull Re
 | Vitest mit Coverage | „Frontend“ | alle Tests grün, mindestens 80 % Zeilen | aktiv |
 | JUnit-Tests, JaCoCo | `./mvnw verify` | alle Tests grün, mindestens 80 % Zeilen | aktiv |
 | E2E mit Playwright | Release-Test | alle Tests grün, bei Fehler ein Wiederholungslauf | aktiv |
+| Verwaltungs-Tastaturfokus | PR mit `admin-status-focus.spec.ts` | beide Chromium-Fälle grün | aktiv |
 | Barrierefreiheit (axe) | Teil der E2E-Tests | keine Verstöße der Stufe serious oder critical | aktiv |
 | Dokumentationsprüfung | „Repository checks“ | Links, Budgets, Begriffe | aktiv |
 | Mutation Testing | – | – | nicht durchgeführt |
@@ -101,7 +102,7 @@ Zusätzliche Tests, die keiner Story gehören:
 
 | Thema | Tests |
 | --- | --- |
-| Fremdzugriff, CSRF, fehlende Anmeldung | BE `SecurityRulesTest`, `*IsolationTest`, eigene Tests ohne CSRF-Token für Vorrat, Rezept löschen und Konto löschen |
+| Fremdzugriff, CSRF, fehlende Anmeldung | BE `SecurityRulesTest`, `*IsolationTest`, eigene Tests ohne CSRF-Token für Vorrat, Rezept löschen und Konto löschen; FE `setAvatar.test.ts`, `avatarSessionResponse.test.ts`, `clientSecurityControls.test.ts` |
 | Login-Sperre (#46, [ADR-0007](adr/0007-login-sperre.md)) | BE `Login*Test` (7 Klassen, 30 gleichzeitige Versuche in `LoginLimitsTest`); FE `account/loginThrottle.test.ts`; Löschen: `AccountDeletionThrottlingTest` |
 | Längengrenzen E-Mail und Passwort (#34) | BE `AccountLimitsTest`, `AccountDeletionLimitsTest`, `LegacyPasswordDeletionTest` |
 | Längengrenzen Rezept (T14) | BE `RecipeLimitsTest`; FE `recipes/recipeLimits.test.ts` |

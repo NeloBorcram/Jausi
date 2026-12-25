@@ -55,10 +55,18 @@ Registrierte Funktionen besitzen Mindeststufe, Umgebungsfreigabe und Darstellung
 - Freigabestufen und persönliche Schalter benötigen einen getrennten Daten- und API-Vertrag. Entscheidungen und Änderungen müssen nachvollziehbar sein.
 - Der Server bewertet die aktuelle Sitzung bei jedem Abruf. Fehlende, veraltete oder ungültige Daten führen zu keiner Vorschau. Die Oberfläche speichert keine privilegierte Freigabe offline.
 
+## Vorbereitete Staging-Umsetzung
+
+`GET/PATCH /api/account/feature-preferences` bietet ausschließlich `developer-preview` an. Persönliche Entscheidungen werden kontogebunden mit Änderungszeit gespeichert und bei Kontolöschung entfernt. Verborgene Funktionen fehlen; gesperrte Schalter sind nicht änderbar. Es gibt keine API für Stufen- oder Rollenvergabe.
+
+`jausi.features.controls.enabled` bleibt standardmäßig aus. [Service](../../backend/src/main/java/at/jausi/feature/FeaturePreferencesService.java) und Tests verlangen exaktes STAGING, bestätigte Schutzgrenze, einzelne Freigaben und ausgeschalteten Kill-Switch. Persönliche Abwahl begrenzt die tatsächliche Vorschau-Auswertung; Normalansicht nutzt wirksame Rollen. Produktionsaktivierung bleibt ausgeschlossen.
+
+Rückweg: Controls deaktivieren und den geprüften vorherigen Code verwenden. Die ergänzende Präferenztabelle bleibt erhalten; keine destruktive Rückmigration. Persistenz und Kontolöschung benötigen weiterhin die PostgreSQL-Abnahme.
+
 ## Bestätigung
 
 Geplant: Testmatrix aus Stufen, wirksamen Rollen, Umgebungen und Darstellungsregeln. Kill-Switch, fehlende Sicherheits- oder Datenschutzfreigabe, falsche Staging-Grenze und ungültige Sitzung müssen jede Vorschau sperren. Persönliche Abwahl ändert keine Berechtigung. Die geschützte Staging-Grenze separat nachweisen; ein Hostname ist kein Nachweis.
 
 ## Erneute Prüfung und Referenzen
 
-Bei Änderungen an Rollengrenzen, Freigabe- oder Datenschutzanforderungen erneut prüfen. Ergänzt ADR-0010 und ADR-0013; der bestehende Feature-Schalter bleibt bis zur kontrollierten Laufzeitverdrahtung unverändert.
+Bei Änderungen an Rollengrenzen, Freigabe- oder Datenschutzanforderungen erneut prüfen. Ergänzt ADR-0010 und ADR-0013; ohne aktivierte Controls bleibt die bestehende Vorschau-Auswertung unverändert.
