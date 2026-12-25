@@ -211,6 +211,8 @@ export async function request<P extends PathWith<M>, M extends Method>(
   // Security snapshots and normal-view controls are transient, not connectivity probes. A stale 401
   // must not sign out a newly established session or disturb unsaved input.
   const controlMutation = new Set<string>([
+    "/account/deletion",
+    "/account/deletion/reauthenticate",
     "/account/sessions/revoke-others",
     "/account/feature-preferences",
     "/admin/users/{accountId}/status",

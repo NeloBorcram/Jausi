@@ -1,0 +1,9 @@
+{
+  "title": "Delete linked account",
+  "unavailable": "Safe deletion is not yet enabled for this account. Elevated roles must be transferred first.",
+  "intro": "This deletes your Jausi account, recipes, pantry and Jausi login identity. Your Google account remains available.",
+  "authenticate": "Sign in again to confirm",
+  "confirm": "I want to permanently delete my Jausi account and its data.",
+  "delete": "Permanently delete account",
+  "failed": "The outcome could not be confirmed. Please do not submit again; contact the operator if the outcome is uncertain."
+}

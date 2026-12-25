@@ -116,6 +116,21 @@ async function submit(): Promise<void> {
 </script>
 
 <template>
+  <p
+    v-if="
+      route.query.deletion === 'COMPLETE' || route.query.deletion === 'PENDING'
+    "
+    role="status"
+    class="auth-notice"
+  >
+    {{
+      t(
+        route.query.deletion === "COMPLETE"
+          ? "identity.deletionComplete"
+          : "identity.deletionRecovery",
+      )
+    }}
+  </p>
   <div class="auth-welcome">
     <!-- Decorative: the heading below says what the page is. -->
     <img class="auth-mascot" :src="mascotUrl" alt="" width="320" height="320" />

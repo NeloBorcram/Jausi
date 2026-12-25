@@ -16,7 +16,9 @@
     "migrationStarting": "Übernahme wird vorbereitet…",
     "accountLinked": "Konto verknüpft",
     "accountLinkedHint": "Verwende die zentrale Anmeldung für dein Passwort und verknüpfte Anmeldemethoden.",
-    "deletionPending": "Die Kontolöschung für zentral verwaltete Testkonten ist noch nicht verfügbar."
+    "deletionPending": "Die Kontolöschung für zentral verwaltete Testkonten ist noch nicht verfügbar.",
+    "deletionComplete": "Dein Jausi-Konto wurde gelöscht.",
+    "deletionRecovery": "Dein Konto ist gesperrt. Die Löschung ist noch nicht abschließend bestätigt; bitte den Betreiber kontaktieren."
   },
   "app": {
     "name": "Jausi",

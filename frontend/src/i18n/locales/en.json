@@ -16,7 +16,9 @@
     "migrationStarting": "Preparing transfer…",
     "accountLinked": "Account connected",
     "accountLinkedHint": "Use the central sign-in page for your password and connected sign-in methods.",
-    "deletionPending": "Account deletion for centrally managed test accounts is not available yet."
+    "deletionPending": "Account deletion for centrally managed test accounts is not available yet.",
+    "deletionComplete": "Your Jausi account has been deleted.",
+    "deletionRecovery": "Your account is blocked. Deletion is not yet confirmed; please contact the operator."
   },
   "app": {
     "name": "Jausi",
