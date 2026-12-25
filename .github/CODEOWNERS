@@ -1,0 +1,16 @@
+# Owner review for privileged automation and its protection configuration.
+# Ordinary application development has no mandatory code owner.
+/.github/CODEOWNERS @NeloBorcram
+/.github/workflows/ @NeloBorcram
+/.github/actions/ @NeloBorcram
+/.github/rulesets/ @NeloBorcram
+/infra/netcup/ @NeloBorcram
+/infra/identity/ @NeloBorcram
+/scripts/operations_result.py @NeloBorcram
+/scripts/staging_auth_diagnostics.py @NeloBorcram
+/scripts/staging_smoke.py @NeloBorcram
+/scripts/test_mobile_operations.py @NeloBorcram
+/scripts/test_operations_*.py @NeloBorcram
+/scripts/test_staging_auth_diagnostics.py @NeloBorcram
+/scripts/test_staging_smoke.py @NeloBorcram
+/AGENTS.md @NeloBorcram

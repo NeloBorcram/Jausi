@@ -49,11 +49,19 @@ Entwicklungsstände in 0.x werden lokal geprüft. Mehrere Stories können gemein
 [Ruleset main.json](../../.github/rulesets/main.json) ist die Vorlage für den aktuellen Entwicklungsmodus:
 
 - Pull Request und erfolgreicher **Quality gate** sind Pflicht.
-- Keine Pflichtfreigabe durch weitere Personen; Manuel entscheidet manuell über den Merge. GitHub erlaubt keine eigene formelle PR-Freigabe.
+- Der Entwicklungsregelsatz verlangt keine allgemeine Pflichtfreigabe. Manuel entscheidet über den Merge; GitHub erlaubt keine eigene formelle PR-Freigabe.
 - Kein Zwang, jeden offenen Branch nach jedem anderen Merge zu aktualisieren. Konflikte und Integrationsfehler werden vor der Release-Freigabe behoben.
 - Direkte Pushes, Force-Pushes und Löschen von main sind gesperrt; keine regulären Ausnahmen.
 
 Das [aktive Ruleset](https://github.com/NeloBorcram/Jausi/settings/rules/30424170) entspricht der Vorlage. Zur Wiederherstellung importiert ein Repository-Admin die Vorlage unter **Settings → Rules → Rulesets → New ruleset → Import a ruleset**. Die Quelle des erforderlichen Checks ist GitHub Actions.
+
+### Schutz privilegierter Änderungen
+
+Die Vorlage [sensitive.json](../../.github/rulesets/sensitive.json) ergänzt den Entwicklungsregelsatz. Nach Merge von [CODEOWNERS](../../.github/CODEOWNERS) importiert Manuel sie als aktiven separaten Ruleset; der bestehende Ruleset bleibt unverändert. Betroffen sind Workflows, Betriebs- und Identitätsinfrastruktur sowie ihre Schutzkonfiguration. Code-Owner-Review gilt nur für diese Pfade; übrige Entwicklungsaufgaben bleiben unverändert.
+
+Nur Manuel darf im ergänzenden Ruleset per Pull Request umgehen, damit eigene PRs möglich bleiben. Das Quality gate und das Verbot direkter Pushes gelten weiterhin. Veraltete Reviews bei neuen Commits verfallen.
+
+Secrets für Staging, Produktion und Operations liegen ausschließlich in ihren Environments. Repository-Variablen sind für Mitwirkende änderbar. Produktion und Operations benötigen Manuels Environment-Freigabe ohne Admin-Bypass; Staging bleibt getrennt.
 
 Spätestens vor der ersten stabilen Version gemeinsame Review-Pflicht, aktuelle Basisrevision, Merge Queue und strengere Funktionsfreigaben mit dem Team prüfen. Eine Freigabe für Produktion bleibt von diesem Entwicklungsmodus getrennt.
 

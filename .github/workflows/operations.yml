@@ -22,16 +22,15 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     steps:
-      - name: Require owner, main and explicit activation
+      - name: Require owner and main
         env:
           ACTOR: ${{ github.actor }}
           TRIGGERING_ACTOR: ${{ github.triggering_actor }}
           OWNER: ${{ github.repository_owner }}
-          ENABLED: ${{ vars.JAUSI_OPERATIONS_ENABLED }}
           OPERATION: ${{ inputs.operation }}
         run: |
           set -euo pipefail
-          [[ "$GITHUB_REF" == refs/heads/main && "$ACTOR" == "$OWNER" && "$TRIGGERING_ACTOR" == "$OWNER" && "$ENABLED" == true ]] || { echo '::error::Operations is disabled or not requested by the owner on main'; exit 1; }
+          [[ "$GITHUB_REF" == refs/heads/main && "$ACTOR" == "$OWNER" && "$TRIGGERING_ACTOR" == "$OWNER" ]] || { echo '::error::Operations was not requested by the owner on main'; exit 1; }
           case "$OPERATION" in status|diagnostics|backup-staging|deploy-staging) ;; *) exit 1 ;; esac
   remote:
     needs: authorize
@@ -43,6 +42,13 @@ jobs:
     outputs:
       baseline: ${{ steps.operation.outputs.baseline }}
     steps:
+      # Environment secrets are only released after the owner approves this job.
+      - name: Require explicit owner-controlled activation
+        env:
+          ENABLED: ${{ secrets.NETCUP_OPERATIONS_ENABLED }}
+        run: |
+          set -euo pipefail
+          [[ "${ENABLED:-}" == true ]] || { echo '::error::Operations is disabled'; exit 1; }
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: ${{ github.sha }}
