@@ -9,9 +9,10 @@ import org.springframework.session.FindByIndexNameSessionRepository;
 import org.springframework.session.Session;
 
 /**
- * Dormant app-local revocation preparation. No endpoint, bean or Identity Provider action. A count
- * covers confirmed absent records in this snapshot, not concurrent or provider sessions. Activation
- * requires verification of concurrent requests and session recreation.
+ * App-local revocation behind an explicit protected-staging gate. A count covers confirmed absent
+ * records in this snapshot, not concurrent or provider sessions. Activation requires verification
+ * of concurrent requests and session recreation. The service never performs an Identity Provider
+ * action.
  */
 final class PersonalSessionRevocation {
     private static final int MAX_OTHER_SESSIONS = 100;

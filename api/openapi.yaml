@@ -462,9 +462,56 @@ paths:
                   truncated:
                     type: boolean
                     description: More eligible stored sessions exist than are returned.
+                  canRevokeOthers:
+                    type: boolean
+                    default: false
+                    description: Explicit capability for the separately guarded app-local revocation operation.
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '500':
           description: Session storage unavailable (code INTERNAL).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /account/sessions/revoke-others:
+    post:
+      tags: [Account]
+      summary: Revoke other stored Jausi application sessions of the current account
+      description: >-
+        Disabled by default and restricted to explicitly verified protected staging.
+        CSRF-protected; derives the account and retained session from the current request.
+        The body must be an empty object. Only confirmed deletions of other unexpired,
+        bound application sessions are counted, at most 100. This does not sign out the
+        identity provider, list devices or prevent a new login. No automatic retry is allowed.
+        A failed request may have revoked some sessions and must never be treated as success.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              maxProperties: 0
+            example: {}
+      responses:
+        '200':
+          description: Confirmed count of removed application sessions in the bounded snapshot.
+          headers:
+            Cache-Control:
+              schema: { type: string, enum: [no-store] }
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [revokedCount]
+                properties:
+                  revokedCount: { type: integer, minimum: 0, maximum: 100 }
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '503':
+          description: Revocation was not confirmed; effects may be partial (code INTERNAL).
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }

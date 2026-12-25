@@ -735,6 +735,11 @@ export interface paths {
               }[];
               /** @description More eligible stored sessions exist than are returned. */
               truncated: boolean;
+              /**
+               * @description Explicit capability for the separately guarded app-local revocation operation.
+               * @default false
+               */
+              canRevokeOthers: boolean;
             };
           };
         };
@@ -752,6 +757,65 @@ export interface paths {
     };
     put?: never;
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/account/sessions/revoke-others": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Revoke other stored Jausi application sessions of the current account
+     * @description Disabled by default and restricted to explicitly verified protected staging. CSRF-protected; derives the account and retained session from the current request. The body must be an empty object. Only confirmed deletions of other unexpired, bound application sessions are counted, at most 100. This does not sign out the identity provider, list devices or prevent a new login. No automatic retry is allowed. A failed request may have revoked some sessions and must never be treated as success.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          /** @example {} */
+          "application/json": Record<string, never>;
+        };
+      };
+      responses: {
+        /** @description Confirmed count of removed application sessions in the bounded snapshot. */
+        200: {
+          headers: {
+            "Cache-Control"?: "no-store";
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              revokedCount: number;
+            };
+          };
+        };
+        400: components["responses"]["Validation"];
+        401: components["responses"]["Unauthenticated"];
+        403: components["responses"]["Forbidden"];
+        /** @description Revocation was not confirmed; effects may be partial (code INTERNAL). */
+        503: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
     delete?: never;
     options?: never;
     head?: never;
