@@ -56,12 +56,16 @@ export function useSectionSave(
   const signedOut = ref(false);
   /** Owner of the page: another account signed in on this device since. */
   const otherAccount = ref(false);
-  const { email } = useSession();
+  const { email, accountId } = useSession();
   let owner: string | null = null;
+  let ownerId: string | null = null;
   const stopOwnerWatch = watch(
-    email,
-    (value) => {
-      if (value !== null) owner ??= value;
+    [email, accountId],
+    () => {
+      if (owner === null && email.value !== null) {
+        owner = email.value;
+        ownerId = accountId.value;
+      }
     },
     { immediate: true, flush: "sync" },
   );
@@ -105,8 +109,12 @@ export function useSectionSave(
           failure: isUnreachable(who) ? { kind: "offline" } : toFailure(who),
         };
       }
-      confirmAccount(who.data.email);
-      if (who.data.email !== owner) {
+      confirmAccount(who.data.email, who.data.avatar, who.data.accountId);
+      if (
+        ownerId !== null
+          ? who.data.accountId !== ownerId
+          : who.data.email !== owner
+      ) {
         saving.value = false;
         otherAccount.value = true;
         return { kind: "otherAccount" };

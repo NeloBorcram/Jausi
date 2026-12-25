@@ -192,6 +192,21 @@ describe("return to the tab while a session message shows", () => {
   };
   const settled = () => new Promise((resolve) => setTimeout(resolve));
 
+  it("keeps a reused-email account blocked on focus until the original stable ID returns", async () => {
+    confirmAccount(OWNER, null, "41");
+    const form = await expiredForm();
+    answer(
+      ok({ email: OWNER, accountId: "42" }),
+      ok({ email: OWNER, accountId: "41" }),
+    );
+    focus();
+    await settled();
+    expect(form.sessionProblem.value).toBe("otherAccount");
+    focus();
+    await settled();
+    expect(form.sessionProblem.value).toBeNull();
+  });
+
   it("removes the message once the same account is signed in again", async () => {
     const form = await expiredForm();
     answer(signedInAs(OWNER));
