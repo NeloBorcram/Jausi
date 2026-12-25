@@ -16,17 +16,24 @@ class RolePermissionsController {
     private final boolean adminConsoleEnabled;
     private final boolean adminUsersEnabled;
     private final boolean adminAuditEnabled;
+    private final boolean adminActionsEnabled;
 
     @Autowired
     RolePermissionsController(
             CurrentRoles current,
             @Value("${jausi.admin.console.enabled:false}") boolean adminConsoleEnabled,
             @Value("${jausi.admin.users.enabled:false}") boolean adminUsersEnabled,
-            @Value("${jausi.admin.audit.enabled:false}") boolean adminAuditEnabled) {
+            @Value("${jausi.admin.audit.enabled:false}") boolean adminAuditEnabled,
+            StagingAdminActionsConfiguration.Runtime actions) {
         this.current = current;
         this.adminConsoleEnabled = adminConsoleEnabled;
         this.adminUsersEnabled = adminUsersEnabled;
         this.adminAuditEnabled = adminAuditEnabled;
+        this.adminActionsEnabled = actions.enabled();
+    }
+
+    RolePermissionsController(CurrentRoles current, boolean console, boolean users, boolean audit) {
+        this(current, console, users, audit, StagingAdminActionsConfiguration.Runtime.disabled());
     }
 
     RolePermissionsController(CurrentRoles current, boolean adminConsoleEnabled) {
@@ -44,8 +51,13 @@ class RolePermissionsController {
                         && adminAuditEnabled
                         && (effectiveRoles.contains(AppRole.OWNER)
                                 || effectiveRoles.contains(AppRole.ADMIN));
-        return new Permissions(effectiveRoles.stream().sorted().toList(), adminConsole, adminUsers);
+        return new Permissions(
+                effectiveRoles.stream().sorted().toList(),
+                adminConsole,
+                adminUsers,
+                adminUsers && adminActionsEnabled);
     }
 
-    record Permissions(List<AppRole> roles, boolean adminConsole, boolean adminUsers) {}
+    record Permissions(
+            List<AppRole> roles, boolean adminConsole, boolean adminUsers, boolean adminActions) {}
 }

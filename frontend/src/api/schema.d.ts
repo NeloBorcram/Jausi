@@ -4,6 +4,75 @@
  */
 
 export interface paths {
+  "/admin/users/{targetId}/status": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Suspend or resume a different linked staging account
+     * @description Disabled by default and limited to explicitly approved protected staging. Requires fresh server-verified administrative roles. The server derives the actor and operation identifier. An uncertain result remains pending and must never be replayed automatically. No role, email or production mutations are supported by this endpoint.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          targetId: number;
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": {
+            enabled: boolean;
+          };
+        };
+      };
+      responses: {
+        /** @description Verified completion, confirmed absence of side effects, or an occupied operation slot */
+        200: {
+          headers: {
+            "Cache-Control"?: "no-store";
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["AdminAccountStatusOutcome"];
+          };
+        };
+        /** @description Uncertain outcome; do not retry */
+        202: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["AdminAccountStatusOutcome"];
+          };
+        };
+        400: components["responses"]["Validation"];
+        401: components["responses"]["Unauthenticated"];
+        403: components["responses"]["Forbidden"];
+        /** @description Administrative source unavailable before dispatch (code INTERNAL) */
+        503: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/admin/users": {
     parameters: {
       query?: never;
@@ -162,6 +231,8 @@ export interface paths {
               adminConsole?: boolean;
               /** @description Whether the separately enabled and audited account search is available to this session. Missing means false. */
               adminUsers?: boolean;
+              /** @description Whether separately approved protected-staging status controls are available. Missing means false. */
+              adminActions?: boolean;
             };
           };
         };
@@ -1469,6 +1540,10 @@ export interface components {
         visibility: "VISIBLE_LOCKED" | "VISIBLE_TOGGLEABLE";
         enabled: boolean;
       }[];
+    };
+    AdminAccountStatusOutcome: {
+      /** @enum {string} */
+      outcome: "COMPLETE" | "CONFIRMED_FAILURE" | "PENDING" | "BUSY";
     };
     AdminUser: {
       /** Format: int64 */

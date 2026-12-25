@@ -1,0 +1,125 @@
+package at.jausi.account;
+
+import java.net.URI;
+import java.util.List;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.core.env.Environment;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.json.JsonMapper;
+
+/** No activation by default. Configuration is trusted server input, never browser metadata. */
+@Configuration(proxyBeanMethods = false)
+class StagingAdminActionsConfiguration {
+    private static final URI ORIGIN = URI.create("http://staging-keycloak:8080");
+    private static final String ISSUER = "https://auth-staging.jausi.at/realms/jausi";
+    private static final List<String> REQUIRED =
+            List.of(
+                    "jausi.admin.actions.enabled",
+                    "jausi.admin.actions.approved",
+                    "jausi.admin.actions.retention-approved",
+                    "jausi.admin.actions.protected-staging",
+                    "jausi.admin.console.enabled",
+                    "jausi.admin.users.enabled",
+                    "jausi.admin.audit.enabled",
+                    "jausi.identity.enabled",
+                    "jausi.identity.live-session-source-enabled",
+                    "jausi.identity.live-role-source-enabled");
+
+    @Bean
+    Runtime stagingAdminActionsRuntime(
+            CurrentAccount current,
+            CurrentRoles roles,
+            AccountRepository accounts,
+            AdminActionLedgerRepository ledger,
+            IdentitySessionStatus status,
+            LiveRoleSource liveRoles,
+            Environment environment,
+            JsonMapper json) {
+        try {
+            if (REQUIRED.stream().anyMatch(key -> !"true".equals(environment.getProperty(key)))
+                    || !"true"
+                            .equals(
+                                    environment.getProperty(
+                                            "jausi.identity.strict-session-validation",
+                                            environment.getProperty(
+                                                    "JAUSI_IDENTITY_STRICT_SESSION_VALIDATION",
+                                                    "false")))
+                    || !"STAGING".equals(environment.getProperty("jausi.admin.actions.environment"))
+                    || !ISSUER.equals(
+                            environment.getProperty(
+                                    "spring.security.oauth2.client.provider.keycloak.issuer-uri"))
+                    || !"jausi"
+                            .equals(
+                                    environment.getProperty(
+                                            "spring.security.oauth2.client.registration.keycloak.client-id"))
+                    || !(liveRoles instanceof KeycloakLiveRoleSource)
+                    || !(status instanceof KeycloakIdentitySessionStatus
+                            || status instanceof RevocationAwareIdentitySessionStatus revocation
+                                    && revocation.hasAuthoritativeDelegate()))
+                return Runtime.disabled();
+
+            String uuid = environment.getProperty("jausi.identity.application-client-uuid", "");
+            String reader = environment.getProperty("jausi.identity.session-client-id", "");
+            String readSecret = environment.getProperty("jausi.identity.session-client-secret", "");
+            String supportSecret =
+                    environment.getProperty("jausi.admin.actions.support-client-secret", "");
+            String appSecret =
+                    environment.getProperty(
+                            "spring.security.oauth2.client.registration.keycloak.client-secret",
+                            "");
+            if (!uuid.matches("[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
+                    || !validSecret(appSecret)
+                    || !validSecret(readSecret)
+                    || !validSecret(supportSecret)
+                    || readSecret.equals(appSecret)
+                    || supportSecret.equals(appSecret)
+                    || supportSecret.equals(readSecret)) return Runtime.disabled();
+
+            var strictJson =
+                    json.rebuild()
+                            .enable(DeserializationFeature.FAIL_ON_READING_DUP_TREE_KEY)
+                            .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
+                            .build();
+            var transport =
+                    new PrivateKeycloakTransport(ORIGIN, "auth-staging.jausi.at", strictJson);
+            var readTokens = new StagingAdminReadTokenSource(reader, readSecret, transport);
+            var target =
+                    new StagingAdminTargetAuthority(accounts, ORIGIN, uuid, readTokens, transport);
+            var support =
+                    new KeycloakSupportClient(
+                            ORIGIN,
+                            new StagingAdminTokenSource(
+                                    StagingAdminTokenSource.Purpose.SUPPORT,
+                                    supportSecret,
+                                    strictJson),
+                            new StagingAdminWriteTransport(
+                                    StagingAdminTokenSource.Purpose.SUPPORT, uuid));
+            return new Runtime(new StagingAdminCommand(current, roles, ledger, target, support));
+        } catch (RuntimeException invalid) {
+            return Runtime.disabled();
+        }
+    }
+
+    static boolean validSecret(String value) {
+        return value != null
+                && !value.isBlank()
+                && value.length() <= 4096
+                && value.chars().noneMatch(Character::isISOControl);
+    }
+
+    record Runtime(StagingAdminCommand command) {
+        boolean enabled() {
+            return command != null;
+        }
+
+        static Runtime disabled() {
+            return new Runtime(null);
+        }
+
+        @Override
+        public String toString() {
+            return "StagingAdminActionsRuntime[redacted]";
+        }
+    }
+}
