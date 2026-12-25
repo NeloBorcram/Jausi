@@ -117,12 +117,16 @@ export function useRecipeForm(id?: number, draft?: RecipeDraft): RecipeForm {
   let expired: { owner: string | null } | null = null;
   /** The account the input belongs to; fixed once the server confirmed one. */
   let formOwner: string | null = null;
-  const { state, email } = useSession();
+  let formOwnerId: string | null = null;
+  const { state, email, accountId } = useSession();
   const stopOwnerWatch = watch(
-    [state, email],
+    [state, email, accountId],
     () => {
       if (state.value !== "signedIn" || email.value === null) return;
-      formOwner ??= email.value;
+      if (formOwner === null) {
+        formOwner = email.value;
+        formOwnerId = accountId.value;
+      }
     },
     { immediate: true, flush: "sync" },
   );
@@ -255,6 +259,16 @@ export function useRecipeForm(id?: number, draft?: RecipeDraft): RecipeForm {
    * written: another one may have signed in unnoticed. Returns false when the input must
    * not be saved.
    */
+  function belongsToOwner(
+    owner: string | null,
+    actual: { email: string; accountId?: string },
+  ): boolean {
+    // Once known, only the stable identifier can prove ownership. Missing proof fails closed.
+    return formOwnerId !== null
+      ? actual.accountId === formOwnerId
+      : owner === null || actual.email === owner;
+  }
+
   async function sameAccountAgain(owner: string | null): Promise<boolean> {
     // A 401 below marks the session as expired, so look before asking.
     const wasExpired = expired !== null;
@@ -276,9 +290,13 @@ export function useRecipeForm(id?: number, draft?: RecipeDraft): RecipeForm {
       }
       return false;
     }
-    confirmAccount(result.data.email);
+    confirmAccount(
+      result.data.email,
+      result.data.avatar,
+      result.data.accountId,
+    );
     // An unknown owner cannot be compared; the server still writes only into its session's account.
-    if (owner !== null && result.data.email !== owner) {
+    if (!belongsToOwner(owner, result.data)) {
       sessionProblem.value = "otherAccount";
       return false;
     }
@@ -336,8 +354,14 @@ export function useRecipeForm(id?: number, draft?: RecipeDraft): RecipeForm {
     const check = ++latestCheck;
     const result = await request("get", "/session");
     if (check !== latestCheck || saving.value || !result.ok) return;
-    confirmAccount(result.data.email);
-    sessionProblem.value = result.data.email === owner ? null : "otherAccount";
+    confirmAccount(
+      result.data.email,
+      result.data.avatar,
+      result.data.accountId,
+    );
+    sessionProblem.value = belongsToOwner(owner, result.data)
+      ? null
+      : "otherAccount";
   }
   function checkVisible(): void {
     if (document.visibilityState === "visible") void checkReturn();

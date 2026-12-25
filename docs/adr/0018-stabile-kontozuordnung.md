@@ -43,6 +43,8 @@ Registrierung, Anmeldung, Sitzungsprüfung und Avatarantwort liefern zusätzlich
 
 Neue Kopien und Tab-Metadaten verwenden getrennte `v2`-Schlüssel mit stabiler Konto-ID. Alte E-Mail-Kopien werden verworfen. Ein bestätigter ID-Wechsel leert die Kopie; dieselbe ID behält sie bei geänderter Adresse. Antworten einer früheren Sitzung werden beim Vorladen verworfen. Ohne bestätigte oder zuvor gespeicherte stabile ID bleibt Offline-Lesen gesperrt. Adresswechsel bleiben bis zur Altclient-Abnahme aus.
 
+Rezeptformulare und einzelne Abschnitte behalten die ursprünglich bestätigte Konto-ID. Ihre Sitzungsprüfung übergibt die vollständige Serveridentität, damit die Offline-Kopie bei eigenen Änderungen erhalten bleibt. Eine andere oder fehlende ID sperrt den Schreibversuch auch bei gleicher Adresse; erneuter Fokus hebt diese Sperre nicht ohne passende ID auf. Altserver ohne IDs behalten ihren bisherigen Formularablauf, erzeugen aber keine neue Offline-Kopie.
+
 ## Folgen
 
 - Zunächst den Sitzungsvertrag additiv erweitern und beide App-Versionen testen. Alte Cache-Einträge ohne stabile Besitzerkennung nicht übernehmen. Sie werden bei der nächsten erfolgreichen Online-Anmeldung neu geladen.
