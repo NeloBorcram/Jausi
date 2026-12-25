@@ -18,7 +18,7 @@ import AccountMenu from "./components/AccountMenu.vue";
 import BackButton from "./components/BackButton.vue";
 import LanguageButton from "./components/LanguageButton.vue";
 import { landingPageUrl } from "./landingPage";
-import ThemePreferences from "./theme/ThemePreferences.vue";
+import ThemeShortcut from "./theme/ThemeShortcut.vue";
 import StagingNotice from "./staging/StagingNotice.vue";
 
 const { t, locale } = useI18n();
@@ -182,6 +182,7 @@ onUnmounted(() => {
     <!-- Phones: the badge sits left of this group outside the flow, so it moves nothing. -->
     <div class="header-end">
       <OfflineBadge />
+      <ThemeShortcut v-if="showAccount" />
       <LanguageButton />
       <AccountMenu
         v-if="showAccount"
@@ -204,7 +205,6 @@ onUnmounted(() => {
   >
     <StagingNotice />
     <RouterView />
-    <ThemePreferences v-if="showAccount && route.name === 'account'" />
   </main>
   <footer
     v-if="!showAccount"
