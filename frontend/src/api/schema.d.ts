@@ -1579,6 +1579,8 @@ export interface components {
       password: string;
     };
     Account: {
+      /** @description Stable business account ID, encoded without JavaScript number rounding. Additive during N-1 rollout; never an authorization input. */
+      accountId?: string;
       /**
        * Format: email
        * @description normalized

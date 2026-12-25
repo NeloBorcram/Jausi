@@ -1001,6 +1001,10 @@ components:
       type: object
       required: [email, avatar]
       properties:
+        accountId:
+          type: string
+          pattern: '^[1-9][0-9]{0,18}$'
+          description: Stable business account ID, encoded without JavaScript number rounding. Additive during N-1 rollout; never an authorization input.
         email: { type: string, format: email, description: normalized }
         avatar: { $ref: '#/components/schemas/Avatar' }
     AccountPreferenceInput:

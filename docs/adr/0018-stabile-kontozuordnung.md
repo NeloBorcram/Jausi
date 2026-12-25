@@ -35,6 +35,10 @@ Vorschlag: Jausi verwendet weiterhin genau eine verknüpfte Identität aus dem e
 
 Die App erhält aus der authentifizierten Sitzung eine dauerhafte fachliche Konto-ID. Sie bindet neue Offline-Kopien an diese ID statt an die E-Mail. Die ID ist keine Berechtigung und wird serverseitig bestimmt. Sie ist niemals Eingabe für den Zugriff auf fachliche Daten.
 
+## Vorbereiteter Sitzungsvertrag
+
+Registrierung, Anmeldung, Sitzungsprüfung und Avatarantwort liefern zusätzlich `accountId` als Dezimalzeichenfolge. Alte Clients ignorieren das zusätzliche Feld; neue Clients behandeln fehlende IDs als unbekannt. Die ID stammt ausschließlich aus der bestätigten Sitzung. Sie gewährt keinen Zugriff und ist kein Anfrageparameter. Adresswechsel und Produktivaktivierung bleiben separat freizugeben.
+
 ## Folgen
 
 - Zunächst den Sitzungsvertrag additiv erweitern und beide App-Versionen testen. Alte Cache-Einträge ohne stabile Besitzerkennung nicht übernehmen. Sie werden bei der nächsten erfolgreichen Online-Anmeldung neu geladen.
