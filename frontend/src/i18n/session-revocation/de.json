@@ -1,0 +1,10 @@
+{
+  "start": "Andere Jausi-Sitzungen abmelden",
+  "confirmation": "Andere gespeicherte Jausi-Sitzungen abmelden?",
+  "explanation": "Diese Jausi-Sitzung bleibt bestehen. Die Anmeldung bei Google oder anderen Anbietern wird nicht beendet. Eine neue Anmeldung bleibt möglich.",
+  "confirm": "Andere Jausi-Sitzungen jetzt abmelden",
+  "cancel": "Abbrechen",
+  "submitting": "Andere Jausi-Sitzungen werden abgemeldet …",
+  "success": "Bestätigt entfernte Jausi-Sitzungen: {count}. Die Übersicht zeigt weiterhin den zuvor geladenen Stand; du kannst sie aktualisieren.",
+  "unavailable": "Die Abmeldung konnte nicht vollständig bestätigt werden. Einige Sitzungen könnten bereits entfernt sein. Prüfe die Übersicht, bevor du den Vorgang erneut bestätigst."
+}
