@@ -43,6 +43,23 @@ python3 scripts/readiness_evidence.py readiness-evidence.json release/release-ma
 
 Fehlende, negative, fremde oder mehr als 72 Stunden alte Nachweise ergeben BLOCKED. Belege aus der Zukunft oder einer anderen Revision werden ebenfalls abgelehnt. Vollständige Angaben ergeben nur READY_FOR_HUMAN_REVIEW. Das Werkzeug prüft die Angaben und Belegadressen; es bewertet deren Inhalt nicht automatisch. Ein grüner Review ersetzt weder menschliche Abnahme noch den bestehenden [Promotionsschutz](staging-release.md).
 
+## Implementierungsfolge
+
+Die PRs bilden einen abhängigen Stack. Vor dem jeweils nächsten Squash-Merge dessen Basis auf main aktualisieren und die neue CI abwarten.
+
+| Reihenfolge | Änderung |
+| --- | --- |
+| [#519](https://github.com/NeloBorcram/Jausi/pull/519) | Additive stabile Konto-ID im Sitzungsvertrag |
+| [#520](https://github.com/NeloBorcram/Jausi/pull/520) | Versionierte Offline-Kopie nach Konto-ID |
+| [#521](https://github.com/NeloBorcram/Jausi/pull/521) | Explizite Produktionsgrenzen für private Kontrollen |
+| [#522](https://github.com/NeloBorcram/Jausi/pull/522) | Persistente verknüpfte Kontolöschung |
+| [#523](https://github.com/NeloBorcram/Jausi/pull/523) | Neuanmeldung und Löschbestätigung in der Oberfläche |
+| [#524](https://github.com/NeloBorcram/Jausi/pull/524) | Rollenänderungen und auditiertes Lösch-Recovery |
+| [#525](https://github.com/NeloBorcram/Jausi/pull/525) | Identity-Artefakt und Readiness-Belege |
+| [#526](https://github.com/NeloBorcram/Jausi/pull/526) | E-Mail-Reservierung nach verknüpfter Löschung |
+
+Die PR-Prüfungen ersetzen keinen manuellen main-Release mit vollständigen Browser- und N−1-Tests. Der nächste Staging-Stand muss nach Merge alle Änderungen gemeinsam prüfen. Neue Löschmigrationen benötigen weiterhin die bestehende einmalige Produktions-Schemafreigabe.
+
 ## Aktivierung bleibt getrennt
 
 - Neue Kontrollpfade starten deaktiviert. Produktion benötigt zusätzlich die exakte Produktionsgrenze und separate Produktionsfreigaben.

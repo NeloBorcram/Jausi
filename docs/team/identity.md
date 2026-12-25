@@ -87,10 +87,10 @@ Admin-Tunnel schließen: `sudo python3 infra/identity/update-broker-proxy.py sta
 
 ## Grenzen des aktuellen Entwurfs
 
-- E-Mail-Registrierung, Verifikation und Passwortreset wurden in Staging manuell geprüft. Verknüpfung, E-Mail-Änderung und Google-Callback bleiben zu prüfen.
+- E-Mail-Registrierung, Verifikation und Passwortreset wurden in Staging manuell geprüft. Jeder neue Release benötigt die [vollständige Abnahme](production-readiness.md).
 - Kontoübernahme nach ausdrücklicher Auswahl und Legacy-Login. In den Kontoeinstellungen zeigt Jausi die zentrale Verknüpfung oder einen gescheiterten Übernahmestart an. Eine neue verifizierte Adresse benötigt frischen Passwortnachweis ([ADR-0012](../adr/0012-legacy-email-reservierung.md)). Verknüpfung entfernt den lokalen Hash und sperrt alte Sitzungen. Rückmigration erfordert einen Wiederherstellungsplan.
 - Lokaler Logout beendet die Jausi-Sitzung. Der private Backchannel-Endpunkt kann verknüpfte Sitzungen mit gültig signierten Logout-Tokens widerrufen. Freigabe und zentraler Logout aller Sitzungen stehen noch aus; siehe [ADR-0016](../adr/0016-live-sitzungspruefung.md).
 - Live-Sitzungsprüfung ([ADR-0016](../adr/0016-live-sitzungspruefung.md)) bis Staging-Abnahme aus. Strikter Modus ohne Live-Quelle verhindert App-Start. Unbestätigte Sitzungen: 401.
-- Adressänderungen verknüpfter Konten bleiben gesperrt. Adressersetzung erfordert Offline-Datenisolation. Vor Produktion muss ADR-0012 freigegeben sein: Das Schema reserviert Altadressen auch bei deaktivierter zentraler Anmeldung. Fehlende Kontolöschung blockiert den Cutover.
+- Adressänderungen verknüpfter Konten bleiben gesperrt. Adressersetzung benötigt weiter die Altclient-Abnahme. Vor Produktion muss ADR-0012 freigegeben sein: Das Schema reserviert Altadressen auch bei deaktivierter zentraler Anmeldung. Kontolöschung benötigt Live-Abnahme.
 - Für weitere Studienprojekte denselben Dienst mit eigenem Client (exakte Redirects), eigener App-Datenbank und bei abweichenden Vertrauensgrenzen eigenem Realm verwenden. Kein gemeinsam genutztes Client-Secret.
 - Vor der Freigabe Ressourcen messen, Sicherheitsupdates der gepinnten Images prüfen und beide Datenbanken unabhängig sichern und wiederherstellen.
