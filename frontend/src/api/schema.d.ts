@@ -403,6 +403,7 @@ export interface paths {
               enabled: boolean;
               canMigrate: boolean;
               linked: boolean;
+              canConfirm?: boolean;
             };
           };
         };
@@ -529,6 +530,124 @@ export interface paths {
           content?: never;
         };
         400: components["responses"]["Validation"];
+        401: components["responses"]["Unauthenticated"];
+        403: components["responses"]["Forbidden"];
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/account/deletion": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Discover linked-account deletion capability */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Current session capability; disabled by default. */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              enabled: boolean;
+              linked: boolean;
+              canConfirm: boolean;
+            };
+          };
+        };
+        401: components["responses"]["Unauthenticated"];
+      };
+    };
+    put?: never;
+    /**
+     * Delete the freshly reauthenticated linked account
+     * @description Requires an explicit one-use deletion intent, fresh matching OIDC identity and confirmed=true. Account identity comes only from the session. Pending means the account remains blocked for operator recovery.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": {
+            /** @constant */
+            confirmed: true;
+          };
+        };
+      };
+      responses: {
+        /** @description Confirmed completion or pending recovery; local session ends in either case. */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              /** @enum {string} */
+              status: "COMPLETE" | "PENDING";
+            };
+          };
+        };
+        400: components["responses"]["Validation"];
+        401: components["responses"]["Unauthenticated"];
+        403: components["responses"]["Forbidden"];
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/account/deletion/reauthenticate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Begin fresh OIDC authentication for an explicit deletion request */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Fixed application-owned authorization URL; expires in five minutes. */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              /** @constant */
+              authorizationUrl: "/oauth2/authorization/keycloak";
+            };
+          };
+        };
         401: components["responses"]["Unauthenticated"];
         403: components["responses"]["Forbidden"];
       };

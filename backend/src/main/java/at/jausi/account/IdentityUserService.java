@@ -29,6 +29,7 @@ public class IdentityUserService implements OAuth2UserService<OidcUserRequest, O
     public OidcUser loadUser(OidcUserRequest userRequest) {
         IdentityMigration migration = consumeMigration();
         OidcUser user = delegate.loadUser(userRequest);
+        AccountDeletionReauthentication.validateCallback(request.getSession(false), user);
         try {
             Account account =
                     accounts.resolve(
