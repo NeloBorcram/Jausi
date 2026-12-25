@@ -1,0 +1,22 @@
+{
+  "title": "Offene Aufträge",
+  "hint": "Lesen schließt keinen Auftrag ab. Unklare Verwaltungsänderungen brauchen einen privaten Abgleich. Löschwiederholungen verwenden nur die gespeicherte Identität.",
+  "refresh": "Aktuellen Zustand lesen",
+  "loading": "Wird gelesen…",
+  "saving": "Ausgewählte Löschung wird erneut geprüft…",
+  "unavailable": "Keine verlässliche Momentaufnahme verfügbar.",
+  "empty": "Keine offenen Aufträge.",
+  "administrative": "Offen: {action}, Konto {target}, Auftrag {id}.",
+  "deletion": "Offene Löschung für Konto {target}, Auftrag {id}.",
+  "confirmation": "Ich habe den offenen Auftrag geprüft und möchte die Löschung einmal ausdrücklich wiederholen.",
+  "retry": "Diese Löschung einmal wiederholen",
+  "history": "Letzte Löschereignisse",
+  "complete": "Löschung bestätigt abgeschlossen. Vor weiteren Aktionen den aktuellen Zustand lesen.",
+  "pending": "Löschung bleibt offen. Vor einem weiteren Versuch den privaten Identitätsdienst prüfen.",
+  "phases": {
+    "REQUESTED": "Angefordert",
+    "RETRY": "Operator-Wiederholung",
+    "COMPLETE": "Abgeschlossen"
+  },
+  "event": "{time} · {phase} · {operation}"
+}

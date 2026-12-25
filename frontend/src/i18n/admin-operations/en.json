@@ -1,0 +1,22 @@
+{
+  "title": "Pending operations",
+  "hint": "Reading does not complete an operation. Uncertain administrative changes need private reconciliation. Deletion retries use the stored identity only.",
+  "refresh": "Read current state",
+  "loading": "Reading…",
+  "saving": "Retrying the selected deletion…",
+  "unavailable": "No reliable snapshot is available.",
+  "empty": "No pending operations.",
+  "administrative": "Pending {action}, account {target}, operation {id}.",
+  "deletion": "Pending deletion for account {target}, operation {id}.",
+  "confirmation": "I have checked the pending operation and want one explicit deletion retry.",
+  "retry": "Retry this deletion once",
+  "history": "Recent deletion events",
+  "complete": "Deletion confirmed complete. Read the current state before further action.",
+  "pending": "Deletion remains pending. Inspect the private identity provider before any further attempt.",
+  "phases": {
+    "REQUESTED": "Requested",
+    "RETRY": "Operator retry",
+    "COMPLETE": "Complete"
+  },
+  "event": "{time} · {phase} · {operation}"
+}

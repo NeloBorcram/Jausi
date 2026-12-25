@@ -10,6 +10,30 @@ import {
 const fetchMock = vi.fn<typeof fetch>();
 const controls = [
   {
+    method: "get",
+    path: "/admin/operations",
+    options: {},
+    url: "/api/admin/operations",
+  },
+  {
+    method: "post",
+    path: "/admin/operations/deletions/{operationId}/retry",
+    options: {
+      params: { operationId: "00000000-0000-4000-8000-000000000001" },
+      body: { confirmed: true },
+    },
+    url: "/api/admin/operations/deletions/00000000-0000-4000-8000-000000000001/retry",
+  },
+  {
+    method: "post",
+    path: "/admin/users/{targetId}/roles",
+    options: {
+      params: { targetId: 43 },
+      body: { role: "ADMIN", granted: true },
+    },
+    url: "/api/admin/users/43/roles",
+  },
+  {
     method: "post",
     path: "/account/deletion",
     options: { body: { confirmed: true } },

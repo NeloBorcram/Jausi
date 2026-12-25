@@ -112,6 +112,47 @@ class StagingAdminActionsConfigurationTest {
                 .isFalse();
     }
 
+    @Test
+    void roleCredentialAndAllIndependentApprovalsAreRequiredWithoutNetwork() {
+        var env =
+                approved()
+                        .withProperty("jausi.admin.roles.enabled", "true")
+                        .withProperty("jausi.admin.roles.approved", "true")
+                        .withProperty("jausi.admin.roles.retention-approved", "true")
+                        .withProperty("jausi.admin.roles.client-secret", "synthetic-role-writer");
+        assertThat(runtime(env).rolesEnabled()).isTrue();
+        when(roles.roles()).thenReturn(Set.of(AppRole.USER, AppRole.OWNER));
+        assertThat(
+                        new RolePermissionsController(roles, true, true, true, runtime(env))
+                                .permissions()
+                                .adminRoles())
+                .isTrue();
+        when(roles.roles()).thenReturn(Set.of(AppRole.USER, AppRole.ADMIN));
+        assertThat(
+                        new RolePermissionsController(roles, true, true, true, runtime(env))
+                                .permissions()
+                                .adminRoles())
+                .isFalse();
+        for (String gate :
+                new String[] {
+                    "jausi.admin.roles.enabled",
+                    "jausi.admin.roles.approved",
+                    "jausi.admin.roles.retention-approved"
+                }) {
+            env.withProperty(gate, "false");
+            assertThat(runtime(env).rolesEnabled()).isFalse();
+            assertThat(runtime(env).enabled()).isTrue();
+            env.withProperty(gate, "true");
+        }
+        for (String secret :
+                new String[] {"synthetic-app", "synthetic-read", "synthetic-support", ""})
+            assertThat(
+                            runtime(env.withProperty("jausi.admin.roles.client-secret", secret))
+                                    .rolesEnabled())
+                    .isFalse();
+        verifyNoInteractions(current, accounts, ledger, client);
+    }
+
     private StagingAdminActionsConfiguration.Runtime runtime(MockEnvironment environment) {
         return new StagingAdminActionsConfiguration()
                 .stagingAdminActionsRuntime(

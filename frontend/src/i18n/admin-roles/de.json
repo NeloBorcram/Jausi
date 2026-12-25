@@ -1,0 +1,14 @@
+{
+  "title": "Client-Rollen",
+  "hint": "Änderungen verlangen eine frische Owner-Prüfung. Neue Rollen erfordern erneute Anmeldung. Eigene Rollen sind hier nicht änderbar.",
+  "grant": "{role} vergeben",
+  "revoke": "{role} entziehen",
+  "confirmation": "Die ausgewählte Rollenänderung für dieses Konto anwenden?",
+  "confirm": "Rollenänderung anwenden",
+  "cancel": "Abbrechen",
+  "saving": "Wird angewendet…",
+  "complete": "Rollenänderung bestätigt. Vor einer weiteren Änderung die Suche aktualisieren.",
+  "pending": "Ergebnis unklar. Vor weiteren Aktionen offene Aufträge prüfen.",
+  "busy": "Ein anderer Auftrag ist noch offen.",
+  "failed": "Keine Änderung durchgeführt."
+}

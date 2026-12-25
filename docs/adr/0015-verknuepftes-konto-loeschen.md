@@ -50,7 +50,7 @@ Die additive Löschschnittstelle verlangt einen einmaligen Sitzungsauftrag und e
 
 Ein bestätigter Auftrag wird vor dem IdP-Aufruf dauerhaft gespeichert und sperrt App-Sitzungen. Erst bestätigte Abwesenheit erlaubt die lokale Löschung. Unklare Ausgänge bleiben PENDING. Ein Datenbank-Guard verhindert Wiederanlage durch alte Callbacks; gemeinsame Sperren koordinieren Verwaltungsaufträge. Pseudonyme Guard- und Ereignisdaten bleiben ohne automatische Bereinigung bis zur Aufbewahrungsentscheidung erhalten.
 
-`jausi.identity.deletion.enabled`, `approved` und `retention-approved` bleiben aus. Produktion benötigt zusätzlich `production-approved` und die bestätigte Produktionsgrenze. Privater Wiederanlauf prüft den gespeicherten Auftrag erneut; keine automatische Wiederholung oder Freigabe. Diese Vorbereitung ersetzt keine Freigabe und keine Staging-Abnahme.
+`jausi.identity.deletion.enabled`, `approved` und `retention-approved` bleiben aus. Produktion benötigt zusätzlich `production-approved` und die bestätigte Produktionsgrenze. Der zusätzliche Gate `jausi.identity.deletion.recovery-approved` erlaubt OWNER mit frischer MFA die ausdrückliche Wiederholung genau einer gespeicherten Auftrags-UUID. Ein RETRY-Ereignis wird vorher dauerhaft gespeichert. Die Diagnose zeigt offene Aufträge und begrenzte Ereignisse; keine Subjects oder Zugangsdaten. Keine automatische Wiederholung oder Freigabe. Diese Vorbereitung ersetzt keine Freigabe und keine Staging-Abnahme.
 
 ## Bestätigung
 

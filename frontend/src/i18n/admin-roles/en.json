@@ -1,0 +1,14 @@
+{
+  "title": "Client roles",
+  "hint": "Changes require fresh OWNER verification. New roles require a new sign-in. Own roles cannot be changed here.",
+  "grant": "Grant {role}",
+  "revoke": "Revoke {role}",
+  "confirmation": "Apply the selected role change to this account?",
+  "confirm": "Apply role change",
+  "cancel": "Cancel",
+  "saving": "Applying…",
+  "complete": "Role change verified. Refresh the directory before another change.",
+  "pending": "Result unknown. Inspect pending operations before any further action.",
+  "busy": "Another operation is pending.",
+  "failed": "No change was applied."
+}

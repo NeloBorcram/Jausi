@@ -19,6 +19,127 @@ tags:
   - name: Recipes
 
 paths:
+  /admin/users/{targetId}/roles:
+    post:
+      summary: Grant or revoke a Jausi client role on a different linked account
+      description: Requires separate activation, fresh live OWNER and local MFA. Self changes and USER changes are forbidden. Unknown results must not be replayed.
+      parameters:
+        - name: targetId
+          in: path
+          required: true
+          schema: { type: integer, format: int64, minimum: 1 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [role, granted]
+              properties:
+                role: { type: string, enum: [OWNER, ADMIN, MODERATOR, DEV] }
+                granted: { type: boolean }
+      responses:
+        '200':
+          description: Confirmed result or busy slot
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminAccountStatusOutcome' }
+        '202':
+          description: Pending; no automatic retry
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminAccountStatusOutcome' }
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '503':
+          description: Administrative source unavailable
+  /admin/operations:
+    get:
+      summary: Read bounded pending operations and deletion audit events
+      description: Separately enabled, audited OWNER-only diagnostic. No subjects or binding digests. Reading never retries or resolves an operation.
+      responses:
+        '200':
+          description: No-store diagnostic snapshot
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [administrative, deletions, deletionEvents, canRetryDeletion]
+                properties:
+                  administrative:
+                    type: array
+                    maxItems: 1
+                    items:
+                      type: object
+                      required: [operationId, actorId, targetId, action, occurredAt]
+                      properties:
+                        operationId: { type: string, format: uuid }
+                        actorId: { type: integer, format: int64 }
+                        targetId: { type: integer, format: int64 }
+                        action: { type: string }
+                        role: { type: [string, 'null'] }
+                        occurredAt: { type: string, format: date-time }
+                  deletions:
+                    type: array
+                    maxItems: 1
+                    items:
+                      type: object
+                      required: [operationId, targetId, requestedAt]
+                      properties:
+                        operationId: { type: string, format: uuid }
+                        targetId: { type: integer, format: int64 }
+                        requestedAt: { type: string, format: date-time }
+                  deletionEvents:
+                    type: array
+                    maxItems: 100
+                    items:
+                      type: object
+                      required: [operationId, actorId, phase, occurredAt]
+                      properties:
+                        operationId: { type: string, format: uuid }
+                        actorId: { type: integer, format: int64 }
+                        phase: { type: string, enum: [REQUESTED, RETRY, COMPLETE] }
+                        occurredAt: { type: string, format: date-time }
+                  canRetryDeletion: { type: boolean }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '503':
+          description: Required source or audit unavailable; no partial snapshot
+  /admin/operations/deletions/{operationId}/retry:
+    post:
+      summary: Explicitly retry the exact frozen pending deletion
+      description: OWNER-only with fresh live roles and MFA, separate recovery approval, explicit confirmation and durable retry event. No caller-supplied identity. Never retries automatically.
+      parameters:
+        - name: operationId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [confirmed]
+              properties:
+                confirmed: { type: boolean, const: true }
+      responses:
+        '200':
+          description: Confirmed completion
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminAccountStatusOutcome' }
+        '202':
+          description: Still pending; inspect before a further explicit attempt
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminAccountStatusOutcome' }
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
   /admin/users/{targetId}/status:
     post:
       summary: Suspend or resume a different linked account
@@ -26,7 +147,7 @@ paths:
         Disabled by default. Requires an approved deployment; production needs a separate production approval.
         Requires fresh server-verified administrative roles. The server derives the actor and
         operation identifier. An uncertain result remains pending and must never be replayed automatically.
-        No role, email or production mutations are supported by this endpoint.
+        Role and email mutations are not supported by this endpoint.
       parameters:
         - name: targetId
           in: path
@@ -180,6 +301,12 @@ paths:
                   adminUsers:
                     type: boolean
                     description: Whether the separately enabled and audited account search is available to this session. Missing means false.
+                  adminRoles:
+                    type: boolean
+                    description: Whether separately approved role controls are available to the effective OWNER.
+                  adminOperations:
+                    type: boolean
+                    description: Whether the separately enabled operation diagnostic is available to the effective OWNER.
                   adminActions:
                     type: boolean
                     description: Whether separately approved deployment status controls are available. Missing means false.

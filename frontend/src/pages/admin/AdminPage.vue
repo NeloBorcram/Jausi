@@ -15,6 +15,8 @@ import { isOffline, request } from "../../api/client";
 import { formatDateTime } from "../../i18n";
 import AppIcon from "../../components/AppIcon.vue";
 import AdminUserStatusPanel from "./AdminUserStatusPanel.vue";
+import AdminUserRolePanel from "./AdminUserRolePanel.vue";
+import AdminOperationsPanel from "./AdminOperationsPanel.vue";
 
 const { t, locale } = useI18n();
 const { allowed, permissions } = useAdminAccess();
@@ -129,6 +131,7 @@ function eventTime(value: string): string {
         {{ t("nav.backAccountLabel") }}
       </RouterLink>
     </header>
+    <AdminOperationsPanel />
     <section
       v-if="ownRoles.length"
       class="admin-access-summary"
@@ -342,6 +345,10 @@ function eventTime(value: string): string {
                   }}
                 </dd>
               </dl>
+              <AdminUserRolePanel
+                v-if="selectedAccountId === user.accountId"
+                :target="user"
+              />
               <AdminUserStatusPanel
                 v-if="selectedAccountId === user.accountId"
                 :target="user"
