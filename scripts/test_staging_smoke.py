@@ -100,5 +100,18 @@ class StagingSmokeTest(unittest.TestCase):
                             if host == AUTH_HOST and path.endswith("openid-configuration")))
         self.assertNotIn("secret-test-only", repr(checks))
 
+    def test_receipt_is_revision_bound_and_never_claims_authenticated_flows(self):
+        from staging_smoke import receipt
+        checks=run_checks(self.fetch, ("fake-user", "secret-test-only"))
+        report=receipt(checks,"a"*40,True)
+        self.assertTrue(report["passed"])
+        self.assertEqual("a"*40,report["revision"])
+        self.assertIn("protected_app_authorization",report["coverage"])
+        self.assertFalse(report["account_flows_executed"])
+        self.assertNotIn("secret-test-only",repr(report))
+        public=receipt(run_checks(self.fetch),"a"*40,False)
+        self.assertNotIn("protected_app_authorization",public["coverage"])
+        with self.assertRaises(ValueError):receipt(checks,"invalid",True)
+
 if __name__ == "__main__":
     unittest.main()

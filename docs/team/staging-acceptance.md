@@ -1,13 +1,13 @@
 # Staging-Abnahme und Diagnose
 
-Der Betriebscheck ergänzt die [Identity-Abnahme](identity.md#abnahme-vor-produktivbetrieb). Er prüft nur feste Staging-Adressen per HTTPS. Er ändert keine fachlichen Daten, erstellt keine Konten und führt keine Veröffentlichung durch.
+Der Betriebscheck ergänzt [Identity-Abnahme](identity.md#abnahme-vor-produktivbetrieb) und [Produktionsbereitschaft](production-readiness.md). Er prüft nur feste Staging-Adressen per HTTPS. Er ändert keine fachlichen Daten, erstellt keine Konten und führt keine Veröffentlichung durch.
 
 ## GitHub Actions
 
 1. Nach manuell beauftragter Staging-Auslieferung läuft der öffentliche Betriebscheck im selben serialisierten Release-Lauf. Die Production-Promotion benötigt dessen Erfolg. Für eine erneute Prüfung **Staging - Acceptance smoke** starten: Branch `main`, Option `with_basic` zunächst aus.
 2. In der Zusammenfassung müssen App-Health und OIDC-Issuer erfolgreich sein. Der Proxy muss Browser- und API-Routen ohne HTTP Basic mit 401 ablehnen; Admin und Master-Realm mit 404. Die Browserprüfung umfasst auch Google-Broker-Routen, Abmeldung und Login-Aktionen.
 3. Optional für die zweite Schutzschicht: GitHub-Environment `netcup-staging-smoke` anlegen und ausschließlich `main` zulassen. Darin die Secrets `STAGING_SMOKE_HTTP_USER` und `STAGING_SMOKE_HTTP_PASSWORD` aus dem Staging-Passwortmanager hinterlegen. Keine Produktions-, App- oder Keycloak-Zugangsdaten verwenden.
-4. Mit `with_basic` erneut starten. Die Anmeldeseite muss erreichbar sein. Die geschützten API-Routen für Sitzung, Berechtigungen und Audit müssen ohne App-Sitzung den Fehlercode `UNAUTHENTICATED` liefern.
+4. Mit `with_basic` und verifizierter Staging-Revision erneut starten. Die Anmeldeseite muss erreichbar sein. Die geschützten API-Routen für Sitzung, Berechtigungen und Audit müssen ohne App-Sitzung den Fehlercode `UNAUTHENTICATED` liefern.
 
 Fehlerhafte TLS-Zertifikate, unerwartete Antworten, Weiterleitungen und Netzfehler schlagen fehl. Es werden nur Status und Prüfergebnis protokolliert. Der automatische Repository-Test verwendet simulierte Antworten und benötigt weder Netzwerk noch Secrets.
 
