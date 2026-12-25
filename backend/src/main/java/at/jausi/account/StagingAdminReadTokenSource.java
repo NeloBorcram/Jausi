@@ -28,6 +28,7 @@ final class StagingAdminReadTokenSource implements Supplier<String> {
         endpoint = deployment.origin().resolve("/realms/jausi/protocol/openid-connect/token");
         if (client == null
                 || !client.matches("[A-Za-z0-9_-]{1,255}")
+                || client.equals("jausi-account-deletion")
                 || client.equals("jausi")
                 || client.startsWith("jausi-admin-")
                 || !StagingAdminActionsConfiguration.validSecret(secret)) {

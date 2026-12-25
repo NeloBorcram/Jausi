@@ -138,6 +138,7 @@ final class StagingAdminWriteTransport
         }
         String path = endpoint.getRawPath();
         return switch (purpose) {
+            case DELETION -> false;
             case SUPPORT ->
                     ("PUT".equals(method)
                                     && SUPPORT_USER.matcher(path).matches()

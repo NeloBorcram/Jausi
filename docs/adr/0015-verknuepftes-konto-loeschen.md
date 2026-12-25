@@ -44,6 +44,14 @@ Erst nach bestätigter Abwesenheit werden die Fachdaten in einer Transaktion gel
 - Relevante Offline-Daten, E-Mail-Reservierungen, Audit und Sicherungen berücksichtigen. Pseudonyme Kennungen benötigen ebenfalls eine Aufbewahrungsregel.
 - Die Teamfreigabe umfasst Datenminimierung, Fehlerüberwachung und Wiederanlauf. Das bestehende Passwort-API bleibt vorerst unverändert.
 
+## Vorbereitete Laufzeit
+
+Die additive Löschschnittstelle verlangt einen einmaligen Sitzungsauftrag und eine neue, passende OIDC-Anmeldung. Derselbe bereits frische Token genügt nicht. Rollen außerhalb USER sperren den Selbstlöschpfad. Separate Lösch- und Lesedienstclients bleiben nötig; keine pauschalen Admin-Zugangsdaten.
+
+Ein bestätigter Auftrag wird vor dem IdP-Aufruf dauerhaft gespeichert und sperrt App-Sitzungen. Erst bestätigte Abwesenheit erlaubt die lokale Löschung. Unklare Ausgänge bleiben PENDING. Ein Datenbank-Guard verhindert Wiederanlage durch alte Callbacks; gemeinsame Sperren koordinieren Verwaltungsaufträge. Pseudonyme Guard- und Ereignisdaten bleiben ohne automatische Bereinigung bis zur Aufbewahrungsentscheidung erhalten.
+
+`jausi.identity.deletion.enabled`, `approved` und `retention-approved` bleiben aus. Produktion benötigt zusätzlich `production-approved` und die bestätigte Produktionsgrenze. Privater Wiederanlauf prüft den gespeicherten Auftrag erneut; keine automatische Wiederholung oder Freigabe. Diese Vorbereitung ersetzt keine Freigabe und keine Staging-Abnahme.
+
 ## Bestätigung
 
 Geplant: frische Authentifizierung, fremde ID, Doppelklick, Timeout, Absturz zwischen Schritten, verlorene IdP-Antwort, Datenbankfehler, alte Sitzungen und Callbacks. Beide Datenbanken und den Wiederanlauf in Staging prüfen; keine echten Nutzerdaten für den Test.

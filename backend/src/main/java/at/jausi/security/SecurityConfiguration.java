@@ -64,7 +64,10 @@ class SecurityConfiguration {
                             clients.getObject(), "/oauth2/authorization");
             resolver.setAuthorizationRequestCustomizer(builder -> {
                 OAuth2AuthorizationRequestCustomizers.withPkce().accept(builder);
-                builder.additionalParameters(parameters -> parameters.put("prompt", "login"));
+                builder.additionalParameters(parameters -> {
+                    parameters.put("prompt", "login");
+                    parameters.put("max_age", 0);
+                });
             });
             http.oauth2Login(login ->
                     login.loginPage("/login")
@@ -72,7 +75,10 @@ class SecurityConfiguration {
                                     endpoint -> endpoint.authorizationRequestResolver(resolver))
                             .userInfoEndpoint(
                                     endpoint -> endpoint.oidcUserService(identityUsers.getObject()))
-                            .defaultSuccessUrl("/", true)
+                            .successHandler((request, response, authentication) ->
+                                    response.sendRedirect(
+                                            at.jausi.account.AccountDeletionReauthentication
+                                                    .successPath(request.getSession(false))))
                             .failureHandler((request, response, exception) -> {
                                 if (request.getSession(false) != null)
                                     request.getSession(false).invalidate();

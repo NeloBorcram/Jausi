@@ -15,6 +15,7 @@ import org.springframework.stereotype.Component;
  */
 @Component
 public class CurrentAccount {
+    private final LinkedDeletionStore deletions;
     private final AccountRepository accounts;
     private final IdentitySessionStatus sessionStatus;
     private final AdminActionLedgerRepository adminActions;
@@ -30,10 +31,19 @@ public class CurrentAccount {
     CurrentAccount(
             AccountRepository accounts,
             IdentitySessionStatus sessionStatus,
-            AdminActionLedgerRepository adminActions) {
+            AdminActionLedgerRepository adminActions,
+            LinkedDeletionStore deletions) {
+        this.deletions = deletions;
         this.accounts = accounts;
         this.sessionStatus = sessionStatus;
         this.adminActions = adminActions;
+    }
+
+    CurrentAccount(
+            AccountRepository accounts,
+            IdentitySessionStatus sessionStatus,
+            AdminActionLedgerRepository adminActions) {
+        this(accounts, sessionStatus, adminActions, null);
     }
 
     CurrentAccount(AccountRepository accounts) {
@@ -69,6 +79,8 @@ public class CurrentAccount {
                             .orElseThrow(() ->
                                     new AuthenticationCredentialsNotFoundException(
                                             "Invalid identity session"));
+            if (deletions != null && deletions.isPending(linked.getId()))
+                throw new AuthenticationCredentialsNotFoundException("Account deletion pending");
             if (strictSessionValidation
                     && (!activeIdentitySession(user) || !noPendingAccessChange(linked.getId()))) {
                 throw new AuthenticationCredentialsNotFoundException("Invalid identity session");

@@ -8,10 +8,17 @@ import org.springframework.transaction.annotation.Transactional;
 /** Links identities using stable issuer/subject; email is never a proof of legacy ownership. */
 @Service
 class IdentityAccountService {
+    private final LinkedDeletionStore deletions;
     private final AccountRepository accounts;
 
-    IdentityAccountService(AccountRepository accounts) {
+    @org.springframework.beans.factory.annotation.Autowired
+    IdentityAccountService(AccountRepository accounts, LinkedDeletionStore deletions) {
         this.accounts = accounts;
+        this.deletions = deletions;
+    }
+
+    IdentityAccountService(AccountRepository accounts) {
+        this(accounts, null);
     }
 
     @Transactional
@@ -43,6 +50,7 @@ class IdentityAccountService {
                 || subject.length() > 255) {
             throw denied();
         }
+        if (deletions != null && deletions.isRetired(issuer, subject)) throw denied();
         Account linked = accounts.findByOidcIssuerAndOidcSubject(issuer, subject).orElse(null);
         if (linked != null) {
             // Do not change the business email until offline cache identity is also migrated.

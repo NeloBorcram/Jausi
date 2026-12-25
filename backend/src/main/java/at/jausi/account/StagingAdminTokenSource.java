@@ -25,7 +25,8 @@ final class StagingAdminTokenSource implements Supplier<String> {
 
     enum Purpose {
         SUPPORT("jausi-admin-support"),
-        ROLES("jausi-admin-roles");
+        ROLES("jausi-admin-roles"),
+        DELETION("jausi-account-deletion");
 
         private final String clientId;
 

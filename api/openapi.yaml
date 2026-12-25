@@ -258,6 +258,7 @@ paths:
                   enabled: { type: boolean }
                   canMigrate: { type: boolean }
                   linked: { type: boolean }
+                  canConfirm: { type: boolean }
   /auth/migrate:
     post:
       tags: [Account]
@@ -332,6 +333,67 @@ paths:
         '400': { $ref: '#/components/responses/Validation' }
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '403': { $ref: '#/components/responses/Forbidden' }
+  /account/deletion:
+    get:
+      tags: [Account]
+      summary: Discover linked-account deletion capability
+      responses:
+        '200':
+          description: Current session capability; disabled by default.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [enabled, linked, canConfirm]
+                properties:
+                  enabled: { type: boolean }
+                  linked: { type: boolean }
+                  canConfirm: { type: boolean }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+    post:
+      tags: [Account]
+      summary: Delete the freshly reauthenticated linked account
+      description: Requires an explicit one-use deletion intent, fresh matching OIDC identity and confirmed=true. Account identity comes only from the session. Pending means the account remains blocked for operator recovery.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [confirmed]
+              properties:
+                confirmed: { type: boolean, const: true }
+      responses:
+        '200':
+          description: Confirmed completion or pending recovery; local session ends in either case.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status: { type: string, enum: [COMPLETE, PENDING] }
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /account/deletion/reauthenticate:
+    post:
+      tags: [Account]
+      summary: Begin fresh OIDC authentication for an explicit deletion request
+      responses:
+        '200':
+          description: Fixed application-owned authorization URL; expires in five minutes.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [authorizationUrl]
+                properties:
+                  authorizationUrl: { type: string, const: /oauth2/authorization/keycloak }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
   /account:
     post:
       tags: [Account]

@@ -82,6 +82,14 @@ public class Account {
         return email == null ? null : email.strip().toLowerCase(Locale.ROOT);
     }
 
+    String getOidcIssuer() {
+        return oidcIssuer;
+    }
+
+    String getOidcSubject() {
+        return oidcSubject;
+    }
+
     public Long getId() {
         return id;
     }
