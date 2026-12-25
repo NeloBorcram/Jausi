@@ -33,7 +33,14 @@ class StagingAdminCommandIntegrationTest {
     private final CurrentAccount current = mock(CurrentAccount.class);
     private final CurrentRoles roles = mock(CurrentRoles.class);
     private final AdminActionLedgerRepository ledger = mock(AdminActionLedgerRepository.class);
-    private final StagingAdminTargetAuthority reader = mock(StagingAdminTargetAuthority.class);
+    private final StagingAdminTargetAuthority reader = stagingReader();
+
+    private static StagingAdminTargetAuthority stagingReader() {
+        var reader = mock(StagingAdminTargetAuthority.class);
+        when(reader.issuer()).thenReturn(ISSUER);
+        return reader;
+    }
+
     private final KeycloakSupportClient support = mock(KeycloakSupportClient.class);
     private final KeycloakRoleWriteClient roleWrites = mock(KeycloakRoleWriteClient.class);
     private final StagingAdminCommand command =
@@ -54,6 +61,7 @@ class StagingAdminCommandIntegrationTest {
 
         var sequence = inOrder(ledger, reader, support);
         var operation = ArgumentCaptor.forClass(UUID.class);
+        sequence.verify(reader).issuer();
         sequence.verify(reader).read(8L);
         sequence.verify(reader).read(4L);
         sequence.verify(ledger)

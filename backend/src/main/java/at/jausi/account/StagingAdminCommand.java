@@ -35,7 +35,7 @@ final class StagingAdminCommand {
                 roles,
                 new AdminActionCoordinator(
                         new AdminActionLedgerAdapter(ledger),
-                        new AdminOperationAuthority(current, roles, reader),
+                        new AdminOperationAuthority(current, roles, reader, reader.issuer()),
                         new AdminIdentityMutation(reader, support)));
     }
 
@@ -52,7 +52,7 @@ final class StagingAdminCommand {
                 roles,
                 new AdminActionCoordinator(
                         new AdminActionLedgerAdapter(ledger),
-                        new AdminOperationAuthority(current, roles, reader),
+                        new AdminOperationAuthority(current, roles, reader, reader.issuer()),
                         new AdminIdentityMutation(reader, support, roleWrites)));
     }
 

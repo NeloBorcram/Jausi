@@ -17,6 +17,8 @@ class RolePermissionsController {
     private final boolean adminUsersEnabled;
     private final boolean adminAuditEnabled;
     private final boolean adminActionsEnabled;
+    private final boolean adminRolesEnabled;
+    private final boolean adminOperationsEnabled;
 
     @Autowired
     RolePermissionsController(
@@ -24,12 +26,24 @@ class RolePermissionsController {
             @Value("${jausi.admin.console.enabled:false}") boolean adminConsoleEnabled,
             @Value("${jausi.admin.users.enabled:false}") boolean adminUsersEnabled,
             @Value("${jausi.admin.audit.enabled:false}") boolean adminAuditEnabled,
-            StagingAdminActionsConfiguration.Runtime actions) {
+            StagingAdminActionsConfiguration.Runtime actions,
+            @Value("${jausi.admin.operations.enabled:false}") boolean operations) {
         this.current = current;
         this.adminConsoleEnabled = adminConsoleEnabled;
         this.adminUsersEnabled = adminUsersEnabled;
         this.adminAuditEnabled = adminAuditEnabled;
         this.adminActionsEnabled = actions.enabled();
+        this.adminRolesEnabled = actions.rolesEnabled();
+        this.adminOperationsEnabled = operations;
+    }
+
+    RolePermissionsController(
+            CurrentRoles current,
+            boolean console,
+            boolean users,
+            boolean audit,
+            StagingAdminActionsConfiguration.Runtime actions) {
+        this(current, console, users, audit, actions, false);
     }
 
     RolePermissionsController(CurrentRoles current, boolean console, boolean users, boolean audit) {
@@ -55,9 +69,16 @@ class RolePermissionsController {
                 effectiveRoles.stream().sorted().toList(),
                 adminConsole,
                 adminUsers,
-                adminUsers && adminActionsEnabled);
+                adminUsers && adminActionsEnabled,
+                adminUsers && adminRolesEnabled && effectiveRoles.contains(AppRole.OWNER),
+                adminUsers && adminOperationsEnabled && effectiveRoles.contains(AppRole.OWNER));
     }
 
     record Permissions(
-            List<AppRole> roles, boolean adminConsole, boolean adminUsers, boolean adminActions) {}
+            List<AppRole> roles,
+            boolean adminConsole,
+            boolean adminUsers,
+            boolean adminActions,
+            boolean adminRoles,
+            boolean adminOperations) {}
 }

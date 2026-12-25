@@ -4,6 +4,214 @@
  */
 
 export interface paths {
+  "/admin/users/{targetId}/roles": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Grant or revoke a Jausi client role on a different linked account
+     * @description Requires separate activation, fresh live OWNER and local MFA. Self changes and USER changes are forbidden. Unknown results must not be replayed.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          targetId: number;
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": {
+            /** @enum {string} */
+            role: "OWNER" | "ADMIN" | "MODERATOR" | "DEV";
+            granted: boolean;
+          };
+        };
+      };
+      responses: {
+        /** @description Confirmed result or busy slot */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["AdminAccountStatusOutcome"];
+          };
+        };
+        /** @description Pending; no automatic retry */
+        202: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["AdminAccountStatusOutcome"];
+          };
+        };
+        400: components["responses"]["Validation"];
+        401: components["responses"]["Unauthenticated"];
+        403: components["responses"]["Forbidden"];
+        /** @description Administrative source unavailable */
+        503: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/operations": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Read bounded pending operations and deletion audit events
+     * @description Separately enabled, audited OWNER-only diagnostic. No subjects or binding digests. Reading never retries or resolves an operation.
+     */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description No-store diagnostic snapshot */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              administrative: {
+                /** Format: uuid */
+                operationId: string;
+                /** Format: int64 */
+                actorId: number;
+                /** Format: int64 */
+                targetId: number;
+                action: string;
+                role?: string | null;
+                /** Format: date-time */
+                occurredAt: string;
+              }[];
+              deletions: {
+                /** Format: uuid */
+                operationId: string;
+                /** Format: int64 */
+                targetId: number;
+                /** Format: date-time */
+                requestedAt: string;
+              }[];
+              deletionEvents: {
+                /** Format: uuid */
+                operationId: string;
+                /** Format: int64 */
+                actorId: number;
+                /** @enum {string} */
+                phase: "REQUESTED" | "RETRY" | "COMPLETE";
+                /** Format: date-time */
+                occurredAt: string;
+              }[];
+              canRetryDeletion: boolean;
+            };
+          };
+        };
+        401: components["responses"]["Unauthenticated"];
+        403: components["responses"]["Forbidden"];
+        /** @description Required source or audit unavailable; no partial snapshot */
+        503: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/operations/deletions/{operationId}/retry": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Explicitly retry the exact frozen pending deletion
+     * @description OWNER-only with fresh live roles and MFA, separate recovery approval, explicit confirmation and durable retry event. No caller-supplied identity. Never retries automatically.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          operationId: string;
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": {
+            /** @constant */
+            confirmed: true;
+          };
+        };
+      };
+      responses: {
+        /** @description Confirmed completion */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["AdminAccountStatusOutcome"];
+          };
+        };
+        /** @description Still pending; inspect before a further explicit attempt */
+        202: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["AdminAccountStatusOutcome"];
+          };
+        };
+        400: components["responses"]["Validation"];
+        401: components["responses"]["Unauthenticated"];
+        403: components["responses"]["Forbidden"];
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/admin/users/{targetId}/status": {
     parameters: {
       query?: never;
@@ -15,7 +223,7 @@ export interface paths {
     put?: never;
     /**
      * Suspend or resume a different linked account
-     * @description Disabled by default. Requires an approved deployment; production needs a separate production approval. Requires fresh server-verified administrative roles. The server derives the actor and operation identifier. An uncertain result remains pending and must never be replayed automatically. No role, email or production mutations are supported by this endpoint.
+     * @description Disabled by default. Requires an approved deployment; production needs a separate production approval. Requires fresh server-verified administrative roles. The server derives the actor and operation identifier. An uncertain result remains pending and must never be replayed automatically. Role and email mutations are not supported by this endpoint.
      */
     post: {
       parameters: {
@@ -231,6 +439,10 @@ export interface paths {
               adminConsole?: boolean;
               /** @description Whether the separately enabled and audited account search is available to this session. Missing means false. */
               adminUsers?: boolean;
+              /** @description Whether separately approved role controls are available to the effective OWNER. */
+              adminRoles?: boolean;
+              /** @description Whether the separately enabled operation diagnostic is available to the effective OWNER. */
+              adminOperations?: boolean;
               /** @description Whether separately approved deployment status controls are available. Missing means false. */
               adminActions?: boolean;
             };

@@ -1,6 +1,5 @@
 package at.jausi.account;
 
-import java.net.URI;
 import java.util.List;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -11,8 +10,6 @@ import tools.jackson.databind.json.JsonMapper;
 /** No activation by default. Configuration is trusted server input, never browser metadata. */
 @Configuration(proxyBeanMethods = false)
 class StagingAdminActionsConfiguration {
-    private static final URI ORIGIN = URI.create("http://staging-keycloak:8080");
-    private static final String ISSUER = "https://auth-staging.jausi.at/realms/jausi";
     private static final List<String> REQUIRED =
             List.of(
                     "jausi.admin.actions.enabled",
@@ -118,7 +115,34 @@ class StagingAdminActionsConfiguration {
                                     deployment),
                             new StagingAdminWriteTransport(
                                     deployment, StagingAdminTokenSource.Purpose.SUPPORT, uuid));
-            return new Runtime(new StagingAdminCommand(current, roles, ledger, target, support));
+            StagingAdminCommand roleCommand = null;
+            String roleSecret = environment.getProperty("jausi.admin.roles.client-secret", "");
+            if (List.of(
+                                    "jausi.admin.roles.enabled",
+                                    "jausi.admin.roles.approved",
+                                    "jausi.admin.roles.retention-approved")
+                            .stream()
+                            .allMatch(key -> "true".equals(environment.getProperty(key)))
+                    && validSecret(roleSecret)
+                    && !roleSecret.equals(appSecret)
+                    && !roleSecret.equals(readSecret)
+                    && !roleSecret.equals(supportSecret)) {
+                var writes =
+                        new KeycloakRoleWriteClient(
+                                deployment,
+                                uuid,
+                                new StagingAdminTokenSource(
+                                        StagingAdminTokenSource.Purpose.ROLES,
+                                        roleSecret,
+                                        strictJson,
+                                        deployment),
+                                new StagingAdminWriteTransport(
+                                        deployment, StagingAdminTokenSource.Purpose.ROLES, uuid));
+                roleCommand =
+                        new StagingAdminCommand(current, roles, ledger, target, support, writes);
+            }
+            return new Runtime(
+                    new StagingAdminCommand(current, roles, ledger, target, support), roleCommand);
         } catch (RuntimeException invalid) {
             return Runtime.disabled();
         }
@@ -131,7 +155,15 @@ class StagingAdminActionsConfiguration {
                 && value.chars().noneMatch(Character::isISOControl);
     }
 
-    record Runtime(StagingAdminCommand command) {
+    record Runtime(StagingAdminCommand command, StagingAdminCommand roleCommand) {
+        Runtime(StagingAdminCommand command) {
+            this(command, null);
+        }
+
+        boolean rolesEnabled() {
+            return roleCommand != null;
+        }
+
         boolean enabled() {
             return command != null;
         }

@@ -67,6 +67,10 @@ final class StagingAdminTargetAuthority implements TargetAuthority {
         this.transport = Objects.requireNonNull(transport);
     }
 
+    String issuer() {
+        return issuer;
+    }
+
     @Override
     public TargetState read(long targetId) {
         try {

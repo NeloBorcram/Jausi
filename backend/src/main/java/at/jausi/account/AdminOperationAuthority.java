@@ -18,11 +18,20 @@ final class AdminOperationAuthority implements Authority {
     private static final String ISSUER = "https://auth-staging.jausi.at/realms/jausi";
     private static final Pattern SUBJECT = Pattern.compile("[A-Za-z0-9_-]{1,255}");
 
+    private final String issuer;
     private final CurrentAccount current;
     private final CurrentRoles roles;
     private final TargetAuthority reader;
 
     AdminOperationAuthority(CurrentAccount current, CurrentRoles roles, TargetAuthority reader) {
+        this(current, roles, reader, ISSUER);
+    }
+
+    AdminOperationAuthority(
+            CurrentAccount current, CurrentRoles roles, TargetAuthority reader, String issuer) {
+        if (!ISSUER.equals(issuer) && !"https://auth.jausi.at/realms/jausi".equals(issuer))
+            throw new IllegalArgumentException("Invalid administrative issuer");
+        this.issuer = issuer;
         this.current = Objects.requireNonNull(current);
         this.roles = Objects.requireNonNull(roles);
         this.reader = Objects.requireNonNull(reader);
@@ -45,7 +54,7 @@ final class AdminOperationAuthority implements Authority {
                     || !validState(actor, actorId)
                     || !actor.enabled()
                     || actor.noActiveSessions()
-                    || !actorAccount.matchesIdentity(ISSUER, actor.subject())
+                    || !actorAccount.matchesIdentity(issuer, actor.subject())
                     || actor.subject().equals(target.subject())
                     || actor.bindingDigest().equals(target.bindingDigest())) {
                 throw unavailable();
@@ -57,7 +66,7 @@ final class AdminOperationAuthority implements Authority {
             effectiveRoles.retainAll(actor.roles());
             effectiveRoles.retainAll(roleSnapshot(roles.roles()));
             Account after = current.get();
-            if (!boundAccount(after, actorId) || !after.matchesIdentity(ISSUER, actor.subject())) {
+            if (!boundAccount(after, actorId) || !after.matchesIdentity(issuer, actor.subject())) {
                 throw unavailable();
             }
 
@@ -91,7 +100,7 @@ final class AdminOperationAuthority implements Authority {
         return account != null && Objects.equals(account.getId(), id) && account.isLinked();
     }
 
-    private static boolean validState(TargetState state, long id) {
+    private boolean validState(TargetState state, long id) {
         return state != null
                 && state.targetId() == id
                 && state.subject() != null
@@ -101,13 +110,13 @@ final class AdminOperationAuthority implements Authority {
                 && state.roles().contains(AppRole.USER);
     }
 
-    private static String digest(String subject) {
+    private String digest(String subject) {
         try {
             return HexFormat.of()
                     .formatHex(
                             MessageDigest.getInstance("SHA-256")
                                     .digest(
-                                            (ISSUER + "\n" + subject)
+                                            (issuer + "\n" + subject)
                                                     .getBytes(StandardCharsets.UTF_8)));
         } catch (NoSuchAlgorithmException unavailable) {
             throw unavailable();

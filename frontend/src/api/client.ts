@@ -217,6 +217,9 @@ export async function request<P extends PathWith<M>, M extends Method>(
     "/account/feature-preferences",
     "/admin/users/{accountId}/status",
     "/admin/users/{targetId}/status",
+    "/admin/users/{targetId}/roles",
+    "/admin/operations",
+    "/admin/operations/deletions/{operationId}/retry",
   ]).has(path);
   const privilegedSnapshot =
     controlMutation ||
