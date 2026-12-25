@@ -47,6 +47,7 @@ Neue Kopien und Tab-Metadaten verwenden getrennte `v2`-Schlüssel mit stabiler K
 
 - Zunächst den Sitzungsvertrag additiv erweitern und beide App-Versionen testen. Alte Cache-Einträge ohne stabile Besitzerkennung nicht übernehmen. Sie werden bei der nächsten erfolgreichen Online-Anmeldung neu geladen.
 - Bei unbekannter Sitzung und fehlender stabiler Besitzerkennung keine Daten anzeigen. Eine bestätigte andere Konto-ID, Abmeldung oder Widerruf leert die lokale Kopie.
+- Die neue verknüpfte Kontolöschung behält den stillgelegten E-Mail-Claim bis zur Aufbewahrungsentscheidung. So erhalten andere Identitäten keinen Zugriff über eine wiederverwendete Adresse.
 - N-1-Clients benutzen weiterhin die E-Mail. Adresswechsel bleiben gesperrt, bis alte Clients und alte Offline-Kopien sicher behandelt sind. Reservierung und Aufbewahrung alter Adressen folgen [ADR-0012](0012-legacy-email-reservierung.md).
 - Verknüpfung und Entfernung eines Providers erst nach frischem Identitätsnachweis. Der IdP muss letzte nutzbare Methode, Wiederherstellung und parallele Änderungen zuverlässig prüfen.
 - Anbieterbezogene Tokens nicht speichern. Keine öffentliche Keycloak-Admin-API; kein zusätzliches Provider-Passwort in Jausi.
