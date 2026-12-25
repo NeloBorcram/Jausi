@@ -43,6 +43,7 @@ beforeEach(() => {
   vi.setSystemTime(new Date("2026-12-04T09:00:00Z"));
   resetSession();
   useSession().email.value = "a@example.org";
+  useSession().accountId.value = "41";
   requestMock.mockReset();
   storage = memoryStorage();
   setOfflineStorage(storage);

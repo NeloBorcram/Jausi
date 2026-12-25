@@ -49,10 +49,12 @@ describe("US-30 the copy is bound to its owner", () => {
   it("does not return a copy saved by another signed-in e-mail, and removes it", () => {
     const session = useSession();
     session.email.value = ANNA;
+    session.accountId.value = "41";
     saveRecipes([TOMATENREIS], T1);
     savePantry(PANTRY, T1);
 
     session.email.value = BEN;
+    session.accountId.value = "42";
 
     expect(readRecipes()).toBeNull();
     expect(readPantry()).toBeNull();
@@ -62,6 +64,7 @@ describe("US-30 the copy is bound to its owner", () => {
   it("returns the copy to its owner", () => {
     const session = useSession();
     session.email.value = ANNA;
+    session.accountId.value = "41";
     saveRecipes([TOMATENREIS], T1);
 
     expect(readRecipes()?.data).toEqual([TOMATENREIS]);
@@ -70,6 +73,7 @@ describe("US-30 the copy is bound to its owner", () => {
   it("still reads the copy while the signed-in e-mail is not known yet (offline reload)", () => {
     const session = useSession();
     session.email.value = ANNA;
+    session.accountId.value = "41";
     saveRecipes([TOMATENREIS], T1);
 
     session.email.value = null;
@@ -99,6 +103,7 @@ describe("US-30 other tabs", () => {
   function signedInWithCopy() {
     const session = useSession();
     session.email.value = ANNA;
+    session.accountId.value = "41";
     saveRecipes([TOMATENREIS], T1);
     return session;
   }
@@ -117,7 +122,7 @@ describe("US-30 other tabs", () => {
     const session = signedInWithCopy();
     const target = tab();
 
-    target.dispatchEvent(storageEvent("jausi.offline.recipes", "{}"));
+    target.dispatchEvent(storageEvent("jausi.offline.v2.recipes", "{}"));
     target.dispatchEvent(storageEvent("something.else", null));
 
     expect(session.email.value).toBe(ANNA);
@@ -129,6 +134,7 @@ describe("US-30 logout without network", () => {
   it("clears the local copy and the signed-in state and reports offline", async () => {
     const session = useSession();
     session.email.value = ANNA;
+    session.accountId.value = "41";
     saveRecipes([TOMATENREIS], T1);
     savePantry(PANTRY, T1);
     requestMock.mockResolvedValueOnce({
@@ -140,8 +146,8 @@ describe("US-30 logout without network", () => {
 
     expect(outcome).toEqual({ ok: false, kind: "offline" });
     expect(session.email.value).toBeNull();
-    expect(storage.data.has("jausi.offline.recipes")).toBe(false);
-    expect(storage.data.has("jausi.offline.pantry")).toBe(false);
+    expect(storage.data.has("jausi.offline.v2.recipes")).toBe(false);
+    expect(storage.data.has("jausi.offline.v2.pantry")).toBe(false);
     expect(storage.data.has("jausi.logout.pending")).toBe(true);
   });
 });

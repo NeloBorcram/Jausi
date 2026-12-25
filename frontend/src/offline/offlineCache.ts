@@ -6,6 +6,7 @@ import {
   setKnownEmailStore,
   setPendingLogoutStore,
   useSession,
+  validAccountId,
 } from "../account/useSession";
 import { ref } from "vue";
 import { UNREACHABLE_STATUS, type ApiResult } from "../api/client";
@@ -28,8 +29,9 @@ export type OfflineStorage = {
 /** Stored data with the time of the successful load it comes from. */
 export type CachedCopy<T> = { data: T; savedAt: Date };
 
-const RECIPES_KEY = "jausi.offline.recipes";
-const PANTRY_KEY = "jausi.offline.pantry";
+const LEGACY_KEYS = ["jausi.offline.recipes", "jausi.offline.pantry"];
+const RECIPES_KEY = "jausi.offline.v2.recipes";
+const PANTRY_KEY = "jausi.offline.v2.pantry";
 /** Written with a timestamp on every sign-out so other tabs sign out as well. */
 const SIGNOUT_KEY = "jausi.signout";
 /** Present while an offline logout still has to be sent to the server. */
@@ -91,13 +93,15 @@ export const lastSavedAt = ref<Date | null>(null);
 function save(key: string, data: unknown, now: Date): void {
   // Nobody signed in (e.g. a late response after logout): nothing may be stored.
   const owner = useSession().email.value;
-  if (owner === null) return;
+  const accountId = useSession().accountId.value;
+  if (owner === null || !validAccountId(accountId)) return;
   try {
     storage()?.setItem(
       key,
       JSON.stringify({
         savedAt: now.toISOString(),
         owner,
+        accountId,
         // The avatar rides along, so the header shows it after an offline reload (#174).
         avatar: useSession().avatar.value,
         data,
@@ -125,20 +129,20 @@ function read<T>(key: string): CachedCopy<T> | null {
     if (raw == null) return null;
     const parsed: unknown = JSON.parse(raw);
     if (typeof parsed !== "object" || parsed === null) return null;
-    const { savedAt, owner, data } = parsed as {
+    const { savedAt, accountId, data } = parsed as {
       savedAt?: unknown;
-      owner?: unknown;
+      accountId?: unknown;
       data?: unknown;
     };
     if (typeof savedAt !== "string" || !Array.isArray(data)) return null;
-    if (typeof owner !== "string") {
+    if (!validAccountId(accountId)) {
       // Copy from before owner binding: its owner is unknown, so it is dropped.
       storage()?.removeItem(key);
       return null;
     }
-    // While the e-mail is unknown (offline reload before GET /session) the copy stays readable.
-    const current = useSession().email.value;
-    if (current !== null && current !== owner) {
+    const current = useSession().accountId.value;
+    if (current === null) return null;
+    if (current !== accountId) {
       storage()?.removeItem(key);
       return null;
     }
@@ -164,11 +168,13 @@ export function savePantry(data: PantryItem[], now: Date): void {
 
 /** The stored archive, or null when there is none, it is unreadable or storage fails. */
 export function readRecipes(): CachedCopy<Recipe[]> | null {
+  removeLegacyCopies();
   return read<Recipe[]>(RECIPES_KEY);
 }
 
 /** The stored pantry, or null when there is none, it is unreadable or storage fails. */
 export function readPantry(): CachedCopy<PantryItem[]> | null {
+  removeLegacyCopies();
   return read<PantryItem[]>(PANTRY_KEY);
 }
 
@@ -176,29 +182,56 @@ export function readPantry(): CachedCopy<PantryItem[]> | null {
  * Owner of the local copy: the account last signed in on this device; the copy goes on every
  * sign-out. Null when there is no readable copy.
  */
-export function lastOwner(): string | null {
+function cachedIdentity(): { accountId: string; email: string } | null {
+  let found: { accountId: string; email: string } | null = null;
   for (const key of [PANTRY_KEY, RECIPES_KEY]) {
     try {
       const raw = storage()?.getItem(key);
       if (raw == null) continue;
-      const { owner } = JSON.parse(raw) as { owner?: unknown };
-      if (typeof owner === "string") return owner;
+      const value = JSON.parse(raw);
+      const time = Date.parse(value.savedAt);
+      if (
+        !validAccountId(value.accountId) ||
+        typeof value.owner !== "string" ||
+        !Number.isFinite(time) ||
+        time > now().getTime() ||
+        now().getTime() - time > MAX_COPY_AGE_MS
+      )
+        continue;
+      if (found && found.accountId !== value.accountId) {
+        clear();
+        return null;
+      }
+      found = { accountId: value.accountId, email: value.owner };
     } catch {
-      // Unreadable copy or blocked storage: try the next one.
+      /* An unreadable copy cannot establish an identity. */
     }
   }
-  return null;
+  return found;
+}
+
+export function lastOwner(): string | null {
+  return cachedIdentity()?.email ?? null;
+}
+
+function removeLegacyCopies(): void {
+  for (const key of LEGACY_KEYS) {
+    try {
+      storage()?.removeItem(key);
+    } catch {
+      /* Storage is optional. */
+    }
+  }
 }
 
 function parseAvatar(raw: string | null | undefined): Avatar {
   if (raw == null) return null;
-  const { owner, avatar } = JSON.parse(raw) as {
-    owner?: unknown;
+  const { accountId, avatar } = JSON.parse(raw) as {
+    accountId?: unknown;
     avatar?: unknown;
   };
-  const current = useSession().email.value;
-  if (typeof owner !== "string" || (current !== null && current !== owner))
-    return null;
+  const current = useSession().accountId.value;
+  if (!validAccountId(accountId) || current !== accountId) return null;
   return typeof avatar === "string" ? (avatar as Avatar) : null;
 }
 
@@ -219,17 +252,21 @@ function readAvatarCopy(): Avatar {
 
 function writeAvatarCopy(avatar: Avatar): void {
   const owner = useSession().email.value;
-  if (owner === null) return;
+  const accountId = useSession().accountId.value;
+  if (owner === null || !validAccountId(accountId)) return;
   try {
-    tabStorage()?.setItem(TAB_AVATAR_KEY, JSON.stringify({ owner, avatar }));
+    tabStorage()?.setItem(
+      TAB_AVATAR_KEY,
+      JSON.stringify({ owner, accountId, avatar }),
+    );
   } catch {
     // Blocked storage: the copy of the data still carries it.
   }
 }
 
 /** Key of the signed-in e-mail in the session storage of the tab. */
-const TAB_EMAIL_KEY = "jausi.session.email";
-const TAB_AVATAR_KEY = "jausi.session.avatar";
+const TAB_EMAIL_KEY = "jausi.session.v2.identity";
+const TAB_AVATAR_KEY = "jausi.session.v2.avatar";
 
 /**
  * The e-mail is also kept in the session storage of the tab: right after login the local copy
@@ -245,7 +282,12 @@ function tabStorage(): OfflineStorage | null {
 
 function readTabEmail(): string | null {
   try {
-    return tabStorage()?.getItem(TAB_EMAIL_KEY) ?? null;
+    const raw = tabStorage()?.getItem(TAB_EMAIL_KEY);
+    if (!raw) return null;
+    const value = JSON.parse(raw);
+    return validAccountId(value.accountId) && typeof value.email === "string"
+      ? value.email
+      : null;
   } catch {
     return null;
   }
@@ -256,7 +298,12 @@ function writeTabEmail(email: string | null): void {
     if (email === null) {
       tabStorage()?.removeItem(TAB_EMAIL_KEY);
       tabStorage()?.removeItem(TAB_AVATAR_KEY);
-    } else tabStorage()?.setItem(TAB_EMAIL_KEY, email);
+    } else if (validAccountId(useSession().accountId.value))
+      tabStorage()?.setItem(
+        TAB_EMAIL_KEY,
+        JSON.stringify({ email, accountId: useSession().accountId.value }),
+      );
+    else tabStorage()?.removeItem(TAB_EMAIL_KEY);
   } catch {
     // Blocked storage: after a reload the navigation relies on the copy or GET /session.
   }
@@ -265,7 +312,7 @@ function writeTabEmail(email: string | null): void {
 /** Removes the whole local copy; never throws. */
 export function clear(): void {
   lastSavedAt.value = null;
-  for (const key of [RECIPES_KEY, PANTRY_KEY]) {
+  for (const key of [...LEGACY_KEYS, RECIPES_KEY, PANTRY_KEY]) {
     try {
       storage()?.removeItem(key);
     } catch {
@@ -284,6 +331,7 @@ function signalSignOut(): void {
 
 /** Clears the copy whenever the user is signed out (logout, deleted account, expired session). */
 export function registerOfflineCleanup(): void {
+  removeLegacyCopies();
   onSignOut(clear);
   onLocalSignOut(signalSignOut);
   setPendingLogoutStore({
@@ -305,6 +353,18 @@ export function registerOfflineCleanup(): void {
   });
   setKnownEmailStore({
     read: () => readTabEmail() ?? lastOwner(),
+    readAccountId: () => {
+      try {
+        const raw = tabStorage()?.getItem(TAB_EMAIL_KEY);
+        if (raw) {
+          const value = JSON.parse(raw);
+          if (validAccountId(value.accountId)) return value.accountId;
+        }
+      } catch {
+        /* Fall back to the versioned data copy. */
+      }
+      return cachedIdentity()?.accountId ?? null;
+    },
     write: writeTabEmail,
     readAvatar: readAvatarCopy,
     writeAvatar: writeAvatarCopy,

@@ -62,6 +62,7 @@ beforeEach(() => {
   storage = memoryStorage();
   setOfflineStorage(storage);
   useSession().email.value = ANNA;
+  useSession().accountId.value = "41";
 });
 
 describe("#171 preloadOfflineCopy", () => {
@@ -87,6 +88,7 @@ describe("#171 preloadOfflineCopy", () => {
     }
     expect(storage.data.size).toBe(2);
     useSession().email.value = "ben@example.org";
+    useSession().accountId.value = "42";
     expect(readRecipes()).toBeNull();
     expect(readPantry()).toBeNull();
   });
@@ -150,7 +152,7 @@ describe("#171 preloadOfflineCopy", () => {
     release();
     await running;
 
-    expect(storage.data.has("jausi.offline.recipes")).toBe(false);
-    expect(storage.data.has("jausi.offline.pantry")).toBe(false);
+    expect(storage.data.has("jausi.offline.v2.recipes")).toBe(false);
+    expect(storage.data.has("jausi.offline.v2.pantry")).toBe(false);
   });
 });

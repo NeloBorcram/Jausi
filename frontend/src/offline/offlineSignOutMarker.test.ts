@@ -27,7 +27,10 @@ vi.mock("../api/client", async (importOriginal) => ({
 const requestMock = vi.mocked(request);
 const NOW = new Date("2026-12-11T09:00:00Z");
 const ANNA = "anna@example.org";
-const OK_SESSION = { ok: true, data: { email: ANNA } } as ApiResult<unknown>;
+const OK_SESSION = {
+  ok: true,
+  data: { email: ANNA, accountId: "41" },
+} as ApiResult<unknown>;
 const OFFLINE = { ok: false, kind: "offline" } as ApiResult<unknown>;
 
 let storage: ReturnType<typeof memoryStorage>;
@@ -46,6 +49,7 @@ describe("logout marker", () => {
   it("stays signed out and keeps the marker while the server cannot be reached", async () => {
     storage.setItem("jausi.logout.pending", "1");
     useSession().email.value = ANNA;
+    useSession().accountId.value = "41";
     requestMock.mockResolvedValueOnce(OFFLINE as never);
 
     const outcome = await useSession().load();
@@ -87,6 +91,7 @@ describe("recheck while signed out", () => {
 
   it("does nothing for a tab that is signed in", async () => {
     useSession().email.value = ANNA;
+    useSession().accountId.value = "41";
     useSession().state.value = "signedIn";
 
     await recheckSignedOut();
@@ -98,9 +103,10 @@ describe("recheck while signed out", () => {
 describe("owner of the copy", () => {
   it("is the owner stored with the copy, and none for an unreadable one", () => {
     expect(lastOwner()).toBeNull();
-    storage.setItem("jausi.offline.recipes", "{not json");
+    storage.setItem("jausi.offline.v2.recipes", "{not json");
     expect(lastOwner()).toBeNull();
     useSession().email.value = ANNA;
+    useSession().accountId.value = "41";
     saveRecipes([TOMATENREIS], NOW);
     expect(lastOwner()).toBe(ANNA);
   });
@@ -109,6 +115,7 @@ describe("owner of the copy", () => {
 describe("single recipes of the copy", () => {
   it("a saved recipe is put in at once and a deleted one is taken out", () => {
     useSession().email.value = ANNA;
+    useSession().accountId.value = "41";
     saveRecipes([], NOW);
 
     storeRecipeInCopy(TOMATENREIS);
