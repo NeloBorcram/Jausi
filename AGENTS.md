@@ -11,6 +11,7 @@
 
 - Erstelle oder ändere Git-Commits nur auf ausdrücklichen Auftrag. Commit, Push, Merge und Deployment sind getrennte Aktionen; ein Auftrag gilt nicht dauerhaft.
 - Jede Änderung läuft über Branch, PR und Review nach [GitHub-Ablauf](docs/team/github-workflow.md). Parallele Arbeit erfolgt in getrennten Worktrees; keine fremden Änderungen überschreiben. Manuel entscheidet über den Merge.
+- PowerShell-Terminalbefehle zur direkten Eingabe müssen einzelne physische Zeilen sein und mit Windows PowerShell 5.1 kompatibel bleiben. Nicht vertrauliche Diagnoseausgaben anzeigen und in derselben Zeile in die Zwischenablage kopieren; bei interaktiver Authentifizierung nicht mitschneiden.
 - Dokumentiere tatsächlichen AI-Einsatz, Prüfungen und offene Entscheidungen ehrlich. Keine erfundenen Teamfreigaben. Folge dem Protokollverfahren im [Wegweiser](docs/team/agent-workflow.md#ai-protokoll).
 - Das Team besteht aus Manuela, Alex, Manuel und Roger. Verwende nur Vornamen. Teamfragen stehen ausschließlich in [teamfragen.md](docs/team/teamfragen.md) mit Nummer, Zuständigen und Frist.
 - Umfang: realistischer Semesterprojekt-MVP für vier Personen. Mengenvergleich, automatische Verbrauchsbuchung, AI-Rezeptgenerierung und in MVP als später vorgemerkte Funktionen nicht ohne dokumentierte Scope-Änderung umsetzen oder wieder vorschlagen.

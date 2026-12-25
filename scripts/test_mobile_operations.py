@@ -1,6 +1,7 @@
 """Contract tests for the root-owned, fixed staging operations boundary."""
 import importlib.util
 import io
+import json
 import os
 from pathlib import Path
 import shutil
@@ -89,11 +90,12 @@ class InstallerAndWorkflowTest(unittest.TestCase):
         self.assertEqual(workflow["jobs"]["remote"]["environment"], "netcup-operations")
         self.assertEqual(workflow["jobs"]["remote"]["needs"], "authorize")
         source = str(workflow)
-        for required in ("JAUSI_OPERATIONS_ENABLED", "TRIGGERING_ACTOR", "StrictHostKeyChecking=yes",
+        for required in ("NETCUP_OPERATIONS_ENABLED", "TRIGGERING_ACTOR", "StrictHostKeyChecking=yes",
                          "app-ci.yml/dispatches", "return_run_details", "Staging public acceptance"):
             self.assertIn(required, source)
         self.assertNotIn("netcup-production", source)
         self.assertNotIn("NETCUP_SSH_KEY", source)
+        self.assertNotIn("vars.JAUSI_OPERATIONS_ENABLED", source)
 
 
 class WorkflowAuthorizationTest(unittest.TestCase):
@@ -104,6 +106,9 @@ class WorkflowAuthorizationTest(unittest.TestCase):
         steps = workflow["jobs"]["authorize"]["steps"]
         cls.script = steps[0]["run"]
         cls.bindings = steps[0]["env"]
+        remote_steps = workflow["jobs"]["remote"]["steps"]
+        cls.activation = remote_steps[0]
+        cls.remote_steps = remote_steps
         cls.bash = shutil.which("bash")
         if cls.bash is None:
             raise RuntimeError("Bash is required to exercise the Operations authorization boundary")
@@ -117,7 +122,6 @@ class WorkflowAuthorizationTest(unittest.TestCase):
             "ACTOR": "fixture-owner",
             "TRIGGERING_ACTOR": "fixture-owner",
             "OWNER": "fixture-owner",
-            "ENABLED": "true",
             "OPERATION": "status",
         }
         for key, value in changes.items():
@@ -130,12 +134,11 @@ class WorkflowAuthorizationTest(unittest.TestCase):
             env=environment, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=5,
         )
 
-    def test_request_identity_and_activation_use_trusted_github_contexts(self):
+    def test_request_identity_uses_trusted_github_contexts(self):
         self.assertEqual(self.bindings, {
             "ACTOR": "${{ github.actor }}",
             "TRIGGERING_ACTOR": "${{ github.triggering_actor }}",
             "OWNER": "${{ github.repository_owner }}",
-            "ENABLED": "${{ vars.JAUSI_OPERATIONS_ENABLED }}",
             "OPERATION": "${{ inputs.operation }}",
         })
 
@@ -145,10 +148,31 @@ class WorkflowAuthorizationTest(unittest.TestCase):
                 result = self.authorize(OPERATION=action)
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
+    def gate(self, enabled):
+        env = {"PATH": os.defpath, "LC_ALL": "C"}
+        if enabled is not None:
+            env["ENABLED"] = enabled
+        return subprocess.run(
+            [self.bash, "--noprofile", "--norc", "-c", self.activation["run"]],
+            env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=5,
+        )
+
+    def test_activation_is_environment_secret_before_checkout_or_ssh(self):
+        self.assertEqual(self.activation["env"], {
+            "ENABLED": "${{ secrets.NETCUP_OPERATIONS_ENABLED }}",
+        })
+        self.assertNotIn("if", self.activation)
+        self.assertNotIn("continue-on-error", self.activation)
+        self.assertNotIn("uses", self.activation)
+        self.assertTrue(any(step.get("uses", "").startswith("actions/checkout@")
+                            for step in self.remote_steps[1:]))
+        self.assertTrue(any(step.get("id") == "operation" for step in self.remote_steps[1:]))
+        self.assertEqual(self.gate("true").returncode, 0)
+
     def test_disabled_missing_or_nonexact_activation_is_rejected(self):
         for enabled in ("false", "", None, "True", "TRUE", "true ", "true\n"):
             with self.subTest(enabled=enabled):
-                result = self.authorize(ENABLED=enabled)
+                result = self.gate(enabled)
                 self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_both_original_actor_and_rerun_actor_must_be_owner(self):
@@ -170,6 +194,36 @@ class WorkflowAuthorizationTest(unittest.TestCase):
             with self.subTest(action=action):
                 result = self.authorize(OPERATION=action)
                 self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+
+class RepositoryProtectionTest(unittest.TestCase):
+    def test_sensitive_ruleset_cannot_bypass_existing_ci(self):
+        root = PATH.parents[2]
+        baseline = json.loads((root / ".github/rulesets/main.json").read_text())
+        sensitive = json.loads((root / ".github/rulesets/sensitive.json").read_text())
+        self.assertEqual(baseline["bypass_actors"], [])
+        self.assertTrue(any(rule["type"] == "required_status_checks"
+                            for rule in baseline["rules"]))
+        self.assertEqual(sensitive["target"], "branch")
+        self.assertEqual(sensitive["conditions"], baseline["conditions"])
+        self.assertEqual(sensitive["bypass_actors"], [
+            {"actor_id": 26030808, "actor_type": "User", "bypass_mode": "pull_request"},
+        ])
+        self.assertEqual(sensitive["enforcement"], "active")
+        self.assertEqual([rule["type"] for rule in sensitive["rules"]], ["pull_request"])
+        review = sensitive["rules"][0]["parameters"]
+        self.assertTrue(review["require_code_owner_review"])
+        self.assertTrue(review["dismiss_stale_reviews_on_push"])
+        self.assertEqual(review["required_approving_review_count"], 0)
+
+    def test_codeowners_protects_itself_and_privileged_workflows(self):
+        text = (PATH.parents[2] / ".github/CODEOWNERS").read_text()
+        entries = dict(line.split() for line in text.splitlines()
+                       if line.strip() and not line.startswith("#"))
+        self.assertNotIn("*", entries)
+        for path in ("/.github/CODEOWNERS", "/.github/workflows/", "/.github/actions/",
+                     "/.github/rulesets/", "/infra/netcup/", "/infra/identity/",
+                     "/scripts/operations_result.py", "/scripts/staging_auth_diagnostics.py"):
+            self.assertEqual(entries[path], "@NeloBorcram")
 
 
 if __name__ == "__main__":
