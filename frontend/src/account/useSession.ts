@@ -1,5 +1,6 @@
 import { ref, type Ref } from "vue";
 import {
+  authenticationChanged,
   holdOnUnauthenticated,
   request,
   type ApiResult,
@@ -122,6 +123,7 @@ function signOutLocally(): void {
 }
 
 function runCleanup(): void {
+  authenticationChanged();
   sessionRevision.value++;
   for (const handler of signOutHandlers) handler();
 }
@@ -164,6 +166,7 @@ export async function recheckSignedOut(): Promise<void> {
 
 /** For tests: forgets state and registered cleanup handlers. */
 export function resetSession(): void {
+  authenticationChanged();
   sessionRevision.value++;
   email.value = null;
   avatar.value = null;
@@ -269,11 +272,27 @@ export function useSession(): Session {
     },
     avatar,
     setAvatar: async (next) => {
+      const address = email.value;
+      const revision = sessionRevision.value;
+      const stale: AccountOutcome = {
+        ok: false,
+        kind: "error",
+        code: "UNAUTHENTICATED",
+        fields: {},
+      };
+      if (state.value !== "signedIn" || address === null) return stale;
       const before = avatar.value;
       avatar.value = next;
       const result = await request("put", "/account/avatar", {
         body: { avatar: next },
       });
+      // A response belongs only to the session that started this save.
+      if (
+        sessionRevision.value !== revision ||
+        email.value !== address ||
+        state.value !== "signedIn"
+      )
+        return stale;
       if (!result.ok) {
         avatar.value = before;
         return toOutcome(result);
@@ -281,19 +300,24 @@ export function useSession(): Session {
       rememberAvatar(result.data.avatar);
       return { ok: true };
     },
-    register: async (address, password) =>
-      startNewSession(
+    register: async (address, password) => {
+      // Session cookies can change before the new response body has been read.
+      authenticationChanged();
+      return startNewSession(
         (await request("post", "/account", {
           body: { email: address, password },
         })) as ApiResult<{ email: string; avatar?: Avatar }>,
         "email",
-      ),
-    login: async (address, password) =>
-      startNewSession(
+      );
+    },
+    login: async (address, password) => {
+      authenticationChanged();
+      return startNewSession(
         (await request("post", "/session", {
           body: { email: address, password },
         })) as ApiResult<{ email: string; avatar?: Avatar }>,
-      ),
+      );
+    },
     logout: async () => {
       // Known to be offline: no request; the server ends the session by itself and the
       // marker makes the logout up for when the connection is back (#173).

@@ -80,6 +80,12 @@ export const proxyAnswered = ref(false);
 
 /** Counts the browser's connection changes; see connectionChanged(). */
 let connectionGeneration = 0;
+let authenticationGeneration = 0;
+
+/** Invalidates authentication side effects and retries from the previous session. */
+export function authenticationChanged(): void {
+  authenticationGeneration++;
+}
 
 /**
  * Called on every `offline`/`online` event: a request started before the latest change says
@@ -227,6 +233,7 @@ export async function request<P extends PathWith<M>, M extends Method>(
   };
 
   const generation = connectionGeneration;
+  const authentication = authenticationGeneration;
   const current = () => generation === connectionGeneration;
   let response: Response;
   try {
@@ -235,6 +242,7 @@ export async function request<P extends PathWith<M>, M extends Method>(
     // The 403 then delivers a new token, so the same request is sent once more.
     if (
       response.status === 403 &&
+      authentication === authenticationGeneration &&
       method !== "get" &&
       path !== "/auth/normal-view" &&
       path !== "/account/preferences" &&
@@ -262,6 +270,7 @@ export async function request<P extends PathWith<M>, M extends Method>(
     if (
       response.status === 401 &&
       error.code !== "LOGIN_FAILED" &&
+      authentication === authenticationGeneration &&
       !privilegedSnapshot
     ) {
       if (holds.size === 0) unauthenticatedHandler();

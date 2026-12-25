@@ -4,7 +4,13 @@ import { FIGURES, figureSrc } from "./avatars";
 import spec from "../../../api/openapi.yaml?raw";
 import de from "../i18n/locales/de.json";
 import en from "../i18n/locales/en.json";
-import { resetSession, setKnownEmailStore, useSession } from "./useSession";
+import {
+  clearSession,
+  expireKeepingPage,
+  resetSession,
+  setKnownEmailStore,
+  useSession,
+} from "./useSession";
 
 // #174: the avatar shows at once, is kept on the device and is taken back when saving fails.
 
@@ -93,6 +99,78 @@ describe("setAvatar", () => {
     expect(outcome).toEqual({ ok: false, kind: "offline" });
     expect(useSession().avatar.value).toBeNull();
   });
+
+  for (const boundary of [
+    "another account signs in",
+    "the same address signs in again",
+    "the account signs out",
+    "the session expires",
+  ] as const) {
+    it.each([
+      ["success", { ok: true, data: { avatar: "peri" } }],
+      [
+        "server failure",
+        {
+          ok: false,
+          kind: "error",
+          status: 500,
+          error: { code: "UNKNOWN", fields: [] },
+        },
+      ],
+      ["offline failure", { ok: false, kind: "offline" }],
+    ] as const)(`ignores a late %s after ${boundary}`, async (_, response) => {
+      const written = vi.fn();
+      setKnownEmailStore({
+        read: () => null,
+        write: () => {},
+        writeAvatar: written,
+      });
+      await signedIn("apfi");
+      let finish!: (value: never) => void;
+      requestMock.mockReturnValueOnce(
+        new Promise((resolve) => (finish = resolve)) as never,
+      );
+      const session = useSession();
+      const pending = session.setAvatar("peri");
+      expect(session.avatar.value).toBe("peri");
+
+      if (boundary === "another account signs in") {
+        answer({
+          ok: true,
+          data: { email: "ben@example.org", avatar: "broc" },
+        });
+        await session.login("ben@example.org", "secret123");
+      } else if (boundary === "the same address signs in again") {
+        answer({ ok: true, data: { email: ANNA, avatar: "kaesi" } });
+        await session.login(ANNA, "secret123");
+      } else if (boundary === "the account signs out") {
+        clearSession();
+      } else {
+        expireKeepingPage();
+      }
+      const current = {
+        email: session.email.value,
+        avatar: session.avatar.value,
+        state: session.state.value,
+      };
+      written.mockClear();
+
+      finish(response as never);
+      const outcome = await pending;
+      expect({
+        email: session.email.value,
+        avatar: session.avatar.value,
+        state: session.state.value,
+      }).toEqual(current);
+      expect(written).not.toHaveBeenCalled();
+      expect(outcome).toEqual({
+        ok: false,
+        kind: "error",
+        code: "UNAUTHENTICATED",
+        fields: {},
+      });
+    });
+  }
 });
 
 describe("the avatar of the session", () => {
