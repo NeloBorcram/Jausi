@@ -12,6 +12,16 @@ on:
         description: Exact staged SHA (promote), current production SHA (rollback), empty for status
         type: string
         required: false
+      owner_approved:
+        description: I am the repository owner and approve this exact production release after reviewing its readiness evidence
+        type: boolean
+        default: false
+        required: false
+      evidence_json:
+        description: Complete readiness evidence for the selected release (required for promote; no secrets or personal data)
+        type: string
+        default: '{}'
+        required: false
 
 permissions:
   contents: read
@@ -28,6 +38,26 @@ jobs:
     timeout-minutes: 15
     environment: netcup-production
     steps:
+      - name: Require the owner's explicit production release decision
+        id: owner-approval
+        if: inputs.action == 'promote'
+        env:
+          ACTOR: ${{ github.actor }}
+          TRIGGERING_ACTOR: ${{ github.triggering_actor }}
+          OWNER: ${{ github.repository_owner }}
+          OWNER_APPROVED: ${{ inputs.owner_approved }}
+        run: |
+          set -euo pipefail
+          [[ -n "$OWNER" && "$GITHUB_REF" == refs/heads/main && "$ACTOR" == "$OWNER" && "$TRIGGERING_ACTOR" == "$OWNER" && "$OWNER_APPROVED" == true ]] || {
+            echo '::error::Promotion requires the repository owner and an explicit release decision.'
+            exit 1
+          }
+
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        if: inputs.action == 'promote'
+        with:
+          persist-credentials: false
+
       - name: Verify revision, quality gate, staging deployment and acceptance
         id: release
         env:
@@ -88,6 +118,41 @@ jobs:
           [[ "$baseline" != "$REVISION" ]]
           printf 'digest=%s\nbaseline=%s\n' "$digest" "$baseline" >> "$GITHUB_OUTPUT"
           printf 'Artifact SHA-256: %s\nTested production baseline: %s\n' "$digest" "$baseline" >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        if: inputs.action == 'promote'
+        with:
+          name: jausi-identity-assets
+          path: identity-release/
+          run-id: ${{ steps.release.outputs.run-id }}
+          github-token: ${{ github.token }}
+
+      - name: Require exact identity assets and complete current readiness evidence
+        id: readiness
+        if: inputs.action == 'promote'
+        env:
+          REVISION: ${{ inputs.revision }}
+          EVIDENCE_JSON: ${{ inputs.evidence_json }}
+        run: |
+          set -euo pipefail
+          python3 scripts/identity_release.py --revision "$REVISION" --output identity-release --verify
+          evidence_path="$RUNNER_TEMP/jausi-readiness-evidence.json"
+          export EVIDENCE_PATH="$evidence_path"
+          trap 'rm -f -- "$EVIDENCE_PATH"' EXIT
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          from scripts.readiness_evidence import read_json
+          path = Path(os.environ['EVIDENCE_PATH'])
+          path.write_text(os.environ['EVIDENCE_JSON'])
+          read_json(path)
+          PY
+          python3 scripts/readiness_evidence.py "$evidence_path" release-manifest.json identity-release/identity-assets-manifest.json
+          {
+            echo '## Owner-confirmed production readiness'
+            printf 'Revision: %s\n\n' "$REVISION"
+            echo 'Artifact checks and all current readiness attestations passed. No additional teammate review is required by this gate.'
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Request status, verified promotion or rollback over restricted SSH
         env:
