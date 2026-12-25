@@ -61,15 +61,26 @@ async function fillThroughApi(page: Page): Promise<void> {
 
 /** The copies of archive and pantry hold the data made through the API. */
 async function waitForCopy(page: Page): Promise<void> {
+  const session = await page.request.get("/api/session");
+  expect(session.ok()).toBe(true);
+  const { accountId } = (await session.json()) as { accountId: string };
+  expect(accountId).toMatch(/^[1-9][0-9]{0,18}$/);
   for (const [key, name] of [
-    ["jausi.offline.recipes", "Tomatenreis"],
-    ["jausi.offline.pantry", "Tomate"],
+    ["jausi.offline.v2.recipes", "Tomatenreis"],
+    ["jausi.offline.v2.pantry", "Tomate"],
   ] as const) {
     await expect
       .poll(() => page.evaluate((k) => localStorage.getItem(k), key), {
         timeout: 10_000,
       })
       .toContain(name);
+    const copy = await page.evaluate((k) => {
+      const raw = localStorage.getItem(k);
+      return raw
+        ? (JSON.parse(raw) as { accountId?: unknown }).accountId
+        : null;
+    }, key);
+    expect(copy).toBe(accountId);
   }
 }
 
@@ -94,7 +105,8 @@ test("#171: after registration, login and on app start the copy is loaded and re
   await register(page, email);
   await expect
     .poll(
-      () => page.evaluate(() => localStorage.getItem("jausi.offline.recipes")),
+      () =>
+        page.evaluate(() => localStorage.getItem("jausi.offline.v2.recipes")),
       { timeout: 10_000 },
     )
     .not.toBeNull();
@@ -113,8 +125,8 @@ test("#171: after registration, login and on app start the copy is loaded and re
 
   await waitForServiceWorker(page);
   await page.evaluate(() => {
-    localStorage.removeItem("jausi.offline.recipes");
-    localStorage.removeItem("jausi.offline.pantry");
+    localStorage.removeItem("jausi.offline.v2.recipes");
+    localStorage.removeItem("jausi.offline.v2.pantry");
   });
   // Full reload = app start; the session cookie is still valid.
   await page.goto("/account");
@@ -128,7 +140,8 @@ test("#171: after registration, login and on app start the copy is loaded and re
 /** Names of the recipes in the local copy, sorted. */
 function copiedRecipes(page: Page): Promise<string[]> {
   return page.evaluate(() => {
-    const raw = localStorage.getItem("jausi.offline.recipes") ?? '{"data":[]}';
+    const raw =
+      localStorage.getItem("jausi.offline.v2.recipes") ?? '{"data":[]}';
     const { data } = JSON.parse(raw) as { data: { name: string }[] };
     return data.map(({ name }) => name).sort();
   });
