@@ -41,17 +41,21 @@ beforeEach(() => {
 
 describe("avatar on the device", () => {
   it("is kept in the tab when the account is confirmed and read back after a reload", async () => {
-    confirmAccount(ANNA, "kaesi");
-    expect(JSON.parse(tab.data.get("jausi.session.avatar")!)).toEqual({
+    confirmAccount(ANNA, "kaesi", "41");
+    expect(JSON.parse(tab.data.get("jausi.session.v2.avatar")!)).toEqual({
       owner: ANNA,
+      accountId: "41",
       avatar: "kaesi",
     });
 
     offlineReload();
-    tab.data.set("jausi.session.email", ANNA);
     tab.data.set(
-      "jausi.session.avatar",
-      JSON.stringify({ owner: ANNA, avatar: "peri" }),
+      "jausi.session.v2.identity",
+      JSON.stringify({ email: ANNA, accountId: "41" }),
+    );
+    tab.data.set(
+      "jausi.session.v2.avatar",
+      JSON.stringify({ owner: ANNA, accountId: "41", avatar: "peri" }),
     );
     await useSession()
       .load()
@@ -62,6 +66,7 @@ describe("avatar on the device", () => {
 
   it("is read from the copy of the data when the tab has none", async () => {
     useSession().email.value = ANNA;
+    useSession().accountId.value = "41";
     useSession().avatar.value = "semmi";
     saveRecipes([], NOW);
 
@@ -76,10 +81,17 @@ describe("avatar on the device", () => {
 
   it("belongs to its owner: another account sees the initial", async () => {
     tab.data.set(
-      "jausi.session.avatar",
-      JSON.stringify({ owner: "ben@example.org", avatar: "peri" }),
+      "jausi.session.v2.avatar",
+      JSON.stringify({
+        owner: "ben@example.org",
+        accountId: "42",
+        avatar: "peri",
+      }),
     );
-    tab.data.set("jausi.session.email", ANNA);
+    tab.data.set(
+      "jausi.session.v2.identity",
+      JSON.stringify({ email: ANNA, accountId: "41" }),
+    );
 
     await useSession()
       .load()
@@ -89,8 +101,11 @@ describe("avatar on the device", () => {
   });
 
   it("an unreadable copy shows the initial instead of failing", async () => {
-    tab.data.set("jausi.session.email", ANNA);
-    tab.data.set("jausi.session.avatar", "{kaputt");
+    tab.data.set(
+      "jausi.session.v2.identity",
+      JSON.stringify({ email: ANNA, accountId: "41" }),
+    );
+    tab.data.set("jausi.session.v2.avatar", "{kaputt");
 
     await useSession()
       .load()

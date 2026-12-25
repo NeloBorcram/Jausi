@@ -29,6 +29,7 @@ beforeEach(() => {
   getCalls = 0;
   resetSession();
   useSession().email.value = "a@example.org";
+  useSession().accountId.value = "41";
   setOfflineStorage(memoryStorage());
   requestMock.mockReset();
   requestMock.mockImplementation(async (method: string, path: string) => {

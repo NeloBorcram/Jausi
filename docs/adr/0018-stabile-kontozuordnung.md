@@ -39,6 +39,10 @@ Die App erhält aus der authentifizierten Sitzung eine dauerhafte fachliche Kont
 
 Registrierung, Anmeldung, Sitzungsprüfung und Avatarantwort liefern zusätzlich `accountId` als Dezimalzeichenfolge. Alte Clients ignorieren das zusätzliche Feld; neue Clients behandeln fehlende IDs als unbekannt. Die ID stammt ausschließlich aus der bestätigten Sitzung. Sie gewährt keinen Zugriff und ist kein Anfrageparameter. Adresswechsel und Produktivaktivierung bleiben separat freizugeben.
 
+## Versionierte Offline-Kopie
+
+Neue Kopien und Tab-Metadaten verwenden getrennte `v2`-Schlüssel mit stabiler Konto-ID. Alte E-Mail-Kopien werden verworfen. Ein bestätigter ID-Wechsel leert die Kopie; dieselbe ID behält sie bei geänderter Adresse. Antworten einer früheren Sitzung werden beim Vorladen verworfen. Ohne bestätigte oder zuvor gespeicherte stabile ID bleibt Offline-Lesen gesperrt. Adresswechsel bleiben bis zur Altclient-Abnahme aus.
+
 ## Folgen
 
 - Zunächst den Sitzungsvertrag additiv erweitern und beide App-Versionen testen. Alte Cache-Einträge ohne stabile Besitzerkennung nicht übernehmen. Sie werden bei der nächsten erfolgreichen Online-Anmeldung neu geladen.

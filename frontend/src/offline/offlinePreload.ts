@@ -1,4 +1,4 @@
-import { useSession } from "../account/useSession";
+import { useSession, sessionRevision } from "../account/useSession";
 import { request } from "../api/client";
 import { i18n } from "../i18n";
 import type { Recipe } from "../recipes/types";
@@ -15,7 +15,8 @@ let running: Promise<void> | null = null;
 let again = false;
 
 async function loadOnce(): Promise<void> {
-  const owner = useSession().email.value;
+  const owner = useSession().accountId.value;
+  const revision = sessionRevision.value;
   if (owner === null) return;
   try {
     const [recipes, pantry] = await Promise.all([
@@ -23,7 +24,11 @@ async function loadOnce(): Promise<void> {
       request("get", "/pantry"),
     ]);
     // Signed out or another account in the meantime: these answers belong to nobody here.
-    if (useSession().email.value !== owner) return;
+    if (
+      useSession().accountId.value !== owner ||
+      sessionRevision.value !== revision
+    )
+      return;
     const now = new Date();
     if (recipes.ok) saveRecipes(recipes.data, now);
     if (pantry.ok) savePantry(pantry.data, now);

@@ -23,15 +23,17 @@ let storage: ReturnType<typeof memoryStorage>;
 beforeEach(() => {
   resetSession();
   useSession().email.value = "a@example.org";
+  useSession().accountId.value = "41";
   storage = memoryStorage();
   setOfflineStorage(storage);
   setOfflineClock(() => new Date("2026-12-11T08:00:00Z"));
   // Copy as written by the app before the two fields existed.
   storage.data.set(
-    "jausi.offline.recipes",
+    "jausi.offline.v2.recipes",
     JSON.stringify({
       savedAt: SAVED_AT,
       owner: "a@example.org",
+      accountId: "41",
       avatar: null,
       data: [
         {
@@ -55,7 +57,7 @@ beforeEach(() => {
 
 afterEach(() => setOfflineClock(null));
 
-describe("old local copy without servings and preparationMinutes", () => {
+describe("versioned local copy with older recipe data without servings and preparationMinutes", () => {
   it("is still readable and reads the missing values as null", () => {
     const copy = readRecipes();
 

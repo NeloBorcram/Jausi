@@ -45,6 +45,7 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] });
   resetSession();
   useSession().email.value = "a@example.org";
+  useSession().accountId.value = "41";
   registerOfflineCleanup();
   storage = memoryStorage();
   setOfflineStorage(storage);
@@ -58,13 +59,13 @@ beforeEach(() => {
     opts?: { params?: { id: number } },
   ) => {
     if (method === "post" && path === "/session") {
-      return ok({ email: "b@example.org" });
+      return ok({ email: "b@example.org", accountId: "42" });
     }
     if (method === "post" && path === "/account") {
-      return ok({ email: "b@example.org" });
+      return ok({ email: "b@example.org", accountId: "42" });
     }
     if (method === "get" && path === "/session") {
-      return ok({ email: "a@example.org" });
+      return ok({ email: "a@example.org", accountId: "41" });
     }
     if (status === "offline") return { ok: false, kind: "offline" };
     if (status !== null) return apiError(status, "UNKNOWN");

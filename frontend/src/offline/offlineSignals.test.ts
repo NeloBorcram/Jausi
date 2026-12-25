@@ -48,6 +48,7 @@ describe("US-30 cross-tab sign-out uses a dedicated signal", () => {
 
   it("a sign-out writes the signal key with a timestamp", () => {
     useSession().email.value = ANNA;
+    useSession().accountId.value = "41";
 
     clearSession();
 
@@ -58,6 +59,7 @@ describe("US-30 cross-tab sign-out uses a dedicated signal", () => {
   it("another tab signs out while no copy exists: this tab signs out", () => {
     const session = useSession();
     session.email.value = ANNA;
+    session.accountId.value = "41";
     const target = tab();
 
     target.dispatchEvent(storageEvent(SIGNOUT_KEY, "1764750000000"));
@@ -68,10 +70,11 @@ describe("US-30 cross-tab sign-out uses a dedicated signal", () => {
   it("another tab only removes an expired or foreign copy: this tab stays signed in", () => {
     const session = useSession();
     session.email.value = ANNA;
+    session.accountId.value = "41";
     const target = tab();
 
-    target.dispatchEvent(storageEvent("jausi.offline.recipes", null));
-    target.dispatchEvent(storageEvent("jausi.offline.pantry", null));
+    target.dispatchEvent(storageEvent("jausi.offline.v2.recipes", null));
+    target.dispatchEvent(storageEvent("jausi.offline.v2.pantry", null));
 
     expect(session.email.value).toBe(ANNA);
   });
@@ -85,6 +88,7 @@ describe("US-30 pending server logout after an offline logout", () => {
   async function logoutOffline() {
     const session = useSession();
     session.email.value = ANNA;
+    session.accountId.value = "41";
     requestMock.mockResolvedValueOnce({ ok: false, kind: "offline" } as never);
     await session.logout();
     requestMock.mockReset();
@@ -96,7 +100,7 @@ describe("US-30 pending server logout after an offline logout", () => {
     requestMock.mockResolvedValueOnce({ ok: true, data: undefined } as never);
     requestMock.mockResolvedValueOnce({
       ok: true,
-      data: { email: ANNA },
+      data: { email: ANNA, accountId: "41" },
     } as never);
 
     await session.load();
@@ -106,7 +110,16 @@ describe("US-30 pending server logout after an offline logout", () => {
 
   it("the marker is cleared after a successful DELETE", async () => {
     const session = await logoutOffline();
-    requestMock.mockResolvedValue({ ok: true, data: undefined } as never);
+    requestMock.mockImplementation(async (method) =>
+      method === "delete"
+        ? ({ ok: true, data: undefined } as never)
+        : ({
+            ok: false,
+            kind: "error",
+            status: 401,
+            error: { code: "UNAUTHENTICATED", fields: [] },
+          } as never),
+    );
     await session.load();
     requestMock.mockClear();
 
@@ -152,12 +165,12 @@ describe("US-30 pending server logout after an offline logout", () => {
 describe("US-30 legacy copies", () => {
   it("a copy without an owner is removed when read", () => {
     storage.data.set(
-      "jausi.offline.recipes",
+      "jausi.offline.v2.recipes",
       JSON.stringify({ savedAt: T1.toISOString(), data: [TOMATENREIS] }),
     );
 
     expect(readRecipes()).toBeNull();
-    expect(storage.data.has("jausi.offline.recipes")).toBe(false);
+    expect(storage.data.has("jausi.offline.v2.recipes")).toBe(false);
   });
 });
 
@@ -180,6 +193,7 @@ describe("US-30 pending server logout: login and error handling", () => {
   async function logoutOffline() {
     const session = useSession();
     session.email.value = ANNA;
+    session.accountId.value = "41";
     requestMock.mockResolvedValueOnce({ ok: false, kind: "offline" } as never);
     await session.logout();
     requestMock.mockReset();
@@ -198,14 +212,14 @@ describe("US-30 pending server logout: login and error handling", () => {
       const session = await logoutOffline();
       requestMock.mockResolvedValueOnce({
         ok: true,
-        data: { email: ANNA },
+        data: { email: ANNA, accountId: "41" },
       } as never);
       await act(session);
       expect(storage.data.has(PENDING_KEY)).toBe(false);
       requestMock.mockReset();
       requestMock.mockResolvedValue({
         ok: true,
-        data: { email: ANNA },
+        data: { email: ANNA, accountId: "41" },
       } as never);
 
       await session.load();
@@ -222,7 +236,7 @@ describe("US-30 pending server logout: login and error handling", () => {
       requestMock.mockResolvedValueOnce(httpError(status));
       requestMock.mockResolvedValueOnce({
         ok: true,
-        data: { email: ANNA },
+        data: { email: ANNA, accountId: "41" },
       } as never);
 
       await session.load();
