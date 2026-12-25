@@ -117,5 +117,5 @@ Ohne Backend: `npm run dev:mock`, für die Admin-Oberfläche `npm run dev:mock -
 
 Phasen und Abgaben: [kursvorgaben.md](docs/team/kursvorgaben.md). Teamentscheidungen: [teamfragen.md](docs/team/teamfragen.md).
 
-- Auslieferung: [Staging und Release-Promotion](docs/team/staging-release.md).
+- [Staging](docs/team/staging-release.md) · [Produktionsbereitschaft](docs/team/production-readiness.md).
 - Weiterentwicklung: [Identität und Zugriff](https://github.com/NeloBorcram/Jausi/issues/320), [Administration](https://github.com/NeloBorcram/Jausi/issues/368), [Beispielrezepte](https://github.com/NeloBorcram/Jausi/issues/293).

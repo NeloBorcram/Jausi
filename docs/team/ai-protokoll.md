@@ -184,4 +184,6 @@ Jeder AI-Einsatz im Projekt mit Datum, Werkzeug, Aufgabe und menschlicher Entsch
 
 | 25.12.2026 | ChatGPT | Sitzungs-, Vorschau- und Verwaltungsfunktionen | AI koordinierte getrennte Tests und Implementierungen für Sitzungswiderruf, Vorschau-Schalter und Staging-Verwaltungsaktionen sowie Korrekturen für Operations-Berichte, Avatarantworten, Google-Symbol, Tastaturfokus und CI für gestapelte PRs. Manuel beauftragte Veröffentlichung und CI der elf PRs einschließlich Chromium-Fokusprüfung; Operations bleibt deaktiviert, Merge, VPS-Änderungen und Deployment sind ausgeschlossen. |
 
+| 25.12.2026 | ChatGPT | Gebündelte Produktionsvorbereitung (#519–#526) | AI implementierte getrennte Tests und Code für stabile Konto-ID, Offline-Isolation, Produktionsgrenzen, persistente Löschung, Rollenverwaltung, Wiederanlauf und versionierte Release-Nachweise und korrigierte die in CI gefundenen Integrationsfehler. Manuel beauftragte den vollständigen Review-Stack; Live-Abnahme, Aufbewahrungsentscheidungen, Aktivierung und Produktionsfreigabe bleiben getrennt. |
+
 Neue Einträge: eine Zeile pro Aufgabe oder Sitzung, höchstens zwei Sätze (AI-Beitrag, menschliche Entscheidung). Nicht übernommene Vorschläge halten wir mit Begründung fest. Personenbezogene Daten und Zugangsdaten gehören nicht in AI-Eingaben.
