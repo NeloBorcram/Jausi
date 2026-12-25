@@ -75,6 +75,7 @@ async function toggleLegacy(): Promise<void> {
 }
 
 async function submit(): Promise<void> {
+  if (busy.value) return;
   fieldErrors.value = {};
   formError.value = "";
   unsent.value = false;
@@ -87,17 +88,22 @@ async function submit(): Promise<void> {
   if (password.value === "") fieldErrors.value.password = "REQUIRED";
   if (Object.keys(fieldErrors.value).length > 0 || replacementInvalid.value)
     return;
+  const linking = options.value?.enabled && legacyVisible.value;
+  const replacement = replacementEmail.value.trim() || undefined;
   busy.value = true;
   const outcome = await session.login(email.value, password.value);
   passwordField.value?.hide();
   if (outcome.ok) {
     password.value = "";
-    if (options.value?.enabled && legacyVisible.value) {
+    if (linking) {
       // The user explicitly chose migration and just proved the old credentials.
       // The server binds the next OIDC login to this authenticated session.
-      await migrate(replacementEmail.value.trim() || undefined);
+      await migrate(replacement);
       if (failed.value) {
-        await router.push({ name: "account", query: { migrationFailed: "1" } });
+        await router.push({
+          name: "account",
+          query: { migrationFailed: replacement ? "replacement" : "1" },
+        });
       }
     } else {
       await router.push(afterLoginTarget(route.query));
@@ -145,7 +151,9 @@ async function submit(): Promise<void> {
     <span>{{ notice ? t(notice) : t("pages.login.expired") }}</span>
   </p>
   <p
-    v-if="options?.enabled && route.query.identityError === '1'"
+    v-if="
+      options?.enabled && !legacyVisible && route.query.identityError === '1'
+    "
     role="alert"
     class="auth-notice"
   >
@@ -215,6 +223,7 @@ async function submit(): Promise<void> {
         id="migration-replacement-email"
         ref="replacementField"
         v-model.trim="replacementEmail"
+        :readonly="busy"
         type="email"
         name="replacementEmail"
         autocomplete="off"
