@@ -28,7 +28,7 @@ Manuelle SSH-Aufträge erschweren Statusprüfung, Sicherung und Staging-Ausliefe
 
 ## Entscheidung und Begründung
 
-Empfohlen wird ein manueller Workflow auf main mit eigener GitHub-Umgebung und ausschließlich dem Betreiber als Reviewer. Nur der beschränkte Operations-Schlüssel liegt dort. Main-Schutz und Environment-Regeln sind vor Aktivierung zu prüfen. Bei unzureichendem Repository-Vertrauen bleibt die Umgebung aus; ein privates Repository ist die Alternative.
+Empfohlen wird ein manueller Workflow auf main mit eigener GitHub-Umgebung und ausschließlich dem Betreiber als Reviewer. Der beschränkte Operations-Schlüssel und das Aktivierungs-Secret liegen nur in dieser Umgebung. Ein Repository-Secret oder eine Repository-Variable ist keine Betreiberfreigabe. Main-Schutz und Environment-Regeln sind vor Aktivierung zu prüfen. Bei unzureichendem Repository-Vertrauen bleibt die Umgebung aus; ein privates Repository ist die Alternative.
 
 Die erste Ausbaustufe erlaubt Status, bereinigte Staging-Diagnose, Staging-Sicherung und den Auftrag an die bestehende Release-CI. Die Produktionsbaseline wird anhand der installierten, geprüften Release-Datei ermittelt. Es gibt keine Produktionsmutation, keine freie Befehlsausführung und keine direkte Rollenvergabe.
 
@@ -62,7 +62,7 @@ Bei Änderung der Repository-Mitwirkenden, SSH-Schlüssel, privilegierten Identi
    ```
 
    Der Installer richtet ein eigenes gesperrtes Unix-Konto und nur einen erzwungenen SSH-Befehl ein. Er ersetzt dessen Operations-Schlüssel bei erneutem Aufruf. Er startet keine Container neu.
-5. Prüfen, dass `jausi-ops` nur den erzwungenen Schlüssel und genau den festen sudo-Befehl ohne Argumente besitzt. Passwort-Anmeldung und SSH-Weiterleitung müssen gesperrt sein. Von einem anderen Konto und Branch muss die Workflow-Autorisierung scheitern. Erst danach die Repository-Variable `JAUSI_OPERATIONS_ENABLED=true` anlegen.
+5. Im Environment `netcup-operations` das Secret `NETCUP_OPERATIONS_ENABLED` ausdrücklich auf `false` setzen, bevor der neue Workflow gemergt wird. Das Secret nicht löschen oder auf Repository-Ebene anlegen. Eine vorhandene Repository-Variable `JAUSI_OPERATIONS_ENABLED` bleibt auf `false`; der neue Workflow wertet sie nicht aus. Prüfen, dass `jausi-ops` nur den erzwungenen Schlüssel und genau den festen sudo-Befehl ohne Argumente besitzt. Passwort-Anmeldung und SSH-Weiterleitung müssen gesperrt sein. Andere Akteure und Branches müssen scheitern. Nur nach ausdrücklicher Betreiberfreigabe das Environment-Secret auf `true` setzen. Der Workflow prüft es nach der Environment-Freigabe vor Checkout und SSH.
 6. Im mobilen Browser: Actions → Jausi Operations → Run workflow → main. Zuerst `status`, dann `diagnostics`, `backup-staging` und `deploy-staging` einzeln abwarten. Neue Aufträge können wartende Aufträge ersetzen. Nur die letzte Aktion löst einen Release-CI-Lauf aus. Sie wartet auf dessen öffentliche Staging-Abnahme. Abbruch des Elternlaufs widerruft keinen bereits ausgelösten CI-Auftrag.
 
-Notfall: Repository-Variable deaktivieren, Environment-Secret löschen und auf dem VPS den Operations-Schlüssel entfernen. Bestehende Release-Schlüssel und Daten bleiben erhalten.
+Notfall: Environment-Aktivierungs-Secret auf `false` setzen und laufende Aufträge prüfen. Bei einem Sicherheitsvorfall den Operations-Schlüssel auf dem VPS widerrufen. Das Aktivierungs-Secret nicht löschen. Bestehende Release-Schlüssel und Daten bleiben erhalten.

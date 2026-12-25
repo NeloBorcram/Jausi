@@ -26,7 +26,7 @@
    ```
 
    Das Playbook erstellt getrennte Datenbank-Zugänge, Proxy-Netz und SSH-Kommandos. Caddy wird neu erstellt; HTTPS kann kurz ausfallen. Produktions-App und Datenbank bleiben bestehen.
-6. GitHub **Settings → Environments**: `netcup-staging` (ohne manuelle Freigabe) und `netcup-production` (mit Review-Freigabe, sofern verfügbar) nur für main zulassen. Je Environment die Variablen `NETCUP_VPS_HOST` und `NETCUP_SSH_KNOWN_HOSTS` mit geprüftem Hostschlüssel setzen. Die getrennten privaten Schlüssel jeweils als Secret `NETCUP_SSH_KEY` hinterlegen. Branch-Schutz nach [GitHub-Ablauf](github-workflow.md#schutz-für-main-aktivieren) prüfen.
+6. GitHub **Settings → Environments**: `netcup-staging` (ohne manuelle Freigabe) und `netcup-production` (Review: Manuel, kein Bypass) nur für main zulassen. Je Environment `NETCUP_VPS_HOST` und `NETCUP_SSH_KNOWN_HOSTS` setzen (geprüfter Hostschlüssel). Die getrennten privaten Schlüssel jeweils als Secret `NETCUP_SSH_KEY` hinterlegen. Branch-Schutz nach [GitHub-Ablauf](github-workflow.md#schutz-für-main-aktivieren) prüfen.
 7. Erst danach `NETCUP_STAGING_ENABLED=true` setzen. Release-Test und [Staging-Abnahme](staging-acceptance.md) durchführen. Testkonto über eine erneute Auslieferung prüfen.
 
 ## Betrieb und Promotion
