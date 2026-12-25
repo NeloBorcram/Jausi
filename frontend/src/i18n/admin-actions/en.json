@@ -1,0 +1,15 @@
+{
+  "title": "Change account status",
+  "suspend": "Suspend account",
+  "resume": "Resume account",
+  "confirmSuspend": "Suspend this account and revoke its sessions?",
+  "confirmResume": "Allow this account to sign in again?",
+  "confirm": "Confirm change",
+  "cancel": "Cancel",
+  "saving": "Verifying the change …",
+  "complete": "Change confirmed. Reload the search to see the current account status.",
+  "pending": "The outcome is uncertain. Do not repeat the action. The pending administrative operation needs private investigation.",
+  "busy": "Another administrative operation is pending. No new change started; investigate the pending operation first.",
+  "failed": "No change was confirmed. Reload the account status before trying again.",
+  "hint": "For approved staging only. Your own permissions and private content cannot be changed here."
+}

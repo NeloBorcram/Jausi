@@ -1,0 +1,15 @@
+{
+  "title": "Kontostatus ändern",
+  "suspend": "Konto sperren",
+  "resume": "Konto entsperren",
+  "confirmSuspend": "Dieses Konto sperren und seine Sitzungen widerrufen?",
+  "confirmResume": "Dieses Konto wieder zur Anmeldung freigeben?",
+  "confirm": "Änderung bestätigen",
+  "cancel": "Abbrechen",
+  "saving": "Änderung wird geprüft …",
+  "complete": "Änderung bestätigt. Suche erneut laden, um den aktuellen Kontostatus zu sehen.",
+  "pending": "Der Ausgang ist unklar. Nicht erneut ausführen. Der offene Verwaltungsauftrag muss privat geprüft werden.",
+  "busy": "Ein anderer Verwaltungsauftrag ist offen. Keine Änderung gestartet; den offenen Auftrag zuerst prüfen.",
+  "failed": "Es wurde keine Änderung bestätigt. Kontostatus neu laden, bevor du es erneut versuchst.",
+  "hint": "Nur für freigegebenes Staging. Eigene Rechte und private Inhalte werden hier nicht bearbeitet."
+}
