@@ -18,6 +18,41 @@ function fixture() {
 }
 
 describe("personal session snapshot", () => {
+  it("only advertises revocation when the server returns an explicit capability, and clears it on a new session", async () => {
+    const { scope, load, overview, revision } = fixture();
+    try {
+      load.mockResolvedValue({
+        sessions: [row],
+        truncated: false,
+        canRevokeOthers: true,
+      });
+      await overview.refresh();
+      expect(overview.canRevokeOthers.value).toBe(true);
+      revision.value++;
+      expect(overview.canRevokeOthers.value).toBe(false);
+    } finally {
+      scope.stop();
+    }
+  });
+
+  it.each([undefined, null, false, "true", 1])(
+    "does not infer revocation capability from a missing or invalid flag: %j",
+    async (canRevokeOthers) => {
+      const { scope, load, overview } = fixture();
+      try {
+        load.mockResolvedValue({
+          sessions: [row],
+          truncated: false,
+          canRevokeOthers,
+        });
+        await overview.refresh();
+        expect(overview.canRevokeOthers.value).toBe(false);
+      } finally {
+        scope.stop();
+      }
+    },
+  );
+
   it("only adopts contract fields, preserves truncation and never consumes extra session identifiers", async () => {
     const { scope, load, overview } = fixture();
     try {
