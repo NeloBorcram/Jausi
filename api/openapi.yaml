@@ -19,6 +19,50 @@ tags:
   - name: Recipes
 
 paths:
+  /admin/users/{targetId}/status:
+    post:
+      summary: Suspend or resume a different linked staging account
+      description: >-
+        Disabled by default and limited to explicitly approved protected staging.
+        Requires fresh server-verified administrative roles. The server derives the actor and
+        operation identifier. An uncertain result remains pending and must never be replayed automatically.
+        No role, email or production mutations are supported by this endpoint.
+      parameters:
+        - name: targetId
+          in: path
+          required: true
+          schema: { type: integer, format: int64, minimum: 1 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [enabled]
+              properties:
+                enabled: { type: boolean }
+      responses:
+        '200':
+          description: Verified completion, confirmed absence of side effects, or an occupied operation slot
+          headers:
+            Cache-Control: { schema: { type: string, const: no-store } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminAccountStatusOutcome' }
+        '202':
+          description: Uncertain outcome; do not retry
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminAccountStatusOutcome' }
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '503':
+          description: Administrative source unavailable before dispatch (code INTERNAL)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
   /admin/users:
     get:
       tags: [Account]
@@ -136,6 +180,9 @@ paths:
                   adminUsers:
                     type: boolean
                     description: Whether the separately enabled and audited account search is available to this session. Missing means false.
+                  adminActions:
+                    type: boolean
+                    description: Whether separately approved protected-staging status controls are available. Missing means false.
         '401': { $ref: '#/components/responses/Unauthenticated' }
   /auth/features:
     get:
@@ -902,6 +949,14 @@ components:
               key: { type: string, enum: [developer-preview] }
               visibility: { type: string, enum: [VISIBLE_LOCKED, VISIBLE_TOGGLEABLE] }
               enabled: { type: boolean }
+    AdminAccountStatusOutcome:
+      type: object
+      additionalProperties: false
+      required: [outcome]
+      properties:
+        outcome:
+          type: string
+          enum: [COMPLETE, CONFIRMED_FAILURE, PENDING, BUSY]
     AdminUser:
       type: object
       required: [accountId, email, enabled, roles]

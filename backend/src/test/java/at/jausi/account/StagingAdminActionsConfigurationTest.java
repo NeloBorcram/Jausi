@@ -1,0 +1,155 @@
+package at.jausi.account;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
+
+import java.util.Set;
+import org.junit.jupiter.api.Test;
+import org.springframework.mock.env.MockEnvironment;
+import tools.jackson.databind.json.JsonMapper;
+
+class StagingAdminActionsConfigurationTest {
+    private static final String ISSUER = "https://auth-staging.jausi.at/realms/jausi";
+    private final CurrentAccount current = mock(CurrentAccount.class);
+    private final CurrentRoles roles = mock(CurrentRoles.class);
+    private final AccountRepository accounts = mock(AccountRepository.class);
+    private final AdminActionLedgerRepository ledger = mock(AdminActionLedgerRepository.class);
+    private final KeycloakSessionClient client = mock(KeycloakSessionClient.class);
+    private final IdentitySessionStatus status =
+            new KeycloakIdentitySessionStatus(ISSUER, "jausi", client);
+    private final LiveRoleSource live = new KeycloakLiveRoleSource(status, ISSUER, "jausi", client);
+
+    @Test
+    void defaultConfigurationIsDisabledWithoutReadingOrMutatingExternalState() {
+        assertThat(runtime(new MockEnvironment()).enabled()).isFalse();
+        verifyNoInteractions(current, roles, accounts, ledger, client);
+    }
+
+    @Test
+    void completeConfigurationComposesStatusOnlyCommandWithoutAnyNetworkOrDatabaseActivity() {
+        var result = runtime(approved());
+        assertThat(result.enabled()).isTrue();
+        assertThat(result.command()).isNotNull();
+        assertThat(result.toString())
+                .doesNotContain("synthetic-read", "synthetic-support", "synthetic-app");
+        verifyNoInteractions(current, roles, accounts, ledger, client);
+    }
+
+    @Test
+    void everyActivationBoundaryAndApprovalMustBeExplicit() {
+        for (String gate :
+                new String[] {
+                    "jausi.admin.actions.enabled",
+                    "jausi.admin.actions.approved",
+                    "jausi.admin.actions.retention-approved",
+                    "jausi.admin.actions.protected-staging",
+                    "jausi.admin.console.enabled",
+                    "jausi.admin.users.enabled",
+                    "jausi.admin.audit.enabled",
+                    "jausi.identity.enabled",
+                    "jausi.identity.live-session-source-enabled",
+                    "jausi.identity.live-role-source-enabled",
+                    "jausi.identity.strict-session-validation"
+                }) {
+            assertThat(runtime(approved().withProperty(gate, "false")).enabled())
+                    .as(gate)
+                    .isFalse();
+            assertThat(runtime(approved().withProperty(gate, "TRUE")).enabled()).as(gate).isFalse();
+        }
+        assertThat(
+                        runtime(
+                                        approved()
+                                                .withProperty(
+                                                        "jausi.admin.actions.environment",
+                                                        "PRODUCTION"))
+                                .enabled())
+                .isFalse();
+        assertThat(
+                        runtime(
+                                        approved()
+                                                .withProperty(
+                                                        "spring.security.oauth2.client.provider.keycloak.issuer-uri",
+                                                        "https://auth.jausi.at/realms/jausi"))
+                                .enabled())
+                .isFalse();
+        verifyNoInteractions(current, roles, accounts, ledger, client);
+    }
+
+    @Test
+    void invalidOrSharedCredentialsAndWrongReaderNeverAdvertiseAnAction() {
+        for (var configuration :
+                new MockEnvironment[] {
+                    approved().withProperty("jausi.admin.actions.support-client-secret", ""),
+                    approved()
+                            .withProperty(
+                                    "jausi.admin.actions.support-client-secret", "synthetic-read"),
+                    approved()
+                            .withProperty(
+                                    "jausi.admin.actions.support-client-secret", "synthetic-app"),
+                    approved()
+                            .withProperty(
+                                    "jausi.identity.session-client-id", "jausi-admin-support"),
+                    approved().withProperty("jausi.identity.application-client-uuid", "not-a-uuid")
+                }) assertThat(runtime(configuration).enabled()).isFalse();
+        verifyNoInteractions(current, roles, accounts, ledger, client);
+    }
+
+    @Test
+    void discoveryUsesTheSameRuntimeGateAndCurrentEffectiveRoles() {
+        when(roles.roles()).thenReturn(Set.of(AppRole.USER, AppRole.OWNER), Set.of(AppRole.USER));
+        var controller =
+                new RolePermissionsController(roles, true, true, true, runtime(approved()));
+        assertThat(controller.permissions().adminActions()).isTrue();
+        assertThat(controller.permissions().adminActions()).isFalse();
+        when(roles.roles()).thenReturn(Set.of(AppRole.USER, AppRole.OWNER));
+        assertThat(
+                        new RolePermissionsController(
+                                        roles, true, true, true, runtime(new MockEnvironment()))
+                                .permissions()
+                                .adminActions())
+                .isFalse();
+    }
+
+    private StagingAdminActionsConfiguration.Runtime runtime(MockEnvironment environment) {
+        return new StagingAdminActionsConfiguration()
+                .stagingAdminActionsRuntime(
+                        current,
+                        roles,
+                        accounts,
+                        ledger,
+                        status,
+                        live,
+                        environment,
+                        JsonMapper.builder().build());
+    }
+
+    private static MockEnvironment approved() {
+        return new MockEnvironment()
+                .withProperty("jausi.admin.actions.enabled", "true")
+                .withProperty("jausi.admin.actions.approved", "true")
+                .withProperty("jausi.admin.actions.retention-approved", "true")
+                .withProperty("jausi.admin.actions.environment", "STAGING")
+                .withProperty("jausi.admin.actions.protected-staging", "true")
+                .withProperty("jausi.admin.console.enabled", "true")
+                .withProperty("jausi.admin.users.enabled", "true")
+                .withProperty("jausi.admin.audit.enabled", "true")
+                .withProperty("jausi.identity.enabled", "true")
+                .withProperty("jausi.identity.strict-session-validation", "true")
+                .withProperty("jausi.identity.live-session-source-enabled", "true")
+                .withProperty("jausi.identity.live-role-source-enabled", "true")
+                .withProperty("spring.security.oauth2.client.provider.keycloak.issuer-uri", ISSUER)
+                .withProperty(
+                        "spring.security.oauth2.client.registration.keycloak.client-id", "jausi")
+                .withProperty(
+                        "spring.security.oauth2.client.registration.keycloak.client-secret",
+                        "synthetic-app")
+                .withProperty(
+                        "jausi.identity.application-client-uuid",
+                        "11111111-2222-3333-4444-555555555555")
+                .withProperty("jausi.identity.session-client-id", "jausi-session-reader")
+                .withProperty("jausi.identity.session-client-secret", "synthetic-read")
+                .withProperty("jausi.admin.actions.support-client-secret", "synthetic-support");
+    }
+}

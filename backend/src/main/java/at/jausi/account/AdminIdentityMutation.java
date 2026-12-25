@@ -11,8 +11,8 @@ import java.util.regex.Pattern;
 import tools.jackson.databind.JsonNode;
 
 /**
- * Dormant mutation adapter for a durably reserved, reauthorized coordinator intent. The authority
- * must derive the binding digest from the stored issuer/subject, bind the provider response to that
+ * Mutation adapter for a durably reserved, reauthorized coordinator intent. The authority must
+ * derive the binding digest from the stored issuer/subject, bind the provider response to that
  * identity, and obtain uncached effective roles, enabled status and session state. No Spring bean,
  * network configuration or endpoint. The coordinator owns serialization and actor authorization.
  */
@@ -60,6 +60,13 @@ final class AdminIdentityMutation implements Mutation {
     private final KeycloakSupportClient support;
     private final KeycloakRoleWriteClient roles;
 
+    /** Status-only composition deliberately has no role-writing credential or client. */
+    AdminIdentityMutation(TargetAuthority authority, KeycloakSupportClient support) {
+        this.authority = Objects.requireNonNull(authority);
+        this.support = Objects.requireNonNull(support);
+        this.roles = null;
+    }
+
     AdminIdentityMutation(
             TargetAuthority authority,
             KeycloakSupportClient support,
@@ -76,6 +83,11 @@ final class AdminIdentityMutation implements Mutation {
             TargetState before = authority.read(intent.targetId());
             if (before == null || !before.matches(intent) || !canChange(before, intent)) {
                 return Outcome.UNKNOWN;
+            }
+            // The new status-only runtime must not resurrect sessions retained while an
+            // account was disabled. No mutation has been sent, so this is a confirmed failure.
+            if (roles == null && intent.action() == Action.RESUME && !before.noActiveSessions()) {
+                return Outcome.CONFIRMED_FAILURE;
             }
             String subject = before.subject();
             boolean expectedEnabled = before.enabled();
@@ -94,6 +106,7 @@ final class AdminIdentityMutation implements Mutation {
                     support.setEnabled(subject, expectedEnabled);
                 }
                 case GRANT_ROLE, REVOKE_ROLE -> {
+                    if (roles == null) return Outcome.UNKNOWN;
                     JsonNode definition = authority.roleDefinition(intent.role());
                     if (definition == null) return Outcome.UNKNOWN;
                     if (intent.action() == Action.GRANT_ROLE) {
@@ -110,6 +123,9 @@ final class AdminIdentityMutation implements Mutation {
             // were removed. Recheck binding and exact expected state before any further dispatch.
             TargetState after = authority.read(intent.targetId());
             if (!verified(after, intent, subject, expectedEnabled, expectedRoles)) {
+                return Outcome.UNKNOWN;
+            }
+            if (roles == null && intent.action() == Action.RESUME && !after.noActiveSessions()) {
                 return Outcome.UNKNOWN;
             }
             if (intent.action() != Action.RESUME) {

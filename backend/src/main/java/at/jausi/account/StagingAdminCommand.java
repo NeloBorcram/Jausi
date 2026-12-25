@@ -7,8 +7,9 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Dormant command boundary for staging administration. No bean or route; activation and retention
- * remain subject to T23. Only verifiable state changes can reach the durable coordinator.
+ * Command boundary for staging administration; runtime composition is separately default-disabled.
+ * Activation and retention remain subject to T23. Only verifiable state changes reach the
+ * coordinator.
  */
 final class StagingAdminCommand {
     private final CurrentAccount current;
@@ -20,6 +21,22 @@ final class StagingAdminCommand {
         this.current = Objects.requireNonNull(current);
         this.roles = Objects.requireNonNull(roles);
         this.coordinator = Objects.requireNonNull(coordinator);
+    }
+
+    /** Composition without network activity, Spring registration or configuration changes. */
+    StagingAdminCommand(
+            CurrentAccount current,
+            CurrentRoles roles,
+            AdminActionLedgerRepository ledger,
+            StagingAdminTargetAuthority reader,
+            KeycloakSupportClient support) {
+        this(
+                current,
+                roles,
+                new AdminActionCoordinator(
+                        new AdminActionLedgerAdapter(ledger),
+                        new AdminOperationAuthority(current, roles, reader),
+                        new AdminIdentityMutation(reader, support)));
     }
 
     /** Composition without network activity, Spring registration or configuration changes. */
