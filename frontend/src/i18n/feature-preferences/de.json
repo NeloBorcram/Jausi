@@ -1,0 +1,9 @@
+{
+  "title": "Vorschaufunktionen",
+  "description": "Hier kannst du freigegebene Vorschaufunktionen für dein Konto auswählen.",
+  "preview": "Entwicklungsvorschau",
+  "managed": "Diese Einstellung wird zentral festgelegt.",
+  "saving": "Wird gespeichert …",
+  "unavailable": "Die Einstellung konnte nicht bestätigt werden. Bitte lade den aktuellen Stand erneut.",
+  "refresh": "Erneut laden"
+}

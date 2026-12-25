@@ -1,0 +1,9 @@
+{
+  "title": "Preview features",
+  "description": "Choose which approved preview features to use for your account.",
+  "preview": "Developer preview",
+  "managed": "This setting is managed centrally.",
+  "saving": "Saving …",
+  "unavailable": "The setting could not be confirmed. Please reload its current state.",
+  "refresh": "Reload"
+}
