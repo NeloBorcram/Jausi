@@ -14,6 +14,7 @@ import { sessionRevision, useSession } from "../../account/useSession";
 import { isOffline, request } from "../../api/client";
 import { formatDateTime } from "../../i18n";
 import AppIcon from "../../components/AppIcon.vue";
+import AdminUserStatusPanel from "./AdminUserStatusPanel.vue";
 
 const { t, locale } = useI18n();
 const { allowed, permissions } = useAdminAccess();
@@ -341,6 +342,10 @@ function eventTime(value: string): string {
                   }}
                 </dd>
               </dl>
+              <AdminUserStatusPanel
+                v-if="selectedAccountId === user.accountId"
+                :target="user"
+              />
             </details>
           </li>
         </ul>
