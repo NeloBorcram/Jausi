@@ -428,6 +428,67 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '413': { $ref: '#/components/responses/PayloadTooLarge' }
 
+  /account/feature-preferences:
+    get:
+      tags: [Account]
+      summary: Read personal controls for approved staging features
+      description: >-
+        Uncached exposure hints only, never authorization. Disabled by default and
+        restricted to explicitly approved protected staging. Hidden features are omitted.
+        A disabled boundary returns null tier and an empty feature list.
+      responses:
+        '200':
+          description: Current server-approved controls for the authenticated account.
+          headers:
+            Cache-Control:
+              schema: { type: string, enum: [no-store] }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FeaturePreferenceSnapshot' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '503':
+          description: Preference state could not be confirmed (code INTERNAL).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+    patch:
+      tags: [Account]
+      summary: Set a personal opt-out for one approved feature
+      description: >-
+        Requires CSRF and a current authenticated account. Accepts only the registered
+        feature key and a Boolean preference; no actor, account, tier, role or visibility.
+        Locked, hidden and disabled features cannot be changed. A preference can only
+        narrow the independently permitted rollout. No automatic retry after failure.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [feature, enabled]
+              additionalProperties: false
+              properties:
+                feature: { type: string, enum: [developer-preview] }
+                enabled: { type: boolean }
+      responses:
+        '200':
+          description: Authoritative controls after saving the current account's choice.
+          headers:
+            Cache-Control:
+              schema: { type: string, enum: [no-store] }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FeaturePreferenceSnapshot' }
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '413': { $ref: '#/components/responses/PayloadTooLarge' }
+        '503':
+          description: Save or resulting state could not be confirmed (code INTERNAL).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
   /account/sessions:
     get:
       tags: [Account]
@@ -822,6 +883,25 @@ components:
       schema: { type: integer }
 
   schemas:
+    FeaturePreferenceSnapshot:
+      type: object
+      required: [tier, features]
+      additionalProperties: false
+      properties:
+        tier:
+          type: [string, 'null']
+          enum: [BASIC, BETA, FULL, null]
+        features:
+          type: array
+          maxItems: 1
+          items:
+            type: object
+            required: [key, visibility, enabled]
+            additionalProperties: false
+            properties:
+              key: { type: string, enum: [developer-preview] }
+              visibility: { type: string, enum: [VISIBLE_LOCKED, VISIBLE_TOGGLEABLE] }
+              enabled: { type: boolean }
     AdminUser:
       type: object
       required: [accountId, email, enabled, roles]
@@ -1108,7 +1188,7 @@ components:
           schema: { $ref: '#/components/schemas/Error' }
     Forbidden:
       description: >-
-        CSRF check failed (code FORBIDDEN): every POST, PUT and DELETE must send the token from
+        CSRF check failed (code FORBIDDEN): every POST, PUT, PATCH and DELETE must send the token from
         cookie XSRF-TOKEN in header X-XSRF-TOKEN, also for registration, login and logout.
       content:
         application/json:

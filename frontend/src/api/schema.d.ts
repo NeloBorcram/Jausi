@@ -700,6 +700,101 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/account/feature-preferences": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Read personal controls for approved staging features
+     * @description Uncached exposure hints only, never authorization. Disabled by default and restricted to explicitly approved protected staging. Hidden features are omitted. A disabled boundary returns null tier and an empty feature list.
+     */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Current server-approved controls for the authenticated account. */
+        200: {
+          headers: {
+            "Cache-Control"?: "no-store";
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["FeaturePreferenceSnapshot"];
+          };
+        };
+        401: components["responses"]["Unauthenticated"];
+        /** @description Preference state could not be confirmed (code INTERNAL). */
+        503: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Set a personal opt-out for one approved feature
+     * @description Requires CSRF and a current authenticated account. Accepts only the registered feature key and a Boolean preference; no actor, account, tier, role or visibility. Locked, hidden and disabled features cannot be changed. A preference can only narrow the independently permitted rollout. No automatic retry after failure.
+     */
+    patch: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": {
+            /** @enum {string} */
+            feature: "developer-preview";
+            enabled: boolean;
+          };
+        };
+      };
+      responses: {
+        /** @description Authoritative controls after saving the current account's choice. */
+        200: {
+          headers: {
+            "Cache-Control"?: "no-store";
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["FeaturePreferenceSnapshot"];
+          };
+        };
+        400: components["responses"]["Validation"];
+        401: components["responses"]["Unauthenticated"];
+        403: components["responses"]["Forbidden"];
+        413: components["responses"]["PayloadTooLarge"];
+        /** @description Save or resulting state could not be confirmed (code INTERNAL). */
+        503: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    trace?: never;
+  };
   "/account/sessions": {
     parameters: {
       query?: never;
@@ -1364,6 +1459,17 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
+    FeaturePreferenceSnapshot: {
+      /** @enum {string|null} */
+      tier: "BASIC" | "BETA" | "FULL" | null;
+      features: {
+        /** @enum {string} */
+        key: "developer-preview";
+        /** @enum {string} */
+        visibility: "VISIBLE_LOCKED" | "VISIBLE_TOGGLEABLE";
+        enabled: boolean;
+      }[];
+    };
     AdminUser: {
       /** Format: int64 */
       accountId: number;
@@ -1628,7 +1734,7 @@ export interface components {
         "application/json": components["schemas"]["Error"];
       };
     };
-    /** @description CSRF check failed (code FORBIDDEN): every POST, PUT and DELETE must send the token from cookie XSRF-TOKEN in header X-XSRF-TOKEN, also for registration, login and logout. */
+    /** @description CSRF check failed (code FORBIDDEN): every POST, PUT, PATCH and DELETE must send the token from cookie XSRF-TOKEN in header X-XSRF-TOKEN, also for registration, login and logout. */
     Forbidden: {
       headers: {
         [name: string]: unknown;
