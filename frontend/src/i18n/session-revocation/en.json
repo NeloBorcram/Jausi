@@ -1,0 +1,10 @@
+{
+  "start": "Sign out other Jausi sessions",
+  "confirmation": "Sign out other stored Jausi sessions?",
+  "explanation": "This Jausi session stays signed in. Your Google or other provider sign-in is unaffected. A new sign-in remains possible.",
+  "confirm": "Sign out other Jausi sessions now",
+  "cancel": "Cancel",
+  "submitting": "Signing out other Jausi sessions …",
+  "success": "Confirmed Jausi sessions removed: {count}. The overview still shows the previously loaded snapshot; you can refresh it.",
+  "unavailable": "Sign-out could not be fully confirmed. Some sessions may already have been removed. Check the overview before confirming another attempt."
+}
