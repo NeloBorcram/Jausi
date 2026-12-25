@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import PersonalSecurityPanel from "./PersonalSecurityPanel.vue";
 import AccountPreferencesPanel from "./AccountPreferencesPanel.vue";
+import AccountFeaturePreferencesPanel from "./AccountFeaturePreferencesPanel.vue";
 import OfflineHint from "../../offline/OfflineHint.vue";
 import {
   computed,
@@ -286,6 +287,8 @@ async function confirmDeletion(): Promise<void> {
         <p>{{ t("identity.accountLinkedHint") }}</p>
       </div>
     </section>
+
+    <AccountFeaturePreferencesPanel />
 
     <section aria-labelledby="personal-security-heading" class="group">
       <h2 id="personal-security-heading">{{ t("personalSecurity.title") }}</h2>
