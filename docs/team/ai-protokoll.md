@@ -186,4 +186,6 @@ Jeder AI-Einsatz im Projekt mit Datum, Werkzeug, Aufgabe und menschlicher Entsch
 
 | 25.12.2026 | ChatGPT | Gebündelte Produktionsvorbereitung (#519–#526, #531) | AI implementierte Kontozuordnung, Offline-Isolation, Produktionsgrenzen, persistente Löschung, Verwaltung und Release-Nachweise mit unabhängigen Tests, korrigierte Integrationsfehler und bereitete Owner-Readiness-Gate sowie lesende Staging-Diagnose vor. Manuel beauftragte Review-Stack, Merge, vollständige Release-Prüfung und Staging-Auslieferung sowie anschließend ein Gate ohne zusätzliche Teamreview; mangels Admin-Zugang bleiben Live-Abnahme und Aktivierung ausstehend und Staging-Einzeiler vorbereitet, Produktion unverändert. |
 
+| 25.12.2026 | ChatGPT | GitHub-Betriebsschutz (#533) | AI prüfte die lesende VPS-Abnahme und GitHub-Regeln, bereitete umgebungsgebundene Aktivierung, gezielte Code-Owner-Reviews und PowerShell-Einzeiler vor und prüfte 36 Tests. Manuel beauftragte die Schutzmaßnahmen ohne Änderung der Entwicklungsrechte; GitHub-Admin-Konfiguration, Merge und Aktivierung bleiben getrennt. |
+
 Neue Einträge: eine Zeile pro Aufgabe oder Sitzung, höchstens zwei Sätze (AI-Beitrag, menschliche Entscheidung). Nicht übernommene Vorschläge halten wir mit Begründung fest. Personenbezogene Daten und Zugangsdaten gehören nicht in AI-Eingaben.
