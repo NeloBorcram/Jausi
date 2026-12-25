@@ -8,7 +8,10 @@ type Status = "idle" | "loading" | "ready" | "unavailable";
 
 function readOverview(value: unknown): Overview | null {
   if (typeof value !== "object" || value === null) return null;
-  const { sessions, truncated } = value as Record<string, unknown>;
+  const { sessions, truncated, canRevokeOthers } = value as Record<
+    string,
+    unknown
+  >;
   if (
     !Array.isArray(sessions) ||
     sessions.length > 25 ||
@@ -30,7 +33,11 @@ function readOverview(value: unknown): Overview | null {
     current ||= row.current;
     rows.push({ current: row.current, lastActiveAt: row.lastActiveAt });
   }
-  return { sessions: rows, truncated };
+  return {
+    sessions: rows,
+    truncated,
+    canRevokeOthers: canRevokeOthers === true,
+  };
 }
 
 export function createPersonalSessions(
@@ -42,6 +49,7 @@ export function createPersonalSessions(
   const rows = ref<Summary[]>([]);
   const status = ref<Status>("idle");
   const truncated = ref(false);
+  const canRevokeOthers = ref(false);
   const allowed = computed(
     () =>
       session.state.value === "signedIn" &&
@@ -55,6 +63,7 @@ export function createPersonalSessions(
     rows.value = [];
     status.value = "idle";
     truncated.value = false;
+    canRevokeOthers.value = false;
   }
 
   watch([session.state, session.email, revision, offline], invalidate, {
@@ -75,6 +84,7 @@ export function createPersonalSessions(
       }
       rows.value = overview.sessions;
       truncated.value = overview.truncated;
+      canRevokeOthers.value = overview.canRevokeOthers === true;
       status.value = "ready";
     } catch {
       if (run === generation) status.value = "unavailable";
@@ -86,6 +96,7 @@ export function createPersonalSessions(
     status: readonly(status),
     rows: readonly(rows),
     truncated: readonly(truncated),
+    canRevokeOthers: readonly(canRevokeOthers),
     refresh,
     invalidate,
   };
