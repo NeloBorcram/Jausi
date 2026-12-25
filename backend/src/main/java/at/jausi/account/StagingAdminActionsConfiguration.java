@@ -18,7 +18,6 @@ class StagingAdminActionsConfiguration {
                     "jausi.admin.actions.enabled",
                     "jausi.admin.actions.approved",
                     "jausi.admin.actions.retention-approved",
-                    "jausi.admin.actions.protected-staging",
                     "jausi.admin.console.enabled",
                     "jausi.admin.users.enabled",
                     "jausi.admin.audit.enabled",
@@ -37,7 +36,31 @@ class StagingAdminActionsConfiguration {
             Environment environment,
             JsonMapper json) {
         try {
-            if (REQUIRED.stream().anyMatch(key -> !"true".equals(environment.getProperty(key)))
+            if ("PRODUCTION".equals(environment.getProperty("jausi.admin.actions.environment"))
+                    && !"false"
+                            .equals(
+                                    environment.getProperty(
+                                            "jausi.admin.actions.protected-staging")))
+                return Runtime.disabled();
+            var deployment =
+                    IdentityDeployment.approved(
+                                    environment.getProperty(
+                                            "jausi.admin.actions.environment", "UNKNOWN"),
+                                    environment.getProperty(
+                                            "spring.security.oauth2.client.provider.keycloak.issuer-uri",
+                                            ""),
+                                    "true"
+                                            .equals(
+                                                    environment.getProperty(
+                                                            "jausi.admin.actions.protected-staging")),
+                                    "true"
+                                            .equals(
+                                                    environment.getProperty(
+                                                            "jausi.admin.actions.production-approved")))
+                            .orElse(null);
+            if (deployment == null
+                    || REQUIRED.stream()
+                            .anyMatch(key -> !"true".equals(environment.getProperty(key)))
                     || !"true"
                             .equals(
                                     environment.getProperty(
@@ -45,10 +68,6 @@ class StagingAdminActionsConfiguration {
                                             environment.getProperty(
                                                     "JAUSI_IDENTITY_STRICT_SESSION_VALIDATION",
                                                     "false")))
-                    || !"STAGING".equals(environment.getProperty("jausi.admin.actions.environment"))
-                    || !ISSUER.equals(
-                            environment.getProperty(
-                                    "spring.security.oauth2.client.provider.keycloak.issuer-uri"))
                     || !"jausi"
                             .equals(
                                     environment.getProperty(
@@ -82,19 +101,23 @@ class StagingAdminActionsConfiguration {
                             .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
                             .build();
             var transport =
-                    new PrivateKeycloakTransport(ORIGIN, "auth-staging.jausi.at", strictJson);
-            var readTokens = new StagingAdminReadTokenSource(reader, readSecret, transport);
+                    new PrivateKeycloakTransport(
+                            deployment.origin(), deployment.forwardedHost(), strictJson);
+            var readTokens =
+                    new StagingAdminReadTokenSource(reader, readSecret, transport, deployment);
             var target =
-                    new StagingAdminTargetAuthority(accounts, ORIGIN, uuid, readTokens, transport);
+                    new StagingAdminTargetAuthority(
+                            accounts, deployment, uuid, readTokens, transport);
             var support =
                     new KeycloakSupportClient(
-                            ORIGIN,
+                            deployment,
                             new StagingAdminTokenSource(
                                     StagingAdminTokenSource.Purpose.SUPPORT,
                                     supportSecret,
-                                    strictJson),
+                                    strictJson,
+                                    deployment),
                             new StagingAdminWriteTransport(
-                                    StagingAdminTokenSource.Purpose.SUPPORT, uuid));
+                                    deployment, StagingAdminTokenSource.Purpose.SUPPORT, uuid));
             return new Runtime(new StagingAdminCommand(current, roles, ledger, target, support));
         } catch (RuntimeException invalid) {
             return Runtime.disabled();

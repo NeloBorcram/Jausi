@@ -27,6 +27,8 @@ final class StagingAdminTargetAuthority implements TargetAuthority {
     private static final Pattern SEGMENT = Pattern.compile("[A-Za-z0-9_-]{1,255}");
     private static final Pattern TOKEN = Pattern.compile("[A-Za-z0-9._~+/-]+=*");
 
+    private final URI origin;
+    private final String issuer;
     private final AccountRepository accounts;
     private final String client;
     private final Supplier<String> readOnlyTokenSource;
@@ -42,9 +44,26 @@ final class StagingAdminTargetAuthority implements TargetAuthority {
                 || !validUuid(applicationClientUuid)) {
             throw new IllegalArgumentException("Invalid private administrative read configuration");
         }
+        this.origin = ORIGIN;
+        this.issuer = ISSUER;
         this.accounts = Objects.requireNonNull(accounts);
         client = applicationClientUuid;
         this.readOnlyTokenSource = Objects.requireNonNull(readOnlyTokenSource);
+        this.transport = Objects.requireNonNull(transport);
+    }
+
+    StagingAdminTargetAuthority(
+            AccountRepository accounts,
+            IdentityDeployment deployment,
+            String applicationClientUuid,
+            Supplier<String> tokens,
+            KeycloakHttpSessionClient.Transport transport) {
+        if (!validUuid(applicationClientUuid)) throw new IllegalArgumentException("Invalid client");
+        this.origin = deployment.origin();
+        this.issuer = deployment.issuer();
+        this.accounts = Objects.requireNonNull(accounts);
+        this.client = applicationClientUuid;
+        this.readOnlyTokenSource = Objects.requireNonNull(tokens);
         this.transport = Objects.requireNonNull(transport);
     }
 
@@ -108,7 +127,7 @@ final class StagingAdminTargetAuthority implements TargetAuthority {
     private AdminUserDirectoryCandidate target(long id) {
         if (id <= 0) throw unavailable();
         AdminUserDirectoryCandidate local =
-                accounts.adminTarget(id, ISSUER)
+                accounts.adminTarget(id, issuer)
                         .orElseThrow(StagingAdminTargetAuthority::unavailable);
         if (local.accountId() != id
                 || !validSegment(local.subject())
@@ -149,7 +168,7 @@ final class StagingAdminTargetAuthority implements TargetAuthority {
     }
 
     private JsonNode get(String path, String bearer) {
-        return transport.request(ORIGIN.resolve(path), bearer, null);
+        return transport.request(origin.resolve(path), bearer, null);
     }
 
     private String bearer() {
@@ -160,13 +179,13 @@ final class StagingAdminTargetAuthority implements TargetAuthority {
         return "Bearer " + token;
     }
 
-    private static String digest(String subject) {
+    private String digest(String subject) {
         try {
             return HexFormat.of()
                     .formatHex(
                             MessageDigest.getInstance("SHA-256")
                                     .digest(
-                                            (ISSUER + "\n" + subject)
+                                            (issuer + "\n" + subject)
                                                     .getBytes(StandardCharsets.UTF_8)));
         } catch (NoSuchAlgorithmException unavailable) {
             throw unavailable();

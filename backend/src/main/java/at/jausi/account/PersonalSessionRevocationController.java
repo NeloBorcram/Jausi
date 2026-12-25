@@ -4,6 +4,7 @@ import at.jausi.web.ApiException;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.List;
 import java.util.Map;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
@@ -19,19 +20,42 @@ class PersonalSessionRevocationController {
     private final PersonalSessionRevocation revocation;
     private final boolean enabled;
 
+    @Autowired
     PersonalSessionRevocationController(
             CurrentAccount current,
             PersonalSessionRevocation revocation,
             @Value("${jausi.sessions.revocation-enabled:false}") boolean enabled,
             @Value("${jausi.deployment.environment:UNKNOWN}") String environment,
-            @Value("${jausi.deployment.protected-staging:false}") boolean protectedStaging) {
+            @Value("${jausi.deployment.protected-staging:false}") boolean protectedStaging,
+            @Value("${jausi.sessions.production-approved:false}") boolean productionApproved) {
         this.current = current;
         this.revocation = revocation;
-        this.enabled = permitted(enabled, environment, protectedStaging);
+        this.enabled = permitted(enabled, environment, protectedStaging, productionApproved);
+    }
+
+    PersonalSessionRevocationController(
+            CurrentAccount current,
+            PersonalSessionRevocation revocation,
+            boolean enabled,
+            String environment,
+            boolean protectedStaging) {
+        this(current, revocation, enabled, environment, protectedStaging, false);
     }
 
     static boolean permitted(boolean enabled, String environment, boolean protectedStaging) {
-        return enabled && "STAGING".equals(environment) && protectedStaging;
+        return permitted(enabled, environment, protectedStaging, false);
+    }
+
+    static boolean permitted(
+            boolean enabled,
+            String environment,
+            boolean protectedStaging,
+            boolean productionApproved) {
+        return enabled
+                && (("STAGING".equals(environment) && protectedStaging)
+                        || ("PRODUCTION".equals(environment)
+                                && !protectedStaging
+                                && productionApproved));
     }
 
     @PostMapping("/api/account/sessions/revoke-others")

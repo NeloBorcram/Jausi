@@ -59,7 +59,7 @@ Registrierte Funktionen besitzen Mindeststufe, Umgebungsfreigabe und Darstellung
 
 `GET/PATCH /api/account/feature-preferences` bietet ausschließlich `developer-preview` an. Persönliche Entscheidungen werden kontogebunden mit Änderungszeit gespeichert und bei Kontolöschung entfernt. Verborgene Funktionen fehlen; gesperrte Schalter sind nicht änderbar. Es gibt keine API für Stufen- oder Rollenvergabe.
 
-`jausi.features.controls.enabled` bleibt standardmäßig aus. [Service](../../backend/src/main/java/at/jausi/feature/FeaturePreferencesService.java) und Tests verlangen exaktes STAGING, bestätigte Schutzgrenze, einzelne Freigaben und ausgeschalteten Kill-Switch. Persönliche Abwahl begrenzt die tatsächliche Vorschau-Auswertung; Normalansicht nutzt wirksame Rollen. Produktionsaktivierung bleibt ausgeschlossen.
+`jausi.features.controls.enabled` bleibt standardmäßig aus. [Service](../../backend/src/main/java/at/jausi/feature/FeaturePreferencesService.java) und Tests verlangen exaktes STAGING, bestätigte Schutzgrenze, einzelne Freigaben und ausgeschalteten Kill-Switch. Persönliche Abwahl begrenzt die tatsächliche Vorschau-Auswertung; Normalansicht nutzt wirksame Rollen. Produktion benötigt separat `jausi.features.controls.production-approved=true`, exaktes PRODUCTION und explizit fehlenden Staging-Schutz. BASIC bleibt der Standard; gewöhnliche Konten sehen keine FULL-Vorschau. Diese Vorbereitung aktiviert keine Umgebung.
 
 Rückweg: Controls deaktivieren und den geprüften vorherigen Code verwenden. Die ergänzende Präferenztabelle bleibt erhalten; keine destruktive Rückmigration. Persistenz und Kontolöschung benötigen weiterhin die PostgreSQL-Abnahme.
 

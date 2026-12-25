@@ -21,6 +21,7 @@ final class KeycloakSupportClient {
         int request(URI endpoint, String method, String authorization, String jsonBody);
     }
 
+    private final URI origin;
     private final Supplier<String> tokenSource;
     private final Transport transport;
 
@@ -28,6 +29,14 @@ final class KeycloakSupportClient {
         if (!STAGING.toString().equals(Objects.toString(origin, ""))) {
             throw new IllegalArgumentException("Invalid private staging origin");
         }
+        this.origin = STAGING;
+        this.tokenSource = Objects.requireNonNull(tokenSource);
+        this.transport = Objects.requireNonNull(transport);
+    }
+
+    KeycloakSupportClient(
+            IdentityDeployment deployment, Supplier<String> tokenSource, Transport transport) {
+        this.origin = Objects.requireNonNull(deployment).origin();
         this.tokenSource = Objects.requireNonNull(tokenSource);
         this.transport = Objects.requireNonNull(transport);
     }
@@ -58,7 +67,7 @@ final class KeycloakSupportClient {
                 throw unavailable();
             }
             if (transport.request(
-                            STAGING.resolve(USERS + subject + suffix),
+                            origin.resolve(USERS + subject + suffix),
                             method,
                             "Bearer " + token,
                             jsonBody)

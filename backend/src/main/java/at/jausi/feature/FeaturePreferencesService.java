@@ -114,12 +114,21 @@ class FeaturePreferencesService {
 
     private boolean boundary() {
         return exact("enabled", "true")
-                && exact("environment", "STAGING")
-                && exact("protected-staging", "true")
+                && (staging() || production())
                 && !rollout.killed()
                 && exact(FEATURE + ".exposure-approved", "true")
                 && exact(FEATURE + ".security-approved", "true")
                 && exact(FEATURE + ".privacy-approved", "true");
+    }
+
+    private boolean staging() {
+        return exact("environment", "STAGING") && exact("protected-staging", "true");
+    }
+
+    private boolean production() {
+        return exact("environment", "PRODUCTION")
+                && exact("protected-staging", "false")
+                && exact("production-approved", "true");
     }
 
     private boolean exact(String key, String value) {
@@ -141,12 +150,18 @@ class FeaturePreferencesService {
         boolean eligible = rollout.enabled(FEATURE, actor, effectiveRoles);
         var policy =
                 new FeatureAvailabilityPolicy(
-                        Deployment.parse("STAGING", "true", "false"),
+                        Deployment.parse(
+                                staging() ? "STAGING" : "PRODUCTION",
+                                staging() ? "true" : "false",
+                                "false"),
                         Map.of(
                                 FEATURE,
                                 new Rule(
                                         Tier.FULL,
-                                        Set.of(Environment.STAGING),
+                                        Set.of(
+                                                staging()
+                                                        ? Environment.STAGING
+                                                        : Environment.PRODUCTION),
                                         visibility,
                                         eligible)));
         return new Evaluation(actor, new SessionAccess(actor, effectiveRoles, null, true), policy);

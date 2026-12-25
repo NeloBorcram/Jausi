@@ -22,12 +22,22 @@ class PersonalSessionController {
             PersonalSessionOverview sessions,
             @Value("${jausi.sessions.revocation-enabled:false}") boolean enabled,
             @Value("${jausi.deployment.environment:UNKNOWN}") String environment,
-            @Value("${jausi.deployment.protected-staging:false}") boolean protectedStaging) {
+            @Value("${jausi.deployment.protected-staging:false}") boolean protectedStaging,
+            @Value("${jausi.sessions.production-approved:false}") boolean productionApproved) {
         this.current = current;
         this.sessions = sessions;
         this.canRevokeOthers =
                 PersonalSessionRevocationController.permitted(
-                        enabled, environment, protectedStaging);
+                        enabled, environment, protectedStaging, productionApproved);
+    }
+
+    PersonalSessionController(
+            CurrentAccount current,
+            PersonalSessionOverview sessions,
+            boolean enabled,
+            String environment,
+            boolean protectedStaging) {
+        this(current, sessions, enabled, environment, protectedStaging, false);
     }
 
     PersonalSessionController(CurrentAccount current, PersonalSessionOverview sessions) {

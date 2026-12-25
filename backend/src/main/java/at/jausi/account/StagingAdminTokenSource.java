@@ -39,6 +39,8 @@ final class StagingAdminTokenSource implements Supplier<String> {
         HttpURLConnection open(URI endpoint, Proxy proxy) throws IOException;
     }
 
+    private final URI endpoint;
+    private final String forwardedHost;
     private final String authorization;
     private final JsonMapper json;
     private final ConnectionFactory connections;
@@ -53,6 +55,27 @@ final class StagingAdminTokenSource implements Supplier<String> {
 
     StagingAdminTokenSource(
             Purpose purpose, String secret, JsonMapper json, ConnectionFactory connections) {
+        this(purpose, secret, json, connections, IdentityDeployment.staging());
+    }
+
+    StagingAdminTokenSource(
+            Purpose purpose, String secret, JsonMapper json, IdentityDeployment deployment) {
+        this(
+                purpose,
+                secret,
+                json,
+                (endpoint, proxy) -> (HttpURLConnection) endpoint.toURL().openConnection(proxy),
+                deployment);
+    }
+
+    private StagingAdminTokenSource(
+            Purpose purpose,
+            String secret,
+            JsonMapper json,
+            ConnectionFactory connections,
+            IdentityDeployment deployment) {
+        endpoint = deployment.origin().resolve("/realms/jausi/protocol/openid-connect/token");
+        forwardedHost = deployment.forwardedHost();
         if (purpose == null
                 || secret == null
                 || secret.isBlank()
@@ -82,7 +105,7 @@ final class StagingAdminTokenSource implements Supplier<String> {
     public String get() {
         HttpURLConnection connection = null;
         try {
-            connection = connections.open(ENDPOINT, Proxy.NO_PROXY);
+            connection = connections.open(endpoint, Proxy.NO_PROXY);
             connection.setInstanceFollowRedirects(false);
             connection.setConnectTimeout(1000);
             connection.setReadTimeout(2000);
@@ -91,7 +114,7 @@ final class StagingAdminTokenSource implements Supplier<String> {
             connection.setRequestProperty("Authorization", authorization);
             connection.setRequestProperty("X-Forwarded-Proto", "https");
             connection.setRequestProperty("X-Forwarded-Port", "443");
-            connection.setRequestProperty("X-Forwarded-Host", "auth-staging.jausi.at");
+            connection.setRequestProperty("X-Forwarded-Host", forwardedHost);
             connection.setRequestMethod("POST");
             connection.setDoOutput(true);
             connection.setRequestProperty("Content-Type", "application/x-www-form-urlencoded");
