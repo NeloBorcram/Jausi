@@ -30,7 +30,7 @@ test("recipe edit opened with a local copy and no connection says that editing n
   await expect(page.getByRole("main").getByText("Reisgericht")).toBeVisible();
   await expect
     .poll(() =>
-      page.evaluate(() => localStorage.getItem("jausi.offline.recipes")),
+      page.evaluate(() => localStorage.getItem("jausi.offline.v2.recipes")),
     )
     .toContain("Reisgericht");
 
@@ -58,7 +58,9 @@ test("recipe edit opened directly without connection and without a local copy of
 }) => {
   await register(page, uniqueEmail());
   const detail = await createRecipe(page, "Reisgericht", ["Reis"]);
-  await page.evaluate(() => localStorage.removeItem("jausi.offline.recipes"));
+  await page.evaluate(() =>
+    localStorage.removeItem("jausi.offline.v2.recipes"),
+  );
 
   const restore = await dropAll(page);
   await page.goto(`${detail}/edit`);
@@ -83,7 +85,9 @@ test("recipe edit opened directly without connection and without a local copy of
   await expect(notice).toHaveCount(0);
 
   await dropAll(page);
-  await page.evaluate(() => localStorage.removeItem("jausi.offline.recipes"));
+  await page.evaluate(() =>
+    localStorage.removeItem("jausi.offline.v2.recipes"),
+  );
   await page.reload();
   await back.click();
   await expect(page).toHaveURL(/\/recipes(\/\d+)?$/);
