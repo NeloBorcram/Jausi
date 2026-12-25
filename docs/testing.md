@@ -102,7 +102,7 @@ Zusätzliche Tests, die keiner Story gehören:
 
 | Thema | Tests |
 | --- | --- |
-| Fremdzugriff, CSRF, fehlende Anmeldung | BE `SecurityRulesTest`, `*IsolationTest`, eigene Tests ohne CSRF-Token für Vorrat, Rezept löschen und Konto löschen; FE `setAvatar.test.ts`, `avatarSessionResponse.test.ts`, `clientSecurityControls.test.ts` |
+| Fremdzugriff, CSRF, fehlende Anmeldung | BE `AccountResponseIdentityTest`, `SecurityRulesTest`, `*IsolationTest`, eigene Tests ohne CSRF-Token für Vorrat, Rezept löschen und Konto löschen; FE `setAvatar.test.ts`, `avatarSessionResponse.test.ts`, `clientSecurityControls.test.ts` |
 | Login-Sperre (#46, [ADR-0007](adr/0007-login-sperre.md)) | BE `Login*Test` (7 Klassen, 30 gleichzeitige Versuche in `LoginLimitsTest`); FE `account/loginThrottle.test.ts`; Löschen: `AccountDeletionThrottlingTest` |
 | Längengrenzen E-Mail und Passwort (#34) | BE `AccountLimitsTest`, `AccountDeletionLimitsTest`, `LegacyPasswordDeletionTest` |
 | Längengrenzen Rezept (T14) | BE `RecipeLimitsTest`; FE `recipes/recipeLimits.test.ts` |

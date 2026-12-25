@@ -229,10 +229,4 @@ class AccountController {
 
     record PasswordConfirmation(
             @NotEmpty(message = "REQUIRED") @MaxUtf8Bytes(MAX_PASSWORD_BYTES) String password) {}
-
-    record AccountResponse(String email, String avatar) {
-        static AccountResponse of(Account account) {
-            return new AccountResponse(account.getEmail(), account.getAvatar());
-        }
-    }
 }

@@ -35,6 +35,9 @@ class SessionTest {
         ApiResponse session = device.get("/api/session");
         assertThat(session.status()).as(session.toString()).isEqualTo(200);
         assertThat(session.json().path("email").asString("")).isEqualTo(account.email());
+        assertThat(login.json().path("accountId").asString(""))
+                .matches("[1-9][0-9]{0,18}")
+                .isEqualTo(session.json().path("accountId").asString(""));
     }
 
     @Test
