@@ -29,6 +29,10 @@ public final class FeaturePolicy {
         this.rules = Map.copyOf(rules);
     }
 
+    boolean killed() {
+        return killSwitch;
+    }
+
     /**
      * Evaluates exposure using a trusted application account ID and its current effective roles.
      * Callers must still perform their own authorization before executing an operation.
