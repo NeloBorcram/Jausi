@@ -34,7 +34,8 @@ PRs bleiben klein (Richtwert unter 400 geänderte Zeilen) und leben Stunden bis 
 **App CI & Staging Deployment** ([app-ci.yml](../../.github/workflows/app-ci.yml)) zeigt alle Prüfungen in einem Lauf:
 
 - **Repository checks:** Dokumentation, API-Vertrag, Konfiguration und Formatfehler.
-- **Frontend / Backend:** Bei Pull Requests und Push auf main laufen die Prüfungen der betroffenen App-Teile.
+- **Frontend / Backend:** Bei Pull Requests auf beliebige Basiszweige und Push auf main laufen die Prüfungen der betroffenen App-Teile.
+- **Keyboard focus:** Branches mit der Fokusregression prüfen Bestätigung und Abbruch in Chromium gegen die gebaute Oberfläche mit synthetischen API-Antworten.
 - **Quality gate:** Erforderliche Prüfungen müssen erfolgreich sein; nur gezielt ausgelassene Prüfungen sind zulässig.
 
 ### Release-Test

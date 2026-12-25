@@ -182,4 +182,6 @@ Jeder AI-Einsatz im Projekt mit Datum, Werkzeug, Aufgabe und menschlicher Entsch
 
 | 24.12.2026 | ChatGPT | Staging-Rollenmapper und mobiler Betrieb (#504, #505) | AI reproduzierte den Fehler fehlender Mapper-Metadaten und bereitete den beschränkten Operations-Zugang mit Tests und ADR vor. Manuel beauftragte Review-PRs; Live-Installation, privilegierte Identität und Produktionsfreigabe bleiben getrennt. |
 
+| 25.12.2026 | ChatGPT | Sitzungs-, Vorschau- und Verwaltungsfunktionen | AI koordinierte getrennte Tests und Implementierungen für Sitzungswiderruf, Vorschau-Schalter und Staging-Verwaltungsaktionen sowie Korrekturen für Operations-Berichte, Avatarantworten, Google-Symbol, Tastaturfokus und CI für gestapelte PRs. Manuel beauftragte Veröffentlichung und CI der elf PRs einschließlich Chromium-Fokusprüfung; Operations bleibt deaktiviert, Merge, VPS-Änderungen und Deployment sind ausgeschlossen. |
+
 Neue Einträge: eine Zeile pro Aufgabe oder Sitzung, höchstens zwei Sätze (AI-Beitrag, menschliche Entscheidung). Nicht übernommene Vorschläge halten wir mit Begründung fest. Personenbezogene Daten und Zugangsdaten gehören nicht in AI-Eingaben.
