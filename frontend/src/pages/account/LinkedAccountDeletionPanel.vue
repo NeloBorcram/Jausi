@@ -23,18 +23,18 @@ const id = useId();
 const flow = createLinkedDeletion(
   {
     read: async () => {
-      const r = await requesdeletionText("get", "/account/deletion");
+      const r = await request("get", "/account/deletion");
       return r.ok ? r.data : null;
     },
     start: async () => {
-      const r = await requesdeletionText(
+      const r = await request(
         "post",
         "/account/deletion/reauthenticate",
       );
       return r.ok ? r.data : null;
     },
     remove: async () => {
-      const r = await requesdeletionText("post", "/account/deletion", {
+      const r = await request("post", "/account/deletion", {
         body: { confirmed: true },
       });
       return r.ok ? r.data : null;
