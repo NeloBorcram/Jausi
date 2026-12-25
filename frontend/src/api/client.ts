@@ -7,7 +7,7 @@ import type { components, paths } from "./schema";
  * It returns language-neutral codes only; the UI translates them (ADR-0006).
  */
 
-type Method = "get" | "post" | "put" | "delete";
+type Method = "get" | "post" | "put" | "patch" | "delete";
 type Path = keyof paths;
 type Operation<P extends Path, M extends Method> = NonNullable<paths[P][M]>;
 type PathWith<M extends Method> = {
@@ -210,7 +210,14 @@ export async function request<P extends PathWith<M>, M extends Method>(
   if (body !== undefined) headers.set("Content-Type", "application/json");
   // Security snapshots and normal-view controls are transient, not connectivity probes. A stale 401
   // must not sign out a newly established session or disturb unsaved input.
+  const controlMutation = new Set<string>([
+    "/account/sessions/revoke-others",
+    "/account/feature-preferences",
+    "/admin/users/{accountId}/status",
+    "/admin/users/{targetId}/status",
+  ]).has(path);
   const privilegedSnapshot =
+    controlMutation ||
     path === "/auth/features" ||
     path === "/auth/normal-view" ||
     path === "/account/preferences" ||
@@ -244,6 +251,7 @@ export async function request<P extends PathWith<M>, M extends Method>(
       response.status === 403 &&
       authentication === authenticationGeneration &&
       method !== "get" &&
+      !controlMutation &&
       path !== "/auth/normal-view" &&
       path !== "/account/preferences" &&
       !headers.has("X-XSRF-TOKEN") &&
