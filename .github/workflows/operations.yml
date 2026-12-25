@@ -38,9 +38,15 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     environment: netcup-operations
+    permissions:
+      contents: read
     outputs:
       baseline: ${{ steps.operation.outputs.baseline }}
     steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
       - name: Run restricted VPS operation
         id: operation
         env:
@@ -60,14 +66,18 @@ jobs:
           action="$OPERATION"
           if [[ "$action" == deploy-staging ]]; then action=status; fi
           case "$action" in status|diagnostics|backup-staging) ;; *) exit 1 ;; esac
-          printf '%s\n' "$action" | ssh -F /dev/null -T -i "$temp/key" \
+          # SSH stderr can include remote output; keep both streams private until validated.
+          if ! printf '%s\n' "$action" | ssh -F /dev/null -T -i "$temp/key" \
             -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
             -o UserKnownHostsFile="$temp/known_hosts" -o GlobalKnownHostsFile=/dev/null \
             -o ConnectTimeout=15 -o ServerAliveInterval=20 -o ServerAliveCountMax=3 \
-            "jausi-ops@$HOST" > "$temp/result.json"
-          jq -e 'type == "object"' "$temp/result.json" >/dev/null
+            "jausi-ops@$HOST" > "$temp/result.json" 2> "$temp/ssh.stderr"; then
+            echo '::error::Restricted VPS operation failed; inspect privately if necessary.' >&2
+            exit 1
+          fi
+          python3 -I scripts/operations_result.py "$action" < "$temp/result.json" > "$temp/validated.json"
           if [[ "$action" == status ]]; then
-            baseline=$(jq -er '.production_revision | strings | select(test("^[0-9a-f]{40}$") or . == "legacy")' "$temp/result.json")
+            baseline=$(jq -er '.production_revision | strings | select(test("^[0-9a-f]{40}$") or . == "legacy")' "$temp/validated.json")
             if [[ "$OPERATION" == deploy-staging && ! "$baseline" =~ ^[0-9a-f]{40}$ ]]; then
               echo '::error::Production must have a verified Git revision before staging dispatch'; exit 1
             fi
@@ -75,7 +85,7 @@ jobs:
           fi
           {
             printf '### VPS operation: %s\n\n```json\n' "$action"
-            jq . "$temp/result.json"
+            jq . "$temp/validated.json"
             printf '\n```\n'
           } >> "$GITHUB_STEP_SUMMARY"
   staging:
