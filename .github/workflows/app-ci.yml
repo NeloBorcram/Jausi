@@ -1,8 +1,7 @@
 name: App CI & Staging Deployment
 # PRs and main: changed-part verification. Manual main runs: full release verification and optional staging.
 on:
-  pull_request:
-    branches: [main, develop, branding]
+  pull_request: {}
   push:
     branches: [main]
   workflow_dispatch:
@@ -37,6 +36,7 @@ jobs:
       api: ${{ steps.filter.outputs.api }}
       catalog: ${{ steps.filter.outputs.catalog }}
       azure: ${{ steps.filter.outputs.azure }}
+      focus: ${{ steps.focus.outputs.enabled }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -70,6 +70,14 @@ jobs:
             git diff --name-only --no-renames -z "$BASE_SHA...HEAD" | python3 scripts/ci_changes.py | tee -a "$GITHUB_OUTPUT"
           else
             git diff --name-only --no-renames -z "$BASE_SHA..HEAD" | python3 scripts/ci_changes.py | tee -a "$GITHUB_OUTPUT"
+          fi
+      - name: Detect keyboard-focus regression coverage
+        id: focus
+        run: |
+          if [[ -f frontend/e2e/admin-status-focus.spec.ts ]]; then
+            echo 'enabled=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'enabled=false' >> "$GITHUB_OUTPUT"
           fi
 
   repository-checks:
@@ -391,12 +399,62 @@ jobs:
           (cd release && sha256sum --check app.jar.sha256)
           python3 scripts/test_release_compatibility.py "$RUNNER_TEMP/previous-api.jar" release/app.jar
 
+  keyboard-focus:
+    name: Keyboard focus (Chromium)
+    needs: changes
+    if: needs.changes.outputs.focus == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: '.nvmrc'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Build the browser fixture and install Chromium
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+          npx playwright install --only-shell chromium
+      - name: Verify keyboard confirmation against the built app
+        working-directory: frontend
+        env:
+          E2E_BASE_URL: http://127.0.0.1:4173
+        run: |
+          set -euo pipefail
+          ./node_modules/.bin/vite preview --host 127.0.0.1 --port 4173 --strictPort > "$RUNNER_TEMP/jausi-focus-preview.log" 2>&1 &
+          preview_pid=$!
+          trap 'kill "$preview_pid" 2>/dev/null || true' EXIT
+          ready=false
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent "$E2E_BASE_URL/admin" > /dev/null; then
+              ready=true
+              break
+            fi
+            sleep 1
+          done
+          [[ "$ready" == true ]] || { cat "$RUNNER_TEMP/jausi-focus-preview.log"; exit 1; }
+          npm run test:e2e -- admin-status-focus.spec.ts
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: failure()
+        with:
+          name: keyboard-focus-failure
+          path: |
+            frontend/playwright-report/
+            frontend/test-results/
+            ${{ runner.temp }}/jausi-focus-preview.log
+          retention-days: 7
+
   quality-gate:
     name: Quality gate
     # A skipped check is only acceptable if path filtering deliberately made it optional.
     # Run even if a prerequisite failed or was cancelled; never let a skipped job pass the gate.
     if: ${{ always() }}
-    needs: [changes, repository-checks, frontend, backend, build, e2e, compatibility]
+    needs: [changes, repository-checks, frontend, backend, build, e2e, compatibility, keyboard-focus]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -413,6 +471,8 @@ jobs:
           E2E_EXPECTED: ${{ github.event_name == 'workflow_dispatch' }}
           E2E_RESULT: ${{ needs.e2e.result }}
           COMPATIBILITY_RESULT: ${{ needs.compatibility.result }}
+          FOCUS_EXPECTED: ${{ needs.changes.outputs.focus }}
+          FOCUS_RESULT: ${{ needs.keyboard-focus.result }}
         run: |
           set -euo pipefail
           failed=0
@@ -442,6 +502,7 @@ jobs:
           check 'Deployable artifact' "$BUILD_EXPECTED" "$BUILD_RESULT"
           check 'End-to-end tests' "$E2E_EXPECTED" "$E2E_RESULT"
           check 'N-1 compatibility' "$BUILD_EXPECTED" "$COMPATIBILITY_RESULT"
+          check 'Keyboard focus' "$FOCUS_EXPECTED" "$FOCUS_RESULT"
           exit "$failed"
 
   staging:

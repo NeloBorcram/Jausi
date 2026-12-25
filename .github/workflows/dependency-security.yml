@@ -1,7 +1,6 @@
 name: Dependency security
 on:
   pull_request:
-    branches: [main]
     paths:
       - 'frontend/package.json'
       - 'frontend/package-lock.json'
