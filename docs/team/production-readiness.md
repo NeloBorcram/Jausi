@@ -41,7 +41,9 @@ Lokal mit bereits heruntergeladenen Artefakten:
 python3 scripts/readiness_evidence.py readiness-evidence.json release/release-manifest.json identity-release/identity-assets-manifest.json
 ```
 
-Fehlende, negative, fremde oder mehr als 72 Stunden alte Nachweise ergeben BLOCKED. Belege aus der Zukunft oder einer anderen Revision werden ebenfalls abgelehnt. Vollständige Angaben ergeben nur READY_FOR_HUMAN_REVIEW. Das Werkzeug prüft die Angaben und Belegadressen; es bewertet deren Inhalt nicht automatisch. Ein grüner Review ersetzt weder menschliche Abnahme noch den bestehenden [Promotionsschutz](staging-release.md).
+Fehlende, negative, fremde oder mehr als 72 Stunden alte Nachweise ergeben BLOCKED. Belege aus der Zukunft oder einer anderen Revision werden ebenfalls abgelehnt. Vollständige Angaben ergeben READY_FOR_HUMAN_REVIEW. Das Werkzeug prüft Angaben und Belegadressen; deren Inhalt muss der Owner selbst bewerten.
+
+Die Promotion führt dieselbe Nachweisprüfung verbindlich vor SSH aus. `evidence_json` muss zum ausgewählten Release passen; `owner_approved=true` bestätigt dessen Prüfung. Repository-Owner und auslösender Owner müssen übereinstimmen. Manuel kann allein freigeben; das Gate verlangt keine Zustimmung weiterer Teammitglieder. Status und Rollback benötigen diese neuen Eingaben nicht. Bestehende Environment-Regeln und Schemafreigabe bleiben bestehen ([ADR-0025](../adr/0025-owner-releasebereitschaft.md)).
 
 ## Implementierungsfolge
 
@@ -61,6 +63,8 @@ Die PRs bilden einen abhängigen Stack. Vor dem jeweils nächsten Squash-Merge d
 Die PR-Prüfungen ersetzen keinen manuellen main-Release mit vollständigen Browser- und N−1-Tests. Der nächste Staging-Stand muss nach Merge alle Änderungen gemeinsam prüfen. Neue Löschmigrationen benötigen weiterhin die bestehende einmalige Produktions-Schemafreigabe.
 
 ## Aktivierung bleibt getrennt
+
+Lesende Laufzeitprüfung im privaten VPS-Checkout: `sudo --preserve-env=SSH_CONNECTION python3 scripts/staging_runtime_readiness.py`. Sie meldet nur Prüfnamen und Ergebnisse für geschützte Staging-Grenzen, geplante App-Schalter und getrennte Geheimnisse. Sie ändert nichts und belegt weder Dienstrechte noch Dateiinstallation oder Live-Flows. Erwartete Freigabevariablen sind keine erteilten Aufbewahrungsentscheidungen. Die App-Diagnose `jausi.admin.operations.enabled` ist vom weiterhin deaktivierten GitHub-Operations-Workflow getrennt.
 
 - Neue Kontrollpfade starten deaktiviert. Produktion benötigt zusätzlich die exakte Produktionsgrenze und separate Produktionsfreigaben.
 - Rollenänderungen benötigen ein eigenes Dienstgeheimnis und eigene Aktivierungs-, Rollen- und Aufbewahrungsfreigaben. Der Statuspfad erhält keinen Rollen-Schreibclient.

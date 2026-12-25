@@ -31,5 +31,6 @@ Ein ADR hält eine folgenreiche Entscheidung, ihre Alternativen und ihre Begrün
 | [0023](0023-funktionsfreigabe.md) | Stufen der Funktionsfreigabe | Angenommen für geschütztes Staging (24.12.2026) |
 
 | [0024](0024-mobile-betrieb.md) | Mobiler Betrieb über GitHub Actions | Vorgeschlagen |
+| [0025](0025-owner-releasebereitschaft.md) | Releasebereitschaft mit einzelner Owner-Freigabe | Vorgeschlagen |
 
 Die Entscheidungen dazu stehen in [teamfragen.md](../team/teamfragen.md#entschieden) (T1 bis T9).

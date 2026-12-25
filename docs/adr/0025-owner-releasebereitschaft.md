@@ -1,0 +1,53 @@
+---
+status: "vorgeschlagen"
+datum: "2026-12-25"
+entscheidende: []
+einbezogen: []
+informiert: []
+---
+
+# ADR-0025: Releasebereitschaft mit einzelner Owner-Freigabe
+
+## Kontext und Fragestellung
+
+Der Produktionsworkflow prüft bereits App-Artefakt, Staging und N−1. Der getrennte Readiness-Review verhindert bisher keine Promotion mit fehlender Identity-Abnahme.
+Manuel beauftragt das verbindliche Gate und möchte weiterhin ohne weitere Teammitglieder veröffentlichen können. Die [Release-Promotion](0010-staging-promotion.md) bleibt manuell.
+
+## Entscheidungskriterien
+
+- Dieselbe Revision, Produktionsbaseline und beide Artefakte wie im vollständigen Release-Test prüfen.
+- Tatsächliche, aktuelle Abnahmebelege verlangen; keine Zustimmungen anderer Personen erzwingen.
+- Status und den vorhandenen Rückweg nicht von einer neuen Readiness-Abnahme abhängig machen.
+- Ohne Produktionsauftrag keine Promotion oder Konfigurationsumschaltung ausführen.
+
+## Erwogene Optionen
+
+| Option | Vorteile | Nachteile / Risiken |
+| --- | --- | --- |
+| Separaten Review nur verlinken | Wenig Workflow-Code | Promotion kann den Review umgehen |
+| Externen Review-Lauf als Freigabe importieren | Wiederverwendbare Freigabe | Zusätzliche Bindung von Lauf, Artefakten und Alter erforderlich |
+| Dieselbe Nachweisprüfung direkt vor Promotion | Wenig zusätzliche Logik, aktuelle Prüfung | Nachweis-JSON muss beim Auftrag vorliegen |
+
+## Entscheidung und Begründung
+
+Die vorgeschlagene Umsetzung prüft die vorhandenen Nachweise direkt im Produktionsworkflow vor jedem entfernten Promotionsbefehl.
+Nur Repository-Owner und auslösender Owner dürfen eine Promotion mit expliziter Bestätigung starten. Manuel kann alle belegten Betriebsentscheidungen selbst bestätigen.
+Es gibt keine zusätzliche Teamreview-Pflicht und keinen Schalter zum Überspringen technischer Nachweise.
+
+Das Identity-Archiv stammt aus demselben ausgewählten Release-Lauf. Inhalt, Prüfsummen, Revision und höchstens 72 Stunden alte Nachweise müssen übereinstimmen.
+Der bestehende serverseitige Schema- und Baselineschutz bleibt bestehen. GitHub-Environment-Regeln werden nicht geändert.
+
+## Folgen
+
+Der getrennte Readiness-Workflow bleibt als lesende Vorprüfung nutzbar. Fehlende Live-Abnahme blockiert ausschließlich eine neue Promotion.
+Der App-Release installiert weiterhin keine Identity-Dateien. Die tatsächliche Installation muss separat belegt werden.
+Der Auftrag erlaubt Implementierung und Staging-Vorbereitung; eine Teamentscheidung oder Produktionsfreigabe wird dadurch nicht behauptet.
+
+## Bestätigung
+
+Workflow-Tests müssen den alleinigen Owner akzeptieren und fehlende Bestätigung, fremde Auslöser, falsche Artefakte sowie unvollständige oder veraltete Nachweise ablehnen.
+Die Gate-Schritte müssen vor dem SSH-Auftrag stehen. Eine echte Promotion bleibt außerhalb dieser Prüfung.
+
+## Erneute Prüfung und Referenzen
+
+Bei stabiler Version oder geänderten Betriebsverantwortlichkeiten neu bewerten. Maßgeblich sind [Produktionsbereitschaft](../team/production-readiness.md) und [GitHub-Ablauf](../team/github-workflow.md).

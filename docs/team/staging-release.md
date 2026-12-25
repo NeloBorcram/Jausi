@@ -25,7 +25,7 @@
    ansible-playbook -i ~/jausi-staging.ini infra/netcup/bootstrap-staging.yml -e @~/jausi-staging-private.yml --ask-become-pass
    ```
 
-   Das Playbook erstellt getrennte Datenbank-Zugänge, Proxy-Netz und SSH-Kommandos. Caddy wird neu erstellt; HTTPS kann kurz ausfallen. Produktions-App und Datenbank bleiben bestehen.
+   Das Playbook trennt Datenbanken, Proxy-Netz und SSH-Kommandos. Caddys Neustart unterbricht kurz HTTPS.
 6. GitHub **Settings → Environments**: `netcup-staging` (ohne manuelle Freigabe) und `netcup-production` (mit Review-Freigabe, sofern verfügbar) nur für main zulassen. Je Environment die Variablen `NETCUP_VPS_HOST` und `NETCUP_SSH_KNOWN_HOSTS` mit geprüftem Hostschlüssel setzen. Die getrennten privaten Schlüssel jeweils als Secret `NETCUP_SSH_KEY` hinterlegen. Branch-Schutz nach [GitHub-Ablauf](github-workflow.md#schutz-für-main-aktivieren) prüfen.
 7. Erst danach `NETCUP_STAGING_ENABLED=true` setzen. Release-Test und [Staging-Abnahme](staging-acceptance.md) durchführen. Testkonto über eine erneute Auslieferung prüfen.
 
@@ -35,9 +35,9 @@
 - Produktion: `/opt/jausi-netcup`. Caddy ist der einzige gemeinsame Dienst. Das separate Edge-Netz verbindet ihn nur mit der Staging-App.
 - Vor dem Release **Actions → Production - Promote / Rollback → Run workflow → main**, Aktion `status` ohne Revision ausführen. Die verifizierte Produktionsrevision ist die Baseline; bei `legacy` oder fehlender Revision ist eine manuelle Klärung erforderlich.
 - **App CI & Staging Deployment** auf main starten. Die produktive SHA als `compatibility_base` und für Staging ausdrücklich `deploy_staging=true` angeben. Ohne diese Option erfolgt nur der vollständige Test. N−1 baut den alten Server aus dieser Revision neu, nicht aus dem bytegleichen Produktions-JAR.
-- Nach fachlicher Staging-Abnahme **Production - Promote / Rollback** mit `promote` und exakter Staging-SHA starten. Derselbe manuelle Lauf benötigt **Quality gate**, Artefakt, N−1, Staging und öffentliche Abnahme. Der Server vergleicht Artefaktprüfsumme, Staging-Revision und getestete Produktionsbaseline.
+- Nach fachlicher Staging-Abnahme **Production - Promote / Rollback** als Owner mit `promote`, Staging-SHA, `evidence_json` und `owner_approved=true` starten. Manuel kann allein freigeben. Die [Readiness-Prüfung](production-readiness.md#readiness-review) prüft Nachweise und Artefakte vor SSH. Derselbe Release-Lauf benötigt Quality gate, Artefakt, N−1, Staging und öffentliche Abnahme. Serverseitig bleiben Prüfsummen- und Baselineschutz bestehen.
 - Die Produktionsdatei `release.current` nennt Revision und Prüfsumme. Das CI-Artefakt enthält das Release-Manifest und bleibt 90 Tage verfügbar. Vor jeder Änderung erfolgt eine Sicherung.
-- Workflow und VPS-Protokoll gemeinsam aktualisieren. Außerhalb laufender Releases die geprüften Befehle per Staging-Playbook mit `--tags release_commands` installieren. Vor dem nächsten Produktionsauftrag die neue Status-Abfrage und den Baseline-Schutz verifizieren. Alte Helfer verweigern neue Promotions; keine alte Workflow-Version als Ersatz verwenden.
+- Workflow und VPS-Protokoll gemeinsam aktualisieren. Außerhalb laufender Releases Befehle per Staging-Playbook mit `--tags release_commands` installieren. Vor Produktion Status-Abfrage und Baseline-Schutz verifizieren. Alte Helfer verweigern neue Promotions; keine alte Workflow-Version verwenden.
 - Zum Rückweg denselben Workflow mit `rollback` und dem **aktuell produktiven** Commit ausführen. Die vorige geprüfte JAR wird nur bei unveränderten Migrationen übernommen; der Datenbestand bleibt erhalten. Auch dann können fachliche Änderungen inkompatibel sein. Bei geänderten Migrationen manuell prüfen; keine automatische Wiederherstellung.
 - Bei fehlgeschlagener inkompatibler Migration bleibt die vorige JAR erhalten. Die App bleibt gestoppt, falls die vorherige Version nicht sicher startbar ist. Mit [Sicherung und Wiederherstellung](netcup-vps.md#sicherung-und-wiederherstellung) fortfahren. Niemals blind ein altes Backup einspielen.
 
