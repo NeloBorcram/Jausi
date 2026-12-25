@@ -60,12 +60,16 @@ def fetch_https(host, path, authorization=None):
         return response.status, body
 
 
-def _matches_json(body, field, expected):
+def _matches_json(body, path, expected):
     try:
         value = json.loads(body)
-        return isinstance(value, dict) and value.get(field) == expected
     except (ValueError, UnicodeError, RecursionError):
         return False
+    for field in path:
+        if not isinstance(value, dict):
+            return False
+        value = value.get(field)
+    return value == expected
 
 
 def run_checks(fetch, credentials=None):
@@ -85,11 +89,11 @@ def run_checks(fetch, credentials=None):
         except (OSError, RuntimeError, ValueError, http.client.HTTPException):
             checks.append(Check(name, False, "HTTPS request failed"))
 
-    check("App health", APP_HOST, "/actuator/health", 200, ("status", "UP"))
+    check("App health", APP_HOST, "/actuator/health", 200, (("status",), "UP"))
     for path in APP_PATHS:
         check(f"App proxy protects {path}", APP_HOST, path, 401)
 
-    check("OIDC discovery issuer", AUTH_HOST, DISCOVERY, 200, ("issuer", ISSUER))
+    check("OIDC discovery issuer", AUTH_HOST, DISCOVERY, 200, (("issuer",), ISSUER))
     for path in BROWSER_ROUTES:
         check(f"Identity proxy protects {path}", AUTH_HOST, path, 401)
     for path in BLOCKED_AUTH:
@@ -104,7 +108,7 @@ def run_checks(fetch, credentials=None):
         check("HTTP Basic grants app access", APP_HOST, "/login", 200, authorization=authorization)
         for path in APP_PATHS[1:]:
             check(f"App authorization denies {path}", APP_HOST, path, 401,
-                  ("code", "UNAUTHENTICATED"), authorization)
+                  (("error", "code"), "UNAUTHENTICATED"), authorization)
     return checks
 
 

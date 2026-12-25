@@ -25,7 +25,7 @@ class StagingSmokeTest(unittest.TestCase):
             if path == "/login" and authorization is not None:
                 return 200, b"<html>Login</html>"
             if authorization is not None and path.startswith("/api/"):
-                return 401, b'{"code":"UNAUTHENTICATED"}'
+                return 401, b'{"error":{"code":"UNAUTHENTICATED"}}'
             return 401, b"Unauthorized"
         if host == AUTH_HOST:
             if path == "/realms/jausi/.well-known/openid-configuration":
@@ -86,11 +86,18 @@ class StagingSmokeTest(unittest.TestCase):
         self.assertFalse(all(c.passed for c in result))
         self.assertNotIn("private-error-test-123", repr(result))
 
-    def test_credentialed_proxy_401_html_is_not_an_app_authorization_pass(self):
-        self.overrides[(APP_HOST, "/api/session", True)] = (401, b"<html>proxy response</html>")
-        result = run_checks(self.fetch, ("fake-user", "secret-test-only"))
-        self.assertFalse(all(c.passed for c in result))
-        self.assertNotIn("proxy response", repr(result))
+    def test_credentialed_401_requires_the_app_error_envelope(self):
+        for body in (
+            b"<html>proxy response</html>",
+            b'{"code":"UNAUTHENTICATED"}',
+            b'{"error":{"code":"FORBIDDEN"}}',
+            b'{"error":"UNAUTHENTICATED"}',
+        ):
+            with self.subTest(body=body):
+                self.overrides[(APP_HOST, "/api/session", True)] = (401, body)
+                result = run_checks(self.fetch, ("fake-user", "secret-test-only"))
+                self.assertFalse(all(c.passed for c in result))
+                self.assertNotIn(body.decode(), repr(result))
 
     def test_optional_credentials_never_sent_to_oidc_discovery(self):
         checks = run_checks(self.fetch, ("fake-user", "secret-test-only"))
