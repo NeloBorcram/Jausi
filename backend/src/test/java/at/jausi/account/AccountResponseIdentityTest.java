@@ -14,10 +14,9 @@ class AccountResponseIdentityTest {
         ReflectionTestUtils.setField(before, "id", 41L);
         ReflectionTestUtils.setField(after, "id", 41L);
 
-        assertThat(AccountController.AccountResponse.of(before).accountId()).isEqualTo("41");
-        assertThat(AccountController.AccountResponse.of(after).accountId()).isEqualTo("41");
-        assertThat(AccountController.AccountResponse.of(after).email())
-                .isEqualTo("second@example.org");
+        assertThat(AccountResponse.of(before).accountId()).isEqualTo("41");
+        assertThat(AccountResponse.of(after).accountId()).isEqualTo("41");
+        assertThat(AccountResponse.of(after).email()).isEqualTo("second@example.org");
     }
 
     @Test
@@ -27,7 +26,7 @@ class AccountResponseIdentityTest {
         ReflectionTestUtils.setField(before, "id", 41L);
         ReflectionTestUtils.setField(after, "id", 42L);
 
-        assertThat(AccountController.AccountResponse.of(before).accountId())
-                .isNotEqualTo(AccountController.AccountResponse.of(after).accountId());
+        assertThat(AccountResponse.of(before).accountId())
+                .isNotEqualTo(AccountResponse.of(after).accountId());
     }
 }
