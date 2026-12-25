@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import LinkedAccountDeletionPanel from "./LinkedAccountDeletionPanel.vue";
 import PersonalSecurityPanel from "./PersonalSecurityPanel.vue";
 import AccountPreferencesPanel from "./AccountPreferencesPanel.vue";
 import AccountFeaturePreferencesPanel from "./AccountFeaturePreferencesPanel.vue";
@@ -339,9 +340,7 @@ async function confirmDeletion(): Promise<void> {
       </nav>
     </section>
 
-    <p v-if="options?.linked" role="status">
-      {{ t("identity.deletionPending") }}
-    </p>
+    <LinkedAccountDeletionPanel v-if="options?.linked" />
     <section v-else class="danger">
       <button
         type="button"

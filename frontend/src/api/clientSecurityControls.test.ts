@@ -11,6 +11,24 @@ const fetchMock = vi.fn<typeof fetch>();
 const controls = [
   {
     method: "post",
+    path: "/account/deletion",
+    options: { body: { confirmed: true } },
+    url: "/api/account/deletion",
+  },
+  {
+    method: "post",
+    path: "/account/deletion/reauthenticate",
+    options: { body: {} },
+    url: "/api/account/deletion/reauthenticate",
+  },
+  {
+    method: "get",
+    path: "/account/deletion",
+    options: {},
+    url: "/api/account/deletion",
+  },
+  {
+    method: "post",
     path: "/account/sessions/revoke-others",
     options: { body: {} },
     url: "/api/account/sessions/revoke-others",

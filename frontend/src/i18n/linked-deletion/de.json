@@ -1,0 +1,9 @@
+{
+  "title": "Verknüpftes Konto löschen",
+  "unavailable": "Die sichere Löschung dieses Kontos ist noch nicht freigegeben. Bei erhöhten Rollen müssen die Rechte zuerst übertragen werden.",
+  "intro": "Dabei werden dein Jausi-Konto, deine Rezepte, dein Vorrat und deine Jausi-Anmeldeidentität gelöscht. Dein Google-Konto bleibt bestehen.",
+  "authenticate": "Zur Bestätigung erneut anmelden",
+  "confirm": "Ich möchte mein Jausi-Konto und seine Daten endgültig löschen.",
+  "delete": "Konto endgültig löschen",
+  "failed": "Der Ausgang konnte nicht bestätigt werden. Bitte nicht erneut absenden; bei unklarem Ausgang den Betreiber kontaktieren."
+}
