@@ -1,0 +1,55 @@
+# Produktionsbereitschaft
+
+**Kurzfassung:** Gleiche Revisionen beweisen keine gleiche Konfiguration oder vollständige Identity-Abnahme. App, Identity-Dateien und Abnahmebelege werden getrennt geprüft. Dieser Ablauf veröffentlicht nichts und aktiviert keine Funktion.
+
+## Release-Artefakte
+
+Ein manueller main-Release erzeugt `jausi-app` und `jausi-identity-assets` im selben CI-Lauf. Das App-Manifest bindet beide SHA-256-Prüfsummen und die getestete Produktionsbaseline. Das Identity-Archiv enthält ausschließlich versionierte Theme-, Proxy- und Betriebsdateien. Private `.env`-Dateien bleiben ausgeschlossen; Realm-Vorlagen enthalten Platzhalter.
+
+Die Paketierung ist reproduzierbar. Sie verweigert einen abweichenden Checkout, Symlinks und unerwartete Pfade. Die Prüfung kontrolliert Revision, Archivinhalt, Dateimodus und Prüfsummen, ohne Dateien zu extrahieren:
+
+```bash
+python3 scripts/identity_release.py --revision RELEASE_SHA --output identity-release --verify
+```
+
+Ein App-Deployment installiert dieses Archiv nicht. Die geprüften [Identity-Helfer](identity.md) bleiben für die jeweils ausdrücklich beauftragte Änderung zuständig. Vor Aktivierung müssen installierte Theme- und Proxy-Dateien gegen das zugehörige Manifest geprüft werden. Keine Realm-Vorlage über bestehende Identitäten importieren.
+
+## Nachweise sammeln
+
+Die [Vorlage](../../infra/netcup/readiness-evidence.example.json) enthält ausschließlich nicht bestandene Platzhalter. Für jede Prüfung tatsächliches Ergebnis, exakte Release-Revision, UTC-Zeit und einen geprüften Repository-Beleg eintragen. Keine Zugangsdaten, Mail-Links, Subjects oder personenbezogene Screenshots ablegen.
+
+| Gruppe | Erforderlicher Nachweis |
+| --- | --- |
+| Release | Vollständiger manueller Testlauf; N−1 gegen verifizierte Produktionsbaseline; dieselbe App-Prüfsumme in Staging |
+| Dateien | Installierte Identity-Dateien entsprechen dem Release-Manifest; ein neues JAR allein genügt nicht |
+| Zugriff | Öffentliche Grenzen und geschützte App-Autorisierung mit HTTP Basic geprüft |
+| Anmeldung | Separate Testkonten für Google und E-Mail; Verifikation und Reset tatsächlich zugestellt und verwendet |
+| Verwaltung | Frische lokale MFA, negative Rollentests, Selbständerung verweigert, letzter handlungsfähiger Owner erhalten |
+| Lebenszyklus | Sitzungswiderruf in mehreren Browsern; Löschung mit Timeout, Wiederanlauf und verweigertem altem Callback |
+| Betrieb | Rücksicherung beider Datenbestände, Produktions-Identity-Vorprüfung, minimale Dienstrechte und gemessene Kapazität |
+| Freigaben | Tatsächliche Aufbewahrungsentscheidung und expliziter Produktions-Flag-Review; offene Teamfragen nicht als beschlossen markieren |
+
+**Staging - Acceptance smoke** erhält die zuvor verifizierte Staging-Revision. Mit `with_basic=true` benötigt es das main-beschränkte Environment `netcup-staging-smoke` und dessen separate HTTP-Basic-Secrets. Fehlende Secrets sind ein Fehler. Die JSON-Belege nennen ihre begrenzte Abdeckung ausdrücklich. Sie führen keine Anmeldung, Mail- oder Kontolöschung aus und beweisen selbst keine installierte Revision.
+
+## Readiness-Review
+
+**Release - Readiness review** erhält den erfolgreichen manuellen App-CI-Lauf und das ausgefüllte Nachweis-JSON. Es akzeptiert nur main-Releases dieses Repositorys. Es lädt beide Artefakte desselben Laufs und prüft tatsächliche Prüfsummen sowie die gemeinsame Revision.
+
+Lokal mit bereits heruntergeladenen Artefakten:
+
+```bash
+python3 scripts/readiness_evidence.py readiness-evidence.json release/release-manifest.json identity-release/identity-assets-manifest.json
+```
+
+Fehlende, negative, fremde oder mehr als 72 Stunden alte Nachweise ergeben BLOCKED. Belege aus der Zukunft oder einer anderen Revision werden ebenfalls abgelehnt. Vollständige Angaben ergeben nur READY_FOR_HUMAN_REVIEW. Das Werkzeug prüft die Angaben und Belegadressen; es bewertet deren Inhalt nicht automatisch. Ein grüner Review ersetzt weder menschliche Abnahme noch den bestehenden [Promotionsschutz](staging-release.md).
+
+## Aktivierung bleibt getrennt
+
+- Neue Kontrollpfade starten deaktiviert. Produktion benötigt zusätzlich die exakte Produktionsgrenze und separate Produktionsfreigaben.
+- Rollenänderungen benötigen ein eigenes Dienstgeheimnis und eigene Aktivierungs-, Rollen- und Aufbewahrungsfreigaben. Der Statuspfad erhält keinen Rollen-Schreibclient.
+- Löschung benötigt ein eigenes Geheimnis und Aufbewahrungsfreigabe. Der Wiederanlauf benötigt zusätzlich `jausi.identity.deletion.recovery-approved`; nur OWNER mit frischer MFA darf einen gespeicherten Auftrag bestätigen.
+- Die Betriebsdiagnose benötigt `jausi.admin.operations.enabled` sowie Console-, User- und Audit-Gates. Unklare Verwaltungsaufträge werden nur angezeigt, niemals freigegeben oder automatisch wiederholt.
+- App-Variablen gehören in das private `app.env` der jeweiligen Umgebung. Keycloak-Compose-Secrets sind davon getrennt. Produktion verwendet den vorhandenen App-Environment-Overlay aus der VPS-Einrichtung.
+- Operations bleibt deaktiviert. Diese Vorbereitung ändert weder VPS, Produktionsdaten noch Environment-Freigaben.
+
+Bei neuen Migrationen gelten weiterhin Sicherung, Rücksicherungsplan und einmalige serverseitige Schemafreigabe. Nach Merge den gesamten main-Stand erneut vollständig testen, nach Staging ausliefern und dort abnehmen. Erst danach eine gesondert beauftragte Produktions-Promotion erwägen.

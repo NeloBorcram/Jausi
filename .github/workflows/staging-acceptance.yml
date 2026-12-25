@@ -3,6 +3,10 @@ name: Staging - Acceptance smoke
 on:
   workflow_dispatch:
     inputs:
+      revision:
+        description: Exact deployed staging revision from the verified release status (boundary checks do not prove deployment)
+        required: true
+        type: string
       with_basic:
         description: Check app authorization behind the staging HTTP Basic protection
         required: false
@@ -28,7 +32,15 @@ jobs:
         with:
           persist-credentials: false
       - name: Read-only HTTPS checks
-        run: python3 scripts/staging_smoke.py
+        env:
+          STAGING_REVISION: ${{ inputs.revision }}
+        run: python3 scripts/staging_smoke.py --revision "$STAGING_REVISION" --json-report public-smoke.json
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: always()
+        with:
+          name: jausi-public-smoke
+          path: public-smoke.json
+          if-no-files-found: ignore
 
   protected:
     name: Protected app API boundaries
@@ -43,6 +55,13 @@ jobs:
           persist-credentials: false
       - name: Read-only HTTPS checks with staging access
         env:
+          STAGING_REVISION: ${{ inputs.revision }}
           STAGING_SMOKE_HTTP_USER: ${{ secrets.STAGING_SMOKE_HTTP_USER }}
           STAGING_SMOKE_HTTP_PASSWORD: ${{ secrets.STAGING_SMOKE_HTTP_PASSWORD }}
-        run: python3 scripts/staging_smoke.py --with-basic
+        run: python3 scripts/staging_smoke.py --with-basic --revision "$STAGING_REVISION" --json-report protected-smoke.json
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: always()
+        with:
+          name: jausi-protected-smoke
+          path: protected-smoke.json
+          if-no-files-found: ignore

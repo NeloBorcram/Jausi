@@ -1,0 +1,106 @@
+name: Release - Readiness review
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_run_id:
+        description: Successful manual main App CI release run (read only; no deployment)
+        required: true
+        type: string
+      evidence_json:
+        description: Reviewed evidence JSON from the production readiness runbook; missing evidence blocks review
+        required: true
+        default: '{}'
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  review:
+    name: Verify release artifacts and reviewed evidence
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Validate source release run
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_RUN_ID: ${{ inputs.release_run_id }}
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE_RUN_ID" =~ ^[1-9][0-9]*$ ]]
+          gh api "repos/NeloBorcram/Jausi/actions/runs/$RELEASE_RUN_ID" > "$RUNNER_TEMP/source-run.json"
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          from scripts.readiness_evidence import read_json, source_revision
+          revision = source_revision(read_json(Path(os.environ['RUNNER_TEMP']) / 'source-run.json'), int(os.environ['RELEASE_RUN_ID']))
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+              output.write('revision=' + revision + '\n')
+          PY
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: jausi-app
+          path: release/
+          run-id: ${{ inputs.release_run_id }}
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: jausi-identity-assets
+          path: identity-release/
+          run-id: ${{ inputs.release_run_id }}
+          github-token: ${{ github.token }}
+      - name: Verify exact downloaded artifacts
+        env:
+          RELEASE_REVISION: ${{ steps.source.outputs.revision }}
+          RELEASE_RUN_ID: ${{ inputs.release_run_id }}
+        run: |
+          set -euo pipefail
+          python3 scripts/identity_release.py --revision "$RELEASE_REVISION" --output identity-release --verify
+          python3 - <<'PY'
+          import hashlib, os
+          from pathlib import Path
+          from scripts.readiness_evidence import read_json
+          manifest = read_json(Path('release/release-manifest.json'))
+          if (manifest.get('revision') != os.environ['RELEASE_REVISION']
+                  or str(manifest.get('run_id')) != os.environ['RELEASE_RUN_ID']
+                  or manifest.get('sha256') != hashlib.sha256(Path('release/app.jar').read_bytes()).hexdigest()):
+              raise SystemExit('Release artifact rejected')
+          PY
+      - name: Validate reviewed attestations
+        env:
+          EVIDENCE_JSON: ${{ inputs.evidence_json }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          Path('readiness-evidence.json').write_text(os.environ['EVIDENCE_JSON'])
+          PY
+          python3 scripts/readiness_evidence.py readiness-evidence.json release/release-manifest.json identity-release/identity-assets-manifest.json > readiness-result.json
+      - name: Publish review status
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          path = Path('readiness-result.json')
+          result = json.loads(path.read_text()) if path.exists() else {'status':'BLOCKED','blockers':['artifact_or_source_validation']}
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as summary:
+              summary.write('## Production readiness review\n\n' + result['status'] + '\n\n')
+              summary.write('Evidence links are operator attestations and still need human review. No deployment or activation was performed.\n\n')
+              summary.write('Missing or invalid checks: ' + ', '.join(result['blockers']) + '\n')
+          PY
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: always()
+        with:
+          name: jausi-readiness-review
+          path: readiness-result.json
+          if-no-files-found: ignore
+          retention-days: 30

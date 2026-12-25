@@ -9,6 +9,9 @@ import json
 import os
 import ssl
 import sys
+import re
+from pathlib import Path
+from datetime import datetime, timezone
 
 APP_HOST = "app-staging.jausi.at"
 AUTH_HOST = "auth-staging.jausi.at"
@@ -119,17 +122,34 @@ def report(checks, summary_path=None):
             summary.write("\nNo authentication or account lifecycle flow was executed.\n")
 
 
+def receipt(checks, revision, protected):
+    if not isinstance(revision, str) or not re.fullmatch(r"[0-9a-f]{40}", revision):
+        raise ValueError("An exact release revision is required for evidence")
+    return {"schema_version":1, "revision":revision,
+            "recorded_at":datetime.now(timezone.utc).isoformat(),
+            "passed":bool(checks) and all(check.passed for check in checks),
+            "coverage":["public_boundaries"] + (["protected_app_authorization"] if protected else []),
+            "account_flows_executed":False,
+            "checks":[{"name":check.name,"passed":check.passed,"detail":check.detail} for check in checks]}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--with-basic", action="store_true",
                         help="also check app authorization behind staging HTTP Basic protection")
+    parser.add_argument("--json-report", type=Path, help="write a redacted boundary-check receipt")
+    parser.add_argument("--revision", help="exact deployed revision from the verified release status")
     args = parser.parse_args()
+    if args.json_report and (not args.revision or not re.fullmatch(r"[0-9a-f]{40}", args.revision)):
+        parser.error("--json-report requires an exact --revision")
     credentials = None
     if args.with_basic:
         credentials = (os.environ.get("STAGING_SMOKE_HTTP_USER", ""),
                        os.environ.get("STAGING_SMOKE_HTTP_PASSWORD", ""))
     checks = run_checks(fetch_https, credentials)
     report(checks, os.environ.get("GITHUB_STEP_SUMMARY"))
+    if args.json_report:
+        args.json_report.write_text(json.dumps(receipt(checks, args.revision, args.with_basic), indent=2) + "\n")
     return 0 if all(check.passed for check in checks) else 1
 
 

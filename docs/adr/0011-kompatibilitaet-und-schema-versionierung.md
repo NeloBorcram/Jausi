@@ -40,6 +40,10 @@ Erweiterungen zuerst kompatibel einführen, Daten und Verbraucher schrittweise u
 - Der Test deckt nicht alle Schnittstellen, Identity-Umschaltungen oder Migrationen ab. Die vollständige API-Kompatibilitätsprüfung und ein Schema-Major-Manifest sind Folgearbeiten.
 - Der Freigabeschutz in ADR-0010 bleibt unverändert. Erst ein separat geprüfter Betriebsablauf darf Rückwege über kompatible Migrationen erlauben.
 
+## Vorbereitete Artefaktbindung
+
+Manuelle Releases paketieren Identity-Dateien getrennt vom JAR. Das App-Manifest bindet die Identity-Prüfsumme an dieselbe Revision. Das Archiv enthält keine privaten Umgebungsdateien und wird nicht automatisch installiert. Ein lesender Readiness-Review prüft Artefakte und zeitgebundene Betreiberbelege. Er ersetzt keine fachliche Abnahme oder Produktionsfreigabe; siehe [Betriebsnachweise](../team/production-readiness.md).
+
 ## Bestätigung
 
 Die CI muss einen Fehler bei inkompatiblen Daten oder fehlgeschlagenem Start melden. Die vorherige App muss mit dem migrierten Datenbestand lesen und schreiben können. Für Schema-Major-Wechsel sind Wartungsfenster, Sicherung und Wiederherstellung vorab zu prüfen.

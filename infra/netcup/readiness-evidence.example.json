@@ -1,0 +1,123 @@
+{
+  "schema_version": 1,
+  "revision": "RELEASE_REVISION",
+  "production_revision": "VERIFIED_PRODUCTION_BASELINE",
+  "app_sha256": "RELEASE_APP_SHA256",
+  "identity_assets_sha256": "RELEASE_IDENTITY_ASSETS_SHA256",
+  "checks": {
+    "full_release_tests": {
+      "passed": false,
+      "revision": "RELEASE_REVISION",
+      "recorded_at": "",
+      "evidence_url": ""
+    },
+    "n_minus_one": {
+      "passed": false,
+      "revision": "RELEASE_REVISION",
+      "recorded_at": "",
+      "evidence_url": ""
+    },
+    "staging_deployed": {
+      "passed": false,
+      "revision": "RELEASE_REVISION",
+      "recorded_at": "",
+      "evidence_url": ""
+    },
+    "staging_identity_assets": {
+      "passed": false,
+      "revision": "RELEASE_REVISION",
+      "recorded_at": "",
+      "evidence_url": ""
+    },
+    "protected_smoke": {
+      "passed": false,
+      "revision": "RELEASE_REVISION",
+      "recorded_at": "",
+      "evidence_url": ""
+    },
+    "browser_google_login": {
+      "passed": false,
+      "revision": "RELEASE_REVISION",
+      "recorded_at": "",
+      "evidence_url": ""
+    },
+    "browser_email_login": {
+      "passed": false,
+      "revision": "RELEASE_REVISION",
+      "recorded_at": "",
+      "evidence_url": ""
+    },
+    "verification_delivery": {
+      "passed": false,
+      "revision": "RELEASE_REVISION",
+      "recorded_at": "",
+      "evidence_url": ""
+    },
+    "password_reset_delivery": {
+      "passed": false,
+      "revision": "RELEASE_REVISION",
+      "recorded_at": "",
+      "evidence_url": ""
+    },
+    "owner_mfa": {
+      "passed": false,
+      "revision": "RELEASE_REVISION",
+      "recorded_at": "",
+      "evidence_url": ""
+    },
+    "role_negatives": {
+      "passed": false,
+      "revision": "RELEASE_REVISION",
+      "recorded_at": "",
+      "evidence_url": ""
+    },
+    "deletion_recovery": {
+      "passed": false,
+      "revision": "RELEASE_REVISION",
+      "recorded_at": "",
+      "evidence_url": ""
+    },
+    "session_revocation": {
+      "passed": false,
+      "revision": "RELEASE_REVISION",
+      "recorded_at": "",
+      "evidence_url": ""
+    },
+    "backup_restore": {
+      "passed": false,
+      "revision": "RELEASE_REVISION",
+      "recorded_at": "",
+      "evidence_url": ""
+    },
+    "production_identity_preflight": {
+      "passed": false,
+      "revision": "RELEASE_REVISION",
+      "recorded_at": "",
+      "evidence_url": ""
+    },
+    "least_privilege_clients": {
+      "passed": false,
+      "revision": "RELEASE_REVISION",
+      "recorded_at": "",
+      "evidence_url": ""
+    },
+    "retention_approval": {
+      "passed": false,
+      "revision": "RELEASE_REVISION",
+      "recorded_at": "",
+      "evidence_url": ""
+    },
+    "production_flags_review": {
+      "passed": false,
+      "revision": "RELEASE_REVISION",
+      "recorded_at": "",
+      "evidence_url": ""
+    },
+    "capacity_gate": {
+      "passed": false,
+      "revision": "RELEASE_REVISION",
+      "recorded_at": "",
+      "evidence_url": ""
+    }
+  }
+}
