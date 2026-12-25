@@ -30,6 +30,23 @@ class FeaturePreferencesServiceTest {
     }
 
     @Test
+    void approvedProductionKeepsOrdinaryAccountsBasicAndLimitsPreviewToEligibleRoles() {
+        var config =
+                staging()
+                        .withProperty("jausi.features.controls.environment", "PRODUCTION")
+                        .withProperty("jausi.features.controls.protected-staging", "false")
+                        .withProperty("jausi.features.controls.production-approved", "true");
+        var service = service(config, false, FeaturePolicy.Mode.ALL);
+        assertThat(service.read().features()).isEmpty();
+        verifyNoInteractions(store);
+        when(roles.roles()).thenReturn(Set.of(AppRole.USER, AppRole.OWNER));
+        assertThat(service.read().tier()).isEqualTo("FULL");
+        assertThat(service.read().features()).hasSize(1);
+        config.setProperty("jausi.features.controls.production-approved", "false");
+        assertThat(service.read().features()).isEmpty();
+    }
+
+    @Test
     void disabledProductionUnknownAndUnprotectedBoundariesNeverExposeOrStorePreferences() {
         for (var configuration :
                 new MockEnvironment[] {

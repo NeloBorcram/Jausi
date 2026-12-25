@@ -11,11 +11,21 @@ import java.util.function.Supplier;
 final class StagingAdminReadTokenSource implements Supplier<String> {
     private static final URI ENDPOINT =
             URI.create("http://staging-keycloak:8080/realms/jausi/protocol/openid-connect/token");
+    private final URI endpoint;
     private final String authorization;
     private final KeycloakHttpSessionClient.Transport transport;
 
     StagingAdminReadTokenSource(
             String client, String secret, KeycloakHttpSessionClient.Transport transport) {
+        this(client, secret, transport, IdentityDeployment.staging());
+    }
+
+    StagingAdminReadTokenSource(
+            String client,
+            String secret,
+            KeycloakHttpSessionClient.Transport transport,
+            IdentityDeployment deployment) {
+        endpoint = deployment.origin().resolve("/realms/jausi/protocol/openid-connect/token");
         if (client == null
                 || !client.matches("[A-Za-z0-9_-]{1,255}")
                 || client.equals("jausi")
@@ -35,7 +45,7 @@ final class StagingAdminReadTokenSource implements Supplier<String> {
     @Override
     public String get() {
         try {
-            var value = transport.request(ENDPOINT, authorization, "grant_type=client_credentials");
+            var value = transport.request(endpoint, authorization, "grant_type=client_credentials");
             if (value == null
                     || !value.isObject()
                     || !value.path("token_type").isString()

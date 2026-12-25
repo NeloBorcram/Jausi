@@ -29,6 +29,8 @@ final class StagingAdminWriteTransport
         HttpURLConnection open(URI endpoint, Proxy proxy) throws IOException;
     }
 
+    private final URI origin;
+    private final String forwardedHost;
     private final StagingAdminTokenSource.Purpose purpose;
     private final Pattern rolesPath;
     private final ConnectionFactory connections;
@@ -44,6 +46,27 @@ final class StagingAdminWriteTransport
             StagingAdminTokenSource.Purpose purpose,
             String applicationClient,
             ConnectionFactory connections) {
+        this(IdentityDeployment.staging(), purpose, applicationClient, connections);
+    }
+
+    StagingAdminWriteTransport(
+            IdentityDeployment deployment,
+            StagingAdminTokenSource.Purpose purpose,
+            String applicationClient) {
+        this(
+                deployment,
+                purpose,
+                applicationClient,
+                (endpoint, proxy) -> (HttpURLConnection) endpoint.toURL().openConnection(proxy));
+    }
+
+    StagingAdminWriteTransport(
+            IdentityDeployment deployment,
+            StagingAdminTokenSource.Purpose purpose,
+            String applicationClient,
+            ConnectionFactory connections) {
+        origin = deployment.origin();
+        forwardedHost = deployment.forwardedHost();
         if (purpose == null || applicationClient == null || !applicationClient.matches(UUID)) {
             throw new IllegalArgumentException("Invalid private write transport configuration");
         }
@@ -74,7 +97,7 @@ final class StagingAdminWriteTransport
             connection.setRequestProperty("Authorization", authorization);
             connection.setRequestProperty("X-Forwarded-Proto", "https");
             connection.setRequestProperty("X-Forwarded-Port", "443");
-            connection.setRequestProperty("X-Forwarded-Host", "auth-staging.jausi.at");
+            connection.setRequestProperty("X-Forwarded-Host", forwardedHost);
             connection.setRequestMethod(method);
             connection.setDoOutput(true);
             if (jsonBody != null) {
@@ -103,8 +126,8 @@ final class StagingAdminWriteTransport
 
     private boolean allowed(URI endpoint, String method, String body) {
         if (endpoint == null
-                || !ORIGIN.getScheme().equals(endpoint.getScheme())
-                || !ORIGIN.getRawAuthority().equals(endpoint.getRawAuthority())
+                || !origin.getScheme().equals(endpoint.getScheme())
+                || !origin.getRawAuthority().equals(endpoint.getRawAuthority())
                 || endpoint.getRawUserInfo() != null
                 || endpoint.getRawQuery() != null
                 || endpoint.getRawFragment() != null

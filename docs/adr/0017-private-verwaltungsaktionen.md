@@ -56,6 +56,10 @@ Entsperren setzt nachweislich fehlende Online- und Offline-Sitzungen voraus. COM
 
 Die bisherige Audit-Oberfläche liest nur `audit_event`; Status-Aufträge bleiben im separaten privaten Auftragsprotokoll. Die gemeinsame Anzeige ist Folgearbeit.
 
+## Vorbereitete Produktionsgrenze
+
+Private Clients verwenden feste Umgebungsziele. Alte Konstruktoren bleiben auf Staging begrenzt. Produktion verlangt `jausi.admin.actions.production-approved=true`, PRODUCTION und fehlenden Staging-Schutz. Andere Freigaben bleiben erforderlich; keine automatische Aktivierung.
+
 ## Bestätigung
 
 Geplant: erlaubte und verbotene Rollen, fehlende MFA, Selbstbeförderung, gleichzeitiger Entzug der letzten Owner-Rollen, falsche Zielidentität und fehlender Zugriff auf fremde Fachinhalte. Rechte der Dienstclients mit negativen Tests prüfen. Ausfall vor und nach externen Änderungen, Wiederholung, Auditfehler und Widerruf in mehreren Sitzungen nachweisen. Separate Testkonten verwenden; kein produktiver Betrieb ohne Abnahme.

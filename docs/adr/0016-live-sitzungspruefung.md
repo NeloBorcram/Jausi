@@ -50,7 +50,7 @@ Ein interner Widerrufsspeicher bindet die Token-ID an Issuer, Client, Sitzung, o
 
 ## Persönlicher App-Sitzungswiderruf
 
-Der vorbereitete `POST /api/account/sessions/revoke-others` verlangt `jausi.sessions.revocation-enabled`, exaktes `jausi.deployment.environment=STAGING` und bestätigtes `jausi.deployment.protected-staging`. Alle Voreinstellungen sperren die Funktion. Die Sitzungsübersicht meldet dieselbe Freigabe als Capability.
+Der vorbereitete `POST /api/account/sessions/revoke-others` verlangt `jausi.sessions.revocation-enabled`, exaktes `jausi.deployment.environment=STAGING` und bestätigtes `jausi.deployment.protected-staging`. Für Produktion sind exaktes PRODUCTION, fehlender Staging-Schutz und zusätzlich `jausi.sessions.production-approved=true` erforderlich. Alle Voreinstellungen sperren die Funktion. Die Sitzungsübersicht meldet dieselbe Freigabe als Capability.
 
 Nach ausdrücklicher Bestätigung werden höchstens 100 weitere, erneut kontogebundene App-Sitzungen geprüft und entfernt. Nur bestätigte Löschungen zählen; Unsicherheit liefert keinen Erfolg. Die aktuelle Sitzung bleibt bestehen; Google- und IdP-Sitzungen werden nicht beendet. Gleichzeitiges Speichern, fremde Konten und alte Cookies müssen vor Aktivierung mit PostgreSQL geprüft werden.
 

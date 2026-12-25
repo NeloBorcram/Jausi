@@ -21,6 +21,7 @@ final class KeycloakRoleWriteClient {
     }
 
     private final String client;
+    private final URI origin;
     private final Supplier<String> tokenSource;
     private final Transport transport;
 
@@ -33,6 +34,20 @@ final class KeycloakRoleWriteClient {
                 || !validUuid(applicationClientUuid)) {
             throw new IllegalArgumentException("Invalid private role client configuration");
         }
+        this.client = applicationClientUuid;
+        this.origin = STAGING;
+        this.tokenSource = Objects.requireNonNull(tokenSource);
+        this.transport = Objects.requireNonNull(transport);
+    }
+
+    KeycloakRoleWriteClient(
+            IdentityDeployment deployment,
+            String applicationClientUuid,
+            Supplier<String> tokenSource,
+            Transport transport) {
+        if (!validUuid(applicationClientUuid))
+            throw new IllegalArgumentException("Invalid role client");
+        this.origin = Objects.requireNonNull(deployment).origin();
         this.client = applicationClientUuid;
         this.tokenSource = Objects.requireNonNull(tokenSource);
         this.transport = Objects.requireNonNull(transport);
@@ -73,7 +88,7 @@ final class KeycloakRoleWriteClient {
                         + role.name()
                         + "\"}]";
         URI endpoint =
-                STAGING.resolve(
+                origin.resolve(
                         "/admin/realms/jausi/users/"
                                 + subject
                                 + "/role-mappings/clients/"

@@ -21,9 +21,9 @@ tags:
 paths:
   /admin/users/{targetId}/status:
     post:
-      summary: Suspend or resume a different linked staging account
+      summary: Suspend or resume a different linked account
       description: >-
-        Disabled by default and limited to explicitly approved protected staging.
+        Disabled by default. Requires an approved deployment; production needs a separate production approval.
         Requires fresh server-verified administrative roles. The server derives the actor and
         operation identifier. An uncertain result remains pending and must never be replayed automatically.
         No role, email or production mutations are supported by this endpoint.
@@ -182,7 +182,7 @@ paths:
                     description: Whether the separately enabled and audited account search is available to this session. Missing means false.
                   adminActions:
                     type: boolean
-                    description: Whether separately approved protected-staging status controls are available. Missing means false.
+                    description: Whether separately approved deployment status controls are available. Missing means false.
         '401': { $ref: '#/components/responses/Unauthenticated' }
   /auth/features:
     get:
@@ -478,10 +478,10 @@ paths:
   /account/feature-preferences:
     get:
       tags: [Account]
-      summary: Read personal controls for approved staging features
+      summary: Read personal controls for approved deployment features
       description: >-
         Uncached exposure hints only, never authorization. Disabled by default and
-        restricted to explicitly approved protected staging. Hidden features are omitted.
+        restricted to explicitly approved deployments. Production defaults to BASIC. Hidden features are omitted.
         A disabled boundary returns null tier and an empty feature list.
       responses:
         '200':
@@ -586,7 +586,7 @@ paths:
       tags: [Account]
       summary: Revoke other stored Jausi application sessions of the current account
       description: >-
-        Disabled by default and restricted to explicitly verified protected staging.
+        Disabled by default. Requires protected staging or separately approved production.
         CSRF-protected; derives the account and retained session from the current request.
         The body must be an empty object. Only confirmed deletions of other unexpired,
         bound application sessions are counted, at most 100. This does not sign out the

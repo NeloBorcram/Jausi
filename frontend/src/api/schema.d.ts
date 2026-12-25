@@ -14,8 +14,8 @@ export interface paths {
     get?: never;
     put?: never;
     /**
-     * Suspend or resume a different linked staging account
-     * @description Disabled by default and limited to explicitly approved protected staging. Requires fresh server-verified administrative roles. The server derives the actor and operation identifier. An uncertain result remains pending and must never be replayed automatically. No role, email or production mutations are supported by this endpoint.
+     * Suspend or resume a different linked account
+     * @description Disabled by default. Requires an approved deployment; production needs a separate production approval. Requires fresh server-verified administrative roles. The server derives the actor and operation identifier. An uncertain result remains pending and must never be replayed automatically. No role, email or production mutations are supported by this endpoint.
      */
     post: {
       parameters: {
@@ -231,7 +231,7 @@ export interface paths {
               adminConsole?: boolean;
               /** @description Whether the separately enabled and audited account search is available to this session. Missing means false. */
               adminUsers?: boolean;
-              /** @description Whether separately approved protected-staging status controls are available. Missing means false. */
+              /** @description Whether separately approved deployment status controls are available. Missing means false. */
               adminActions?: boolean;
             };
           };
@@ -779,8 +779,8 @@ export interface paths {
       cookie?: never;
     };
     /**
-     * Read personal controls for approved staging features
-     * @description Uncached exposure hints only, never authorization. Disabled by default and restricted to explicitly approved protected staging. Hidden features are omitted. A disabled boundary returns null tier and an empty feature list.
+     * Read personal controls for approved deployment features
+     * @description Uncached exposure hints only, never authorization. Disabled by default and restricted to explicitly approved deployments. Production defaults to BASIC. Hidden features are omitted. A disabled boundary returns null tier and an empty feature list.
      */
     get: {
       parameters: {
@@ -940,7 +940,7 @@ export interface paths {
     put?: never;
     /**
      * Revoke other stored Jausi application sessions of the current account
-     * @description Disabled by default and restricted to explicitly verified protected staging. CSRF-protected; derives the account and retained session from the current request. The body must be an empty object. Only confirmed deletions of other unexpired, bound application sessions are counted, at most 100. This does not sign out the identity provider, list devices or prevent a new login. No automatic retry is allowed. A failed request may have revoked some sessions and must never be treated as success.
+     * @description Disabled by default. Requires protected staging or separately approved production. CSRF-protected; derives the account and retained session from the current request. The body must be an empty object. Only confirmed deletions of other unexpired, bound application sessions are counted, at most 100. This does not sign out the identity provider, list devices or prevent a new login. No automatic retry is allowed. A failed request may have revoked some sessions and must never be treated as success.
      */
     post: {
       parameters: {
