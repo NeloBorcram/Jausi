@@ -60,6 +60,53 @@ class LinkedDeletionPersistenceTest {
     }
 
     @Test
+    void completedLinkedDeletionRetainsEmailAgainstDifferentIdentityAndOldClients() {
+        var account = TestAccount.register(port);
+        Long id =
+                jdbc.queryForObject(
+                        "select id from account where email=?", Long.class, account.email());
+        String subject = "retained-email-" + id;
+        jdbc.update(
+                "update account set password_hash=null, oidc_issuer=?, oidc_subject=? where id=?",
+                ISSUER,
+                subject,
+                id);
+        var target = store.begin(id, ISSUER, subject).orElseThrow();
+        store.complete(target);
+        assertThat(
+                        jdbc.queryForObject(
+                                "select retired_at is not null from account_email_claim where email_digest=sha256(convert_to(?, 'UTF8'))",
+                                Boolean.class,
+                                account.email()))
+                .isTrue();
+        assertThatThrownBy(() ->
+                        jdbc.update(
+                                "insert into account(email,password_hash,oidc_issuer,oidc_subject) values (?,null,?,?)",
+                                account.email(),
+                                ISSUER,
+                                "different-identity-" + id))
+                .isInstanceOf(DataIntegrityViolationException.class);
+        assertThatThrownBy(() ->
+                        jdbc.update(
+                                "insert into account(email,password_hash) values (?,?)",
+                                account.email(),
+                                "synthetic-hash"))
+                .isInstanceOf(DataIntegrityViolationException.class);
+    }
+
+    @Test
+    void legacyDeletionWithoutPendingIdentityRequestKeepsExistingEmailReuseContract() {
+        var account = TestAccount.register(port);
+        jdbc.update("delete from account where email=?", account.email());
+        assertThat(
+                        jdbc.queryForObject(
+                                "select count(*) from account_email_claim where email_digest=sha256(convert_to(?, 'UTF8'))",
+                                Integer.class,
+                                account.email()))
+                .isZero();
+    }
+
+    @Test
     void wrongBindingCannotReserveOrDeleteAnAccount() {
         var account = TestAccount.register(port);
         Long id =
