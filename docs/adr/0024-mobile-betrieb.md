@@ -36,12 +36,15 @@ Die erste Ausbaustufe erlaubt Status, bereinigte Staging-Diagnose, Staging-Siche
 
 - Root-eigene Helfer werden einmalig aus einem geprüften Checkout installiert. Der Schlüssel darf ausschließlich den festen Dispatcher starten.
 - Die bestehende vollständige Release-CI bleibt verbindlich. Der Operations-Lauf verlinkt den separaten CI-Lauf.
+- Der Runner prüft Antwortfelder und Datentypen vor der Veröffentlichung. Ungültige Antworten brechen ohne Rohdaten im Bericht ab.
 - Eine spätere Identity-Konfiguration benötigt einen getrennten privaten Dienstzugang, feste Aktionen und eine eigene Abnahme. Keine Bootstrap-Passwörter in Actions.
 - Die App-Owner-Freigabe und MFA-Vorgaben werden nicht verändert.
 
 ## Bestätigung
 
 Nur zugelassene Aktionen ausführen. Unbekannte Eingaben, Shell-Befehle, fremde Akteure und Branches müssen scheitern. Die Staging-Sicherung muss die Produktionsdaten unangetastet lassen. Den tatsächlichen Release-Auftrag und die Staging-Abnahme am VPS prüfen. Keine Aktivierung vor Review und Betreiberfreigabe.
+
+Lokale Grenztests: `test_mobile_operations.py`, `test_operations_result.py`, `test_operations_workflow.py`.
 
 ## Erneute Prüfung und Referenzen
 
@@ -59,7 +62,7 @@ Bei Änderung der Repository-Mitwirkenden, SSH-Schlüssel, privilegierten Identi
    ```
 
    Der Installer richtet ein eigenes gesperrtes Unix-Konto und nur einen erzwungenen SSH-Befehl ein. Er ersetzt dessen Operations-Schlüssel bei erneutem Aufruf. Er startet keine Container neu.
-5. Prüfen, dass `jausi-ops` keine weiteren Schlüssel, Passwort-Anmeldung, sudo-Rechte oder SSH-Weiterleitung besitzt. Von einem anderen Konto und Branch muss die Workflow-Autorisierung scheitern. Erst danach die Repository-Variable `JAUSI_OPERATIONS_ENABLED=true` anlegen.
-6. Im mobilen Browser: Actions → Jausi Operations → Run workflow → main. Zuerst `status`, dann `diagnostics`, `backup-staging` und `deploy-staging` prüfen. Nur die letzte Aktion löst einen Release-CI-Lauf aus. Sie wartet auf dessen öffentliche Staging-Abnahme. Abbruch des Elternlaufs widerruft keinen bereits ausgelösten CI-Auftrag.
+5. Prüfen, dass `jausi-ops` nur den erzwungenen Schlüssel und genau den festen sudo-Befehl ohne Argumente besitzt. Passwort-Anmeldung und SSH-Weiterleitung müssen gesperrt sein. Von einem anderen Konto und Branch muss die Workflow-Autorisierung scheitern. Erst danach die Repository-Variable `JAUSI_OPERATIONS_ENABLED=true` anlegen.
+6. Im mobilen Browser: Actions → Jausi Operations → Run workflow → main. Zuerst `status`, dann `diagnostics`, `backup-staging` und `deploy-staging` einzeln abwarten. Neue Aufträge können wartende Aufträge ersetzen. Nur die letzte Aktion löst einen Release-CI-Lauf aus. Sie wartet auf dessen öffentliche Staging-Abnahme. Abbruch des Elternlaufs widerruft keinen bereits ausgelösten CI-Auftrag.
 
 Notfall: Repository-Variable deaktivieren, Environment-Secret löschen und auf dem VPS den Operations-Schlüssel entfernen. Bestehende Release-Schlüssel und Daten bleiben erhalten.

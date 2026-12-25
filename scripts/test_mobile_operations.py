@@ -1,7 +1,9 @@
 """Contract tests for the root-owned, fixed staging operations boundary."""
 import importlib.util
 import io
+import os
 from pathlib import Path
+import shutil
 import subprocess
 import unittest
 from unittest.mock import Mock
@@ -92,6 +94,82 @@ class InstallerAndWorkflowTest(unittest.TestCase):
             self.assertIn(required, source)
         self.assertNotIn("netcup-production", source)
         self.assertNotIn("NETCUP_SSH_KEY", source)
+
+
+class WorkflowAuthorizationTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        import yaml
+        workflow = yaml.load((PATH.parents[2] / ".github/workflows/operations.yml").read_text(), Loader=yaml.BaseLoader)
+        steps = workflow["jobs"]["authorize"]["steps"]
+        cls.script = steps[0]["run"]
+        cls.bindings = steps[0]["env"]
+        cls.bash = shutil.which("bash")
+        if cls.bash is None:
+            raise RuntimeError("Bash is required to exercise the Operations authorization boundary")
+
+    def authorize(self, **changes):
+        # A minimal fixture environment prevents inherited identity or activation values.
+        environment = {
+            "PATH": os.defpath,
+            "LC_ALL": "C",
+            "GITHUB_REF": "refs/heads/main",
+            "ACTOR": "fixture-owner",
+            "TRIGGERING_ACTOR": "fixture-owner",
+            "OWNER": "fixture-owner",
+            "ENABLED": "true",
+            "OPERATION": "status",
+        }
+        for key, value in changes.items():
+            if value is None:
+                environment.pop(key, None)
+            else:
+                environment[key] = value
+        return subprocess.run(
+            [self.bash, "--noprofile", "--norc", "-c", self.script],
+            env=environment, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=5,
+        )
+
+    def test_request_identity_and_activation_use_trusted_github_contexts(self):
+        self.assertEqual(self.bindings, {
+            "ACTOR": "${{ github.actor }}",
+            "TRIGGERING_ACTOR": "${{ github.triggering_actor }}",
+            "OWNER": "${{ github.repository_owner }}",
+            "ENABLED": "${{ vars.JAUSI_OPERATIONS_ENABLED }}",
+            "OPERATION": "${{ inputs.operation }}",
+        })
+
+    def test_owner_can_request_each_documented_action_on_main(self):
+        for action in ("status", "diagnostics", "backup-staging", "deploy-staging"):
+            with self.subTest(action=action):
+                result = self.authorize(OPERATION=action)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_disabled_missing_or_nonexact_activation_is_rejected(self):
+        for enabled in ("false", "", None, "True", "TRUE", "true ", "true\n"):
+            with self.subTest(enabled=enabled):
+                result = self.authorize(ENABLED=enabled)
+                self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_both_original_actor_and_rerun_actor_must_be_owner(self):
+        for key in ("ACTOR", "TRIGGERING_ACTOR"):
+            for value in ("fixture-collaborator", "", None, "fixture-owner "):
+                with self.subTest(key=key, value=value):
+                    result = self.authorize(**{key: value})
+                    self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_nonmain_branch_tag_and_pull_request_refs_are_rejected(self):
+        for ref in ("refs/heads/feature", "refs/tags/main", "refs/pull/505/merge", "main", "", None):
+            with self.subTest(ref=ref):
+                result = self.authorize(GITHUB_REF=ref)
+                self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_unknown_or_nonexact_actions_are_rejected(self):
+        for action in ("", None, "promote", "rollback", "backup-production", "unknown",
+                       "status; id", "status extra", " status", "status\r\n"):
+            with self.subTest(action=action):
+                result = self.authorize(OPERATION=action)
+                self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
 
 
 if __name__ == "__main__":
