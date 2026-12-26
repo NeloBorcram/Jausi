@@ -311,7 +311,7 @@
   },
   "pantry": {
     "empty": "Noch keine Zutaten im Vorrat",
-    "emptyAdd": "Füge oben deine erste Zutat hinzu.",
+    "emptyAdd": "Füge oben deine erste Zutat hinzu. Oder wähle mehrere auf einmal.",
     "list": "Zutaten im Vorrat",
     "remove": "{name} entfernen",
     "alreadyThere": "{name} ist schon im Vorrat",
@@ -331,7 +331,8 @@
     "noneUsedUpTitle": "Hier fehlt nichts",
     "noneUsedUpText": "Die Einkaufstasche hat heute frei. Was du aufbrauchst, erscheint hier zum Nachkaufen.",
     "emptyJoke": "Im Kühlschrank brennt nur das Licht.",
-    "emptyAction": "Los geht’s",
+    "emptyAction": "Mehrere Zutaten auswählen",
+    "cookAction": "Was kann ich kochen?",
     "undo": "Rückgängig",
     "subtitle": "Das hast du zu Hause.",
     "addButton": "Zutat hinzufügen"
@@ -339,7 +340,7 @@
   "recipes": {
     "archive": {
       "empty": "Noch keine Rezepte",
-      "emptyText": "Dein Kochbuch ist noch blitzsauber, kein einziger Fettfleck. Das ändern wir!",
+      "emptyText": "Entdecke unten ein Beispielrezept oder schreibe dein eigenes.",
       "emptyAction": "Erstes Rezept schreiben",
       "createTip": "Tippe auf „Rezept anlegen“, um dein erstes Rezept zu speichern.",
       "create": "Rezept anlegen",

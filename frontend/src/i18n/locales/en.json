@@ -323,9 +323,10 @@
     "noneUsedUpTitle": "Nothing is missing",
     "noneUsedUpText": "The shopping bag has the day off. What you use up appears here for shopping.",
     "emptyJoke": "The only thing in the fridge is the light.",
-    "emptyAction": "Let’s go",
+    "emptyAction": "Choose multiple ingredients",
+    "cookAction": "What can I cook?",
     "empty": "No ingredients in your pantry yet",
-    "emptyAdd": "Add your first ingredient above.",
+    "emptyAdd": "Add your first ingredient above. Or choose several at once.",
     "list": "Ingredients in your pantry",
     "remove": "Remove {name}",
     "alreadyThere": "{name} is already in your pantry",
@@ -339,7 +340,7 @@
   "recipes": {
     "archive": {
       "empty": "No recipes yet",
-      "emptyText": "Your cookbook is spotless, not a single grease stain. Let’s change that!",
+      "emptyText": "Discover a starter recipe below or write your own.",
       "emptyAction": "Write your first recipe",
       "createTip": "Tap “Add recipe” to save your first recipe.",
       "create": "Add recipe",

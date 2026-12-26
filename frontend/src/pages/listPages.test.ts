@@ -78,6 +78,7 @@ async function render(page: Component): Promise<string> {
     history: createMemoryHistory(),
     routes: [
       { path: "/", component: stub },
+      { path: "/recipes", name: "archive", component: stub },
       { path: "/recipes/new", name: "recipe-create", component: stub },
       { path: "/recipes/:id", name: "recipe", component: stub },
     ],
@@ -148,7 +149,9 @@ describe("pantry page", () => {
   it("US-02 AK 2: an empty pantry shows the hint and a way to add", async () => {
     const html = await pantryPage(ok([]));
     expect(text(html)).toContain("Noch keine Zutaten im Vorrat");
-    expect(elements(html, "button").map(text)).toContain("Los geht’s");
+    expect(elements(html, "button").map(text)).toContain(
+      "Mehrere Zutaten auswählen",
+    );
     expect(html).toContain('aria-label="Zutaten schnell auswählen"');
     expect(html).not.toContain("<dialog");
     expect(html).not.toContain("<li");

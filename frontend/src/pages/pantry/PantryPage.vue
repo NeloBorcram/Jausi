@@ -66,6 +66,8 @@ onUnmounted(onReconnect(load));
 
 const addField = ref<InstanceType<typeof IngredientInput> | null>(null);
 const quickOpen = ref(false);
+const recipeAction = ref<HTMLElement | null>(null);
+let quickTrigger: HTMLElement | null = null;
 const session = useSession();
 let openedRevision = -1;
 const canQuickWrite = () =>
@@ -77,13 +79,39 @@ const canSaveQuick = () =>
   canQuickWrite() && openedRevision === sessionRevision.value;
 watch(sessionRevision, () => {
   quickOpen.value = false;
+  quickTrigger = null;
 });
+function openQuick(event?: MouseEvent) {
+  if (!canQuickWrite()) return;
+  const trigger = event?.currentTarget ?? document.activeElement;
+  quickTrigger = trigger instanceof HTMLElement ? trigger : null;
+  openedRevision = sessionRevision.value;
+  quickOpen.value = true;
+}
 function plusAction() {
   if (addField.value?.hasText || !canQuickWrite()) {
     addField.value?.submitOrFocus();
   } else {
-    openedRevision = sessionRevision.value;
-    quickOpen.value = true;
+    openQuick();
+  }
+}
+async function closeQuick() {
+  const trigger = quickTrigger;
+  quickTrigger = null;
+  quickOpen.value = false;
+  await nextTick();
+  // The empty-state button disappears after a successful first selection.
+  if (
+    trigger?.isConnected &&
+    trigger !== document.body &&
+    !trigger.matches(":disabled")
+  ) {
+    trigger.focus();
+  } else {
+    (
+      recipeAction.value?.querySelector("a") ??
+      addField.value?.$el.querySelector("input")
+    )?.focus();
   }
 }
 /** The suggestions could not be loaded. */
@@ -234,7 +262,7 @@ async function undoAndFocus({ kind, item }: UndoOffer): Promise<void> {
     :blocked="!canSaveQuick()"
     :can-write="canSaveQuick"
     :save="save"
-    @close="quickOpen = false"
+    @close="closeQuick"
   />
   <!-- Below the pill, not inside it. Permanent live region: only its text changes. -->
   <div v-show="!writesBlocked" class="pantry-messages">
@@ -276,13 +304,25 @@ async function undoAndFocus({ kind, item }: UndoOffer): Promise<void> {
       <button
         type="button"
         class="btn-primary"
-        @click="addField?.submitOrFocus()"
+        aria-haspopup="dialog"
+        :disabled="!canQuickWrite()"
+        @click="openQuick"
       >
         {{ t("pantry.emptyAction") }}
       </button>
     </template>
   </StateCard>
   <template v-else-if="items.length">
+    <div
+      v-if="loaded && present.length"
+      ref="recipeAction"
+      class="pantry-recipe-action"
+    >
+      <RouterLink class="btn-secondary" :to="{ name: 'archive' }">
+        <AppIcon name="book" :size="18" />
+        {{ t("pantry.cookAction") }}
+      </RouterLink>
+    </div>
     <div
       class="filter-pills pantry-filters"
       role="group"
@@ -414,6 +454,9 @@ async function undoAndFocus({ kind, item }: UndoOffer): Promise<void> {
 <style scoped>
 .pantry-state {
   margin-top: 14px;
+}
+.pantry-recipe-action {
+  margin-block: var(--space-3);
 }
 .pantry-bar {
   margin: 14px 0;
