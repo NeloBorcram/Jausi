@@ -1,0 +1,38 @@
+# Private, persistent installation. No Jausi.at infrastructure or identity provider.
+name: jausi-selfhost
+services:
+  db:
+    image: postgres:17.7-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: jausi
+      POSTGRES_USER: jausi
+      POSTGRES_PASSWORD: ${JAUSI_DB_PASSWORD:?Set a unique database password in .env}
+    volumes:
+      - jausi-selfhost-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U jausi -d jausi"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build: .
+    image: jausi-selfhost:local
+    restart: unless-stopped
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/jausi
+      SPRING_DATASOURCE_USERNAME: jausi
+      SPRING_DATASOURCE_PASSWORD: ${JAUSI_DB_PASSWORD:?Set a unique database password in .env}
+      JAUSI_IDENTITY_ENABLED: "false"
+      # Direct access is loopback-only. Do not trust caller-supplied proxy headers.
+      SERVER_FORWARD_HEADERS_STRATEGY: none
+      SERVER_SERVLET_SESSION_COOKIE_SECURE: ${JAUSI_SECURE_COOKIE:-false}
+    ports:
+      - "127.0.0.1:${JAUSI_PORT:-8080}:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  jausi-selfhost-db:
