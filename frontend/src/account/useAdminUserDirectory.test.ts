@@ -57,6 +57,17 @@ function fixture(permission: unknown = allowed) {
 }
 
 describe("admin user directory", () => {
+  it("only requests an overview after an explicit owner action", async () => {
+    const { directory, loadUsers, permissions } = fixture();
+    expect(loadUsers).not.toHaveBeenCalled();
+    await directory.browse();
+    expect(loadUsers).toHaveBeenCalledWith("", 10);
+    expect(directory.rows.value).toHaveLength(2);
+    permissions.value = { ...allowed, roles: ["USER", "ADMIN"] };
+    await directory.browse();
+    expect(loadUsers).toHaveBeenCalledTimes(1);
+    expect(directory.rows.value).toHaveLength(0);
+  });
   it.each(["OWNER", "ADMIN"])(
     "accepts an explicit server grant and bounded search for %s",
     async (role) => {

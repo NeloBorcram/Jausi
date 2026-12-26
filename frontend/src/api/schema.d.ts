@@ -290,13 +290,13 @@ export interface paths {
     };
     /**
      * Search linked application accounts for support
-     * @description Disabled by default. Requires an authenticated session with fresh local OTP, authoritative current OWNER or ADMIN role, and separate directory and audit activation. Returns bounded minimal account metadata only; no passwords, identity subjects, tokens, recipes or pantry contents. No partial results on identity-source failure. Results must not be cached. A successful search is audited before returning metadata.
+     * @description Disabled by default. Requires fresh local OTP unless exempted for OWNER, an authenticated session with authoritative current OWNER or ADMIN role, and separate directory and audit activation. Returns bounded minimal account metadata only; no passwords, identity subjects, tokens, recipes or pantry contents. No partial results on identity-source failure. Results must not be cached. A successful search is audited before returning metadata.
      */
     get: {
       parameters: {
-        query: {
-          /** @description Trimmed account email search text. */
-          q: string;
+        query?: {
+          /** @description Trimmed account email search text. Omit for an audited OWNER overview of up to ten linked accounts. */
+          q?: string;
           limit?: number;
         };
         header?: never;

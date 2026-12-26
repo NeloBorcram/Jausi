@@ -38,18 +38,21 @@ class AdminUserDirectoryController {
 
     @GetMapping("/api/admin/users")
     AdminUserDirectory.Result users(
-            @RequestParam(defaultValue = "") String q,
+            @RequestParam(required = false) String q,
             @RequestParam(defaultValue = "25") int limit) {
         if (!enabled) {
             throw new ApiException(
                     HttpStatus.FORBIDDEN, "FORBIDDEN", "Permission denied.", List.of());
         }
         roles.requireAny(AppRole.OWNER, AppRole.ADMIN);
-        String query = q.strip();
-        if (query.length() < 2) throw ApiException.validation("q", "TOO_SHORT");
-        if (query.length() > 254) throw ApiException.validation("q", "TOO_LONG");
-        if (query.chars().anyMatch(Character::isISOControl)) {
-            throw ApiException.validation("q", "INVALID_CHARACTERS");
+        if (q == null) roles.requireAny(AppRole.OWNER);
+        String query = q == null ? null : q.strip();
+        if (query != null) {
+            if (query.length() < 2) throw ApiException.validation("q", "TOO_SHORT");
+            if (query.length() > 254) throw ApiException.validation("q", "TOO_LONG");
+            if (query.chars().anyMatch(Character::isISOControl)) {
+                throw ApiException.validation("q", "INVALID_CHARACTERS");
+            }
         }
         if (limit < 1 || limit > 50) throw ApiException.validation("limit", "INVALID");
         long actor = current.id();

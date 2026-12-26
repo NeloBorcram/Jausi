@@ -198,6 +198,7 @@ onUnmounted(() => {
     class="content"
     tabindex="-1"
     :class="{
+      'content--admin': route.name === 'admin',
       'content--above-bar': showAccount,
       'content--back': showBack,
       'content--update-banner': needRefresh,
