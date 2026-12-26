@@ -212,4 +212,8 @@ Jeder AI-Einsatz im Projekt mit Datum, Werkzeug, Aufgabe und menschlicher Entsch
 
 | 26.12.2026 | ChatGPT | Kontoseiten und Beta-Willkommensmail | AI koordinierte getrennte Frontend-, Backend- und Testdurchgänge für die freiwillige Mail und ergänzte die blätterbare Owner-Kontenübersicht. Manuel beauftragte einen PR und die anschließende Auslieferung; Live-Versand, Teamentscheidung und Produktionsfreigabe bleiben separat. |
 
+| 26.12.2026 | ChatGPT | Technischer Nachtrag zur Evaluation | AI prüfte Dateihistorie, Implementierungsstand und CI-Belege und ergänzte einen datierten technischen Nachtrag unter Erhalt der Teamreflexion. Manuel beauftragte die Aktualisierung bei möglichst unverändertem Wortlaut und einen Review-PR; neue persönliche Bewertungen oder Teamfreigaben wurden nicht ergänzt. |
+
+| 27.12.2026 | ChatGPT | Dokumentationsabgleich und Evaluation | AI glich den offenen Evaluations-PR mit dem aktuellen Hauptbranch ab, erhielt die Teamreflexion und ergänzte belegte Prüfergebnisse der Verwaltungsfunktionen. Manuel beauftragte die Aktualisierung und zügige Auslieferung; Live- und Geräteabnahme bleiben separat. |
+
 Neue Einträge: eine Zeile pro Aufgabe oder Sitzung, höchstens zwei Sätze (AI-Beitrag, menschliche Entscheidung). Nicht übernommene Vorschläge halten wir mit Begründung fest. Personenbezogene Daten und Zugangsdaten gehören nicht in AI-Eingaben.

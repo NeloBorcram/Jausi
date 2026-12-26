@@ -10,6 +10,8 @@
 >
 > Legende: **[gemessen]** aus Repo oder CI, **[Schätzung]** aus der Erinnerung, **[Eindruck]** subjektiv. Wir setzen sie nur, wo es zählt; ohne Zeichen ist der Satz im Repo belegt.
 
+**Stand:** Die Erfahrungsberichte und die CI-Auswertung beziehen sich auf den 21./22.12.2026. Technische Ergänzungen vom 26./27.12.2026 sind als Nachtrag gekennzeichnet; sie ersetzen keine Bewertung durch das Team.
+
 **Inhalt:** [1 Projektergebnis](#1-projektergebnis) · [2 Werkzeuge und Modelle](#2-werkzeuge-und-modelle) · [3 Fünf Interaktionen](#3-fünf-interaktionen) · [4 Erfolg und Problem](#4-erfolg-und-problem-im-vergleich) · [5 Zeit und Kosten](#5-zeit-und-kosten) · [6 Qualität und rote CI-Läufe](#6-qualität-und-rote-ci-läufe) · [7 Risiken und Grenzen](#7-risiken-und-grenzen) · [8 Mensch und AI](#8-mensch-und-ai) · [9 Lessons Learned](#9-lessons-learned) · [10 Reproduzierbarkeit und Grenzen](#10-reproduzierbarkeit-und-grenzen)
 
 ## 1 Projektergebnis
@@ -27,6 +29,8 @@ Zuerst das Ergebnis: geplanter MVP gegen erreichten Stand.
 | Mutation Testing (Prüfung, ob die Tests absichtlich eingebaute Fehler finden) | vorgesehen, in Phase 4 nicht verlangt, nicht durchgeführt | [testing.md](testing.md) |
 
 Darüber hinaus entstanden Branding, Avatare, Portionen, Zubereitungszeit und eine Rückgängig-Funktion beim Löschen von Zutaten im Vorrat.
+
+**Nachtrag 26.12.:** Dazu kamen freiwillige Vorlieben, Schnellauswahl und [56 zweisprachige Beispielgerichte mit zehn Variantenpaaren](https://github.com/NeloBorcram/Jausi/pull/574). Eine [private Docker-Installation](team/selbsthosting.md) ist vorbereitet; redaktionelle Prüfung, vollständige Installations- und Geräteabnahme bleiben offen.
 
 ## 2 Werkzeuge und Modelle
 
@@ -114,7 +118,7 @@ Fünf Fälle zeigen, wo AI half und wo nicht: vier problematische und ein Erfolg
 
 ## 4 Erfolg und Problem im Vergleich
 
-Der Erfolgsfall (Interaktion 2) hatte einen festen Vertrag, Testdaten und eine klare Prüfung; ein Test hätte jeden Fehler gefunden.
+Der Erfolgsfall (Interaktion 2) hatte einen festen Vertrag, Testdaten und eine klare Prüfung; die Tests deckten die vorgegebenen Fälle ab.
 In den vier Problemfällen fehlte genau das: Bei Fakten, unausgesprochenen Regeln, Randzuständen und Optik gab es keine automatische Prüfung, und wir fanden die Fehler selbst.
 Je klarer Anforderung und Prüfung, desto besser die AI; der Vergleich stützt sich auf einen Erfolgsfall [Eindruck].
 Im Ganzen überwiegt für uns der Erfolg: Ohne AI wäre das Projekt in dieser Zeit und mit diesem Umfang nicht zustande gekommen [Eindruck].
@@ -164,6 +168,20 @@ pie showData title 66 rote CI-Läufe nach Ursache (Stand 21.12.)
 
 43 Läufe (65 %) hatten fehlgeschlagene E2E-Tests; „veraltet“ bei großzügiger Zählung bis etwa 42 % [Schätzung].
 
+### Nachtrag 26.12.2026: aktuelle Testbelege
+
+Die folgenden Ergebnisse gelten für `main` bei `72c5ad6`, nicht für den damaligen Abgabestand [gemessen].
+
+| Prüfung | Ergebnis | Beleg |
+| --- | --- | --- |
+| Frontend | 1539 Tests, 81,24 % Zeilenabdeckung | [main-CI](https://github.com/NeloBorcram/Jausi/actions/runs/51992816694) |
+| Backend | 869 Tests, keine Fehler oder übersprungenen Tests | derselbe Lauf |
+| Browser | 24 Smoke-Tests an der gepackten App und 11 Tests mit API-Stubs | [Release-Lauf](https://github.com/NeloBorcram/Jausi/actions/runs/51993173742) |
+
+Im Release-Lauf bestanden auch der N−1-Test gegen die angegebene Produktionsbaseline `9694378` sowie Deployment und öffentliche Staging-Prüfung. Die geschützte Staging-Prüfung wurde übersprungen; die vollständige Browser-Suite war nicht ausgewählt. Das belegt keine vollständige Release- oder Geräteabnahme. Die frühere Gesamtzahl von 1050 Browser-Tests und die heutigen 24 Smoke-Tests haben unterschiedlichen Umfang; daraus lässt sich keine Qualitätsänderung ableiten.
+
+**Nachtrag 27.12.:** Der [PR-Prüflauf zu v0.3.3](https://github.com/NeloBorcram/Jausi/actions/runs/52022302691) weist 1570 Frontend-Tests (80,54 % Zeilenabdeckung), 895 Backend-Tests ohne Fehler oder übersprungene Tests sowie bestandene Browser-Fixtures aus [gemessen]. Er belegt keine Live-Rollenvergabe, Mailzustellung, Geräteabnahme oder Auslieferung.
+
 ## 7 Risiken und Grenzen
 
 Fünf Risiken halten wir für die wichtigsten:
@@ -196,6 +214,8 @@ Fehler dieser Art konnten wir nur bemerken, weil wir das Produkt kennen; bei Sic
 
 Bewertung und Reflexion in diesem Dokument stammen von uns; die AI half nur beim Strukturieren und Formulieren.
 
+Beim technischen Nachtrag vom 26.12. half AI zusätzlich beim Abgleich mit Repository und CI-Protokollen. Neue persönliche Einschätzungen oder Teamfreigaben wurden dabei nicht ergänzt.
+
 **Intensität der AI-Nutzung:** Der Code in `main` wurde nahezu vollständig von AI erzeugt (Vibe-Coding); von Hand geschriebener Code ist minimal bis nicht vorhanden [Schätzung]. Für Roger gilt: Am Anfang entstanden noch kleinere Frontend-Anpassungen von Hand, dann blieben die Hände bewusst weg, um zu testen, was mit AI möglich ist (der Kurs heißt Principles of AI-based Software Engineering). Die Rohfassungen mancher Dokumente, etwa in Phase 1, schrieb das Team selbst. Wir lasen den Code aber immer wieder und entschieden, prüften und korrigierten gezielt (Interaktionen 3 und 4). Teile der Hosting-Konfiguration entstanden von Hand auf einem separaten Branch und sind nicht in `main`.
 
 Daraus folgt, wer was übernimmt.
@@ -216,7 +236,7 @@ AI ist sinnvoll, wenn Aufgabe und Prüfung klar sind und wir das Ergebnis beurte
 3. **Konventionen vorab festlegen.** Die deutsche Benennung entstand, weil die Sprache fehlte (Interaktion 3). Sprache, Stack und Struktur kommen künftig in Auftrag, Projektregeln oder ADR.
 4. **Abnahme am sichtbaren Ergebnis.** Die Mockups wurden zugesagt, aber nicht eingehalten (Interaktion 5). Wir legen Bild neben Bild und begründen jede Abweichung.
 5. **Fakten an der Quelle prüfen.** Die Hosting-Liste enthielt widerlegte und erfundene Angaben (Interaktion 1). Preise, Verfügbarkeit und Verträge prüfen wir nur an Originalquellen.
-6. **Testumfang gezielt wählen.** Viele rote Läufe waren Pflege veralteter Tests (Abschnitt 6), und viele Fehler fanden wir erst beim Ausprobieren. Künftig testen wir pro Änderung die betroffenen Komponenten und Schnittstellen statt alles bei jedem Lauf [Eindruck].
+6. **Testumfang gezielt wählen.** Viele rote Läufe waren Pflege veralteter Tests (Abschnitt 6), und viele Fehler fanden wir erst beim Ausprobieren. Künftig testen wir pro Änderung die betroffenen Komponenten und Schnittstellen statt alles bei jedem Lauf [Eindruck]. Seit dem 26.12. ist diese Auswahl in der [CI](testing.md#qualitäts-gates-in-der-ci) umgesetzt; vollständige Browser-Tests bleiben auf Auftrag möglich.
 7. **Fehler einzeln melden.** Bei mehreren Fehlern in einer Nachricht ging einer unter (Abschnitt 7). Künftig gilt ein Fehler pro Meldung, mit Rückbestätigung.
 
 ## 10 Reproduzierbarkeit und Grenzen
@@ -224,6 +244,6 @@ AI ist sinnvoll, wenn Aufgabe und Prüfung klar sind und wir das Ergebnis beurte
 - **Regeln und Befehle:** AI-Code folgt `AGENTS.md`, wiederkehrende Prompts liegen in `.agents/skills/`, Testbefehle in [testing.md](testing.md#tests-ausführen).
 - **Prompts:** Die der Interaktionen 1 bis 5 sind nicht erhalten oder nur sinngemäß bekannt; künftig sichern wir Aufträge und Chats.
 - **Zeit und Kosten** sind Schätzungen oder Eindrücke.
-- **Testzahlen:** aus dem CI-Lauf 50830516034 auf `main` (21.12.2026), auch in [testing.md](testing.md#messwerte).
+- **Testzahlen vom 21.12.:** aus [CI-Lauf 50830516034](https://github.com/NeloBorcram/Jausi/actions/runs/50830516034) auf `main`; neuere Zahlen mit eigenen Belegen im Nachtrag in Abschnitt 6.
 - **CI-Zahlen:** Stand 21.12.2026, nur lesend per GitHub-API abgefragt; der Median stammt aus den letzten 40 grünen Läufen.
 - **Einordnung der roten Läufe:** nur nach dem nächsten Commit. Unzuverlässige Tests, die manchmal ohne Änderung scheitern, und Laufzeiten sind nicht ausgewertet.
