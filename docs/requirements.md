@@ -103,7 +103,7 @@ erDiagram
 - Änderungen am Vorrat ändern keine Rezepte; das Matching nutzt immer den aktuellen Vorrat.
 
 **Konto**
-- Das Konto dient nur der Anmeldung und der Zuordnung der Daten, ohne Name, Bild oder Einstellungen.
+- Konto: Anmeldung, Datenzuordnung, freiwilliger Avatar. Kochvorlieben außerhalb des MVP ([ADR-0019](adr/0019-freiwillige-profilvorlieben.md)).
 - Die E-Mail-Adresse ist eindeutig, unabhängig von Groß-/Kleinschreibung. Ein Passwort hat mindestens 8 Zeichen.
 - Jede Person sieht und ändert nur die Daten ihres eigenen Kontos.
 

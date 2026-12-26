@@ -29,6 +29,18 @@ Mehrere Personen und Agenten arbeiten parallel, jeweils im eigenen Worktree.
 
 PRs bleiben klein (Richtwert unter 400 geänderte Zeilen) und leben Stunden bis höchstens zwei Tage. Das Backlog sind die [GitHub Issues](https://github.com/NeloBorcram/Jausi/issues) im Milestone „Phase 3 – MVP“.
 
+## Native GitHub-Stacks
+
+Bei mehreren abhängigen PRs jeweils den Head des Vorgängers als Base verwenden, vom untersten PR auf `main` ausgehend. Alle Branches liegen im selben Repository.
+
+- Mit der offiziellen GitHub-CLI-Erweiterung `gh stack`: `gh stack init BRANCH`, committen, je nächste Schicht `gh stack add BRANCH`, committen, danach `gh stack submit`.
+- Bei bereits offenen PRs: auf GitHub **Preview stack** öffnen, vollständige Reihenfolge prüfen und **Create stack** bestätigen. Neue Schichten über **Add to stack** hinzufügen; existierende Schichten nicht erneut erstellen.
+- Erfolg erst melden, wenn die native Stack-Ansicht und alle erwarteten PRs sichtbar sind. Direktlink zur Stack-Ansicht (`/stack/…`) an Manuel geben. Eine Liste, ein Kommentar oder allein passende Base-Branches ist kein registrierter Stack.
+- Fehlt dem verwendeten Werkzeug die Stack-Funktion, die GitHub-Weboberfläche nutzen. Falls beides nicht möglich ist, ausdrücklich als unregistrierte Kette kennzeichnen.
+- Review und erforderliche CI jeder Schicht beachten. Nicht auf ungemergte Vorgänger-Branches mergen. Native Stack-Merge-Funktionen nur nach ausdrücklichem Auftrag nutzen; danach Basis, verbleibende Schichten und Checks neu prüfen.
+
+[GitHub: Creating stacked pull requests](https://gh.io/stacks-overview).
+
 ## Prüfungen in der CI
 
 **App CI & Staging Deployment** ([app-ci.yml](../../.github/workflows/app-ci.yml)) zeigt alle Prüfungen in einem Lauf:

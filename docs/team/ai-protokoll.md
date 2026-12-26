@@ -200,4 +200,6 @@ Jeder AI-Einsatz im Projekt mit Datum, Werkzeug, Aufgabe und menschlicher Entsch
 
 | 26.12.2026 | ChatGPT | Nutzererlebnis, Katalog, private Installation und Abgabe | AI koordinierte unabhängige Test- und Implementierungsdurchgänge, erweiterte die Rezeptentdeckung, erstellte eine private Docker-Konfiguration und aktualisierte Abnahme- und Kursdokumente. Manuel beauftragte einen PR-Stack und Backlog-Abgleich; menschliche Rezept-, Geräte- und Betriebsabnahme bleiben offen. |
 
+| 26.12.2026 | ChatGPT | Native PR-Stacks und Installationsdokumentation | AI registrierte die sieben PRs als nativen GitHub-Stack #580, verglich Installationsmodi und korrigierte die Anleitung sowie den Entwicklungsablauf. Manuel beauftragte die Dokumentation und native Stack-Funktion; lokale Owner-Funktionen bleiben ein Entwurf in #579. |
+
 Neue Einträge: eine Zeile pro Aufgabe oder Sitzung, höchstens zwei Sätze (AI-Beitrag, menschliche Entscheidung). Nicht übernommene Vorschläge halten wir mit Begründung fest. Personenbezogene Daten und Zugangsdaten gehören nicht in AI-Eingaben.
