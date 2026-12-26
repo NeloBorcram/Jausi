@@ -128,13 +128,20 @@ export function createAdminUserDirectory(
     { flush: "sync" },
   );
 
-  async function search(query: string): Promise<void> {
+  async function load(query: string | null): Promise<void> {
     invalidate();
-    if (!allowed.value || !validUserQuery(query)) return;
+    if (!allowed.value) return;
+    if (query === null) {
+      if (!(permissions.value as { roles: string[] }).roles.includes("OWNER"))
+        return;
+    } else if (!validUserQuery(query)) return;
     const current = generation;
     status.value = "loading";
     try {
-      const result = await loadUsers(query.trim(), LIMIT);
+      const result = await loadUsers(
+        query?.trim() ?? "",
+        query === null ? 10 : LIMIT,
+      );
       if (current !== generation || !allowed.value) return;
       if (!result.ok || !isDirectory(result.data)) {
         status.value = "unavailable";
@@ -168,7 +175,8 @@ export function createAdminUserDirectory(
     status: readonly(status),
     truncated: readonly(truncated),
     loading,
-    search,
+    search: (query: string) => load(query),
+    browse: () => load(null),
     invalidate,
   };
 }

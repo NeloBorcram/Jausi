@@ -267,7 +267,9 @@ function activationDate(value: string) {
 
 <template>
   <section
-    v-if="canManage && wasVisible"
+    v-if="
+      canManage && (wasVisible || status === 'error' || status === 'loading')
+    "
     :aria-labelledby="id"
     class="experience-flags surface"
   >

@@ -534,6 +534,10 @@ html:has(.app-header--centered) {
   /* The side padding must not grow with the text size on narrow screens (#101). */
   padding: 1rem min(1rem, 5vw);
 }
+.content.content--admin {
+  max-width: 1560px;
+}
+
 /* While the update notice shows, the last entry stays above it. */
 .content.content--update-banner {
   padding-bottom: calc(1rem + var(--update-banner-height));

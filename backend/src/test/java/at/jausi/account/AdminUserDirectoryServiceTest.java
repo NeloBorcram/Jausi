@@ -51,6 +51,18 @@ class AdminUserDirectoryServiceTest {
     }
 
     @Test
+    void onlyOwnerMayBrowseAndTheOverviewIsCapped() {
+        when(roles.roles()).thenReturn(Set.of(AppRole.OWNER));
+        directory.search(null, 50);
+        var page = ArgumentCaptor.forClass(Pageable.class);
+        verify(accounts).adminCandidates(eq(ISSUER), eq(""), page.capture());
+        assertThat(page.getValue().getPageSize()).isEqualTo(11);
+        when(roles.roles()).thenReturn(Set.of(AppRole.ADMIN));
+        var error = assertThrows(ApiException.class, () -> directory.search(null, 10));
+        assertThat(error.toResponse().getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+    }
+
+    @Test
     void ownerCanSeeVerifiedDisabledAndElevatedTargetsAndQueryIsBounded() {
         when(roles.roles()).thenReturn(Set.of(AppRole.USER, AppRole.OWNER));
         var result = directory.search("EXAMPLE.INVALID", 25);

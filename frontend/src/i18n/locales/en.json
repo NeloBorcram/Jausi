@@ -83,6 +83,9 @@
       "navigation": "Administration sections",
       "title": "Administration",
       "noActions": "No administrative actions are available for this account yet.",
+      "browse": "Show first 10 accounts",
+      "features": "Features",
+      "featuresOff": "Feature configuration is disabled on this server. Your Owner role is active.",
       "access": {
         "capability": "{label} · {status}",
         "adminOperations": "Operations",

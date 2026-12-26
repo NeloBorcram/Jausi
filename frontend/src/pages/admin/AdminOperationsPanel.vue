@@ -118,8 +118,10 @@ onUnmounted(invalidate);
           </button>
         </template>
       </div>
-      <h3>{{ operationsText("history") }}</h3>
-      <ul>
+      <h3 v-if="snapshot.deletionEvents.length">
+        {{ operationsText("history") }}
+      </h3>
+      <ul v-if="snapshot.deletionEvents.length">
         <li v-for="(entry, index) in snapshot.deletionEvents" :key="index">
           {{
             operationsText("event", {
@@ -137,8 +139,17 @@ onUnmounted(invalidate);
 .operations {
   display: grid;
   gap: var(--space-3);
-  margin-block: var(--space-4);
+  padding: clamp(0.75rem, 3vw, 1.5rem);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card, 12px);
   overflow-wrap: anywhere;
+}
+.operations :is(h2, h3, p, ul) {
+  margin: 0;
+}
+.operations h2 {
+  font-size: 1.25rem;
 }
 .operations button {
   min-height: 44px;

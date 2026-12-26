@@ -41,12 +41,15 @@ class AdminUserDirectory {
         Set<AppRole> effective = actorRoles.roles();
         boolean owner = effective.contains(AppRole.OWNER);
         if (!owner && !effective.contains(AppRole.ADMIN)) throw denied();
-        if (query == null
-                || query.length() < 2
-                || query.length() > 254
+        if (query == null && !owner) throw denied();
+        if ((query != null && (query.length() < 2 || query.length() > 254))
                 || limit < 1
                 || limit > 50) {
             throw ApiException.validation("q", "INVALID");
+        }
+        if (query == null) {
+            limit = Math.min(limit, 10);
+            query = "";
         }
         if (!permit.tryAcquire()) throw unavailable();
         try {

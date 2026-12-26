@@ -79,7 +79,7 @@ const wizard = (page: Page) =>
 const start = (page: Page) =>
   wizard(page).getByRole("button", { name: "Kochvorlieben festlegen" });
 const diet = (page: Page) =>
-  wizard(page).getByLabel("Bevorzugte Küche", { exact: true });
+  wizard(page).getByLabel("Ernährungsweise", { exact: true });
 
 test("optional invitation: changing a draft then skipping does not save and does not nag again in the same tab", async ({
   page,
