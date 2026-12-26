@@ -206,4 +206,6 @@ Jeder AI-Einsatz im Projekt mit Datum, Werkzeug, Aufgabe und menschlicher Entsch
 
 | 26.12.2026 | ChatGPT | Gemeinsamer v0-Produktmodus und Produktion | AI aktivierte den Operations-Workflow, verifizierte den Statuslauf und bereitete Produktdefaults sowie einen begrenzten Produktionsrelease vor. Manuel beauftragte die vollständige Freigabe beider Umgebungen; der aktualisierte Produktionshelfer erfordert eine autorisierte Installation, Live-Abnahme bleibt separat. |
 
+| 26.12.2026 | ChatGPT | Verwaltungsoberfläche und einmalige Host-Einrichtung | AI implementierte getrennte Verwaltungsansichten und eng begrenzte Hosted-Verwaltungsclients in parallelen Arbeitsdurchgängen; unabhängige Tests prüfen Navigation, Rollenwechsel und Installationsgrenzen. Manuel beauftragte Merge nach grüner CI und Auslieferung in beide Umgebungen; Live-Rollenabnahme und Teamentscheidung zur Aufbewahrung bleiben separat. |
+
 Neue Einträge: eine Zeile pro Aufgabe oder Sitzung, höchstens zwei Sätze (AI-Beitrag, menschliche Entscheidung). Nicht übernommene Vorschläge halten wir mit Begründung fest. Personenbezogene Daten und Zugangsdaten gehören nicht in AI-Eingaben.

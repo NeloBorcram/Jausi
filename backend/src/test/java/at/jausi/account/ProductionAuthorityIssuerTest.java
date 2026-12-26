@@ -24,7 +24,7 @@ class ProductionAuthorityIssuerTest {
         when(account.getId()).thenReturn(1L);
         when(account.isLinked()).thenReturn(true);
         when(account.matchesIdentity(issuer, "synthetic-actor")).thenReturn(true);
-        when(roles.roles()).thenReturn(owner);
+        when(roles.sensitiveRoles()).thenReturn(owner);
         String actorDigest =
                 HexFormat.of()
                         .formatHex(

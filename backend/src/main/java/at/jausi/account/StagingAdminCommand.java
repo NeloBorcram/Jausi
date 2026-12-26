@@ -67,7 +67,7 @@ final class StagingAdminCommand {
             }
             actor = account.getId();
             if (actor <= 0 || actor == targetId) return Result.DENIED;
-            Set<AppRole> effective = Set.copyOf(roles.roles());
+            Set<AppRole> effective = Set.copyOf(roles.sensitiveRoles());
             if (!effective.contains(AppRole.USER)) return Result.DENIED;
             boolean owner = effective.contains(AppRole.OWNER);
             if (!owner && (!effective.contains(AppRole.ADMIN) || role != null)) {

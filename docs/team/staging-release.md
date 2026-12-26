@@ -29,6 +29,16 @@
 6. GitHub **Settings → Environments**: `netcup-staging` (ohne manuelle Freigabe) und `netcup-production` (Review: Manuel, kein Bypass) nur für main zulassen. Je Environment `NETCUP_VPS_HOST` und `NETCUP_SSH_KNOWN_HOSTS` setzen (geprüfter Hostschlüssel). Die getrennten privaten Schlüssel jeweils als Secret `NETCUP_SSH_KEY` hinterlegen. Branch-Schutz nach [GitHub-Ablauf](github-workflow.md#schutz-für-main-aktivieren) prüfen.
 7. Erst danach `NETCUP_STAGING_ENABLED=true` setzen. Release-Test und [Staging-Abnahme](staging-acceptance.md) durchführen. Testkonto über eine erneute Auslieferung prüfen.
 
+### Bestehender VPS: einmalige v0-Aktualisierung
+
+Geprüfter Checkout; GitHub CLI, Git und bekannter SSH-Host:
+
+```powershell
+.\infra\netcup\Complete-V0Setup.ps1 -Revision SHA -Server jausi-admin@HOST
+```
+
+Root prüft das Commit-Archiv und aktualisiert die Release-Helfer. GitHub-Workflows liefern beide Anwendungen aus. Erst danach werden die Verwaltungsclients aktiviert. Passwörter nur im Terminal eingeben. Wiederholbar; reguläre Releases ohne SSH-Adminsitzung.
+
 ## Betrieb und Promotion
 
 - Staging: `/opt/jausi-staging`, eigene Datenbank und private Zugangsdaten. Nur Testdaten, kein Import von Produktionsdaten. Keine Datenbank-Ports am Host.
@@ -53,12 +63,7 @@ Neue Migrationen benötigen Staging-Abnahme, geprüfte Rücksicherung und einen 
 
 ## Feature Flags und Ressourcen
 
-Gemeinsame Produktdefaults: [ADR-0031](../adr/0031-v0-vollstaendiger-funktionsumfang.md). Legacy-Preview: `jausi.features.kill-switch=true`, `jausi.features.rules` leer. Semikolongetrennte Regeln wie `developer-preview=DEV` (OFF, DEV, ALL, COHORT mit positiven IDs). Fehler sperren Flags. `GET /api/auth/features` (Sitzung, no-store): `developerPreview`, unabhängig von Rechten. Kein UI-Konsument/Änderungs-Audit. Produktion: aus. Container kontrolliert neu erstellen:
-
-```bash
-cd /opt/jausi-netcup
-sudo docker compose up -d --no-deps --force-recreate app
-```
+Gemeinsame Produktdefaults: [ADR-0031](../adr/0031-v0-vollstaendiger-funktionsumfang.md). Verwaltungsflags im Admin-Bereich statt per Umgebungsvariable ändern.
 
 Staging lässt sich bei knappen Ressourcen ohne Datenverlust stoppen:
 

@@ -57,6 +57,7 @@ test("desktop owner can browse linked users without an email filter", async ({
   await expect(
     page.getByRole("heading", { name: "member@example.org" }),
   ).toBeVisible();
+  await page.getByRole("link", { name: "Features", exact: true }).click();
   await expect(
     page.getByText("Feature controls are not available in this environment.", {
       exact: false,

@@ -43,7 +43,7 @@ final class AdminOperationAuthority implements Authority {
         try {
             Account actorAccount = current.get();
             if (!boundAccount(actorAccount, actorId)) throw unavailable();
-            Set<AppRole> before = roleSnapshot(roles.roles());
+            Set<AppRole> before = roleSnapshot(roles.sensitiveRoles());
             // Do not access administrative target state without verified elevated session roles.
             if (!before.contains(AppRole.ADMIN) && !before.contains(AppRole.OWNER))
                 throw unavailable();
@@ -64,7 +64,7 @@ final class AdminOperationAuthority implements Authority {
             // role lost during the read can authorize this operation.
             EnumSet<AppRole> effectiveRoles = EnumSet.copyOf(before);
             effectiveRoles.retainAll(actor.roles());
-            effectiveRoles.retainAll(roleSnapshot(roles.roles()));
+            effectiveRoles.retainAll(roleSnapshot(roles.sensitiveRoles()));
             Account after = current.get();
             if (!boundAccount(after, actorId) || !after.matchesIdentity(issuer, actor.subject())) {
                 throw unavailable();

@@ -1,7 +1,7 @@
 {
   "title": "User experience",
-  "unavailable": "Feature controls are not available in this environment. A deployment administrator must approve and enable the staging configuration first.",
-  "description": "Controls approved optional paths in this staging environment. Permissions remain unchanged.",
+  "unavailable": "Feature controls are not available in this environment. A deployment administrator must approve and enable the configuration first.",
+  "description": "Choose who can use each optional feature in this environment. Feature access does not grant administration permissions.",
   "preferenceWizard": "Cooking preference wizard",
   "starterCatalog": "Starter recipe catalogue",
   "starterVariants": "Vegetarian and vegan variants",
@@ -49,5 +49,7 @@
   "removeFeatureAccess": "Remove access to {feature}",
   "addFeatureAccess": "Grant access to {feature}",
   "addAccess": "Grant access",
-  "accountAccessLimit": "Changes apply only to this account. Each targeted group can have at most 100 accounts."
+  "accountAccessLimit": "Changes apply only to this account. Each targeted group can have at most 100 accounts.",
+  "betaCount": "({count} accounts)",
+  "betaFromUsers": "You can also assign or remove beta membership directly from an account in Users."
 }

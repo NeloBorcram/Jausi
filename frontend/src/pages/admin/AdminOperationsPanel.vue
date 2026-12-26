@@ -26,7 +26,7 @@ const allowed = computed(() => {
     p.roles.includes("OWNER")
   );
 });
-const confirmed = ref(false);
+const confirmedOperation = ref<string | null>(null);
 const { snapshot, status, load, retry, invalidate } = createAdminOperations(
   async () => {
     if (!allowed.value) return null;
@@ -48,14 +48,14 @@ watch(
   [allowed, permissions, writesBlocked],
   () => {
     invalidate();
-    confirmed.value = false;
+    confirmedOperation.value = null;
   },
   { flush: "sync" },
 );
 watch(
   status,
   () => {
-    confirmed.value = false;
+    confirmedOperation.value = null;
   },
   { flush: "sync" },
 );
@@ -104,15 +104,23 @@ onUnmounted(invalidate);
         </p>
         <template v-if="snapshot.canRetryDeletion">
           <label
-            ><input v-model="confirmed" type="checkbox" />{{
-              operationsText("confirmation")
-            }}</label
+            ><input
+              type="checkbox"
+              :checked="confirmedOperation === entry.operationId"
+              @change="
+                confirmedOperation = ($event.target as HTMLInputElement).checked
+                  ? entry.operationId
+                  : null
+              "
+            />{{ operationsText("confirmation") }}</label
           >
           <button
             type="button"
             class="btn-danger"
-            :disabled="!confirmed"
-            @click="retry(entry.operationId, confirmed)"
+            :disabled="confirmedOperation !== entry.operationId"
+            @click="
+              retry(entry.operationId, confirmedOperation === entry.operationId)
+            "
           >
             {{ operationsText("retry") }}
           </button>
@@ -139,10 +147,8 @@ onUnmounted(invalidate);
 .operations {
   display: grid;
   gap: var(--space-3);
-  padding: clamp(0.75rem, 3vw, 1.5rem);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-card, 12px);
+  padding-block: var(--space-3);
+  border-top: 1px solid var(--border);
   overflow-wrap: anywhere;
 }
 .operations :is(h2, h3, p, ul) {
@@ -154,5 +160,13 @@ onUnmounted(invalidate);
 .operations button {
   min-height: 44px;
   white-space: normal;
+  justify-self: start;
+}
+.operations > div {
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  display: grid;
+  gap: var(--space-2);
 }
 </style>

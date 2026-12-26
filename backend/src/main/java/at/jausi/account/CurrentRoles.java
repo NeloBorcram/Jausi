@@ -24,6 +24,13 @@ public final class CurrentRoles {
     @Value("${jausi.admin.owner.exempt.subject:}")
     private String ownerExemptSubject = "";
 
+    @Value("${jausi.admin.delegated-v0-enabled:false}")
+    private String delegatedAdminMode = "false";
+
+    @Value(
+            "${jausi.identity.strict-session-validation:${JAUSI_IDENTITY_STRICT_SESSION_VALIDATION:false}}")
+    private String strictSessionValidation = "false";
+
     CurrentRoles(
             CurrentAccount current,
             IdentityRoleMapper mapper,
@@ -36,21 +43,30 @@ public final class CurrentRoles {
     }
 
     public Set<AppRole> roles() {
+        return sessionRoles(true);
+    }
+
+    /** Identity mutations require fresh MFA or the single existing owner exception. */
+    public Set<AppRole> sensitiveRoles() {
+        return sessionRoles(false);
+    }
+
+    private Set<AppRole> sessionRoles(boolean allowDelegated) {
         Account account = current.get();
         if (RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes request
                 && new NormalView()
                         .enabled(request.getRequest().getSession(false), account.getId())) {
             return Set.of(AppRole.USER);
         }
-        return actualRoles(account);
+        return actualRoles(account, allowDelegated);
     }
 
     /** Only for the explicit, authenticated transition out of normal view. */
     Set<AppRole> unsuppressedRoles() {
-        return actualRoles(current.get());
+        return actualRoles(current.get(), true);
     }
 
-    private Set<AppRole> actualRoles(Account account) {
+    private Set<AppRole> actualRoles(Account account, boolean allowDelegated) {
         Set<AppRole> basic = Set.of(AppRole.USER);
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication == null
@@ -66,20 +82,43 @@ public final class CurrentRoles {
             Set<AppRole> asserted = mapper.roles(user);
             if (asserted.equals(basic)) return basic;
             boolean fresh = privileged.isFreshMfa(user);
-            if (!fresh
-                    && (ownerExemptSubject.isBlank()
-                            || !ownerExemptSubject.equals(user.getSubject())
-                            || !asserted.contains(AppRole.OWNER))) return basic;
+            boolean ownerExempt =
+                    !ownerExemptSubject.isBlank()
+                            && ownerExemptSubject.equals(user.getSubject())
+                            && asserted.contains(AppRole.OWNER);
+            boolean delegated =
+                    !fresh && !ownerExempt && allowDelegated && delegatedAllowed(account, user);
+            if (!fresh && !ownerExempt && !delegated) return basic;
             Set<AppRole> currentRoles = live.currentRoles(user);
             if (currentRoles == null) return basic;
             EnumSet<AppRole> result = EnumSet.copyOf(asserted);
             result.retainAll(currentRoles);
-            if (!fresh) result.retainAll(Set.of(AppRole.OWNER));
+            if (!fresh) {
+                result.retainAll(
+                        ownerExempt
+                                ? Set.of(AppRole.OWNER)
+                                : Set.of(AppRole.ADMIN, AppRole.MODERATOR, AppRole.DEV));
+            }
             result.add(AppRole.USER);
             return Set.copyOf(result);
         } catch (RuntimeException unavailable) {
             return basic;
         }
+    }
+
+    private boolean delegatedAllowed(Account account, LinkedOidcUser user) {
+        if (!"true".equals(delegatedAdminMode)
+                || !"true".equals(strictSessionValidation)
+                || !(live instanceof KeycloakLiveRoleSource)) return false;
+        String issuer = user.getIssuer().toString();
+        if (!"https://auth-staging.jausi.at/realms/jausi".equals(issuer)
+                && !"https://auth.jausi.at/realms/jausi".equals(issuer)) return false;
+        if (KeycloakIdentitySessionStatus.binding(user, issuer, "jausi") == null) return false;
+        var claims = user.getIdToken().getClaims();
+        return Boolean.TRUE.equals(claims.get("email_verified"))
+                && claims.get("email") instanceof String email
+                && !email.isBlank()
+                && Account.normalizeEmail(email).equals(account.getEmail());
     }
 
     public void requireAny(AppRole... allowed) {

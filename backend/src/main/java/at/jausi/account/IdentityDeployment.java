@@ -44,6 +44,13 @@ public record IdentityDeployment(
         return Optional.empty();
     }
 
+    URI supportOrigin() {
+        return URI.create(
+                "STAGING".equals(environment)
+                        ? "http://staging-admin-support:8080"
+                        : "http://production-admin-support:8080");
+    }
+
     static IdentityDeployment staging() {
         return new IdentityDeployment(
                 "STAGING",

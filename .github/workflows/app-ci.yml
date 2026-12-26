@@ -10,6 +10,10 @@ on:
         description: Exact deployed production commit SHA for the N-1 test (must be an ancestor)
         type: string
         required: true
+      expected_revision:
+        description: Optional exact reviewed main SHA; reject a moved main before release checks
+        type: string
+        required: false
       full_browser_suite:
         description: Run every browser regression in five shards instead of the release smoke suite
         type: boolean
@@ -60,6 +64,7 @@ jobs:
         if: github.event_name == 'workflow_dispatch'
         env:
           BASELINE: ${{ inputs.compatibility_base }}
+          EXPECTED_REVISION: ${{ inputs.expected_revision }}
           DEPLOY_STAGING: ${{ inputs.deploy_staging }}
           PROTECTED_STAGING_SMOKE: ${{ inputs.protected_staging_smoke }}
           STAGING_ENABLED: ${{ vars.NETCUP_STAGING_ENABLED }}
@@ -68,6 +73,10 @@ jobs:
           [[ "$GITHUB_REF" == refs/heads/main ]] || { echo "::error::Release tests require main"; exit 1; }
           [[ "$BASELINE" =~ ^[0-9a-f]{40}$ && "$BASELINE" != "$GITHUB_SHA" ]] || { echo "::error::Supply the exact previous production revision as a full SHA"; exit 1; }
           git merge-base --is-ancestor "$BASELINE" "$GITHUB_SHA"
+          if [[ -n "${EXPECTED_REVISION:-}" && "$EXPECTED_REVISION" != "$GITHUB_SHA" ]]; then
+            echo "::error::Main changed since this release was requested"
+            exit 1
+          fi
           if [[ "$PROTECTED_STAGING_SMOKE" == true && "$DEPLOY_STAGING" != true ]]; then
             echo "::error::Protected staging smoke requires deploy_staging=true"
             exit 1

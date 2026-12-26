@@ -40,4 +40,6 @@ Ein ADR hält eine folgenreiche Entscheidung, ihre Alternativen und ihre Begrün
 
 | [0031](0031-v0-vollstaendiger-funktionsumfang.md) | Vollständiges Nutzererlebnis und kurze v0-Release-Wege | Vorgeschlagen |
 
+| [0032](0032-begrenzter-identitaetssupport.md) | Begrenzter privater Identitätssupport | Vorgeschlagen |
+
 Die Entscheidungen dazu stehen in [teamfragen.md](../team/teamfragen.md#entschieden) (T1 bis T9).

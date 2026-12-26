@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onUnmounted, useId } from "vue";
+import { computed, nextTick, onUnmounted, useId, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { isDirectoryUser } from "../../account/useAdminUserDirectory";
 import { createAdminUserRoles } from "../../account/adminUserRoles";
@@ -10,13 +10,19 @@ import { writesBlocked } from "../../offline/offlineStatus";
 import de from "../../i18n/admin-roles/de.json";
 import en from "../../i18n/admin-roles/en.json";
 const props = defineProps<{ target: unknown }>();
+const emit = defineEmits<{ changed: [] }>();
 const target = computed(() => props.target),
   id = useId();
 const { t: roleText } = useI18n({ useScope: "local", messages: { de, en } });
 const enabled = computed(
   () => isDirectoryUser(target.value) && target.value.enabled,
 );
-const roles = ["OWNER", "ADMIN", "MODERATOR", "DEV"] as const;
+const roles = ["ADMIN", "MODERATOR", "DEV", "OWNER"] as const;
+const { t: appText } = useI18n({ useScope: "global" });
+const cancelButton = useTemplateRef<HTMLButtonElement>("cancelButton");
+function roleName(role: string) {
+  return appText(`pages.admin.users.roleNames.${role}`);
+}
 const { allowed, selection, status, prepare, cancel, confirm, invalidate } =
   createAdminUserRoles(
     useSession(),
@@ -40,6 +46,15 @@ function hasRole(role: string): boolean {
     (target.value as { roles: string[] }).roles.includes(role)
   );
 }
+async function openConfirmation(role: string) {
+  prepare(role, !hasRole(role));
+  await nextTick();
+  if (status.value === "confirming") cancelButton.value?.focus();
+}
+async function applyChange() {
+  await confirm();
+  if (status.value === "complete") emit("changed");
+}
 onUnmounted(invalidate);
 </script>
 <template>
@@ -51,16 +66,24 @@ onUnmounted(invalidate);
     <h4 :id="id + '-roles'">{{ roleText("title") }}</h4>
     <p>{{ roleText("hint") }}</p>
     <template v-if="status === 'idle'">
-      <button
-        v-for="role in roles"
-        :key="role"
-        type="button"
-        class="btn-secondary"
-        :disabled="!enabled && !hasRole(role)"
-        @click="prepare(role, !hasRole(role))"
-      >
-        {{ roleText(hasRole(role) ? "revoke" : "grant", { role }) }}
-      </button>
+      <div v-for="role in roles" :key="role" class="role-row">
+        <div>
+          <strong>{{ roleName(role) }}</strong>
+          <p>{{ roleText(hasRole(role) ? "assigned" : "notAssigned") }}</p>
+        </div>
+        <button
+          type="button"
+          class="btn-secondary"
+          :disabled="!enabled && !hasRole(role)"
+          @click="openConfirmation(role)"
+        >
+          {{
+            roleText(hasRole(role) ? "revoke" : "grant", {
+              role: roleName(role),
+            })
+          }}
+        </button>
+      </div>
     </template>
     <div
       v-else-if="status === 'confirming'"
@@ -71,14 +94,19 @@ onUnmounted(invalidate);
         {{ roleText("confirmation") }}
         <strong v-if="selection">{{
           roleText(selection.granted ? "grant" : "revoke", {
-            role: selection.role,
+            role: roleName(selection.role),
           })
         }}</strong>
       </p>
-      <button type="button" class="btn-danger" @click="confirm">
+      <button type="button" class="btn-danger" @click="applyChange">
         {{ roleText("confirm") }}
       </button>
-      <button type="button" class="btn-secondary" @click="cancel">
+      <button
+        ref="cancelButton"
+        type="button"
+        class="btn-secondary"
+        @click="cancel"
+      >
         {{ roleText("cancel") }}
       </button>
     </div>
@@ -89,7 +117,23 @@ onUnmounted(invalidate);
 .role-controls {
   display: grid;
   gap: var(--space-2);
-  margin-top: var(--space-3);
+  margin-block: var(--space-3);
+  padding-block: var(--space-3);
+  border-top: 1px solid var(--border);
+}
+.role-controls :is(h4, p) {
+  margin: 0;
+}
+.role-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+}
+.role-row p {
+  color: var(--text-muted);
+  font-size: 0.875rem;
 }
 .role-controls button {
   min-height: 44px;

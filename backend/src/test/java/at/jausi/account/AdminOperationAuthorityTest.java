@@ -92,13 +92,13 @@ class AdminOperationAuthorityTest {
     @Test
     void roleLostDuringReadIsNeverRestoredFromAnotherSource() {
         ready(OWNER, OWNER, true);
-        when(roles.roles()).thenReturn(OWNER, USER);
+        when(roles.sensitiveRoles()).thenReturn(OWNER, USER);
         var observation = authority.observe(1, 2);
         assertEquals(USER, observation.actorRoles());
         assertEquals(1, observation.confirmedEnabledOwners());
         assertFalse(observation.permits(Action.SUSPEND, null));
 
-        when(roles.roles()).thenReturn(OWNER);
+        when(roles.sensitiveRoles()).thenReturn(OWNER);
         when(reader.read(1)).thenReturn(actor(USER, true, false));
         observation = authority.observe(1, 2);
         assertEquals(USER, observation.actorRoles());
@@ -137,7 +137,7 @@ class AdminOperationAuthorityTest {
         when(account.getId()).thenReturn(1L);
         when(account.isLinked()).thenReturn(true);
         when(account.matchesIdentity(ISSUER, ACTOR_SUBJECT)).thenReturn(true);
-        when(roles.roles()).thenReturn(actorRoles);
+        when(roles.sensitiveRoles()).thenReturn(actorRoles);
         when(reader.read(1)).thenReturn(actor(actorRoles, true, false));
         when(reader.read(2))
                 .thenReturn(

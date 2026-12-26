@@ -74,12 +74,18 @@ class RolePermissionsController {
                         && adminAuditEnabled
                         && (effectiveRoles.contains(AppRole.OWNER)
                                 || effectiveRoles.contains(AppRole.ADMIN));
+        Set<AppRole> sensitive =
+                adminUsers && (adminActionsEnabled || adminRolesEnabled)
+                        ? current.sensitiveRoles()
+                        : Set.of();
+        boolean canModifyAccounts =
+                sensitive.contains(AppRole.OWNER) || sensitive.contains(AppRole.ADMIN);
         return new Permissions(
                 effectiveRoles.stream().sorted().toList(),
                 adminConsole,
                 adminUsers,
-                adminUsers && adminActionsEnabled,
-                adminUsers && adminRolesEnabled && effectiveRoles.contains(AppRole.OWNER),
+                adminUsers && adminActionsEnabled && canModifyAccounts,
+                adminUsers && adminRolesEnabled && sensitive.contains(AppRole.OWNER),
                 adminUsers && adminOperationsEnabled && effectiveRoles.contains(AppRole.OWNER),
                 adminConsole
                         && (effectiveRoles.contains(AppRole.OWNER)

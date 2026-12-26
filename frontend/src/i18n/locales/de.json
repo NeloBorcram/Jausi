@@ -97,7 +97,9 @@
         "readOnly": "Lesende Verwaltungsbereiche",
         "users": "Benutzerübersicht (nur lesen)",
         "audit": "Audit-Protokoll (nur lesen)",
-        "hint": "Jede Abfrage prüft deine Berechtigung erneut."
+        "hint": "Jede Abfrage prüft deine Berechtigung erneut.",
+        "disabledHint": "Einige Verwaltungsaktionen sind in dieser Umgebung nicht verfügbar. Deine aktuellen Berechtigungen findest du in der Übersicht. Die fehlenden Funktionen müssen im Betrieb aktiviert werden.",
+        "delegatedHint": "Mit deinem aktuellen Zugriff kannst du verfügbare Funktionen verwalten und Konten ansehen. Rollenänderungen sind Eigentümern vorbehalten. Sensible Kontoaktionen benötigen zusätzliche Authentifizierung oder Freigabe am Server."
       },
       "users": {
         "summaryTitle": "Status der angezeigten Konten",
@@ -133,7 +135,10 @@
           "ADMIN": "Administrator",
           "MODERATOR": "Moderator",
           "DEV": "Entwickler"
-        }
+        },
+        "refreshing": "Änderung bestätigt. Kontodaten werden aktualisiert…",
+        "refreshed": "Änderung bestätigt. Die Kontodaten wurden aktualisiert.",
+        "refreshFailed": "Änderung bestätigt, aber Kontodaten konnten nicht aktualisiert werden. Vor weiteren Änderungen erneut suchen."
       },
       "audit": {
         "actorFilter": "Nach Akteur-Konto-ID filtern",
@@ -168,6 +173,11 @@
           "FAILURE": "Fehlgeschlagen",
           "DENIED": "Abgewiesen"
         }
+      },
+      "overview": "Übersicht",
+      "operations": {
+        "hint": "Offene Konto- und Identitätsvorgänge von Jausi prüfen. Serverbereitstellung, Infrastruktur-Sicherungen und Versionsverlauf werden separat über GitHub Actions verwaltet.",
+        "unavailable": "Der Server hat private Verwaltungsaktionen in dieser Umgebung nicht aktiviert."
       }
     },
     "login": {
