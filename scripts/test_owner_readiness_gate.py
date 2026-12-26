@@ -114,6 +114,24 @@ class OwnerReadinessGateTest(unittest.TestCase):
                 self.assertNotEqual(self.invoke("readiness", RELEASE_SCOPE="app-only").returncode, 0)
                 self.report["checks"][key] = row
 
+    def test_v0_app_uses_verified_revision_and_selects_exact_promotion_command(self):
+        # Git responses model a verified main checkout and its tested baseline.
+        bin_dir = self.root / "bin"
+        bin_dir.mkdir()
+        git = bin_dir / "git"
+        git.write_text("#!/bin/bash\ncase \"$1\" in\n"
+                       "merge-base) exit 0;;\nrev-parse) echo \"$REVISION\";;\n"
+                       "diff) exit \"$MIGRATIONS_CHANGED\";;\n*) exit 1;;\nesac\n")
+        git.chmod(0o755)
+        output = self.root / "output"
+        for changed, expected in (("0", "promote"), ("1", "promote-v0")):
+            output.write_text("")
+            result = self.invoke("readiness", RELEASE_SCOPE="v0-app", BASELINE=BASELINE,
+                                 EVIDENCE_JSON="{}", MIGRATIONS_CHANGED=changed,
+                                 GITHUB_OUTPUT=str(output), PATH=f"{bin_dir}:{os.environ['PATH']}")
+            self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
+            self.assertEqual(output.read_text().strip(), f"promotion-command={expected}")
+
     def test_invalid_release_scope_is_rejected(self):
         self.assertNotEqual(self.invoke("readiness", RELEASE_SCOPE="other").returncode, 0)
 

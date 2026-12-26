@@ -25,9 +25,9 @@ class AdminUserDirectoryController {
             CurrentAccount current,
             AuditService audit,
             @Value(
-                            "#{${jausi.admin.console.enabled:false} and"
+                            "#{${jausi.experience.full:false} or (${jausi.admin.console.enabled:false} and"
                                     + " ${jausi.admin.users.enabled:false} and"
-                                    + " ${jausi.admin.audit.enabled:false}}")
+                                    + " ${jausi.admin.audit.enabled:false})}")
                     boolean enabled) {
         this.roles = roles;
         this.directory = directory;

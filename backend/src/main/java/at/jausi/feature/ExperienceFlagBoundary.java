@@ -4,7 +4,7 @@ import java.util.List;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
 
-/** Runtime UI controls never override deployment, safety or privacy approval. */
+/** Registered product paths are managed by their audience; legacy rollout remains available. */
 @Component
 public class ExperienceFlagBoundary {
     static final List<String> KEYS =
@@ -25,9 +25,14 @@ public class ExperienceFlagBoundary {
         this.rollout = rollout;
     }
 
+    boolean fullProductMode() {
+        return exact("jausi.experience.full", "true");
+    }
+
     boolean enabled(String key) {
         if (key == null || !KEYS.contains(key)) return false;
         try {
+            if (fullProductMode()) return true;
             return exact("jausi.experience.controls.enabled", "true")
                     && exact(PREFIX + "environment", "STAGING")
                     && exact(PREFIX + "protected-staging", "true")
@@ -45,6 +50,7 @@ public class ExperienceFlagBoundary {
     /** Additional approval for processing per-account audience memberships. */
     public boolean targetingEnabled() {
         try {
+            if (fullProductMode()) return true;
             return anyEnabled()
                     && exact("jausi.experience.targets.enabled", "true")
                     && exact("jausi.experience.targets.exposure-approved", "true")
@@ -57,6 +63,7 @@ public class ExperienceFlagBoundary {
 
     public boolean adminTargetingEnabled() {
         try {
+            if (fullProductMode()) return true;
             return targetingEnabled()
                     && exact("jausi.admin.console.enabled", "true")
                     && exact("jausi.admin.users.enabled", "true")

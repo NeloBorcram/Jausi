@@ -54,7 +54,8 @@ class AccountPreferencesController {
     AccountPreferencesController(
             CurrentAccount currentAccount,
             AccountPreferencesService preferences,
-            @Value("${jausi.profile.enabled:false}") boolean enabled) {
+            @Value("#{${jausi.experience.full:false} or ${jausi.profile.enabled:false}}")
+                    boolean enabled) {
         this.currentAccount = currentAccount;
         this.preferences = preferences;
         this.enabled = enabled;

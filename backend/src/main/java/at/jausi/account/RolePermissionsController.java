@@ -26,11 +26,15 @@ class RolePermissionsController {
     @Autowired
     RolePermissionsController(
             CurrentRoles current,
-            @Value("${jausi.admin.console.enabled:false}") boolean adminConsoleEnabled,
-            @Value("${jausi.admin.users.enabled:false}") boolean adminUsersEnabled,
-            @Value("${jausi.admin.audit.enabled:false}") boolean adminAuditEnabled,
+            @Value("#{${jausi.experience.full:false} or ${jausi.admin.console.enabled:false}}")
+                    boolean adminConsoleEnabled,
+            @Value("#{${jausi.experience.full:false} or ${jausi.admin.users.enabled:false}}")
+                    boolean adminUsersEnabled,
+            @Value("#{${jausi.experience.full:false} or ${jausi.admin.audit.enabled:false}}")
+                    boolean adminAuditEnabled,
             StagingAdminActionsConfiguration.Runtime actions,
-            @Value("${jausi.admin.operations.enabled:false}") boolean operations,
+            @Value("#{${jausi.experience.full:false} or ${jausi.admin.operations.enabled:false}}")
+                    boolean operations,
             ExperienceFlagBoundary experienceFlags) {
         this.current = current;
         this.adminConsoleEnabled = adminConsoleEnabled;

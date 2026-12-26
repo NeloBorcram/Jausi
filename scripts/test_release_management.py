@@ -109,6 +109,32 @@ exit 0''')
     def assert_failed(self, result):
         self.assertNotEqual(result.returncode, 0)
 
+    def test_v0_production_promotion_accepts_exact_append_only_candidate_with_backup(self):
+        self.assert_ok(self.stage_artifact(self.migrated))
+        request = f"promote-v0 {REV2} {sha(self.migrated)} {REV1}"
+        self.assert_failed(self.invoke("stage", request))
+        self.assert_ok(self.invoke("production", request))
+        self.assertEqual(sha(self.prod / "app.jar"), sha(self.migrated))
+        self.assertEqual(sha(self.prod / "app.jar.previous"), sha(self.old))
+        self.assertIn(str(self.prod), (self.root / "backups").read_text())
+        self.assertFalse(self.approval.exists())
+
+    def test_v0_promotion_rejects_stale_baseline_changed_migrations_and_backup_failure(self):
+        self.assert_ok(self.stage_artifact(self.migrated))
+        self.assert_failed(self.invoke("production", f"promote-v0 {REV2} {sha(self.migrated)} {'c' * 40}"))
+        self.assert_failed(self.invoke("production", f"promote-v0 {REV2} {sha(self.migrated)} {REV1}", MOCK_BACKUP_FAIL="1"))
+        changed = self.root / "changed-v0.jar"
+        jar(changed, "new", {"V1__schema.sql": "select 9"})
+        self.assert_ok(self.stage_artifact(changed))
+        self.assert_failed(self.invoke("production", f"promote-v0 {REV2} {sha(changed)} {REV1}"))
+        self.assertEqual(sha(self.prod / "app.jar"), sha(self.old))
+
+    def test_production_backup_is_fixed_and_cannot_run_with_staging_key(self):
+        self.assert_failed(self.invoke("stage", "backup-production"))
+        self.assert_ok(self.invoke("production", "backup-production"))
+        self.assertEqual((self.root / "backups").read_text().splitlines(), [str(self.prod)])
+        self.assertEqual(sha(self.prod / "app.jar"), sha(self.old))
+
     def test_stage_separate_and_hash_verified(self):
         self.assert_ok(self.stage_artifact())
         self.assertEqual(sha(self.prod / "app.jar"), sha(self.old))
