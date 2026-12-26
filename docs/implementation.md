@@ -4,7 +4,7 @@
 
 ## Einrichtung für das Team
 
-Einmalig installieren: Git, Java 21 LTS, den Node-Version-Manager und Docker (für Backend-Tests und Datenbank). npm kommt mit Node, Maven über den Wrapper.
+Git, Java 21, Node-Version-Manager, Docker installieren. npm kommt mit Node, Maven über den Wrapper. [Privates Docker-Hosting](team/selbsthosting.md).
 
 ### Schnelle lokale Entwicklung
 
@@ -67,8 +67,8 @@ Direkter Backend-Start: `cd backend`, `./mvnw.cmd spring-boot:run` (Windows) ode
 
 | Teil | Inhalt |
 | --- | --- |
-| `frontend/` | Vue 3.5.46, TypeScript 5.9.3, Vite, vue-router, vue-i18n; Typen aus dem API-Vertrag mit openapi-typescript, lokaler Vertragsmock (yaml). |
-| `backend/` | Java-21-Ziel, Spring Boot 4.2.0, Starter: MVC, Security (Sitzung, CSRF), Actuator (nur Health), Validation; Data JPA, Flyway, Session JDBC mit PostgreSQL; Testcontainers. |
+| `frontend/` | Vue 3.5.48, TypeScript 5.9.3, Vite, vue-router, vue-i18n; Typen aus dem API-Vertrag mit openapi-typescript, lokaler Vertragsmock (yaml). |
+| `backend/` | Java-21-Ziel, Spring Boot 4.2.1, Starter: MVC, Security (Sitzung, CSRF), Actuator (nur Health), Validation; Data JPA, Flyway, Session JDBC mit PostgreSQL; Testcontainers. |
 | Prüfwerkzeuge | Prettier, ESLint, Spotless, Vitest, JUnit mit JaCoCo, Playwright mit axe-core ([testing.md](testing.md)). |
 | `compose.yml` | Entwicklungsdatenbank (`postgres`) und Start mit Docker (`db`, `app`). |
 
