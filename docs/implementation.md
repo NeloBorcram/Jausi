@@ -76,7 +76,7 @@ Direkter Backend-Start: `cd backend`, `./mvnw.cmd spring-boot:run` (Windows) ode
 
 - PostgreSQL: `dev` nutzt Compose, sonst `SPRING_DATASOURCE_*`.
 - `dev` lädt `data/test/` einmalig (gesperrtes Konto), `demo` ein anmeldbares Beispielkonto. Beide verweigern Identity, Azure und sichere Sitzungscookies.
-- Flyway legt Schema und Zutatenkatalog an; `scripts/generate-ingredient-catalog.py` erzeugt die Katalog-Migrationen aus `data/seed/ingredients.csv`.
+- Flyway-Migrationen für den Katalog erzeugt `scripts/generate-ingredient-catalog.py` aus `data/seed/ingredients.csv`. Neue Zutaten: neuer ID-Bereich, neue Migration.
 - Migrationen versionieren wir per Zeitstempel (`V202612131000__name`); kleinere Versionen scheitern.
 - Backend-Tests starten PostgreSQL per Testcontainers und brauchen ein laufendes Docker.
 - Quelle der Sitzungstabellen in `V1__schema.sql` (Migration wegen Prüfsumme unverändert): [Spring Session](https://github.com/spring-projects/spring-session/blob/main/spring-session-jdbc/src/main/resources/org/springframework/session/jdbc/schema-postgresql.sql).
