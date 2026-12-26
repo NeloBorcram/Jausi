@@ -33,6 +33,27 @@ describe("device appearance preference", () => {
     expect(dataset).toEqual({});
   });
 
+  it.each(["app.jausi.at", "app-staging.jausi.at"])(
+    "defaults to Elegant on %s and remembers an explicit Classic choice",
+    (hostname) => {
+      const { dataset, values } = setup();
+      vi.stubGlobal("location", { hostname });
+      initializeTheme();
+      expect(selectedTheme.value).toBe("elegant");
+      expect(dataset.theme).toBe("elegant");
+
+      setTheme("classic");
+      expect(values.get(themeStorageKey)).toBe("classic");
+      initializeTheme();
+      expect(selectedTheme.value).toBe("classic");
+      expect(dataset).toEqual({});
+
+      values.set(themeStorageKey, "dark");
+      initializeTheme();
+      expect(selectedTheme.value).toBe("dark");
+    },
+  );
+
   it("accepts only the supported themes", () => {
     for (const theme of themes) expect(normalizeTheme(theme)).toBe(theme);
     for (const invalid of ["", "auto", "dark;classic", null, 2, {}])

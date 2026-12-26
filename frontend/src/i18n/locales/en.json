@@ -16,8 +16,8 @@
     "migrate": "Link account",
     "migrationStartFailed": "The transfer could not be started. Your account is still available. You can try linking again.",
     "migrationStarting": "Preparing transfer…",
-    "accountLinked": "Account connected",
-    "accountLinkedHint": "Use the central sign-in page for your password and connected sign-in methods.",
+    "signInAccount": "Sign-in account",
+    "managedByJausi": "Managed by Jausi sign-in",
     "deletionPending": "Account deletion for centrally managed test accounts is not available yet.",
     "deletionComplete": "Your Jausi account has been deleted.",
     "deletionRecovery": "Your account is blocked. Deletion is not yet confirmed; please contact the operator."
