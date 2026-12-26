@@ -1,6 +1,7 @@
 package at.jausi.feature;
 
 import at.jausi.account.CurrentAccount;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
@@ -43,7 +44,9 @@ class FeatureExposureController {
                 .body(new Features(developerPreview, preferenceWizard));
     }
 
-    record Features(boolean developerPreview, boolean preferenceWizard) {
+    record Features(
+            boolean developerPreview,
+            @JsonInclude(JsonInclude.Include.NON_DEFAULT) boolean preferenceWizard) {
         Features(boolean developerPreview) {
             this(developerPreview, false);
         }
