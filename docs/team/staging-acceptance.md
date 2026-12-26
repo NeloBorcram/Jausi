@@ -1,13 +1,13 @@
 # Staging-Abnahme und Diagnose
 
-Der Betriebscheck ergänzt [Identity-Abnahme](identity.md#abnahme-vor-produktivbetrieb) und [Produktionsbereitschaft](production-readiness.md). Er prüft nur feste Staging-Adressen per HTTPS. Er ändert keine fachlichen Daten, erstellt keine Konten und führt keine Veröffentlichung durch.
+Der Betriebscheck ergänzt [Identity-Abnahme](identity.md#abnahme-vor-produktivbetrieb) und [Produktionsbereitschaft](production-readiness.md). Er prüft feste Staging-Adressen per HTTPS, ohne Datenänderung, Kontoanlage oder Deployment.
 
 ## GitHub Actions
 
-1. Nach manuell beauftragter Staging-Auslieferung läuft der öffentliche Betriebscheck im selben serialisierten Release-Lauf. Die Production-Promotion benötigt dessen Erfolg. Für eine erneute Prüfung **Staging - Acceptance smoke** starten: Branch `main`, Option `with_basic` zunächst aus.
+1. Der öffentliche Betriebscheck folgt der Staging-Auslieferung im selben serialisierten Release-Lauf; Produktion erfordert Erfolg. Erneut prüfen: **Staging - Acceptance smoke**, Branch `main`, zunächst ohne `with_basic`.
 2. In der Zusammenfassung müssen App-Health und OIDC-Issuer erfolgreich sein. Der Proxy muss Browser- und API-Routen ohne HTTP Basic mit 401 ablehnen; Admin und Master-Realm mit 404. Die Browserprüfung umfasst auch Google-Broker-Routen, Abmeldung und Login-Aktionen.
 3. Optional für die zweite Schutzschicht: GitHub-Environment `netcup-staging-smoke` anlegen und ausschließlich `main` zulassen. Darin die Secrets `STAGING_SMOKE_HTTP_USER` und `STAGING_SMOKE_HTTP_PASSWORD` aus dem Staging-Passwortmanager hinterlegen. Keine Produktions-, App- oder Keycloak-Zugangsdaten verwenden.
-4. Mit `with_basic` und verifizierter Staging-Revision erneut starten. Die Anmeldeseite muss erreichbar sein. Die geschützten API-Routen für Sitzung, Berechtigungen und Audit müssen ohne App-Sitzung den Fehlercode `UNAUTHENTICATED` liefern.
+4. Im Release `protected_staging_smoke=true` wählen oder separat `with_basic` samt verifizierter Staging-Revision. Erst nach öffentlichem Erfolg; fehlende Secrets oder Fehler lassen den gewählten Check scheitern. Die Anmeldeseite muss erreichbar sein. Die geschützten API-Routen für Sitzung, Berechtigungen und Audit müssen ohne App-Sitzung den Fehlercode `UNAUTHENTICATED` liefern.
 
 Fehlerhafte TLS-Zertifikate, unerwartete Antworten, Weiterleitungen und Netzfehler schlagen fehl. Es werden nur Status und Prüfergebnis protokolliert. Der automatische Repository-Test verwendet simulierte Antworten und benötigt weder Netzwerk noch Secrets.
 
