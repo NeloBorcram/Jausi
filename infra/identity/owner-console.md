@@ -18,7 +18,15 @@ Für die Rücknahme der Ausnahme die Subject-Variable entfernen und den App-Dien
 
 ## Gehostete Rollenverwaltung und Support
 
-Der einmalige Host-Setup-Aufruf verwendet nach Auslieferung dieselben geprüften Quellen für beide Umgebungen. Der interne Teilschritt lautet `python3 -EsB admin_write_setup.py staging --revision SHA` beziehungsweise `production`. SHA ist die vollständige ausgelieferte Git-Revision. Er wird durch den gemeinsamen Host-Setup-Aufruf aufgerufen.
+Der einmalige Host-Setup-Aufruf verwendet nach Auslieferung dieselben geprüften Quellen für beide Umgebungen. Falls Staging und Produktion absichtlich unterschiedliche geprüfte Revisionen ausführen, nur die Verwaltungsinstallation starten:
+
+```powershell
+.\infra\netcup\Complete-V0Setup.ps1 -Revision MAIN_SHA -Server jausi-admin@HOST -ConfigureOnly -StagingRevision STAGING_SHA -ProductionRevision PROD_SHA
+```
+
+Alle SHA-Werte vollständig angeben; `MAIN_SHA` ist der aktuell geprüfte Hauptbranch mit den Setup-Quellen. Der Modus prüft beide installierten Revisionen und JAR-Prüfsummen, ändert keine Release-Helfer und startet keine Deployment-Workflows. Nur die Verwaltungsclients werden eingerichtet und die App-Konfiguration wird aktiviert.
+
+Intern läuft `python3 -EsB admin_write_setup.py staging --revision SHA` beziehungsweise `production`, je mit der tatsächlich ausgelieferten Revision.
 
 Das Skript prüft den vorhandenen Owner und den Leser erneut. Fehlt der Owner, wird im privaten Terminal die verifizierte Google-Adresse abgefragt. Für beide Realms ist je ein Keycloak-Admin-Passwort nötig. Passwörter werden nicht in die Zwischenablage übernommen.
 

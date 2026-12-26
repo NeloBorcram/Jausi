@@ -10,7 +10,7 @@
 	</parent>
 	<groupId>at.jausi</groupId>
 	<artifactId>jausi</artifactId>
-	<version>0.3.3</version>
+	<version>0.4.0</version>
 	<name>Jausi</name>
 	<description>Jausi modular web application with a bundled Vue frontend.</description>
 	<properties>

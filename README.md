@@ -20,7 +20,7 @@
 
 ## Problem
 
-Jausi beantwortet **„Was kann ich heute mit meinem Vorrat kochen?“** und hilft, Lebensmittel zu nutzen und Einkäufe zu vermeiden.
+Jausi beantwortet **„Was kann ich heute mit meinem Vorrat kochen?“** und hilft, Lebensmittel zu nutzen.
 
 **Warum das relevant ist:**
 
@@ -58,7 +58,7 @@ Das Matching prüft Vorhandensein, nicht Mengen. Je nach Freigabe: Schnellwahl, 
 
 ## Funktionsumfang (MVP)
 
-Der [MVP](docs/mvp.md) umfasst Konto, Vorrat, Archiv und Matching. Offline bleibt der letzte Stand lesbar. Erweiterungen umfassen freiwillige Beispielrezepte mit pflanzlichen Varianten, Suche und Kochvorlieben. Freigaben und Abnahme bleiben getrennt. Keine AI-Funktion, Mengenautomatik oder Einkaufsliste.
+Der [Kurs-MVP](docs/mvp.md) umfasst Konto, Vorrat, Archiv, Matching und Offline-Lesen. AI, Mengenautomatik und Einkaufslisten liegen außerhalb. [Einkaufsplanung und Kochmodus](docs/team/einkaufsplanung.md) sind eine freiwillige Beta; Produktionsfreigabe separat.
 
 ## Wegweiser
 
@@ -141,7 +141,7 @@ npm ci
 node scripts/dev-local.mjs
 ```
 
-Windows: ggf. `npm.cmd ci`. Der Starthelfer startet PostgreSQL und Vite (Hot Reload); Demo-Konto verfügbar. `Ctrl+C` beendet beide Server und verwirft die Datenbank.
+Windows: ggf. `npm.cmd ci`. Startet PostgreSQL und Vite (Hot Reload), mit Demo-Konto. `Ctrl+C` beendet beide Server und verwirft die Datenbank.
 
 Ohne Backend: `npm run dev:mock`, für die Admin-Oberfläche `npm run dev:mock -- --admin` (nur synthetische Leseansicht, keine echten Rechte). Dauerhafte lokale Datenbank und vollständiger Build: [Einrichtung](docs/implementation.md#einrichtung-für-das-team).
 
@@ -150,4 +150,4 @@ Ohne Backend: `npm run dev:mock`, für die Admin-Oberfläche `npm run dev:mock -
 Phasen und Abgaben: [kursvorgaben.md](docs/team/kursvorgaben.md). Teamentscheidungen: [teamfragen.md](docs/team/teamfragen.md).
 
 - [Staging](docs/team/staging-release.md) · [Produktionsbereitschaft](docs/team/production-readiness.md) · [Statusbericht und Abnahme](docs/team/projektstatus.md).
-- Weiterentwicklung: [Identität und Zugriff](https://github.com/NeloBorcram/Jausi/issues/320), [Administration](https://github.com/NeloBorcram/Jausi/issues/368), [Beispielkatalog](https://github.com/NeloBorcram/Jausi/issues/547) · [Private Installation](https://github.com/NeloBorcram/Jausi/issues/579).
+- Weiterentwicklung: [Identität und Zugriff](https://github.com/NeloBorcram/Jausi/issues/320), [Administration](https://github.com/NeloBorcram/Jausi/issues/368), [Beispielkatalog](https://github.com/NeloBorcram/Jausi/issues/547) · [Private Installation](https://github.com/NeloBorcram/Jausi/issues/579) · [Einkauf und Kochen](https://github.com/NeloBorcram/Jausi/issues/591).

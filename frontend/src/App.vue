@@ -9,6 +9,7 @@ import {
   useSession,
 } from "./account/useSession";
 import { useAdminAccess } from "./account/useAdminAccess";
+import { useExperiencePathHints } from "./account/experiencePaths";
 import { isPageHeld } from "./api/client";
 import OfflineBadge from "./offline/OfflineBadge.vue";
 import UpdateBanner from "./pwa/UpdateBanner.vue";
@@ -24,6 +25,7 @@ import StagingNotice from "./staging/StagingNotice.vue";
 const { t, locale } = useI18n();
 const session = useSession();
 const adminAccess = useAdminAccess();
+const shoppingHints = useExperiencePathHints();
 const adminAllowed = adminAccess.allowed;
 const route = useRoute();
 const router = useRouter();
@@ -85,10 +87,11 @@ const logoOnly = computed(
 );
 
 // Coming back to a tab, it follows a sign-in or sign-out made elsewhere.
-async function followSession(): Promise<void> {
+async function followSession(revalidateAdmin: boolean): Promise<void> {
   const wasSignedIn = session.state.value === "signedIn";
   await recheckSignedOut();
-  void adminAccess.refresh();
+  if (revalidateAdmin) void adminAccess.refreshIfIdle();
+  void shoppingHints.refresh();
   const current = router.currentRoute.value;
   if (session.state.value === "signedIn") {
     // Signed in elsewhere: login and register page lead on like after a login of their own.
@@ -104,12 +107,22 @@ async function followSession(): Promise<void> {
   }
 }
 function checkVisible(): void {
-  if (document.visibilityState === "visible") void followSession();
+  if (document.visibilityState === "visible") void followSession(true);
+}
+function checkFocused(): void {
+  // Native mobile pickers may temporarily take window focus without hiding the
+  // document. Rechecking would clear the selected account or confirmation.
+  // Returning from a hidden tab still triggers a fresh check via visibilitychange.
+  void followSession(router.currentRoute.value.name !== "admin");
 }
 function reconnectAdmin(): void {
-  void adminAccess.refresh();
+  void adminAccess.refreshIfIdle();
 }
 watch([session.state, session.email, sessionRevision], reconnectAdmin);
+watch(
+  () => route.name,
+  () => void shoppingHints.refresh(),
+);
 watch([adminAllowed, adminAccess.checking], ([allowed, checking]) => {
   if (!allowed && !checking && route.name === "admin") {
     void router.replace({
@@ -121,13 +134,13 @@ onMounted(() => {
   if (route.name !== "admin") reconnectAdmin();
   window.addEventListener("online", reconnectAdmin);
   window.addEventListener("offline", adminAccess.invalidate);
-  window.addEventListener("focus", followSession);
+  window.addEventListener("focus", checkFocused);
   document.addEventListener("visibilitychange", checkVisible);
 });
 onUnmounted(() => {
   window.removeEventListener("online", reconnectAdmin);
   window.removeEventListener("offline", adminAccess.invalidate);
-  window.removeEventListener("focus", followSession);
+  window.removeEventListener("focus", checkFocused);
   document.removeEventListener("visibilitychange", checkVisible);
 });
 </script>
@@ -173,6 +186,13 @@ onUnmounted(() => {
         <RouterLink :to="{ name: 'archive' }" v-bind="recipeSubPage">
           <AppIcon name="book" />
           <span>{{ t("nav.recipes") }}</span>
+        </RouterLink>
+        <RouterLink
+          v-if="shoppingHints.visible('shopping-list')"
+          :to="{ name: 'shopping' }"
+        >
+          <AppIcon name="shopping-cart" />
+          <span>{{ t("shopping.nav") }}</span>
         </RouterLink>
       </template>
       <RouterLink v-else :to="{ name: 'login' }">{{

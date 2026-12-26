@@ -23,7 +23,7 @@ Testdaten: `data/test/`, Matching: `matching-cases.csv`. Fakes und Stubs aus syn
 
 ### AI-erzeugte Tests und unabhängige Prüfung
 
-Claude Code erzeugte Tests aus AK, meist unabhängig vor Code ([ai-usage.md](ai-usage.md)). Review und Audit mit eigenem Kontext, teils zweitem Modell: [Fehler](#gefundene-fehler), [Grenzen](#fehlerhafte-ai-ergebnisse).
+Claude Code erzeugte Tests meist unabhängig vor Code ([ai-usage.md](ai-usage.md)). Separater Review/Audit: [Fehler](#gefundene-fehler), [Grenzen](#fehlerhafte-ai-ergebnisse).
 
 ### Was in einen E2E-Test gehört
 
@@ -40,7 +40,7 @@ cd ../backend && bash mvnw verify   # braucht Docker; Windows: .\mvnw.cmd verify
 bash mvnw spotless:apply   # Java-Formatierung beheben
 ```
 
-E2E: [App](implementation.md#datenbank) starten; in `frontend/` Chromium via `npx playwright install chromium` installieren. `npm run test:e2e:smoke` (Standard), `npm run test:e2e` (vollständig); `E2E_BASE_URL` überschreibt Port 8080. API-Fixtures: `npm run test:e2e:fixtures` mit Vite Preview.
+E2E: [App](implementation.md#datenbank) starten; in `frontend/` Chromium via `npx playwright install chromium` installieren. `npm run test:e2e:smoke` (Standard), `npm run test:e2e` (vollständig); `E2E_BASE_URL` überschreibt Port 8080. API-Fixtures: `npm run test:e2e:fixtures`. Optional Firefox: `npx playwright install firefox`, `E2E_BROWSER=firefox` setzen (PowerShell: `$env:E2E_BROWSER='firefox'`). Handyformat, kein Android-Gerätetest.
 
 ## Qualitäts-Gates in der CI
 

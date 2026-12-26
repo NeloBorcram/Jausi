@@ -1,6 +1,11 @@
 import { defineConfig, devices } from "@playwright/test";
 
 // End-to-end tests run against the packaged app (Spring Boot JAR with the built frontend).
+// Firefox is opt-in for browser compatibility checks; routine CI remains Chromium-only.
+const browser = process.env.E2E_BROWSER ?? "chromium";
+if (browser !== "chromium" && browser !== "firefox") {
+  throw new Error("E2E_BROWSER must be chromium or firefox");
+}
 export default defineConfig({
   testDir: "e2e",
   outputDir: "test-results",
@@ -20,9 +25,11 @@ export default defineConfig({
   },
   projects: [
     {
-      name: "chromium",
+      name: browser,
       use: {
-        ...devices["Desktop Chrome"],
+        ...devices[
+          browser === "firefox" ? "Desktop Firefox" : "Desktop Chrome"
+        ],
         viewport: { width: 360, height: 740 },
       },
     },

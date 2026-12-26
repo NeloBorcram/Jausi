@@ -2,7 +2,7 @@
 
 > Nicht durchgeführt. Bisher nur informelle Handynutzung über Tailscale, ohne Messprotokoll. Kein Nachweis der Offline-Abnahme.
 
-Prüfung der [MVP-Demo](../mvp.md) und [Anforderungen](../requirements.md): Android (Chrome) und iPhone (Safari), je im Browser und als installierte Web-App. Ein Laptop dient als zweites Gerät.
+Prüfung der [MVP-Demo](../mvp.md) und [Anforderungen](../requirements.md): Android (Chrome, Firefox) und iPhone (Safari), je im Browser und soweit unterstützt als installierte Web-App. Ein Laptop dient als zweites Gerät.
 
 ## Vorbereitung
 
@@ -37,6 +37,8 @@ Zeiten per Bildschirmaufnahme oder Entwicklerwerkzeug messen; Verfahren vermerke
 ## Erster Nutzen
 
 Fünf unerfahrene Personen ohne Anleitung mit Testkonten prüfen. Zielvorschlag: mindestens vier finden in drei Minuten ein Gericht; zehn Zutaten in höchstens 60 Sekunden. Beobachten, ob fehlende Zutaten, optionale Vorlieben und Offline-Status verstanden werden. Zeiten, Abbrüche und Rückfragen erfassen; keine Ergebnisse vorwegnehmen.
+
+Mit Testkonten: [Verwaltung](staging-acceptance.md) und [Einkauf](einkaufsplanung.md).
 
 ## Protokoll
 

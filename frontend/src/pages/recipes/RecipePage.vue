@@ -29,10 +29,14 @@ import { useLeaveGuard } from "../../recipes/useLeaveGuard";
 import { useRecipeDetail } from "../../recipes/useRecipeDetail";
 import { useSectionSave } from "../../recipes/useSectionSave";
 import RecipeHeadCard from "./RecipeHeadCard.vue";
+import CookingMode from "./CookingMode.vue";
+import { useExperiencePathHints } from "../../account/experiencePaths";
+import RecipeShoppingAction from "../shopping/RecipeShoppingAction.vue";
 import RecipeIngredientsEdit from "./RecipeIngredientsEdit.vue";
 import RecipePreparationEdit from "./RecipePreparationEdit.vue";
 
 const { t, locale } = useI18n();
+const { visible: pathVisible } = useExperiencePathHints();
 const router = useRouter();
 const id = Number(useRoute().params.id);
 const {
@@ -221,6 +225,19 @@ async function remove(): Promise<void> {
         @saved="announce('head')"
         @close="close('head')"
         @dirty="unsaved.head = $event"
+      />
+      <CookingMode
+        v-if="
+          pathVisible('shopping-list') && !Object.values(editing).some(Boolean)
+        "
+        :recipe="recipe"
+        :missing-ids="missingIds"
+      />
+      <RecipeShoppingAction
+        v-if="!anyUnsaved"
+        :ingredients="recipe.ingredients"
+        :missing-ids="missingIds"
+        :enabled="pathVisible('shopping-list')"
       />
       <section
         class="card surface"

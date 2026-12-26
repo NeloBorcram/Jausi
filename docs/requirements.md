@@ -108,7 +108,7 @@ erDiagram
 - Jede Person sieht und ändert nur die Daten ihres eigenen Kontos.
 
 **Einkaufsliste (Could)**
-- Sie enthält nur Zutaten aus dem Katalog. Abgehakte Zutaten wandern in den Vorrat und verlassen die Liste.
+- Nur Katalogzutaten; abgehakte wandern in den Vorrat und verlassen die Liste. [Beta separat](team/einkaufsplanung.md), ohne automatische Vorratsänderung.
 
 ## User Stories mit Akzeptanzkriterien
 

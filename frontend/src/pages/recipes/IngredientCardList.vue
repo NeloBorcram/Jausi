@@ -19,6 +19,8 @@ defineProps<{
   rows: CardRow[];
   /** Names of the ingredients whose amount and unit together are too long. */
   tooLong?: string[];
+  /** Rows added via quick selection may defer quantity entry. */
+  compactIds?: Set<number>;
 }>();
 const emit = defineEmits<{
   amount: [ingredientId: number, value: string];
@@ -56,6 +58,7 @@ defineExpose({
         :amount="row.amount"
         :unit="row.unit"
         :invalid="tooLong?.includes(row.name)"
+        :compact="compactIds?.has(row.ingredientId)"
         @update:amount="emit('amount', row.ingredientId, $event)"
         @update:unit="emit('unit', row.ingredientId, $event)"
         @remove="emit('remove', row.ingredientId)"

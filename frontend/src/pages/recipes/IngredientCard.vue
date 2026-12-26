@@ -12,20 +12,26 @@ import { openPills } from "./openPills";
  * Einheit is a free field with suggestion pills while it has the focus (combobox: arrow keys
  * highlight a pill, Enter takes it). The API stores one text; the parents join the two fields.
  */
-defineProps<{
+const props = defineProps<{
   ingredientId: number;
   name: string;
   amount: string;
   unit: string;
   /** Amount and unit together are too long. */
   invalid?: boolean;
+  compact?: boolean;
 }>();
 const emit = defineEmits<{
   "update:amount": [value: string];
   "update:unit": [value: string];
   remove: [];
 }>();
-const { t } = useI18n();
+const { t } = useI18n({ useScope: "global" });
+const detailsOpen = ref(!props.compact);
+function toggleDetails() {
+  detailsOpen.value = !detailsOpen.value;
+  if (!detailsOpen.value) close();
+}
 
 const UNITS = [
   "g",
@@ -130,11 +136,29 @@ const activeId = computed(() =>
     @focusout="onFocusOut"
   >
     <div class="ic-box">
-      <div class="ic-grid">
+      <div class="ic-grid" :class="{ 'ic-grid--compact': compact }">
         <p :id="`name-${ingredientId}`" class="ic-name recipe-ingredient-name">
           {{ name }}
         </p>
-        <div class="ic-fields">
+        <button
+          v-if="compact"
+          type="button"
+          class="btn-secondary ic-details-toggle"
+          :aria-expanded="detailsOpen"
+          @click="toggleDetails"
+        >
+          {{
+            t(
+              detailsOpen
+                ? "quickIngredients.hideDetails"
+                : "quickIngredients.details",
+            )
+          }}
+          <span v-if="!detailsOpen && (amount || unit)">{{
+            ": " + [amount, unit].filter(Boolean).join(" ")
+          }}</span>
+        </button>
+        <div v-show="detailsOpen" class="ic-fields">
           <div class="ic-field">
             <span class="ic-label" aria-hidden="true">{{
               t("recipes.form.amount")
@@ -187,6 +211,7 @@ const activeId = computed(() =>
           </div>
         </div>
         <div
+          v-show="detailsOpen"
           class="ic-pills-wrap"
           :class="{
             'ic-pills-open': open,
@@ -255,6 +280,18 @@ const activeId = computed(() =>
   row-gap: 0;
   align-items: center;
   padding: 14px 12px 12px;
+}
+.ic-grid--compact {
+  grid-template-areas: "name remove" "details details" "fields fields" "pills pills";
+}
+.ic-details-toggle {
+  grid-area: details;
+  justify-self: start;
+  min-height: 44px;
+  margin: 4px 0 0;
+  max-width: 100%;
+  text-align: start;
+  overflow-wrap: anywhere;
 }
 .ic-name {
   grid-area: name;

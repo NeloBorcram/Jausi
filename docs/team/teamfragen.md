@@ -16,6 +16,7 @@ Alle Fragen, die das Team gemeinsam entscheiden muss, stehen nur hier; die ander
 | T25b | Produktivfreigabe, Aufbewahrung und Datenschutzhinweise zu Profilvorlieben ([ADR-0019](../adr/0019-freiwillige-profilvorlieben.md)) festlegen? | Manuel und Team | Vor Produktivaktivierung |
 | T28 | Separate Redaktionsrolle und redaktionelle Rezept- und Zutatenpflege ([ADR-0022](../adr/0022-redaktionelle-kataloge.md)) einschließlich Staging-Umsetzung freigeben? | Manuel und Team | Vor Implementierung der Rolle |
 
+| T30 | Erweiterung außerhalb des Kurs-MVP für Einkaufsplanung, Kochmodus und später Haushalte und Gastfreigaben ([ADR-0033](../adr/0033-einkaufsplanung-beta.md)) freigeben? | Manuel und Team | Vor Produktivfreigabe |
 | T31 | Freiwillige transaktionale Beta-Willkommensmail und Relay-Nutzung ([ADR-0034](../adr/0034-beta-willkommensmail.md)) freigeben? | Manuel und Team | Vor Beta-Produktivfreigabe |
 
 Neue Fragen mit der nächsten freien Nummer eintragen.

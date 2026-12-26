@@ -17,6 +17,7 @@ tags:
   - name: Ingredients
   - name: Pantry
   - name: Recipes
+  - name: Shopping
 
 paths:
   /admin/users/{targetId}/roles:
@@ -245,7 +246,7 @@ paths:
     get:
       tags: [Account]
       summary: Read registered experience controls
-      description: Requires current effective ADMIN or OWNER. Full product mode exposes the registered controls in every environment; untouched controls default to ALL.
+      description: Requires current effective ADMIN or OWNER. Full product mode exposes the registered controls in every environment; established untouched controls default to ALL; new beta controls default to NONE.
       responses:
         '200':
           description: Current registered flags and revisions; no-store.
@@ -256,7 +257,7 @@ paths:
             application/json:
               schema:
                 type: array
-                maxItems: 5
+                maxItems: 6
                 items: { $ref: '#/components/schemas/ExperienceFlag' }
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '403':
@@ -273,7 +274,7 @@ paths:
         - name: key
           in: path
           required: true
-          schema: { type: string, enum: [preference-wizard, starter-catalog, starter-variants, starter-pantry-matching, pantry-quick-start] }
+          schema: { type: string, enum: [preference-wizard, starter-catalog, starter-variants, starter-pantry-matching, pantry-quick-start, shopping-list] }
       requestBody:
         required: true
         content:
@@ -475,12 +476,13 @@ paths:
                     type: object
                     additionalProperties: false
                     required: [starter-catalog, starter-variants, starter-pantry-matching, pantry-quick-start]
-                    description: Optional display hints for this session. Full product mode evaluates untouched registered paths as ALL and retains explicit audience choices. Missing means legacy runtime controls are disabled. Unavailable paths are false. No operation is authorized by these hints.
+                    description: Optional display hints for this session. Full product mode evaluates existing untouched paths as ALL and retains explicit audience choices. Shopping starts disabled until an explicit audience is selected. Missing means legacy runtime controls are disabled. Unavailable paths are false. No operation is authorized by these hints.
                     properties:
                       starter-catalog: { type: boolean }
                       starter-variants: { type: boolean }
                       starter-pantry-matching: { type: boolean }
                       pantry-quick-start: { type: boolean }
+                      shopping-list: { type: boolean, description: Optional shopping beta; missing means false. }
         '401': { $ref: '#/components/responses/Unauthenticated' }
   /auth/backchannel-logout:
     post:
@@ -1127,6 +1129,182 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
 
+  /shopping-lists:
+    get:
+      tags: [Shopping]
+      summary: Personal shopping lists (optional beta)
+      description: Requires enabled shopping-list audience and current session. Newest list first.
+      responses:
+        '200':
+          description: The account's shopping lists and counts, up to 20.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/ShoppingListSummary' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    post:
+      tags: [Shopping]
+      summary: Create a personal shopping list
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ShoppingListInput' }
+      responses:
+        '201':
+          description: List created.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ShoppingList' }
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /shopping-lists/{listId}:
+    parameters:
+      - $ref: '#/components/parameters/ShoppingListId'
+    get:
+      tags: [Shopping]
+      summary: Read personal shopping list and items
+      responses:
+        '200':
+          description: Items including checked rows and computed missing quantities.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ShoppingList' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      tags: [Shopping]
+      summary: Rename shopping list
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ShoppingListInput' }
+      responses:
+        '200':
+          description: Updated list.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ShoppingList' }
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [Shopping]
+      summary: Delete own shopping list and its items
+      responses:
+        '204':
+          description: Deleted.
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /shopping-lists/{listId}/items:
+    parameters:
+      - $ref: '#/components/parameters/ShoppingListId'
+    post:
+      tags: [Shopping]
+      summary: Add a batch of requested ingredients or independent shopping items
+      description: >-
+        Atomic. Merge compatible unchecked demand by catalog ID (or normalized custom name),
+        category for custom items and canonical unit; never count a known stock amount twice.
+        Convert kg to g and L to ml. A supplied stockAmount or packSize replaces the previous
+        snapshot; absent/null preserves it. Unknown quantity text is deduplicated only when
+        matching, not interpreted numerically. A checked item is never merged with new demand.
+        The operation is additive for known amounts; clients must not automatically retry
+        a write whose result is unknown. No pantry data is changed.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [items]
+              properties:
+                items:
+                  type: array
+                  minItems: 1
+                  maxItems: 50
+                  items: { $ref: '#/components/schemas/ShoppingItemInput' }
+      responses:
+        '200':
+          description: Entire updated list.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ShoppingList' }
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /shopping-lists/{listId}/items/{itemId}:
+    parameters:
+      - $ref: '#/components/parameters/ShoppingListId'
+      - $ref: '#/components/parameters/ShoppingItemId'
+    put:
+      tags: [Shopping]
+      summary: Replace item category, quantity, stock, packaging and checked state
+      description: Name and catalog identity do not change; absent/null quantity properties are cleared. Conflicts if the change duplicates another open item.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ShoppingItemEdit' }
+      responses:
+        '200':
+          description: Entire updated list.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ShoppingList' }
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+    patch:
+      tags: [Shopping]
+      summary: Check or uncheck one item
+      description: Idempotent. Does not change the pantry; receipt confirmation is a later separate operation. Reopening conflicts if a matching open item already exists.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [checked]
+              properties:
+                checked: { type: boolean }
+      responses:
+        '200':
+          description: Entire updated list.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ShoppingList' }
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+    delete:
+      tags: [Shopping]
+      summary: Remove an item from own shopping list
+      responses:
+        '200':
+          description: Entire updated list.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ShoppingList' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
   /recipes:
     get:
       tags: [Recipes]
@@ -1267,13 +1445,101 @@ components:
       required: true
       schema: { type: integer }
 
+    ShoppingListId:
+      name: listId
+      in: path
+      required: true
+      schema: { type: integer, minimum: 1, maximum: 9007199254740991 }
+    ShoppingItemId:
+      name: itemId
+      in: path
+      required: true
+      schema: { type: integer, minimum: 1, maximum: 9007199254740991 }
+
   schemas:
+    ShoppingListInput:
+      type: object
+      additionalProperties: false
+      required: [name]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 100 }
+    ShoppingListSummary:
+      type: object
+      additionalProperties: false
+      required: [id, name, itemCount, checkedCount]
+      properties:
+        id: { type: integer, minimum: 1 }
+        name: { type: string }
+        itemCount: { type: integer, minimum: 0 }
+        checkedCount: { type: integer, minimum: 0 }
+    ShoppingList:
+      type: object
+      additionalProperties: false
+      required: [id, name, items]
+      properties:
+        id: { type: integer, minimum: 1 }
+        name: { type: string }
+        items:
+          type: array
+          maxItems: 250
+          items: { $ref: '#/components/schemas/ShoppingItem' }
+    ShoppingCategory:
+      type: string
+      enum: [PRODUCE, DAIRY, MEAT_FISH, FROZEN, BAKERY, PANTRY, DRINKS, SWEETS, HOUSEHOLD, OTHER]
+    ShoppingItemInput:
+      type: object
+      additionalProperties: false
+      required: [category]
+      description: >-
+        Catalog ingredientId takes precedence, otherwise name is required. Values are in the
+        declared unit and must have at most three decimal places. amount and unit are paired.
+        The normalized value must not exceed 1000000000. quantityText is retained only when
+        the amount is unknown; stockAmount and packSize then must be absent.
+      properties:
+        ingredientId: { type: [integer, 'null'], minimum: 1 }
+        name: { type: [string, 'null'], maxLength: 100 }
+        category: { $ref: '#/components/schemas/ShoppingCategory' }
+        quantityText: { type: [string, 'null'], maxLength: 100 }
+        amount: { type: [number, 'null'], exclusiveMinimum: 0, maximum: 1000000000 }
+        unit: { type: [string, 'null'], enum: [G, KG, ML, L, COUNT, null] }
+        stockAmount: { type: [number, 'null'], minimum: 0, maximum: 1000000000 }
+        packSize: { type: [number, 'null'], exclusiveMinimum: 0, maximum: 1000000000 }
+    ShoppingItemEdit:
+      type: object
+      additionalProperties: false
+      required: [category, checked]
+      properties:
+        category: { $ref: '#/components/schemas/ShoppingCategory' }
+        quantityText: { type: [string, 'null'], maxLength: 100 }
+        amount: { type: [number, 'null'], exclusiveMinimum: 0, maximum: 1000000000 }
+        unit: { type: [string, 'null'], enum: [G, KG, ML, L, COUNT, null] }
+        stockAmount: { type: [number, 'null'], minimum: 0, maximum: 1000000000 }
+        packSize: { type: [number, 'null'], exclusiveMinimum: 0, maximum: 1000000000 }
+        checked: { type: boolean }
+    ShoppingItem:
+      type: object
+      additionalProperties: false
+      required: [id, ingredientId, name, category, quantityText, amount, unit, stockAmount, packSize, missingAmount, packages, checked]
+      properties:
+        id: { type: integer, minimum: 1 }
+        ingredientId: { type: [integer, 'null'] }
+        name: { type: string }
+        category: { $ref: '#/components/schemas/ShoppingCategory' }
+        quantityText: { type: [string, 'null'] }
+        amount: { type: [number, 'null'], description: Total requested demand. }
+        unit: { type: [string, 'null'], enum: [G, ML, COUNT, null] }
+        stockAmount: { type: [number, 'null'], description: One optional stock snapshot specific to this list and item. }
+        packSize: { type: [number, 'null'] }
+        missingAmount: { type: [number, 'null'], description: Total demand less known stock (zero minimum); unknown stock receives no credit. }
+        packages: { type: [integer, 'null'], description: Rounded-up missingAmount divided by packSize when both are known. }
+        checked: { type: boolean }
+
     ExperienceFlag:
       type: object
       additionalProperties: false
       required: [key, audience, revision, enabledAt]
       properties:
-        key: { type: string, enum: [preference-wizard, starter-catalog, starter-variants, starter-pantry-matching, pantry-quick-start] }
+        key: { type: string, enum: [preference-wizard, starter-catalog, starter-variants, starter-pantry-matching, pantry-quick-start, shopping-list] }
         audience: { type: string, enum: [NONE, NEW, ALL, BETA, SELECTED] }
         revision: { type: integer, minimum: 0, maximum: 9007199254740991 }
         enabledAt: { type: [string, 'null'], format: date-time }

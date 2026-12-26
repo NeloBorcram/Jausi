@@ -8,7 +8,12 @@ import {
 
 import type { guidedRecipeControls } from "../../recipes/starterGuide";
 import StarterGuide from "./StarterGuide.vue";
+import CookingMode from "./CookingMode.vue";
+import { starterForCooking } from "../../recipes/cookingRecipe";
 import StarterVariantComparison from "./StarterVariantComparison.vue";
+import { useExperiencePathHints } from "../../account/experiencePaths";
+import RecipeShoppingAction from "../shopping/RecipeShoppingAction.vue";
+import type { RecipeLine } from "../../shopping/types";
 
 // Undefined preserves the starter view on the empty pantry page. Null means the
 // archive does not know the current live pantry and must not claim any match.
@@ -27,6 +32,7 @@ const props = withDefaults(
   },
 );
 const { locale } = useI18n();
+const { visible: pathVisible } = useExperiencePathHints();
 const messages = computed(() => starterCatalogMessages(locale.value));
 const query = ref("");
 const searchInput = ref<HTMLInputElement | null>(null);
@@ -56,6 +62,16 @@ const recipes = computed(() =>
       : null,
   ),
 );
+function missingForShopping(ingredients: RecipeLine[]): Set<number> | null {
+  const ids = props.pantryIds;
+  return props.pantryMatchingEnabled && ids != null
+    ? new Set(
+        ingredients
+          .filter(({ ingredientId }) => !ids.has(ingredientId))
+          .map(({ ingredientId }) => ingredientId),
+      )
+    : null;
+}
 const PAGE_SIZE = 12;
 const shownCount = ref(PAGE_SIZE);
 const cards = ref<HTMLElement | null>(null);
@@ -254,6 +270,19 @@ function reset(): void {
             {{ recipe.missingIngredients.map(({ name }) => name).join(", ") }}
           </p>
         </div>
+        <RecipeShoppingAction
+          v-if="pathVisible('shopping-list')"
+          compact
+          :enabled="true"
+          :ingredients="recipe.ingredients"
+          :missing-ids="missingForShopping(recipe.ingredients)"
+        />
+        <CookingMode
+          v-if="pathVisible('shopping-list')"
+          compact
+          :recipe="starterForCooking(recipe)"
+          :missing-ids="missingForShopping(recipe.ingredients)"
+        />
         <div
           v-if="variantsEnabled && recipe.variants.length"
           class="starter-catalog__variants"

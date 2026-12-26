@@ -14,6 +14,7 @@
     "admin-status-focus.spec.ts",
     "admin-account-experience.spec.ts",
     "preference-wizard.spec.ts",
-    "catalogue-contract-smoke.spec.ts"
+    "catalogue-contract-smoke.spec.ts",
+    "shopping-cooking-fixture.spec.ts"
   ]
 }

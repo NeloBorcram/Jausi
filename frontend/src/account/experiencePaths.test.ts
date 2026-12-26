@@ -60,6 +60,16 @@ describe("non-sensitive optional experience path hints", () => {
     expect(parseExperiencePathHints(envelope(null))).toBeNull();
     expect(parseExperiencePathHints({})).toBeNull();
   });
+  it("keeps shopping off until its own verified opt-in and hides it on account change", async () => {
+    const f = fixture();
+    expect(f.hints.visible("shopping-list")).toBe(false);
+    f.load.mockResolvedValue(envelope({ "shopping-list": true }));
+    await f.hints.refresh();
+    expect(f.hints.visible("shopping-list")).toBe(true);
+    f.accountId.value = "99";
+    expect(f.hints.visible("shopping-list")).toBe(false);
+    f.scope.stop();
+  });
   it("applies explicit false for each independent path only after verifying current identity", async () => {
     const f = fixture();
     f.load.mockResolvedValue(

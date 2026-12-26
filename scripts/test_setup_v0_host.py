@@ -1,9 +1,12 @@
 """Verify installer scope and failure atomicity with only synthetic local files."""
 import importlib.util
+from contextlib import redirect_stdout, redirect_stderr
+import io
 import os
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 PATH = Path(__file__).resolve().parents[1] / "infra/netcup/setup-v0-host.py"
 spec = importlib.util.spec_from_file_location("setup_v0_host", PATH)
@@ -70,6 +73,76 @@ class SetupV0HostTest(unittest.TestCase):
         with self.assertRaises((ValueError, RuntimeError, OSError, SyntaxError, SystemExit)):
             self.install()
         self.assert_original()
+
+
+class ConfigureRolesTest(unittest.TestCase):
+    staging = "a" * 40
+    production = "b" * 40
+
+    def status(self, staging=None, production=None):
+        return {
+            "staging_revision": staging or self.staging,
+            "production_revision": production or self.production,
+        }
+
+    @patch.object(setup.subprocess, "run")
+    def test_split_revisions_are_verified_before_each_environment(self, run):
+        with patch.object(setup, "read_status", return_value=self.status()), redirect_stdout(io.StringIO()):
+            setup.configure_roles(self.staging, self.production)
+        self.assertEqual([call.args[0][-3:] for call in run.call_args_list], [
+            ["staging", "--revision", self.staging],
+            ["production", "--revision", self.production],
+        ])
+        self.assertTrue(all(call.kwargs["check"] for call in run.call_args_list))
+
+    @patch.object(setup.subprocess, "run")
+    def test_single_revision_retains_existing_behavior(self, run):
+        with patch.object(setup, "read_status", return_value=self.status(production=self.staging)), redirect_stdout(io.StringIO()):
+            setup.configure_roles(self.staging)
+        self.assertEqual([call.args[0][-3:] for call in run.call_args_list], [
+            ["staging", "--revision", self.staging],
+            ["production", "--revision", self.staging],
+        ])
+
+    @patch.object(setup.subprocess, "run")
+    def test_both_targets_must_match_before_any_installation(self, run):
+        for status in (self.status(staging="c" * 40), self.status(production="c" * 40)):
+            with self.subTest(status=status), patch.object(setup, "read_status", return_value=status):
+                with self.assertRaisesRegex(ValueError, "approved revision"):
+                    setup.configure_roles(self.staging, self.production)
+        run.assert_not_called()
+
+    @patch.object(setup.subprocess, "run")
+    def test_revision_change_between_targets_stops_before_production(self, run):
+        with patch.object(setup, "read_status", side_effect=[self.status(), self.status(staging="c" * 40)]):
+            with self.assertRaisesRegex(ValueError, "revision changed"):
+                setup.configure_roles(self.staging, self.production)
+        run.assert_called_once()
+        self.assertEqual(run.call_args.args[0][-3:], ["staging", "--revision", self.staging])
+
+    @patch.object(setup, "configure_roles")
+    @patch.object(setup.os, "geteuid", return_value=0)
+    @patch.object(setup.os, "umask")
+    def test_cli_rejects_mixed_partial_and_malformed_targets(self, _umask, _uid, configure):
+        for args in (["configure-roles", "--staging-revision", self.staging],
+                     ["configure-roles", "--revision", self.staging, "--production-revision", self.production],
+                     ["configure-roles", "--staging-revision", "invalid", "--production-revision", self.production],
+                     ["status", "--staging-revision", self.staging, "--production-revision", self.production]):
+            with self.subTest(args=args), patch.object(setup.sys, "argv", ["setup"] + args), redirect_stderr(io.StringIO()):
+                with self.assertRaises(SystemExit) as result:
+                    setup.main()
+                self.assertEqual(result.exception.code, 2)
+        configure.assert_not_called()
+
+    @patch.object(setup, "configure_roles")
+    @patch.object(setup.os, "geteuid", return_value=0)
+    @patch.object(setup.os, "umask")
+    def test_cli_accepts_explicit_split_revisions(self, _umask, _uid, configure):
+        args = ["setup", "configure-roles", "--staging-revision", self.staging,
+                "--production-revision", self.production]
+        with patch.object(setup.sys, "argv", args), redirect_stdout(io.StringIO()):
+            self.assertEqual(setup.main(), 0)
+        configure.assert_called_once_with(self.staging, self.production)
 
 
 if __name__ == "__main__":

@@ -194,6 +194,10 @@ class ExperienceFlagService {
             for (String key : ExperienceFlagBoundary.PATH_KEYS) {
                 if (boundary.enabled(key)) result.put(key, audienceAllows(key, actor));
             }
+            if (boundary.enabled(ExperienceFlagBoundary.SHOPPING)
+                    && audienceAllows(ExperienceFlagBoundary.SHOPPING, actor)) {
+                result.put(ExperienceFlagBoundary.SHOPPING, true);
+            }
             return current.id() == actor ? Map.copyOf(result) : Map.copyOf(hiddenPaths());
         } catch (RuntimeException unavailable) {
             return Map.copyOf(hiddenPaths());
@@ -245,6 +249,7 @@ class ExperienceFlagService {
     private ExperienceFlagStore.Setting effectiveSetting(ExperienceFlagStore.Setting setting) {
         if (boundary.fullProductMode()
                 && setting != null
+                && boundary.usesAllByDefault(setting.key())
                 && setting.revision() == 0
                 && setting.audience() == ExperienceAudience.NONE) {
             return new ExperienceFlagStore.Setting(setting.key(), ExperienceAudience.ALL, 0, null);
