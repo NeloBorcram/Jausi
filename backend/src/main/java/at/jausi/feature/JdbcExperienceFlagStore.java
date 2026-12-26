@@ -18,7 +18,8 @@ class JdbcExperienceFlagStore implements ExperienceFlagStore {
 
     @Override
     public Setting read(String key) {
-        return jdbc.query(
+        return jdbc
+                .query(
                         "select feature_key, audience, revision, enabled_at from experience_flag where feature_key = ?",
                         (row, index) -> setting(row),
                         key)

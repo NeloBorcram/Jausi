@@ -12,13 +12,20 @@ class ExperienceFlagBoundaryTest {
     private static final String PREFIX = "jausi.features.controls.";
     private static final Map<String, String> APPROVALS =
             Map.of(
-                    "jausi.experience.controls.enabled", "true",
-                    PREFIX + "environment", "STAGING",
-                    PREFIX + "protected-staging", "true",
-                    PREFIX + FEATURE + ".exposure-approved", "true",
-                    PREFIX + FEATURE + ".security-approved", "true",
-                    PREFIX + FEATURE + ".privacy-approved", "true",
-                    "jausi.profile.enabled", "true");
+                    "jausi.experience.controls.enabled",
+                    "true",
+                    PREFIX + "environment",
+                    "STAGING",
+                    PREFIX + "protected-staging",
+                    "true",
+                    PREFIX + FEATURE + ".exposure-approved",
+                    "true",
+                    PREFIX + FEATURE + ".security-approved",
+                    "true",
+                    PREFIX + FEATURE + ".privacy-approved",
+                    "true",
+                    "jausi.profile.enabled",
+                    "true");
 
     @Test
     void defaultsOffAndRequiresEveryExplicitApproval() {
