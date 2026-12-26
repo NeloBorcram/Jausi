@@ -152,7 +152,7 @@ test("legacy login stays usable if migration start fails, with feedback and a re
   await expect(
     page.getByRole("alert").filter({ hasText: FAILED }),
   ).toBeVisible();
-  await expect(page.getByText("Konto verknüpft", { exact: true })).toHaveCount(
+  await expect(page.getByRole("heading", { name: "Anmeldekonto" })).toHaveCount(
     0,
   );
   await expect(submit).toBeEnabled();
@@ -169,7 +169,7 @@ test("legacy login stays usable if migration start fails, with feedback and a re
     await expect(preparing).toBeDisabled();
     await expect.poll(mock.migrations).toBe(2);
     await expect(
-      page.getByText("Konto verknüpft", { exact: true }),
+      page.getByRole("heading", { name: "Anmeldekonto" }),
     ).toHaveCount(0);
   } finally {
     mock.releaseRetry();
@@ -187,9 +187,12 @@ test("only a server-confirmed linked identity displays the connected-account ind
   const mock = await mockIdentity(page, { signedIn: true, linked: true });
   // A stale migration failure query must not mask a successful server-confirmed link.
   await page.goto("/account?migrationFailed=1");
-  await expect(
-    page.getByText("Konto verknüpft", { exact: true }),
-  ).toBeVisible();
+  const identity = page.getByRole("region", {
+    name: "Anmeldekonto",
+    exact: true,
+  });
+  await expect(identity).toBeVisible();
+  await expect(identity).toContainText(EMAIL);
   await expect(page.getByRole("alert").filter({ hasText: FAILED })).toHaveCount(
     0,
   );

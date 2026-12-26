@@ -40,6 +40,12 @@ Identity-Nachweise sind für die spätere Aktivierung erforderlich.
 Der VPS verweigert `app-only` unter der Release-Sperre, wenn Compose oder der laufende App-Container bereits Identity oder eine andere Startkonfiguration verwenden.
 Der Umfang schaltet weder Keycloak noch Anmelde- oder Verwaltungsfunktionen frei.
 
+Für eine Frontend-Auslieferung nach der Identity-Aktivierung ist `existing-oidc-app` vorgesehen.
+Zusätzlich zu den App-Belegen werden der erfolgreiche Google-Login auf Staging und die Prüfung der bestehenden produktiven Identity-Anbindung belegt.
+Der Workflow vergleicht Backend, API-Vertrag und App-Buildpfad mit der Produktionsbaseline. Änderungen daran benötigen den vollständigen Umfang.
+Der VPS verlangt identische OIDC-Einstellungen in Compose und Container, mit dem festen produktiven Issuer, Callback und Client, ohne zusätzliche Identity- oder Admin-Schalter.
+Der Umfang nimmt nur das bestehende Staging-JAR an und verweigert Datenbankmigrationen. Nach dem Neustart werden die OIDC-Einstellungen und öffentlichen Anmelderouten erneut geprüft.
+
 Das Identity-Archiv stammt aus demselben ausgewählten Release-Lauf. Inhalt, Prüfsummen, Revision und höchstens 72 Stunden alte Nachweise müssen übereinstimmen.
 Der bestehende serverseitige Schema- und Baselineschutz bleibt bestehen. GitHub-Environment-Regeln werden nicht geändert.
 

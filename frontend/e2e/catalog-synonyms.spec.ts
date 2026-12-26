@@ -19,7 +19,7 @@ test("typing a synonym suggests the catalog ingredient and adds it under its cat
   await expect(
     page.getByRole("option", { name: "Süßkartoffel", exact: true }),
   ).toBeVisible();
-  const options = page.getByRole("option");
+  const options = page.getByRole("listbox").getByRole("option");
   // The catalog name leads; the hint says the match came through the synonym.
   await expect(options.first()).toHaveAccessibleName(
     "Erdäpfel, auch Kartoffeln",

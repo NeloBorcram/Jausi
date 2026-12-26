@@ -17,7 +17,12 @@ APP_ONLY_REQUIRED = (
     "full_release_tests", "n_minus_one", "staging_deployed",
     "protected_smoke", "backup_restore", "capacity_gate",
 )
-SCOPES = {"full-identity": REQUIRED, "app-only": APP_ONLY_REQUIRED}
+EXISTING_OIDC_APP_REQUIRED = APP_ONLY_REQUIRED + ("browser_google_login", "production_identity_preflight")
+SCOPES = {
+    "full-identity": REQUIRED,
+    "app-only": APP_ONLY_REQUIRED,
+    "existing-oidc-app": EXISTING_OIDC_APP_REQUIRED,
+}
 REVISION = re.compile(r"[0-9a-f]{40}")
 HASH = re.compile(r"[0-9a-f]{64}")
 LINK = re.compile(r"https://github\.com/NeloBorcram/Jausi/(?:actions/runs|issues|pull)/[1-9][0-9]*(?:#[A-Za-z0-9_-]+)?")

@@ -15,7 +15,7 @@ on:
       release_scope:
         description: Evidence scope to review
         type: choice
-        options: [full-identity, app-only]
+        options: [full-identity, app-only, existing-oidc-app]
         default: full-identity
         required: true
 

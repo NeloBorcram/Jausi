@@ -13,9 +13,9 @@ on:
         type: string
         required: false
       release_scope:
-        description: Required evidence (app-only requires legacy login on the VPS)
+        description: Full Identity, legacy app-only, or frontend update with existing OIDC
         type: choice
-        options: [full-identity, app-only]
+        options: [full-identity, app-only, existing-oidc-app]
         default: full-identity
         required: true
       owner_approved:
@@ -62,6 +62,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         if: inputs.action == 'promote'
         with:
+          fetch-depth: 0
           persist-credentials: false
 
       - name: Verify revision, quality gate, staging deployment and acceptance
@@ -138,11 +139,21 @@ jobs:
         if: inputs.action == 'promote'
         env:
           REVISION: ${{ inputs.revision }}
+          BASELINE: ${{ steps.manifest.outputs.baseline }}
           EVIDENCE_JSON: ${{ inputs.evidence_json }}
           RELEASE_SCOPE: ${{ inputs.release_scope }}
         run: |
           set -euo pipefail
           python3 scripts/identity_release.py --revision "$REVISION" --output identity-release --verify
+          if [[ "${RELEASE_SCOPE:-full-identity}" == existing-oidc-app ]]; then
+            [[ "$BASELINE" =~ ^[0-9a-f]{40}$ && "$REVISION" =~ ^[0-9a-f]{40}$ ]]
+            git merge-base --is-ancestor "$BASELINE" "$REVISION"
+            git diff --quiet "$BASELINE" "$REVISION" -- backend ':(exclude)backend/src/test' \
+                api Dockerfile .github/workflows/app-ci.yml || {
+              echo '::error::Changes to the backend, API or build require the full Identity path.'
+              exit 1
+            }
+          fi
           evidence_path="$RUNNER_TEMP/jausi-readiness-evidence.json"
           export EVIDENCE_PATH="$evidence_path"
           trap 'rm -f -- "$EVIDENCE_PATH"' EXIT
@@ -180,6 +191,7 @@ jobs:
             case "${RELEASE_SCOPE:-full-identity}" in
               full-identity) request="promote $REVISION $DIGEST $BASELINE" ;;
               app-only) request="promote-app-only $REVISION $DIGEST $BASELINE" ;;
+              existing-oidc-app) request="promote-existing-oidc-app $REVISION $DIGEST $BASELINE" ;;
               *) exit 1 ;;
             esac
           elif [[ "$ACTION" == rollback ]]; then
@@ -209,3 +221,18 @@ jobs:
             --max-time 10 https://app.jausi.at/actuator/health
           curl --fail --silent --show-error --max-time 10 --output /dev/null \
             'https://app.jausi.at/login?returnTo=/recipes&expired=1'
+
+      - name: Verify the preserved production OIDC routes
+        if: inputs.action == 'promote' && inputs.release_scope == 'existing-oidc-app'
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --max-time 10 https://app.jausi.at/api/auth/options |
+            jq -e '.enabled == true' > /dev/null
+          curl --fail --silent --show-error --max-time 10 \
+            https://auth.jausi.at/realms/jausi/.well-known/openid-configuration |
+            jq -e '.issuer == "https://auth.jausi.at/realms/jausi"' > /dev/null
+          login=$(curl --fail --silent --show-error --max-time 10 --output /dev/null \
+            --write-out '%{redirect_url}' https://app.jausi.at/oauth2/authorization/keycloak)
+          [[ "$login" == 'https://auth.jausi.at/realms/jausi/protocol/openid-connect/auth?'* ]]
+          [[ $(curl --silent --show-error --max-time 10 --output /dev/null \
+            --write-out '%{http_code}' https://auth.jausi.at/admin/) == 404 ]]

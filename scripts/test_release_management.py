@@ -175,7 +175,7 @@ exit 0''')
         self.assertEqual(sha(self.prod / "app.jar"), sha(self.old))
         self.assertEqual(sha(self.stage / "app.jar"), sha(self.new))
 
-    def app_only(self, compose_env=None, live_env=None):
+    def app_only(self, compose_env=None, live_env=None, operation="promote-app-only", artifact=None):
         import json
         command = ["java", "-XX:MaxRAMPercentage=65", "-jar", "/app/app.jar"]
         service = {"command": command, "environment": compose_env or {}}
@@ -183,7 +183,7 @@ exit 0''')
                   "Labels": {"com.docker.compose.project": "jausi-netcup",
                              "com.docker.compose.service": "app"}}
         app = {"Config": config, "State": {"Running": True}}
-        return self.invoke("production", f"promote-app-only {REV2} {sha(self.new)} {REV1}",
+        return self.invoke("production", f"{operation} {REV2} {sha(artifact or self.new)} {REV1}",
                            MOCK_APP_COMPOSE=json.dumps({"name": "jausi-netcup",
                                                        "services": {"app": service}}),
                            MOCK_APP_CONTAINER=json.dumps([app]))
@@ -204,6 +204,49 @@ exit 0''')
                 self.assertIn(b"App-only promotion requires", result.stderr)
                 self.assertFalse((self.root / "backups").exists())
                 self.assertEqual(sha(self.prod / "app.jar"), sha(self.old))
+
+    def test_existing_oidc_accepts_the_exact_live_and_rendered_identity_settings(self):
+        self.assert_ok(self.stage_artifact())
+        settings = self.oidc_settings()
+        self.assert_ok(self.app_only(settings, [f"{key}={value}" for key, value in settings.items()],
+                                     "promote-existing-oidc-app"))
+        self.assertEqual(sha(self.prod / "app.jar"), sha(self.new))
+
+    def test_existing_oidc_rejects_legacy_drift_and_privileged_flags(self):
+        self.assert_ok(self.stage_artifact())
+        settings = self.oidc_settings()
+        for compose, live in (
+            ({}, {}),
+            (settings, dict(settings, OIDC_CLIENT_SECRET="different-synthetic-secret")),
+            (dict(settings, JAUSI_ADMIN_CONSOLE_ENABLED="true"), dict(settings, JAUSI_ADMIN_CONSOLE_ENABLED="true")),
+            (dict(settings, OIDC_ISSUER_URI="https://auth-staging.jausi.at/realms/jausi"),
+             dict(settings, OIDC_ISSUER_URI="https://auth-staging.jausi.at/realms/jausi")),
+        ):
+            with self.subTest(rendered_keys=list(compose), live_keys=list(live)):
+                self.assert_failed(self.app_only(compose, [f"{key}={value}" for key, value in live.items()],
+                                                 "promote-existing-oidc-app"))
+                self.assertFalse((self.root / "backups").exists())
+                self.assertEqual(sha(self.prod / "app.jar"), sha(self.old))
+
+    def test_existing_oidc_refuses_schema_changes_even_with_an_approval(self):
+        self.assert_ok(self.stage_artifact(self.migrated))
+        self.approve_migration()
+        settings = self.oidc_settings()
+        result = self.app_only(settings, [f"{key}={value}" for key, value in settings.items()],
+                               "promote-existing-oidc-app", self.migrated)
+        self.assert_failed(result)
+        self.assertIn(b"cannot change migrations", result.stderr)
+        self.assertTrue(self.approval.exists())
+        self.assertFalse((self.root / "backups").exists())
+
+    @staticmethod
+    def oidc_settings():
+        return {
+            "SPRING_PROFILES_ACTIVE": "identity", "OIDC_CLIENT_ID": "jausi",
+            "OIDC_CLIENT_SECRET": "synthetic-oidc-secret-for-test",
+            "OIDC_ISSUER_URI": "https://auth.jausi.at/realms/jausi",
+            "OIDC_REDIRECT_URI": "https://app.jausi.at/login/oauth2/code/keycloak",
+        }
 
     def test_changed_migration_is_not_compatible(self):
         changed = self.root / "changed.jar"
