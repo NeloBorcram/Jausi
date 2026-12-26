@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import catalogue from "../src/i18n/starter-catalog/de.json" with { type: "json" };
 import { register, uniqueEmail } from "./helpers";
 
 test("starter recipes are optional, editable and copied into the current account only", async ({
@@ -83,9 +84,20 @@ test("starter catalogue filters, sorts, announces empty results and resets", asy
   await expect(search).toBeFocused();
   await expect(filter).toHaveValue("all");
   await expect(tuna).toBeVisible();
+  const cardMetadata = page.locator(".starter-catalog__meta");
+  const visibleCount = await cardMetadata.count();
+  expect(visibleCount).toBeGreaterThan(1);
+  // Derive the expected order from the catalogue, never from the sorter under test
+  // or from one fixed recipe duration. Compare every visible card in the batch.
+  const sortedMinutes = catalogue.recipes
+    .map((recipe) => recipe.minutes)
+    .sort((a, b) => a - b)
+    .slice(0, visibleCount);
   await sort.selectOption("time");
-  await expect(page.locator(".starter-catalog__card").first()).toContainText(
-    "12 Min.",
+  await expect(cardMetadata).toHaveText(
+    sortedMinutes.map(
+      (minutes) => new RegExp(`^\\s*${minutes}\\s+Min\\.\\s+·`),
+    ),
   );
   await page.getByRole("button", { name: "Auswahl zurücksetzen" }).click();
   await expect(sort).toHaveValue("curated");
