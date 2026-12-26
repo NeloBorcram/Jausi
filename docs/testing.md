@@ -55,7 +55,7 @@ Workflow [App CI & Staging Deployment](../.github/workflows/app-ci.yml): PRs und
 | Vitest mit Coverage | „Frontend“ | alle Tests grün, mindestens 80 % Zeilen | aktiv |
 | JUnit-Tests, JaCoCo | `./mvnw verify` | alle Tests grün, mindestens 80 % Zeilen | aktiv |
 | E2E mit Playwright | Release-Test | alle Tests grün, bei Fehler ein Wiederholungslauf | aktiv |
-| Verwaltungs-Tastaturfokus | PR mit `admin-status-focus.spec.ts` | beide Chromium-Fälle grün | aktiv |
+| Verwaltung im Browser | PR mit `admin-status-focus.spec.ts` | Tastaturfälle und (falls vorhanden) kontoindividuelle Funktionsfreigaben grün | aktiv |
 | Barrierefreiheit (axe) | Teil der E2E-Tests | keine Verstöße der Stufe serious oder critical | aktiv |
 | Dokumentationsprüfung | „Repository checks“ | Links, Budgets, Begriffe | aktiv |
 | Mutation Testing | – | – | nicht durchgeführt |
