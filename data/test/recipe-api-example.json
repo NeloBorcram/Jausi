@@ -1,0 +1,33 @@
+{
+  "request": {
+    "name": "Tomatenreis",
+    "ingredients": [
+      { "ingredientId": 108, "quantity": "200 g" },
+      { "ingredientId": 1 }
+    ],
+    "instructions": "Reis kochen, Tomaten unterheben."
+  },
+  "response": {
+    "id": 7,
+    "name": "Tomatenreis",
+    "ingredients": [
+      { "ingredientId": 108, "name": "Reis", "quantity": "200 g" },
+      { "ingredientId": 1, "name": "Tomate", "quantity": null }
+    ],
+    "instructions": "Reis kochen, Tomaten unterheben.",
+    "servings": null,
+    "preparationMinutes": null
+  },
+  "invalidRequest": {
+    "name": "Tomatenreis",
+    "ingredients": [],
+    "instructions": "Reis kochen, Tomaten unterheben."
+  },
+  "validationResponse": {
+    "error": {
+      "code": "VALIDATION",
+      "message": "Invalid input.",
+      "fields": [{ "field": "ingredients", "reason": "REQUIRED" }]
+    }
+  }
+}

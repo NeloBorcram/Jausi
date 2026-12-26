@@ -10,11 +10,16 @@ import at.jausi.support.ApiClient;
 import at.jausi.support.ApiResponse;
 import at.jausi.support.ApiTest;
 import at.jausi.support.TestAccount;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 /** US-04 "Rezept anlegen" (issue #5): POST /api/recipes. */
 @ApiTest
@@ -51,6 +56,26 @@ class RecipeCreateTest {
         ApiResponse archive = client.get("/api/recipes");
         assertThat(archive.status()).as(archive.toString()).isEqualTo(200);
         assertThat(RecipeApi.recipeNames(archive.json())).contains(name);
+    }
+
+    @Test
+    void sharedContractFixtureMatchesTheRealRecipeApi() throws IOException {
+        // The frontend transport and recipe-form tests use this synthetic fixture.
+        // Verify it against HTTP and the seeded catalogue, not a second fake.
+        String fixtureJson = Files.readString(Path.of("../data/test/recipe-api-example.json"));
+        JsonNode fixture = JsonMapper.builder().build().readTree(fixtureJson);
+        ApiClient client = TestAccount.register(port).client().header("Accept-Language", "de");
+        ApiResponse created = client.post("/api/recipes", fixture.path("request"));
+        assertThat(created.status()).as(created.toString()).isEqualTo(201);
+        JsonNode actual = created.json();
+        assertThat(actual.path("id").asLong()).isPositive();
+        ObjectNode expected = (ObjectNode) fixture.path("response");
+        expected.set("id", actual.path("id"));
+        assertThat(actual).isEqualTo(expected);
+
+        ApiResponse invalid = client.post("/api/recipes", fixture.path("invalidRequest"));
+        assertThat(invalid.status()).as(invalid.toString()).isEqualTo(400);
+        assertThat(invalid.json()).isEqualTo(fixture.path("validationResponse"));
     }
 
     @Test

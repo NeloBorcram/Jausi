@@ -1151,7 +1151,7 @@ paths:
             schema: { $ref: '#/components/schemas/RecipeInput' }
             example:
               name: Tomatenreis
-              ingredients: [{ ingredientId: 3, quantity: 200 g }, { ingredientId: 5 }]
+              ingredients: [{ ingredientId: 108, quantity: 200 g }, { ingredientId: 1 }]
               instructions: Reis kochen, Tomaten unterheben.
       responses:
         '201':

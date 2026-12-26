@@ -1,17 +1,9 @@
+import recipeExample from "../../../data/test/recipe-api-example.json";
 import type { ApiResult } from "../api/client";
 import type { Recipe } from "./types";
 
-export const TOMATENREIS: Recipe = {
-  id: 7,
-  name: "Tomatenreis",
-  ingredients: [
-    { ingredientId: 108, name: "Reis", quantity: "200 g" },
-    { ingredientId: 1, name: "Tomate", quantity: null },
-  ],
-  instructions: "Reis kochen, Tomaten unterheben.",
-  servings: null,
-  preparationMinutes: null,
-};
+// Shared synthetic input/response example checked against the real HTTP API in RecipeCreateTest.
+export const TOMATENREIS: Recipe = recipeExample.response;
 
 export const EIERREIS: Recipe = {
   id: 8,

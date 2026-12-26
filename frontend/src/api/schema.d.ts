@@ -1949,11 +1949,11 @@ export interface paths {
            *       "name": "Tomatenreis",
            *       "ingredients": [
            *         {
-           *           "ingredientId": 3,
+           *           "ingredientId": 108,
            *           "quantity": "200 g"
            *         },
            *         {
-           *           "ingredientId": 5
+           *           "ingredientId": 1
            *         }
            *       ],
            *       "instructions": "Reis kochen, Tomaten unterheben."
