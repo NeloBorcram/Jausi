@@ -1900,6 +1900,741 @@
           "quantity": "4"
         }
       ]
+    },
+    {
+      "id": "minced-meat-tacos",
+      "name": "Faschierte Tacos mit Paprika",
+      "summary": "Würzig gefüllte Tortillas mit frischem Gemüse.",
+      "instructions": "Zwiebel und Paprika klein würfeln. Öl erhitzen und das Faschierte fein zerkrümeln. Unter Wenden vollständig durchbraten (mindestens 75 °C im Kern). Zwiebel, Paprika, Paprikapulver und Kreuzkümmel dazugeben und 6 Minuten mitbraten. Mit Salz abschmecken.\nTortillas erwärmen, sauber gewaschene Tomate würfeln und mit der Füllung auf den Tortillas verteilen.",
+      "servings": 2,
+      "minutes": 25,
+      "ingredients": [
+        {
+          "ingredientId": 97,
+          "name": "Faschiertes",
+          "quantity": "250 g"
+        },
+        {
+          "ingredientId": 3,
+          "name": "Zwiebel",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 8,
+          "name": "Paprika",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 166,
+          "name": "Öl",
+          "quantity": "1 EL"
+        },
+        {
+          "ingredientId": 188,
+          "name": "Paprikapulver",
+          "quantity": "1 TL"
+        },
+        {
+          "ingredientId": 190,
+          "name": "Kreuzkümmel",
+          "quantity": "½ TL"
+        },
+        {
+          "ingredientId": 186,
+          "name": "Salz",
+          "quantity": "nach Geschmack"
+        },
+        {
+          "ingredientId": 126,
+          "name": "Tortilla",
+          "quantity": "4"
+        },
+        {
+          "ingredientId": 1,
+          "name": "Tomate",
+          "quantity": "1"
+        }
+      ]
+    },
+    {
+      "id": "soy-mince-tacos",
+      "name": "Sojafaschierte Tacos mit Paprika",
+      "summary": "Saftige pflanzliche Füllung mit Tomatenmark und Kreuzkümmel.",
+      "instructions": "Zwiebel und Paprika würfeln und 4 Minuten in Öl anbraten. Sojafaschiertes (frisch oder gekühlt, kein trockenes Granulat) nach Packungsangabe garen. Tomatenmark und Kreuzkümmel untermischen und eventuell etwas Wasser zugeben. Mit Salz abschmecken.\nVegane Tortillas nach Packungsangabe erwärmen und mit Füllung und gewaschener, gewürfelter Tomate servieren.",
+      "servings": 2,
+      "minutes": 20,
+      "ingredients": [
+        {
+          "ingredientId": 238,
+          "name": "Sojafaschiertes",
+          "quantity": "250 g"
+        },
+        {
+          "ingredientId": 3,
+          "name": "Zwiebel",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 8,
+          "name": "Paprika",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 166,
+          "name": "Öl",
+          "quantity": "1 EL"
+        },
+        {
+          "ingredientId": 178,
+          "name": "Tomatenmark",
+          "quantity": "1 EL"
+        },
+        {
+          "ingredientId": 190,
+          "name": "Kreuzkümmel",
+          "quantity": "½ TL"
+        },
+        {
+          "ingredientId": 186,
+          "name": "Salz",
+          "quantity": "nach Geschmack"
+        },
+        {
+          "ingredientId": 126,
+          "name": "Tortilla",
+          "quantity": "4"
+        },
+        {
+          "ingredientId": 1,
+          "name": "Tomate",
+          "quantity": "1"
+        }
+      ]
+    },
+    {
+      "id": "milk-apple-pancakes",
+      "name": "Apfel-Palatschinken mit Milch",
+      "summary": "Dünne Palatschinken mit warmer Apfel-Zimt-Füllung.",
+      "instructions": "Mehl, Milch, Ei und Salz zu einem glatten Teig rühren. 5 Minuten quellen lassen. Gewaschenen Apfel klein würfeln und in einer zweiten Pfanne mit Zimt und etwas Wasser weich dünsten.\nEtwas Öl in einer Pfanne erhitzen. Jeweils wenig Teig dünn verteilen und beidseitig vollständig ausbacken. Mit dem Apfel füllen und einrollen.",
+      "servings": 2,
+      "minutes": 25,
+      "ingredients": [
+        {
+          "ingredientId": 119,
+          "name": "Mehl",
+          "quantity": "120 g"
+        },
+        {
+          "ingredientId": 72,
+          "name": "Milch",
+          "quantity": "250 ml"
+        },
+        {
+          "ingredientId": 71,
+          "name": "Ei",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 186,
+          "name": "Salz",
+          "quantity": "1 Prise"
+        },
+        {
+          "ingredientId": 49,
+          "name": "Apfel",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 201,
+          "name": "Zimt",
+          "quantity": "½ TL"
+        },
+        {
+          "ingredientId": 166,
+          "name": "Öl",
+          "quantity": "1 EL"
+        }
+      ]
+    },
+    {
+      "id": "oat-apple-pancakes",
+      "name": "Apfel-Pancakes mit Haferdrink",
+      "summary": "Fluffige kleine Pancakes mit Apfelstückchen, ganz ohne Ei.",
+      "instructions": "Mehl mit Backpulver und Zimt mischen. Haferdrink einrühren und den Teig 5 Minuten stehen lassen. Gewaschenen Apfel grob reiben und unterheben.\nÖl in einer Pfanne erhitzen. Kleine Teigportionen hineingeben. Bei mittlerer Hitze backen, bis die Ränder fest sind, wenden und auf der zweiten Seite vollständig durchbacken. Mit Ahornsirup servieren.",
+      "servings": 2,
+      "minutes": 25,
+      "ingredients": [
+        {
+          "ingredientId": 119,
+          "name": "Mehl",
+          "quantity": "150 g"
+        },
+        {
+          "ingredientId": 139,
+          "name": "Backpulver",
+          "quantity": "1 TL"
+        },
+        {
+          "ingredientId": 201,
+          "name": "Zimt",
+          "quantity": "½ TL"
+        },
+        {
+          "ingredientId": 228,
+          "name": "Haferdrink",
+          "quantity": "180 ml"
+        },
+        {
+          "ingredientId": 49,
+          "name": "Apfel",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 166,
+          "name": "Öl",
+          "quantity": "1 EL"
+        },
+        {
+          "ingredientId": 136,
+          "name": "Ahornsirup",
+          "quantity": "2 TL"
+        }
+      ]
+    },
+    {
+      "id": "chicken-noodle-pan",
+      "name": "Hühner-Nudelpfanne mit Brokkoli",
+      "summary": "Eine unkomplizierte Pfanne mit Reisnudeln und Gemüse.",
+      "instructions": "Reisnudeln nach Packungsangabe garen und abgießen. Brokkoli waschen und in kleine Röschen schneiden. Karotte in dünne Streifen schneiden. Hühnerfleisch auf einem separaten Brett klein schneiden; Hände und Brett danach gründlich reinigen.\nFleisch in heißem Öl unter Wenden vollständig durchgaren (mindestens 75 °C im Kern). Gemüse und gehackten Knoblauch dazugeben und 5 Minuten rührbraten. Nudeln und Sojasauce untermischen und kurz erhitzen.",
+      "servings": 2,
+      "minutes": 30,
+      "ingredients": [
+        {
+          "ingredientId": 95,
+          "name": "Hühnerfleisch",
+          "quantity": "250 g"
+        },
+        {
+          "ingredientId": 112,
+          "name": "Reisnudeln",
+          "quantity": "150 g"
+        },
+        {
+          "ingredientId": 13,
+          "name": "Brokkoli",
+          "quantity": "200 g"
+        },
+        {
+          "ingredientId": 7,
+          "name": "Karotte",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 6,
+          "name": "Knoblauch",
+          "quantity": "1 Zehe"
+        },
+        {
+          "ingredientId": 166,
+          "name": "Öl",
+          "quantity": "1 EL"
+        },
+        {
+          "ingredientId": 175,
+          "name": "Sojasauce",
+          "quantity": "2 EL"
+        }
+      ]
+    },
+    {
+      "id": "smoked-tofu-noodle-pan",
+      "name": "Räuchertofu-Nudelpfanne mit Brokkoli",
+      "summary": "Knuspriger Räuchertofu mit Ingwer und knackigem Gemüse.",
+      "instructions": "Reisnudeln nach Packungsangabe garen und abgießen. Räuchertofu trocken tupfen, würfeln und in Öl rundherum knusprig braten. Herausnehmen.\nGewaschenen Brokkoli in kleine Röschen teilen, Karotte in Streifen schneiden. Mit fein gehacktem Ingwer und Knoblauch 5–7 Minuten in der Pfanne braten. Nudeln, Tofu und Sojasauce untermischen und heiß servieren.",
+      "servings": 2,
+      "minutes": 25,
+      "ingredients": [
+        {
+          "ingredientId": 242,
+          "name": "Räuchertofu",
+          "quantity": "200 g"
+        },
+        {
+          "ingredientId": 112,
+          "name": "Reisnudeln",
+          "quantity": "150 g"
+        },
+        {
+          "ingredientId": 13,
+          "name": "Brokkoli",
+          "quantity": "200 g"
+        },
+        {
+          "ingredientId": 7,
+          "name": "Karotte",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 40,
+          "name": "Ingwer",
+          "quantity": "10 g"
+        },
+        {
+          "ingredientId": 6,
+          "name": "Knoblauch",
+          "quantity": "1 Zehe"
+        },
+        {
+          "ingredientId": 166,
+          "name": "Öl",
+          "quantity": "1 EL"
+        },
+        {
+          "ingredientId": 175,
+          "name": "Sojasauce",
+          "quantity": "2 EL"
+        }
+      ]
+    },
+    {
+      "id": "black-bean-avocado-rice",
+      "name": "Reisschüssel mit schwarzen Bohnen und Avocado",
+      "summary": "Sättigender Reis mit Limette und Bohnen aus der Dose.",
+      "instructions": "Reis nach Packungsangabe garen. Gegarte schwarze Bohnen abspülen und im Topf mit Kreuzkümmel und etwas Wasser erhitzen.\nAvocado und gewaschene Tomate würfeln. Reis und Bohnen in Schüsseln verteilen, Gemüse darübergeben und mit Limettensaft und Salz abschmecken.",
+      "servings": 2,
+      "minutes": 25,
+      "ingredients": [
+        {
+          "ingredientId": 108,
+          "name": "Reis",
+          "quantity": "150 g"
+        },
+        {
+          "ingredientId": 249,
+          "name": "Schwarze Bohnen",
+          "quantity": "240 g gegart"
+        },
+        {
+          "ingredientId": 190,
+          "name": "Kreuzkümmel",
+          "quantity": "½ TL"
+        },
+        {
+          "ingredientId": 42,
+          "name": "Avocado",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 1,
+          "name": "Tomate",
+          "quantity": "2"
+        },
+        {
+          "ingredientId": 53,
+          "name": "Limette",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 186,
+          "name": "Salz",
+          "quantity": "nach Geschmack"
+        }
+      ]
+    },
+    {
+      "id": "cauliflower-tahini-wraps",
+      "name": "Karfiol-Tahini-Wraps",
+      "summary": "Gerösteter Karfiol in Tortillas mit cremiger Sesamsauce.",
+      "instructions": "Backrohr auf 200 °C Ober-/Unterhitze vorheizen. Gewaschenen Karfiol in kleine Röschen teilen, mit Öl und Paprikapulver vermischen und auf einem Blech etwa 20 Minuten rösten, bis er weich und gebräunt ist.\nTahini mit Zitronensaft, Salz und Wasser glatt rühren. Vegane Tortillas erwärmen und mit Karfiol, gewaschenem Salat und Sauce füllen.",
+      "servings": 2,
+      "minutes": 35,
+      "ingredients": [
+        {
+          "ingredientId": 14,
+          "name": "Karfiol",
+          "quantity": "400 g"
+        },
+        {
+          "ingredientId": 166,
+          "name": "Öl",
+          "quantity": "1 EL"
+        },
+        {
+          "ingredientId": 188,
+          "name": "Paprikapulver",
+          "quantity": "1 TL"
+        },
+        {
+          "ingredientId": 246,
+          "name": "Tahini",
+          "quantity": "2 EL"
+        },
+        {
+          "ingredientId": 52,
+          "name": "Zitrone",
+          "quantity": "½"
+        },
+        {
+          "ingredientId": 186,
+          "name": "Salz",
+          "quantity": "nach Geschmack"
+        },
+        {
+          "ingredientId": 126,
+          "name": "Tortilla",
+          "quantity": "4"
+        },
+        {
+          "ingredientId": 43,
+          "name": "Häuptelsalat",
+          "quantity": "4 Blätter"
+        }
+      ]
+    },
+    {
+      "id": "cabbage-potato-skillet",
+      "name": "Erdäpfel-Weißkraut-Pfanne",
+      "summary": "Ein preiswertes Pfannengericht mit Kümmel.",
+      "instructions": "Erdäpfel schälen, würfeln und 10–12 Minuten in Wasser vorkochen. Abgießen. Weißkraut waschen und fein schneiden, Zwiebel würfeln.\nZwiebel in Öl glasig anbraten, Kraut und Kümmel dazugeben und 8 Minuten unter Rühren garen. Erdäpfel unterheben und weiterbraten, bis sie weich und goldbraun sind. Mit Salz abschmecken.",
+      "servings": 2,
+      "minutes": 30,
+      "ingredients": [
+        {
+          "ingredientId": 2,
+          "name": "Erdäpfel",
+          "quantity": "400 g"
+        },
+        {
+          "ingredientId": 16,
+          "name": "Weißkraut",
+          "quantity": "250 g"
+        },
+        {
+          "ingredientId": 3,
+          "name": "Zwiebel",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 166,
+          "name": "Öl",
+          "quantity": "2 EL"
+        },
+        {
+          "ingredientId": 189,
+          "name": "Kümmel",
+          "quantity": "½ TL"
+        },
+        {
+          "ingredientId": 186,
+          "name": "Salz",
+          "quantity": "nach Geschmack"
+        }
+      ]
+    },
+    {
+      "id": "miso-pak-choi-udon",
+      "name": "Miso-Udon mit Pak Choi",
+      "summary": "Würzige Nudelpfanne mit Pilzen und Pak Choi.",
+      "instructions": "Vegane Udon-Nudeln nach Packungsangabe garen. Pak Choi und Pilze putzen, waschen und in Streifen schneiden. Ingwer fein hacken.\nPilze in Sesamöl 5 Minuten braten, Pak Choi und Ingwer zugeben und weitere 3–4 Minuten garen. Vegane Misopaste mit Sojasauce und etwas heißem Wasser verrühren. Nudeln und Sauce unterheben.",
+      "servings": 2,
+      "minutes": 20,
+      "ingredients": [
+        {
+          "ingredientId": 255,
+          "name": "Udon-Nudeln",
+          "quantity": "250 g"
+        },
+        {
+          "ingredientId": 259,
+          "name": "Pak Choi",
+          "quantity": "200 g"
+        },
+        {
+          "ingredientId": 33,
+          "name": "Champignon",
+          "quantity": "150 g"
+        },
+        {
+          "ingredientId": 40,
+          "name": "Ingwer",
+          "quantity": "10 g"
+        },
+        {
+          "ingredientId": 169,
+          "name": "Sesamöl",
+          "quantity": "1 EL"
+        },
+        {
+          "ingredientId": 247,
+          "name": "Misopaste",
+          "quantity": "1 EL"
+        },
+        {
+          "ingredientId": 175,
+          "name": "Sojasauce",
+          "quantity": "1 EL"
+        }
+      ]
+    },
+    {
+      "id": "pea-lemon-risotto",
+      "name": "Erbsen-Zitronen-Risotto",
+      "summary": "Cremiger Reis mit Erbsen und einem Spritzer Zitrone.",
+      "instructions": "Gemüsebrühe erhitzen. Zwiebel fein würfeln und in der Hälfte der Butter glasig anbraten. Risottoreis dazugeben und 1 Minute rühren. Unter regelmäßigem Rühren die Brühe portionsweise zugeben.\nNach etwa 15 Minuten Erbsen zugeben und weitere 5–8 Minuten garen, bis Reis und Erbsen gar sind. Restliche Butter und Zitronensaft unterrühren und mit Salz abschmecken.",
+      "servings": 2,
+      "minutes": 35,
+      "ingredients": [
+        {
+          "ingredientId": 109,
+          "name": "Risottoreis",
+          "quantity": "160 g"
+        },
+        {
+          "ingredientId": 181,
+          "name": "Gemüsebrühe",
+          "quantity": "600 ml"
+        },
+        {
+          "ingredientId": 3,
+          "name": "Zwiebel",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 73,
+          "name": "Butter",
+          "quantity": "20 g"
+        },
+        {
+          "ingredientId": 35,
+          "name": "Erbsen",
+          "quantity": "150 g"
+        },
+        {
+          "ingredientId": 52,
+          "name": "Zitrone",
+          "quantity": "½"
+        },
+        {
+          "ingredientId": 186,
+          "name": "Salz",
+          "quantity": "nach Geschmack"
+        }
+      ]
+    },
+    {
+      "id": "tomato-mozzarella-gnocchi",
+      "name": "Tomaten-Mozzarella-Gnocchi",
+      "summary": "Weiche Gnocchi mit fruchtiger Tomatensauce.",
+      "instructions": "Knoblauch fein hacken und in Olivenöl sanft anbraten. Passierte Tomaten und Oregano zugeben, 8 Minuten köcheln.\nVegetarische Gnocchi nach Packungsangabe garen und abgießen. Mit der Sauce mischen, vegetarischen Mozzarella (ohne tierisches Lab) würfeln und darin schmelzen lassen. Mit Salz abschmecken.",
+      "servings": 2,
+      "minutes": 20,
+      "ingredients": [
+        {
+          "ingredientId": 6,
+          "name": "Knoblauch",
+          "quantity": "2 Zehen"
+        },
+        {
+          "ingredientId": 167,
+          "name": "Olivenöl",
+          "quantity": "1 EL"
+        },
+        {
+          "ingredientId": 179,
+          "name": "Passierte Tomaten",
+          "quantity": "300 ml"
+        },
+        {
+          "ingredientId": 192,
+          "name": "Oregano",
+          "quantity": "1 TL"
+        },
+        {
+          "ingredientId": 253,
+          "name": "Gnocchi",
+          "quantity": "400 g"
+        },
+        {
+          "ingredientId": 83,
+          "name": "Mozzarella",
+          "quantity": "125 g"
+        },
+        {
+          "ingredientId": 186,
+          "name": "Salz",
+          "quantity": "nach Geschmack"
+        }
+      ]
+    },
+    {
+      "id": "pear-walnut-yoghurt",
+      "name": "Birnen-Walnuss-Joghurt",
+      "summary": "Schnelles Frühstück mit Birne, Joghurt und Haferflocken.",
+      "instructions": "Birne waschen, entkernen und würfeln. Walnüsse grob hacken.\nJoghurt auf zwei Schüsseln verteilen, Haferflocken, Birne und Walnüsse darübergeben. Mit Zimt bestreuen und gleich servieren.",
+      "servings": 2,
+      "minutes": 8,
+      "ingredients": [
+        {
+          "ingredientId": 50,
+          "name": "Birne",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 146,
+          "name": "Walnuss",
+          "quantity": "30 g"
+        },
+        {
+          "ingredientId": 78,
+          "name": "Joghurt",
+          "quantity": "300 g"
+        },
+        {
+          "ingredientId": 118,
+          "name": "Haferflocken",
+          "quantity": "60 g"
+        },
+        {
+          "ingredientId": 201,
+          "name": "Zimt",
+          "quantity": "½ TL"
+        }
+      ]
+    },
+    {
+      "id": "carrot-hummus-bulgur",
+      "name": "Bulgur mit Ofenkarotten und Hummus",
+      "summary": "Eine warme Schüssel mit würzigen Karotten und cremigem Hummus.",
+      "instructions": "Backrohr auf 200 °C Ober-/Unterhitze vorheizen. Karotten waschen, in dünne Stifte schneiden und mit Öl, Kreuzkümmel und Salz vermischen. Auf einem Blech etwa 20 Minuten rösten.\nBulgur nach Packungsangabe garen, mit Zitronensaft vermischen und auf Schüsseln verteilen. Mit Karotten und veganem Hummus servieren.",
+      "servings": 2,
+      "minutes": 35,
+      "ingredients": [
+        {
+          "ingredientId": 7,
+          "name": "Karotte",
+          "quantity": "350 g"
+        },
+        {
+          "ingredientId": 166,
+          "name": "Öl",
+          "quantity": "1 EL"
+        },
+        {
+          "ingredientId": 190,
+          "name": "Kreuzkümmel",
+          "quantity": "½ TL"
+        },
+        {
+          "ingredientId": 186,
+          "name": "Salz",
+          "quantity": "nach Geschmack"
+        },
+        {
+          "ingredientId": 114,
+          "name": "Bulgur",
+          "quantity": "150 g"
+        },
+        {
+          "ingredientId": 52,
+          "name": "Zitrone",
+          "quantity": "½"
+        },
+        {
+          "ingredientId": 250,
+          "name": "Hummus",
+          "quantity": "150 g"
+        }
+      ]
+    },
+    {
+      "id": "potato-herb-scrambled-eggs",
+      "name": "Knusprige Erdäpfel mit Kräuter-Eierspeise",
+      "summary": "Herzhafte Erdäpfel aus der Pfanne mit Eierspeise und Schnittlauch.",
+      "instructions": "Erdäpfel schälen, klein würfeln und 10–12 Minuten in Wasser vorkochen, dann abgießen. In Öl knusprig braten und mit Salz abschmecken.\nEier mit Salz und fein geschnittenem, gewaschenem Schnittlauch verrühren. In einer zweiten Pfanne bei mittlerer Hitze sanft rühren, bis die Eierspeise vollständig gestockt ist. Mit den Erdäpfeln servieren.",
+      "servings": 2,
+      "minutes": 30,
+      "ingredients": [
+        {
+          "ingredientId": 2,
+          "name": "Erdäpfel",
+          "quantity": "400 g"
+        },
+        {
+          "ingredientId": 166,
+          "name": "Öl",
+          "quantity": "2 EL"
+        },
+        {
+          "ingredientId": 186,
+          "name": "Salz",
+          "quantity": "nach Geschmack"
+        },
+        {
+          "ingredientId": 71,
+          "name": "Ei",
+          "quantity": "4"
+        },
+        {
+          "ingredientId": 197,
+          "name": "Schnittlauch",
+          "quantity": "2 EL"
+        }
+      ]
+    },
+    {
+      "id": "aubergine-tomato-lentils",
+      "name": "Melanzani-Tomaten-Linsen",
+      "summary": "Ein würziges Topfgericht mit weicher Melanzani und Linsen.",
+      "instructions": "Melanzani waschen und würfeln, Zwiebel und Knoblauch fein hacken. Alles 8 Minuten in Olivenöl anbraten, bei Bedarf etwas Wasser zugeben.\nDosentomaten, gegarte und abgespülte Linsen sowie Oregano zugeben. 15 Minuten köcheln, bis die Melanzani weich ist. Mit Salz abschmecken und mit Zitronensaft servieren.",
+      "servings": 2,
+      "minutes": 35,
+      "ingredients": [
+        {
+          "ingredientId": 11,
+          "name": "Melanzani",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 3,
+          "name": "Zwiebel",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 6,
+          "name": "Knoblauch",
+          "quantity": "2 Zehen"
+        },
+        {
+          "ingredientId": 167,
+          "name": "Olivenöl",
+          "quantity": "2 EL"
+        },
+        {
+          "ingredientId": 180,
+          "name": "Dosentomaten",
+          "quantity": "400 g"
+        },
+        {
+          "ingredientId": 160,
+          "name": "Linsen",
+          "quantity": "240 g gegart"
+        },
+        {
+          "ingredientId": 192,
+          "name": "Oregano",
+          "quantity": "1 TL"
+        },
+        {
+          "ingredientId": 186,
+          "name": "Salz",
+          "quantity": "nach Geschmack"
+        },
+        {
+          "ingredientId": 52,
+          "name": "Zitrone",
+          "quantity": "½"
+        }
+      ]
     }
   ],
   "search": "Rezept oder Zutat",
