@@ -40,7 +40,7 @@ Allergien und Unverträglichkeiten können Gesundheitsdaten offenbaren. Vor eine
 ## Folgen
 
 - Vorlieben ändern weder Kontoberechtigungen noch das bestehende Matching.
-- Ein optionaler Einrichtungsdialog kann später dieselben Felder verwenden.
+- Der vorbereitete optionale [Einrichtungsdialog](0023-funktionsfreigabe.md) verwendet dieselben Felder. Überspringen speichert keine Vorlieben.
 - Datenschutzhinweise, Aufbewahrung und tatsächliche Verarbeitung vor einer Produktivfreigabe prüfen (T25b).
 
 ## Bestätigung

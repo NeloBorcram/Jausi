@@ -349,6 +349,131 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/admin/experience-flags": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Read approved environment-scoped experience controls
+     * @description Requires current effective ADMIN or OWNER. Only approved protected staging paths appear.
+     */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Current registered flags and revisions; no-store. */
+        200: {
+          headers: {
+            "Cache-Control"?: "no-store";
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["ExperienceFlag"][];
+          };
+        };
+        401: components["responses"]["Unauthenticated"];
+        /** @description Insufficient role or disabled console. */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/experience-flags/{key}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Set the audience of an approved experience path
+     * @description Changes display only, not permissions or deployment. Current revision is required.
+     */
+    patch: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          key:
+            | "preference-wizard"
+            | "starter-catalog"
+            | "starter-variants"
+            | "starter-pantry-matching"
+            | "pantry-quick-start";
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": {
+            /** @enum {string} */
+            audience: "NONE" | "NEW" | "ALL";
+            revision: number;
+          };
+        };
+      };
+      responses: {
+        /** @description Saved flag, with new revision. */
+        200: {
+          headers: {
+            "Cache-Control"?: "no-store";
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["ExperienceFlag"];
+          };
+        };
+        400: components["responses"]["Validation"];
+        401: components["responses"]["Unauthenticated"];
+        /** @description Insufficient role or missing approval. */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Revision conflict; reload before editing. */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    trace?: never;
+  };
   "/admin/audit": {
     parameters: {
       query?: never;
@@ -443,6 +568,8 @@ export interface paths {
               adminRoles?: boolean;
               /** @description Whether the separately enabled operation diagnostic is available to the effective OWNER. */
               adminOperations?: boolean;
+              /** @description Whether any separately approved experience controls are available to ADMIN or OWNER. Missing means false. */
+              adminExperienceFlags?: boolean;
               /** @description Whether separately approved deployment status controls are available. Missing means false. */
               adminActions?: boolean;
             };
@@ -488,6 +615,15 @@ export interface paths {
           content: {
             "application/json": {
               developerPreview: boolean;
+              /** @description Optional preference setup invitation for this current session. Missing means false; does not authorize preference writes. */
+              preferenceWizard?: boolean;
+              /** @description Optional display hints for this session. Missing means runtime controls are disabled and existing paths retain their defaults. When configured, unapproved or unavailable paths are false. No operation is authorized by these hints. */
+              experienceFlags?: {
+                "starter-catalog": boolean;
+                "starter-variants": boolean;
+                "starter-pantry-matching": boolean;
+                "pantry-quick-start": boolean;
+              };
             };
           };
         };
@@ -1861,6 +1997,20 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
+    ExperienceFlag: {
+      /** @enum {string} */
+      key:
+        | "preference-wizard"
+        | "starter-catalog"
+        | "starter-variants"
+        | "starter-pantry-matching"
+        | "pantry-quick-start";
+      /** @enum {string} */
+      audience: "NONE" | "NEW" | "ALL";
+      revision: number;
+      /** Format: date-time */
+      enabledAt: string | null;
+    };
     FeaturePreferenceSnapshot: {
       /** @enum {string|null} */
       tier: "BASIC" | "BETA" | "FULL" | null;

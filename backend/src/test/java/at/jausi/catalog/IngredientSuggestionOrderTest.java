@@ -50,7 +50,9 @@ class IngredientSuggestionOrderTest {
                         "Passierte Tomaten",
                         // only contain "to", alphabetical
                         "Dosentomaten",
+                        "Kartoffelstärke",
                         "Pesto",
+                        "Räuchertofu",
                         "Risottoreis",
                         "Süßkartoffel");
     }

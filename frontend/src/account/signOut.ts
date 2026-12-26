@@ -1,6 +1,6 @@
 import type { Router } from "vue-router";
 import { setNotice } from "../notice";
-import { clearSession, useSession } from "./useSession";
+import { useSession } from "./useSession";
 
 /** Set after a sign-out, so the login page puts the focus on its email field. */
 let focusLoginEmail = false;
@@ -20,7 +20,6 @@ export function takeLoginFocus(): boolean {
 export async function signOutAndLeave(router: Router): Promise<void> {
   const outcome = await useSession().logout();
   if (!outcome.ok && outcome.kind === "error") {
-    clearSession();
     setNotice("account.logoutFailed");
   }
   focusLoginEmail = true;

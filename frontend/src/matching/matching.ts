@@ -20,19 +20,25 @@ export interface MatchingResult {
   missingIngredientIds: number[];
 }
 
+/** Exact ingredient presence, independent of recipe identity, quantities and text. */
+export function missingIngredientIds(
+  ingredientIds: readonly number[],
+  pantry: ReadonlySet<number>,
+): number[] {
+  // The Set removes duplicate ingredient IDs; the recipe's order is kept.
+  return [...new Set(ingredientIds)].filter((id) => !pantry.has(id));
+}
+
 /**
  * Computes the missing ingredients and their count per recipe (US-09).
  * `missingCount` equals `missingIngredientIds.length`.
  */
 export function computeMatching(
   recipes: MatchingRecipe[],
-  pantry: Set<number>,
+  pantry: ReadonlySet<number>,
 ): MatchingResult[] {
   return recipes.map((recipe) => {
-    // The Set removes duplicate ingredient IDs; the recipe's order is kept.
-    const missing = [...new Set(recipe.ingredientIds)].filter(
-      (ingredientId) => !pantry.has(ingredientId),
-    );
+    const missing = missingIngredientIds(recipe.ingredientIds, pantry);
     return {
       recipeId: recipe.recipeId,
       name: recipe.name,

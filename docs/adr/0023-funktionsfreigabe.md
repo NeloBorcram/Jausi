@@ -61,6 +61,8 @@ Registrierte Funktionen besitzen Mindeststufe, Umgebungsfreigabe und Darstellung
 
 `jausi.features.controls.enabled` bleibt standardmäßig aus. [Service](../../backend/src/main/java/at/jausi/feature/FeaturePreferencesService.java) und Tests verlangen exaktes STAGING, bestätigte Schutzgrenze, einzelne Freigaben und ausgeschalteten Kill-Switch. Persönliche Abwahl begrenzt die tatsächliche Vorschau-Auswertung; Normalansicht nutzt wirksame Rollen. Produktion benötigt separat `jausi.features.controls.production-approved=true`, exaktes PRODUCTION und explizit fehlenden Staging-Schutz. BASIC bleibt der Standard; gewöhnliche Konten sehen keine FULL-Vorschau. Diese Vorbereitung aktiviert keine Umgebung.
 
+Der vorbereitete Einrichtungsdialog nutzt den registrierten Schalter `preference-wizard` und die Kochvorlieben aus [ADR-0019](0019-freiwillige-profilvorlieben.md). Zusätzlich müssen Kochvorlieben, geschütztes Staging und die drei Freigaben aktiv sein. Ohne Laufzeitsteuerung kennt `jausi.profile.wizard.audience` `NONE` (Standard) und `ALL`. Die vorgeschlagene [Laufzeitsteuerung](0027-laufzeitfreigaben.md) ergänzt `NEW` mit serverseitiger Kontoerstellungszeit und ersetzt bei Aktivierung die Startauswahl. Der Hinweis `preferenceWizard` in `GET /api/auth/features` ist keine Schreibberechtigung. Überspringen gilt im aktuellen Tab bis zum Neuladen oder Sitzungswechsel; nichts wird im Browser gespeichert. Keine Produktivaktivierung.
+
 Rückweg: Controls deaktivieren und den geprüften vorherigen Code verwenden. Die ergänzende Präferenztabelle bleibt erhalten; keine destruktive Rückmigration. Persistenz und Kontolöschung benötigen weiterhin die PostgreSQL-Abnahme.
 
 ## Bestätigung

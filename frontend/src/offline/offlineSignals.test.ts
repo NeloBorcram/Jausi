@@ -230,7 +230,7 @@ describe("US-30 pending server logout: login and error handling", () => {
   );
 
   it.each([400, 403, 404, 500])(
-    "a pending DELETE failing with %i clears the marker and load continues with GET",
+    "a pending DELETE failing with %i retains the sign-out and never restores the old account",
     async (status) => {
       const session = await logoutOffline();
       requestMock.mockResolvedValueOnce(httpError(status));
@@ -241,8 +241,11 @@ describe("US-30 pending server logout: login and error handling", () => {
 
       await session.load();
 
-      expect(calls()).toEqual(["delete /session", "get /session"]);
-      expect(storage.data.has(PENDING_KEY)).toBe(false);
+      expect(calls()).toEqual(["delete /session"]);
+      expect(storage.data.has(PENDING_KEY)).toBe(true);
+      expect(session.state.value).toBe("signedOut");
+      expect(session.email.value).toBeNull();
+      expect(session.accountId.value).toBeNull();
     },
   );
 

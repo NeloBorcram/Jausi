@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from "vue";
+import { useExperiencePathHints } from "../../account/experiencePaths";
 import ActionBar from "../../components/ActionBar.vue";
 import AppIcon from "../../components/AppIcon.vue";
 import HeroCard from "../../components/HeroCard.vue";
@@ -25,6 +26,7 @@ import {
 } from "../../offline/offlineStatus";
 
 const { t, locale } = useI18n();
+const { visible: pathVisible } = useExperiencePathHints();
 const search = ref("");
 const notice = takeNotice();
 const {
@@ -36,6 +38,7 @@ const {
   noFullMatch,
   failure,
   offlineSince,
+  pantryIds,
   load,
 } = useArchiveMatching();
 useKeptFilter(fullyMatchingOnly);
@@ -57,6 +60,22 @@ watch(locale, () => void load());
 onUnmounted(onReconnect(load));
 // Without recipes (e.g. the archive could not be loaded) there is nothing to list or filter.
 const hasRecipes = computed(() => items.value.length !== 0);
+const starterCatalogVisible = computed(
+  () =>
+    !writesBlocked.value &&
+    !loading.value &&
+    (archiveEmpty.value || hasRecipes.value) &&
+    pathVisible("starter-catalog"),
+);
+const emptyArchiveText = computed(() =>
+  writesBlocked.value
+    ? undefined
+    : t(
+        pathVisible("starter-catalog")
+          ? "recipes.archive.emptyText"
+          : "recipes.archive.emptyTextWithoutCatalog",
+      ),
+);
 // Without the pantry the filter cannot work, so it is disabled.
 const pantryUnknown = computed(() => failure.value !== null);
 // A kept filter has no effect without the pantry, so "all" is shown as selected then.
@@ -160,7 +179,7 @@ function ingredientCountText(item: Item): string {
     class="archive-state"
     :figure="sandwichImage"
     :title="t('recipes.archive.empty')"
-    :text="writesBlocked ? undefined : t('recipes.archive.emptyText')"
+    :text="emptyArchiveText"
   >
     <template v-if="!writesBlocked" #actions>
       <RouterLink class="btn-primary" :to="{ name: 'recipe-create' }">{{
@@ -296,7 +315,10 @@ function ingredientCountText(item: Item): string {
     </ul>
   </template>
   <StarterCatalog
-    v-if="!writesBlocked && !loading && (archiveEmpty || hasRecipes)"
+    v-if="starterCatalogVisible"
+    :pantry-ids="pantryIds"
+    :variants-enabled="pathVisible('starter-variants')"
+    :pantry-matching-enabled="pathVisible('starter-pantry-matching')"
   />
 </template>
 

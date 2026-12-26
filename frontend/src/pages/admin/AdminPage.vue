@@ -17,6 +17,7 @@ import AppIcon from "../../components/AppIcon.vue";
 import AdminUserStatusPanel from "./AdminUserStatusPanel.vue";
 import AdminUserRolePanel from "./AdminUserRolePanel.vue";
 import AdminOperationsPanel from "./AdminOperationsPanel.vue";
+import AdminExperienceFlagsPanel from "./AdminExperienceFlagsPanel.vue";
 
 const { t, locale } = useI18n();
 const { allowed, permissions } = useAdminAccess();
@@ -139,6 +140,7 @@ function eventTime(value: string): string {
       </RouterLink>
     </header>
     <AdminOperationsPanel />
+    <AdminExperienceFlagsPanel />
     <section
       v-if="ownRoles.length"
       class="admin-access-summary"

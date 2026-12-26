@@ -132,7 +132,7 @@ test("removing by keyboard keeps the focus: next row, else the previous, across 
   await expect(page.getByRole("combobox", { name: "Zutat" })).toBeFocused();
 });
 
-test("the empty CTA starts typing and typed plus adds the text; 'hinzugefügt' shows below the search field, which keeps its height", async ({
+test("typing directly and typed plus adds the text; 'hinzugefügt' shows below the search field, which keeps its height", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 740 });
@@ -140,7 +140,7 @@ test("the empty CTA starts typing and typed plus adds the text; 'hinzugefügt' s
   const bar = page.locator(".action-bar");
   const input = page.getByRole("combobox", { name: "Zutat" });
   const plus = page.getByRole("button", { name: "Zutat hinzufügen" });
-  await page.getByRole("button", { name: "Los geht’s" }).click();
+  await input.click();
   await expect(input).toBeFocused();
   const before = (await bar.boundingBox())!;
 
@@ -529,10 +529,35 @@ test("empty states lead on: first ingredient, what is missing, first recipe", as
   page,
 }) => {
   await register(page, uniqueEmail());
-  await page.getByRole("button", { name: "Los geht’s" }).click();
-  await expect(page.getByRole("combobox", { name: "Zutat" })).toBeFocused();
+  const firstAction = page.getByRole("button", {
+    name: "Mehrere Zutaten auswählen",
+  });
+  let writes = 0;
+  await page.route("**/api/pantry/*", (route) => {
+    if (route.request().method() === "PUT") writes++;
+    return route.continue();
+  });
+  await firstAction.click();
+  const picker = page.getByRole("dialog", { name: "Zutaten auswählen" });
+  await expect(picker.getByRole("heading")).toBeFocused();
+  await picker.getByRole("checkbox", { name: "Reis", exact: true }).check();
+  await page.keyboard.press("Escape");
+  await expect(picker).toBeHidden();
+  await expect(firstAction).toBeFocused();
+  expect(writes).toBe(0);
 
-  await addIngredient(page, "Reis");
+  await firstAction.click();
+  await picker.getByRole("checkbox", { name: "Reis", exact: true }).check();
+  await picker.getByRole("button", { name: "Auswahl hinzufügen" }).click();
+  await expect(picker).toBeHidden();
+  await expect(rows(page)).toHaveText([/Reis/]);
+  expect(writes).toBe(1);
+  await page.getByRole("link", { name: "Was kann ich kochen?" }).click();
+  await expect(page).toHaveURL(/\/recipes$/);
+  await expect(
+    page.getByText("Beispielrezepte entdecken", { exact: true }),
+  ).toBeVisible();
+  await page.goto("/pantry");
   await useUp(page, ["Reis"]);
   await filterPill(page, "Da 0").click();
   await page.getByRole("button", { name: "Was fehlt?" }).click();

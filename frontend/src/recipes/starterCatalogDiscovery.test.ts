@@ -49,6 +49,23 @@ describe("starter recipe discovery", () => {
         "tofu-rice-bowl",
         "tomato-bean-pot",
         "banana-oat-pancakes",
+        "spinach-tofu-scramble",
+        "chickpea-lemon-couscous",
+        "potato-white-bean-dip",
+        "lentil-bolognese",
+        "chili-sin-carne",
+        "mushroom-plant-pasta",
+        "chickpea-pepper-rice",
+        "peanut-rice-noodles",
+        "potato-leek-soup",
+        "pumpkin-chickpea-bake",
+        "red-lentil-spinach-curry",
+        "sweet-potato-beans",
+        "white-bean-tomato-toast",
+        "coconut-broccoli-rice",
+        "apple-carrot-slaw",
+        "quinoa-avocado-bean-bowl",
+        "carrot-ginger-soup",
       ]);
       expect(vegan.every((recipe) => recipe.diet === "vegan")).toBe(true);
       expect(vegetarian.every((recipe) => recipe.diet !== null)).toBe(true);

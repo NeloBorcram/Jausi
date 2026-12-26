@@ -1,14 +1,25 @@
 <script setup lang="ts">
-import { computed, ref, useId } from "vue";
+import { computed, nextTick, ref, useId, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import {
-  selectStarterRecipes,
+  selectMatchedStarterRecipes,
   starterCatalogMessages,
 } from "../../recipes/starterCatalog";
 
 import type { guidedRecipeControls } from "../../recipes/starterGuide";
 import StarterGuide from "./StarterGuide.vue";
+import StarterVariantComparison from "./StarterVariantComparison.vue";
 
+// Undefined preserves the starter view on the empty pantry page. Null means the
+// archive does not know the current live pantry and must not claim any match.
+const props = withDefaults(
+  defineProps<{
+    pantryIds?: ReadonlySet<number> | null;
+    variantsEnabled?: boolean;
+    pantryMatchingEnabled?: boolean;
+  }>(),
+  { pantryIds: undefined, variantsEnabled: true, pantryMatchingEnabled: true },
+);
 const { locale } = useI18n();
 const messages = computed(() => starterCatalogMessages(locale.value));
 const query = ref("");
@@ -16,13 +27,37 @@ const searchInput = ref<HTMLInputElement | null>(null);
 const filter = ref("all");
 const sort = ref("curated");
 const controlsId = useId();
+const catalog = ref<HTMLDetailsElement | null>(null);
 const recipes = computed(() =>
-  selectStarterRecipes(locale.value, {
-    query: query.value,
-    filter: filter.value,
-    sort: sort.value,
-  }),
+  selectMatchedStarterRecipes(
+    locale.value,
+    {
+      query: query.value,
+      filter: filter.value,
+      sort: sort.value,
+    },
+    props.pantryMatchingEnabled && sort.value === "pantry"
+      ? (props.pantryIds ?? null)
+      : null,
+  ),
 );
+const PAGE_SIZE = 12;
+const shownCount = ref(PAGE_SIZE);
+const cards = ref<HTMLElement | null>(null);
+const displayedRecipes = computed(() =>
+  recipes.value.slice(0, shownCount.value),
+);
+watch(
+  [() => props.pantryIds, () => props.pantryMatchingEnabled],
+  ([ids, enabled]) => {
+    if ((ids == null || !enabled) && sort.value === "pantry")
+      sort.value = "curated";
+  },
+  { flush: "sync" },
+);
+watch(recipes, () => {
+  shownCount.value = PAGE_SIZE;
+});
 const filtered = computed(
   () =>
     query.value !== "" || filter.value !== "all" || sort.value !== "curated",
@@ -31,6 +66,24 @@ function applyGuide(controls: ReturnType<typeof guidedRecipeControls>): void {
   query.value = controls.query;
   filter.value = controls.filter;
   sort.value = controls.sort;
+}
+async function showPantryMatches(): Promise<void> {
+  if (!props.pantryMatchingEnabled || props.pantryIds == null) return;
+  sort.value = "pantry";
+  if (catalog.value) catalog.value.open = true;
+  await nextTick();
+  (
+    cards.value?.querySelector<HTMLAnchorElement>(".starter-catalog__link") ??
+    searchInput.value
+  )?.focus();
+}
+async function showMore(): Promise<void> {
+  const firstNew = shownCount.value;
+  shownCount.value += PAGE_SIZE;
+  await nextTick();
+  cards.value
+    ?.querySelectorAll<HTMLAnchorElement>(".starter-catalog__link")
+    [firstNew]?.focus();
 }
 function reset(): void {
   query.value = "";
@@ -41,7 +94,26 @@ function reset(): void {
 </script>
 
 <template>
-  <details class="starter-catalog surface">
+  <div
+    v-if="pantryMatchingEnabled && pantryIds !== undefined"
+    class="starter-catalog__match-trigger"
+  >
+    <button
+      v-if="pantryIds !== null"
+      type="button"
+      class="btn-secondary"
+      :aria-controls="`${controlsId}-panel`"
+      @click="showPantryMatches"
+    >
+      {{ messages.pantryMatch }}
+    </button>
+    <p v-else role="status">{{ messages.pantryUnknown }}</p>
+  </div>
+  <details
+    :id="`${controlsId}-panel`"
+    ref="catalog"
+    class="starter-catalog surface"
+  >
     <summary>{{ messages.heading }}</summary>
     <p>{{ messages.intro }}</p>
     <StarterGuide @apply="applyGuide" />
@@ -72,6 +144,13 @@ function reset(): void {
           <option value="curated">{{ messages.curated }}</option>
           <option value="time">{{ messages.time }}</option>
           <option value="ingredients">{{ messages.ingredients }}</option>
+          <option
+            v-if="pantryMatchingEnabled && pantryIds !== undefined"
+            value="pantry"
+            :disabled="pantryIds === null"
+          >
+            {{ messages.pantrySort }}
+          </option>
         </select>
       </label>
     </div>
@@ -92,9 +171,15 @@ function reset(): void {
         {{ messages.reset }}
       </button>
     </div>
-    <div class="starter-catalog__grid">
+    <p
+      v-if="pantryMatchingEnabled && sort === 'pantry' && pantryIds != null"
+      class="starter-catalog__ingredients"
+    >
+      {{ messages.pantryHint }}
+    </p>
+    <div ref="cards" class="starter-catalog__grid">
       <article
-        v-for="recipe in recipes"
+        v-for="recipe in displayedRecipes"
         :key="recipe.id"
         class="starter-catalog__card"
       >
@@ -118,8 +203,50 @@ function reset(): void {
             recipe.ingredients.map((ingredient) => ingredient.name).join(", ")
           }}
         </p>
+        <div
+          v-if="recipe.missingCount !== null"
+          class="starter-catalog__matching"
+        >
+          <strong>{{
+            recipe.missingCount === 0
+              ? messages.pantryAll
+              : `${messages.pantryMissing}: ${recipe.missingCount}`
+          }}</strong>
+          <p
+            v-if="recipe.missingIngredients.length"
+            class="starter-catalog__ingredients"
+          >
+            {{ recipe.missingIngredients.map(({ name }) => name).join(", ") }}
+          </p>
+        </div>
+        <div
+          v-if="variantsEnabled && recipe.variants.length"
+          class="starter-catalog__variants"
+        >
+          <span>{{ messages.variantLabel }}</span>
+          <div v-for="variant in recipe.variants" :key="variant.id">
+            <RouterLink
+              :to="{ name: 'recipe-create', query: { starter: variant.id } }"
+            >
+              {{ `${messages[variant.diet]}: ${variant.name}` }}
+            </RouterLink>
+            <StarterVariantComparison
+              :source-id="recipe.id"
+              :variant-id="variant.id"
+              :pantry-ids="pantryMatchingEnabled ? pantryIds : undefined"
+            />
+          </div>
+        </div>
       </article>
     </div>
+    <button
+      v-if="shownCount < recipes.length"
+      type="button"
+      class="btn-secondary starter-catalog__more"
+      @click="showMore"
+    >
+      {{ messages.showMore }}
+    </button>
     <p class="starter-catalog__ingredients">{{ messages.dietHint }}</p>
     <p class="starter-catalog__ingredients">{{ messages.ingredientHint }}</p>
   </details>
@@ -220,5 +347,34 @@ function reset(): void {
 }
 .starter-catalog__ingredients {
   font-size: 0.9375rem;
+}
+.starter-catalog__variants {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: 0.9375rem;
+  border-top: 1px solid currentColor;
+  margin-top: var(--space-2);
+  padding-top: var(--space-2);
+}
+.starter-catalog__variants a {
+  align-content: center;
+  min-height: 44px;
+  font-weight: 600;
+}
+.starter-catalog__match-trigger {
+  margin-top: var(--space-3);
+}
+.starter-catalog__match-trigger button {
+  min-height: 44px;
+  max-width: 100%;
+}
+.starter-catalog__matching {
+  border-top: 1px solid currentColor;
+  margin-top: var(--space-2);
+  padding-top: var(--space-2);
+}
+.starter-catalog__more {
+  margin-top: var(--space-3);
 }
 </style>

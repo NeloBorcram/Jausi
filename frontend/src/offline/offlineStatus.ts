@@ -1,4 +1,5 @@
 import { computed, onUnmounted, ref, watch, watchEffect, type Ref } from "vue";
+import { finishPendingLogout, hasPendingLogout } from "../account/useSession";
 import {
   connectionChanged,
   isOffline,
@@ -82,6 +83,11 @@ const reloads = new Set<() => void | Promise<void>>();
  * is reachable again (isOffline is set by every request).
  */
 async function reconnect(): Promise<void> {
+  // A deferred logout must reach the server before fetching account data again.
+  if (hasPendingLogout()) {
+    await finishPendingLogout();
+    return;
+  }
   if (reloads.size === 0) {
     await request("get", "/session");
     return;
@@ -174,6 +180,10 @@ export function recheckWhileBlocked(
     probing = true;
     try {
       heldOffline.value = isOffline.value;
+      if (hasPendingLogout()) {
+        await finishPendingLogout();
+        return;
+      }
       const result = await request("get", "/session");
       // The pages reload only when the server answered, not a proxy in its place.
       const reached = !isUnreachable(result);

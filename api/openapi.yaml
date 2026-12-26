@@ -236,6 +236,71 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
+  /admin/experience-flags:
+    get:
+      tags: [Account]
+      summary: Read approved environment-scoped experience controls
+      description: Requires current effective ADMIN or OWNER. Only approved protected staging paths appear.
+      responses:
+        '200':
+          description: Current registered flags and revisions; no-store.
+          headers:
+            Cache-Control:
+              schema: { type: string, enum: [no-store] }
+          content:
+            application/json:
+              schema:
+                type: array
+                maxItems: 5
+                items: { $ref: '#/components/schemas/ExperienceFlag' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403':
+          description: Insufficient role or disabled console.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /admin/experience-flags/{key}:
+    patch:
+      tags: [Account]
+      summary: Set the audience of an approved experience path
+      description: Changes display only, not permissions or deployment. Current revision is required.
+      parameters:
+        - name: key
+          in: path
+          required: true
+          schema: { type: string, enum: [preference-wizard, starter-catalog, starter-variants, starter-pantry-matching, pantry-quick-start] }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [audience, revision]
+              properties:
+                audience: { type: string, enum: [NONE, NEW, ALL] }
+                revision: { type: integer, minimum: 0, maximum: 9007199254740991 }
+      responses:
+        '200':
+          description: Saved flag, with new revision.
+          headers:
+            Cache-Control:
+              schema: { type: string, enum: [no-store] }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExperienceFlag' }
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403':
+          description: Insufficient role or missing approval.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '409':
+          description: Revision conflict; reload before editing.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
   /admin/audit:
     get:
       tags: [Account]
@@ -307,6 +372,9 @@ paths:
                   adminOperations:
                     type: boolean
                     description: Whether the separately enabled operation diagnostic is available to the effective OWNER.
+                  adminExperienceFlags:
+                    type: boolean
+                    description: Whether any separately approved experience controls are available to ADMIN or OWNER. Missing means false.
                   adminActions:
                     type: boolean
                     description: Whether separately approved deployment status controls are available. Missing means false.
@@ -332,6 +400,19 @@ paths:
                 additionalProperties: false
                 properties:
                   developerPreview: { type: boolean }
+                  preferenceWizard:
+                    type: boolean
+                    description: Optional preference setup invitation for this current session. Missing means false; does not authorize preference writes.
+                  experienceFlags:
+                    type: object
+                    additionalProperties: false
+                    required: [starter-catalog, starter-variants, starter-pantry-matching, pantry-quick-start]
+                    description: Optional display hints for this session. Missing means runtime controls are disabled and existing paths retain their defaults. When configured, unapproved or unavailable paths are false. No operation is authorized by these hints.
+                    properties:
+                      starter-catalog: { type: boolean }
+                      starter-variants: { type: boolean }
+                      starter-pantry-matching: { type: boolean }
+                      pantry-quick-start: { type: boolean }
         '401': { $ref: '#/components/responses/Unauthenticated' }
   /auth/backchannel-logout:
     post:
@@ -1119,6 +1200,15 @@ components:
       schema: { type: integer }
 
   schemas:
+    ExperienceFlag:
+      type: object
+      additionalProperties: false
+      required: [key, audience, revision, enabledAt]
+      properties:
+        key: { type: string, enum: [preference-wizard, starter-catalog, starter-variants, starter-pantry-matching, pantry-quick-start] }
+        audience: { type: string, enum: [NONE, NEW, ALL] }
+        revision: { type: integer, minimum: 0, maximum: 9007199254740991 }
+        enabledAt: { type: [string, 'null'], format: date-time }
     FeaturePreferenceSnapshot:
       type: object
       required: [tier, features]

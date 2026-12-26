@@ -129,3 +129,45 @@ test("optional recipe guide is cancelable and only changes browse controls on ap
   await page.getByText("Beispielrezepte entdecken", { exact: true }).click();
   await expect(page.getByLabel("Filtern")).toHaveValue("all");
 });
+
+test("a larger catalogue reveals bounded batches and a chosen plant-based variant is a separate editable recipe", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await register(page, uniqueEmail());
+  await page.goto("/recipes");
+  const summary = page.getByText("Beispielrezepte entdecken", { exact: true });
+  const cards = page.locator(".starter-catalog__card");
+  await expect(cards.first()).not.toBeVisible();
+  await summary.click();
+  await expect(cards).toHaveCount(12);
+  await page.getByRole("button", { name: "Mehr Rezepte anzeigen" }).click();
+  await expect(cards).toHaveCount(24);
+  await expect(cards.nth(12).locator(".starter-catalog__link")).toBeFocused();
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(320);
+
+  let creates = 0;
+  await page.route("**/api/recipes", (route) => {
+    if (route.request().method() === "POST") creates++;
+    return route.continue();
+  });
+  const original = cards.filter({
+    has: page.getByRole("link", { name: "Spinat-Omelett", exact: true }),
+  });
+  await original
+    .getByRole("link", { name: "Vegan: Spinat-Tofu-Pfanne", exact: true })
+    .click();
+  await expect(page.getByLabel("Name", { exact: true })).toHaveValue(
+    "Spinat-Tofu-Pfanne",
+  );
+  await expect(page.getByText("Tofu", { exact: true })).toBeVisible();
+  await expect(page.getByText("Ei", { exact: true })).toHaveCount(0);
+  expect(creates).toBe(0);
+  await page.getByRole("button", { name: "Speichern" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Spinat-Tofu-Pfanne", level: 1 }),
+  ).toBeVisible();
+  expect(creates).toBe(1);
+});

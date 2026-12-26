@@ -23,6 +23,7 @@ import {
   useOfflineCopy,
   writesBlocked,
 } from "../../offline/offlineStatus";
+import { visibleRecipeIngredients } from "../../recipes/recipeIngredientView";
 import { splitSteps } from "../../recipes/steps";
 import { useLeaveGuard } from "../../recipes/useLeaveGuard";
 import { useRecipeDetail } from "../../recipes/useRecipeDetail";
@@ -73,8 +74,46 @@ onUnmounted(onReconnect(loadAll));
 
 // The status shows only when the matching delivered a count.
 const missingCount = computed(() => matching.matched.value?.missingCount ?? 0);
-const hasStatus = computed(() => matching.matched.value?.missingCount != null);
+const hasStatus = computed(() => {
+  const result = matching.matched.value;
+  if (matching.failure.value || result?.missingCount == null || !recipe.value)
+    return false;
+  // The ingredient list may have just been edited. Wait for its own matching result.
+  const ids = new Set(
+    result.recipe.ingredients.map(({ ingredientId }) => ingredientId),
+  );
+  return (
+    result.recipe.id === recipe.value.id &&
+    ids.size === recipe.value.ingredients.length &&
+    recipe.value.ingredients.every(({ ingredientId }) => ids.has(ingredientId))
+  );
+});
 const allPresent = computed(() => matching.allPresent.value);
+const missingIds = computed(() =>
+  hasStatus.value
+    ? new Set(
+        matching.matched.value?.missingIngredients.map(
+          ({ ingredientId }) => ingredientId,
+        ),
+      )
+    : null,
+);
+const missingOnly = ref(false);
+const canFilterMissing = computed(() => hasStatus.value && !allPresent.value);
+watch(
+  canFilterMissing,
+  (available) => {
+    if (!available) missingOnly.value = false;
+  },
+  { flush: "sync" },
+);
+const visibleIngredients = computed(() =>
+  visibleRecipeIngredients(
+    recipe.value?.ingredients ?? [],
+    missingIds.value,
+    missingOnly.value,
+  ),
+);
 const steps = computed(() => splitSteps(recipe.value?.instructions ?? ""));
 
 // Every area edits in place (#241); each one saves on its own and keeps the others as they are.
@@ -89,6 +128,12 @@ const unsaved = reactive<Record<Section, boolean>>({
   ingredients: false,
   preparation: false,
 });
+watch(
+  () => editing.ingredients,
+  (editingIngredients) => {
+    if (editingIngredients) missingOnly.value = false;
+  },
+);
 const anyUnsaved = computed(() => Object.values(unsaved).some(Boolean));
 const sections = useSectionSave(id, recipe, anyUnsaved);
 const leave = useLeaveGuard(anyUnsaved);
@@ -123,11 +168,7 @@ function markClass(ingredientId: number): string[] {
 }
 
 function isMissing(ingredientId: number): boolean {
-  return (
-    matching.matched.value?.missingIngredients.some(
-      (item) => item.ingredientId === ingredientId,
-    ) ?? false
-  );
+  return missingIds.value?.has(ingredientId) ?? false;
 }
 
 // The delete question takes the focus, on the harmless answer (#100).
@@ -219,15 +260,31 @@ async function remove(): Promise<void> {
           @close="close('ingredients')"
           @dirty="unsaved.ingredients = $event"
         />
-        <div
-          v-if="!editing.ingredients && hasStatus && !allPresent"
-          class="missing-pill"
-        >
-          {{ t("matching.missingSummary", { count: missingCount }) }}
-        </div>
+        <template v-if="!editing.ingredients && hasStatus">
+          <div v-if="canFilterMissing" class="missing-overview">
+            <span class="missing-pill">
+              {{ t("matching.missingSummary", { count: missingCount }) }}
+            </span>
+            <button
+              type="button"
+              class="btn-secondary missing-filter"
+              :aria-pressed="missingOnly"
+              @click="missingOnly = !missingOnly"
+            >
+              {{ t("recipes.detail.missingOnly") }}
+            </button>
+          </div>
+          <p class="match-hint">
+            {{
+              allPresent
+                ? t("matching.allPresent")
+                : t("recipes.detail.presenceHint")
+            }}
+          </p>
+        </template>
         <ul v-if="!editing.ingredients" class="ingredients">
           <li
-            v-for="line in recipe.ingredients"
+            v-for="line in visibleIngredients"
             :key="line.ingredientId"
             :class="{
               'row-missing': hasStatus && isMissing(line.ingredientId),
@@ -426,6 +483,24 @@ async function remove(): Promise<void> {
 .ghost-edit:focus-visible {
   outline: 3px solid var(--violet);
   outline-offset: 2px;
+}
+.missing-overview {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.missing-filter {
+  min-height: 44px;
+  margin: 0;
+}
+.missing-filter[aria-pressed="true"] {
+  background: var(--violet);
+  color: #fff;
+}
+.match-hint {
+  margin-block: var(--space-2);
+  font-size: 0.9375rem;
 }
 .missing-pill {
   display: inline-block;

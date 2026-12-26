@@ -18,6 +18,7 @@ import ArchivePage from "./recipes/ArchivePage.vue";
 /** The loaded state the page gets instead of a new, empty one. */
 const loaded = vi.hoisted(() => ({
   pantry: undefined as unknown,
+  paths: {} as Record<string, boolean>,
   archive: undefined as unknown,
   /** Runs when the action bar of the archive is set up; reports a typed text. */
   onBar: undefined as ((type: (text: string) => void) => void) | undefined,
@@ -26,6 +27,11 @@ const loaded = vi.hoisted(() => ({
 vi.mock("../api/client", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../api/client")>()),
   request: vi.fn(),
+}));
+vi.mock("../account/experiencePaths", () => ({
+  useExperiencePathHints: () => ({
+    visible: (key: string) => loaded.paths[key] !== false,
+  }),
 }));
 vi.mock("../pantry/usePantry", async (importOriginal) => {
   const original = await importOriginal<typeof import("../pantry/usePantry")>();
@@ -78,6 +84,7 @@ async function render(page: Component): Promise<string> {
     history: createMemoryHistory(),
     routes: [
       { path: "/", component: stub },
+      { path: "/recipes", name: "archive", component: stub },
       { path: "/recipes/new", name: "recipe-create", component: stub },
       { path: "/recipes/:id", name: "recipe", component: stub },
     ],
@@ -103,6 +110,7 @@ beforeEach(() => {
   useSession().state.value = "signedIn";
 });
 afterEach(() => {
+  loaded.paths = {};
   loaded.pantry = undefined;
   loaded.archive = undefined;
   loaded.onBar = undefined;
@@ -148,10 +156,23 @@ describe("pantry page", () => {
   it("US-02 AK 2: an empty pantry shows the hint and a way to add", async () => {
     const html = await pantryPage(ok([]));
     expect(text(html)).toContain("Noch keine Zutaten im Vorrat");
-    expect(elements(html, "button").map(text)).toContain("Los geht’s");
+    expect(elements(html, "button").map(text)).toContain(
+      "Mehrere Zutaten auswählen",
+    );
     expect(html).toContain('aria-label="Zutaten schnell auswählen"');
     expect(html).not.toContain("<dialog");
     expect(html).not.toContain("<li");
+  });
+
+  it("hides managed empty-pantry shortcuts without removing manual ingredient entry", async () => {
+    loaded.paths = { "pantry-quick-start": false, "starter-catalog": false };
+    const html = await pantryPage(ok([]));
+    expect(text(html)).toContain("Noch keine Zutaten im Vorrat");
+    expect(elements(html, "button").map(text)).not.toContain(
+      "Mehrere Zutaten auswählen",
+    );
+    expect(html).toContain('aria-label="Zutaten schnell auswählen"');
+    expect(html).not.toContain('class="starter-catalog surface"');
   });
 
   it("US-30 AK 2: without a connection the items are only readable, with the reason", async () => {
@@ -228,6 +249,14 @@ describe("archive page", () => {
     expect(html).toMatch(
       /<a href="\/recipes\/new"[^>]*>Erstes Rezept schreiben<\/a>/,
     );
+  });
+
+  it("hides a managed starter catalogue while retaining the personal recipe entry", async () => {
+    loaded.paths = { "starter-catalog": false };
+    const html = await archivePage({ "/recipes": ok([]), "/pantry": ok([]) });
+    expect(text(html)).toContain("Schreibe dein erstes eigenes Rezept.");
+    expect(html).toContain('href="/recipes/new"');
+    expect(html).not.toContain('class="starter-catalog surface"');
   });
 
   it("US-08 AK 3: the filter without a full match shows the hint", async () => {
