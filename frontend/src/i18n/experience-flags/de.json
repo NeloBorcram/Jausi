@@ -1,0 +1,17 @@
+{
+  "title": "Nutzererlebnis",
+  "description": "Steuert freigegebene optionale Wege in dieser Staging-Umgebung. Berechtigungen bleiben unverändert.",
+  "preferenceWizard": "Assistent für Kochvorlieben",
+  "audience": "Zielgruppe",
+  "NONE": "Niemand",
+  "NEW": "Neue Konten ab Aktivierung",
+  "ALL": "Alle Nutzer",
+  "save": "Übernehmen",
+  "refresh": "Aktualisieren",
+  "saved": "Gespeichert",
+  "loading": "Wird geladen …",
+  "saving": "Wird gespeichert …",
+  "error": "Änderung nicht bestätigt. Bitte aktualisieren.",
+  "configured": "Aktuell: {audience}",
+  "newSince": "Neue Konten ab {date}"
+}

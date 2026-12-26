@@ -1,5 +1,6 @@
 package at.jausi.account;
 
+import at.jausi.feature.ExperienceFlagBoundary;
 import java.util.List;
 import java.util.Set;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,6 +20,7 @@ class RolePermissionsController {
     private final boolean adminActionsEnabled;
     private final boolean adminRolesEnabled;
     private final boolean adminOperationsEnabled;
+    private final ExperienceFlagBoundary experienceFlags;
 
     @Autowired
     RolePermissionsController(
@@ -27,7 +29,8 @@ class RolePermissionsController {
             @Value("${jausi.admin.users.enabled:false}") boolean adminUsersEnabled,
             @Value("${jausi.admin.audit.enabled:false}") boolean adminAuditEnabled,
             StagingAdminActionsConfiguration.Runtime actions,
-            @Value("${jausi.admin.operations.enabled:false}") boolean operations) {
+            @Value("${jausi.admin.operations.enabled:false}") boolean operations,
+            ExperienceFlagBoundary experienceFlags) {
         this.current = current;
         this.adminConsoleEnabled = adminConsoleEnabled;
         this.adminUsersEnabled = adminUsersEnabled;
@@ -35,6 +38,7 @@ class RolePermissionsController {
         this.adminActionsEnabled = actions.enabled();
         this.adminRolesEnabled = actions.rolesEnabled();
         this.adminOperationsEnabled = operations;
+        this.experienceFlags = experienceFlags;
     }
 
     RolePermissionsController(
@@ -43,7 +47,7 @@ class RolePermissionsController {
             boolean users,
             boolean audit,
             StagingAdminActionsConfiguration.Runtime actions) {
-        this(current, console, users, audit, actions, false);
+        this(current, console, users, audit, actions, false, null);
     }
 
     RolePermissionsController(CurrentRoles current, boolean console, boolean users, boolean audit) {
@@ -71,7 +75,12 @@ class RolePermissionsController {
                 adminUsers,
                 adminUsers && adminActionsEnabled,
                 adminUsers && adminRolesEnabled && effectiveRoles.contains(AppRole.OWNER),
-                adminUsers && adminOperationsEnabled && effectiveRoles.contains(AppRole.OWNER));
+                adminUsers && adminOperationsEnabled && effectiveRoles.contains(AppRole.OWNER),
+                adminConsole
+                        && (effectiveRoles.contains(AppRole.OWNER)
+                                || effectiveRoles.contains(AppRole.ADMIN))
+                        && experienceFlags != null
+                        && experienceFlags.anyEnabled());
     }
 
     record Permissions(
@@ -80,5 +89,6 @@ class RolePermissionsController {
             boolean adminUsers,
             boolean adminActions,
             boolean adminRoles,
-            boolean adminOperations) {}
+            boolean adminOperations,
+            boolean adminExperienceFlags) {}
 }

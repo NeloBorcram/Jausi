@@ -1,0 +1,17 @@
+{
+  "title": "User experience",
+  "description": "Controls approved optional paths in this staging environment. Permissions remain unchanged.",
+  "preferenceWizard": "Cooking preference wizard",
+  "audience": "Audience",
+  "NONE": "Nobody",
+  "NEW": "New accounts since activation",
+  "ALL": "All users",
+  "save": "Apply",
+  "refresh": "Refresh",
+  "saved": "Saved",
+  "loading": "Loading …",
+  "saving": "Saving …",
+  "error": "Change not confirmed. Please refresh.",
+  "configured": "Current: {audience}",
+  "newSince": "New accounts from {date}"
+}

@@ -33,5 +33,6 @@ Ein ADR hält eine folgenreiche Entscheidung, ihre Alternativen und ihre Begrün
 | [0024](0024-mobile-betrieb.md) | Mobiler Betrieb über GitHub Actions | Vorgeschlagen |
 | [0025](0025-owner-releasebereitschaft.md) | Releasebereitschaft mit einzelner Owner-Freigabe | Vorgeschlagen |
 | [0026](0026-owner-entwicklung.md) | Befristete Ausnahme für ein Owner-Konto | Vorgeschlagen |
+| [0027](0027-laufzeitfreigaben.md) | Laufzeitfreigaben für Nutzererlebnis | Vorgeschlagen |
 
 Die Entscheidungen dazu stehen in [teamfragen.md](../team/teamfragen.md#entschieden) (T1 bis T9).
