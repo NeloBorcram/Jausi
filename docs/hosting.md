@@ -2,6 +2,8 @@
 
 **Kurzfassung:** Jausi läuft unter [app.jausi.at](https://app.jausi.at) auf einem netcup-VPS ([ADR-0008](adr/0008-netcup-hosting.md), [Betrieb](team/netcup-vps.md)). Die Azure-Quote blockierte das Deployment ([#27](https://github.com/NeloBorcram/Jausi/issues/27)). [Staging und Release-Betrieb](team/staging-release.md) nutzen denselben VPS; Teamfreigabe siehe [T18 und T20](team/teamfragen.md#offen).
 
+Privat: [Standalone-Docker](team/selbsthosting.md).
+
 ## Anforderungen
 
 Zu hosten: ein Programm, eine PostgreSQL-Datenbank, die Domain `jausi.at`. Gefordert: geringe Kosten ohne Kreditkarte, wenig Betrieb, Standort in der EU (NFR-06), kein Einschlafen (NFR-02), Staging vor Produktion mit Freigabe durch eine Person ([ADR-0004](adr/0004-ausfuehrbare-basis.md)).
@@ -23,8 +25,6 @@ Zu hosten: ein Programm, eine PostgreSQL-Datenbank, die Domain `jausi.at`. Gefor
 Stand 13.11.2026; vor einer Bestellung prüfen. Azure ohne USt. (West Europe, Preis-API), Netcup und Webhosting inkl. USt. Gratis von Render, Koyeb, Oracle, Cloud Run scheiden aus: Datenbanken laufen ab, sind nur stundenweise aktiv oder für Europa ungeklärt.
 
 ## Ursprüngliche Wahl: Azure App Service mit Studierenden-Guthaben
-
-Nicht in Betrieb.
 
 Azure for Students gibt 100 USD pro Jahr ohne Kreditkarte; Microsoft wartet die Server.
 

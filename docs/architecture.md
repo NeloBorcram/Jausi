@@ -6,13 +6,11 @@
 
 ## Leitlinie: bewusst einfach
 
-Die einfachste Architektur, die die Anforderungen erfüllt:
-
 - **Ein Programm** (modularer Monolith) mit Modulen für Konto, Zutatenkatalog, Vorrat und Rezepte.
-- **Eine Datenbank**, ein Repository, ein Deployment.
+- **Eine App-Datenbank**, ein Repository, ein App-Deployment. Identity separat ([ADR-0009](adr/0009-keycloak-identitaet.md)).
 - **Anmeldung über die Bausteine des Frameworks**, nicht selbst gebaut.
 - **Matching als reine Logik** in der Web-App, ohne Oberfläche, Netz oder Speicher: testbar und offline (NFR-05).
-- **Die Entwicklung wartet nicht auf die Infrastruktur:** zuerst lokal, Hosting parallel.
+- **Entwicklung zuerst lokal**, Hosting parallel.
 - **Keine zusätzlichen Dienste** (Queues, Caches, Microservices) ohne Anforderung.
 
 ## Komponenten und Verantwortlichkeiten

@@ -4,7 +4,7 @@
 
 ## Einrichtung für das Team
 
-Git, Java 21, Node-Version-Manager, Docker installieren. npm kommt mit Node, Maven über den Wrapper. [Privates Docker-Hosting](team/selbsthosting.md).
+Git, Java 21, Node-Version-Manager, Docker installieren. npm und Maven über Node bzw. Wrapper. [Privates Docker-Hosting](team/selbsthosting.md).
 
 ### Schnelle lokale Entwicklung
 
@@ -55,7 +55,7 @@ Direkter Backend-Start: `cd backend`, `./mvnw.cmd spring-boot:run` (Windows) ode
 | Falsche Node-Version | `nvm list`, `nvm use`, unter Windows `where.exe node`/`where.exe npm`; Terminal neu öffnen |
 | Java-Fehler | `JAVA_HOME` auf ein JDK setzen |
 | Windows: Start bricht mit „Unable to establish loopback connection“ ab | Ordner `C:\tmp\jdk-uds` anlegen und `$env:JAVA_TOOL_OPTIONS = '-Djdk.net.unixdomain.tmpdir=C:\tmp\jdk-uds'` setzen |
-| Datenbank lehnt das Passwort ab | Das Volume behält das erste Passwort; `docker compose --profile database down -v`, dann neu starten |
+| Datenbank lehnt das Passwort ab | Das Volume behält das erste Passwort; bestehendes Passwort verwenden. `down -v` nur für entbehrliche Testdaten |
 | Port 8080 belegt | alten Server beenden oder `--server.port=8081` an den JAR-Start hängen |
 | Port 5432 belegt (`up` scheitert) | anderen PostgreSQL beenden |
 
@@ -70,7 +70,8 @@ Direkter Backend-Start: `cd backend`, `./mvnw.cmd spring-boot:run` (Windows) ode
 | `frontend/` | Vue 3.5.48, TypeScript 5.9.3, Vite, vue-router, vue-i18n; Typen aus dem API-Vertrag mit openapi-typescript, lokaler Vertragsmock (yaml). |
 | `backend/` | Java-21-Ziel, Spring Boot 4.2.1, Starter: MVC, Security (Sitzung, CSRF), Actuator (nur Health), Validation; Data JPA, Flyway, Session JDBC mit PostgreSQL; Testcontainers. |
 | Prüfwerkzeuge | Prettier, ESLint, Spotless, Vitest, JUnit mit JaCoCo, Playwright mit axe-core ([testing.md](testing.md)). |
-| `compose.yml` | Entwicklungsdatenbank (`postgres`) und Start mit Docker (`db`, `app`). |
+| `compose.yml` | Entwicklungsdatenbank (`postgres`) und Start mit Docker (`db`, `app`); optional Demo. |
+| `compose.selfhost.yml` | [Private Installation](team/selbsthosting.md), ohne Identity. |
 
 ## Datenbank
 
@@ -89,7 +90,7 @@ Umgesetzt, aber nicht im [MVP](mvp.md):
 - Rückgängig nach dem Entfernen aus dem Vorrat.
 - Suche im Archiv (US-07), Abfrage bei ungespeicherten Änderungen (US-32).
 
-Der Avatar (`PUT /api/account/avatar`) steht in [mvp.md](mvp.md), widerspricht aber „ohne Name, Bild oder Einstellungen“ in [requirements.md](requirements.md#fachliche-regeln).
+Avatar im MVP; optionale Kochvorlieben nach [ADR-0019](adr/0019-freiwillige-profilvorlieben.md). Katalog, Varianten und Zielgruppen separat freigeben ([Staging](team/staging-experience.md)).
 
 ## Azure und Releases
 
@@ -115,6 +116,6 @@ Schritte 1 und 2 erledigt nach dem Hosting-Deployment `scripts/configure-release
 
 **Vor Veröffentlichung:** Rechtstexte (deutsch, englisch) zwingend von Rechtsexpertin oder -experten freigeben lassen.
 
-**Rollback:** ein geprüftes JAR aus den CI-Artefakten erneut deployen; Nutzerdaten bleiben unverändert. `jausi.at` bleibt bis zu einem DNS-/TLS-Plan bei GitHub Pages.
+**Rollback im aktuellen Betrieb:** siehe [Staging und Promotion](team/staging-release.md). Projektwebseite und App-Betrieb bleiben getrennt.
 
 **Stand in Azure:** B1 in Germany West Central hat Quote 0; auch F1 hat in allen fünf erlaubten Regionen keine Quote. Es existieren nur `rg-jausi-app` und zwei Managed Identities.

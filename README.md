@@ -9,14 +9,14 @@
 </p>
 
 > [!TIP]
-> **Jausi ausprobieren:** [Webseite](https://jausi.at) · [App](https://app.jausi.at) · [Staging](https://app-staging.jausi.at) (geschützt). Bitte nur Testdaten verwenden.
+> **Jausi ausprobieren:** [Webseite](https://jausi.at) · [App](https://app.jausi.at) · [Staging](https://app-staging.jausi.at) (geschützt). Nur Testdaten.
 
 > [!NOTE]
 > **Auf einen Blick**
-> - **Was:** App, die einen persönlichen Lebensmittelvorrat mit einem Rezeptarchiv verbindet und zeigt, welche Gerichte mit vorhandenen Zutaten möglich sind.
+> - **Was:** Persönlicher Vorrat, Rezeptarchiv und passende Gerichte.
 > - **Für wen:** Menschen, die mit dem kochen wollen, was daheim ist, allen voran Studierende.
 > - **Wo:** im Smartphone-Browser, mit Konto auf jedem Gerät; eine eigene App kommt später.
-> - **Stand:** [Projektstand und Abnahme](#projektstand).
+> - **Stand:** [Checkout-Version](VERSION) · [Abnahme](#projektstand). Die App zeigt ihre Build-Version.
 
 ## Problem
 
@@ -32,7 +32,7 @@ Zu Studierenden fehlt eine Erhebung.
 
 ## Zielgruppe
 
-Drei fiktive [Personas](docs/personas.md):
+[Personas](docs/personas.md):
 
 | Persona | Motivation |
 | --- | --- |
@@ -45,7 +45,7 @@ Drei fiktive [Personas](docs/personas.md):
 ```mermaid
 flowchart LR
     K["🧺 Zutatenkatalog<br/>vom Team gepflegt"] --> V["🥕 Vorrat<br/>was ich daheim habe"]
-    K --> R["📖 Rezeptarchiv<br/>meine eigenen Rezepte"]
+    K --> R["📖 Rezeptarchiv<br/>eigene und Beispielrezepte"]
     U["👤 Konto<br/>Daten auf dem Server"] --> V
     U --> R
     V --> M{"Matching"}
@@ -54,7 +54,7 @@ flowchart LR
     M --> F["🛒 Fehlende Zutaten<br/>je Rezept"]
 ```
 
-Das Matching prüft Vorhandensein, nicht Mengen. Optional helfen Schnellwahl, Kochvorlieben und Beispielrezepte beim Einstieg.
+Das Matching prüft Vorhandensein, nicht Mengen. Je nach Freigabe: Schnellwahl, Kochvorlieben, Beispielrezepte und redaktionelle vegetarische oder vegane Varianten.
 
 ## Funktionsumfang (MVP)
 
@@ -83,9 +83,17 @@ Ergänzend: [Personas](docs/personas.md), [Branding](docs/branding.md), [Datensc
 
 Manuela, Alex, Manuel und Roger.
 
+## Installation und Betrieb
+
+| Variante | Anmeldung | Betrieb |
+| --- | --- | --- |
+| [Schneller Entwicklungstest](#mit-docker-starten) | Lokal, optional Demo-Konto | Docker auf dem eigenen Rechner |
+| [Private Neuinstallation](#privat-selbst-hosten) | Eigene lokale Konten | Docker und private Datenbank, ohne Jausi.at |
+| [Jausi.at auf dem VPS](#jausiat-auf-dem-vps) | Zentral über Keycloak, abhängig von der Freigabe | netcup, HTTPS, getrennte Staging-/Produktionsumgebungen |
+
 ## Mit Docker starten
 
-Für einen schnellen lokalen Test (Docker mit Compose v2):
+Für einen schnellen lokalen Test (Docker mit Compose v2), nicht für öffentliche Instanzen:
 
 ```bash
 docker compose up
@@ -101,7 +109,27 @@ Demo-Login: `demo@jausi.invalid`, `demo-passwort-2026` (nur lokal). Stop: `docke
 
 ## Privat selbst hosten
 
-Repository forken oder klonen. Für dauerhafte Daten und eigene lokale Konten: [Standalone-Docker-Anleitung](docs/team/selbsthosting.md). Keine Keycloak- oder Jausi.at-Zugangsdaten nötig.
+Git und Docker Compose v2 genügen. [Fork](https://github.com/NeloBorcram/Jausi/fork) oder Original klonen:
+
+```bash
+git clone https://github.com/NeloBorcram/Jausi.git
+cd Jausi
+cp .env.example .env
+```
+
+Windows PowerShell: `Copy-Item .env.example .env`. Im Fork die eigene Clone-URL nutzen. In `.env` ein langes zufälliges `JAUSI_DB_PASSWORD` setzen; Datei geheim halten.
+
+```bash
+docker compose -f compose.selfhost.yml up -d --build --wait
+```
+
+[localhost:8080](http://localhost:8080) öffnen, ein Konto registrieren und loslegen. Stoppen: `docker compose -f compose.selfhost.yml down`. Daten bleiben erhalten; `-v` löscht das Volume.
+
+Kein Keycloak, keine Hosting-Secrets, kein Demo-Konto. Standardmäßig nur lokal erreichbar. Lokale Verwaltungsrechte und einmaliger Bootstrap-Owner sind [geplant (#579)](https://github.com/NeloBorcram/Jausi/issues/579), noch nicht verfügbar. [Updates, HTTPS und Grenzen](docs/team/selbsthosting.md).
+
+## Jausi.at auf dem VPS
+
+Geprüftes App-Artefakt, PostgreSQL, Caddy und getrennte Keycloak-Integration. Keine privaten Compose- oder Demo-Zugangsdaten verwenden. [VPS-Einrichtung](docs/team/netcup-vps.md) · [Identity](docs/team/identity.md) · [Staging und Promotion](docs/team/staging-release.md). Release, Funktionsfreigaben und Betriebsabnahme bleiben getrennt.
 
 ## Lokal starten
 
@@ -122,4 +150,4 @@ Ohne Backend: `npm run dev:mock`, für die Admin-Oberfläche `npm run dev:mock -
 Phasen und Abgaben: [kursvorgaben.md](docs/team/kursvorgaben.md). Teamentscheidungen: [teamfragen.md](docs/team/teamfragen.md).
 
 - [Staging](docs/team/staging-release.md) · [Produktionsbereitschaft](docs/team/production-readiness.md) · [Statusbericht und Abnahme](docs/team/projektstatus.md).
-- Weiterentwicklung: [Identität und Zugriff](https://github.com/NeloBorcram/Jausi/issues/320), [Administration](https://github.com/NeloBorcram/Jausi/issues/368), [Beispielrezepte](https://github.com/NeloBorcram/Jausi/issues/293).
+- Weiterentwicklung: [Identität und Zugriff](https://github.com/NeloBorcram/Jausi/issues/320), [Administration](https://github.com/NeloBorcram/Jausi/issues/368), [Beispielkatalog](https://github.com/NeloBorcram/Jausi/issues/547) · [Private Installation](https://github.com/NeloBorcram/Jausi/issues/579).
