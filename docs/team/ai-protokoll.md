@@ -196,4 +196,6 @@ Jeder AI-Einsatz im Projekt mit Datum, Werkzeug, Aufgabe und menschlicher Entsch
 
 | 26.12.2026 | ChatGPT | Release-Korrektur der Nutzererlebnis-Freigaben | AI korrigierte die im vollständigen Release-Test gefundenen Abweichungen, ergänzte unabhängig abgeleitete Regressionstests und machte abgeschaltete Freigaben für Berechtigte sichtbar. Manuel beauftragte PR, Merge, Staging-Abnahme und anschließend Operations- und Produktionsfreigabe; tatsächliche Betriebs- und Freigabenachweise bleiben Voraussetzung. |
 
+| 26.12.2026 | ChatGPT | Verwaltungsabgleich und App-Version | AI löste den Konflikt des Verwaltungs-PRs, koordinierte unabhängige Tests zur semantischen Build-Version und zur kontoweisen Beta-/Funktionsverwaltung und ergänzte die Implementierung. Manuel beauftragte die rasche Weiterentwicklung; Review, Live-Abnahme und Auslieferung bleiben getrennt. |
+
 Neue Einträge: eine Zeile pro Aufgabe oder Sitzung, höchstens zwei Sätze (AI-Beitrag, menschliche Entscheidung). Nicht übernommene Vorschläge halten wir mit Begründung fest. Personenbezogene Daten und Zugangsdaten gehören nicht in AI-Eingaben.
