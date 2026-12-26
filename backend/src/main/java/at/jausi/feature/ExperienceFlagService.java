@@ -72,9 +72,9 @@ class ExperienceFlagService {
     }
 
     /**
-     * Existing UI paths keep their defaults only while runtime controls are explicitly disabled.
-     * A configured or malformed runtime setting fails closed for every optional path.
-     * The wizard has its own effective hint, including its independent startup rollout.
+     * Existing UI paths keep their defaults only while runtime controls are explicitly disabled. A
+     * configured or malformed runtime setting fails closed for every optional path. The wizard has
+     * its own effective hint, including its independent startup rollout.
      */
     Map<String, Boolean> exposure(long actor) {
         var result = hiddenPaths();
