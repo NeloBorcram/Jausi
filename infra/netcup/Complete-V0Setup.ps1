@@ -84,7 +84,8 @@ try {
     Require-NativeSuccess $LASTEXITCODE 'Read fetched revision'
     if ($head -cne $Revision) { throw 'Main moved. Use the latest reviewed SHA, not an older setup bundle.' }
     $archive = Join-Path $local 'archive.tar'
-    git -C $local archive --format=tar --output=$archive $Revision infra/netcup infra/identity
+    # Archive conversion also obeys core.autocrlf: Windows CRLF breaks Linux shebangs.
+    git -C $local -c core.autocrlf=false -c core.eol=lf archive --format=tar --output=$archive $Revision infra/netcup infra/identity
     Require-NativeSuccess $LASTEXITCODE 'Create setup archive from reviewed revision'
     $checksum = (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant()
     $dir = ssh.exe @sshOptions -T $Server 'umask 077 && mktemp -d /tmp/jausi-v0.XXXXXXXX'

@@ -46,6 +46,12 @@ class SetupV0HostTest(unittest.TestCase):
         self.assertEqual((self.target / "jausi-backup").read_text(), "original\n")
         self.assertEqual(self.install(), [])
 
+    def test_windows_archive_line_endings_do_not_install_unexecutable_helpers(self):
+        (self.source / "release-migrations.py").write_bytes(b"#!/usr/bin/env python3\r\nprint('test')\r\n")
+        with self.assertRaisesRegex(ValueError, "LF line endings"):
+            self.install()
+        self.assert_original()
+
     def test_invalid_second_helper_does_not_change_first(self):
         (self.source / "release-migrations.py").write_text("def invalid(\n")
         with self.assertRaises((ValueError, RuntimeError, OSError, SyntaxError, SystemExit)):

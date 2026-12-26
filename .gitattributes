@@ -1,0 +1,5 @@
+# VPS executables and containers are Linux assets even in Windows Git archives.
+infra/**/*.sh text eol=lf
+infra/**/*.py text eol=lf
+infra/**/*.yml text eol=lf
+infra/**/*.yaml text eol=lf
