@@ -78,6 +78,13 @@ const ownRoles = computed(() => {
   const verified = new Set((grant as { roles: string[] }).roles);
   return userRoles.filter((role) => verified.has(role));
 });
+const ownerCapabilities = computed(() => {
+  if (!ownRoles.value.includes("OWNER")) return [];
+  const grant = permissions.value as Record<string, unknown>;
+  return (["adminOperations", "adminActions", "adminRoles"] as const).map(
+    (key) => ({ key, enabled: grant[key] === true }),
+  );
+});
 const auditActions = [
   "ROLE_CHANGE",
   "ACCOUNT_SUSPEND",
@@ -150,6 +157,20 @@ function eventTime(value: string): string {
       >
         <li v-if="usersAllowed">{{ t("pages.admin.access.users") }}</li>
         <li v-if="auditAllowed">{{ t("pages.admin.access.audit") }}</li>
+      </ul>
+      <ul v-if="ownerCapabilities.length" class="admin-access-list">
+        <li v-for="item in ownerCapabilities" :key="item.key">
+          {{
+            t("pages.admin.access.capability", {
+              label: t(`pages.admin.access.${item.key}`),
+              status: t(
+                item.enabled
+                  ? "pages.admin.access.on"
+                  : "pages.admin.access.off",
+              ),
+            })
+          }}
+        </li>
       </ul>
       <p>{{ t("pages.admin.access.hint") }}</p>
     </section>

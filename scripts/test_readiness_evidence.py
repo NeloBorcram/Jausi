@@ -23,6 +23,21 @@ class ReadinessEvidenceTest(unittest.TestCase):
     def test_exact_complete_current_evidence_is_ready_for_review(self):
         self.assertEqual([],evidence.blockers(self.report(),REV,BASE,APP,ASSETS,NOW))
 
+    def test_development_owner_requires_explicit_fresh_evidence_and_no_conflicting_mfa(self):
+        report = self.report()
+        checks = report["checks"]
+        row = checks.pop("owner_mfa")
+        def failures():
+            return evidence.blockers(report, REV, BASE, APP, ASSETS, NOW)
+        self.assertIn("owner_mfa", failures())
+        checks["owner_subject_exception"] = row
+        self.assertEqual([], failures())
+        checks["owner_mfa"] = dict(row, passed=False)
+        self.assertTrue(failures())
+        del checks["owner_mfa"]
+        row["revision"] = BASE
+        self.assertIn("owner_subject_exception", failures())
+
     def test_existing_oidc_requires_positive_google_browser_and_production_identity_evidence(self):
         report = self.report()
         scope = {"scope": "existing-oidc-app"}

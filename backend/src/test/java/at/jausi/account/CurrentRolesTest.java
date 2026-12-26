@@ -103,6 +103,29 @@ class CurrentRolesTest {
         assertForbidden(AppRole.ADMIN);
     }
 
+    @Test
+    void exemptionOnlyAppliesToAnAssertedAndLiveOwner() {
+        ReflectionTestUtils.setField(roles, "ownerExemptSubject", "subject-test");
+        LinkedOidcUser principal = authenticate(List.of("OWNER", "ADMIN"), false);
+        when(live.currentRoles(principal)).thenReturn(Set.of(AppRole.OWNER, AppRole.ADMIN));
+        assertThat(roles.roles()).containsExactlyInAnyOrder(AppRole.USER, AppRole.OWNER);
+        ReflectionTestUtils.setField(roles, "ownerExemptSubject", "another-owner");
+        assertForbidden(AppRole.OWNER);
+        ReflectionTestUtils.setField(roles, "ownerExemptSubject", "subject-test");
+        when(live.currentRoles(principal)).thenReturn(Set.of(AppRole.ADMIN));
+        assertThat(roles.roles()).containsExactly(AppRole.USER);
+        when(live.currentRoles(principal)).thenThrow(new IllegalStateException());
+        assertForbidden(AppRole.OWNER);
+    }
+
+    @Test
+    void exemptionNeverPromotesAnAdminEvenIfLiveOwnerWasAdded() {
+        ReflectionTestUtils.setField(roles, "ownerExemptSubject", "subject-test");
+        LinkedOidcUser principal = authenticate(List.of("ADMIN"), false);
+        when(live.currentRoles(principal)).thenReturn(Set.of(AppRole.OWNER, AppRole.ADMIN));
+        assertThat(roles.roles()).containsExactly(AppRole.USER);
+    }
+
     private LinkedOidcUser authenticate(List<String> assertedRoles, boolean mfa) {
         Map<String, Object> claims = new HashMap<>(clientRoles(assertedRoles));
         if (mfa) {

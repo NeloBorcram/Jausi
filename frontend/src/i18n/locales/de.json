@@ -49,7 +49,7 @@
     "privileged": "Erhöhte Zugriffsrechte sind aktiv",
     "enter": "Zur Normalansicht wechseln",
     "restore": "Erhöhte Zugriffsrechte wiederherstellen",
-    "reauthenticate": "Melde dich ab und erneut mit MFA an, um erhöhte Zugriffsrechte wiederherzustellen.",
+    "reauthenticate": "Melde dich ab und erneut an, um erhöhte Zugriffsrechte wiederherzustellen.",
     "failed": "Die Änderung konnte nicht bestätigt werden. Aktualisiere den Sitzungsstatus, bevor du es erneut versuchst.",
     "retry": "Ansichtsstatus aktualisieren"
   },
@@ -84,12 +84,18 @@
       "title": "Verwaltung",
       "noActions": "Für dieses Konto sind noch keine Verwaltungsaktionen verfügbar.",
       "access": {
+        "capability": "{label} · {status}",
+        "adminOperations": "Betrieb",
+        "adminActions": "Kontoaktionen",
+        "adminRoles": "Rollenverwaltung",
+        "on": "Aktiv",
+        "off": "Inaktiv",
         "title": "Dein Verwaltungszugriff",
         "roles": "Rollen laut letzter Berechtigungsprüfung",
         "readOnly": "Lesende Verwaltungsbereiche",
         "users": "Benutzerübersicht (nur lesen)",
         "audit": "Audit-Protokoll (nur lesen)",
-        "hint": "Jede Abfrage prüft deine Berechtigung erneut. Änderungen an Konten und Rollen sind hier noch nicht verfügbar."
+        "hint": "Jede Abfrage prüft deine Berechtigung erneut."
       },
       "users": {
         "summaryTitle": "Status der angezeigten Konten",

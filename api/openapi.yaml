@@ -22,7 +22,7 @@ paths:
   /admin/users/{targetId}/roles:
     post:
       summary: Grant or revoke a Jausi client role on a different linked account
-      description: Requires separate activation, fresh live OWNER and local MFA. Self changes and USER changes are forbidden. Unknown results must not be replayed.
+      description: Requires separate activation, live OWNER and local MFA unless the OWNER exemption is enabled. Self changes and USER changes are forbidden. Unknown results must not be replayed.
       parameters:
         - name: targetId
           in: path
@@ -110,7 +110,7 @@ paths:
   /admin/operations/deletions/{operationId}/retry:
     post:
       summary: Explicitly retry the exact frozen pending deletion
-      description: OWNER-only with fresh live roles and MFA, separate recovery approval, explicit confirmation and durable retry event. No caller-supplied identity. Never retries automatically.
+      description: OWNER-only with fresh live roles and MFA unless exempted for OWNER, separate recovery approval, explicit confirmation and durable retry event. No caller-supplied identity. Never retries automatically.
       parameters:
         - name: operationId
           in: path
@@ -242,7 +242,7 @@ paths:
       summary: Read recent administrative audit events
       description: >-
         Disabled by default. Requires an authenticated session and effective OWNER,
-        ADMIN or MODERATOR role with current role assurance and fresh MFA.
+        ADMIN or MODERATOR role with current role assurance and fresh MFA (optional for OWNER under the explicit exemption).
         OWNER and ADMIN can read all events; MODERATOR reads only events of the
         current actor. No client-supplied actor or role is used. Returns at most
         100 events in descending event ID order. A successful read must itself
@@ -420,7 +420,7 @@ paths:
       description: >-
         Read-only, uncached UI status for the current authenticated session. Availability
         requires the admin-console flag. Entering and restoring are advertised only with
-        fresh MFA and independently confirmed elevated roles; POST authorizes separately.
+        fresh MFA (unless exempted for OWNER) and independently confirmed elevated roles; POST authorizes separately.
       responses:
         '200':
           description: Current session view and available transitions.
@@ -443,7 +443,7 @@ paths:
       summary: Restrict the current session to ordinary user permissions
       description: >-
         Requires an authenticated session and CSRF. Enabling suppresses every elevated
-        application role in this session. Disabling requires fresh local MFA and
+        application role in this session. Disabling requires fresh local MFA (unless exempted for OWNER) and
         an independently confirmed current elevated role. No roles are assigned or changed.
       requestBody:
         required: true
