@@ -8,6 +8,7 @@ import {
 
 import type { guidedRecipeControls } from "../../recipes/starterGuide";
 import StarterGuide from "./StarterGuide.vue";
+import StarterVariantComparison from "./StarterVariantComparison.vue";
 
 // Undefined preserves the starter view on the empty pantry page. Null means the
 // archive does not know the current live pantry and must not claim any match.
@@ -158,7 +159,7 @@ function reset(): void {
       </button>
     </div>
     <p
-      v-if="sort === 'pantry' && pantryIds !== null"
+      v-if="sort === 'pantry' && pantryIds != null"
       class="starter-catalog__ingredients"
     >
       {{ messages.pantryHint }}
@@ -207,13 +208,18 @@ function reset(): void {
         </div>
         <div v-if="recipe.variants.length" class="starter-catalog__variants">
           <span>{{ messages.variantLabel }}</span>
-          <RouterLink
-            v-for="variant in recipe.variants"
-            :key="variant.id"
-            :to="{ name: 'recipe-create', query: { starter: variant.id } }"
-          >
-            {{ `${messages[variant.diet]}: ${variant.name}` }}
-          </RouterLink>
+          <div v-for="variant in recipe.variants" :key="variant.id">
+            <RouterLink
+              :to="{ name: 'recipe-create', query: { starter: variant.id } }"
+            >
+              {{ `${messages[variant.diet]}: ${variant.name}` }}
+            </RouterLink>
+            <StarterVariantComparison
+              :source-id="recipe.id"
+              :variant-id="variant.id"
+              :pantry-ids="pantryIds"
+            />
+          </div>
         </div>
       </article>
     </div>

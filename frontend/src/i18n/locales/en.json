@@ -414,6 +414,8 @@
       "headAllPresent": "all there",
       "inPantry": "in pantry",
       "ingredientPresent": "✓",
+      "missingOnly": "Missing ingredients only",
+      "presenceHint": "Matching checks whether ingredients are listed in your pantry, not quantities.",
       "ingredientMissing": "missing",
       "notFound": "Recipe not found",
       "notFoundText": "This recipe does not exist (anymore).",

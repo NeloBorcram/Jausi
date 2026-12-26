@@ -89,6 +89,14 @@ export function starterCatalogMessages(locale: string) {
     results,
     dietHint,
     variantLabel,
+    variantCompare,
+    variantCompareHint,
+    variantRemoved,
+    variantAdded,
+    variantQuantities,
+    variantFullRecipe,
+    variantPreparation,
+    variantReview,
     showMore,
     pantryMatch,
     pantrySort,
@@ -121,6 +129,14 @@ export function starterCatalogMessages(locale: string) {
     results,
     dietHint,
     variantLabel,
+    variantCompare,
+    variantCompareHint,
+    variantRemoved,
+    variantAdded,
+    variantQuantities,
+    variantFullRecipe,
+    variantPreparation,
+    variantReview,
     showMore,
     pantryMatch,
     pantrySort,
@@ -154,6 +170,65 @@ export function starterRecipe(
 ): StarterRecipe | undefined {
   if (typeof id !== "string") return undefined;
   return starterCatalog(locale).find((recipe) => recipe.id === id);
+}
+
+/** Compare only editorially linked, complete recipes. This never changes either recipe or
+ * treats an ingredient as interchangeable. Differences are based on IDs, not translated names. */
+export function compareStarterVariant(
+  sourceId: unknown,
+  variantId: unknown,
+  locale: string,
+  pantry: ReadonlySet<number> | null = null,
+) {
+  const source = starterRecipe(sourceId, locale);
+  if (!source?.variants.some(({ id }) => id === variantId)) return undefined;
+  const variant = starterRecipe(variantId, locale);
+  if (!variant) return undefined;
+  const sourceLines = new Map(
+    source.ingredients.map((line) => [line.ingredientId, line]),
+  );
+  const variantLines = new Map(
+    variant.ingredients.map((line) => [line.ingredientId, line]),
+  );
+  const removed = source.ingredients.filter(
+    ({ ingredientId }) => !variantLines.has(ingredientId),
+  );
+  const added = variant.ingredients.filter(
+    ({ ingredientId }) => !sourceLines.has(ingredientId),
+  );
+  const quantityChanges = variant.ingredients.flatMap((line) => {
+    const previous = sourceLines.get(line.ingredientId);
+    return previous && previous.quantity !== line.quantity
+      ? [{ source: previous, variant: line }]
+      : [];
+  });
+  const missing = (recipe: StarterRecipe) => {
+    if (pantry === null) return [];
+    const ids = new Set(
+      missingIngredientIds(
+        recipe.ingredients.map(({ ingredientId }) => ingredientId),
+        pantry,
+      ),
+    );
+    return recipe.ingredients.filter(({ ingredientId }) =>
+      ids.delete(ingredientId),
+    );
+  };
+  const sourceMissingIngredients = missing(source);
+  const variantMissingIngredients = missing(variant);
+  return {
+    source,
+    variant,
+    removed,
+    added,
+    quantityChanges,
+    sourceMissingIngredients,
+    variantMissingIngredients,
+    sourceMissingCount:
+      pantry === null ? null : sourceMissingIngredients.length,
+    variantMissingCount:
+      pantry === null ? null : variantMissingIngredients.length,
+  };
 }
 
 const QUICK_MINUTES = 20;

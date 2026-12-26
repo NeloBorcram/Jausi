@@ -78,7 +78,7 @@ Workflow [App CI & Staging Deployment](../.github/workflows/app-ci.yml): PRs und
 | US-07 Rezepte suchen | 1–2 | FE `recipes/searchRecipes.test.ts`, gerenderte Suche in `pages/listPages.test.ts` | ✅ |
 | US-32 Ungespeicherte Änderungen | 1 | FE `recipes/useRecipeFormUx.test.ts`; E2E `ux-forms.spec` | ✅ |
 | US-08 Passende Rezepte | 1–3 | FE `matching/matching.test.ts` (13 CSV-Fälle), `useMatching.test.ts`; E2E `matching.spec` › US-08 AK 1 und AK 3, `ux-matching.spec` | ✅ |
-| US-09 Fehlende Zutaten | 1–3 | FE `matching.test.ts`, `useMatching.test.ts`; E2E `offline.spec` › AK 1, `ux-matching.spec`. AK 2: Die App zeigt nur „alles da“, ohne „Mengen nicht geprüft“ | 🟡 |
+| US-09 Fehlende Zutaten | 1–3 | FE `matching.test.ts`, `useMatching.test.ts`; E2E `offline.spec` › AK 1, `ux-matching.spec`. AK 2: Mengenhinweis in der Zutatenansicht umgesetzt; Browserabnahme offen | 🟡 |
 | US-23 Konto anlegen | 1–3 | BE `AccountRegistrationTest`; FE `account/useSession.test.ts`; E2E `pantry.spec` | ✅ |
 | US-24 Anmelden, abmelden | 1–4 | BE `SessionTest` (30 Minuten Inaktivität), `SessionCookie*Test`, `AccountIsolationTest`; FE `useSession.test.ts`; E2E `account.spec`, `acceptance.spec` › US-24 AK 1 (zweiter Browserkontext), `ux-nav.spec`, `ux-status.spec` | ✅ |
 | US-26 Konto löschen | 1–3 | BE `AccountDeletionTest`; FE `account/useAccountDeletion.test.ts`; E2E `account.spec` › account deletion | ✅ |

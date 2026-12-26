@@ -414,6 +414,8 @@
       "headAllPresent": "alles da",
       "inPantry": "im Vorrat",
       "ingredientPresent": "✓",
+      "missingOnly": "Nur fehlende Zutaten",
+      "presenceHint": "Der Abgleich prüft nur, ob Zutaten im Vorrat stehen, nicht die Mengen.",
       "ingredientMissing": "fehlt",
       "notFound": "Rezept nicht gefunden",
       "notFoundText": "Dieses Rezept gibt es nicht (mehr).",
