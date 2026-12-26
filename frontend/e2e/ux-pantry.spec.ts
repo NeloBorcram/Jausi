@@ -552,11 +552,24 @@ test("empty states lead on: first ingredient, what is missing, first recipe", as
   await expect(picker).toBeHidden();
   await expect(rows(page)).toHaveText([/Reis/]);
   expect(writes).toBe(1);
+  await page.setViewportSize({ width: 320, height: 740 });
   await page.getByRole("link", { name: "Was kann ich kochen?" }).click();
-  await expect(page).toHaveURL(/\/recipes$/);
+  // This is the intentional cooking entry point, rather than ordinary archive
+  // navigation. It must not need a second tap to discover matching examples.
+  await expect(page).toHaveURL(/\/recipes\?cook=1$/);
   await expect(
     page.getByText("Beispielrezepte entdecken", { exact: true }),
   ).toBeVisible();
+  await expect(page.getByLabel("Sortieren")).toHaveValue("pantry");
+  const suggestion = page.locator(".starter-catalog__card").first();
+  await expect(suggestion).toBeVisible();
+  await expect(suggestion.locator(".starter-catalog__matching")).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Erstes Rezept schreiben" }),
+  ).toBeVisible();
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(320);
   await page.goto("/pantry");
   await useUp(page, ["Reis"]);
   await filterPill(page, "Da 0").click();

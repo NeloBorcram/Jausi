@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from "vue";
+import { useRoute } from "vue-router";
 import { useExperiencePathHints } from "../../account/experiencePaths";
 import ActionBar from "../../components/ActionBar.vue";
 import AppIcon from "../../components/AppIcon.vue";
@@ -27,6 +28,7 @@ import {
 
 const { t, locale } = useI18n();
 const { visible: pathVisible } = useExperiencePathHints();
+const route = useRoute();
 const search = ref("");
 const notice = takeNotice();
 const {
@@ -35,7 +37,6 @@ const {
   loading,
   archiveEmpty,
   fullyMatchingOnly,
-  noFullMatch,
   failure,
   offlineSince,
   pantryIds,
@@ -67,6 +68,12 @@ const starterCatalogVisible = computed(
     (archiveEmpty.value || hasRecipes.value) &&
     pathVisible("starter-catalog"),
 );
+const cookingJourney = computed(
+  () =>
+    route.query.cook === "1" &&
+    starterCatalogVisible.value &&
+    pathVisible("starter-pantry-matching"),
+);
 const emptyArchiveText = computed(() =>
   writesBlocked.value
     ? undefined
@@ -83,6 +90,13 @@ const filterActive = computed(
   () =>
     fullyMatchingOnly.value &&
     items.value.every((item) => item.missingCount !== null),
+);
+const noFilteredResult = computed(
+  () =>
+    filterActive.value &&
+    hasRecipes.value &&
+    !noSearchHit.value &&
+    found.value.length === 0,
 );
 const fullCount = computed(
   () => searched.value.filter((item) => item.missingCount === 0).length,
@@ -161,6 +175,18 @@ function ingredientCountText(item: Item): string {
     :to="{ name: 'recipe-create' }"
   />
   <p v-if="alertText(failure)" role="alert">{{ alertText(failure) }}</p>
+  <p v-if="failure?.kind === 'error' && !loading">
+    <button type="button" class="btn-secondary" @click="load">
+      {{ t("status.retry") }}
+    </button>
+  </p>
+  <StarterCatalog
+    v-if="cookingJourney"
+    :pantry-ids="pantryIds"
+    :variants-enabled="pathVisible('starter-variants')"
+    :pantry-matching-enabled="pathVisible('starter-pantry-matching')"
+    open-for-cooking
+  />
   <StateCard
     v-if="failure?.kind === 'offline' && !hasRecipes"
     class="archive-state"
@@ -247,7 +273,7 @@ function ingredientCountText(item: Item): string {
       </template>
     </StateCard>
     <StateCard
-      v-if="noFullMatch"
+      v-if="noFilteredResult"
       class="archive-state"
       info
       :figure="bananaImage"
@@ -315,7 +341,7 @@ function ingredientCountText(item: Item): string {
     </ul>
   </template>
   <StarterCatalog
-    v-if="starterCatalogVisible"
+    v-if="starterCatalogVisible && !cookingJourney"
     :pantry-ids="pantryIds"
     :variants-enabled="pathVisible('starter-variants')"
     :pantry-matching-enabled="pathVisible('starter-pantry-matching')"

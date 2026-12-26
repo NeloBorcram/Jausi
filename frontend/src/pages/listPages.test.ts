@@ -78,7 +78,7 @@ function server(answers: Record<string, unknown>): void {
       : answers[path]) as never);
 }
 
-async function render(page: Component): Promise<string> {
+async function render(page: Component, url = "/"): Promise<string> {
   const stub = { render: () => null };
   const router = createRouter({
     history: createMemoryHistory(),
@@ -89,7 +89,7 @@ async function render(page: Component): Promise<string> {
       { path: "/recipes/:id", name: "recipe", component: stub },
     ],
   });
-  await router.push("/");
+  await router.push(url);
   const html = await renderToString(createSSRApp(page).use(router).use(i18n));
   return html.replace(/<!--[\s\S]*?-->/g, "");
 }
@@ -175,6 +175,24 @@ describe("pantry page", () => {
     expect(html).not.toContain('class="starter-catalog surface"');
   });
 
+  it("first-time cooking opens pantry-matched suggestions directly", async () => {
+    const html = await pantryPage(ok([REIS]));
+    const actions = elements(html, "a");
+    const cook = actions.find((link) => text(link) === "Was kann ich kochen?");
+    expect(cook).toContain('href="/recipes?cook=1"');
+  });
+
+  it("keeps the normal archive reachable when matching suggestions are disabled", async () => {
+    for (const key of ["starter-catalog", "starter-pantry-matching"]) {
+      loaded.paths = { [key]: false };
+      const html = await pantryPage(ok([REIS]));
+      const cook = elements(html, "a").find(
+        (link) => text(link) === "Was kann ich kochen?",
+      );
+      expect(cook).toContain('href="/recipes"');
+    }
+  });
+
   it("US-30 AK 2: without a connection the items are only readable, with the reason", async () => {
     isOffline.value = true;
     const html = await pantryPage(ok([REIS, TOMATE_USED]));
@@ -211,7 +229,11 @@ describe("archive page", () => {
 
   async function archivePage(
     answers: Record<string, unknown>,
-    { search, filter }: { search?: string; filter?: boolean } = {},
+    {
+      search,
+      filter,
+      url,
+    }: { search?: string; filter?: boolean; url?: string } = {},
   ): Promise<string> {
     server(answers);
     const { useArchiveMatching: create } = await vi.importActual<{
@@ -224,7 +246,7 @@ describe("archive page", () => {
       if (search) type(search);
       if (filter) archive.fullyMatchingOnly.value = true;
     };
-    return render(ArchivePage);
+    return render(ArchivePage, url);
   }
 
   it("US-09 AK 3: each recipe is a link with 'alles da' or what is missing", async () => {
@@ -259,6 +281,53 @@ describe("archive page", () => {
     expect(html).not.toContain('class="starter-catalog surface"');
   });
 
+  it("opens pantry-matched example suggestions for the explicit cooking journey", async () => {
+    const pantry = [
+      { ingredientId: 118, name: "Haferflocken" },
+      { ingredientId: 90, name: "Pflanzendrink" },
+      { ingredientId: 49, name: "Apfel" },
+      { ingredientId: 201, name: "Zimt" },
+    ];
+    const html = await archivePage(
+      { "/recipes": ok([]), "/pantry": ok(pantry) },
+      { url: "/recipes?cook=1" },
+    );
+    const catalog = html.match(
+      /<details[^>]*class="starter-catalog surface"[^>]*>/,
+    )?.[0];
+    expect(catalog).toMatch(/\sopen(?:[\s=>])/);
+    expect(html).toMatch(/<option[^>]*value="pantry"[^>]*selected/);
+    const firstSuggestion = elements(html, "article")[0];
+    expect(text(firstSuggestion!)).toContain("Apfel-Zimt-Porridge");
+    expect(text(firstSuggestion!)).toContain(
+      "Alle angegebenen Zutaten im Vorrat",
+    );
+    expect(html).toContain('href="/recipes/new"');
+  });
+
+  it("never claims a pantry match when opening cooking suggestions with unavailable pantry data", async () => {
+    const html = await archivePage(
+      { "/recipes": ok([]), "/pantry": apiError(500, "UNKNOWN") },
+      { url: "/recipes?cook=1" },
+    );
+    expect(text(html)).toContain("Vorrat derzeit nicht verfügbar");
+    expect(text(html)).not.toContain("Alle angegebenen Zutaten im Vorrat");
+    expect(html).not.toMatch(/<option[^>]*value="pantry"[^>]*selected/);
+  });
+
+  it("does not bypass a managed pantry-matching flag via a cooking URL", async () => {
+    loaded.paths = { "starter-pantry-matching": false };
+    const html = await archivePage(
+      { "/recipes": ok([]), "/pantry": ok([REIS]) },
+      { url: "/recipes?cook=1" },
+    );
+    const catalog = html.match(
+      /<details[^>]*class="starter-catalog surface"[^>]*>/,
+    )?.[0];
+    expect(catalog).not.toMatch(/\sopen(?:[\s=>])/);
+    expect(html).not.toContain('value="pantry"');
+  });
+
   it("US-08 AK 3: the filter without a full match shows the hint", async () => {
     const html = await archivePage(
       { "/recipes": ok(recipes), "/pantry": ok([]) },
@@ -289,6 +358,28 @@ describe("archive page", () => {
     );
     expect(elements(html, "button").map(text)).toContain("Suche zurücksetzen");
     expect(html).not.toContain("<li");
+  });
+
+  it("guides the user when the combination of search and full-match filter has no results", async () => {
+    // Tomatenreis is fully matched, but Eierreis is not. The search for Eierreis
+    // must not silently show an empty list after selecting the full-match filter.
+    const html = await archivePage(
+      { "/recipes": ok(recipes), "/pantry": ok([REIS, TOMATE]) },
+      { search: "Eierreis", filter: true },
+    );
+    expect(elements(html, "li")).toHaveLength(0);
+    expect(elements(html, "button").map(text)).toContain("Filter aufheben");
+    expect(text(html)).not.toContain("Kein Rezept gefunden.");
+  });
+
+  it("offers a retry instead of a dead-end after a server error loading the archive", async () => {
+    const html = await archivePage({
+      "/recipes": apiError(500, "UNKNOWN"),
+      "/pantry": ok([REIS]),
+    });
+    expect(html).toContain('role="alert"');
+    expect(elements(html, "button").map(text)).toContain("Erneut versuchen");
+    expect(text(html)).not.toContain("Noch keine Rezepte");
   });
 
   it("without the pantry nothing is claimed as missing and the filter is off", async () => {
