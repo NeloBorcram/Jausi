@@ -16,8 +16,8 @@
     "migrate": "Konto verknüpfen",
     "migrationStartFailed": "Die Übernahme konnte nicht gestartet werden. Dein Konto ist weiterhin verfügbar. Du kannst die Verknüpfung erneut versuchen.",
     "migrationStarting": "Übernahme wird vorbereitet…",
-    "accountLinked": "Konto verknüpft",
-    "accountLinkedHint": "Verwende die zentrale Anmeldung für dein Passwort und verknüpfte Anmeldemethoden.",
+    "signInAccount": "Anmeldekonto",
+    "managedByJausi": "Über die Jausi-Anmeldung verwaltet",
     "deletionPending": "Die Kontolöschung für zentral verwaltete Testkonten ist noch nicht verfügbar.",
     "deletionComplete": "Dein Jausi-Konto wurde gelöscht.",
     "deletionRecovery": "Dein Konto ist gesperrt. Die Löschung ist noch nicht abschließend bestätigt; bitte den Betreiber kontaktieren."

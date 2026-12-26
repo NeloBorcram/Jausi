@@ -305,12 +305,21 @@ async function confirmDeletion(): Promise<void> {
       class="group"
       aria-labelledby="identity-linked-heading"
     >
-      <h2 id="identity-linked-heading">{{ t("identity.title") }}</h2>
+      <h2 id="identity-linked-heading">{{ t("identity.signInAccount") }}</h2>
       <div class="card">
-        <p>
-          <strong>{{ t("identity.accountLinked") }}</strong>
-        </p>
-        <p>{{ t("identity.accountLinkedHint") }}</p>
+        <div class="identity-summary">
+          <span class="tile tile-violet">
+            <AppIcon name="user" :size="22" />
+          </span>
+          <span class="row-text">
+            <strong class="row-title">{{
+              t("identity.managedByJausi")
+            }}</strong>
+            <span v-if="session.email.value" class="row-sub">
+              <EmailText :value="session.email.value" />
+            </span>
+          </span>
+        </div>
       </div>
     </section>
 
@@ -596,6 +605,16 @@ async function confirmDeletion(): Promise<void> {
   border-radius: 16px;
   background: #fff;
   box-shadow: 0 2px 10px rgb(107 76 154 / 14%);
+}
+.identity-summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 10px 14px 10px 12px;
+}
+.identity-summary .row-sub {
+  overflow-wrap: anywhere;
 }
 .row {
   display: flex;

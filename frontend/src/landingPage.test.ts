@@ -51,23 +51,27 @@ afterEach(() => {
 
 describe("landing page link", () => {
   it("opens the landing page in the language of the app", () => {
-    expect(landingPageUrl("de")).toBe("https://jausi.at/?lang=de");
-    expect(landingPageUrl("en")).toBe("https://jausi.at/?lang=en");
+    expect(landingPageUrl("de")).toBe("https://jausi.at/?lang=de&about=1");
+    expect(landingPageUrl("en")).toBe("https://jausi.at/?lang=en&about=1");
   });
 
   it("signed out: logo and footer lead to the landing page", async () => {
     const html = await render("/login", "signedOut");
-    expect(brand(html)).toContain('href="https://jausi.at/?lang=de"');
+    expect(brand(html)).toContain(
+      'href="https://jausi.at/?lang=de&amp;about=1"',
+    );
     expect(brand(html)).toContain('aria-label="Über Jausi"');
     expect(footer(html)).toMatch(
-      /href="https:\/\/jausi\.at\/\?lang=de"[^>]*>Über Jausi</,
+      /href="https:\/\/jausi\.at\/\?lang=de&amp;about=1"[^>]*>Über Jausi</,
     );
   });
 
   it("signed out in English: both links carry the language", async () => {
     i18n.global.locale.value = "en";
     const html = await render("/login", "signedOut");
-    expect(html.split("https://jausi.at/?lang=en").length - 1).toBe(2);
+    expect(html.split("https://jausi.at/?lang=en&amp;about=1").length - 1).toBe(
+      2,
+    );
     expect(footer(html)).toContain(">About Jausi<");
   });
 

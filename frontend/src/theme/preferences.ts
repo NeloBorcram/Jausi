@@ -12,17 +12,24 @@ export type Theme = (typeof themes)[number];
 export const themeStorageKey = "jausi.theme";
 export const selectedTheme = ref<Theme>("classic");
 
+function defaultTheme(): Theme {
+  const hostname = globalThis.location?.hostname;
+  return hostname === "app.jausi.at" || hostname === "app-staging.jausi.at"
+    ? "elegant"
+    : "classic";
+}
+
 export function normalizeTheme(value: unknown): Theme {
   return typeof value === "string" && themes.includes(value as Theme)
     ? (value as Theme)
-    : "classic";
+    : defaultTheme();
 }
 
 function storedTheme(): Theme {
   try {
     return normalizeTheme(globalThis.localStorage?.getItem(themeStorageKey));
   } catch {
-    return "classic";
+    return defaultTheme();
   }
 }
 
@@ -65,7 +72,7 @@ export function setTheme(value: unknown): void {
   const theme = normalizeTheme(value);
   applyTheme(theme);
   try {
-    if (theme === "classic")
+    if (theme === "classic" && defaultTheme() === "classic")
       globalThis.localStorage?.removeItem(themeStorageKey);
     else globalThis.localStorage?.setItem(themeStorageKey, theme);
   } catch {
