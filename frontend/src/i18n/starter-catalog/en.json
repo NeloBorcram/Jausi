@@ -1900,6 +1900,741 @@
           "quantity": "4"
         }
       ]
+    },
+    {
+      "id": "minced-meat-tacos",
+      "name": "Minced meat tacos with peppers",
+      "summary": "Spiced tacos filled with fresh vegetables.",
+      "instructions": "Dice the onion and pepper. Heat the oil and break up the mince. Fry, turning, until thoroughly cooked (at least 75 °C internally). Add onion, pepper, paprika and cumin and fry for 6 minutes. Season with salt.\nWarm the tortillas, dice the washed tomato and fill the tortillas with the cooked mixture and tomato.",
+      "servings": 2,
+      "minutes": 25,
+      "ingredients": [
+        {
+          "ingredientId": 97,
+          "name": "Minced meat",
+          "quantity": "250 g"
+        },
+        {
+          "ingredientId": 3,
+          "name": "Onion",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 8,
+          "name": "Bell pepper",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 166,
+          "name": "Oil",
+          "quantity": "1 tbsp"
+        },
+        {
+          "ingredientId": 188,
+          "name": "Paprika",
+          "quantity": "1 tsp"
+        },
+        {
+          "ingredientId": 190,
+          "name": "Cumin",
+          "quantity": "½ tsp"
+        },
+        {
+          "ingredientId": 186,
+          "name": "Salt",
+          "quantity": "to taste"
+        },
+        {
+          "ingredientId": 126,
+          "name": "Tortilla",
+          "quantity": "4"
+        },
+        {
+          "ingredientId": 1,
+          "name": "Tomato",
+          "quantity": "1"
+        }
+      ]
+    },
+    {
+      "id": "soy-mince-tacos",
+      "name": "Soy-based mince tacos with peppers",
+      "summary": "A juicy plant-based filling with tomato purée and cumin.",
+      "instructions": "Dice the onion and pepper and fry in oil for 4 minutes. Cook soy-based mince (fresh or chilled, not dried granules) according to its packet. Stir in tomato purée and cumin and add a little water if needed. Season with salt.\nWarm vegan tortillas according to their packet and fill with the mixture and washed, diced tomato.",
+      "servings": 2,
+      "minutes": 20,
+      "ingredients": [
+        {
+          "ingredientId": 238,
+          "name": "Soy-based mince",
+          "quantity": "250 g"
+        },
+        {
+          "ingredientId": 3,
+          "name": "Onion",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 8,
+          "name": "Bell pepper",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 166,
+          "name": "Oil",
+          "quantity": "1 tbsp"
+        },
+        {
+          "ingredientId": 178,
+          "name": "Tomato purée",
+          "quantity": "1 tbsp"
+        },
+        {
+          "ingredientId": 190,
+          "name": "Cumin",
+          "quantity": "½ tsp"
+        },
+        {
+          "ingredientId": 186,
+          "name": "Salt",
+          "quantity": "to taste"
+        },
+        {
+          "ingredientId": 126,
+          "name": "Tortilla",
+          "quantity": "4"
+        },
+        {
+          "ingredientId": 1,
+          "name": "Tomato",
+          "quantity": "1"
+        }
+      ]
+    },
+    {
+      "id": "milk-apple-pancakes",
+      "name": "Apple pancakes with milk",
+      "summary": "Thin pancakes with a warm apple and cinnamon filling.",
+      "instructions": "Whisk flour, milk, egg and salt into a smooth batter. Rest for 5 minutes. Dice the washed apple and gently cook in a separate pan with cinnamon and a little water until soft.\nHeat a little oil in a frying pan. Swirl a small amount of batter into a thin layer and cook through on both sides. Fill with apple and roll up.",
+      "servings": 2,
+      "minutes": 25,
+      "ingredients": [
+        {
+          "ingredientId": 119,
+          "name": "Flour",
+          "quantity": "120 g"
+        },
+        {
+          "ingredientId": 72,
+          "name": "Milk",
+          "quantity": "250 ml"
+        },
+        {
+          "ingredientId": 71,
+          "name": "Egg",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 186,
+          "name": "Salt",
+          "quantity": "1 pinch"
+        },
+        {
+          "ingredientId": 49,
+          "name": "Apple",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 201,
+          "name": "Cinnamon",
+          "quantity": "½ tsp"
+        },
+        {
+          "ingredientId": 166,
+          "name": "Oil",
+          "quantity": "1 tbsp"
+        }
+      ]
+    },
+    {
+      "id": "oat-apple-pancakes",
+      "name": "Apple pancakes with oat drink",
+      "summary": "Fluffy little pancakes with apple pieces and no egg.",
+      "instructions": "Mix flour, baking powder and cinnamon. Whisk in oat drink and let the batter rest for 5 minutes. Grate the washed apple and fold it in.\nHeat oil in a frying pan. Spoon in small amounts of batter and cook over medium heat until the edges set, then turn and cook through on the other side. Serve with maple syrup.",
+      "servings": 2,
+      "minutes": 25,
+      "ingredients": [
+        {
+          "ingredientId": 119,
+          "name": "Flour",
+          "quantity": "150 g"
+        },
+        {
+          "ingredientId": 139,
+          "name": "Baking powder",
+          "quantity": "1 tsp"
+        },
+        {
+          "ingredientId": 201,
+          "name": "Cinnamon",
+          "quantity": "½ tsp"
+        },
+        {
+          "ingredientId": 228,
+          "name": "Oat drink",
+          "quantity": "180 ml"
+        },
+        {
+          "ingredientId": 49,
+          "name": "Apple",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 166,
+          "name": "Oil",
+          "quantity": "1 tbsp"
+        },
+        {
+          "ingredientId": 136,
+          "name": "Maple syrup",
+          "quantity": "2 tsp"
+        }
+      ]
+    },
+    {
+      "id": "chicken-noodle-pan",
+      "name": "Chicken noodle pan with broccoli",
+      "summary": "A simple pan of rice noodles and vegetables.",
+      "instructions": "Cook and drain the rice noodles according to their packet. Wash broccoli and divide into small florets. Cut the carrot into thin strips. Dice chicken on a separate board and thoroughly wash hands and board afterwards.\nFry the chicken in hot oil, turning, until thoroughly cooked (at least 75 °C internally). Add vegetables and chopped garlic and stir-fry for 5 minutes. Stir in noodles and soy sauce and heat briefly.",
+      "servings": 2,
+      "minutes": 30,
+      "ingredients": [
+        {
+          "ingredientId": 95,
+          "name": "Chicken",
+          "quantity": "250 g"
+        },
+        {
+          "ingredientId": 112,
+          "name": "Rice noodles",
+          "quantity": "150 g"
+        },
+        {
+          "ingredientId": 13,
+          "name": "Broccoli",
+          "quantity": "200 g"
+        },
+        {
+          "ingredientId": 7,
+          "name": "Carrot",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 6,
+          "name": "Garlic",
+          "quantity": "1 clove"
+        },
+        {
+          "ingredientId": 166,
+          "name": "Oil",
+          "quantity": "1 tbsp"
+        },
+        {
+          "ingredientId": 175,
+          "name": "Soy sauce",
+          "quantity": "2 tbsp"
+        }
+      ]
+    },
+    {
+      "id": "smoked-tofu-noodle-pan",
+      "name": "Smoked tofu noodle pan with broccoli",
+      "summary": "Crisp smoked tofu with ginger and crunchy vegetables.",
+      "instructions": "Cook and drain the rice noodles according to their packet. Pat smoked tofu dry, dice and fry in oil until crisp on all sides. Remove from the pan.\nDivide washed broccoli into small florets and cut the carrot into strips. Stir-fry with finely chopped ginger and garlic for 5–7 minutes. Add noodles, tofu and soy sauce, then serve hot.",
+      "servings": 2,
+      "minutes": 25,
+      "ingredients": [
+        {
+          "ingredientId": 242,
+          "name": "Smoked tofu",
+          "quantity": "200 g"
+        },
+        {
+          "ingredientId": 112,
+          "name": "Rice noodles",
+          "quantity": "150 g"
+        },
+        {
+          "ingredientId": 13,
+          "name": "Broccoli",
+          "quantity": "200 g"
+        },
+        {
+          "ingredientId": 7,
+          "name": "Carrot",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 40,
+          "name": "Ginger",
+          "quantity": "10 g"
+        },
+        {
+          "ingredientId": 6,
+          "name": "Garlic",
+          "quantity": "1 clove"
+        },
+        {
+          "ingredientId": 166,
+          "name": "Oil",
+          "quantity": "1 tbsp"
+        },
+        {
+          "ingredientId": 175,
+          "name": "Soy sauce",
+          "quantity": "2 tbsp"
+        }
+      ]
+    },
+    {
+      "id": "black-bean-avocado-rice",
+      "name": "Black bean and avocado rice bowl",
+      "summary": "A filling bowl of rice, lime and canned beans.",
+      "instructions": "Cook rice according to its packet. Rinse cooked black beans and warm in a saucepan with cumin and a little water.\nDice the avocado and washed tomato. Divide rice and beans between bowls, top with vegetables and season with lime juice and salt.",
+      "servings": 2,
+      "minutes": 25,
+      "ingredients": [
+        {
+          "ingredientId": 108,
+          "name": "Rice",
+          "quantity": "150 g"
+        },
+        {
+          "ingredientId": 249,
+          "name": "Black beans",
+          "quantity": "240 g cooked"
+        },
+        {
+          "ingredientId": 190,
+          "name": "Cumin",
+          "quantity": "½ tsp"
+        },
+        {
+          "ingredientId": 42,
+          "name": "Avocado",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 1,
+          "name": "Tomato",
+          "quantity": "2"
+        },
+        {
+          "ingredientId": 53,
+          "name": "Lime",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 186,
+          "name": "Salt",
+          "quantity": "to taste"
+        }
+      ]
+    },
+    {
+      "id": "cauliflower-tahini-wraps",
+      "name": "Cauliflower and tahini wraps",
+      "summary": "Roasted cauliflower in tortillas with a creamy sesame sauce.",
+      "instructions": "Heat the oven to 200 °C (conventional). Divide washed cauliflower into small florets, mix with oil and paprika and roast on a baking tray for about 20 minutes until tender and browned.\nStir tahini with lemon juice, salt and water until smooth. Warm vegan tortillas and fill with cauliflower, washed lettuce and sauce.",
+      "servings": 2,
+      "minutes": 35,
+      "ingredients": [
+        {
+          "ingredientId": 14,
+          "name": "Cauliflower",
+          "quantity": "400 g"
+        },
+        {
+          "ingredientId": 166,
+          "name": "Oil",
+          "quantity": "1 tbsp"
+        },
+        {
+          "ingredientId": 188,
+          "name": "Paprika",
+          "quantity": "1 tsp"
+        },
+        {
+          "ingredientId": 246,
+          "name": "Tahini",
+          "quantity": "2 tbsp"
+        },
+        {
+          "ingredientId": 52,
+          "name": "Lemon",
+          "quantity": "½"
+        },
+        {
+          "ingredientId": 186,
+          "name": "Salt",
+          "quantity": "to taste"
+        },
+        {
+          "ingredientId": 126,
+          "name": "Tortilla",
+          "quantity": "4"
+        },
+        {
+          "ingredientId": 43,
+          "name": "Butterhead lettuce",
+          "quantity": "4 leaves"
+        }
+      ]
+    },
+    {
+      "id": "cabbage-potato-skillet",
+      "name": "Potato and white cabbage skillet",
+      "summary": "An inexpensive skillet dish flavoured with caraway.",
+      "instructions": "Peel and dice the potatoes and parboil for 10–12 minutes. Drain. Wash and shred the cabbage and dice the onion.\nFry onion in oil until translucent, then add cabbage and caraway and cook, stirring, for 8 minutes. Add potatoes and continue frying until tender and golden. Season with salt.",
+      "servings": 2,
+      "minutes": 30,
+      "ingredients": [
+        {
+          "ingredientId": 2,
+          "name": "Potatoes",
+          "quantity": "400 g"
+        },
+        {
+          "ingredientId": 16,
+          "name": "White cabbage",
+          "quantity": "250 g"
+        },
+        {
+          "ingredientId": 3,
+          "name": "Onion",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 166,
+          "name": "Oil",
+          "quantity": "2 tbsp"
+        },
+        {
+          "ingredientId": 189,
+          "name": "Caraway seeds",
+          "quantity": "½ tsp"
+        },
+        {
+          "ingredientId": 186,
+          "name": "Salt",
+          "quantity": "to taste"
+        }
+      ]
+    },
+    {
+      "id": "miso-pak-choi-udon",
+      "name": "Miso udon with pak choi",
+      "summary": "Savoury noodles with mushrooms and pak choi.",
+      "instructions": "Cook vegan udon noodles according to their packet. Clean and wash the pak choi and mushrooms and cut into strips. Finely chop ginger.\nFry mushrooms in sesame oil for 5 minutes, add pak choi and ginger and cook another 3–4 minutes. Mix vegan miso paste with soy sauce and a little hot water. Toss with the noodles and vegetables.",
+      "servings": 2,
+      "minutes": 20,
+      "ingredients": [
+        {
+          "ingredientId": 255,
+          "name": "Udon noodles",
+          "quantity": "250 g"
+        },
+        {
+          "ingredientId": 259,
+          "name": "Pak choi",
+          "quantity": "200 g"
+        },
+        {
+          "ingredientId": 33,
+          "name": "Mushroom",
+          "quantity": "150 g"
+        },
+        {
+          "ingredientId": 40,
+          "name": "Ginger",
+          "quantity": "10 g"
+        },
+        {
+          "ingredientId": 169,
+          "name": "Sesame oil",
+          "quantity": "1 tbsp"
+        },
+        {
+          "ingredientId": 247,
+          "name": "Miso paste",
+          "quantity": "1 tbsp"
+        },
+        {
+          "ingredientId": 175,
+          "name": "Soy sauce",
+          "quantity": "1 tbsp"
+        }
+      ]
+    },
+    {
+      "id": "pea-lemon-risotto",
+      "name": "Pea and lemon risotto",
+      "summary": "Creamy rice with peas and a splash of lemon.",
+      "instructions": "Heat the vegetable stock. Finely dice the onion and fry it in half the butter until translucent. Add risotto rice and stir for 1 minute. Gradually add stock, stirring regularly.\nAfter about 15 minutes, add peas and cook another 5–8 minutes until rice and peas are cooked. Stir in the remaining butter and lemon juice and season with salt.",
+      "servings": 2,
+      "minutes": 35,
+      "ingredients": [
+        {
+          "ingredientId": 109,
+          "name": "Risotto rice",
+          "quantity": "160 g"
+        },
+        {
+          "ingredientId": 181,
+          "name": "Vegetable stock",
+          "quantity": "600 ml"
+        },
+        {
+          "ingredientId": 3,
+          "name": "Onion",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 73,
+          "name": "Butter",
+          "quantity": "20 g"
+        },
+        {
+          "ingredientId": 35,
+          "name": "Peas",
+          "quantity": "150 g"
+        },
+        {
+          "ingredientId": 52,
+          "name": "Lemon",
+          "quantity": "½"
+        },
+        {
+          "ingredientId": 186,
+          "name": "Salt",
+          "quantity": "to taste"
+        }
+      ]
+    },
+    {
+      "id": "tomato-mozzarella-gnocchi",
+      "name": "Tomato and mozzarella gnocchi",
+      "summary": "Tender gnocchi with a fruity tomato sauce.",
+      "instructions": "Finely chop the garlic and gently fry in olive oil. Add passata and oregano and simmer for 8 minutes.\nCook vegetarian gnocchi according to their packet and drain. Toss with sauce, dice vegetarian mozzarella (without animal rennet) and allow to melt into the sauce. Season with salt.",
+      "servings": 2,
+      "minutes": 20,
+      "ingredients": [
+        {
+          "ingredientId": 6,
+          "name": "Garlic",
+          "quantity": "2 cloves"
+        },
+        {
+          "ingredientId": 167,
+          "name": "Olive oil",
+          "quantity": "1 tbsp"
+        },
+        {
+          "ingredientId": 179,
+          "name": "Passata",
+          "quantity": "300 ml"
+        },
+        {
+          "ingredientId": 192,
+          "name": "Oregano",
+          "quantity": "1 tsp"
+        },
+        {
+          "ingredientId": 253,
+          "name": "Gnocchi",
+          "quantity": "400 g"
+        },
+        {
+          "ingredientId": 83,
+          "name": "Mozzarella",
+          "quantity": "125 g"
+        },
+        {
+          "ingredientId": 186,
+          "name": "Salt",
+          "quantity": "to taste"
+        }
+      ]
+    },
+    {
+      "id": "pear-walnut-yoghurt",
+      "name": "Pear and walnut yoghurt bowl",
+      "summary": "A quick breakfast with pear, yoghurt and oats.",
+      "instructions": "Wash, core and dice the pear. Roughly chop the walnuts.\nDivide yoghurt into two bowls and top with oats, pear and walnuts. Sprinkle with cinnamon and serve straight away.",
+      "servings": 2,
+      "minutes": 8,
+      "ingredients": [
+        {
+          "ingredientId": 50,
+          "name": "Pear",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 146,
+          "name": "Walnut",
+          "quantity": "30 g"
+        },
+        {
+          "ingredientId": 78,
+          "name": "Yoghurt",
+          "quantity": "300 g"
+        },
+        {
+          "ingredientId": 118,
+          "name": "Rolled oats",
+          "quantity": "60 g"
+        },
+        {
+          "ingredientId": 201,
+          "name": "Cinnamon",
+          "quantity": "½ tsp"
+        }
+      ]
+    },
+    {
+      "id": "carrot-hummus-bulgur",
+      "name": "Bulgur with roasted carrots and hummus",
+      "summary": "A warm bowl with spiced carrots and creamy hummus.",
+      "instructions": "Heat the oven to 200 °C (conventional). Wash carrots, cut into thin sticks and mix with oil, cumin and salt. Roast on a tray for about 20 minutes.\nCook bulgur according to its packet, mix with lemon juice and divide into bowls. Serve with carrots and vegan hummus.",
+      "servings": 2,
+      "minutes": 35,
+      "ingredients": [
+        {
+          "ingredientId": 7,
+          "name": "Carrot",
+          "quantity": "350 g"
+        },
+        {
+          "ingredientId": 166,
+          "name": "Oil",
+          "quantity": "1 tbsp"
+        },
+        {
+          "ingredientId": 190,
+          "name": "Cumin",
+          "quantity": "½ tsp"
+        },
+        {
+          "ingredientId": 186,
+          "name": "Salt",
+          "quantity": "to taste"
+        },
+        {
+          "ingredientId": 114,
+          "name": "Bulgur",
+          "quantity": "150 g"
+        },
+        {
+          "ingredientId": 52,
+          "name": "Lemon",
+          "quantity": "½"
+        },
+        {
+          "ingredientId": 250,
+          "name": "Hummus",
+          "quantity": "150 g"
+        }
+      ]
+    },
+    {
+      "id": "potato-herb-scrambled-eggs",
+      "name": "Crispy potatoes with herbed scrambled eggs",
+      "summary": "Hearty pan-fried potatoes with scrambled eggs and chives.",
+      "instructions": "Peel and dice potatoes and parboil for 10–12 minutes, then drain. Fry in oil until crisp and season with salt.\nBeat eggs with salt and finely chopped washed chives. Stir gently in a second pan over medium heat until the eggs are fully set. Serve with the potatoes.",
+      "servings": 2,
+      "minutes": 30,
+      "ingredients": [
+        {
+          "ingredientId": 2,
+          "name": "Potatoes",
+          "quantity": "400 g"
+        },
+        {
+          "ingredientId": 166,
+          "name": "Oil",
+          "quantity": "2 tbsp"
+        },
+        {
+          "ingredientId": 186,
+          "name": "Salt",
+          "quantity": "to taste"
+        },
+        {
+          "ingredientId": 71,
+          "name": "Egg",
+          "quantity": "4"
+        },
+        {
+          "ingredientId": 197,
+          "name": "Chives",
+          "quantity": "2 tbsp"
+        }
+      ]
+    },
+    {
+      "id": "aubergine-tomato-lentils",
+      "name": "Aubergine, tomato and lentils",
+      "summary": "A savoury one-pot meal with tender aubergine and lentils.",
+      "instructions": "Wash and dice aubergine, then finely chop onion and garlic. Fry in olive oil for 8 minutes, adding a little water if necessary.\nAdd tinned tomatoes, cooked and rinsed lentils and oregano. Simmer for 15 minutes until the aubergine is tender. Season with salt and serve with lemon juice.",
+      "servings": 2,
+      "minutes": 35,
+      "ingredients": [
+        {
+          "ingredientId": 11,
+          "name": "Aubergine",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 3,
+          "name": "Onion",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 6,
+          "name": "Garlic",
+          "quantity": "2 cloves"
+        },
+        {
+          "ingredientId": 167,
+          "name": "Olive oil",
+          "quantity": "2 tbsp"
+        },
+        {
+          "ingredientId": 180,
+          "name": "Tinned tomatoes",
+          "quantity": "400 g"
+        },
+        {
+          "ingredientId": 160,
+          "name": "Lentils",
+          "quantity": "240 g cooked"
+        },
+        {
+          "ingredientId": 192,
+          "name": "Oregano",
+          "quantity": "1 tsp"
+        },
+        {
+          "ingredientId": 186,
+          "name": "Salt",
+          "quantity": "to taste"
+        },
+        {
+          "ingredientId": 52,
+          "name": "Lemon",
+          "quantity": "½"
+        }
+      ]
     }
   ],
   "search": "Recipe or ingredient",

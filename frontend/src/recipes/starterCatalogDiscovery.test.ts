@@ -66,6 +66,15 @@ describe("starter recipe discovery", () => {
         "apple-carrot-slaw",
         "quinoa-avocado-bean-bowl",
         "carrot-ginger-soup",
+        "soy-mince-tacos",
+        "oat-apple-pancakes",
+        "smoked-tofu-noodle-pan",
+        "black-bean-avocado-rice",
+        "cauliflower-tahini-wraps",
+        "cabbage-potato-skillet",
+        "miso-pak-choi-udon",
+        "carrot-hummus-bulgur",
+        "aubergine-tomato-lentils",
       ]);
       expect(vegan.every((recipe) => recipe.diet === "vegan")).toBe(true);
       expect(vegetarian.every((recipe) => recipe.diet !== null)).toBe(true);
