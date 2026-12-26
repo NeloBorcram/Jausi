@@ -1,0 +1,164 @@
+<script setup lang="ts">
+import { computed, useId } from "vue";
+import { useI18n } from "vue-i18n";
+import { createAdminUserExperienceAccess } from "../../account/adminUserExperienceAccess";
+import { useAdminAccess } from "../../account/useAdminAccess";
+import { sessionRevision, useSession } from "../../account/useSession";
+import { request } from "../../api/client";
+import { writesBlocked } from "../../offline/offlineStatus";
+import { isDirectoryUser } from "../../account/useAdminUserDirectory";
+import type { ExperienceFlagKey } from "../../account/experienceFlags";
+import en from "../../i18n/experience-flags/en.json";
+import de from "../../i18n/experience-flags/de.json";
+
+const props = defineProps<{ target: unknown }>();
+const emit = defineEmits<{ changed: [] }>();
+const target = computed(() => props.target);
+const enabled = computed(
+  () => isDirectoryUser(target.value) && target.value.enabled,
+);
+const { t: accessText } = useI18n({ useScope: "local", messages: { de, en } });
+const id = useId();
+const access = useAdminAccess();
+const {
+  allowed,
+  status,
+  betaMember,
+  selectedFlags,
+  refresh,
+  canSetBeta,
+  canSetSelected,
+  setBeta,
+  setSelected,
+} = createAdminUserExperienceAccess(
+  useSession(),
+  access.permissions,
+  target,
+  {
+    async loadFlags() {
+      const result = await request("get", "/admin/experience-flags");
+      return result.ok ? result.data : null;
+    },
+    async loadBeta() {
+      const result = await request("get", "/admin/experience-beta");
+      return result.ok ? result.data : null;
+    },
+    async saveBeta(body) {
+      const result = await request("patch", "/admin/experience-beta", { body });
+      return result.ok ? result.data : null;
+    },
+    async saveFlag(key, body) {
+      const result = await request("patch", "/admin/experience-flags/{key}", {
+        params: { key },
+        body,
+      });
+      return result.ok ? result.data : null;
+    },
+  },
+  sessionRevision,
+  writesBlocked,
+);
+const labels: Record<ExperienceFlagKey, string> = {
+  "preference-wizard": "preferenceWizard",
+  "starter-catalog": "starterCatalog",
+  "starter-variants": "starterVariants",
+  "starter-pantry-matching": "starterPantryMatching",
+  "pantry-quick-start": "pantryQuickStart",
+};
+const busy = computed(
+  () => status.value === "loading" || status.value === "saving",
+);
+async function toggleBeta() {
+  if (betaMember.value !== null && (await setBeta(!betaMember.value)))
+    emit("changed");
+}
+async function toggleSelected(key: ExperienceFlagKey, member: boolean) {
+  if (await setSelected(key, !member)) emit("changed");
+}
+</script>
+
+<template>
+  <section v-if="allowed" class="user-experience-access" :aria-labelledby="id">
+    <h4 :id="id">{{ accessText("accountAccessTitle") }}</h4>
+    <p>{{ accessText("betaHint") }}</p>
+    <button
+      type="button"
+      class="btn-secondary"
+      :disabled="busy"
+      @click="refresh"
+    >
+      {{ accessText(status === "idle" ? "loadAccountAccess" : "refresh") }}
+    </button>
+    <p v-if="busy || status === 'error'" role="status">
+      {{ accessText(status) }}
+    </p>
+    <template v-if="betaMember !== null">
+      <p v-if="!enabled">{{ accessText("disabledAccountAccess") }}</p>
+      <div class="access-row">
+        <div>
+          <strong>{{ accessText("betaTitle") }}</strong>
+          <p>{{ accessText(betaMember ? "member" : "notMember") }}</p>
+        </div>
+        <button
+          type="button"
+          class="btn-secondary"
+          :disabled="!canSetBeta(!betaMember)"
+          @click="toggleBeta"
+        >
+          {{ accessText(betaMember ? "removeBetaMember" : "addBetaMember") }}
+        </button>
+      </div>
+      <h5>{{ accessText("selectedAccessTitle") }}</h5>
+      <p>{{ accessText("selectedAccessHint") }}</p>
+      <p v-if="!selectedFlags.length">{{ accessText("noSelectedFeatures") }}</p>
+      <div v-for="flag in selectedFlags" :key="flag.key" class="access-row">
+        <div>
+          <strong>{{ accessText(labels[flag.key]) }}</strong>
+          <p>{{ accessText(flag.member ? "member" : "notMember") }}</p>
+        </div>
+        <button
+          type="button"
+          class="btn-secondary"
+          :aria-label="
+            accessText(
+              flag.member ? 'removeFeatureAccess' : 'addFeatureAccess',
+              {
+                feature: accessText(labels[flag.key]),
+              },
+            )
+          "
+          :disabled="!canSetSelected(flag.key, !flag.member)"
+          @click="toggleSelected(flag.key, flag.member)"
+        >
+          {{ accessText(flag.member ? "remove" : "addAccess") }}
+        </button>
+      </div>
+      <p class="access-note">{{ accessText("accountAccessLimit") }}</p>
+    </template>
+  </section>
+</template>
+
+<style scoped>
+.user-experience-access {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+.user-experience-access button {
+  min-height: 44px;
+  white-space: normal;
+}
+.access-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.access-row p {
+  margin: 0;
+}
+.access-note {
+  font-size: 0.875rem;
+}
+</style>

@@ -35,5 +35,19 @@
   "noMatches": "Keine zugänglichen Konten gefunden.",
   "searchLimited": "Die Treffer können begrenzt sein. Suche eingrenzen.",
   "targetingUnavailable": "Gezielte Verwaltung ist nicht verfügbar. Andere freigegebene Zielgruppen bleiben wählbar.",
-  "selectedHint": "Nur die ausgewählten Konten sehen die Funktion. Ohne Auswahl sieht sie niemand."
+  "selectedHint": "Nur die ausgewählten Konten sehen die Funktion. Ohne Auswahl sieht sie niemand.",
+  "accountAccessTitle": "Funktionszugriff",
+  "loadAccountAccess": "Funktionszugriff laden",
+  "disabledAccountAccess": "Dieses Konto ist deaktiviert. Bestehende Freigaben können entfernt, aber keine neuen erteilt werden.",
+  "member": "Zugewiesen",
+  "notMember": "Nicht zugewiesen",
+  "removeBetaMember": "Beta-Tester entfernen",
+  "addBetaMember": "Zum Beta-Tester machen",
+  "selectedAccessTitle": "Individuelle Funktionsfreigaben",
+  "selectedAccessHint": "Hier erscheinen nur Funktionen für ausgewählte Nutzer. Zielgruppen lassen sich in der globalen Funktionsverwaltung ändern.",
+  "noSelectedFeatures": "Aktuell ist keine Funktion für ausgewählte Nutzer freigegeben.",
+  "removeFeatureAccess": "Zugriff auf {feature} entfernen",
+  "addFeatureAccess": "Zugriff auf {feature} erteilen",
+  "addAccess": "Zugriff erteilen",
+  "accountAccessLimit": "Änderungen betreffen nur dieses Konto. Pro Zielgruppe sind maximal 100 Konten möglich."
 }

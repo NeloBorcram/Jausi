@@ -27,6 +27,7 @@ const { t: flagsText, locale } = useI18n({
   messages: { de, en },
 });
 const id = useId();
+const emit = defineEmits<{ changed: [] }>();
 const { permissions, allowed } = useAdminAccess();
 // The heading is an affordance for verified administrators, not a permission.
 const canView = computed(
@@ -212,6 +213,7 @@ async function save(key: ExperienceFlagKey) {
     choices.value[key] = confirmed.audience;
     targetDrafts.value[key] = [...(confirmed.targetIds ?? [])];
     status.value = "saved";
+    emit("changed");
   } catch {
     if (run === generation && canManage.value) unconfirmed();
   }
@@ -241,6 +243,7 @@ async function saveBeta() {
     beta.value = confirmed;
     betaDraft.value = [...confirmed.targetIds];
     status.value = "saved";
+    emit("changed");
   } catch {
     if (run === generation && canTarget.value) unconfirmed();
   }
