@@ -2,6 +2,7 @@
 """Read recent GitHub Actions outcomes; no credentials, logs, or mutations."""
 import argparse
 from datetime import datetime
+from html import escape
 import json
 import math
 import os
@@ -59,16 +60,16 @@ def classify(run, jobs):
             for step in job.get("steps") or []
         ):
             return "obsolete_stage_check"
-        if job.get("name") in {"Deploy staging", "Staging public acceptance"}:
+        if job.get("name") in {"Deploy staging", "Staging public acceptance", "Staging protected acceptance"}:
             return "deployment_failure"
     return "other_failure"
 
 
-def elapsed_seconds(run):
+def elapsed_seconds(run, start_key="createdAt", end_key="updatedAt"):
     try:
         start, end = (
             datetime.fromisoformat(run[key].replace("Z", "+00:00"))
-            for key in ("createdAt", "updatedAt")
+            for key in (start_key, end_key)
         )
         seconds = (end - start).total_seconds()
         return seconds if seconds >= 0 else None
@@ -76,29 +77,46 @@ def elapsed_seconds(run):
         return None
 
 
-def summarize(entries):
+def duration_statistics(durations):
+    values = sorted(durations)
+    size = len(values)
+    return {
+        "sample": size,
+        "p50": round(statistics.median(values), 1) if size else None,
+        "p95": round(values[math.ceil(0.95 * size) - 1], 1) if size else None,
+    }
+
+
+def summarize(entries, *, per_job=False):
     counts = dict.fromkeys(COUNTS, 0)
     durations = []
+    job_durations = {}
     for run, jobs in entries:
         category = classify(run, jobs)
         counts[category] += 1
         elapsed = elapsed_seconds(run)
         if category in ELAPSED and elapsed is not None:
             durations.append(elapsed)
-    durations.sort()
-    size = len(durations)
-    return {
+        if per_job and category in ELAPSED:
+            for job in jobs:
+                if job.get("status") != "completed" or job.get("conclusion") not in {"success", *FAILURES}:
+                    continue
+                name = job.get("name")
+                duration = elapsed_seconds(job, "startedAt", "completedAt")
+                if isinstance(name, str) and name and duration is not None:
+                    job_durations.setdefault(name, []).append(duration)
+    report = {
         "total": sum(counts.values()),
         "counts": counts,
-        "elapsed_seconds": {
-            "sample": size,
-            "p50": round(statistics.median(durations), 1) if size else None,
-            "p95": round(durations[math.ceil(0.95 * size) - 1], 1) if size else None,
-        },
+        "elapsed_seconds": duration_statistics(durations),
     }
+    if per_job:
+        report["jobs"] = {name: duration_statistics(values)
+                          for name, values in sorted(job_durations.items())}
+    return report
 
 
-def collect(repo, limit):
+def collect(repo, limit, *, per_job=False):
     report = {}
     for name, event, branch in STREAMS:
         args = [
@@ -114,7 +132,9 @@ def collect(repo, limit):
         entries = []
         for run in runs:
             jobs = []
-            if run.get("status") == "completed" and run.get("conclusion") in FAILURES:
+            if run.get("status") == "completed" and (
+                run.get("conclusion") in FAILURES or (per_job and run.get("conclusion") == "success")
+            ):
                 if not isinstance(run.get("databaseId"), int):
                     raise QueryError("Unexpected GitHub run identifier.")
                 data = gh_json([
@@ -124,8 +144,15 @@ def collect(repo, limit):
                     raise QueryError("Unexpected GitHub job response.")
                 jobs = data["jobs"]
             entries.append((run, jobs))
-        report[name] = summarize(entries)
+        report[name] = summarize(entries, per_job=per_job)
     return report
+
+
+def markdown_cell(value):
+    safe = escape(" ".join(value.split()), quote=False)
+    for char in "\\|`*_~[]":
+        safe = safe.replace(char, "\\" + char)
+    return safe
 
 
 def render_report(report):
@@ -166,6 +193,26 @@ def render_report(report):
         "Elapsed = run creation to last update (includes queue/retries); completed successes/failures only.",
         "p50 = median; p95 = nearest rank. Outcomes are runs, not unique defects.",
     ])
+    if any("jobs" in report[name] for name in names):
+        lines.extend([
+            "",
+            "## Per-job execution (minutes)",
+            "",
+            "| Stream | Job (as displayed in Actions) | Sample | p50 | p95 |",
+            "| --- | --- | ---: | ---: | ---: |",
+        ])
+        for name in names:
+            for job_name, timing in sorted(report[name].get("jobs", {}).items(),
+                                           key=lambda item: (-item[1]["p95"], item[0])):
+                lines.append(
+                    f"| {name} | {markdown_cell(job_name)} | {timing['sample']} | "
+                    f"{timing['p50'] / 60:.2f} | {timing['p95'] / 60:.2f} |"
+                )
+        lines.extend([
+            "",
+            "Job times = start to completion; excludes runner queue, skipped or cancelled jobs ",
+            "and invalid/missing timestamps. Parallel job times are not additive.",
+        ])
     return "\n".join(lines)
 
 
@@ -186,10 +233,12 @@ def main():
     )
     parser.add_argument("--repo", default="NeloBorcram/Jausi", help="GitHub repository (owner/name)")
     parser.add_argument("--limit", type=bounded_limit, default=30, help="recent runs per stream, 1–100")
+    parser.add_argument("--per-job", action="store_true",
+                        help="include job p50/p95; queries each successful/failed completed run")
     parser.add_argument("--json", action="store_true", help="machine-readable output (elapsed seconds)")
     args = parser.parse_args()
     try:
-        report = collect(args.repo, args.limit)
+        report = collect(args.repo, args.limit, per_job=args.per_job)
     except QueryError as error:
         print(str(error), file=sys.stderr)
         return 1

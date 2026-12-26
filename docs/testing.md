@@ -1,7 +1,6 @@
 # Qualitätssicherung und Tests
 
-**Kurzfassung:** Jausi wird auf drei Ebenen getestet: Unit-Tests im Frontend, API-Integrationstests im Backend, E2E-Tests im Browser.
-Die CI prüft App-Änderungen jedes PRs. Vollständige E2E laufen im Release-Test; vorhandene Fokusregressionen zusätzlich in Chromium mit synthetischen API-Antworten. Gerätetest und Mutation Testing fehlen; Handynutzung blieb informell.
+**Kurzfassung:** Verbindlich in 0.x: Unit-, API-Integrationstests und kritische Browserpfade. Vollständige E2E auf Auftrag. Gerätetest und Mutation Testing fehlen.
 
 ## Teststrategie und Testpyramide
 
@@ -13,18 +12,18 @@ Die CI prüft App-Änderungen jedes PRs. Vollständige E2E laufen im Release-Tes
 
 ### Tests aus Akzeptanzkriterien ableiten
 
-1. Jedes Akzeptanzkriterium (AK) in [requirements.md](requirements.md) wird mindestens ein Testfall, möglichst weit unten.
+1. Je Akzeptanzkriterium (AK) der [Anforderungen](requirements.md) mindestens ein Test möglichst weit unten.
 2. Tests entstehen vor dem Code und schlagen zuerst fehl.
 3. Testnamen nennen Story und AK.
-4. Die [Rückverfolgbarkeit](#rückverfolgbarkeit) ordnet jedes AK seinen Tests zu.
+4. AK und Tests [zuordnen](#rückverfolgbarkeit).
 
-Testdaten stammen aus `data/test/`, das Matching nutzt `matching-cases.csv`.
+Testdaten: `data/test/`, Matching: `matching-cases.csv`. Fakes und Stubs aus synthetischen OpenAPI-Beispielen ableiten, nie echten Kontodaten.
 
 **Backend:** Eigenständige JUnit-Tests prüfen Policies und Adapterfehler; HTTP-Integrationstests prüfen Datenbank- und Sicherheitsgrenzen.
 
 ### AI-erzeugte Tests und unabhängige Prüfung
 
-Claude Code erzeugte die Tests je Story aus den Akzeptanzkriterien, meist in einem eigenen Durchgang vor dem Code ([ai-usage.md](ai-usage.md)). Review und Audit liefen mit eigenem Kontext, teils mit zweitem Modell ([Gefundene Fehler](#gefundene-fehler)). Grenzen: [Fehlerhafte AI-Ergebnisse](#fehlerhafte-ai-ergebnisse).
+Claude Code erzeugte Tests aus AK, meist unabhängig vor Code ([ai-usage.md](ai-usage.md)). Review und Audit mit eigenem Kontext, teils zweitem Modell: [Fehler](#gefundene-fehler), [Grenzen](#fehlerhafte-ai-ergebnisse).
 
 ### Was in einen E2E-Test gehört
 
@@ -41,11 +40,13 @@ cd ../backend && bash mvnw verify   # braucht Docker; Windows: .\mvnw.cmd verify
 bash mvnw spotless:apply   # Java-Formatierung beheben
 ```
 
-E2E: die App mit Datenbank starten ([implementation.md](implementation.md#datenbank)), dann in `frontend/` `npx playwright install chromium` und `npm run test:e2e`. Eine andere Adresse als Port 8080 setzt `E2E_BASE_URL`.
+E2E: [App](implementation.md#datenbank) starten; in `frontend/` Chromium via `npx playwright install chromium` installieren. `npm run test:e2e:smoke` (Standard), `npm run test:e2e` (vollständig); `E2E_BASE_URL` überschreibt Port 8080. API-Fixtures: `npm run test:e2e:fixtures` mit Vite Preview.
 
 ## Qualitäts-Gates in der CI
 
-Workflow [App CI & Staging Deployment](../.github/workflows/app-ci.yml): PRs und `main`: betroffene Prüfungen. Release: E2E und Datenbank-Kompatibilität am JAR. Staging optional.
+[CI](../.github/workflows/app-ci.yml): betroffene PR/main-Prüfungen. Release: Smoke und N−1 am JAR; Staging optional.
+
+Smoke (24 Tests): `account`, `account-switch-save`, `pantry`, `recipes`, `quick-pantry`, `offline`, `accessibility`, `starter-catalog` und `matching` (jeweils `.spec.ts`). Vollständige Suite unverändert; `full_browser_suite=true` macht sie verbindlich. Vor 1.0 neu bewerten.
 
 | Gate | Wo | Schwelle | Status |
 | --- | --- | --- | --- |
@@ -54,8 +55,8 @@ Workflow [App CI & Staging Deployment](../.github/workflows/app-ci.yml): PRs und
 | Typprüfung (`vue-tsc`, `tsc`) | Frontend-Build und E2E-Quellen | keine Fehler | aktiv |
 | Vitest mit Coverage | „Frontend“ | alle Tests grün, mindestens 80 % Zeilen | aktiv |
 | JUnit-Tests, JaCoCo | `./mvnw verify` | alle Tests grün, mindestens 80 % Zeilen | aktiv |
-| E2E mit Playwright | Release-Test | alle Tests grün, bei Fehler ein Wiederholungslauf | aktiv |
-| Verwaltung im Browser | PR mit `admin-status-focus.spec.ts` | Tastaturfälle und (falls vorhanden) kontoindividuelle Funktionsfreigaben grün | aktiv |
+| E2E mit Playwright | Release-Smoke; vollständige Suite auf Auftrag | alle ausgewählten Tests grün | aktiv |
+| Browser-Regressionen mit API-Stubs | betroffene PRs/main und Release | Fokus, Katalog, Verwaltung, Assistent grün | aktiv |
 | Barrierefreiheit (axe) | Teil der E2E-Tests | keine Verstöße der Stufe serious oder critical | aktiv |
 | Dokumentationsprüfung | „Repository checks“ | Links, Budgets, Begriffe | aktiv |
 | Mutation Testing | – | – | nicht durchgeführt |
@@ -63,7 +64,7 @@ Workflow [App CI & Staging Deployment](../.github/workflows/app-ci.yml): PRs und
 
 ## Rückverfolgbarkeit
 
-✅ automatisiert · 🟡 teilweise · ⏳ offen. „BE“ ist die Testklasse im Backend, „FE“ die Datei in `frontend/src`, „E2E“ die Datei in `frontend/e2e`.
+✅ automatisiert · 🟡 teilweise · ⏳ offen. Die Zuordnung umfasst auch auf Auftrag laufende Tests. BE: Backend-Testklasse; FE: `frontend/src`; E2E: `frontend/e2e`.
 
 | Story | AK | Tests | Status |
 | --- | --- | --- | --- |

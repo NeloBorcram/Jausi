@@ -1,6 +1,6 @@
 # Staging und Release-Promotion
 
-**Kurzfassung:** Die beiden Compose-Projekte behalten eigene Datenbanken. Ein gebündelter Stand auf main wird nur auf manuellen Auftrag vollständig geprüft und nach Staging übertragen. Produktion erhält nach eigener Freigabe den identischen Release. Grundlage: [ADR-0010](../adr/0010-staging-promotion.md), [#342](https://github.com/NeloBorcram/Jausi/issues/342).
+**Kurzfassung:** Getrennte Datenbanken; manuell beauftragte main-Releases nach Staging. Produktion erhält nach separater Freigabe das identische Artefakt. Grundlage: [ADR-0010](../adr/0010-staging-promotion.md), [#342](https://github.com/NeloBorcram/Jausi/issues/342).
 
 ## Einmalige Einrichtung
 
@@ -33,8 +33,9 @@
 
 - Staging: `/opt/jausi-staging`, eigene Datenbank und private Zugangsdaten. Nur Testdaten, kein Import von Produktionsdaten. Keine Datenbank-Ports am Host.
 - Produktion: `/opt/jausi-netcup`. Caddy ist der einzige gemeinsame Dienst. Das separate Edge-Netz verbindet ihn nur mit der Staging-App.
-- Vor dem Release **Actions → Production - Promote / Rollback → Run workflow → main**, Aktion `status` ohne Revision ausführen. Verifizierte Produktionsrevision als Baseline nutzen; `legacy` oder fehlende Revision manuell klären.
-- **App CI & Staging Deployment** auf main starten. Die produktive SHA als `compatibility_base` und für Staging ausdrücklich `deploy_staging=true` angeben. Ohne diese Option erfolgt nur der vollständige Test. N−1 baut den alten Server aus dieser Revision neu, nicht aus dem bytegleichen Produktions-JAR.
+- Vor Release **Actions → Production - Promote / Rollback → Run workflow → main**: `status` ohne Revision. Verifizierte Produktionsrevision als Baseline; `legacy` oder fehlende Revision manuell klären.
+- **App CI & Staging Deployment** auf main starten. Die produktive SHA als `compatibility_base` und für Staging ausdrücklich `deploy_staging=true` angeben. Ohne diese Option erfolgt nur der Test. Browser-Smoke ist Standard; `full_browser_suite=true` verlangt die vollständige Suite. N−1 baut den alten Server aus der Revision neu, nicht aus dem Produktions-JAR.
+- Laufübersicht: Version, SHA, Prüfergebnisse; optionale [geschützte Abnahme](staging-acceptance.md).
 - Nach fachlicher Staging-Abnahme **Production - Promote / Rollback** als Owner mit `promote`, Staging-SHA, `evidence_json` und `owner_approved=true` starten. Manuel kann allein freigeben. Die [Readiness-Prüfung](production-readiness.md#readiness-review) prüft Nachweise und Artefakte vor SSH. Derselbe Release-Lauf benötigt Quality gate, Artefakt, N−1, Staging und öffentliche Abnahme. Serverseitig bleiben Prüfsummen- und Baselineschutz bestehen.
 - Die Produktionsdatei `release.current` nennt Revision und Prüfsumme. Das CI-Artefakt mit Release-Manifest bleibt 90 Tage verfügbar. Jede Änderung erfordert eine Sicherung.
 - Workflow und VPS-Protokoll gemeinsam aktualisieren. Außerhalb laufender Releases Befehle per Staging-Playbook mit `--tags release_commands` installieren. Vor Produktion Status-Abfrage und Baseline-Schutz verifizieren. Alte Helfer verweigern neue Promotions; keine alte Workflow-Version verwenden.

@@ -18,6 +18,7 @@ LABELS = {
     "quality-gate": "Quality gate",
     "staging": "Deploy staging",
     "staging-acceptance": "Staging public acceptance",
+    "staging-protected-acceptance": "Staging protected acceptance",
 }
 OUTCOMES = {
     "success": "✅ Passed", "failure": "❌ Failed",
@@ -58,8 +59,11 @@ def render(results, *, event, revision, version, repository, run_id,
         lines.append("No staging deployment requested.")
     elif all(outcome(job) == "success" for job in
              ("quality-gate", "staging", "staging-acceptance")):
-        lines += ["Staging public checks passed. [Open staging](https://app-staging.jausi.at).",
-                  "Protected and functional acceptance still require evidence."]
+        lines += ["Staging public checks passed. [Open staging](https://app-staging.jausi.at)."]
+        if outcome("staging-protected-acceptance") == "success":
+            lines.append("Protected boundary checks passed; functional acceptance still requires evidence.")
+        else:
+            lines.append("Protected and functional acceptance still require evidence.")
     else:
         lines.append("Staging release not verified; inspect failed or skipped jobs.")
     lines += ["Production: separate owner decision required.",

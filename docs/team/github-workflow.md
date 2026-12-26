@@ -47,12 +47,20 @@ Bei mehreren abhängigen PRs jeweils den Head des Vorgängers als Base verwenden
 
 - **Repository checks:** Dokumentation, API-Vertrag, Konfiguration und Formatfehler.
 - **Frontend / Backend:** Bei Pull Requests auf beliebige Basiszweige und Push auf main laufen die Prüfungen der betroffenen App-Teile.
-- **Keyboard focus:** Branches mit der Fokusregression prüfen Bestätigung und Abbruch in Chromium gegen die gebaute Oberfläche mit synthetischen API-Antworten.
-- **Quality gate:** Erforderliche Prüfungen müssen erfolgreich sein; nur gezielt ausgelassene Prüfungen sind zulässig.
+- **Browser fixture checks (Chromium):** Betroffene App-Änderungen prüfen kritische Katalog-, Tastatur-, Verwaltungs- und Assistentenpfade in Chromium mit synthetischen API-Antworten.
+- **Quality gate:** Erforderliche Prüfungen müssen erfolgreich sein; nur gezielt ausgelassene Prüfungen sind zulässig. Die Laufzusammenfassung zeigt Version, Revision, Job-Ergebnisse und getrennte Produktions-Promotion.
 
 ### Release-Test
 
-Entwicklungsstände in 0.x werden lokal geprüft. Mehrere Stories können gemeinsam als Kandidat nach Staging gelangen. Die vollständige CI samt Browser- und N−1-Prüfung wird auf main manuell gestartet. Nur das geprüfte Artefakt darf nach erfolgreicher Prüfung in [Staging](staging-release.md) laufen. Eine vorgesehene Auslassung des separaten Backend-Jobs blockiert Staging nicht; erfolgreiche Gate- und Deployment-Ergebnisse sowie ein nicht abgebrochener Lauf bleiben Voraussetzung.
+Mehrere Stories können in 0.x gemeinsam nach Staging gelangen. Die CI samt Browser-Smoke und N−1-Prüfung wird auf main manuell gestartet. Mit `full_browser_suite=true` läuft die gesamte Browser-Suite verbindlich. Unit-, API- und Datenbank-Prüfungen bleiben verpflichtend. Nur das geprüfte Artefakt darf bei erfolgreichem Gate in [Staging](staging-release.md) laufen; abgebrochene Läufe sind ausgeschlossen.
+
+Maven nutzt einen Fingerabdruck der Auflösungsdaten und Maven-Wrapper-Version; ein reiner Jausi-Versionswechsel verwirft den Cache nicht. Nur eindeutig vorübergehende Artefaktauflösungsfehler werden höchstens zweimal mit exponentieller, begrenzter Wartezeit und Zufallsanteil wiederholt. Prüf-, Integritäts- und Berechtigungsfehler stoppen unmittelbar.
+
+### CI-Gesundheit vergleichen
+
+`python3 scripts/ci_health.py --limit 30` liefert Ergebnisanzahlen sowie Median (p50) und 95. Perzentil der Laufzeiten, inklusive Warteschlange. Mit `--per-job --limit 10` kommen einzelne Job-Laufzeiten aus Start- und Endzeit hinzu. Diese Option fragt auch erfolgreiche Läufe ab und kostet mehr API-Aufrufe; `--json` dient dem maschinellen Vergleich.
+
+Ausgangsmessung: [fehlgeschlagener Release vom 26.12.2026](https://github.com/NeloBorcram/Jausi/actions/runs/51988579138), 6m31s bis zur Validierung ohne Auslieferung und vorangehende Warteschlange. Ein Lauf ist kein garantierter Zielwert. Parallelzeiten nicht addieren; Stichprobengrößen und Unterschiede im Testumfang berücksichtigen.
 
 **Production - Promote / Rollback** ([netcup-deploy.yml](../../.github/workflows/netcup-deploy.yml)) übernimmt die geprüfte Revision nur auf manuellen Auftrag. Die [Staging-Abnahme](staging-acceptance.md) prüft zusätzlich Erreichbarkeit und Zugangsgrenzen. Fachliche Abnahme bleibt erforderlich.
 
