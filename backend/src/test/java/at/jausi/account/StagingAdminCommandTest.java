@@ -63,9 +63,9 @@ class StagingAdminCommandTest {
     void basicNormalViewModeratorAndDevCannotDispatch() {
         ready(Set.of(AppRole.USER));
         assertEquals(Result.DENIED, command.execute(8L, Action.SUSPEND, null));
-        when(roles.roles()).thenReturn(Set.of(AppRole.USER, AppRole.MODERATOR, AppRole.DEV));
+        when(roles.sensitiveRoles()).thenReturn(Set.of(AppRole.USER, AppRole.MODERATOR, AppRole.DEV));
         assertEquals(Result.DENIED, command.execute(8L, Action.RESUME, null));
-        when(roles.roles()).thenReturn(Set.of(AppRole.OWNER));
+        when(roles.sensitiveRoles()).thenReturn(Set.of(AppRole.OWNER));
         assertEquals(Result.DENIED, command.execute(8L, Action.SUSPEND, null));
         verifyNoInteractions(coordinator);
     }
@@ -99,9 +99,9 @@ class StagingAdminCommandTest {
     @Test
     void unavailableRoleSourceCannotDispatch() {
         ready(Set.of(AppRole.USER, AppRole.OWNER));
-        when(roles.roles()).thenThrow(new IllegalStateException("synthetic outage"));
+        when(roles.sensitiveRoles()).thenThrow(new IllegalStateException("synthetic outage"));
         assertEquals(Result.UNAVAILABLE, command.execute(8L, Action.SUSPEND, null));
-        doReturn(null).when(roles).roles();
+        doReturn(null).when(roles).sensitiveRoles();
         assertEquals(Result.UNAVAILABLE, command.execute(8L, Action.SUSPEND, null));
         verifyNoInteractions(coordinator);
     }
@@ -125,6 +125,6 @@ class StagingAdminCommandTest {
         when(current.get()).thenReturn(account);
         when(account.getId()).thenReturn(4L);
         when(account.isLinked()).thenReturn(true);
-        when(roles.roles()).thenReturn(effective);
+        when(roles.sensitiveRoles()).thenReturn(effective);
     }
 }

@@ -15,3 +15,17 @@ Für einzelne Schritte `-Target staging` oder `-Target production` verwenden. HO
 4. Abmelden, neu über Google anmelden und im Konto die Verwaltung öffnen. Unter `/api/auth/permissions` werden USER und OWNER sowie adminConsole, adminUsers und adminOperations erwartet. Kontosupport und Rollenänderungen benötigen die getrennten Schreibclients und Freigaben aus ADR-0017. Löschwiederholungen benötigen zusätzlich die Löschkonfiguration. Weder Passwörter noch Tokens oder vollständige Konfigurationen weitergeben.
 
 Für die Rücknahme der Ausnahme die Subject-Variable entfernen und den App-Dienst neu erstellen. Für die vollständige Rücknahme der App-Konfiguration die privaten Sicherungen mit dem gemeldeten Suffix im Projektverzeichnis prüfen und die betroffenen Dateien zurückspielen. Anschließend nur den App-Dienst neu erstellen und die Gesundheit prüfen. Eine neu vergebene OWNER-Rolle kann im betroffenen Realm am Client jausi separat entzogen werden. Vorher verbleibenden Owner-Zugriff prüfen.
+
+## Gehostete Rollenverwaltung und Support
+
+Der einmalige Host-Setup-Aufruf verwendet nach Auslieferung dieselben geprüften Quellen für beide Umgebungen. Der interne Teilschritt lautet `python3 -EsB admin_write_setup.py staging --revision SHA` beziehungsweise `production`. SHA ist die vollständige ausgelieferte Git-Revision. Er wird durch den gemeinsamen Host-Setup-Aufruf aufgerufen.
+
+Das Skript prüft den vorhandenen Owner und den Leser erneut. Fehlt der Owner, wird im privaten Terminal die verifizierte Google-Adresse abgefragt. Für beide Realms ist je ein Keycloak-Admin-Passwort nötig. Passwörter werden nicht in die Zwischenablage übernommen.
+
+Es sichert die Identity-Datenbank, richtet die feingranularen Rollenberechtigungen und die private Support-Schnittstelle ein und prüft sie an einem temporären Testkonto. Der Support-Container benötigt das offizielle Image `python:3.13-alpine` und besitzt keine veröffentlichten Ports. Das zugrunde liegende Support-Geheimnis befindet sich nur im Container; die App erhält ein separates Schnittstellengeheimnis. Details stehen in [ADR-0032](../../docs/adr/0032-begrenzter-identitaetssupport.md).
+
+Die App-Konfiguration wird erst nach erfolgreichen Prüfungen aktualisiert. Ein erneuter Aufruf verwendet vorhandene Clients und das vorhandene Schnittstellengeheimnis. Bei einem Fehler bleiben die gesicherten App-Einstellungen erhalten; Änderungen am privaten Realm bleiben bestehen. Die getrennte Kontolöschung sowie unbestätigbare Mail-Aktionen werden nicht freigeschaltet.
+
+Danach abmelden und neu anmelden. Der Owner kann andere Nutzer nach ihrer ersten Anmeldung verwalten. Die Oberfläche muss Rollenänderungen sowie den Widerruf von Sitzungen separat nachweisen; eine gesunde Anwendung allein bestätigt keine erfolgreiche Rollenvergabe. Eine administrative Rolle und die Beta-Mitgliedschaft sind getrennt.
+
+Während v0 schaltet der gemeinsame Host-Setup-Aufruf zusätzlich die befristete Delegation aus [ADR-0032](../../docs/adr/0032-begrenzter-identitaetssupport.md) ein. Erst nach erneuter Anmeldung und live bestätigter Rolle werden die zur Rolle passenden Bereiche sichtbar. Ohne frische lokale MFA bleiben Kontosperren und Rollenänderungen dem bestehenden ausgenommenen Owner vorbehalten. Vor Version 1 wird die Variable `JAUSI_ADMIN_DELEGATED_V0_ENABLED` entfernt oder auf `false` gesetzt und der App-Dienst neu erstellt. Der lokale MFA-Anmeldeweg muss vorher geprüft sein.

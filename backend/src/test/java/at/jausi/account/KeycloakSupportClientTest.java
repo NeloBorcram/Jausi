@@ -86,6 +86,42 @@ class KeycloakSupportClientTest {
     }
 
     @Test
+    void hostedSupportCredentialUsesOnlyItsOwnEnvironmentGateway() {
+        var staging = IdentityDeployment.staging();
+        var production =
+                IdentityDeployment.approved(
+                                "PRODUCTION",
+                                "https://auth.jausi.at/realms/jausi",
+                                false,
+                                true)
+                        .orElseThrow();
+        for (var deployment : List.of(staging, production)) {
+            List<Request> requests = new ArrayList<>();
+            var client =
+                    new KeycloakSupportClient(
+                            deployment,
+                            () -> TOKEN,
+                            (uri, method, bearer, body) -> {
+                                requests.add(new Request(uri, method, bearer, body));
+                                return 204;
+                            },
+                            true);
+            client.setEnabled(SUBJECT, true);
+            client.logoutAllSessions(SUBJECT);
+            assertThat(requests).hasSize(2);
+            String expected =
+                    deployment == staging
+                            ? "staging-admin-support:8080"
+                            : "production-admin-support:8080";
+            assertThat(requests)
+                    .allSatisfy(r -> {
+                        assertThat(r.uri().getRawAuthority()).isEqualTo(expected);
+                        assertThat(r.authorization()).isEqualTo("Bearer " + TOKEN);
+                    });
+        }
+    }
+
+    @Test
     void tokenSourceIsConsultedOncePerOperationAndTheTokenIsNotCached() {
         AtomicInteger tokens = new AtomicInteger();
         List<String> authorization = new ArrayList<>();

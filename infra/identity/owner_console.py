@@ -68,7 +68,9 @@ def uid(s):
     return s
 
 def get(path,*params):
-    return json.loads(run('docker','exec',KC,CLI,'get',BASE+path,*params,'--config',CONFIG))
+    return json.loads(run('docker','exec',KC,CLI,'get',
+                          BASE.rstrip('/') + ('/' + path if path else ''),
+                          *params,'--config',CONFIG))
 
 def client(name):
     rows=get('clients','-q','clientId='+name)
@@ -281,12 +283,12 @@ def settings_for(app, subject, secret):
             'JAUSI_ADMIN_AUDIT_ENABLED': 'true', 'JAUSI_ADMIN_OPERATIONS_ENABLED': 'true'}
 
 
-def activate(settings, previous):
+def activate(settings, previous, patcher=patch):
     global phase
     phase = 'compose preflight'
     path = ROOT / 'app.env'
     old = private(path)
-    new = patch(old, settings)
+    new = patcher(old, settings)
     before = compose()
     service = before['services'][SERVICE]
     require(before['name'] == PROJECT and

@@ -355,6 +355,12 @@ function eventTime(value: string): string {
           >
             {{ t("pages.admin.access.disabledHint") }}
           </p>
+          <p
+            v-else-if="ownRoles.includes('ADMIN') && !actionsEnabled"
+            class="capability-notice"
+          >
+            {{ t("pages.admin.access.delegatedHint") }}
+          </p>
         </div>
         <form
           class="users-search"

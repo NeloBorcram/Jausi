@@ -107,7 +107,7 @@ class StagingAdminCommandIntegrationTest {
     @Test
     void actorRoleLostAfterReservationConfirmsNoEffectWithoutCallingProvider() {
         ready();
-        when(roles.roles()).thenReturn(OWNER, OWNER, OWNER, OWNER, USER);
+        when(roles.sensitiveRoles()).thenReturn(OWNER, OWNER, OWNER, OWNER, USER);
 
         assertEquals(Result.DENIED, command.execute(8L, Action.SUSPEND, null));
 
@@ -140,7 +140,7 @@ class StagingAdminCommandIntegrationTest {
         when(account.isLinked()).thenReturn(true);
         when(account.matchesIdentity(ISSUER, ACTOR_SUBJECT)).thenReturn(true);
         when(current.get()).thenReturn(account);
-        when(roles.roles()).thenReturn(OWNER);
+        when(roles.sensitiveRoles()).thenReturn(OWNER);
         when(reader.read(4L))
                 .thenReturn(new TargetState(4, ACTOR_SUBJECT, ACTOR_DIGEST, true, OWNER, false));
         when(reader.read(8L)).thenReturn(target(true, false));

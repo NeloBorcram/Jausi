@@ -98,7 +98,8 @@
         "users": "User directory (read-only)",
         "audit": "Audit log (read-only)",
         "hint": "Every request checks your permission again.",
-        "disabledHint": "Some administrative actions are unavailable in this environment. See Overview for your current permissions. A deployment administrator must enable the missing capability."
+        "disabledHint": "Some administrative actions are unavailable in this environment. See Overview for your current permissions. A deployment administrator must enable the missing capability.",
+        "delegatedHint": "With your current access, you can manage available features and view accounts. Role changes are reserved for Owners; sensitive account actions require additional authentication or server authorization."
       },
       "users": {
         "summaryTitle": "Status of displayed accounts",

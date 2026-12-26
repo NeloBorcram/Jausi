@@ -98,7 +98,8 @@
         "users": "Benutzerübersicht (nur lesen)",
         "audit": "Audit-Protokoll (nur lesen)",
         "hint": "Jede Abfrage prüft deine Berechtigung erneut.",
-        "disabledHint": "Einige Verwaltungsaktionen sind in dieser Umgebung nicht verfügbar. Deine aktuellen Berechtigungen findest du in der Übersicht. Die fehlenden Funktionen müssen im Betrieb aktiviert werden."
+        "disabledHint": "Einige Verwaltungsaktionen sind in dieser Umgebung nicht verfügbar. Deine aktuellen Berechtigungen findest du in der Übersicht. Die fehlenden Funktionen müssen im Betrieb aktiviert werden.",
+        "delegatedHint": "Mit deinem aktuellen Zugriff kannst du verfügbare Funktionen verwalten und Konten ansehen. Rollenänderungen sind Eigentümern vorbehalten. Sensible Kontoaktionen benötigen zusätzliche Authentifizierung oder Freigabe am Server."
       },
       "users": {
         "summaryTitle": "Status der angezeigten Konten",

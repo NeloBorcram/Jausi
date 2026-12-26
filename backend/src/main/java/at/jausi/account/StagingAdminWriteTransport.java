@@ -31,6 +31,7 @@ final class StagingAdminWriteTransport
 
     private final URI origin;
     private final String forwardedHost;
+    private final boolean gateway;
     private final StagingAdminTokenSource.Purpose purpose;
     private final Pattern rolesPath;
     private final ConnectionFactory connections;
@@ -65,7 +66,32 @@ final class StagingAdminWriteTransport
             StagingAdminTokenSource.Purpose purpose,
             String applicationClient,
             ConnectionFactory connections) {
-        origin = deployment.origin();
+        this(deployment, purpose, applicationClient, connections, false);
+    }
+
+    StagingAdminWriteTransport(
+            IdentityDeployment deployment,
+            StagingAdminTokenSource.Purpose purpose,
+            String applicationClient,
+            boolean gateway) {
+        this(
+                deployment,
+                purpose,
+                applicationClient,
+                (endpoint, proxy) -> (HttpURLConnection) endpoint.toURL().openConnection(proxy),
+                gateway);
+    }
+
+    private StagingAdminWriteTransport(
+            IdentityDeployment deployment,
+            StagingAdminTokenSource.Purpose purpose,
+            String applicationClient,
+            ConnectionFactory connections,
+            boolean gateway) {
+        if (gateway && purpose != StagingAdminTokenSource.Purpose.SUPPORT)
+            throw new IllegalArgumentException("Invalid gateway purpose");
+        this.gateway = gateway;
+        origin = gateway ? deployment.supportOrigin() : deployment.origin();
         forwardedHost = deployment.forwardedHost();
         if (purpose == null || applicationClient == null || !applicationClient.matches(UUID)) {
             throw new IllegalArgumentException("Invalid private write transport configuration");
@@ -91,7 +117,7 @@ final class StagingAdminWriteTransport
             connection = connections.open(endpoint, Proxy.NO_PROXY);
             connection.setInstanceFollowRedirects(false);
             connection.setConnectTimeout(1000);
-            connection.setReadTimeout(2000);
+            connection.setReadTimeout(gateway ? 12000 : 2000);
             connection.setUseCaches(false);
             connection.setRequestProperty("Accept", "application/json");
             connection.setRequestProperty("Authorization", authorization);
