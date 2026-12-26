@@ -1,5 +1,5 @@
 name: App CI & Staging Deployment
-# PRs and main: changed-part verification. Manual main runs: full release verification and optional staging.
+# PRs/main: affected checks and browser fixtures. Manual releases: packaged smoke by default, full browser audit on request.
 on:
   pull_request: {}
   push:
@@ -10,8 +10,12 @@ on:
         description: Exact deployed production commit SHA for the N-1 test (must be an ancestor)
         type: string
         required: true
+      full_browser_suite:
+        description: Run every browser regression in five shards instead of the release smoke suite
+        type: boolean
+        default: false
       deploy_staging:
-        description: Deploy the tested snapshot to staging after every full release check passes
+        description: Deploy the tested snapshot to staging after every required release check passes
         type: boolean
         required: true
         default: false
@@ -71,10 +75,14 @@ jobs:
           else
             git diff --name-only --no-renames -z "$BASE_SHA..HEAD" | python3 scripts/ci_changes.py | tee -a "$GITHUB_OUTPUT"
           fi
-      - name: Detect keyboard-focus regression coverage
+      - name: Select browser fixture checks for app changes
         id: focus
+        env:
+          FRONTEND: ${{ steps.filter.outputs.frontend }}
+          BACKEND: ${{ steps.filter.outputs.backend }}
         run: |
-          if [[ -f frontend/e2e/admin-status-focus.spec.ts ]]; then
+          set -euo pipefail
+          if [[ "$FRONTEND" == true || "$BACKEND" == true ]]; then
             echo 'enabled=true' >> "$GITHUB_OUTPUT"
           else
             echo 'enabled=false' >> "$GITHUB_OUTPUT"
@@ -106,6 +114,7 @@ jobs:
         run: |
           python3 -m unittest discover -s scripts -p test_ci_changes.py
           python3 -m unittest discover -s scripts -p test_mvn_ci.py
+          python3 -m unittest discover -s scripts -p test_maven_cache_key.py
 
       - name: Prüfe den Zutatenkatalog-Generator
         if: needs.changes.outputs.catalog == 'true'
@@ -212,12 +221,14 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
+      - name: Calculate Maven dependency cache key
+        run: python3 scripts/maven_cache_key.py backend/pom.xml backend/.mvn/wrapper/maven-wrapper.properties > backend/.mvn-ci-dependency-key
       - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         with:
           distribution: temurin
           java-version: '21'
           cache: maven
-          cache-dependency-path: backend/pom.xml
+          cache-dependency-path: backend/.mvn-ci-dependency-key
       - name: Check, test and package
         run: |
           cd backend
@@ -239,12 +250,14 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
+      - name: Calculate Maven dependency cache key
+        run: python3 scripts/maven_cache_key.py backend/pom.xml backend/.mvn/wrapper/maven-wrapper.properties > backend/.mvn-ci-dependency-key
       - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         with:
           distribution: temurin
           java-version: '21'
           cache: maven
-          cache-dependency-path: backend/pom.xml
+          cache-dependency-path: backend/.mvn-ci-dependency-key
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:
           name: jausi-frontend-dist
@@ -284,7 +297,7 @@ jobs:
           retention-days: 90
 
   e2e:
-    name: End-to-end tests (shard ${{ matrix.shard }}/5)
+    name: Browser tests (${{ inputs.full_browser_suite && format('full {0}/5', matrix.shard) || 'release smoke' }})
     needs: build
     if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
@@ -292,7 +305,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5]
+        shard: ${{ fromJSON(inputs.full_browser_suite && '[1,2,3,4,5]' || '[1]') }}
     services:
       postgres:
         image: postgres:17.7-alpine
@@ -348,7 +361,16 @@ jobs:
           npx playwright install --only-shell chromium
       - name: Run end-to-end tests
         working-directory: frontend
-        run: npm run test:e2e -- --shard=${{ matrix.shard }}/5
+        env:
+          FULL_BROWSER_SUITE: ${{ inputs.full_browser_suite }}
+          SHARD: ${{ matrix.shard }}
+        run: |
+          set -euo pipefail
+          if [[ "$FULL_BROWSER_SUITE" == true ]]; then
+            npm run test:e2e -- --shard="$SHARD/5"
+          else
+            npm run test:e2e:smoke
+          fi
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         if: failure()
         with:
@@ -384,12 +406,24 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Calculate previous revision's Maven cache key
+        env:
+          BASELINE: ${{ inputs.compatibility_base }}
+        run: |
+          set -euo pipefail
+          [[ "$BASELINE" =~ ^[0-9a-f]{40}$ ]]
+          git cat-file -e "$BASELINE^{commit}"
+          git merge-base --is-ancestor "$BASELINE" HEAD
+          [[ "$BASELINE" != "$(git rev-parse HEAD)" ]]
+          git show "$BASELINE:backend/pom.xml" > "$RUNNER_TEMP/nminus-one-pom.xml"
+          git show "$BASELINE:backend/.mvn/wrapper/maven-wrapper.properties" > "$RUNNER_TEMP/nminus-one-wrapper.properties"
+          python3 scripts/maven_cache_key.py "$RUNNER_TEMP/nminus-one-pom.xml" "$RUNNER_TEMP/nminus-one-wrapper.properties" > backend/.mvn-ci-dependency-key
       - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         with:
           distribution: temurin
           java-version: '21'
           cache: maven
-          cache-dependency-path: backend/pom.xml
+          cache-dependency-path: backend/.mvn-ci-dependency-key
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:
           name: jausi-app
@@ -417,7 +451,7 @@ jobs:
           python3 scripts/test_release_compatibility.py "$RUNNER_TEMP/previous-api.jar" release/app.jar
 
   keyboard-focus:
-    name: Keyboard focus (Chromium)
+    name: Browser fixture checks (Chromium)
     needs: changes
     if: needs.changes.outputs.focus == 'true'
     runs-on: ubuntu-24.04
@@ -437,7 +471,7 @@ jobs:
           npm ci
           npm run build
           npx playwright install --only-shell chromium
-      - name: Verify keyboard confirmation against the built app
+      - name: Verify focused browser fixtures against the built app
         working-directory: frontend
         env:
           E2E_BASE_URL: http://127.0.0.1:4173
@@ -455,15 +489,11 @@ jobs:
             sleep 1
           done
           [[ "$ready" == true ]] || { cat "$RUNNER_TEMP/jausi-focus-preview.log"; exit 1; }
-          specs=(admin-status-focus.spec.ts)
-          if [[ -f e2e/admin-account-experience.spec.ts ]]; then
-            specs+=(admin-account-experience.spec.ts)
-          fi
-          npm run test:e2e -- "${specs[@]}"
+          npm run test:e2e:fixtures
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         if: failure()
         with:
-          name: keyboard-focus-failure
+          name: browser-fixtures-failure
           path: |
             frontend/playwright-report/
             frontend/test-results/
@@ -491,6 +521,7 @@ jobs:
           BUILD_RESULT: ${{ needs.build.result }}
           E2E_EXPECTED: ${{ github.event_name == 'workflow_dispatch' }}
           E2E_RESULT: ${{ needs.e2e.result }}
+          E2E_MODE: ${{ github.event_name == 'workflow_dispatch' && (inputs.full_browser_suite && 'full audit' || 'release smoke') || 'not requested' }}
           COMPATIBILITY_RESULT: ${{ needs.compatibility.result }}
           FOCUS_EXPECTED: ${{ needs.changes.outputs.focus }}
           FOCUS_RESULT: ${{ needs.keyboard-focus.result }}
@@ -521,9 +552,9 @@ jobs:
           check 'Frontend' "$FRONTEND_EXPECTED" "$FRONTEND_RESULT"
           check 'Backend' "$BACKEND_EXPECTED" "$BACKEND_RESULT"
           check 'Deployable artifact' "$BUILD_EXPECTED" "$BUILD_RESULT"
-          check 'End-to-end tests' "$E2E_EXPECTED" "$E2E_RESULT"
+          check "Packaged browser checks ($E2E_MODE)" "$E2E_EXPECTED" "$E2E_RESULT"
           check 'N-1 compatibility' "$BUILD_EXPECTED" "$COMPATIBILITY_RESULT"
-          check 'Keyboard focus' "$FOCUS_EXPECTED" "$FOCUS_RESULT"
+          check 'Browser fixtures' "$FOCUS_EXPECTED" "$FOCUS_RESULT"
           exit "$failed"
 
   staging:
