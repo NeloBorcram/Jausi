@@ -16,7 +16,8 @@ class KeycloakVerifiedBetaRecipient implements VerifiedBetaRecipient {
     KeycloakVerifiedBetaRecipient(
             AccountRepository accounts,
             ObjectProvider<KeycloakSessionClient> reader,
-            @Value("${spring.security.oauth2.client.provider.keycloak.issuer-uri:}") String issuer) {
+            @Value("${spring.security.oauth2.client.provider.keycloak.issuer-uri:}")
+                    String issuer) {
         this.accounts = accounts;
         this.reader = reader;
         this.issuer = issuer;
@@ -44,7 +45,9 @@ class KeycloakVerifiedBetaRecipient implements VerifiedBetaRecipient {
             // directoryUser checks current provider ID, email equality, emailVerified and service
             // account exclusion before returning enabled/roles; never infer verification locally.
             var result = identity.directoryUser(candidate.subject(), candidate.email());
-            if (result == null || !result.enabled() || result.roles() == null
+            if (result == null
+                    || !result.enabled()
+                    || result.roles() == null
                     || !local.equals(accounts.adminTarget(accountId, issuer))) {
                 return Optional.empty();
             }

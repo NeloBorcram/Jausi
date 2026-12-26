@@ -1301,7 +1301,7 @@ components:
       properties:
         sent: { type: integer, minimum: 0, maximum: 100, description: Mail relay accepted submission. }
         failed: { type: integer, minimum: 0, maximum: 100, description: Submission failed or its outcome is uncertain; not retried automatically. }
-        skipped: { type: integer, minimum: 0, maximum: 100, description: No verified recipient or configured provider was available, or the bounded send budget was exhausted (at most ten recipients per request). }
+        skipped: { type: integer, minimum: 0, maximum: 100, description: "No verified recipient or configured provider was available, or the bounded send budget was exhausted (at most ten recipients per request)." }
 
     FeaturePreferenceSnapshot:
       type: object

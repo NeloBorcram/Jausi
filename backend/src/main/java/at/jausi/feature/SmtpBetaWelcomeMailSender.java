@@ -27,7 +27,8 @@ class SmtpBetaWelcomeMailSender implements BetaWelcomeMailSender {
             @Value("${jausi.beta.mail.from:}") String from,
             @Value("${jausi.beta.mail.username:}") String username,
             @Value("${jausi.beta.mail.password:}") String password,
-            @Value("${spring.security.oauth2.client.provider.keycloak.issuer-uri:}") String issuer) {
+            @Value("${spring.security.oauth2.client.provider.keycloak.issuer-uri:}")
+                    String issuer) {
         if (!"true".equals(enabled)
                 || !HOST.equals(host)
                 || !"2525".equals(port)
@@ -77,13 +78,16 @@ class SmtpBetaWelcomeMailSender implements BetaWelcomeMailSender {
         if (!configured()) throw new IllegalStateException("Mail unavailable");
         try {
             // Validate one address, without display name, group syntax, or line injection.
-            if (recipient == null || recipient.isBlank() || recipient.length() > 254
+            if (recipient == null
+                    || recipient.isBlank()
+                    || recipient.length() > 254
                     || recipient.chars().anyMatch(Character::isISOControl)) {
                 throw new MessagingException("Invalid recipient");
             }
             InternetAddress address = new InternetAddress(recipient, true);
             address.validate();
-            if (address.getPersonal() != null || address.isGroup()
+            if (address.getPersonal() != null
+                    || address.isGroup()
                     || !recipient.equals(address.getAddress())) {
                 throw new MessagingException("Invalid recipient");
             }
@@ -93,9 +97,12 @@ class SmtpBetaWelcomeMailSender implements BetaWelcomeMailSender {
             helper.setTo(address);
             helper.setSubject(template.subject());
             helper.setText(template.text(), template.html());
-            helper.addInline("jausi-logo", new ClassPathResource("mail/jausi-icon.png"), "image/png");
+            helper.addInline(
+                    "jausi-logo", new ClassPathResource("mail/jausi-icon.png"), "image/png");
             sender.send(message);
-        } catch (MessagingException | java.io.UnsupportedEncodingException | RuntimeException unavailable) {
+        } catch (MessagingException
+                | java.io.UnsupportedEncodingException
+                | RuntimeException unavailable) {
             // Mail library exceptions may carry addresses or server replies; do not retain them.
             throw new IllegalStateException("Mail submission unavailable");
         }

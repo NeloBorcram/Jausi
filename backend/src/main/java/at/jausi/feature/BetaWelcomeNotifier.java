@@ -22,17 +22,19 @@ class BetaWelcomeNotifier {
     }
 
     static BetaWelcomeNotifier disabled() {
-        return new BetaWelcomeNotifier(id -> Optional.empty(), new BetaWelcomeMailSender() {
-            @Override
-            public boolean configured() {
-                return false;
-            }
+        return new BetaWelcomeNotifier(
+                id -> Optional.empty(),
+                new BetaWelcomeMailSender() {
+                    @Override
+                    public boolean configured() {
+                        return false;
+                    }
 
-            @Override
-            public void send(String recipient) {
-                throw new IllegalStateException("Mail unavailable");
-            }
-        });
+                    @Override
+                    public void send(String recipient) {
+                        throw new IllegalStateException("Mail unavailable");
+                    }
+                });
     }
 
     NotificationSummary notify(List<Long> newlyAdded) {
@@ -67,7 +69,8 @@ class BetaWelcomeNotifier {
                     sender.send(verified.get());
                     sent++;
                 } catch (RuntimeException failedOrUnknown) {
-                    // Not even a failed request is safe to retry: SMTP may already have accepted it.
+                    // Not even a failed request is safe to retry: SMTP may already have accepted
+                    // it.
                     failed++;
                 }
             }

@@ -80,8 +80,7 @@ class AdminUserDirectoryServiceTest {
         assertThat(page.getValue().getPageSize()).isEqualTo(11);
         when(roles.roles()).thenReturn(Set.of(AppRole.ADMIN));
         var error =
-                assertThrows(
-                        ApiException.class, () -> directory.search("example.invalid", 10, 1L));
+                assertThrows(ApiException.class, () -> directory.search("example.invalid", 10, 1L));
         assertThat(error.toResponse().getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
     }
 

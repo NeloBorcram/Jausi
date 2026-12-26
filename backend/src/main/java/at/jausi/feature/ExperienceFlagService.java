@@ -116,13 +116,15 @@ class ExperienceFlagService {
         validateRevision(revision);
         List<Long> targets = validatedTargets(targetIds);
         var before = store.readBeta();
-        if (before.revision() != revision) throw ApiException.conflict("Beta roster changed; refresh.");
+        if (before.revision() != revision)
+            throw ApiException.conflict("Beta roster changed; refresh.");
         var result = store.changeBeta(revision, targets, actor);
         checkTargetAdmin(actor);
         Set<Long> previous = Set.copyOf(before.targetIds());
-        List<Long> newlyAdded = notify
-                ? result.targetIds().stream().filter(id -> !previous.contains(id)).toList()
-                : List.of();
+        List<Long> newlyAdded =
+                notify
+                        ? result.targetIds().stream().filter(id -> !previous.contains(id)).toList()
+                        : List.of();
         return new BetaChange(result, newlyAdded);
     }
 

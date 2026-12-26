@@ -3,11 +3,13 @@ package at.jausi.feature;
 /** Small, accessible multipart template: no tracking, external images, login token or user data. */
 record BetaWelcomeMessage(String subject, String text, String html) {
     static BetaWelcomeMessage forIssuer(String issuer) {
-        String app = switch (issuer) {
-            case "https://auth-staging.jausi.at/realms/jausi" -> "https://app-staging.jausi.at";
-            case "https://auth.jausi.at/realms/jausi" -> "https://app.jausi.at";
-            default -> throw new IllegalArgumentException("Unapproved mail environment");
-        };
+        String app =
+                switch (issuer) {
+                    case "https://auth-staging.jausi.at/realms/jausi" ->
+                            "https://app-staging.jausi.at";
+                    case "https://auth.jausi.at/realms/jausi" -> "https://app.jausi.at";
+                    default -> throw new IllegalArgumentException("Unapproved mail environment");
+                };
         return new BetaWelcomeMessage(
                 "Willkommen im Jausi-Beta-Team! / Welcome to Jausi Beta!",
                 """
@@ -28,7 +30,8 @@ record BetaWelcomeMessage(String subject, String text, String html) {
 
                 Thank you for helping us improve Jausi!
                 This is an automated message.
-                """.formatted(app, app),
+                """
+                        .formatted(app, app),
                 """
                 <!doctype html>
                 <html lang="de">
@@ -62,6 +65,7 @@ record BetaWelcomeMessage(String subject, String text, String html) {
                     </main>
                   </body>
                 </html>
-                """.formatted(app, app));
+                """
+                        .formatted(app, app));
     }
 }

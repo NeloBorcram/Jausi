@@ -67,7 +67,8 @@ class SmtpBetaWelcomeMailSenderTest {
                 .doesNotContain(RECIPIENT);
         assertThat(logo.orElseThrow().getHeader("Content-ID")).containsExactly("<jausi-logo>");
         try (var bytes = logo.orElseThrow().getInputStream()) {
-            assertThat(bytes.readAllBytes()).startsWith((byte) 0x89, (byte) 'P', (byte) 'N', (byte) 'G');
+            assertThat(bytes.readAllBytes())
+                    .startsWith((byte) 0x89, (byte) 'P', (byte) 'N', (byte) 'G');
         }
     }
 
@@ -122,7 +123,13 @@ class SmtpBetaWelcomeMailSenderTest {
         assertThat(configured("true", HOST, "2525", FROM, USER, "", ISSUER)).isFalse();
         assertThat(
                         configured(
-                                "true", HOST, "2525", FROM, USER, PASSWORD, "https://other.example.test"))
+                                "true",
+                                HOST,
+                                "2525",
+                                FROM,
+                                USER,
+                                PASSWORD,
+                                "https://other.example.test"))
                 .isFalse();
     }
 

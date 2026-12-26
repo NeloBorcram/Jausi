@@ -61,8 +61,7 @@ class BetaWelcomeNotificationTest {
         when(recipients.find(UNVERIFIED)).thenReturn(Optional.empty());
         when(transactions.getTransaction(any())).thenReturn(status);
 
-        var boundary =
-                new ExperienceFlagBoundary(environment, new FeaturePolicy(false, Map.of()));
+        var boundary = new ExperienceFlagBoundary(environment, new FeaturePolicy(false, Map.of()));
         var service = new ExperienceFlagService(account, roles, boundary, store, environment);
         var advice = new TransactionInterceptor();
         advice.setTransactionManager(transactions);
@@ -96,8 +95,7 @@ class BetaWelcomeNotificationTest {
     @Test
     void explicitOptInSendsOnlyToNewVerifiedMemberAndOnlyAfterCommit() {
         rosterChange(7, List.of(OLD), List.of(OLD, NEW, UNVERIFIED));
-        var result =
-                change("{\"revision\":7,\"targetIds\":[89,83,19],\"sendNotification\":true}");
+        var result = change("{\"revision\":7,\"targetIds\":[89,83,19],\"sendNotification\":true}");
 
         assertRoster(result, 8, List.of(OLD, NEW, UNVERIFIED));
         assertCounts(result, 1, 0, 1);
@@ -125,8 +123,7 @@ class BetaWelcomeNotificationTest {
                 0,
                 0);
         rosterChange(9, List.of(OLD, NEW), List.of(OLD));
-        var removed =
-                change("{\"revision\":9,\"targetIds\":[19],\"sendNotification\":true}");
+        var removed = change("{\"revision\":9,\"targetIds\":[19],\"sendNotification\":true}");
         assertRoster(removed, 10, List.of(OLD));
         assertCounts(removed, 0, 0, 0);
         verify(sender).send(VERIFIED_ADDRESS);
@@ -164,9 +161,7 @@ class BetaWelcomeNotificationTest {
                 .thenThrow(ApiException.conflict("Roster changed"));
         assertBadStatus(
                 HttpStatus.CONFLICT,
-                () ->
-                        change(
-                                "{\"revision\":7,\"targetIds\":[19,83],\"sendNotification\":true}"));
+                () -> change("{\"revision\":7,\"targetIds\":[19,83],\"sendNotification\":true}"));
         verifyNoInteractions(recipients, sender);
         verify(transactions).rollback(status);
     }
@@ -175,10 +170,8 @@ class BetaWelcomeNotificationTest {
     void databaseCommitFailureNeverSendsAnyEmailEvenWithSuccessfulStoreResponse() {
         rosterChange(7, List.of(OLD), List.of(OLD, NEW));
         doThrow(new TransactionSystemException("Commit failed")).when(transactions).commit(status);
-        assertThatThrownBy(
-                        () ->
-                                change(
-                                        "{\"revision\":7,\"targetIds\":[19,83],\"sendNotification\":true}"))
+        assertThatThrownBy(() ->
+                        change("{\"revision\":7,\"targetIds\":[19,83],\"sendNotification\":true}"))
                 .isInstanceOf(TransactionSystemException.class);
         verifyNoInteractions(recipients, sender);
     }
@@ -186,13 +179,10 @@ class BetaWelcomeNotificationTest {
     @Test
     void roleLostDuringWriteRollsBackAndDoesNotSend() {
         rosterChange(7, List.of(OLD), List.of(OLD, NEW));
-        when(roles.roles())
-                .thenReturn(Set.of(AppRole.USER, AppRole.OWNER), Set.of(AppRole.USER));
+        when(roles.roles()).thenReturn(Set.of(AppRole.USER, AppRole.OWNER), Set.of(AppRole.USER));
         assertBadStatus(
                 HttpStatus.FORBIDDEN,
-                () ->
-                        change(
-                                "{\"revision\":7,\"targetIds\":[19,83],\"sendNotification\":true}"));
+                () -> change("{\"revision\":7,\"targetIds\":[19,83],\"sendNotification\":true}"));
         verifyNoInteractions(recipients, sender);
         verify(transactions).rollback(status);
     }
@@ -201,8 +191,7 @@ class BetaWelcomeNotificationTest {
     void unavailableMailConfigurationSkipsButMembershipUpdateStaysSuccessful() {
         when(sender.configured()).thenReturn(false);
         rosterChange(7, List.of(OLD), List.of(OLD, NEW));
-        var result =
-                change("{\"revision\":7,\"targetIds\":[19,83],\"sendNotification\":true}");
+        var result = change("{\"revision\":7,\"targetIds\":[19,83],\"sendNotification\":true}");
 
         assertRoster(result, 8, List.of(OLD, NEW));
         assertCounts(result, 0, 0, 1);
@@ -213,9 +202,10 @@ class BetaWelcomeNotificationTest {
     @Test
     void mailFailureReturnsCommittedMembershipAndTruthfulCountsWithoutRawError() {
         rosterChange(7, List.of(OLD), List.of(OLD, NEW));
-        doThrow(new IllegalStateException("private SMTP response")).when(sender).send(VERIFIED_ADDRESS);
-        var result =
-                change("{\"revision\":7,\"targetIds\":[19,83],\"sendNotification\":true}");
+        doThrow(new IllegalStateException("private SMTP response"))
+                .when(sender)
+                .send(VERIFIED_ADDRESS);
+        var result = change("{\"revision\":7,\"targetIds\":[19,83],\"sendNotification\":true}");
 
         assertRoster(result, 8, List.of(OLD, NEW));
         assertCounts(result, 0, 1, 0);
@@ -226,8 +216,7 @@ class BetaWelcomeNotificationTest {
     }
 
     private void rosterChange(long revision, List<Long> before, List<Long> after) {
-        when(store.readBeta())
-                .thenReturn(new ExperienceFlagStore.BetaRoster(revision, before));
+        when(store.readBeta()).thenReturn(new ExperienceFlagStore.BetaRoster(revision, before));
         when(store.changeBeta(revision, after, ACTOR))
                 .thenReturn(new ExperienceFlagStore.BetaRoster(revision + 1, after));
     }

@@ -17,10 +17,8 @@ class BetaWelcomeMessageTest {
                     staging
                             ? "https://auth-staging.jausi.at/realms/jausi"
                             : "https://auth.jausi.at/realms/jausi";
-            String expected =
-                    staging ? "https://app-staging.jausi.at" : "https://app.jausi.at";
-            String wrong =
-                    staging ? "https://app.jausi.at" : "https://app-staging.jausi.at";
+            String expected = staging ? "https://app-staging.jausi.at" : "https://app.jausi.at";
+            String wrong = staging ? "https://app.jausi.at" : "https://app-staging.jausi.at";
             var message = BetaWelcomeMessage.forIssuer(issuer);
 
             assertThat(message.subject()).containsIgnoringCase("Jausi").doesNotContain("\r", "\n");
