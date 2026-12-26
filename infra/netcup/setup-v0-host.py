@@ -66,6 +66,9 @@ def atomic_write(path, data, mode):
 
 
 def validate_sources(contents):
+    # Python compile accepts CRLF but the executable Linux shebang does not.
+    if any(b"\r\n" in content for content in contents.values()):
+        raise ValueError("Release helpers must use LF line endings")
     subprocess.run(['/bin/bash', '--noprofile', '--norc', '-n'], input=contents['release.sh'],
                    env=ENV, capture_output=True, check=True, timeout=10)
     compile(contents['release-migrations.py'], 'release-migrations.py', 'exec')

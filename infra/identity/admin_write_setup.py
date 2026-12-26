@@ -47,13 +47,21 @@ def policy_specs(support_user, role_user, roles):
         raise ValueError("Invalid service or role separation")
     role_ids = sorted(uid(value) for value in roles.values())
     support_policy, role_policy = "jausi-support-service-policy", "jausi-role-service-policy"
+    view_policy = "jausi-writers-view-service-policy"
+    # FGAP v2 requires all permissions for the same resource and scope to grant
+    # access. Separate view permissions for each writer conflict with each other.
+    # One shared, read-only view permission avoids that intersection while the
+    # role and support mutation scopes stay strictly disjoint.
     return [
         ("policy/user", dict(name=support_policy, logic="POSITIVE", users=[support_user])),
         ("policy/user", dict(name=role_policy, logic="POSITIVE", users=[role_user])),
+        ("policy/user", dict(name=view_policy, logic="POSITIVE", users=[support_user, role_user])),
         ("permission/scope", dict(name="jausi-support-users", resourceType="Users",
-                                  scopes=["view", "manage"], policies=[support_policy])),
+                                  scopes=["manage"], policies=[support_policy])),
         ("permission/scope", dict(name="jausi-role-users", resourceType="Users",
-                                  scopes=["view", "map-roles"], policies=[role_policy])),
+                                  scopes=["map-roles"], policies=[role_policy])),
+        ("permission/scope", dict(name="jausi-writers-view", resourceType="Users",
+                                  scopes=["view"], policies=[view_policy])),
         ("permission/scope", dict(name="jausi-role-mappings", resourceType="Roles",
                                   scopes=["map-role"], resources=role_ids, policies=[role_policy])),
     ]
@@ -322,67 +330,109 @@ def setup_gateway(target, identity_dir, service_secret):
     return gateway_secret, healthy_gateway(name)
 
 
+def probe_step(label):
+    """Use only fixed, non-sensitive labels; never report payloads or identities."""
+    global phase
+    phase = "temporary account permission probes: " + label
+
+
+def probe_request(label, expected, ip, method, path, authorization, body=None, content_type=None):
+    probe_step(label)
+    status, data = request(ip, method, path, authorization, body, content_type)
+    if status not in expected:
+        # Keep unexpected bodies, user identities, secrets, and URLs out of logs.
+        ops.report("Permission probe " + label + ": HTTP " + str(status)
+                   + "; expected " + "/".join(str(code) for code in expected))
+        raise ValueError("Unexpected permission probe status")
+    return data
+
+
 def verify_writers(ip, app, definitions, role_token, support_token, gateway_secret, gateway_ip):
     """Use only a temporary disabled account; cleanup even after a failed denial probe."""
     marker = "jausi-setup-probe-" + secrets.token_hex(12) + "@example.invalid"
-    ops.create("users", dict(username=marker, email=marker, enabled=False, emailVerified=False))
     probe = None
     try:
+        probe_step("create disabled fixture")
+        ops.create("users", dict(username=marker, email=marker, enabled=False, emailVerified=False))
+        probe_step("find exact fixture")
         matches = ops.get("users", "-q", "username=" + marker, "-q", "exact=true")
         ops.require(len(matches) == 1 and matches[0]["username"] == marker and matches[0]["email"] == marker)
         probe = uid(matches[0]["id"])
+        probe_step("fixture is disabled")
         ops.require(ops.get("users/" + probe)["enabled"] is False)
         user = "/admin/realms/jausi/users/" + probe
         mapping = user + "/role-mappings/clients/" + app
         direct = "users/" + probe + "/role-mappings/clients/" + app
+        # Both scoped writers need effective view access; check it directly
+        # before the gateway obscures an upstream status behind HTTP 502.
+        for label, credential in (("role writer view", role_token), ("support writer view", support_token)):
+            data = probe_request(label, (200,), ip, "GET", user, credential)
+            ops.require(proxy.valid_target(json.loads(data), probe))
         for name in sorted(ROLE_NAMES):
             role = definitions[name]
             payload = json.dumps([role], separators=(",", ":")).encode()
-            status, _ = request(ip, "POST", mapping, role_token, payload, "application/json")
-            ops.require(status == 204 and any(r["id"] == role["id"] for r in ops.get(direct)))
-            status, _ = request(ip, "DELETE", mapping, role_token, payload, "application/json")
-            ops.require(status == 204 and not any(r["id"] == role["id"] for r in ops.get(direct)))
+            probe_request("add " + name, (204,), ip, "POST", mapping, role_token, payload, "application/json")
+            probe_step("verify added " + name)
+            ops.require(any(r["id"] == role["id"] for r in ops.get(direct)))
+            probe_request("remove " + name, (204,), ip, "DELETE", mapping, role_token, payload, "application/json")
+            probe_step("verify removed " + name)
+            ops.require(not any(r["id"] == role["id"] for r in ops.get(direct)))
         forbidden = json.dumps([definitions["USER"]], separators=(",", ":")).encode()
-        status, _ = request(ip, "POST", mapping, role_token, forbidden, "application/json")
-        ops.require(status == 403)
-        status, _ = request(ip, "PUT", user, role_token, b'{"enabled":false}', "application/json")
-        ops.require(status == 403)
+        probe_request("deny USER role", (403,), ip, "POST", mapping, role_token, forbidden, "application/json")
+        probe_request("deny role writer status update", (403,), ip, "PUT", user, role_token,
+                      b'{"enabled":false}', "application/json")
         # Separate support client must be unable to map a Jausi administrative role.
         role_payload = json.dumps([definitions["ADMIN"]], separators=(",", ":")).encode()
-        status, _ = request(ip, "POST", mapping, support_token, role_payload, "application/json")
-        ops.require(status == 403)
+        probe_request("deny support writer ADMIN role", (403,), ip, "POST", mapping, support_token,
+                      role_payload, "application/json")
         # Non-Jausi client and realm role mappings are also outside the role client's reach.
+        probe_step("find account role fixture")
         account_client = ops.client("account")
         account_role = ops.get(f"clients/{account_client}/roles/view-profile")
         account_payload = json.dumps([dict(id=uid(account_role["id"]), name="view-profile")]).encode()
-        status, _ = request(ip, "POST", user + "/role-mappings/clients/" + account_client,
-                            role_token, account_payload, "application/json")
-        ops.require(status == 403)
+        probe_request("deny unrelated client role", (403,), ip, "POST",
+                      user + "/role-mappings/clients/" + account_client, role_token, account_payload, "application/json")
+        probe_step("find realm role fixture")
         realm_role = ops.get("roles/offline_access")
         realm_payload = json.dumps([dict(id=uid(realm_role["id"]), name="offline_access")]).encode()
-        status, _ = request(ip, "POST", user + "/role-mappings/realm",
-                            role_token, realm_payload, "application/json")
-        ops.require(status == 403)
+        probe_request("deny realm role", (403,), ip, "POST", user + "/role-mappings/realm",
+                      role_token, realm_payload, "application/json")
         bearer = "Bearer " + gateway_secret
-        for method, path, body in (("PUT", user, b'{"enabled":true}'),
-                                   ("POST", user + "/logout", b""),
-                                   ("PUT", user, b'{"enabled":false}')):
-            status, _ = request(gateway_ip, method, path, bearer, body,
-                                "application/json" if method == "PUT" else None)
-            ops.require(status == 204)
+        probe_request("gateway enable", (204,), gateway_ip, "PUT", user, bearer,
+                      b'{"enabled":true}', "application/json")
+        probe_step("verify enabled fixture")
+        ops.require(ops.get("users/" + probe)["enabled"] is True)
+        probe_request("gateway logout", (204,), gateway_ip, "POST", user + "/logout", bearer, b"")
+        probe_request("gateway disable", (204,), gateway_ip, "PUT", user, bearer,
+                      b'{"enabled":false}', "application/json")
+        probe_step("verify disabled fixture")
         ops.require(ops.get("users/" + probe)["enabled"] is False)
-        for method, path, body in (("DELETE", user, b""),
-                                   ("PUT", user + "/reset-password", b'{"enabled":false}'),
-                                   ("POST", mapping, b""),
-                                   ("POST", "/realms/jausi/protocol/openid-connect/token", b"")):
-            status, _ = request(gateway_ip, method, path, bearer, body)
-            ops.require(status in (400, 405))
+        for label, method, path, body in (("deny gateway delete", "DELETE", user, b""),
+                                          ("deny gateway password reset", "PUT", user + "/reset-password",
+                                           b'{"enabled":false}'),
+                                          ("deny gateway role mapping", "POST", mapping, b""),
+                                          ("deny gateway token request", "POST",
+                                           "/realms/jausi/protocol/openid-connect/token", b"")):
+            probe_request(label, (400, 405), gateway_ip, method, path, bearer, body)
     finally:
-        if probe:
-            ops.run("docker", "exec", ops.KC, ops.CLI, "delete", ops.BASE + "users/" + probe,
-                    "--config", ops.CONFIG)
-        else:
-            ops.report("Temporary probe account cleanup could not be confirmed")
+        if not probe:
+            # Even a failed create/lookup can have committed. Only delete an exact
+            # match for our fresh high-entropy marker, never an ambiguous account.
+            try:
+                matches = ops.get("users", "-q", "username=" + marker, "-q", "exact=true")
+                if len(matches) == 1 and matches[0]["username"] == marker and matches[0]["email"] == marker:
+                    probe = uid(matches[0]["id"])
+            except (ValueError, KeyError, TypeError, OSError, subprocess.SubprocessError):
+                pass
+        try:
+            if probe:
+                ops.run("docker", "exec", ops.KC, ops.CLI, "delete", ops.BASE + "users/" + probe,
+                        "--config", ops.CONFIG)
+            else:
+                ops.report("Temporary probe account cleanup could not be confirmed")
+        except (ValueError, OSError, subprocess.SubprocessError):
+            ops.report("Temporary probe account cleanup failed")
+            raise
 
 
 def ensure_owner_readiness(previous, app, ip):

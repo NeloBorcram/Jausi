@@ -208,4 +208,6 @@ Jeder AI-Einsatz im Projekt mit Datum, Werkzeug, Aufgabe und menschlicher Entsch
 
 | 26.12.2026 | ChatGPT | Verwaltungsoberfläche und einmalige Host-Einrichtung | AI implementierte getrennte Verwaltungsansichten und eng begrenzte Hosted-Verwaltungsclients in parallelen Arbeitsdurchgängen; unabhängige Tests prüfen Navigation, Rollenwechsel und Installationsgrenzen. Manuel beauftragte Merge nach grüner CI und Auslieferung in beide Umgebungen; Live-Rollenabnahme und Teamentscheidung zur Aufbewahrung bleiben separat. |
 
+| 26.12.2026 | ChatGPT | Wiederholbare Host-Verwaltungsproben | AI untersuchte die nach erfolgreichem Release fehlgeschlagene Rechteprüfung, trennte widersprüchliche Leserechte und ergänzte Regressionstests für die Windows-Archivübertragung. Manuel beauftragte die vollständige Einrichtung; die Live-Proben und die manuelle Produktionsfreigabe bleiben erforderlich. |
+
 Neue Einträge: eine Zeile pro Aufgabe oder Sitzung, höchstens zwei Sätze (AI-Beitrag, menschliche Entscheidung). Nicht übernommene Vorschläge halten wir mit Begründung fest. Personenbezogene Daten und Zugangsdaten gehören nicht in AI-Eingaben.
