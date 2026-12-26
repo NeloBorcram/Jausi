@@ -54,7 +54,7 @@ class FullExperienceModeTest {
                         assertThat(setting.audience()).isEqualTo(ExperienceAudience.ALL);
                         assertThat(setting.revision()).isZero();
                     });
-            assertThat(service.exposure(ACTOR)).hasSize(4).containsOnlyValues(true);
+            assertThat(service.exposure(ACTOR).values()).hasSize(4).containsOnly(true);
             assertThat(
                             new PreferenceWizardPolicy(
                                             account, roles, legacyRollout, environment, service)
@@ -85,7 +85,7 @@ class FullExperienceModeTest {
     @Test
     void ordinaryAccountCannotManageFlagsOrUseAnotherAccount() {
         when(roles.roles()).thenReturn(Set.of(AppRole.USER));
-        assertThat(service.exposure(ACTOR)).hasSize(4).containsOnlyValues(true);
+        assertThat(service.exposure(ACTOR).values()).hasSize(4).containsOnly(true);
         assertThatThrownBy(service::readAdmin).isInstanceOf(ApiException.class);
         assertThatThrownBy(service::readBeta).isInstanceOf(ApiException.class);
         assertThatThrownBy(() -> service.change("starter-catalog", ExperienceAudience.ALL, 0))
