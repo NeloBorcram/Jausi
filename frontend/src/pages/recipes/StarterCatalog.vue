@@ -17,15 +17,26 @@ const props = withDefaults(
     pantryIds?: ReadonlySet<number> | null;
     variantsEnabled?: boolean;
     pantryMatchingEnabled?: boolean;
+    openForCooking?: boolean;
   }>(),
-  { pantryIds: undefined, variantsEnabled: true, pantryMatchingEnabled: true },
+  {
+    pantryIds: undefined,
+    variantsEnabled: true,
+    pantryMatchingEnabled: true,
+    openForCooking: false,
+  },
 );
 const { locale } = useI18n();
 const messages = computed(() => starterCatalogMessages(locale.value));
 const query = ref("");
 const searchInput = ref<HTMLInputElement | null>(null);
 const filter = ref("all");
-const sort = ref("curated");
+const cooking = computed(
+  () => props.openForCooking && props.pantryMatchingEnabled,
+);
+const sort = ref(
+  cooking.value && props.pantryIds != null ? "pantry" : "curated",
+);
 const controlsId = useId();
 const catalog = ref<HTMLDetailsElement | null>(null);
 const recipes = computed(() =>
@@ -55,6 +66,9 @@ watch(
   },
   { flush: "sync" },
 );
+watch(cooking, (open) => {
+  if (open && props.pantryIds != null) sort.value = "pantry";
+});
 watch(recipes, () => {
   shownCount.value = PAGE_SIZE;
 });
@@ -113,6 +127,7 @@ function reset(): void {
     :id="`${controlsId}-panel`"
     ref="catalog"
     class="starter-catalog surface"
+    :open="cooking"
   >
     <summary>{{ messages.heading }}</summary>
     <p>{{ messages.intro }}</p>
