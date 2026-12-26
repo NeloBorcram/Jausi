@@ -20,3 +20,8 @@ create table experience_flag_change (
     changed_at timestamptz not null default clock_timestamp(),
     primary key (feature_key, revision)
 );
+
+create trigger experience_flag_change_no_change before update or delete on experience_flag_change
+    for each statement execute function reject_audit_event_change();
+create trigger experience_flag_change_no_truncate before truncate on experience_flag_change
+    for each statement execute function reject_audit_event_change();
