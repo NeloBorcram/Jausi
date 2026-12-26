@@ -3,7 +3,7 @@ import { useId } from "vue";
 import { useI18n } from "vue-i18n";
 import de from "../i18n/theme/de.json";
 import en from "../i18n/theme/en.json";
-import { selectedTheme, setTheme, themes } from "./preferences";
+import ThemeSelect from "./ThemeSelect.vue";
 
 const { t: themeText } = useI18n({ useScope: "local", messages: { de, en } });
 const selectId = useId();
@@ -17,15 +17,19 @@ const selectId = useId();
     <h2 :id="selectId + '-heading'">{{ themeText("title") }}</h2>
     <p :id="selectId + '-description'">{{ themeText("description") }}</p>
     <label :for="selectId">{{ themeText("label") }}</label>
-    <select
-      :id="selectId"
-      :value="selectedTheme"
-      :aria-describedby="selectId + '-description'"
-      @change="setTheme(($event.target as HTMLSelectElement).value)"
-    >
-      <option v-for="theme in themes" :key="theme" :value="theme">
-        {{ themeText(theme) }}
-      </option>
-    </select>
+    <ThemeSelect :id="selectId" :aria-describedby="selectId + '-description'" />
   </section>
 </template>
+
+<style scoped>
+.theme-preferences h2 {
+  color: var(--violet-dark);
+  font-size: 1.125rem;
+  overflow-wrap: anywhere;
+}
+.theme-preferences select {
+  min-width: 0;
+  max-width: 100%;
+  font-size: max(1rem, 16px);
+}
+</style>

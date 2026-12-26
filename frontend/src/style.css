@@ -303,7 +303,7 @@ html:has(.app-header--centered) {
     min-height: 56px; /* the part of --bottom-nav-height above the safe area */
     gap: 0.1rem;
     padding: 0.25rem;
-    font-size: 0.8rem;
+    font-size: 0.875rem;
     border-radius: 0;
   }
   html:has(.main-nav--bar) {
@@ -375,6 +375,29 @@ html:has(.app-header--centered) {
   }
   .app-header:not(.app-header--centered) .account-menu {
     grid-column: 5;
+  }
+  .app-header:has(.theme-shortcut) {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto auto auto;
+  }
+  .app-header .theme-shortcut {
+    grid-column: 4;
+  }
+  .app-header:has(.theme-shortcut) .language {
+    grid-column: 5;
+  }
+  .app-header:has(.theme-shortcut) .account-menu {
+    grid-column: 6;
+  }
+}
+/* The offline indicator takes priority. Appearance stays available in Account. */
+@media (width < 22.5rem) {
+  .app-header .theme-shortcut {
+    display: none;
+  }
+}
+@media (width < 34rem) {
+  .app-header .connection ~ .theme-shortcut {
+    display: none;
   }
 }
 /* Desktop, signed out: the logo sits in the middle column, the badge in the right one, so

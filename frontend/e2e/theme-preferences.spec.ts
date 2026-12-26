@@ -1,6 +1,37 @@
 import { expect, test } from "@playwright/test";
 import { register, uniqueEmail } from "./helpers";
 
+test("the header and account share one local theme across layout changes", async ({
+  page,
+}) => {
+  await register(page, uniqueEmail());
+  await page.goto("/account");
+  const shortcut = page.getByRole("banner").getByRole("combobox", {
+    name: "Design wechseln",
+  });
+  const fallback = page.getByLabel("Design", { exact: true });
+  await expect(shortcut).toBeVisible();
+  await shortcut.selectOption("dark");
+  await expect(fallback).toHaveValue("dark");
+
+  await page.setViewportSize({ width: 320, height: 640 });
+  await expect(shortcut).toBeHidden();
+  await fallback.selectOption("system");
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(320);
+
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expect(shortcut).toHaveValue("system");
+  const profile = await page.locator(".account-head").boundingBox();
+  expect(
+    await page.getByRole("region", { name: "Erscheinungsbild" }).boundingBox(),
+  ).toMatchObject({
+    x: profile!.x,
+    width: profile!.width,
+  });
+});
+
 test("appearance is optional, persists on this device and returns to original", async ({
   page,
 }) => {

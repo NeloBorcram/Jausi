@@ -74,7 +74,7 @@ const EXTRA_RADII: number[] = [2, 4, 9.6, 32];
 /** Fixed font sizes in px; fluid sizes (clamp, calc) are not checked. */
 const FONT_SIZES = [14, 15, 16, 17, 18, 20];
 const EXTRA_FONT_SIZES: number[] = [
-  11, 12, 12.8, 13, 13.6, 14.4, 15.2, 16.8, 22.4, 25.6, 26, 38,
+  11, 12, 13, 13.6, 14.4, 15.2, 16.8, 22.4, 25.6, 26, 38,
 ];
 
 type Use = { value: string; file: string };

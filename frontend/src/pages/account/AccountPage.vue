@@ -2,6 +2,7 @@
 import LinkedAccountDeletionPanel from "./LinkedAccountDeletionPanel.vue";
 import PersonalSecurityPanel from "./PersonalSecurityPanel.vue";
 import AccountPreferencesPanel from "./AccountPreferencesPanel.vue";
+import ThemePreferences from "../../theme/ThemePreferences.vue";
 import AccountFeaturePreferencesPanel from "./AccountFeaturePreferencesPanel.vue";
 import OfflineHint from "../../offline/OfflineHint.vue";
 import {
@@ -222,6 +223,8 @@ async function confirmDeletion(): Promise<void> {
     >
       {{ t("identity.migrationStartFailed") }}
     </p>
+
+    <ThemePreferences />
 
     <section aria-labelledby="settings-heading" class="group">
       <h2 id="settings-heading">{{ t("account.settings") }}</h2>
@@ -651,6 +654,7 @@ async function confirmDeletion(): Promise<void> {
 .row-text {
   flex: 1;
   min-width: 0;
+  overflow-wrap: anywhere;
 }
 .row-title,
 .row-sub {
@@ -658,13 +662,13 @@ async function confirmDeletion(): Promise<void> {
 }
 .row-title {
   color: #4a3270;
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 700;
 }
 .row-sub {
   color: #5d5462;
-  font-size: 14px;
-  line-height: 1.3;
+  font-size: 0.875rem;
+  line-height: 1.45;
 }
 .chev {
   flex: none;

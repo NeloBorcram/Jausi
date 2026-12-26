@@ -2,6 +2,7 @@
   "title": "Erscheinungsbild",
   "description": "Wähle das Design für diesen Browser. Das ursprüngliche Jausi-Design bleibt die Voreinstellung.",
   "label": "Design",
+  "shortcut": "Design wechseln",
   "classic": "Jausi Original",
   "elegant": "Elegant – Salbei & Creme",
   "light": "Hell – Minimal",
