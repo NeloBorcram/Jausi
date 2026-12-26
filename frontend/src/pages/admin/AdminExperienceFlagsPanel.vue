@@ -28,13 +28,18 @@ const { t: flagsText, locale } = useI18n({
 });
 const id = useId();
 const { permissions, allowed } = useAdminAccess();
-const canManage = computed(
+// The heading is an affordance for verified administrators, not a permission.
+const canView = computed(
   () =>
     allowed.value &&
     !writesBlocked.value &&
-    (permissions.value as { adminExperienceFlags?: unknown } | null)
-      ?.adminExperienceFlags === true &&
     canManageExperienceFlags(permissions.value),
+);
+const canManage = computed(
+  () =>
+    canView.value &&
+    (permissions.value as { adminExperienceFlags?: unknown } | null)
+      ?.adminExperienceFlags === true,
 );
 const canTarget = computed(
   () => canManage.value && canManageExperienceTargets(permissions.value),
@@ -46,7 +51,6 @@ const targetDrafts = ref<Partial<Record<ExperienceFlagKey, number[]>>>({});
 const choices = ref<Partial<Record<ExperienceFlagKey, ExperienceAudience>>>({});
 const statusKey = ref<ExperienceFlagKey | "beta" | null>(null);
 const status = ref<"idle" | "loading" | "saving" | "saved" | "error">("idle");
-const wasVisible = ref(false);
 let generation = 0;
 const options: ExperienceAudience[] = ["NONE", "NEW", "ALL"];
 const labels: Record<ExperienceFlagKey, string> = {
@@ -117,7 +121,6 @@ function clear() {
   generation++;
   discardData();
   status.value = "idle";
-  wasVisible.value = false;
 }
 
 function unconfirmed() {
@@ -146,7 +149,6 @@ async function refresh() {
       return;
     }
     rows.value = data;
-    wasVisible.value = data.length > 0;
     choices.value = Object.fromEntries(
       data.map((row) => [row.key, row.audience]),
     );
@@ -267,12 +269,18 @@ function activationDate(value: string) {
 
 <template>
   <section
-    v-if="canManage && wasVisible"
+    v-if="canView"
     :aria-labelledby="id"
     class="experience-flags surface"
   >
     <h2 :id="id">{{ flagsText("title") }}</h2>
-    <p>{{ flagsText("description") }}</p>
+    <p v-if="!canManage || (status === 'idle' && !rows.length)" role="status">
+      {{ flagsText("unavailable") }}
+    </p>
+    <p v-else>{{ flagsText("description") }}</p>
+    <p v-if="canManage && rows.length && !canTarget">
+      {{ flagsText("targetingUnavailable") }}
+    </p>
     <div v-if="canTarget && beta" class="experience-flags__row">
       <h3>{{ flagsText("betaTitle") }}</h3>
       <p>{{ flagsText("betaHint") }}</p>
@@ -327,9 +335,6 @@ function activationDate(value: string) {
           @update:model-value="targetDrafts[flag.key] = $event"
         />
       </template>
-      <p v-else-if="!canTarget && targetedAudiences.includes(flag.audience)">
-        {{ flagsText("targetingUnavailable") }}
-      </p>
       <button
         type="button"
         class="btn-primary"
@@ -348,6 +353,7 @@ function activationDate(value: string) {
       </p>
     </div>
     <button
+      v-if="canManage"
       type="button"
       class="btn-secondary"
       :disabled="busy"

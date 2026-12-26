@@ -36,6 +36,8 @@ Mit eigens eingerichteten Staging-Testkonten die Fälle aus der [Identity-Abnahm
 
 Revision, GitHub-Lauf, Szenarioname, Ergebnis und offene Abweichungen notieren. Keine E-Mail-Adressen, IDs, Sitzungsdaten, Links aus E-Mails oder Bildschirmfotos mit Personendaten ablegen.
 
+Für die [Laufzeitfreigaben](staging-experience.md) gilt eine separate Abnahme.
+
 ## Diagnose auf dem VPS
 
 Nur Staging-Container abfragen. Die folgenden Befehle zeigen Status und Anzahlen, keine Logzeilen:

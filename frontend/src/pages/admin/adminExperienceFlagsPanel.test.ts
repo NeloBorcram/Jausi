@@ -157,11 +157,41 @@ afterEach(() => {
 describe("runtime experience flags panel", () => {
   it.each([
     OWNER,
+    { ...OWNER, adminExperienceFlags: false },
     { ...OWNER, adminExperienceFlags: "true" },
+    {
+      adminConsole: true,
+      roles: ["USER", "ADMIN"],
+      adminExperienceFlags: false,
+    },
+  ])(
+    "explains why controls are unavailable without an explicit valid grant (%j)",
+    async (permission) => {
+      access.permissions.value = permission;
+      mount();
+      await settle();
+      expect(elements("section")).toHaveLength(1);
+      expect(text()).toContain("User experience");
+      expect(text()).toContain(
+        "Feature controls are not available in this environment.",
+      );
+      expect(elements("select")).toHaveLength(0);
+      expect(elements("button")).toHaveLength(0);
+      await bindings.refresh();
+      await bindings.save("preference-wizard");
+      await bindings.saveBeta();
+      expect(api).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each([
     { ...GRANT, roles: ["USER", "MODERATOR"] },
+    { ...GRANT, roles: ["USER", "DEV"] },
+    { ...GRANT, roles: ["USER"] },
+    { ...GRANT, roles: ["OWNER"] },
     { ...GRANT, adminConsole: false },
   ])(
-    "never requests settings without an explicit valid grant (%j)",
+    "never exposes or requests settings to another role or invalid admin grant (%j)",
     async (permission) => {
       access.permissions.value = permission;
       mount();
@@ -257,7 +287,41 @@ describe("runtime experience flags panel", () => {
     expect(elements("select")).toHaveLength(0);
   });
 
-  it("rejects malformed control lists and hides a now-empty registry", async () => {
+  it("keeps controls discoverable after an initial request failure", async () => {
+    api.mockRejectedValueOnce(new Error("initial load failed"));
+    mount();
+    await settle();
+    expect(elements("section")).toHaveLength(1);
+    expect(text()).toContain("User experience");
+    expect(text()).toContain("Change not confirmed. Please refresh.");
+    expect(elements("select")).toHaveLength(0);
+    api.mockResolvedValueOnce(ok([NONE]));
+    click("Refresh");
+    await settle();
+    expect(text()).toContain("Cooking preference wizard");
+    expect(text()).not.toContain("Change not confirmed");
+    expect(elements("select")).toHaveLength(1);
+  });
+
+  it("explains an initially empty registry without exposing edit controls", async () => {
+    api.mockResolvedValueOnce(ok([]));
+    mount();
+    await settle();
+    expect(elements("section")).toHaveLength(1);
+    expect(text()).toContain("User experience");
+    expect(text()).toContain(
+      "Feature controls are not available in this environment.",
+    );
+    expect(elements("select")).toHaveLength(0);
+    await bindings.save("preference-wizard");
+    await bindings.saveBeta();
+    expect(api).toHaveBeenCalledExactlyOnceWith(
+      "get",
+      "/admin/experience-flags",
+    );
+  });
+
+  it("rejects malformed control lists and explains a now-empty registry", async () => {
     api.mockResolvedValueOnce(ok([NONE]));
     mount();
     await settle();
@@ -269,7 +333,33 @@ describe("runtime experience flags panel", () => {
     api.mockResolvedValueOnce(ok([]));
     click("Refresh");
     await settle();
-    expect(elements("section")).toHaveLength(0);
+    expect(elements("section")).toHaveLength(1);
+    expect(text()).toContain(
+      "Feature controls are not available in this environment.",
+    );
+    expect(elements("select")).toHaveLength(0);
+  });
+
+  it("clears stale controls on management grant revocation while keeping the owner explanation", async () => {
+    api.mockResolvedValueOnce(ok([NONE]));
+    mount();
+    await settle();
+    choose("NEW");
+    await settle();
+    access.permissions.value = OWNER;
+    await settle();
+    expect(elements("section")).toHaveLength(1);
+    expect(text()).toContain(
+      "Feature controls are not available in this environment.",
+    );
+    expect(elements("select")).toHaveLength(0);
+    expect(elements("button")).toHaveLength(0);
+    await bindings.save("preference-wizard");
+    await bindings.saveBeta();
+    expect(api).toHaveBeenCalledExactlyOnceWith(
+      "get",
+      "/admin/experience-flags",
+    );
   });
 
   it("clears controls and ignores a delayed save when the session loses permission", async () => {
