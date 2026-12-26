@@ -174,8 +174,14 @@ test("a larger catalogue reveals bounded batches and a chosen plant-based varian
   await expect(page.getByLabel("Name", { exact: true })).toHaveValue(
     "Spinat-Tofu-Pfanne",
   );
-  await expect(page.getByText("Tofu", { exact: true })).toBeVisible();
-  await expect(page.getByText("Ei", { exact: true })).toHaveCount(0);
+  // The quick-add palette also lists unselected ingredients. Assert the actual recipe rows.
+  const selectedIngredients = page.locator(".icl-list");
+  await expect(
+    selectedIngredients.getByText("Tofu", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    selectedIngredients.getByText("Ei", { exact: true }),
+  ).toHaveCount(0);
   expect(creates).toBe(0);
   await page.getByRole("button", { name: "Speichern" }).click();
   await expect(
