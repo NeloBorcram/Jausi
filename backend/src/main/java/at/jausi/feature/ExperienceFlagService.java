@@ -199,7 +199,8 @@ class ExperienceFlagService {
                                 boundary.targetingEnabled()
                                         && store.selected(key, actor, setting.revision());
                         case NEW ->
-                                setting.audience().includes(store.createdAt(actor), setting.enabledAt());
+                                setting.audience()
+                                        .includes(store.createdAt(actor), setting.enabledAt());
                         case NONE, ALL -> setting.audience().includes(null, setting.enabledAt());
                     };
             boolean targeted =

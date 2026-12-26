@@ -27,7 +27,11 @@ interface ExperienceFlagStore {
     Setting change(String key, ExperienceAudience audience, long revision, long actor);
 
     Setting change(
-            String key, ExperienceAudience audience, long revision, long actor, List<Long> targetIds);
+            String key,
+            ExperienceAudience audience,
+            long revision,
+            long actor,
+            List<Long> targetIds);
 
     Instant createdAt(long actor);
 

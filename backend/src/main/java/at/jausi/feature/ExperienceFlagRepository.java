@@ -89,9 +89,7 @@ interface ExperienceFlagRepository extends Repository<ExperienceFlagRow, String>
                     """,
             nativeQuery = true)
     boolean selected(
-            @Param("key") String key,
-            @Param("actor") long actor,
-            @Param("revision") long revision);
+            @Param("key") String key, @Param("actor") long actor, @Param("revision") long revision);
 
     @Query(
             value =
@@ -104,16 +102,16 @@ interface ExperienceFlagRepository extends Repository<ExperienceFlagRow, String>
                     """,
             nativeQuery = true)
     boolean betaMember(
-            @Param("key") String key,
-            @Param("actor") long actor,
-            @Param("revision") long revision);
+            @Param("key") String key, @Param("actor") long actor, @Param("revision") long revision);
 
     @Query(
             value = "select revision from experience_beta_roster where singleton = true",
             nativeQuery = true)
     Optional<Long> betaRevision();
 
-    @Query(value = "select target_id from experience_beta_member order by target_id", nativeQuery = true)
+    @Query(
+            value = "select target_id from experience_beta_member order by target_id",
+            nativeQuery = true)
     List<Long> betaTargetIds();
 
     @Modifying

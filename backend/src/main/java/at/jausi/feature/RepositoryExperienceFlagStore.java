@@ -33,7 +33,11 @@ class RepositoryExperienceFlagStore implements ExperienceFlagStore {
     @Override
     @Transactional
     public Setting change(
-            String key, ExperienceAudience audience, long revision, long actor, List<Long> targets) {
+            String key,
+            ExperienceAudience audience,
+            long revision,
+            long actor,
+            List<Long> targets) {
         if (repository.change(key, audience.name(), revision) != 1) {
             throw ApiException.conflict("Experience flag changed; refresh.");
         }
@@ -43,11 +47,15 @@ class RepositoryExperienceFlagStore implements ExperienceFlagStore {
             if (repository.addTarget(key, target) != 1) throw invalidTargets();
         }
         Setting stored = read(key);
-        if (repository.appendChange(key, stored.revision(), audience.name(), actor, auditIds(targets))
-                != 1) {
+        String recordedTargets = auditIds(targets);
+        int appended =
+                repository.appendChange(key, stored.revision(), audience.name(), actor, recordedTargets);
+        if (appended != 1) {
             throw new IllegalStateException("Missing experience change record");
         }
-        return audience == ExperienceAudience.SELECTED ? stored.withTargets(targetIds(key)) : stored;
+        return audience == ExperienceAudience.SELECTED
+                ? stored.withTargets(targetIds(key))
+                : stored;
     }
 
     @Override
