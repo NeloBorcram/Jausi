@@ -11,13 +11,13 @@ on:
         description: Reviewed evidence JSON from the production readiness runbook; missing evidence blocks review
         required: true
         default: '{}'
+        type: string
       release_scope:
         description: Evidence scope to review
         type: choice
         options: [full-identity, app-only]
         default: full-identity
         required: true
-        type: string
 
 permissions:
   contents: read
