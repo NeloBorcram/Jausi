@@ -31,6 +31,8 @@ const messages = computed(() => starterCatalogMessages(locale.value));
 const query = ref("");
 const searchInput = ref<HTMLInputElement | null>(null);
 const filter = ref("all");
+const quickOnly = ref(false);
+const fewOnly = ref(false);
 const cooking = computed(
   () => props.openForCooking && props.pantryMatchingEnabled,
 );
@@ -45,6 +47,8 @@ const recipes = computed(() =>
     {
       query: query.value,
       filter: filter.value,
+      quickOnly: quickOnly.value,
+      fewOnly: fewOnly.value,
       sort: sort.value,
     },
     props.pantryMatchingEnabled && sort.value === "pantry"
@@ -74,11 +78,17 @@ watch(recipes, () => {
 });
 const filtered = computed(
   () =>
-    query.value !== "" || filter.value !== "all" || sort.value !== "curated",
+    query.value !== "" ||
+    filter.value !== "all" ||
+    quickOnly.value ||
+    fewOnly.value ||
+    sort.value !== "curated",
 );
 function applyGuide(controls: ReturnType<typeof guidedRecipeControls>): void {
   query.value = controls.query;
   filter.value = controls.filter;
+  quickOnly.value = false;
+  fewOnly.value = false;
   sort.value = controls.sort;
 }
 async function showPantryMatches(): Promise<void> {
@@ -102,6 +112,8 @@ async function showMore(): Promise<void> {
 function reset(): void {
   query.value = "";
   filter.value = "all";
+  quickOnly.value = false;
+  fewOnly.value = false;
   sort.value = "curated";
   searchInput.value?.focus();
 }
@@ -147,8 +159,6 @@ function reset(): void {
         {{ messages.filter }}
         <select :id="`${controlsId}-filter`" v-model="filter">
           <option value="all">{{ messages.all }}</option>
-          <option value="quick">{{ messages.quick }}</option>
-          <option value="few">{{ messages.few }}</option>
           <option value="vegetarian">{{ messages.vegetarian }}</option>
           <option value="vegan">{{ messages.vegan }}</option>
         </select>
@@ -167,6 +177,16 @@ function reset(): void {
             {{ messages.pantrySort }}
           </option>
         </select>
+      </label>
+    </div>
+    <div class="starter-catalog__constraints">
+      <label>
+        <input v-model="quickOnly" type="checkbox" />
+        <span>{{ messages.quick }}</span>
+      </label>
+      <label>
+        <input v-model="fewOnly" type="checkbox" />
+        <span>{{ messages.few }}</span>
       </label>
     </div>
     <div class="starter-catalog__status">
@@ -310,6 +330,27 @@ function reset(): void {
   .starter-catalog__controls {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+.starter-catalog__constraints {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  margin-top: var(--space-1);
+}
+.starter-catalog__constraints label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  max-width: 100%;
+  cursor: pointer;
+}
+.starter-catalog__constraints input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--accent, currentColor);
 }
 .starter-catalog__status {
   display: flex;
