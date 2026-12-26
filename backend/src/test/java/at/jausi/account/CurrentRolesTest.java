@@ -126,6 +126,79 @@ class CurrentRolesTest {
         assertThat(roles.roles()).containsExactly(AppRole.USER);
     }
 
+    @Test
+    void v0DelegationOnlyAllowsLiveVerifiedHostedRolesAndNeverSensitiveActions() {
+        String issuer = "https://auth-staging.jausi.at/realms/jausi";
+        KeycloakSessionClient keycloak = mock(KeycloakSessionClient.class);
+        var status = new KeycloakIdentitySessionStatus(issuer, "jausi", keycloak);
+        var delegation =
+                new CurrentRoles(
+                        current,
+                        new IdentityRoleMapper(issuer, "jausi"),
+                        new KeycloakLiveRoleSource(status, issuer, "jausi", keycloak),
+                        new PrivilegedAuthentication(Clock.systemUTC()));
+        Account linked = new Account("rbac@example.org", null);
+        ReflectionTestUtils.setField(linked, "id", ACCOUNT_ID);
+        linked.linkIdentity(issuer, "subject-test");
+        when(current.get()).thenReturn(linked);
+        when(keycloak.userEnabled("subject-test")).thenReturn(true);
+        when(keycloak.clientSessionActive("subject-test", "session-test", "jausi"))
+                .thenReturn(true);
+        when(keycloak.clientRoles("subject-test", "jausi"))
+                .thenReturn(Set.of(AppRole.ADMIN, AppRole.OWNER, AppRole.MODERATOR));
+        Map<String, Object> claims =
+                new HashMap<>(
+                        Map.of(
+                                "iss",
+                                issuer,
+                                "aud",
+                                List.of("jausi"),
+                                "sid",
+                                "session-test",
+                                "resource_access",
+                                Map.of(
+                                        "jausi",
+                                        Map.of("roles", List.of("ADMIN", "OWNER", "DEV")))));
+        setPrincipal(claims);
+
+        // Default mode cannot grant a non-MFA administrative role.
+        assertThat(delegation.roles()).containsExactly(AppRole.USER);
+        ReflectionTestUtils.setField(delegation, "delegatedAdminMode", "true");
+        ReflectionTestUtils.setField(delegation, "strictSessionValidation", "true");
+        assertThat(delegation.roles()).containsExactlyInAnyOrder(AppRole.USER, AppRole.ADMIN);
+        assertThat(delegation.sensitiveRoles()).containsExactly(AppRole.USER);
+        var runtime =
+                new StagingAdminActionsConfiguration.Runtime(
+                        mock(StagingAdminCommand.class), mock(StagingAdminCommand.class));
+        var permissions =
+                new RolePermissionsController(delegation, true, true, true, runtime).permissions();
+        assertThat(permissions.adminConsole()).isTrue();
+        assertThat(permissions.adminUsers()).isTrue();
+        assertThat(permissions.adminActions()).isFalse();
+        assertThat(permissions.adminRoles()).isFalse();
+
+        // Strict validation, verified email and current live session are indispensable.
+        ReflectionTestUtils.setField(delegation, "strictSessionValidation", "false");
+        assertThat(delegation.roles()).containsExactly(AppRole.USER);
+        ReflectionTestUtils.setField(delegation, "strictSessionValidation", "true");
+        claims.put("email_verified", false);
+        setPrincipal(claims);
+        assertThat(delegation.roles()).containsExactly(AppRole.USER);
+        claims.put("email_verified", true);
+        setPrincipal(claims);
+        when(keycloak.clientSessionActive("subject-test", "session-test", "jausi"))
+                .thenReturn(false);
+        assertThat(delegation.roles()).containsExactly(AppRole.USER);
+    }
+
+    private static void setPrincipal(Map<String, Object> claims) {
+        LinkedOidcUser principal = new LinkedOidcUser(user(claims), ACCOUNT_ID);
+        SecurityContextHolder.getContext()
+                .setAuthentication(
+                        UsernamePasswordAuthenticationToken.authenticated(
+                                principal, null, List.of()));
+    }
+
     private LinkedOidcUser authenticate(List<String> assertedRoles, boolean mfa) {
         Map<String, Object> claims = new HashMap<>(clientRoles(assertedRoles));
         if (mfa) {

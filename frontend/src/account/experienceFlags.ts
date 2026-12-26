@@ -69,6 +69,67 @@ export function parseBetaRoster(value: unknown): BetaRoster | null {
   return targets === null ? null : { revision, targetIds: targets };
 }
 
+export type BetaNotificationCounts = {
+  sent: number;
+  failed: number;
+  skipped: number;
+};
+export type BetaNotificationOutcome = BetaNotificationCounts | "unconfirmed";
+
+/** Counts never imply that the message has arrived in the user's inbox. */
+export function parseBetaNotification(
+  value: unknown,
+  expected: number,
+): BetaNotificationOutcome {
+  if (
+    typeof value !== "object" ||
+    value === null ||
+    Array.isArray(value) ||
+    !Number.isSafeInteger(expected) ||
+    expected < 0 ||
+    expected > MAX_TARGETS
+  )
+    return "unconfirmed";
+  const { sent, failed, skipped, ...extra } = value as Record<string, unknown>;
+  function validCount(count: unknown): count is number {
+    return (
+      typeof count === "number" &&
+      Number.isSafeInteger(count) &&
+      count >= 0 &&
+      count <= expected
+    );
+  }
+  if (
+    Object.keys(extra).length ||
+    !validCount(sent) ||
+    !validCount(failed) ||
+    !validCount(skipped) ||
+    sent + failed + skipped !== expected
+  )
+    return "unconfirmed";
+  return { sent, failed, skipped };
+}
+
+/** Keep the read contract strict. Validate the mutation's delivery metadata
+ * separately so a mail failure cannot misrepresent a confirmed membership. */
+export function parseBetaUpdate(
+  value: unknown,
+  expectedRecipients: number,
+): { roster: BetaRoster; outcome: BetaNotificationOutcome | null } | null {
+  if (typeof value !== "object" || value === null || Array.isArray(value))
+    return null;
+  const { notification, ...rosterData } = value as Record<string, unknown>;
+  const roster = parseBetaRoster(rosterData);
+  return roster
+    ? {
+        roster,
+        outcome: expectedRecipients
+          ? parseBetaNotification(notification, expectedRecipients)
+          : null,
+      }
+    : null;
+}
+
 function timestamp(value: unknown): value is string {
   if (
     typeof value !== "string" ||

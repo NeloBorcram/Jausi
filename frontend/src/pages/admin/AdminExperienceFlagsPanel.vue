@@ -10,10 +10,12 @@ import {
   canManageExperienceTargets,
   parseExperienceFlags,
   parseBetaRoster,
+  parseBetaUpdate,
   parseTargetIds,
   sameTargetIds,
   targetedAudiences,
   type BetaRoster,
+  type BetaNotificationOutcome,
   type ExperienceFlag,
   type ExperienceFlagKey,
   type ExperienceAudience,
@@ -48,6 +50,22 @@ const canTarget = computed(
 const rows = ref<ExperienceFlag[]>([]);
 const beta = ref<BetaRoster | null>(null);
 const betaDraft = ref<number[]>([]);
+const betaNotification = ref(true);
+const notificationOutcome = ref<BetaNotificationOutcome | null>(null);
+const betaAdditions = computed(() => {
+  const draft = parseTargetIds(betaDraft.value);
+  const roster = beta.value;
+  return draft && roster
+    ? draft.filter((accountId) => !roster.targetIds.includes(accountId)).length
+    : 0;
+});
+watch(
+  betaAdditions,
+  (added) => {
+    if (!added) betaNotification.value = true;
+  },
+  { flush: "sync" },
+);
 const targetDrafts = ref<Partial<Record<ExperienceFlagKey, number[]>>>({});
 const choices = ref<Partial<Record<ExperienceFlagKey, ExperienceAudience>>>({});
 const statusKey = ref<ExperienceFlagKey | "beta" | null>(null);
@@ -115,6 +133,8 @@ function discardData() {
   targetDrafts.value = {};
   beta.value = null;
   betaDraft.value = [];
+  betaNotification.value = true;
+  notificationOutcome.value = null;
   statusKey.value = null;
 }
 
@@ -226,13 +246,23 @@ async function saveBeta() {
   const run = ++generation;
   statusKey.value = "beta";
   status.value = "saving";
+  notificationOutcome.value = null;
+  const recipients = betaNotification.value ? betaAdditions.value : 0;
   try {
     const response = await request("patch", "/admin/experience-beta", {
-      body: { revision: prior.revision, targetIds: targets },
+      body: {
+        revision: prior.revision,
+        targetIds: targets,
+        ...(recipients ? { sendNotification: true } : {}),
+      },
     });
     if (run !== generation || !canTarget.value) return;
-    const confirmed = response.ok ? parseBetaRoster(response.data) : null;
+    const update = response.ok
+      ? parseBetaUpdate(response.data, recipients)
+      : null;
+    const confirmed = update?.roster;
     if (
+      !update ||
       !confirmed ||
       confirmed.revision !== prior.revision + 1 ||
       !sameTargetIds(confirmed.targetIds, targets)
@@ -242,6 +272,7 @@ async function saveBeta() {
     }
     beta.value = confirmed;
     betaDraft.value = [...confirmed.targetIds];
+    notificationOutcome.value = update.outcome;
     status.value = "saved";
     emit("changed");
   } catch {
@@ -276,7 +307,18 @@ function activationDate(value: string) {
     :aria-labelledby="id"
     class="experience-flags surface"
   >
-    <h2 :id="id">{{ flagsText("title") }}</h2>
+    <header class="experience-flags__header">
+      <h2 :id="id">{{ flagsText("title") }}</h2>
+      <button
+        v-if="canManage"
+        type="button"
+        class="btn-secondary"
+        :disabled="busy"
+        @click="refresh"
+      >
+        {{ flagsText("refresh") }}
+      </button>
+    </header>
     <p v-if="!canManage || (status === 'idle' && !rows.length)" role="status">
       {{ flagsText("unavailable") }}
     </p>
@@ -284,86 +326,133 @@ function activationDate(value: string) {
     <p v-if="canManage && rows.length && !canTarget">
       {{ flagsText("targetingUnavailable") }}
     </p>
-    <div v-if="canTarget && beta" class="experience-flags__row">
-      <h3>{{ flagsText("betaTitle") }}</h3>
-      <p>{{ flagsText("betaHint") }}</p>
-      <AdminExperienceTargetPicker v-model="betaDraft" :disabled="busy" />
-      <button
-        type="button"
-        class="btn-primary"
-        :disabled="!canSaveBeta"
-        @click="saveBeta"
-      >
-        {{ flagsText("saveBeta") }}
-      </button>
-      <p
-        v-if="
-          statusKey === 'beta' && (status === 'saving' || status === 'saved')
-        "
-        role="status"
-      >
-        {{ flagsText(status) }}
-      </p>
-    </div>
     <div v-for="flag in rows" :key="flag.key" class="experience-flags__row">
-      <h3>{{ flagsText(labels[flag.key]) }}</h3>
-      <p>
-        {{ flagsText("configured", { audience: flagsText(flag.audience) }) }}
-      </p>
-      <p v-if="flag.audience === 'NEW' && flag.enabledAt">
-        {{ flagsText("newSince", { date: activationDate(flag.enabledAt) }) }}
-      </p>
-      <label :for="id + '-' + flag.key + '-audience'">
-        {{ flagsText("audienceFor", { feature: flagsText(labels[flag.key]) }) }}
-      </label>
-      <select
-        :id="id + '-' + flag.key + '-audience'"
-        v-model="choices[flag.key]"
-        :disabled="busy"
-      >
-        <option
-          v-for="option in optionsFor(flag)"
-          :key="option"
-          :value="option"
-          :disabled="!canTarget && targetedAudiences.includes(option)"
+      <div class="experience-flags__summary">
+        <h3>{{ flagsText(labels[flag.key]) }}</h3>
+        <p>
+          {{ flagsText("configured", { audience: flagsText(flag.audience) }) }}
+        </p>
+        <p v-if="flag.audience === 'NEW' && flag.enabledAt">
+          {{ flagsText("newSince", { date: activationDate(flag.enabledAt) }) }}
+        </p>
+      </div>
+      <div class="experience-flags__controls">
+        <label :for="id + '-' + flag.key + '-audience'" class="audience-label">
+          {{
+            flagsText("audienceFor", { feature: flagsText(labels[flag.key]) })
+          }}
+        </label>
+        <select
+          :id="id + '-' + flag.key + '-audience'"
+          v-model="choices[flag.key]"
+          :disabled="busy"
         >
-          {{ flagsText(option) }}
-        </option>
-      </select>
-      <template v-if="canTarget && choices[flag.key] === 'SELECTED'">
+          <option
+            v-for="option in optionsFor(flag)"
+            :key="option"
+            :value="option"
+            :disabled="!canTarget && targetedAudiences.includes(option)"
+          >
+            {{ flagsText(option) }}
+          </option>
+        </select>
+        <button
+          type="button"
+          class="btn-primary"
+          :disabled="!canSave(flag)"
+          @click="save(flag.key)"
+        >
+          {{ flagsText("save") }}
+        </button>
+      </div>
+      <div
+        v-if="canTarget && choices[flag.key] === 'SELECTED'"
+        class="experience-flags__targets"
+      >
         <p>{{ flagsText("selectedHint") }}</p>
         <AdminExperienceTargetPicker
           :model-value="targetDrafts[flag.key] ?? []"
           :disabled="busy"
           @update:model-value="targetDrafts[flag.key] = $event"
         />
-      </template>
-      <button
-        type="button"
-        class="btn-primary"
-        :disabled="!canSave(flag)"
-        @click="save(flag.key)"
-      >
-        {{ flagsText("save") }}
-      </button>
+      </div>
       <p
         v-if="
           statusKey === flag.key && (status === 'saving' || status === 'saved')
         "
+        class="experience-flags__targets"
         role="status"
       >
         {{ flagsText(status) }}
       </p>
     </div>
-    <button
-      v-if="canManage"
-      type="button"
-      class="btn-secondary"
-      :disabled="busy"
-      @click="refresh"
-    >
-      {{ flagsText("refresh") }}
-    </button>
+    <details v-if="canTarget && beta" class="experience-flags__beta">
+      <summary>
+        {{ flagsText("betaTitle") }}
+        <span>{{
+          flagsText("betaCount", { count: beta.targetIds.length })
+        }}</span>
+      </summary>
+      <div class="experience-flags__beta-content">
+        <p>{{ flagsText("betaHint") }}</p>
+        <p>{{ flagsText("betaFromUsers") }}</p>
+        <AdminExperienceTargetPicker v-model="betaDraft" :disabled="busy" />
+        <label v-if="betaAdditions" class="beta-notification">
+          <input
+            v-model="betaNotification"
+            type="checkbox"
+            :disabled="!canSaveBeta"
+          />
+          <span>{{
+            flagsText("notifyBetaBulk", { count: betaAdditions })
+          }}</span>
+        </label>
+        <button
+          type="button"
+          class="btn-primary"
+          :disabled="!canSaveBeta"
+          @click="saveBeta"
+        >
+          {{ flagsText("saveBeta") }}
+        </button>
+        <p
+          v-if="
+            statusKey === 'beta' && (status === 'saving' || status === 'saved')
+          "
+          role="status"
+        >
+          {{ flagsText(status) }}
+        </p>
+        <div v-if="statusKey === 'beta' && notificationOutcome" role="status">
+          <p v-if="notificationOutcome === 'unconfirmed'">
+            {{ flagsText("betaNotificationUnconfirmed") }}
+          </p>
+          <template v-else>
+            <p v-if="notificationOutcome.sent">
+              {{
+                flagsText("betaNotificationAcceptedBulk", {
+                  count: notificationOutcome.sent,
+                })
+              }}
+            </p>
+            <p v-if="notificationOutcome.failed">
+              {{
+                flagsText("betaNotificationFailureBulk", {
+                  count: notificationOutcome.failed,
+                })
+              }}
+            </p>
+            <p v-if="notificationOutcome.skipped">
+              {{
+                flagsText("betaNotificationSkippedBulk", {
+                  count: notificationOutcome.skipped,
+                })
+              }}
+            </p>
+          </template>
+        </div>
+      </div>
+    </details>
     <p v-if="status === 'loading' || status === 'error'" role="status">
       {{ flagsText(status) }}
     </p>
@@ -373,25 +462,104 @@ function activationDate(value: string) {
 <style scoped>
 .experience-flags {
   display: grid;
-  gap: 0.75rem;
-  padding: 1rem;
+  gap: var(--space-3);
+  padding: clamp(0.75rem, 3vw, 1.5rem);
+}
+.experience-flags :is(h2, h3, p) {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.experience-flags h2 {
+  font-size: 1.25rem;
+}
+.experience-flags__header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
 }
 .experience-flags__row {
+  display: grid;
+  gap: var(--space-2);
   min-width: 0;
   padding-block: 0.75rem;
   border-top: 1px solid var(--border);
 }
-.experience-flags__row h3 {
-  margin-block: 0 0.5rem;
-  overflow-wrap: anywhere;
+.experience-flags__summary {
+  display: grid;
+  gap: var(--space-1);
+  align-content: center;
+  min-width: 0;
+}
+.experience-flags__summary p {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+.experience-flags__controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  gap: var(--space-2);
+  align-items: center;
+  min-width: 0;
+}
+.audience-label {
+  grid-column: 1 / -1;
+  color: var(--text-muted);
+  font-size: 0.875rem;
 }
 .experience-flags select {
   display: block;
   width: 100%;
-  max-width: 24rem;
-  margin-block: 0.5rem 0.75rem;
+  min-width: 0;
+  margin: 0;
 }
 .experience-flags button {
+  min-height: 44px;
   justify-self: start;
+  white-space: normal;
+}
+.experience-flags__beta {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--space-2) var(--space-3);
+}
+.experience-flags__beta summary {
+  cursor: pointer;
+  min-height: 44px;
+  align-content: center;
+  font-weight: 600;
+  color: var(--violet-dark);
+}
+.experience-flags__beta summary span {
+  font-weight: 400;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+.beta-notification {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 44px;
+  cursor: pointer;
+}
+.beta-notification input {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+}
+.experience-flags__beta-content {
+  display: grid;
+  gap: var(--space-2);
+  margin-block: var(--space-2);
+}
+@media (min-width: 760px) {
+  .experience-flags__row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    gap: var(--space-3);
+  }
+  .experience-flags__targets {
+    grid-column: 1 / -1;
+  }
 }
 </style>

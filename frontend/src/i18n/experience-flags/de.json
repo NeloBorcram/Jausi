@@ -1,7 +1,7 @@
 {
   "title": "Nutzererlebnis",
-  "unavailable": "Funktionsfreigaben sind in dieser Umgebung nicht verfügbar. Die Staging-Konfiguration muss zunächst im Betrieb freigegeben und aktiviert werden.",
-  "description": "Steuert freigegebene optionale Wege in dieser Staging-Umgebung. Berechtigungen bleiben unverändert.",
+  "unavailable": "Funktionsfreigaben sind in dieser Umgebung nicht verfügbar. Die Konfiguration muss zunächst im Betrieb freigegeben und aktiviert werden.",
+  "description": "Lege fest, wer die optionalen Funktionen in dieser Umgebung nutzen kann. Funktionszugriff vergibt keine Verwaltungsrechte.",
   "preferenceWizard": "Assistent für Kochvorlieben",
   "starterCatalog": "Beispielrezepte",
   "starterVariants": "Vegetarische und vegane Varianten",
@@ -49,5 +49,16 @@
   "removeFeatureAccess": "Zugriff auf {feature} entfernen",
   "addFeatureAccess": "Zugriff auf {feature} erteilen",
   "addAccess": "Zugriff erteilen",
-  "accountAccessLimit": "Änderungen betreffen nur dieses Konto. Pro Zielgruppe sind maximal 100 Konten möglich."
+  "accountAccessLimit": "Änderungen betreffen nur dieses Konto. Pro Zielgruppe sind maximal 100 Konten möglich.",
+  "betaCount": "({count} Konten)",
+  "betaFromUsers": "Die Beta-Mitgliedschaft lässt sich auch direkt bei einem Konto unter Benutzer verwalten.",
+  "notifyBeta": "Beta-Willkommensmail senden",
+  "notifyBetaBulk": "Beta-Willkommensmails an neue Mitglieder senden ({count})",
+  "betaNotificationAccepted": "Beta-Mitgliedschaft gespeichert. Der Maildienst hat die Willkommensmail angenommen.",
+  "betaNotificationFailure": "Beta-Mitgliedschaft gespeichert, aber der Maildienst hat die Willkommensmail nicht bestätigt.",
+  "betaNotificationSkipped": "Beta-Mitgliedschaft gespeichert. Die Willkommensmail wurde übersprungen, weil Mailversand oder Empfänger nicht verfügbar sind.",
+  "betaNotificationUnconfirmed": "Beta-Mitgliedschaft gespeichert, aber das E-Mail-Ergebnis wurde nicht bestätigt. Wiederhole die Mitgliedschaftsänderung nicht für einen erneuten Versand.",
+  "betaNotificationAcceptedBulk": "Vom Maildienst angenommene Willkommensmails: {count}.",
+  "betaNotificationFailureBulk": "Vom Maildienst nicht bestätigte Willkommensmails: {count}.",
+  "betaNotificationSkippedBulk": "Übersprungene Willkommensmails (Versand oder Empfänger nicht verfügbar): {count}."
 }

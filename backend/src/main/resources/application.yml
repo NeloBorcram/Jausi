@@ -33,6 +33,9 @@ management:
     health:
       show-details: never
 jausi:
+  experience:
+    # Product paths use their persisted audiences in every environment.
+    full: true
   # Registrations per client address and in total within 15 minutes (ADR-0007).
   registration-limit:
     per-client: 5

@@ -25,9 +25,9 @@ class AdminUserDirectoryController {
             CurrentAccount current,
             AuditService audit,
             @Value(
-                            "#{${jausi.admin.console.enabled:false} and"
+                            "#{${jausi.experience.full:false} or (${jausi.admin.console.enabled:false} and"
                                     + " ${jausi.admin.users.enabled:false} and"
-                                    + " ${jausi.admin.audit.enabled:false}}")
+                                    + " ${jausi.admin.audit.enabled:false})}")
                     boolean enabled) {
         this.roles = roles;
         this.directory = directory;
@@ -36,16 +36,24 @@ class AdminUserDirectoryController {
         this.enabled = enabled;
     }
 
+    AdminUserDirectory.Result users(String q, int limit) {
+        return users(q, limit, null);
+    }
+
     @GetMapping("/api/admin/users")
     AdminUserDirectory.Result users(
             @RequestParam(required = false) String q,
-            @RequestParam(defaultValue = "25") int limit) {
+            @RequestParam(defaultValue = "25") int limit,
+            @RequestParam(required = false) Long after) {
         if (!enabled) {
             throw new ApiException(
                     HttpStatus.FORBIDDEN, "FORBIDDEN", "Permission denied.", List.of());
         }
         roles.requireAny(AppRole.OWNER, AppRole.ADMIN);
-        if (q == null) roles.requireAny(AppRole.OWNER);
+        if (q == null || after != null) roles.requireAny(AppRole.OWNER);
+        if (after != null && (after < 1 || after > 9_007_199_254_740_991L)) {
+            throw ApiException.validation("after", "INVALID");
+        }
         String query = q == null ? null : q.strip();
         if (query != null) {
             if (query.length() < 2) throw ApiException.validation("q", "TOO_SHORT");
@@ -56,7 +64,10 @@ class AdminUserDirectoryController {
         }
         if (limit < 1 || limit > 50) throw ApiException.validation("limit", "INVALID");
         long actor = current.id();
-        var result = directory.search(query, limit);
+        var result =
+                after == null
+                        ? directory.search(query, limit)
+                        : directory.search(query, limit, after);
         try {
             audit.append(actor, AuditAction.USER_DIRECTORY_READ, null, AuditOutcome.SUCCESS);
         } catch (RuntimeException unavailable) {

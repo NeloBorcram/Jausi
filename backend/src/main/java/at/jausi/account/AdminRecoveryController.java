@@ -34,7 +34,7 @@ class AdminRecoveryController {
             LinkedDeletionEventRepository events,
             LinkedDeletionConfiguration.Runtime deletion,
             @Value(
-                            "#{${jausi.admin.console.enabled:false} and ${jausi.admin.users.enabled:false} and ${jausi.admin.audit.enabled:false} and ${jausi.admin.operations.enabled:false}}")
+                            "#{${jausi.experience.full:false} or (${jausi.admin.console.enabled:false} and ${jausi.admin.users.enabled:false} and ${jausi.admin.audit.enabled:false} and ${jausi.admin.operations.enabled:false})}")
                     boolean enabled,
             @Value("${jausi.identity.deletion.recovery-approved:false}") boolean retryEnabled) {
         this.roles = roles;

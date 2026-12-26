@@ -204,6 +204,16 @@ Jeder AI-Einsatz im Projekt mit Datum, Werkzeug, Aufgabe und menschlicher Entsch
 
 | 26.12.2026 | ChatGPT | CI/CD-Stabilität und schnelle Browserprüfungen | AI analysierte die Release-Fehler, koordinierte Änderungen an Regressionstests, Testauswahl, Maven-Resilienz, Laufübersicht und Messung. Manuel beauftragte den nativen PR-Stack und Staging nach grünen Prüfungen; Produktion und Operations bleiben unverändert, Betriebsabnahme getrennt. |
 
+| 26.12.2026 | ChatGPT | Gemeinsamer v0-Produktmodus und Produktion | AI aktivierte den Operations-Workflow, verifizierte den Statuslauf und bereitete Produktdefaults sowie einen begrenzten Produktionsrelease vor. Manuel beauftragte die vollständige Freigabe beider Umgebungen; der aktualisierte Produktionshelfer erfordert eine autorisierte Installation, Live-Abnahme bleibt separat. |
+
+| 26.12.2026 | ChatGPT | Verwaltungsoberfläche und einmalige Host-Einrichtung | AI implementierte getrennte Verwaltungsansichten und eng begrenzte Hosted-Verwaltungsclients in parallelen Arbeitsdurchgängen; unabhängige Tests prüfen Navigation, Rollenwechsel und Installationsgrenzen. Manuel beauftragte Merge nach grüner CI und Auslieferung in beide Umgebungen; Live-Rollenabnahme und Teamentscheidung zur Aufbewahrung bleiben separat. |
+
+| 26.12.2026 | ChatGPT | Wiederholbare Host-Verwaltungsproben | AI untersuchte die nach erfolgreichem Release fehlgeschlagene Rechteprüfung, trennte widersprüchliche Leserechte und ergänzte Regressionstests für die Windows-Archivübertragung. Manuel beauftragte die vollständige Einrichtung; die Live-Proben und die manuelle Produktionsfreigabe bleiben erforderlich. |
+
+| 26.12.2026 | ChatGPT | Kontoseiten und Beta-Willkommensmail | AI koordinierte getrennte Frontend-, Backend- und Testdurchgänge für die freiwillige Mail und ergänzte die blätterbare Owner-Kontenübersicht. Manuel beauftragte einen PR und die anschließende Auslieferung; Live-Versand, Teamentscheidung und Produktionsfreigabe bleiben separat. |
+
 | 26.12.2026 | ChatGPT | Technischer Nachtrag zur Evaluation | AI prüfte Dateihistorie, Implementierungsstand und CI-Belege und ergänzte einen datierten technischen Nachtrag unter Erhalt der Teamreflexion. Manuel beauftragte die Aktualisierung bei möglichst unverändertem Wortlaut und einen Review-PR; neue persönliche Bewertungen oder Teamfreigaben wurden nicht ergänzt. |
+
+| 27.12.2026 | ChatGPT | Dokumentationsabgleich und Evaluation | AI glich den offenen Evaluations-PR mit dem aktuellen Hauptbranch ab, erhielt die Teamreflexion und ergänzte belegte Prüfergebnisse der Verwaltungsfunktionen. Manuel beauftragte die Aktualisierung und zügige Auslieferung; Live- und Geräteabnahme bleiben separat. |
 
 Neue Einträge: eine Zeile pro Aufgabe oder Sitzung, höchstens zwei Sätze (AI-Beitrag, menschliche Entscheidung). Nicht übernommene Vorschläge halten wir mit Begründung fest. Personenbezogene Daten und Zugangsdaten gehören nicht in AI-Eingaben.

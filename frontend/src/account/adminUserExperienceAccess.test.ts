@@ -56,7 +56,11 @@ function fixture() {
       .mockResolvedValue({ revision: 15, targetIds: [20, 2] }),
     saveBeta:
       vi.fn<
-        (body: { revision: number; targetIds: number[] }) => Promise<unknown>
+        (body: {
+          revision: number;
+          targetIds: number[];
+          sendNotification?: boolean;
+        }) => Promise<unknown>
       >(),
     saveFlag:
       vi.fn<
@@ -445,5 +449,129 @@ describe("per-account targeted experience management", () => {
     expect(f.action.status.value).toBe("idle");
     expect(f.action.betaMember.value).toBeNull();
     expect(f.action.selectedFlags.value).toEqual([]);
+  });
+});
+
+describe("explicit beta welcome notification", () => {
+  it.each([
+    { sent: 1, failed: 0, skipped: 0 },
+    { sent: 0, failed: 1, skipped: 0 },
+    { sent: 0, failed: 0, skipped: 1 },
+  ])(
+    "reports confirmed membership separately from delivery: %j",
+    async (notification) => {
+      const f = fixture();
+      await f.action.refresh();
+      f.api.saveBeta.mockResolvedValueOnce({
+        revision: 16,
+        targetIds: [2, 8, 20],
+        notification,
+      });
+      await f.action.setBeta(true, true);
+      expect(f.api.saveBeta).toHaveBeenCalledTimes(1);
+      expect(f.api.saveBeta).toHaveBeenCalledWith({
+        revision: 15,
+        targetIds: [2, 8, 20],
+        sendNotification: true,
+      });
+      expect(f.action.betaMember.value).toBe(true);
+      expect(f.action.status.value).toBe("ready");
+      expect(f.action.notificationOutcome.value).toEqual(notification);
+      await f.action.setBeta(true, true);
+      expect(f.api.saveBeta).toHaveBeenCalledTimes(1);
+    },
+  );
+
+  it.each([
+    undefined,
+    null,
+    {},
+    { sent: 2, failed: 0, skipped: 0 },
+    { sent: "1", failed: 0, skipped: 0 },
+  ])(
+    "does not claim delivery on missing or malformed metadata: %j",
+    async (notification) => {
+      const f = fixture();
+      await f.action.refresh();
+      f.api.saveBeta.mockResolvedValueOnce({
+        revision: 16,
+        targetIds: [2, 8, 20],
+        notification,
+      });
+      await f.action.setBeta(true, true);
+      expect(f.action.betaMember.value).toBe(true);
+      expect(f.action.status.value).toBe("ready");
+      expect(f.action.notificationOutcome.value).toBe("unconfirmed");
+    },
+  );
+
+  it("uses no notification field on opt-out or removal even if true was passed", async () => {
+    const f = fixture();
+    await f.action.refresh();
+    f.api.saveBeta.mockResolvedValueOnce({
+      revision: 16,
+      targetIds: [2, 8, 20],
+    });
+    await f.action.setBeta(true, false);
+    expect(f.api.saveBeta).toHaveBeenNthCalledWith(1, {
+      revision: 15,
+      targetIds: [2, 8, 20],
+    });
+    expect(f.action.notificationOutcome.value).toBeNull();
+
+    f.api.saveBeta.mockResolvedValueOnce({ revision: 17, targetIds: [2, 20] });
+    await f.action.setBeta(false, true);
+    expect(f.api.saveBeta).toHaveBeenNthCalledWith(2, {
+      revision: 16,
+      targetIds: [2, 20],
+    });
+    expect(f.action.betaMember.value).toBe(false);
+    expect(f.action.notificationOutcome.value).toBeNull();
+  });
+
+  it.each(["target", "offline", "permission", "session"] as const)(
+    "discards late notification results after %s invalidates the scope",
+    async (changed) => {
+      const f = fixture();
+      await f.action.refresh();
+      let resolve!: (value: unknown) => void;
+      f.api.saveBeta.mockReturnValueOnce(
+        new Promise((done) => (resolve = done)),
+      );
+      const pending = f.action.setBeta(true, true);
+      if (changed === "target") f.target.value = { ...account, accountId: 9 };
+      else if (changed === "offline") f.offline.value = true;
+      else if (changed === "permission")
+        f.permissions.value = { ...grant, adminExperienceTargets: false };
+      else f.revision.value++;
+      resolve({
+        revision: 16,
+        targetIds: [2, 8, 20],
+        notification: { sent: 1, failed: 0, skipped: 0 },
+      });
+      await pending;
+      expect(f.action.betaMember.value).toBeNull();
+      expect(f.action.notificationOutcome.value).toBeNull();
+      await f.action.setBeta(true, true);
+      expect(f.api.saveBeta).toHaveBeenCalledTimes(1);
+    },
+  );
+
+  it("clears notification status on refresh", async () => {
+    const f = fixture();
+    await f.action.refresh();
+    f.api.saveBeta.mockResolvedValueOnce({
+      revision: 16,
+      targetIds: [2, 8, 20],
+      notification: { sent: 1, failed: 0, skipped: 0 },
+    });
+    await f.action.setBeta(true, true);
+    expect(f.action.notificationOutcome.value).toEqual({
+      sent: 1,
+      failed: 0,
+      skipped: 0,
+    });
+    await f.action.refresh();
+    expect(f.action.notificationOutcome.value).toBeNull();
   });
 });

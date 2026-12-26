@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, useId } from "vue";
+import { computed, onMounted, ref, useId, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { createAdminUserExperienceAccess } from "../../account/adminUserExperienceAccess";
 import { useAdminAccess } from "../../account/useAdminAccess";
@@ -24,6 +24,7 @@ const {
   allowed,
   status,
   betaMember,
+  notificationOutcome,
   selectedFlags,
   refresh,
   canSetBeta,
@@ -65,11 +66,34 @@ const labels: Record<ExperienceFlagKey, string> = {
   "starter-pantry-matching": "starterPantryMatching",
   "pantry-quick-start": "pantryQuickStart",
 };
+const betaNotification = ref(true);
+watch(
+  [allowed, target, betaMember],
+  () => {
+    betaNotification.value = true;
+  },
+  { flush: "sync" },
+);
 const busy = computed(
   () => status.value === "loading" || status.value === "saving",
 );
+// Mount only for the selected account. Read its verified feature membership
+// immediately instead of requiring a second click.
+onMounted(() => {
+  if (allowed.value) void refresh();
+});
+watch(
+  [allowed, target, access.permissions, sessionRevision, writesBlocked],
+  () => {
+    if (allowed.value) void refresh();
+  },
+  { flush: "post", deep: true },
+);
 async function toggleBeta() {
-  if (betaMember.value !== null && (await setBeta(!betaMember.value)))
+  if (
+    betaMember.value !== null &&
+    (await setBeta(!betaMember.value, betaNotification.value))
+  )
     emit("changed");
 }
 async function toggleSelected(key: ExperienceFlagKey, member: boolean) {
@@ -79,16 +103,18 @@ async function toggleSelected(key: ExperienceFlagKey, member: boolean) {
 
 <template>
   <section v-if="allowed" class="user-experience-access" :aria-labelledby="id">
-    <h4 :id="id">{{ accessText("accountAccessTitle") }}</h4>
+    <header class="access-header">
+      <h4 :id="id">{{ accessText("accountAccessTitle") }}</h4>
+      <button
+        type="button"
+        class="btn-secondary"
+        :disabled="busy"
+        @click="refresh"
+      >
+        {{ accessText("refresh") }}
+      </button>
+    </header>
     <p>{{ accessText("betaHint") }}</p>
-    <button
-      type="button"
-      class="btn-secondary"
-      :disabled="busy"
-      @click="refresh"
-    >
-      {{ accessText(status === "idle" ? "loadAccountAccess" : "refresh") }}
-    </button>
     <p v-if="busy || status === 'error'" role="status">
       {{ accessText(status) }}
     </p>
@@ -98,6 +124,14 @@ async function toggleSelected(key: ExperienceFlagKey, member: boolean) {
         <div>
           <strong>{{ accessText("betaTitle") }}</strong>
           <p>{{ accessText(betaMember ? "member" : "notMember") }}</p>
+          <label v-if="!betaMember && enabled" class="beta-notification">
+            <input
+              v-model="betaNotification"
+              type="checkbox"
+              :disabled="!canSetBeta(true)"
+            />
+            <span>{{ accessText("notifyBeta") }}</span>
+          </label>
         </div>
         <button
           type="button"
@@ -108,6 +142,19 @@ async function toggleSelected(key: ExperienceFlagKey, member: boolean) {
           {{ accessText(betaMember ? "removeBetaMember" : "addBetaMember") }}
         </button>
       </div>
+      <p v-if="notificationOutcome" role="status" class="access-note">
+        {{
+          accessText(
+            notificationOutcome === "unconfirmed"
+              ? "betaNotificationUnconfirmed"
+              : notificationOutcome.sent
+                ? "betaNotificationAccepted"
+                : notificationOutcome.failed
+                  ? "betaNotificationFailure"
+                  : "betaNotificationSkipped",
+          )
+        }}
+      </p>
       <h5>{{ accessText("selectedAccessTitle") }}</h5>
       <p>{{ accessText("selectedAccessHint") }}</p>
       <p v-if="!selectedFlags.length">{{ accessText("noSelectedFeatures") }}</p>
@@ -143,6 +190,18 @@ async function toggleSelected(key: ExperienceFlagKey, member: boolean) {
   display: grid;
   gap: var(--space-2);
   margin-top: var(--space-3);
+  padding-block: var(--space-3);
+  border-top: 1px solid var(--border);
+}
+.user-experience-access :is(h4, h5, p) {
+  margin: 0;
+}
+.access-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
 }
 .user-experience-access button {
   min-height: 44px;
@@ -157,6 +216,18 @@ async function toggleSelected(key: ExperienceFlagKey, member: boolean) {
 }
 .access-row p {
   margin: 0;
+}
+.beta-notification {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 44px;
+  cursor: pointer;
+}
+.beta-notification input {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
 }
 .access-note {
   font-size: 0.875rem;

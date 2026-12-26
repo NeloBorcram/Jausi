@@ -15,6 +15,7 @@ class StagingAdminActionsConfiguration {
                     "jausi.admin.actions.enabled",
                     "jausi.admin.actions.approved",
                     "jausi.admin.actions.retention-approved",
+                    "jausi.admin.actions.support-gateway-enabled",
                     "jausi.admin.console.enabled",
                     "jausi.admin.users.enabled",
                     "jausi.admin.audit.enabled",
@@ -88,6 +89,7 @@ class StagingAdminActionsConfiguration {
                     || !validSecret(appSecret)
                     || !validSecret(readSecret)
                     || !validSecret(supportSecret)
+                    || !supportSecret.matches("[A-Za-z0-9_-]{20,128}")
                     || readSecret.equals(appSecret)
                     || supportSecret.equals(appSecret)
                     || supportSecret.equals(readSecret)) return Runtime.disabled();
@@ -108,13 +110,13 @@ class StagingAdminActionsConfiguration {
             var support =
                     new KeycloakSupportClient(
                             deployment,
-                            new StagingAdminTokenSource(
-                                    StagingAdminTokenSource.Purpose.SUPPORT,
-                                    supportSecret,
-                                    strictJson,
-                                    deployment),
+                            () -> supportSecret,
                             new StagingAdminWriteTransport(
-                                    deployment, StagingAdminTokenSource.Purpose.SUPPORT, uuid));
+                                    deployment,
+                                    StagingAdminTokenSource.Purpose.SUPPORT,
+                                    uuid,
+                                    true),
+                            true);
             StagingAdminCommand roleCommand = null;
             String roleSecret = environment.getProperty("jausi.admin.roles.client-secret", "");
             if (List.of(

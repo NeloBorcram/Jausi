@@ -63,6 +63,28 @@ class AdminUserDirectoryServiceTest {
     }
 
     @Test
+    void onlyOwnerMayContinueAStableBoundedPage() {
+        when(roles.roles()).thenReturn(Set.of(AppRole.OWNER));
+        when(accounts.adminCandidatesAfter(
+                        eq(ISSUER),
+                        eq(""),
+                        eq(1L),
+                        org.mockito.ArgumentMatchers.any(Pageable.class)))
+                .thenReturn(
+                        List.of(new AdminUserDirectoryCandidate(2L, EMAIL_TWO, "user-subject")));
+        assertThat(directory.search(null, 50, 1L).users())
+                .extracting(AdminUserDirectory.User::accountId)
+                .containsExactly(2L);
+        var page = ArgumentCaptor.forClass(Pageable.class);
+        verify(accounts).adminCandidatesAfter(eq(ISSUER), eq(""), eq(1L), page.capture());
+        assertThat(page.getValue().getPageSize()).isEqualTo(11);
+        when(roles.roles()).thenReturn(Set.of(AppRole.ADMIN));
+        var error =
+                assertThrows(ApiException.class, () -> directory.search("example.invalid", 10, 1L));
+        assertThat(error.toResponse().getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+    }
+
+    @Test
     void ownerCanSeeVerifiedDisabledAndElevatedTargetsAndQueryIsBounded() {
         when(roles.roles()).thenReturn(Set.of(AppRole.USER, AppRole.OWNER));
         var result = directory.search("EXAMPLE.INVALID", 25);

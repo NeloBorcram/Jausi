@@ -59,7 +59,11 @@ function isDirectory(value: unknown): value is Directory {
 export function createAdminUserDirectory(
   session: Pick<Session, "state" | "email">,
   permissions: Readonly<Ref<unknown>>,
-  loadUsers: (q: string, limit: number) => Promise<ApiResult<Directory>>,
+  loadUsers: (
+    q: string,
+    limit: number,
+    after?: number,
+  ) => Promise<ApiResult<Directory>>,
   revision: Readonly<Ref<number>>,
   offline: Readonly<Ref<boolean>>,
 ) {
@@ -112,9 +116,29 @@ export function createAdminUserDirectory(
       canReadAdminUsers(permissions.value),
   );
   let generation = 0;
+  const cursors = ref<(number | undefined)[]>([undefined]);
+  const activeQuery = ref<string | null>(null);
+  const pageNumber = computed(() => cursors.value.length);
+  const isOwner = computed(
+    () =>
+      allowed.value &&
+      (permissions.value as { roles: string[] }).roles.includes("OWNER"),
+  );
+  const hasNext = computed(
+    () =>
+      isOwner.value &&
+      status.value === "ready" &&
+      truncated.value &&
+      rows.value.length > 0,
+  );
+  const hasPrevious = computed(
+    () => isOwner.value && pageNumber.value > 1 && !loading.value,
+  );
 
   function invalidate(): void {
     generation++;
+    cursors.value = [undefined];
+    activeQuery.value = null;
     selectedAccountId.value = null;
     rows.value = [];
     statusFilter.value = roleFilter.value = "";
@@ -128,8 +152,21 @@ export function createAdminUserDirectory(
     { flush: "sync" },
   );
 
-  async function load(query: string | null): Promise<void> {
-    invalidate();
+  async function load(
+    query: string | null,
+    after?: number,
+    reset = true,
+  ): Promise<void> {
+    if (reset) {
+      invalidate();
+      activeQuery.value = query;
+    } else {
+      generation++;
+      selectedAccountId.value = null;
+      rows.value = [];
+      truncated.value = false;
+      status.value = "idle";
+    }
     if (!allowed.value) return;
     if (query === null) {
       if (!(permissions.value as { roles: string[] }).roles.includes("OWNER"))
@@ -138,12 +175,21 @@ export function createAdminUserDirectory(
     const current = generation;
     status.value = "loading";
     try {
-      const result = await loadUsers(
-        query?.trim() ?? "",
-        query === null ? 10 : LIMIT,
-      );
+      const q = query?.trim() ?? "";
+      const limit = query === null ? 10 : LIMIT;
+      const result =
+        after === undefined
+          ? await loadUsers(q, limit)
+          : await loadUsers(q, limit, after);
       if (current !== generation || !allowed.value) return;
       if (!result.ok || !isDirectory(result.data)) {
+        status.value = "unavailable";
+        return;
+      }
+      if (
+        after !== undefined &&
+        result.data.users.some((user) => user.accountId <= after)
+      ) {
         status.value = "unavailable";
         return;
       }
@@ -163,6 +209,21 @@ export function createAdminUserDirectory(
     }
   }
 
+  async function nextPage(): Promise<void> {
+    if (!hasNext.value) return;
+    const cursor = rows.value.at(-1)?.accountId;
+    if (cursor === undefined) return;
+    cursors.value = [...cursors.value, cursor];
+    await load(activeQuery.value, cursor, false);
+  }
+  async function previousPage(): Promise<void> {
+    if (!hasPrevious.value) return;
+    cursors.value = cursors.value.slice(0, -1);
+    await load(activeQuery.value, cursors.value.at(-1), false);
+  }
+  async function refreshPage(): Promise<void> {
+    await load(activeQuery.value, cursors.value.at(-1), false);
+  }
   return {
     allowed,
     rows: readonly(rows),
@@ -175,6 +236,12 @@ export function createAdminUserDirectory(
     status: readonly(status),
     truncated: readonly(truncated),
     loading,
+    pageNumber,
+    hasNext,
+    hasPrevious,
+    nextPage,
+    previousPage,
+    refreshPage,
     search: (query: string) => load(query),
     browse: () => load(null),
     invalidate,

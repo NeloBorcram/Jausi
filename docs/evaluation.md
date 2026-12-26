@@ -10,7 +10,7 @@
 >
 > Legende: **[gemessen]** aus Repo oder CI, **[Schätzung]** aus der Erinnerung, **[Eindruck]** subjektiv. Wir setzen sie nur, wo es zählt; ohne Zeichen ist der Satz im Repo belegt.
 
-**Stand:** Die Erfahrungsberichte und die CI-Auswertung beziehen sich auf den 21./22.12.2026. Technische Ergänzungen vom 26.12.2026 sind als Nachtrag gekennzeichnet; sie ersetzen keine Bewertung durch das Team.
+**Stand:** Die Erfahrungsberichte und die CI-Auswertung beziehen sich auf den 21./22.12.2026. Technische Ergänzungen vom 26./27.12.2026 sind als Nachtrag gekennzeichnet; sie ersetzen keine Bewertung durch das Team.
 
 **Inhalt:** [1 Projektergebnis](#1-projektergebnis) · [2 Werkzeuge und Modelle](#2-werkzeuge-und-modelle) · [3 Fünf Interaktionen](#3-fünf-interaktionen) · [4 Erfolg und Problem](#4-erfolg-und-problem-im-vergleich) · [5 Zeit und Kosten](#5-zeit-und-kosten) · [6 Qualität und rote CI-Läufe](#6-qualität-und-rote-ci-läufe) · [7 Risiken und Grenzen](#7-risiken-und-grenzen) · [8 Mensch und AI](#8-mensch-und-ai) · [9 Lessons Learned](#9-lessons-learned) · [10 Reproduzierbarkeit und Grenzen](#10-reproduzierbarkeit-und-grenzen)
 
@@ -179,6 +179,8 @@ Die folgenden Ergebnisse gelten für `main` bei `72c5ad6`, nicht für den damali
 | Browser | 24 Smoke-Tests an der gepackten App und 11 Tests mit API-Stubs | [Release-Lauf](https://github.com/NeloBorcram/Jausi/actions/runs/51993173742) |
 
 Im Release-Lauf bestanden auch der N−1-Test gegen die angegebene Produktionsbaseline `9694378` sowie Deployment und öffentliche Staging-Prüfung. Die geschützte Staging-Prüfung wurde übersprungen; die vollständige Browser-Suite war nicht ausgewählt. Das belegt keine vollständige Release- oder Geräteabnahme. Die frühere Gesamtzahl von 1050 Browser-Tests und die heutigen 24 Smoke-Tests haben unterschiedlichen Umfang; daraus lässt sich keine Qualitätsänderung ableiten.
+
+**Nachtrag 27.12.:** Der [PR-Prüflauf zu v0.3.3](https://github.com/NeloBorcram/Jausi/actions/runs/52022302691) weist 1570 Frontend-Tests (80,54 % Zeilenabdeckung), 895 Backend-Tests ohne Fehler oder übersprungene Tests sowie bestandene Browser-Fixtures aus [gemessen]. Er belegt keine Live-Rollenvergabe, Mailzustellung, Geräteabnahme oder Auslieferung.
 
 ## 7 Risiken und Grenzen
 

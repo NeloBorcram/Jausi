@@ -134,6 +134,29 @@ async function directoryWith(data: ResponseData<"/admin/users", "get"> | null) {
 }
 
 describe("administration page", () => {
+  it("uses the user directory as the owner's only initial visible workspace", async () => {
+    await permissions(OWNER);
+    const html = await render();
+    expect(html).toMatch(/href="#users-title"[^>]*aria-current="page"/);
+    expect(html).not.toMatch(/href="#audit-title"[^>]*aria-current="page"/);
+    const users = html.match(
+      /<section[^>]*aria-labelledby="users-title"[^>]*>/,
+    )?.[0];
+    const audit = html.match(
+      /<section[^>]*aria-labelledby="audit-title"[^>]*>/,
+    )?.[0];
+    expect(users).toBeDefined();
+    expect(users).not.toContain("display:none");
+    expect(audit).toContain("display:none");
+  });
+
+  it("defaults a moderator without user-directory access to the audit workspace", async () => {
+    await permissions(MODERATOR);
+    const html = await render();
+    expect(html).toMatch(/href="#audit-title"[^>]*aria-current="page"/);
+    expect(html).not.toContain('href="#users-title"');
+  });
+
   it("does not render a directory or audit without a console grant", async () => {
     await permissions({
       adminConsole: false,
@@ -213,8 +236,8 @@ describe("administration page", () => {
     expect(html).toContain(
       "Results may be limited by permissions or search limits.",
     );
-    expect(html).toContain("Show first 10 accounts");
-    expect(html.match(/<button\b/g)).toHaveLength(3); // Browse, search and audit only
+    expect(html).toContain("Browse accounts");
+    expect(html.match(/<button\b/g)).toHaveLength(5); // Browse, search, pagination and audit only
   });
 
   it("shows a clearly limited overview and one expandable read-only account detail", async () => {
@@ -231,8 +254,8 @@ describe("administration page", () => {
     expect(details[0]).not.toMatch(/\sopen(?:[\s=>])/);
     expect(details[1]).toMatch(/\sopen(?:[\s=>])/);
     expect(html.match(/<summary\b/g)).toHaveLength(2);
-    expect(html).toContain("Show first 10 accounts");
-    expect(html.match(/<button\b/g)).toHaveLength(3);
+    expect(html).toContain("Browse accounts");
+    expect(html.match(/<button\b/g)).toHaveLength(5);
     expect(request).not.toHaveBeenCalled();
   });
 

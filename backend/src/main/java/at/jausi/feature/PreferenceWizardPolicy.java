@@ -42,6 +42,10 @@ final class PreferenceWizardPolicy {
 
     boolean enabled() {
         try {
+            if (exact("jausi.experience.full", "true")) {
+                long actor = account.id();
+                return actor > 0 && audienceAllows(actor) && account.id() == actor;
+            }
             if (!exact("jausi.profile.enabled", "true")
                     || !exact(CONTROLS + "enabled", "true")
                     || !exact(CONTROLS + "environment", "STAGING")
@@ -65,7 +69,7 @@ final class PreferenceWizardPolicy {
     boolean audienceAllows(long actor) {
         if (actor <= 0) return false;
         String runtime = configuration.getProperty("jausi.experience.controls.enabled", "false");
-        if ("true".equals(runtime)) {
+        if (exact("jausi.experience.full", "true") || "true".equals(runtime)) {
             return experience != null && experience.enabled(FEATURE, actor);
         }
         // A malformed explicit flag may not fall back to broader startup exposure.

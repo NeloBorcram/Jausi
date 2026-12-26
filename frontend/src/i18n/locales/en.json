@@ -83,7 +83,7 @@
       "navigation": "Administration sections",
       "title": "Administration",
       "noActions": "No administrative actions are available for this account yet.",
-      "browse": "Show first 10 accounts",
+      "browse": "Browse accounts",
       "features": "Features",
       "access": {
         "capability": "{label} · {status}",
@@ -97,7 +97,9 @@
         "readOnly": "Read-only administration areas",
         "users": "User directory (read-only)",
         "audit": "Audit log (read-only)",
-        "hint": "Every request checks your permission again."
+        "hint": "Every request checks your permission again.",
+        "disabledHint": "Some administrative actions are unavailable in this environment. See Overview for your current permissions. A deployment administrator must enable the missing capability.",
+        "delegatedHint": "With your current access, you can manage available features and view accounts. Role changes are reserved for Owners; sensitive account actions require additional authentication or server authorization."
       },
       "users": {
         "summaryTitle": "Status of displayed accounts",
@@ -122,6 +124,10 @@
         "unavailable": "The user directory is unavailable.",
         "empty": "No matching accounts.",
         "truncated": "Results may be limited by permissions or search limits.",
+        "pagination": "Account pages",
+        "previousPage": "Previous",
+        "nextPage": "Next",
+        "pageNumber": "Page {page}",
         "accountId": "Account ID",
         "status": "Status",
         "enabled": "Enabled",
@@ -133,7 +139,10 @@
           "ADMIN": "Administrator",
           "MODERATOR": "Moderator",
           "DEV": "Developer"
-        }
+        },
+        "refreshing": "Change verified. Refreshing account details…",
+        "refreshed": "Change verified. The account information has been refreshed.",
+        "refreshFailed": "Change verified, but the account directory could not be refreshed. Search again before attempting another change."
       },
       "audit": {
         "actorFilter": "Filter by acting account ID",
@@ -168,6 +177,11 @@
           "FAILURE": "Failed",
           "DENIED": "Denied"
         }
+      },
+      "overview": "Overview",
+      "operations": {
+        "hint": "Inspect pending Jausi account and identity operations. Server deployments, infrastructure backups and release history are managed separately in GitHub Actions.",
+        "unavailable": "The server has not enabled private administrative operations in this environment."
       }
     },
     "login": {

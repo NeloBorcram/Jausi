@@ -20,7 +20,20 @@ interface ExperienceFlagStore {
         }
     }
 
-    record BetaRoster(long revision, List<Long> targetIds) {}
+    record BetaRoster(
+            long revision,
+            List<Long> targetIds,
+            @JsonInclude(JsonInclude.Include.NON_NULL) NotificationSummary notification) {
+        BetaRoster(long revision, List<Long> targetIds) {
+            this(revision, targetIds, null);
+        }
+
+        BetaRoster withNotification(NotificationSummary summary) {
+            return new BetaRoster(revision, targetIds, summary);
+        }
+    }
+
+    record NotificationSummary(long sent, long failed, long skipped) {}
 
     Setting read(String key);
 

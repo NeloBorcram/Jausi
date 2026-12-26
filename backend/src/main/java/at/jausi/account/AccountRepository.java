@@ -28,6 +28,21 @@ public interface AccountRepository extends JpaRepository<Account, Long> {
     List<AdminUserDirectoryCandidate> adminCandidates(
             @Param("issuer") String issuer, @Param("query") String query, Pageable page);
 
+    /** Stable owner-only continuation without reading or skipping an unbounded page. */
+    @Query(
+            """
+            select new at.jausi.account.AdminUserDirectoryCandidate(a.id, a.email, a.oidcSubject)
+            from Account a
+            where a.oidcIssuer = :issuer and a.oidcSubject is not null
+              and a.id > :after and locate(:query, lower(a.email)) > 0
+            order by a.id
+            """)
+    List<AdminUserDirectoryCandidate> adminCandidatesAfter(
+            @Param("issuer") String issuer,
+            @Param("query") String query,
+            @Param("after") long after,
+            Pageable page);
+
     /** Current minimal binding of a single linked administrative target to the expected issuer. */
     @Query(
             """

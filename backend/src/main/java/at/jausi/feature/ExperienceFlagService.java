@@ -47,7 +47,7 @@ class ExperienceFlagService {
         List<ExperienceFlagStore.Setting> result = new ArrayList<>();
         for (String key : ExperienceFlagBoundary.KEYS) {
             if (!boundary.enabled(key)) continue;
-            var setting = store.read(key);
+            var setting = effectiveSetting(store.read(key));
             if (includeTargets && setting.audience() == ExperienceAudience.SELECTED) {
                 setting = setting.withTargets(store.targetIds(key));
             }
@@ -107,6 +107,27 @@ class ExperienceFlagService {
         return result;
     }
 
+    record BetaChange(ExperienceFlagStore.BetaRoster roster, List<Long> newlyAdded) {}
+
+    /** Return the exact membership delta; notification is deliberately outside this transaction. */
+    @Transactional
+    BetaChange changeBetaWithNotifications(long revision, List<Long> targetIds, boolean notify) {
+        long actor = requireTargetAdmin();
+        validateRevision(revision);
+        List<Long> targets = validatedTargets(targetIds);
+        var before = store.readBeta();
+        if (before.revision() != revision)
+            throw ApiException.conflict("Beta roster changed; refresh.");
+        var result = store.changeBeta(revision, targets, actor);
+        checkTargetAdmin(actor);
+        Set<Long> previous = Set.copyOf(before.targetIds());
+        List<Long> newlyAdded =
+                notify
+                        ? result.targetIds().stream().filter(id -> !previous.contains(id)).toList()
+                        : List.of();
+        return new BetaChange(result, newlyAdded);
+    }
+
     private static void validateRevision(long revision) {
         if (revision < 0 || revision >= MAX_SAFE_INTEGER) {
             throw ApiException.validation("other", "INVALID");
@@ -162,8 +183,9 @@ class ExperienceFlagService {
         try {
             String configured =
                     configuration.getProperty("jausi.experience.controls.enabled", "false");
-            if ("false".equals(configured)) return Map.of();
-            if (!"true".equals(configured)
+            boolean full = boundary.fullProductMode();
+            if (!full && "false".equals(configured)) return Map.of();
+            if ((!full && !"true".equals(configured))
                     || actor <= 0
                     || current.id() != actor
                     || !roles.roles().contains(AppRole.USER)) {
@@ -188,7 +210,7 @@ class ExperienceFlagService {
     // through an enclosing rollback-only transaction.
     private boolean audienceAllows(String key, long actor) {
         try {
-            ExperienceFlagStore.Setting setting = store.read(key);
+            ExperienceFlagStore.Setting setting = effectiveSetting(store.read(key));
             if (setting == null || !key.equals(setting.key())) return false;
             boolean allowed =
                     switch (setting.audience()) {
@@ -215,8 +237,24 @@ class ExperienceFlagService {
         }
     }
 
+    /**
+     * Seed revision zero has never been changed by an administrator. Do not overwrite an explicit
+     * NONE, NEW, BETA or SELECTED choice or write to the audit store for a product default. This is
+     * compatible with the existing schema.
+     */
+    private ExperienceFlagStore.Setting effectiveSetting(ExperienceFlagStore.Setting setting) {
+        if (boundary.fullProductMode()
+                && setting != null
+                && setting.revision() == 0
+                && setting.audience() == ExperienceAudience.NONE) {
+            return new ExperienceFlagStore.Setting(setting.key(), ExperienceAudience.ALL, 0, null);
+        }
+        return setting;
+    }
+
     private long requireAdmin() {
-        if (!"true".equals(configuration.getProperty("jausi.admin.console.enabled"))) {
+        if (!boundary.fullProductMode()
+                && !"true".equals(configuration.getProperty("jausi.admin.console.enabled"))) {
             throw forbidden();
         }
         long actor = current.id();

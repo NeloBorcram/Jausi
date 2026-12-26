@@ -8,6 +8,7 @@ async function openDirectory(
   targeting = true,
 ) {
   let beta = { revision: 3, targetIds: [9] };
+  const memberRoles = ["USER"];
   let selected = {
     key: "starter-catalog",
     audience: "SELECTED",
@@ -22,10 +23,27 @@ async function openDirectory(
     if (method !== "GET" && path.startsWith("/api/admin/")) {
       const body = route.request().postDataJSON();
       writes.push({ path, body });
+      if (path === "/api/admin/users/7/roles" && method === "POST") {
+        expect(role).toBe("OWNER");
+        expect(body).toEqual({ role: "ADMIN", granted: true });
+        memberRoles.push("ADMIN");
+        return route.fulfill({ json: { outcome: "COMPLETE" } });
+      }
       if (path === "/api/admin/experience-beta" && method === "PATCH") {
         expect(body.revision).toBe(beta.revision);
+        const gained = (body.targetIds as number[]).filter(
+          (id) => !beta.targetIds.includes(id),
+        ).length;
         beta = { revision: beta.revision + 1, targetIds: body.targetIds };
-        return route.fulfill({ json: beta });
+        return route.fulfill({
+          json:
+            body.sendNotification === true
+              ? {
+                  ...beta,
+                  notification: { sent: gained, failed: 0, skipped: 0 },
+                }
+              : beta,
+        });
       }
       if (
         path === "/api/admin/experience-flags/starter-catalog" &&
@@ -66,7 +84,7 @@ async function openDirectory(
               accountId: 7,
               email: "member@example.org",
               enabled: true,
-              roles: ["USER"],
+              roles: [...memberRoles],
             },
             {
               accountId: 9,
@@ -109,7 +127,7 @@ async function openDirectory(
   });
   await page.goto("/admin");
   if (role === "OWNER") {
-    await page.getByRole("button", { name: "Show first 10 accounts" }).click();
+    await page.getByRole("button", { name: "Browse accounts" }).click();
   } else {
     const directory = page.getByRole("region", { name: "Users", exact: true });
     await directory.getByLabel("Search accounts by email").fill("example.org");
@@ -135,10 +153,6 @@ for (const role of ["OWNER", "ADMIN"] as const) {
     await expect(panel).toBeVisible();
     await expect(
       panel.getByRole("button", { name: "Make beta tester" }),
-    ).toHaveCount(0);
-    await panel.getByRole("button", { name: "Load feature access" }).click();
-    await expect(
-      panel.getByRole("button", { name: "Make beta tester" }),
     ).toBeVisible();
     expect(writes).toEqual([]);
     await expect(
@@ -157,8 +171,20 @@ for (const role of ["OWNER", "ADMIN"] as const) {
         page.getByRole("region", { name: "Client roles", exact: true }),
       ).toHaveCount(0);
 
+    const welcome = panel.getByRole("checkbox", {
+      name: "Send beta welcome email",
+      exact: true,
+    });
+    const accepted = panel.getByText(
+      "Beta membership saved. The welcome email was accepted by the mail service.",
+      { exact: true },
+    );
+    await expect(welcome).toBeChecked();
     await panel.getByRole("button", { name: "Make beta tester" }).click();
+    await expect(accepted).toBeVisible();
+    await expect(welcome).toHaveCount(0);
     await panel.getByRole("button", { name: "Remove beta tester" }).click();
+    await expect(accepted).toHaveCount(0);
     await expect(
       panel.getByRole("button", { name: "Make beta tester" }),
     ).toBeVisible();
@@ -179,7 +205,7 @@ for (const role of ["OWNER", "ADMIN"] as const) {
     expect(writes).toEqual([
       {
         path: "/api/admin/experience-beta",
-        body: { revision: 3, targetIds: [7, 9] },
+        body: { revision: 3, targetIds: [7, 9], sendNotification: true },
       },
       {
         path: "/api/admin/experience-beta",
@@ -197,7 +223,6 @@ for (const role of ["OWNER", "ADMIN"] as const) {
     await page
       .getByLabel("Account details for other@example.org", { exact: true })
       .click();
-    await panel.getByRole("button", { name: "Load feature access" }).click();
     await expect(
       panel.getByRole("button", { name: "Remove beta tester" }),
     ).toBeEnabled();
@@ -229,11 +254,61 @@ test("losing connectivity hides previously loaded individual feature controls", 
     name: "Feature access",
     exact: true,
   });
-  await panel.getByRole("button", { name: "Load feature access" }).click();
   await expect(
     panel.getByRole("button", { name: "Make beta tester" }),
   ).toBeVisible();
   await context.setOffline(true);
   await expect(panel).toHaveCount(0);
+  expect(writes).toEqual([]);
+});
+
+test("owner promotes a linked user and sees the verified role, independently of beta membership", async ({
+  page,
+}) => {
+  const { writes } = await openDirectory(page, "OWNER");
+  const roles = page.getByRole("region", { name: "Client roles", exact: true });
+  const access = page.getByRole("region", {
+    name: "Feature access",
+    exact: true,
+  });
+  await expect(
+    roles.getByRole("button", { name: "Grant Administrator" }),
+  ).toBeVisible();
+  await roles.getByRole("button", { name: "Grant Administrator" }).click();
+  expect(writes).toEqual([]);
+  await roles.getByRole("button", { name: "Apply role change" }).click();
+  await expect(
+    roles.getByRole("button", { name: "Revoke Administrator" }),
+  ).toBeVisible();
+  await expect(
+    access.getByRole("button", { name: "Make beta tester" }),
+  ).toBeVisible();
+  expect(writes).toEqual([
+    {
+      path: "/api/admin/users/7/roles",
+      body: { role: "ADMIN", granted: true },
+    },
+  ]);
+});
+
+test("desktop workspace shows only the active administration section", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const { writes } = await openDirectory(page, "OWNER");
+  const nav = page.getByRole("navigation", { name: "Administration sections" });
+  const users = page.getByRole("region", { name: "Users", exact: true });
+  const audit = page.getByRole("region", { name: "Audit log", exact: true });
+  await expect(users).toBeVisible();
+  await expect(audit).toBeHidden();
+  await nav.getByRole("link", { name: "Audit log", exact: true }).click();
+  await expect(audit).toBeVisible();
+  await expect(users).toBeHidden();
+  await expect(
+    nav.getByRole("link", { name: "Audit log", exact: true }),
+  ).toHaveAttribute("aria-current", "page");
+  await nav.getByRole("link", { name: "Users", exact: true }).click();
+  await expect(users).toBeVisible();
+  await expect(audit).toBeHidden();
   expect(writes).toEqual([]);
 });

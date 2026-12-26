@@ -3,6 +3,7 @@ package at.jausi.feature;
 import at.jausi.web.ApiException;
 import java.util.ArrayList;
 import java.util.List;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -15,9 +16,16 @@ import tools.jackson.databind.JsonNode;
 @RestController
 class ExperienceFlagController {
     private final ExperienceFlagService service;
+    private final BetaWelcomeNotifier notifier;
+
+    @Autowired
+    ExperienceFlagController(ExperienceFlagService service, BetaWelcomeNotifier notifier) {
+        this.service = service;
+        this.notifier = notifier;
+    }
 
     ExperienceFlagController(ExperienceFlagService service) {
-        this.service = service;
+        this(service, BetaWelcomeNotifier.disabled());
     }
 
     @GetMapping("/api/admin/experience-flags")
@@ -52,8 +60,19 @@ class ExperienceFlagController {
     @PatchMapping("/api/admin/experience-beta")
     ResponseEntity<ExperienceFlagStore.BetaRoster> changeBeta(@RequestBody JsonNode body) {
         long revision = revision(body);
-        if (body.size() != 2 || !body.has("targetIds")) throw invalid();
-        return noStore(service.changeBeta(revision, targets(body.get("targetIds"))));
+        boolean notificationRequested = body.has("sendNotification");
+        if (body.size() != (notificationRequested ? 3 : 2)
+                || !body.has("targetIds")
+                || (notificationRequested && !body.get("sendNotification").isBoolean())) {
+            throw invalid();
+        }
+        List<Long> targetIds = targets(body.get("targetIds"));
+        if (!notificationRequested || !body.get("sendNotification").asBoolean()) {
+            return noStore(service.changeBeta(revision, targetIds));
+        }
+        // The transactional service proxy commits the membership before an external side effect.
+        var change = service.changeBetaWithNotifications(revision, targetIds, true);
+        return noStore(change.roster().withNotification(notifier.notify(change.newlyAdded())));
     }
 
     private static long revision(JsonNode body) {

@@ -41,6 +41,17 @@ final class KeycloakSupportClient {
         this.transport = Objects.requireNonNull(transport);
     }
 
+    /** Hosted runtime uses the isolated support interface, not a Keycloak write credential. */
+    KeycloakSupportClient(
+            IdentityDeployment deployment,
+            Supplier<String> tokenSource,
+            Transport transport,
+            boolean gateway) {
+        this.origin = gateway ? deployment.supportOrigin() : deployment.origin();
+        this.tokenSource = Objects.requireNonNull(tokenSource);
+        this.transport = Objects.requireNonNull(transport);
+    }
+
     void setEnabled(String subject, boolean enabled) {
         request(subject, "", "PUT", "{\"enabled\":" + enabled + "}");
     }

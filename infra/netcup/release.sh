@@ -176,7 +176,13 @@ if [[ "$header" == status ]]; then
     fi
     exit 0
 fi
-if [[ "$header" =~ ^(promote|promote-app-only|promote-existing-oidc-app)\ ([0-9a-f]{40})\ ([0-9a-f]{64})\ ([0-9a-f]{40})$ ]]; then
+if [[ "$header" == backup-production ]]; then
+    valid_release release.current app.jar || fail "No verified current release"
+    /usr/local/sbin/jausi-backup >/dev/null || fail "Production backup failed"
+    echo "Production app backup verified"
+    exit 0
+fi
+if [[ "$header" =~ ^(promote|promote-v0|promote-app-only|promote-existing-oidc-app)\ ([0-9a-f]{40})\ ([0-9a-f]{64})\ ([0-9a-f]{40})$ ]]; then
     promotion=${BASH_REMATCH[1]}
     target="${BASH_REMATCH[2]} ${BASH_REMATCH[3]}"
     baseline=${BASH_REMATCH[4]}
@@ -225,8 +231,13 @@ else
     [[ "${promotion:-}" != promote-existing-oidc-app ]] || fail "Existing OIDC app promotion cannot change migrations"
     /usr/local/sbin/jausi-release-migrations --append-only app.jar "$candidate" ||
         fail "Existing migrations changed, were removed, or cannot be verified"
-    verify_migration_approval "$current" "$target" ||
-        fail "Schema promotion needs a fresh administrator approval for these exact releases"
+    # The v0 request comes through the individually approved, production-only key.
+    # Its staged artifact and baseline are already bound above; CI must verify N-1.
+    # Legacy promotion retains the exact administrator marker protocol.
+    if [[ "${promotion:-}" != promote-v0 ]]; then
+        verify_migration_approval "$current" "$target" ||
+            fail "Schema promotion needs a fresh administrator approval for these exact releases"
+    fi
 fi
 # For a schema change, quiesce the only production database writer before the recovery point.
 # Before the artifact changes, a failed preflight can safely restart the current app.
@@ -237,9 +248,11 @@ abort_schema_preflight() {
 if [[ "$compatible" == false ]]; then
     docker compose stop app || abort_schema_preflight "Cannot stop production app"
     /usr/local/sbin/jausi-backup || abort_schema_preflight "Production backup failed"
-    verify_migration_approval "$current" "$target" ||
-        abort_schema_preflight "Schema promotion approval expired or changed during backup"
-    rm -- "$migration_approval" || abort_schema_preflight "Cannot consume schema promotion approval"
+    if [[ "${promotion:-}" != promote-v0 ]]; then
+        verify_migration_approval "$current" "$target" ||
+            abort_schema_preflight "Schema promotion approval expired or changed during backup"
+        rm -- "$migration_approval" || abort_schema_preflight "Cannot consume schema promotion approval"
+    fi
 else
     /usr/local/sbin/jausi-backup || fail "Production backup failed; nothing changed"
 fi
