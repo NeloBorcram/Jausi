@@ -198,4 +198,6 @@ Jeder AI-Einsatz im Projekt mit Datum, Werkzeug, Aufgabe und menschlicher Entsch
 
 | 26.12.2026 | ChatGPT | Verwaltungsabgleich und App-Version | AI löste den Konflikt des Verwaltungs-PRs, koordinierte unabhängige Tests zur semantischen Build-Version und zur kontoweisen Beta-/Funktionsverwaltung und ergänzte die Implementierung. Manuel beauftragte die rasche Weiterentwicklung; Review, Live-Abnahme und Auslieferung bleiben getrennt. |
 
+| 26.12.2026 | ChatGPT | Nutzererlebnis, Katalog, private Installation und Abgabe | AI koordinierte unabhängige Test- und Implementierungsdurchgänge, erweiterte die Rezeptentdeckung, erstellte eine private Docker-Konfiguration und aktualisierte Abnahme- und Kursdokumente. Manuel beauftragte einen PR-Stack und Backlog-Abgleich; menschliche Rezept-, Geräte- und Betriebsabnahme bleiben offen. |
+
 Neue Einträge: eine Zeile pro Aufgabe oder Sitzung, höchstens zwei Sätze (AI-Beitrag, menschliche Entscheidung). Nicht übernommene Vorschläge halten wir mit Begründung fest. Personenbezogene Daten und Zugangsdaten gehören nicht in AI-Eingaben.
