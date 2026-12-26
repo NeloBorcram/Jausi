@@ -32,8 +32,7 @@ class ExperienceTargetPersistenceTest {
 
     @Test
     void migrationPreservesLegacyDefaultsAndStartsWithNoTargetMembership() {
-        assertThat(store.readBeta())
-                .isEqualTo(new ExperienceFlagStore.BetaRoster(0L, List.of()));
+        assertThat(store.readBeta()).isEqualTo(new ExperienceFlagStore.BetaRoster(0L, List.of()));
         assertThat(store.read(CATALOG))
                 .isEqualTo(
                         new ExperienceFlagStore.Setting(CATALOG, ExperienceAudience.NONE, 0, null));
@@ -146,10 +145,8 @@ class ExperienceTargetPersistenceTest {
         long second = createAccount();
         store.change(CATALOG, ExperienceAudience.SELECTED, 0L, actor, List.of(first));
 
-        assertConflict(
-                () ->
-                        store.change(
-                                CATALOG, ExperienceAudience.SELECTED, 0L, actor, List.of(second)));
+        assertConflict(() ->
+                store.change(CATALOG, ExperienceAudience.SELECTED, 0L, actor, List.of(second)));
         assertThat(store.targetIds(CATALOG)).containsExactly(first);
         assertThat(store.read(CATALOG).revision()).isEqualTo(1L);
         assertThat(
@@ -225,8 +222,7 @@ class ExperienceTargetPersistenceTest {
     void betaHistoryIsAppendOnly() {
         long actor = createAccount();
         store.changeBeta(0L, List.of(actor), actor);
-        assertThatThrownBy(
-                        () -> jdbc.update("update experience_beta_change set target_ids = ''"))
+        assertThatThrownBy(() -> jdbc.update("update experience_beta_change set target_ids = ''"))
                 .isInstanceOf(DataIntegrityViolationException.class);
     }
 

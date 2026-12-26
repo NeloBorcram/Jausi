@@ -49,7 +49,8 @@ class RepositoryExperienceFlagStore implements ExperienceFlagStore {
         Setting stored = read(key);
         String recordedTargets = auditIds(targets);
         int appended =
-                repository.appendChange(key, stored.revision(), audience.name(), actor, recordedTargets);
+                repository.appendChange(
+                        key, stored.revision(), audience.name(), actor, recordedTargets);
         if (appended != 1) {
             throw new IllegalStateException("Missing experience change record");
         }
@@ -76,7 +77,8 @@ class RepositoryExperienceFlagStore implements ExperienceFlagStore {
     @Override
     public BetaRoster readBeta() {
         return new BetaRoster(
-                repository.betaRevision()
+                repository
+                        .betaRevision()
                         .orElseThrow(() -> new IllegalStateException("Missing beta roster")),
                 List.copyOf(repository.betaTargetIds()));
     }
