@@ -85,7 +85,6 @@
       "noActions": "Für dieses Konto sind noch keine Verwaltungsaktionen verfügbar.",
       "browse": "Erste 10 Konten anzeigen",
       "features": "Funktionen",
-      "featuresOff": "Die Funktionsverwaltung ist auf diesem Server deaktiviert. Deine Eigentümerrolle ist aktiv.",
       "access": {
         "capability": "{label} · {status}",
         "adminOperations": "Betrieb",

@@ -89,10 +89,8 @@ const ownerCapabilities = computed(() => {
   );
 });
 const owner = computed(() => ownRoles.value.includes("OWNER"));
-const featuresEnabled = computed(
-  () =>
-    (permissions.value as { adminExperienceFlags?: boolean } | null)
-      ?.adminExperienceFlags === true,
+const experienceVisible = computed(
+  () => owner.value || ownRoles.value.includes("ADMIN"),
 );
 const operationsEnabled = computed(
   () =>
@@ -172,7 +170,7 @@ function eventTime(value: string): string {
           {{ t("pages.admin.audit.title") }}
         </a>
         <a
-          v-if="owner || featuresEnabled"
+          v-if="experienceVisible"
           href="#admin-features"
           @click.prevent="focusSection('admin-features')"
           ><AppIcon name="globe" :size="20" />{{ t("pages.admin.features") }}</a
@@ -421,7 +419,10 @@ function eventTime(value: string): string {
           </li>
         </ul>
       </section>
-      <div v-if="auditAllowed || featuresEnabled || owner" class="admin-tools">
+      <div
+        v-if="auditAllowed || experienceVisible || operationsEnabled"
+        class="admin-tools"
+      >
         <section
           v-if="auditAllowed"
           class="admin-card audit"
@@ -563,12 +564,8 @@ function eventTime(value: string): string {
             </li>
           </ol>
         </section>
-        <div v-if="owner || featuresEnabled" id="admin-features" tabindex="-1">
-          <AdminExperienceFlagsPanel v-if="featuresEnabled" />
-          <section v-else class="admin-card">
-            <h2>{{ t("pages.admin.features") }}</h2>
-            <p>{{ t("pages.admin.featuresOff") }}</p>
-          </section>
+        <div v-if="experienceVisible" id="admin-features" tabindex="-1">
+          <AdminExperienceFlagsPanel />
         </div>
         <div v-if="operationsEnabled" id="admin-operations" tabindex="-1">
           <AdminOperationsPanel />

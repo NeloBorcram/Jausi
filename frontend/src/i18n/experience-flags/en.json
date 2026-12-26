@@ -1,5 +1,6 @@
 {
   "title": "User experience",
+  "unavailable": "Feature controls are not available in this environment. A deployment administrator must approve and enable the staging configuration first.",
   "description": "Controls approved optional paths in this staging environment. Permissions remain unchanged.",
   "preferenceWizard": "Cooking preference wizard",
   "starterCatalog": "Starter recipe catalogue",
