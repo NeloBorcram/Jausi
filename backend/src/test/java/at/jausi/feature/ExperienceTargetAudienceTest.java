@@ -154,10 +154,8 @@ class ExperienceTargetAudienceTest {
                 environment.setProperty(gate, invalid);
                 assertDenied(service::readBeta);
                 assertDenied(() -> service.changeBeta(0L, List.of(ACTOR)));
-                assertDenied(
-                        () ->
-                                service.change(
-                                        CATALOG, ExperienceAudience.SELECTED, 0L, List.of(ACTOR)));
+                assertDenied(() ->
+                        service.change(CATALOG, ExperienceAudience.SELECTED, 0L, List.of(ACTOR)));
                 assertDenied(() -> service.change(CATALOG, ExperienceAudience.BETA, 0L));
             }
             environment.setProperty(gate, "true");
@@ -172,9 +170,7 @@ class ExperienceTargetAudienceTest {
             assertDenied(service::readBeta);
             assertDenied(() -> service.changeBeta(0L, List.of(ACTOR)));
             assertDenied(
-                    () ->
-                            service.change(
-                                    CATALOG, ExperienceAudience.SELECTED, 0L, List.of(ACTOR)));
+                    () -> service.change(CATALOG, ExperienceAudience.SELECTED, 0L, List.of(ACTOR)));
         }
         verifyNoInteractions(store);
     }
@@ -205,11 +201,7 @@ class ExperienceTargetAudienceTest {
         var roster = new ExperienceFlagStore.BetaRoster(8L, List.of(19L, 83L));
         var selected =
                 new ExperienceFlagStore.Setting(
-                        CATALOG,
-                        ExperienceAudience.SELECTED,
-                        8L,
-                        ACTIVATED,
-                        List.of(19L, 83L));
+                        CATALOG, ExperienceAudience.SELECTED, 8L, ACTIVATED, List.of(19L, 83L));
         when(store.readBeta()).thenReturn(new ExperienceFlagStore.BetaRoster(7L, List.of()));
         when(store.changeBeta(7L, List.of(19L, 83L), ACTOR)).thenReturn(roster);
         when(store.change(CATALOG, ExperienceAudience.SELECTED, 7L, ACTOR, List.of(19L, 83L)))
@@ -308,7 +300,11 @@ class ExperienceTargetAudienceTest {
         var explicitEmpty =
                 json.valueToTree(
                         new ExperienceFlagStore.Setting(
-                                CATALOG, ExperienceAudience.SELECTED, REVISION, ACTIVATED, List.of()));
+                                CATALOG,
+                                ExperienceAudience.SELECTED,
+                                REVISION,
+                                ACTIVATED,
+                                List.of()));
         assertThat(explicitEmpty.path("targetIds").isArray()).isTrue();
         assertThat(explicitEmpty.path("targetIds").size()).isZero();
     }

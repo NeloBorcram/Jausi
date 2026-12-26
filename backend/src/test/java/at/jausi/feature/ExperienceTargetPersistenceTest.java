@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.dao.DataAccessException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -223,7 +224,8 @@ class ExperienceTargetPersistenceTest {
         long actor = createAccount();
         store.changeBeta(0L, List.of(actor), actor);
         assertThatThrownBy(() -> jdbc.update("update experience_beta_change set target_ids = ''"))
-                .isInstanceOf(DataIntegrityViolationException.class);
+                .isInstanceOf(DataAccessException.class)
+                .hasMessageContaining("append-only");
     }
 
     private static void assertConflict(Runnable request) {
