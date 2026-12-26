@@ -1,5 +1,6 @@
 {
   "title": "Nutzererlebnis",
+  "unavailable": "Funktionsfreigaben sind in dieser Umgebung nicht verfügbar. Die Staging-Konfiguration muss zunächst im Betrieb freigegeben und aktiviert werden.",
   "description": "Steuert freigegebene optionale Wege in dieser Staging-Umgebung. Berechtigungen bleiben unverändert.",
   "preferenceWizard": "Assistent für Kochvorlieben",
   "starterCatalog": "Beispielrezepte",

@@ -500,7 +500,7 @@ async function remove(): Promise<void> {
 }
 .match-hint {
   margin-block: var(--space-2);
-  font-size: 0.9375rem;
+  font-size: 1rem;
 }
 .missing-pill {
   display: inline-block;

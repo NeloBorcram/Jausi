@@ -217,6 +217,7 @@ WORD_BUDGETS = {
     "docs/team/netcup-vps.md": 850,
     "docs/team/identity.md": 850,  # separater Identitätsdienst, Abnahme und Betrieb
     "docs/team/staging-acceptance.md": 550,  # manueller Betriebscheck und Abnahmebelege
+    "docs/team/staging-experience.md": 350,  # eigenständige Laufzeitfreigabe und Zielgruppenabnahme
     "docs/team/production-readiness.md": 900,  # Artefaktbindung und umgebungsübergreifende Abnahmebelege
     "docs/team/staging-release.md": 950,  # eigener Betriebsablauf mit sicherer Promotion und Rückweg
     "docs/team/geraetetest.md": 450,
