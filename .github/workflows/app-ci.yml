@@ -19,7 +19,12 @@ on:
         type: boolean
         required: true
         default: false
-run-name: ${{ github.event_name == 'workflow_dispatch' && (inputs.deploy_staging && 'Manual release test & staging' || 'Manual release test only') || '' }}
+run-name: >-
+  ${{ github.event_name == 'workflow_dispatch' && format('Release · {0} · {1}',
+  inputs.full_browser_suite && 'full browser suite' || 'browser smoke',
+  inputs.deploy_staging && 'staging' || 'validate only')
+  || github.event_name == 'pull_request' && format('PR #{0} · {1}', github.event.pull_request.number, github.event.pull_request.title)
+  || 'Main integration' }}
 permissions:
   contents: read
 concurrency:
@@ -638,3 +643,24 @@ jobs:
           persist-credentials: false
       - name: Read-only HTTPS checks
         run: python3 scripts/staging_smoke.py
+
+  pipeline-summary:
+    name: Release overview
+    # Reporting is not a permission or quality gate and never deploys.
+    if: ${{ always() }}
+    needs: [changes, repository-checks, frontend, backend, build, e2e, compatibility, keyboard-focus, quality-gate, staging, staging-acceptance]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    permissions:
+      contents: read
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Publish job outcomes and release links
+        env:
+          PIPELINE_RESULTS: ${{ toJSON(needs) }}
+          STAGING_REQUESTED: ${{ inputs.deploy_staging }}
+          FULL_BROWSER_SUITE: ${{ inputs.full_browser_suite }}
+        run: python3 scripts/pipeline_summary.py
