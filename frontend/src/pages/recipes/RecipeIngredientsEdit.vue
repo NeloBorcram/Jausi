@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
+import { writesBlocked } from "../../offline/offlineStatus";
+import QuickRecipeIngredients from "./QuickRecipeIngredients.vue";
 import type { FieldError } from "../../api/client";
 import IngredientInput from "../../components/IngredientInput.vue";
 import type { Ingredient } from "../../components/useIngredientSuggestions";
@@ -53,6 +55,15 @@ const failure = ref<Failure | null>(null);
 const tooLong = ref<string[]>([]);
 const ingredientInput = ref<InstanceType<typeof IngredientInput> | null>(null);
 const cards = ref<InstanceType<typeof IngredientCardList> | null>(null);
+const compactIds = ref(new Set<number>());
+const selectedIds = computed(() =>
+  rows.value.map(({ ingredientId }) => ingredientId),
+);
+function quickAdd(ingredient: Ingredient) {
+  if (writesBlocked.value || props.saving || refusal(ingredient)) return;
+  compactIds.value.add(ingredient.id);
+  add(ingredient);
+}
 
 function refusal(ingredient: Ingredient): string | undefined {
   if (rows.value.some((row) => row.ingredientId === ingredient.id)) {
@@ -91,6 +102,7 @@ function unchosenError(text: string, unknown: boolean): string {
 async function remove(ingredientId: number): Promise<void> {
   const index = rows.value.findIndex((r) => r.ingredientId === ingredientId);
   rows.value = rows.value.filter((r) => r.ingredientId !== ingredientId);
+  compactIds.value.delete(ingredientId);
   await nextTick();
   if (!cards.value?.focusRemove(index)) ingredientInput.value?.focus();
 }
@@ -148,6 +160,7 @@ async function submit(): Promise<void> {
       ref="cards"
       :rows="rows"
       :too-long="tooLong"
+      :compact-ids="compactIds"
       @amount="changeAmount"
       @unit="changeUnit"
       @remove="remove"
@@ -159,6 +172,13 @@ async function submit(): Promise<void> {
       :refusal="refusal"
       :unchosen-error="unchosenError"
       @select="add"
+    />
+    <QuickRecipeIngredients
+      :selected-ids="selectedIds"
+      :disabled="
+        writesBlocked || saving || MAX_INGREDIENTS <= selectedIds.length
+      "
+      @select="quickAdd"
     />
     <p
       v-for="error in errors"

@@ -1,0 +1,296 @@
+package at.jausi.shopping;
+
+import at.jausi.account.AccountRepository;
+import at.jausi.catalog.Ingredient;
+import at.jausi.catalog.IngredientCatalog;
+import at.jausi.shopping.ShoppingController.BatchInput;
+import at.jausi.shopping.ShoppingController.CheckInput;
+import at.jausi.shopping.ShoppingController.ItemDetail;
+import at.jausi.shopping.ShoppingController.ItemEdit;
+import at.jausi.shopping.ShoppingController.ItemInput;
+import at.jausi.shopping.ShoppingController.ListDetail;
+import at.jausi.shopping.ShoppingController.ListInput;
+import at.jausi.shopping.ShoppingController.ListSummary;
+import at.jausi.web.ApiException;
+import at.jausi.web.Input;
+import at.jausi.web.Language;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.stream.Collectors;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Transactional;
+
+/** Account-scoped shopping planning. Every mutation serializes on its parent list row. */
+@Service
+class ShoppingService {
+    private static final int MAX_LISTS = 20;
+    private static final int MAX_ITEMS = 250;
+    private static final int MAX_BATCH = 50;
+    private static final long MAX_SAFE_INTEGER = 9_007_199_254_740_991L;
+
+    private final AccountRepository accounts;
+    private final ShoppingListRepository lists;
+    private final ShoppingItemRepository items;
+    private final IngredientCatalog catalog;
+
+    ShoppingService(
+            AccountRepository accounts,
+            ShoppingListRepository lists,
+            ShoppingItemRepository items,
+            IngredientCatalog catalog) {
+        this.accounts = accounts;
+        this.lists = lists;
+        this.items = items;
+        this.catalog = catalog;
+    }
+
+    @Transactional(readOnly = true)
+    List<ListSummary> list(long actor) {
+        return lists.summaries(actor).stream()
+                .map(row ->
+                        new ListSummary(
+                                row.getId(),
+                                row.getName(),
+                                row.getItemCount(),
+                                row.getCheckedCount()))
+                .toList();
+    }
+
+    @Transactional
+    ListDetail create(long actor, ListInput input) {
+        String name = requiredText(input == null ? null : input.name(), "name");
+        // Account lock also serializes concurrent creations competing for the quota.
+        accounts.findByIdForUpdate(actor).orElseThrow(ShoppingService::notFound);
+        if (lists.countByAccountId(actor) >= MAX_LISTS) {
+            throw ApiException.conflict("Shopping list limit reached.");
+        }
+        ShoppingListRow list = lists.save(new ShoppingListRow(actor, name));
+        return new ListDetail(list.id(), list.name(), List.of());
+    }
+
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+    ListDetail detail(long actor, long listId) {
+        ShoppingListRow list =
+                lists.findByIdAndAccountId(listId, actor).orElseThrow(ShoppingService::notFound);
+        return detail(list, items.findByListIdOrderById(list.id()));
+    }
+
+    @Transactional
+    ListDetail rename(long actor, long listId, ListInput input) {
+        ShoppingListRow list = locked(actor, listId);
+        list.rename(requiredText(input == null ? null : input.name(), "name"));
+        return detail(list, items.findByListIdOrderById(list.id()));
+    }
+
+    @Transactional
+    void delete(long actor, long listId) {
+        lists.delete(locked(actor, listId));
+    }
+
+    @Transactional
+    ListDetail add(long actor, long listId, BatchInput input) {
+        ShoppingListRow list = locked(actor, listId);
+        if (input == null
+                || input.items() == null
+                || input.items().isEmpty()
+                || input.items().size() > MAX_BATCH
+                || input.items().stream().anyMatch(Objects::isNull)) {
+            throw ApiException.validation("items", "INVALID");
+        }
+        Map<Long, Ingredient> ingredients =
+                ingredients(input.items().stream().map(ItemInput::ingredientId).toList());
+        // Validate the entire batch before performing any mutation.
+        List<Addition> additions =
+                input.items().stream()
+                        .map(row -> {
+                            Long ingredientId = row.ingredientId();
+                            String customName = null;
+                            if (ingredientId != null) {
+                                if (ingredientId <= 0 || !ingredients.containsKey(ingredientId)) {
+                                    throw ApiException.validation("ingredientId", "INVALID");
+                                }
+                            } else {
+                                customName = requiredText(row.name(), "name");
+                            }
+                            return new Addition(
+                                    ingredientId,
+                                    customName,
+                                    requiredCategory(row.category()),
+                                    ShoppingQuantity.of(
+                                            row.quantityText(),
+                                            row.amount(),
+                                            row.unit(),
+                                            row.stockAmount(),
+                                            row.packSize()));
+                        })
+                        .toList();
+        List<ShoppingItemRow> rows = new ArrayList<>(items.findByListIdOrderById(list.id()));
+        for (Addition addition : additions) {
+            ShoppingItemRow existing =
+                    rows.stream()
+                            .filter(row ->
+                                    row.matches(
+                                            addition.ingredientId(),
+                                            addition.customName(),
+                                            addition.category(),
+                                            addition.quantity()))
+                            .findFirst()
+                            .orElse(null);
+            if (existing != null) {
+                // A previously chosen category stays with the item until an explicit edit.
+                existing.replace(
+                        existing.category(), existing.quantity().add(addition.quantity()), false);
+            } else {
+                if (rows.size() >= MAX_ITEMS)
+                    throw ApiException.conflict("Shopping item limit reached.");
+                rows.add(
+                        items.save(
+                                new ShoppingItemRow(
+                                        list.id(),
+                                        addition.ingredientId(),
+                                        addition.customName(),
+                                        addition.category(),
+                                        addition.quantity())));
+            }
+        }
+        return detail(list, rows);
+    }
+
+    @Transactional
+    ListDetail edit(long actor, long listId, long itemId, ItemEdit input) {
+        ShoppingListRow list = locked(actor, listId);
+        List<ShoppingItemRow> rows = items.findByListIdOrderById(list.id());
+        ShoppingItemRow row = item(rows, itemId);
+        if (input == null || input.checked() == null)
+            throw ApiException.validation("checked", "REQUIRED");
+        ShoppingCategory category = requiredCategory(input.category());
+        ShoppingQuantity quantity =
+                ShoppingQuantity.of(
+                        input.quantityText(),
+                        input.amount(),
+                        input.unit(),
+                        input.stockAmount(),
+                        input.packSize());
+        if (!input.checked()) requireNoOpenDuplicate(rows, row, category, quantity);
+        row.replace(category, quantity, input.checked());
+        return detail(list, rows);
+    }
+
+    @Transactional
+    ListDetail check(long actor, long listId, long itemId, CheckInput input) {
+        ShoppingListRow list = locked(actor, listId);
+        List<ShoppingItemRow> rows = items.findByListIdOrderById(list.id());
+        ShoppingItemRow row = item(rows, itemId);
+        if (input == null || input.checked() == null)
+            throw ApiException.validation("checked", "REQUIRED");
+        if (!input.checked()) requireNoOpenDuplicate(rows, row, row.category(), row.quantity());
+        row.setChecked(input.checked());
+        return detail(list, rows);
+    }
+
+    @Transactional
+    ListDetail remove(long actor, long listId, long itemId) {
+        ShoppingListRow list = locked(actor, listId);
+        List<ShoppingItemRow> rows = new ArrayList<>(items.findByListIdOrderById(list.id()));
+        ShoppingItemRow row = item(rows, itemId);
+        items.delete(row);
+        rows.remove(row);
+        return detail(list, rows);
+    }
+
+    private static void requireNoOpenDuplicate(
+            List<ShoppingItemRow> rows,
+            ShoppingItemRow edited,
+            ShoppingCategory category,
+            ShoppingQuantity quantity) {
+        if (rows.stream()
+                .anyMatch(row ->
+                        row != edited
+                                && row.matches(
+                                        edited.ingredientId(),
+                                        edited.customName(),
+                                        category,
+                                        quantity))) {
+            throw ApiException.conflict("An open matching item already exists.");
+        }
+    }
+
+    private ShoppingListRow locked(long actor, long listId) {
+        return lists.findForUpdateByIdAndAccountId(listId, actor)
+                .orElseThrow(ShoppingService::notFound);
+    }
+
+    private static ShoppingItemRow item(List<ShoppingItemRow> rows, long itemId) {
+        return rows.stream()
+                .filter(row -> row.id() == itemId)
+                .findFirst()
+                .orElseThrow(ShoppingService::notFound);
+    }
+
+    private ListDetail detail(ShoppingListRow list, List<ShoppingItemRow> rows) {
+        Map<Long, Ingredient> ingredients =
+                ingredients(rows.stream().map(ShoppingItemRow::ingredientId).toList());
+        Language language = Language.current();
+        return new ListDetail(
+                list.id(),
+                list.name(),
+                rows.stream()
+                        .map(row -> {
+                            ShoppingQuantity quantity = row.quantity();
+                            String name =
+                                    row.ingredientId() == null
+                                            ? row.customName()
+                                            : ingredients.get(row.ingredientId()).getName(language);
+                            return new ItemDetail(
+                                    row.id(),
+                                    row.ingredientId(),
+                                    name,
+                                    row.category(),
+                                    quantity.quantityText(),
+                                    quantity.amount(),
+                                    quantity.unit(),
+                                    quantity.stockAmount(),
+                                    quantity.packSize(),
+                                    quantity.missingAmount(),
+                                    quantity.packages(),
+                                    row.checked());
+                        })
+                        .toList());
+    }
+
+    private Map<Long, Ingredient> ingredients(List<Long> ids) {
+        List<Long> distinct = ids.stream().filter(Objects::nonNull).distinct().toList();
+        if (distinct.isEmpty()) return Map.of();
+        if (distinct.stream().anyMatch(id -> id <= 0 || id > MAX_SAFE_INTEGER)) {
+            throw ApiException.validation("ingredientId", "INVALID");
+        }
+        return catalog.findAll(distinct).stream()
+                .collect(Collectors.toMap(Ingredient::getId, ingredient -> ingredient));
+    }
+
+    private static ShoppingCategory requiredCategory(ShoppingCategory category) {
+        if (category == null) throw ApiException.validation("category", "REQUIRED");
+        return category;
+    }
+
+    private static String requiredText(String value, String field) {
+        if (value == null || value.isBlank()) throw ApiException.validation(field, "REQUIRED");
+        if (value.length() > 100) throw ApiException.validation(field, "TOO_LONG");
+        if (Input.hasControlOrLineBreak(value))
+            throw ApiException.validation(field, "INVALID_CHARACTERS");
+        return value.strip();
+    }
+
+    private static ApiException notFound() {
+        return ApiException.notFound("Shopping list or item not found.");
+    }
+
+    private record Addition(
+            Long ingredientId,
+            String customName,
+            ShoppingCategory category,
+            ShoppingQuantity quantity) {}
+}

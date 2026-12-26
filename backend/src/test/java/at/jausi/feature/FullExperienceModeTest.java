@@ -49,18 +49,67 @@ class FullExperienceModeTest {
             environment.setProperty("jausi.features.controls.environment", deployment);
             assertThat(boundary.adminTargetingEnabled()).isTrue();
             assertThat(service.readAdmin())
-                    .hasSize(5)
+                    .hasSize(6)
                     .allSatisfy(setting -> {
-                        assertThat(setting.audience()).isEqualTo(ExperienceAudience.ALL);
+                        assertThat(setting.audience())
+                                .isEqualTo(
+                                        ExperienceFlagBoundary.SHOPPING.equals(setting.key())
+                                                ? ExperienceAudience.NONE
+                                                : ExperienceAudience.ALL);
                         assertThat(setting.revision()).isZero();
                     });
             assertThat(service.exposure(ACTOR).values()).hasSize(4).containsOnly(true);
+            assertThat(service.enabled(ExperienceFlagBoundary.SHOPPING, ACTOR)).isFalse();
             assertThat(
                             new PreferenceWizardPolicy(
                                             account, roles, legacyRollout, environment, service)
                                     .enabled())
                     .isTrue();
         }
+    }
+
+    @Test
+    void untouchedShoppingBetaIsAvailableOnlyForTheExactHostedStagingIssuer() {
+        String issuer = "spring.security.oauth2.client.provider.keycloak.issuer-uri";
+        String key = ExperienceFlagBoundary.SHOPPING;
+        environment.setProperty("jausi.features.controls.environment", "STAGING");
+        for (String endpoint :
+                new String[] {
+                    "https://auth.jausi.at/realms/jausi",
+                    "https://auth-staging.jausi.at.evil.invalid/realms/jausi",
+                    "https://auth-staging.jausi.at/realms/jausi/",
+                    ""
+                }) {
+            environment.setProperty(issuer, endpoint);
+            assertThat(service.enabled(key, ACTOR)).isFalse();
+            assertThat(service.exposure(ACTOR)).doesNotContainKey(key);
+        }
+        // The exact issuer and full product mode identify hosted staging.
+        environment.setProperty(issuer, "https://auth-staging.jausi.at/realms/jausi");
+        assertThat(service.enabled(key, ACTOR)).isTrue();
+        assertThat(service.exposure(ACTOR)).containsEntry(key, true);
+        assertThat(service.readAdmin())
+                .anySatisfy(setting -> {
+                    assertThat(setting.key()).isEqualTo(key);
+                    assertThat(setting.audience()).isEqualTo(ExperienceAudience.ALL);
+                    assertThat(setting.revision()).isZero();
+                });
+
+        when(store.read(key))
+                .thenReturn(new ExperienceFlagStore.Setting(key, ExperienceAudience.NONE, 1, null));
+        assertThat(service.enabled(key, ACTOR)).isFalse();
+        assertThat(service.exposure(ACTOR)).doesNotContainKey(key);
+
+        when(store.read(key))
+                .thenReturn(new ExperienceFlagStore.Setting(key, ExperienceAudience.BETA, 2, null));
+        when(store.betaMember(key, ACTOR, 2)).thenReturn(true, false);
+        assertThat(service.enabled(key, ACTOR)).isTrue();
+        assertThat(service.enabled(key, ACTOR)).isFalse();
+
+        when(store.read(key))
+                .thenReturn(new ExperienceFlagStore.Setting(key, ExperienceAudience.NONE, 0, null));
+        environment.setProperty("jausi.experience.full", "false");
+        assertThat(service.enabled(key, ACTOR)).isFalse();
     }
 
     @Test

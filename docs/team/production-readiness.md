@@ -51,7 +51,7 @@ Die Legacy- und Identity-Scopes prüfen die Nachweise vor SSH. `evidence_json` m
 
 ## Implementierungsfolge
 
-Die PRs bilden einen abhängigen Stack. Vor dem jeweils nächsten Squash-Merge dessen Basis auf main aktualisieren und die neue CI abwarten.
+Historischer PR-Stack; neuer Standard: [nativer GitHub-Stack](github-workflow.md) mit CI.
 
 | Reihenfolge | Änderung |
 | --- | --- |
@@ -68,13 +68,13 @@ Die PR-Prüfungen ersetzen keinen manuellen main-Release mit vollständigen Brow
 
 ## Aktivierung bleibt getrennt
 
-Lesende Laufzeitprüfung im privaten VPS-Checkout: `sudo --preserve-env=SSH_CONNECTION python3 scripts/staging_runtime_readiness.py`. Sie meldet nur Prüfnamen und Ergebnisse für geschützte Staging-Grenzen, geplante App-Schalter und getrennte Geheimnisse. Sie ändert nichts und belegt weder Dienstrechte noch Dateiinstallation oder Live-Flows. Erwartete Freigabevariablen sind keine erteilten Aufbewahrungsentscheidungen. Die App-Diagnose `jausi.admin.operations.enabled` ist vom weiterhin deaktivierten GitHub-Operations-Workflow getrennt.
+Lesende Laufzeitprüfung im privaten VPS-Checkout: `sudo --preserve-env=SSH_CONNECTION python3 scripts/staging_runtime_readiness.py`. Sie meldet nur Prüfnamen und Ergebnisse für geschützte Staging-Grenzen, geplante App-Schalter und getrennte Geheimnisse. Sie ändert nichts und belegt weder Dienstrechte noch Dateiinstallation oder Live-Flows. Erwartete Freigabevariablen sind keine erteilten Aufbewahrungsentscheidungen. Die App-Diagnose `jausi.admin.operations.enabled` ist vom GitHub-Operations-Workflow getrennt.
 
-- Neue Kontrollpfade starten deaktiviert. Produktion benötigt zusätzlich die exakte Produktionsgrenze und separate Produktionsfreigaben.
+- Neue privilegierte Kontrollpfade starten deaktiviert. Produktion benötigt zusätzlich die exakte Produktionsgrenze und separate Produktionsfreigaben.
 - Rollenänderungen benötigen ein eigenes Dienstgeheimnis und eigene Aktivierungs-, Rollen- und Aufbewahrungsfreigaben. Der Statuspfad erhält keinen Rollen-Schreibclient.
 - Löschung benötigt ein eigenes Geheimnis und Aufbewahrungsfreigabe. Der Wiederanlauf benötigt zusätzlich `jausi.identity.deletion.recovery-approved`; nur OWNER mit frischer MFA darf einen gespeicherten Auftrag bestätigen.
 - Die Betriebsdiagnose benötigt `jausi.admin.operations.enabled` sowie Console-, User- und Audit-Gates. Unklare Verwaltungsaufträge werden nur angezeigt, niemals freigegeben oder automatisch wiederholt.
 - App-Variablen gehören in das private `app.env` der jeweiligen Umgebung. Keycloak-Compose-Secrets sind davon getrennt. Produktion verwendet den vorhandenen App-Environment-Overlay aus der VPS-Einrichtung.
-- Operations bleibt deaktiviert. Diese Vorbereitung ändert weder VPS, Produktionsdaten noch Environment-Freigaben.
+- GitHub Operations aktiv; Environment- und SSH-Schutz bleiben. App-Schreibrechte und Live-Abnahme: [Owner-Anleitung](../../infra/identity/owner-console.md).
 
 Bei neuen Migrationen gelten weiterhin Sicherung und Rücksicherungsplan; die älteren Release-Scopes benötigen die einmalige serverseitige Schemafreigabe. Nach Merge den gesamten main-Stand erneut vollständig testen, nach Staging ausliefern und dort abnehmen. Erst danach eine gesondert beauftragte Produktions-Promotion erwägen.

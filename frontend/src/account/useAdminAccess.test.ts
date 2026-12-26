@@ -106,6 +106,43 @@ describe("admin console permission", () => {
     expect(access.allowed.value).toBe(false);
   });
 
+  it("coalesces overlapping lifecycle and route checks for the same session", async () => {
+    const response = pending();
+    const load = vi.fn(() => response.promise);
+    const access = createAdminAccess(session(), load);
+    const first = access.refreshIfIdle();
+    const second = access.refreshIfIdle();
+    expect(load).toHaveBeenCalledOnce();
+    response.finish(admin);
+    expect(await first).toBe(true);
+    expect(await second).toBe(true);
+    expect(access.allowed.value).toBe(true);
+    expect(await access.refreshIfIdle()).toBe(true);
+    expect(load).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not coalesce across an invalidated session", async () => {
+    const firstResponse = pending();
+    const secondResponse = pending();
+    const load = vi
+      .fn<() => Promise<unknown>>()
+      .mockReturnValueOnce(firstResponse.promise)
+      .mockReturnValueOnce(secondResponse.promise);
+    const current = session();
+    const access = createAdminAccess(current, load);
+    const stale = access.refreshIfIdle();
+    current.email.value = "second@example.org";
+    const active = access.refreshIfIdle();
+    expect(load).toHaveBeenCalledTimes(2);
+    firstResponse.finish(admin);
+    expect(await stale).toBe(false);
+    expect(access.allowed.value).toBe(false);
+    expect(access.checking.value).toBe(true);
+    secondResponse.finish(ordinary);
+    expect(await active).toBe(false);
+    expect(access.allowed.value).toBe(false);
+  });
+
   it("explicit invalidation rejects a still pending response", async () => {
     const response = pending();
     const access = createAdminAccess(session(), () => response.promise);

@@ -57,6 +57,12 @@ export const routes: RouteRecordRaw[] = [
     meta: { titleKey: "pages.pantry.title" },
   },
   {
+    path: "/shopping",
+    name: "shopping",
+    component: () => import("./pages/shopping/ShoppingPage.vue"),
+    meta: { titleKey: "pages.shopping.title" },
+  },
+  {
     path: "/recipes",
     name: "archive",
     component: () => import("./pages/recipes/ArchivePage.vue"),
@@ -129,7 +135,7 @@ export function createAppRouter(
       }
     }
     if (state.value !== "signedIn") return { name: "login" };
-    const allowed = await useAdminAccess().refresh();
+    const allowed = await useAdminAccess().refreshIfIdle();
     if (allowed) return true;
     return { name: state.value === "signedIn" ? "pantry" : "login" };
   });

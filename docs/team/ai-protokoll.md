@@ -216,4 +216,8 @@ Jeder AI-Einsatz im Projekt mit Datum, Werkzeug, Aufgabe und menschlicher Entsch
 
 | 27.12.2026 | ChatGPT | Dokumentationsabgleich und Evaluation | AI glich den offenen Evaluations-PR mit dem aktuellen Hauptbranch ab, erhielt die Teamreflexion und ergänzte belegte Prüfergebnisse der Verwaltungsfunktionen. Manuel beauftragte die Aktualisierung und zügige Auslieferung; Live- und Geräteabnahme bleiben separat. |
 
+| 27.12.2026 | ChatGPT | Einkaufsplanung und Kochen im Staging | AI integrierte die private Einkaufs- und Koch-Beta mit dem Stand der Verwaltung, prüfte die Dokumentation und bereitete die Staging-Freigabe vor. Manuel beauftragte die Erprobung; Gastfreigabe, Haushalte, Offline-Schreiben, Team- und Geräteabnahme bleiben getrennt. |
+
+| 27.12.2026 | ChatGPT | Mobile Verwaltung und getrennte Host-Konfiguration | AI reproduzierte in Firefox den Fokusverlust bei Kontosperren, ergänzte gezielte Regressionstests und eine optionale Firefox-Prüfung sowie einen nur konfigurierenden VPS-Aufruf mit getrennten Revisionen. Manuel beauftragte die Staging-Abnahme und den vorherigen v0.3.3-Produktionsrelease; Android-Gerät, Rollenänderung und Mailzustellung bleiben live zu prüfen. |
+
 Neue Einträge: eine Zeile pro Aufgabe oder Sitzung, höchstens zwei Sätze (AI-Beitrag, menschliche Entscheidung). Nicht übernommene Vorschläge halten wir mit Begründung fest. Personenbezogene Daten und Zugangsdaten gehören nicht in AI-Eingaben.

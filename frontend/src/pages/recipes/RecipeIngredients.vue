@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
+import { writesBlocked } from "../../offline/offlineStatus";
+import QuickRecipeIngredients from "./QuickRecipeIngredients.vue";
 import IngredientInput from "../../components/IngredientInput.vue";
 import AppIcon from "../../components/AppIcon.vue";
 import kaesi from "../../assets/kaesi.webp";
@@ -74,6 +76,16 @@ function unchosenError(text: string, unknown: boolean): string {
 }
 
 const cards = ref<InstanceType<typeof IngredientCardList> | null>(null);
+const compactIds = ref(new Set<number>());
+const selectedIds = computed(() =>
+  props.form.lines.value.map(({ ingredientId }) => ingredientId),
+);
+function quickAdd(ingredient: Ingredient) {
+  if (writesBlocked.value || props.form.saving.value || refusal(ingredient))
+    return;
+  compactIds.value.add(ingredient.id);
+  props.form.addIngredient(ingredient);
+}
 
 /**
  * true when the suggestions would end below the window: they open above the field instead,
@@ -151,6 +163,7 @@ async function removeAndFocus(ingredientId: number): Promise<void> {
   );
   props.form.removeIngredient(ingredientId);
   parts.value.delete(ingredientId);
+  compactIds.value.delete(ingredientId);
   await nextTick();
   if (!cards.value?.focusRemove(index)) ingredientInput.value?.focus();
 }
@@ -182,6 +195,15 @@ async function removeAndFocus(ingredientId: number): Promise<void> {
       @input="placeSuggestions"
       @select="form.addIngredient"
     />
+    <QuickRecipeIngredients
+      :selected-ids="selectedIds"
+      :disabled="
+        writesBlocked ||
+        form.saving.value ||
+        MAX_INGREDIENTS <= selectedIds.length
+      "
+      @select="quickAdd"
+    />
     <p v-if="groupError" id="recipe-ingredients-error" role="alert">
       {{ groupError }}
     </p>
@@ -194,6 +216,7 @@ async function removeAndFocus(ingredientId: number): Promise<void> {
       ref="cards"
       :rows="rows"
       :too-long="tooLong"
+      :compact-ids="compactIds"
       @amount="changeAmount"
       @unit="changeUnit"
       @remove="removeAndFocus"

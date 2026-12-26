@@ -2,11 +2,21 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][string]$Revision,
-    [Parameter(Mandatory)][string]$Server
+    [Parameter(Mandatory)][string]$Server,
+    [switch]$ConfigureOnly,
+    [string]$StagingRevision,
+    [string]$ProductionRevision
 )
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 if ($Revision -cnotmatch '^[0-9a-f]{40}$') { throw 'Supply the full reviewed main SHA.' }
+if ($ConfigureOnly) {
+    if ($StagingRevision -cnotmatch '^[0-9a-f]{40}$' -or $ProductionRevision -cnotmatch '^[0-9a-f]{40}$') {
+        throw 'ConfigureOnly requires both exact installed staging and production revisions.'
+    }
+} elseif ($PSBoundParameters.ContainsKey('StagingRevision') -or $PSBoundParameters.ContainsKey('ProductionRevision')) {
+    throw 'Separate environment revisions require ConfigureOnly.'
+}
 if ($Server -cnotmatch '^jausi-admin@[a-zA-Z0-9][a-zA-Z0-9.-]*$') { throw 'Expected jausi-admin@known-host.' }
 $repo = 'NeloBorcram/Jausi'
 $sshOptions = @('-o','IdentityFile=none','-o','IdentitiesOnly=no','-o','StrictHostKeyChecking=yes',
@@ -63,7 +73,10 @@ printf '%s  archive.tar\n' '__CHECKSUM__' | sha256sum --check --status
 tar --extract --file archive.tar --no-same-owner --no-same-permissions
 /usr/bin/python3 -I infra/netcup/setup-v0-host.py __ACTION__ __ARGS__ < /dev/tty
 '@
-    $arguments = if ($Action -ceq 'configure-roles') { "--revision $Revision" } else { '' }
+    $arguments = if ($Action -ceq 'configure-roles') {
+        if ($ConfigureOnly) { "--staging-revision $StagingRevision --production-revision $ProductionRevision" }
+        else { "--revision $Revision" }
+    } else { '' }
     $source = $source.Replace('__REMOTE__', $remote).Replace('__CHECKSUM__', $checksum)
     $source = $source.Replace('__ACTION__', $Action).Replace('__ARGS__', $arguments)
     $encoded = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes(($source -replace "`r`n", "`n") + "`n"))
@@ -94,6 +107,16 @@ try {
     $remote = $dir
     scp.exe @sshOptions -q $archive "${Server}:$remote/archive.tar"
     Require-NativeSuccess $LASTEXITCODE 'Upload reviewed archive'
+
+    if ($ConfigureOnly) {
+        Write-Host 'Configure only: verify both installed releases and configure administration; no deployment or release-helper update.'
+        $summary += "JAUSI configure-only | staging $StagingRevision | production $ProductionRevision"
+        Write-Host 'Enter sudo and each Keycloak administrator password only at the terminal prompts.'
+        Invoke-RootArchive 'configure-roles'
+        $summary += 'JAUSI admin write setup succeeded in both environments. Sign in again to verify role management.'
+        Write-Host 'Setup complete. Verified application revisions were not changed.'
+        return
+    }
 
     Write-Host 'Phase 1/3: update the existing restricted VPS release helpers'
     Invoke-RootArchive 'install'

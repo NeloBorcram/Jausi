@@ -29,9 +29,11 @@ export function createAdminAccess(
   const permissions = ref<unknown>(null);
   const checking = ref(false);
   let generation = 0;
+  let inFlight: Promise<boolean> | null = null;
 
   function invalidate(): void {
     generation++;
+    inFlight = null;
     permissions.value = null;
     allowed.value = false;
     checking.value = false;
@@ -40,23 +42,36 @@ export function createAdminAccess(
   watch([session.state, session.email], invalidate, { flush: "sync" });
   if (revision) watch(revision, invalidate, { flush: "sync" });
 
-  async function refresh(): Promise<boolean> {
+  function refresh(): Promise<boolean> {
     invalidate();
     if (session.state.value !== "signedIn" || !session.email.value)
-      return false;
+      return Promise.resolve(false);
     const thisGeneration = generation;
     checking.value = true;
-    try {
-      const data = await loadPermissions();
-      if (thisGeneration !== generation) return false;
-      allowed.value = canOpenAdminConsole(data);
-      if (allowed.value) permissions.value = data;
-      return allowed.value;
-    } catch {
-      return false;
-    } finally {
-      if (thisGeneration === generation) checking.value = false;
-    }
+    const run = (async () => {
+      try {
+        const data = await loadPermissions();
+        if (thisGeneration !== generation) return false;
+        allowed.value = canOpenAdminConsole(data);
+        if (allowed.value) permissions.value = data;
+        return allowed.value;
+      } catch {
+        return false;
+      } finally {
+        if (thisGeneration === generation) checking.value = false;
+      }
+    })();
+    inFlight = run;
+    void run.finally(() => {
+      if (inFlight === run) inFlight = null;
+    });
+    return run;
+  }
+
+  // A route guard and a focus/visibility event may ask at the same time.
+  // Share only the pending check in this generation, never a cached permission.
+  function refreshIfIdle(): Promise<boolean> {
+    return inFlight ?? refresh();
   }
 
   return {
@@ -64,6 +79,7 @@ export function createAdminAccess(
     permissions: readonly(permissions),
     checking: readonly(checking),
     refresh,
+    refreshIfIdle,
     invalidate,
   };
 }

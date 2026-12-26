@@ -7,15 +7,20 @@ import org.springframework.stereotype.Component;
 /** Registered product paths are managed by their audience; legacy rollout remains available. */
 @Component
 public class ExperienceFlagBoundary {
+    static final String SHOPPING = "shopping-list";
     static final List<String> KEYS =
             List.of(
                     PreferenceWizardPolicy.FEATURE,
                     "starter-catalog",
                     "starter-variants",
                     "starter-pantry-matching",
-                    "pantry-quick-start");
+                    "pantry-quick-start",
+                    SHOPPING);
     static final List<String> PATH_KEYS =
-            KEYS.stream().filter(key -> !PreferenceWizardPolicy.FEATURE.equals(key)).toList();
+            KEYS.stream()
+                    .filter(key ->
+                            !PreferenceWizardPolicy.FEATURE.equals(key) && !SHOPPING.equals(key))
+                    .toList();
     private static final String PREFIX = "jausi.features.controls.";
     private final Environment configuration;
     private final FeaturePolicy rollout;
@@ -27,6 +32,14 @@ public class ExperienceFlagBoundary {
 
     boolean fullProductMode() {
         return exact("jausi.experience.full", "true");
+    }
+
+    /** The untouched shopping beta is preselected only for the exact hosted staging issuer. */
+    boolean usesAllByDefault(String key) {
+        return !SHOPPING.equals(key)
+                || exact(
+                        "spring.security.oauth2.client.provider.keycloak.issuer-uri",
+                        "https://auth-staging.jausi.at/realms/jausi");
     }
 
     boolean enabled(String key) {

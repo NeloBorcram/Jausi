@@ -1,0 +1,531 @@
+<script setup lang="ts">
+import { computed, onMounted, ref, watch } from "vue";
+import { useI18n } from "vue-i18n";
+import { useRoute } from "vue-router";
+import { useExperiencePathHints } from "../../account/experiencePaths";
+import { writesBlocked } from "../../offline/offlineStatus";
+import AppIcon from "../../components/AppIcon.vue";
+import { groupShoppingItems } from "../../shopping/shoppingPlan";
+import {
+  categoryKeys,
+  failureKeys,
+  type ShoppingItemInput,
+} from "../../shopping/types";
+import { useShoppingWorkspace } from "../../shopping/useShoppingWorkspace";
+import ManualShoppingItem from "./ManualShoppingItem.vue";
+import ShoppingRow from "./ShoppingRow.vue";
+
+const { t, locale } = useI18n();
+const route = useRoute();
+const hints = useExperiencePathHints();
+const workspace = useShoppingWorkspace(() => hints.visible("shopping-list"));
+const { list, lists, loaded, busy, failure, available } = workspace;
+const newName = ref("");
+const createOpen = ref(false);
+const rename = ref("");
+const deleting = ref(false);
+const checkingAvailability = ref(true);
+const writable = computed(
+  () => available.value && !busy.value && failure.value !== "uncertain",
+);
+const remaining = computed(
+  () =>
+    list.value?.items.filter(
+      (item) => !item.checked && item.missingAmount !== 0,
+    ) ?? [],
+);
+const checked = computed(
+  () => list.value?.items.filter((item) => item.checked) ?? [],
+);
+const covered = computed(
+  () =>
+    list.value?.items.filter(
+      (item) => !item.checked && item.missingAmount === 0,
+    ) ?? [],
+);
+const groups = computed(() => groupShoppingItems(remaining.value));
+const total = computed(() => remaining.value.length + checked.value.length);
+
+function targetFromRoute(): number | null {
+  const value = route.query.list;
+  if (typeof value !== "string" || !/^\d+$/.test(value)) return null;
+  const id = Number(value);
+  return Number.isSafeInteger(id) && id > 0 ? id : null;
+}
+
+async function refresh(preferRoute = false): Promise<void> {
+  const preferred = preferRoute ? targetFromRoute() : list.value?.id;
+  if (!(await workspace.loadLists())) return;
+  const target =
+    lists.value.find((entry) => entry.id === preferred)?.id ??
+    lists.value[0]?.id;
+  if (target !== undefined) await workspace.openList(target);
+  else createOpen.value = true;
+}
+
+async function selectList(event: Event): Promise<void> {
+  const select = event.target as HTMLSelectElement;
+  const target = Number(select.value);
+  if (!writable.value) return;
+  await workspace.openList(target);
+}
+
+watch(
+  available,
+  (value) => {
+    rename.value = "";
+    newName.value = "";
+    deleting.value = false;
+    createOpen.value = false;
+    if (value) void refresh(true);
+  },
+  { flush: "post" },
+);
+watch(
+  () => list.value?.id,
+  () => {
+    rename.value = list.value?.name ?? "";
+    deleting.value = false;
+  },
+);
+watch(locale, () => {
+  if (available.value) void refresh();
+});
+watch(
+  () => route.query.list,
+  () => {
+    if (available.value) void refresh(true);
+  },
+);
+onMounted(async () => {
+  // The immediate check also supports direct links to a shopping list.
+  await hints.refresh();
+  checkingAvailability.value = false;
+  if (available.value && !loaded.value && !busy.value) void refresh(true);
+});
+
+async function create(): Promise<void> {
+  if (!writable.value || !newName.value.trim()) return;
+  if (await workspace.createList(newName.value.trim())) {
+    createOpen.value = false;
+    newName.value = "";
+  }
+}
+async function renameCurrent(): Promise<void> {
+  if (!writable.value || !rename.value.trim()) return;
+  await workspace.renameList(rename.value.trim());
+}
+async function deleteCurrent(): Promise<void> {
+  if (!writable.value) return;
+  if (await workspace.deleteList()) {
+    deleting.value = false;
+    await refresh();
+  }
+}
+async function addItem(item: ShoppingItemInput): Promise<boolean> {
+  return (
+    writable.value &&
+    list.value !== null &&
+    workspace.addItems(list.value.id, [item])
+  );
+}
+</script>
+
+<template>
+  <div class="shopping-page">
+    <header class="shopping-title">
+      <div>
+        <h1>{{ t("pages.shopping.title") }}</h1>
+        <p>{{ t("shopping.intro") }}</p>
+      </div>
+      <RouterLink class="btn btn-secondary" :to="{ name: 'archive' }">{{
+        t("shopping.fromRecipes")
+      }}</RouterLink>
+    </header>
+    <p v-if="writesBlocked" role="status">{{ t("shopping.offline") }}</p>
+    <p v-else-if="!available && checkingAvailability" role="status">
+      {{ t("status.loading") }}
+    </p>
+    <p v-else-if="!available" role="status">{{ t("shopping.unavailable") }}</p>
+    <template v-else>
+      <div v-if="failure" class="shopping-alert" role="alert">
+        <p>{{ t(failureKeys[failure]) }}</p>
+        <button
+          type="button"
+          class="btn-secondary"
+          :disabled="busy"
+          @click="refresh()"
+        >
+          {{ t("shopping.reload") }}
+        </button>
+      </div>
+      <p v-if="!loaded && busy" role="status">{{ t("status.loading") }}</p>
+      <section
+        v-if="loaded"
+        class="shopping-lists surface"
+        :aria-label="t('shopping.yourLists')"
+      >
+        <div v-if="lists.length" class="list-controls">
+          <label for="shopping-list-select">{{
+            t("shopping.yourLists")
+          }}</label>
+          <div class="list-selection">
+            <select
+              id="shopping-list-select"
+              :value="list?.id ?? ''"
+              :disabled="!writable"
+              @change="selectList"
+            >
+              <option value="" disabled>{{ t("shopping.targetList") }}</option>
+              <option v-for="entry in lists" :key="entry.id" :value="entry.id">
+                {{ entry.name }}
+              </option>
+            </select>
+            <button
+              type="button"
+              class="btn-secondary"
+              :disabled="!writable"
+              :aria-expanded="createOpen"
+              @click="createOpen = !createOpen"
+            >
+              <AppIcon name="plus" :size="18" /> {{ t("shopping.newList") }}
+            </button>
+          </div>
+        </div>
+        <form
+          v-if="createOpen || !lists.length"
+          class="new-list-form"
+          @submit.prevent="create"
+        >
+          <label for="shopping-new-list">{{ t("shopping.listName") }}</label>
+          <input
+            id="shopping-new-list"
+            v-model="newName"
+            type="text"
+            maxlength="100"
+            :placeholder="t('shopping.defaultListName')"
+            :disabled="!writable"
+            required
+          />
+          <button type="submit" :disabled="!writable || !newName.trim()">
+            {{ t("shopping.createList") }}
+          </button>
+        </form>
+      </section>
+      <p v-if="loaded && busy && list === null" role="status">
+        {{ t("status.loading") }}
+      </p>
+      <template v-if="list">
+        <section
+          class="shopping-progress surface"
+          :aria-label="t('shopping.progress')"
+        >
+          <div>
+            <h2>{{ list.name }}</h2>
+            <p>{{ t("shopping.remaining", { count: remaining.length }) }}</p>
+          </div>
+          <button
+            type="button"
+            class="btn-secondary"
+            :disabled="!writable"
+            @click="refresh()"
+          >
+            {{ t("shopping.reload") }}
+          </button>
+          <progress
+            v-if="total"
+            :value="checked.length"
+            :max="total"
+            :aria-label="
+              t('shopping.progressLabel', { bought: checked.length, total })
+            "
+          />
+          <details class="list-options">
+            <summary>{{ t("shopping.listOptions") }}</summary>
+            <form class="rename-form" @submit.prevent="renameCurrent">
+              <label for="shopping-rename">{{ t("shopping.listName") }}</label>
+              <input
+                id="shopping-rename"
+                v-model="rename"
+                maxlength="100"
+                :disabled="!writable"
+              />
+              <button
+                type="submit"
+                class="btn-secondary"
+                :disabled="!writable || !rename.trim()"
+              >
+                {{ t("shopping.save") }}
+              </button>
+            </form>
+            <button
+              v-if="!deleting"
+              type="button"
+              class="btn-secondary destructive"
+              :disabled="!writable"
+              @click="deleting = true"
+            >
+              {{ t("shopping.deleteList") }}
+            </button>
+            <div v-else class="delete-confirm">
+              <p>{{ t("shopping.confirmDeleteList", { name: list.name }) }}</p>
+              <button
+                type="button"
+                class="btn-secondary"
+                :disabled="!writable"
+                @click="deleting = false"
+              >
+                {{ t("shopping.cancel") }}
+              </button>
+              <button
+                type="button"
+                class="destructive"
+                :disabled="!writable"
+                @click="deleteCurrent"
+              >
+                {{ t("shopping.deleteList") }}
+              </button>
+            </div>
+          </details>
+        </section>
+
+        <ManualShoppingItem :disabled="!writable" :add="addItem" />
+
+        <p v-if="!list.items.length" class="shopping-empty">
+          {{ t("shopping.empty") }}
+        </p>
+        <p v-else-if="!remaining.length" class="shopping-empty" role="status">
+          {{ t("shopping.allDone") }}
+        </p>
+        <section
+          v-for="group in groups"
+          :key="group.category"
+          class="shopping-aisle surface"
+        >
+          <h2>
+            {{ t(categoryKeys[group.category]) }}
+            <span>{{ group.items.length }}</span>
+          </h2>
+          <ul>
+            <ShoppingRow
+              v-for="item in group.items"
+              :key="item.id"
+              :item="item"
+              :disabled="!writable"
+              @check="workspace.setChecked(item.id, $event)"
+              @edit="workspace.editItem(item.id, $event)"
+              @remove="workspace.deleteItem(item.id)"
+            />
+          </ul>
+        </section>
+        <details
+          v-if="covered.length"
+          class="shopping-aisle covered-aisle surface"
+        >
+          <summary>
+            {{ t("shopping.coveredGroup", { count: covered.length }) }}
+          </summary>
+          <p>{{ t("shopping.coveredHint") }}</p>
+          <ul>
+            <ShoppingRow
+              v-for="item in covered"
+              :key="item.id"
+              :item="item"
+              :disabled="!writable"
+              @check="workspace.setChecked(item.id, $event)"
+              @edit="workspace.editItem(item.id, $event)"
+              @remove="workspace.deleteItem(item.id)"
+            />
+          </ul>
+        </details>
+        <section
+          v-if="checked.length"
+          class="shopping-aisle bought-aisle surface"
+        >
+          <h2>
+            {{ t("shopping.bought") }} <span>{{ checked.length }}</span>
+          </h2>
+          <p>{{ t("shopping.boughtHint") }}</p>
+          <ul>
+            <ShoppingRow
+              v-for="item in checked"
+              :key="item.id"
+              :item="item"
+              :disabled="!writable"
+              @check="workspace.setChecked(item.id, $event)"
+              @edit="workspace.editItem(item.id, $event)"
+              @remove="workspace.deleteItem(item.id)"
+            />
+          </ul>
+        </section>
+      </template>
+    </template>
+  </div>
+</template>
+
+<style scoped>
+.shopping-page {
+  display: grid;
+  gap: var(--space-3);
+  width: min(100%, 46rem);
+  margin-inline: auto;
+}
+.shopping-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.shopping-title h1,
+.shopping-title p,
+.shopping-progress h2,
+.shopping-progress p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.shopping-title p {
+  color: var(--text-muted);
+}
+.shopping-title a {
+  min-height: 44px;
+  margin: 0;
+}
+.shopping-lists,
+.shopping-progress,
+.shopping-aisle {
+  padding: var(--space-3);
+  border-radius: 12px;
+}
+.shopping-lists {
+  display: grid;
+  gap: var(--space-2);
+}
+.list-controls {
+  display: grid;
+  gap: 4px;
+}
+.shopping-lists label,
+.rename-form label {
+  font-weight: 600;
+}
+.list-selection {
+  display: flex;
+  gap: var(--space-1);
+  flex-wrap: wrap;
+}
+.list-selection select {
+  flex: 1 1 9rem;
+}
+.list-selection button {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+}
+.shopping-lists button,
+.shopping-progress button,
+.shopping-alert button {
+  min-height: 44px;
+  margin: 0;
+}
+.shopping-page input,
+.shopping-page select {
+  min-width: 0;
+  min-height: 44px;
+  max-width: 100%;
+  background: var(--surface);
+  color: inherit;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px;
+  font: inherit;
+}
+.new-list-form,
+.rename-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 5px;
+}
+.new-list-form label,
+.rename-form label {
+  grid-column: 1/-1;
+}
+.shopping-progress {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-2);
+  align-items: start;
+}
+.shopping-progress progress {
+  grid-column: 1/-1;
+  width: 100%;
+  accent-color: var(--violet);
+}
+.list-options {
+  grid-column: 1/-1;
+}
+.list-options summary,
+.covered-aisle summary {
+  min-height: 44px;
+  align-content: center;
+  cursor: pointer;
+  font-weight: 600;
+}
+.list-options form {
+  margin-bottom: var(--space-2);
+}
+.delete-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.delete-confirm p {
+  flex: 1 0 100%;
+}
+.destructive {
+  color: var(--danger);
+  border-color: var(--danger);
+  background: var(--surface);
+}
+.shopping-aisle h2 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
+  font-size: 1.125rem;
+}
+.shopping-aisle h2 span {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+.shopping-aisle ul {
+  display: grid;
+  margin: var(--space-1) 0 0;
+  padding: 0;
+}
+.shopping-aisle p {
+  margin: var(--space-1) 0;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+.shopping-empty {
+  padding: var(--space-3);
+  text-align: center;
+  color: var(--text-muted);
+}
+.shopping-alert {
+  border: 1px solid var(--danger);
+  border-radius: 12px;
+  padding: var(--space-3);
+}
+.shopping-alert p {
+  margin: 0 0 var(--space-2);
+}
+@media (max-width: 360px) {
+  .new-list-form,
+  .rename-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+</style>

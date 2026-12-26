@@ -31,13 +31,13 @@
 
 ### Bestehender VPS: einmalige v0-Aktualisierung
 
-Geprüfter Checkout; GitHub CLI, Git und bekannter SSH-Host:
+GitHub CLI, Git, SSH-Host:
 
 ```powershell
 .\infra\netcup\Complete-V0Setup.ps1 -Revision SHA -Server jausi-admin@HOST
 ```
 
-Root prüft das Commit-Archiv und aktualisiert die Release-Helfer. GitHub-Workflows liefern beide Anwendungen aus. Erst danach werden die Verwaltungsclients aktiviert. Passwörter nur im Terminal eingeben. Wiederholbar; reguläre Releases ohne SSH-Adminsitzung.
+Root prüft das Commit-Archiv, aktualisiert Release-Helfer; Workflows liefern beide Apps aus. Erst danach Verwaltungsclients aktivieren. Passwörter nur im Terminal. Wiederholbar; spätere Releases ohne SSH-Adminsitzung. Rollen und Mail: [Owner-Anleitung](../../infra/identity/owner-console.md).
 
 ## Betrieb und Promotion
 

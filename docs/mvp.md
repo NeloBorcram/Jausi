@@ -31,7 +31,7 @@ Der MVP umfasst aus [requirements.md](requirements.md) die User Stories US-01 bi
 
 ## 🗂️ Für später vorgemerkt
 
-Nur per ausdrücklicher Teamentscheidung im Kurs.
+Kursentscheidung getrennt; [optionale Einkaufs-Beta](team/einkaufsplanung.md).
 
 | Funktion | Bezug | Warum später |
 | --- | --- | --- |

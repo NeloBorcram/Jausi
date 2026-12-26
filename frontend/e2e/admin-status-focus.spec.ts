@@ -7,6 +7,7 @@ for (const enabled of [true, false]) {
     page,
   }) => {
     let mutations = 0;
+    let permissionReads = 0;
     await page.route("**/api/**", async (route) => {
       const request = route.request();
       const path = new URL(request.url()).pathname;
@@ -20,6 +21,7 @@ for (const enabled of [true, false]) {
         });
       }
       if (path === "/api/auth/permissions") {
+        permissionReads++;
         return route.fulfill({
           json: {
             roles: ["USER", "OWNER"],
@@ -71,6 +73,17 @@ for (const enabled of [true, false]) {
       exact: true,
     });
     await expect(cancel).toBeFocused();
+    // Mobile native controls can emit window focus as their popup closes,
+    // while the document remains visible. This must not reset the chosen user.
+    const readsBeforeFocus = permissionReads;
+    await page.evaluate(async () => {
+      window.dispatchEvent(new Event("focus"));
+      await new Promise<void>((resolve) =>
+        requestAnimationFrame(() => resolve()),
+      );
+    });
+    await expect(cancel).toBeVisible();
+    expect(permissionReads).toBe(readsBeforeFocus);
     await page.keyboard.press("Shift+Tab");
     await expect(confirm).toBeFocused();
     await page.keyboard.press("Tab");

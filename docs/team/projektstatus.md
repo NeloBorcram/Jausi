@@ -25,6 +25,8 @@
 | Datenschutz und Sicherheit | 3 | Tests und Gates; offene Freigaben, Rücksicherung |
 | Dokumentation und Abgabe | 4 | Kursdokumente; Team bewertet, Demo offen |
 
+**Technischer Vergleich 27.12.:** [v0.3.3-PR-CI](https://github.com/NeloBorcram/Jausi/actions/runs/52022302691) mit 1570 Frontend- und 895 Backend-Tests sowie Browser-Fixtures grün. Rollen- und Mailabnahme bleiben offen. [v0.3.2-Staging](https://github.com/NeloBorcram/Jausi/actions/runs/52011116943) und [Produktions-Promotion](https://github.com/NeloBorcram/Jausi/actions/runs/52018527204) waren erfolgreich; keine Aussage über spätere Laufzeit.
+
 Für jeden Folgebericht dieselben Zeilen verwenden. Datum, getestete Branch-/Build-Revision, Staging/Produktion, relative Änderung, Beleg und offene Abnahme notieren. Bei geänderten Kriterien vorigen Wert nicht nachträglich ändern.
 
 ## Kennzahlen und Abnahme
@@ -43,6 +45,6 @@ Für jeden Folgebericht dieselben Zeilen verwenden. Datum, getestete Branch-/Bui
 
 1. **P0:** vollständiger Release, gezielte Staging-Freigaben, Geräte- und Offline-Prüfung, Erstnutzungs-Test; Datenschutz und Rücksicherung prüfen.
 2. **P1:** weniger Schritte vom Vorrat zum Gericht; einfache Suche und klare fehlende Zutaten. Weiter gepflegte Beispiele und vollständige Varianten. Private Installation nachvollziehbar testen.
-3. **P2:** weitere Komfortideen anhand beobachteter Probleme priorisieren. Scope-Erweiterungen erst nach dokumentierter Entscheidung.
+3. **P2:** [Einkauf und Kochen](einkaufsplanung.md) außerhalb des MVP auf Staging erproben; gemeinsame Listen, Gastzugriff und Buchungen erst nach gesonderter Entscheidung.
 
 Backlog-Pflege: erledigte Kriterien mit PR-Beleg schließen. Veraltete, nicht mehr geplante Ideen begründet schließen. Teilweise umgesetzte Stories nach Restkriterien schneiden. Keine Produktions- oder Teamfreigabe aus grüner CI ableiten. [Kursvorgaben](kursvorgaben.md) und [Gerätetest](geraetetest.md) bleiben maßgeblich.

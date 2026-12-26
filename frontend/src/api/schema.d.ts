@@ -360,7 +360,7 @@ export interface paths {
     };
     /**
      * Read registered experience controls
-     * @description Requires current effective ADMIN or OWNER. Full product mode exposes the registered controls in every environment; untouched controls default to ALL.
+     * @description Requires current effective ADMIN or OWNER. Full product mode exposes the registered controls in every environment; established untouched controls default to ALL; new beta controls default to NONE.
      */
     get: {
       parameters: {
@@ -428,7 +428,8 @@ export interface paths {
             | "starter-catalog"
             | "starter-variants"
             | "starter-pantry-matching"
-            | "pantry-quick-start";
+            | "pantry-quick-start"
+            | "shopping-list";
         };
         cookie?: never;
       };
@@ -729,12 +730,14 @@ export interface paths {
               developerPreview: boolean;
               /** @description Optional preference setup invitation for this current session. Missing means false; does not authorize preference writes. */
               preferenceWizard?: boolean;
-              /** @description Optional display hints for this session. Full product mode evaluates untouched registered paths as ALL and retains explicit audience choices. Missing means legacy runtime controls are disabled. Unavailable paths are false. No operation is authorized by these hints. */
+              /** @description Optional display hints for this session. Full product mode evaluates existing untouched paths as ALL and retains explicit audience choices. Shopping starts disabled until an explicit audience is selected. Missing means legacy runtime controls are disabled. Unavailable paths are false. No operation is authorized by these hints. */
               experienceFlags?: {
                 "starter-catalog": boolean;
                 "starter-variants": boolean;
                 "starter-pantry-matching": boolean;
                 "pantry-quick-start": boolean;
+                /** @description Optional shopping beta; missing means false. */
+                "shopping-list"?: boolean;
               };
             };
           };
@@ -1903,6 +1906,342 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/shopping-lists": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Personal shopping lists (optional beta)
+     * @description Requires enabled shopping-list audience and current session. Newest list first.
+     */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The account's shopping lists and counts, up to 20. */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["ShoppingListSummary"][];
+          };
+        };
+        401: components["responses"]["Unauthenticated"];
+        404: components["responses"]["NotFound"];
+      };
+    };
+    put?: never;
+    /** Create a personal shopping list */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["ShoppingListInput"];
+        };
+      };
+      responses: {
+        /** @description List created. */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["ShoppingList"];
+          };
+        };
+        400: components["responses"]["Validation"];
+        401: components["responses"]["Unauthenticated"];
+        403: components["responses"]["Forbidden"];
+        404: components["responses"]["NotFound"];
+        409: components["responses"]["Conflict"];
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/shopping-lists/{listId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        listId: components["parameters"]["ShoppingListId"];
+      };
+      cookie?: never;
+    };
+    /** Read personal shopping list and items */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          listId: components["parameters"]["ShoppingListId"];
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Items including checked rows and computed missing quantities. */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["ShoppingList"];
+          };
+        };
+        401: components["responses"]["Unauthenticated"];
+        404: components["responses"]["NotFound"];
+      };
+    };
+    /** Rename shopping list */
+    put: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          listId: components["parameters"]["ShoppingListId"];
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["ShoppingListInput"];
+        };
+      };
+      responses: {
+        /** @description Updated list. */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["ShoppingList"];
+          };
+        };
+        400: components["responses"]["Validation"];
+        401: components["responses"]["Unauthenticated"];
+        403: components["responses"]["Forbidden"];
+        404: components["responses"]["NotFound"];
+      };
+    };
+    post?: never;
+    /** Delete own shopping list and its items */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          listId: components["parameters"]["ShoppingListId"];
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Deleted. */
+        204: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        401: components["responses"]["Unauthenticated"];
+        403: components["responses"]["Forbidden"];
+        404: components["responses"]["NotFound"];
+      };
+    };
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/shopping-lists/{listId}/items": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        listId: components["parameters"]["ShoppingListId"];
+      };
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Add a batch of requested ingredients or independent shopping items
+     * @description Atomic. Merge compatible unchecked demand by catalog ID (or normalized custom name), category for custom items and canonical unit; never count a known stock amount twice. Convert kg to g and L to ml. A supplied stockAmount or packSize replaces the previous snapshot; absent/null preserves it. Unknown quantity text is deduplicated only when matching, not interpreted numerically. A checked item is never merged with new demand. The operation is additive for known amounts; clients must not automatically retry a write whose result is unknown. No pantry data is changed.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          listId: components["parameters"]["ShoppingListId"];
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": {
+            items: components["schemas"]["ShoppingItemInput"][];
+          };
+        };
+      };
+      responses: {
+        /** @description Entire updated list. */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["ShoppingList"];
+          };
+        };
+        400: components["responses"]["Validation"];
+        401: components["responses"]["Unauthenticated"];
+        403: components["responses"]["Forbidden"];
+        404: components["responses"]["NotFound"];
+        409: components["responses"]["Conflict"];
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/shopping-lists/{listId}/items/{itemId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        listId: components["parameters"]["ShoppingListId"];
+        itemId: components["parameters"]["ShoppingItemId"];
+      };
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Replace item category, quantity, stock, packaging and checked state
+     * @description Name and catalog identity do not change; absent/null quantity properties are cleared. Conflicts if the change duplicates another open item.
+     */
+    put: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          listId: components["parameters"]["ShoppingListId"];
+          itemId: components["parameters"]["ShoppingItemId"];
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["ShoppingItemEdit"];
+        };
+      };
+      responses: {
+        /** @description Entire updated list. */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["ShoppingList"];
+          };
+        };
+        400: components["responses"]["Validation"];
+        401: components["responses"]["Unauthenticated"];
+        403: components["responses"]["Forbidden"];
+        404: components["responses"]["NotFound"];
+        409: components["responses"]["Conflict"];
+      };
+    };
+    post?: never;
+    /** Remove an item from own shopping list */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          listId: components["parameters"]["ShoppingListId"];
+          itemId: components["parameters"]["ShoppingItemId"];
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Entire updated list. */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["ShoppingList"];
+          };
+        };
+        401: components["responses"]["Unauthenticated"];
+        403: components["responses"]["Forbidden"];
+        404: components["responses"]["NotFound"];
+      };
+    };
+    options?: never;
+    head?: never;
+    /**
+     * Check or uncheck one item
+     * @description Idempotent. Does not change the pantry; receipt confirmation is a later separate operation. Reopening conflicts if a matching open item already exists.
+     */
+    patch: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          listId: components["parameters"]["ShoppingListId"];
+          itemId: components["parameters"]["ShoppingItemId"];
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": {
+            checked: boolean;
+          };
+        };
+      };
+      responses: {
+        /** @description Entire updated list. */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["ShoppingList"];
+          };
+        };
+        400: components["responses"]["Validation"];
+        401: components["responses"]["Unauthenticated"];
+        403: components["responses"]["Forbidden"];
+        404: components["responses"]["NotFound"];
+        409: components["responses"]["Conflict"];
+      };
+    };
+    trace?: never;
+  };
   "/recipes": {
     parameters: {
       query?: never;
@@ -2109,6 +2448,73 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
+    ShoppingListInput: {
+      name: string;
+    };
+    ShoppingListSummary: {
+      id: number;
+      name: string;
+      itemCount: number;
+      checkedCount: number;
+    };
+    ShoppingList: {
+      id: number;
+      name: string;
+      items: components["schemas"]["ShoppingItem"][];
+    };
+    /** @enum {string} */
+    ShoppingCategory:
+      | "PRODUCE"
+      | "DAIRY"
+      | "MEAT_FISH"
+      | "FROZEN"
+      | "BAKERY"
+      | "PANTRY"
+      | "DRINKS"
+      | "SWEETS"
+      | "HOUSEHOLD"
+      | "OTHER";
+    /** @description Catalog ingredientId takes precedence, otherwise name is required. Values are in the declared unit and must have at most three decimal places. amount and unit are paired. The normalized value must not exceed 1000000000. quantityText is retained only when the amount is unknown; stockAmount and packSize then must be absent. */
+    ShoppingItemInput: {
+      ingredientId?: number | null;
+      name?: string | null;
+      category: components["schemas"]["ShoppingCategory"];
+      quantityText?: string | null;
+      amount?: number | null;
+      /** @enum {string|null} */
+      unit?: "G" | "KG" | "ML" | "L" | "COUNT" | null;
+      stockAmount?: number | null;
+      packSize?: number | null;
+    };
+    ShoppingItemEdit: {
+      category: components["schemas"]["ShoppingCategory"];
+      quantityText?: string | null;
+      amount?: number | null;
+      /** @enum {string|null} */
+      unit?: "G" | "KG" | "ML" | "L" | "COUNT" | null;
+      stockAmount?: number | null;
+      packSize?: number | null;
+      checked: boolean;
+    };
+    ShoppingItem: {
+      id: number;
+      ingredientId: number | null;
+      name: string;
+      category: components["schemas"]["ShoppingCategory"];
+      quantityText: string | null;
+      /** @description Total requested demand. */
+      amount: number | null;
+      /** @enum {string|null} */
+      unit: "G" | "ML" | "COUNT" | null;
+      /** @description One optional stock snapshot specific to this list and item. */
+      stockAmount: number | null;
+      packSize: number | null;
+      /** @description Total demand less known stock (zero minimum); unknown stock receives no credit. */
+      missingAmount: number | null;
+      /** @description Rounded-up missingAmount divided by packSize when both are known. */
+      packages: number | null;
+      checked: boolean;
+    };
     ExperienceFlag: {
       /** @enum {string} */
       key:
@@ -2116,7 +2522,8 @@ export interface components {
         | "starter-catalog"
         | "starter-variants"
         | "starter-pantry-matching"
-        | "pantry-quick-start";
+        | "pantry-quick-start"
+        | "shopping-list";
       /** @enum {string} */
       audience: "NONE" | "NEW" | "ALL" | "BETA" | "SELECTED";
       revision: number;
@@ -2465,6 +2872,8 @@ export interface components {
     AcceptLanguage: string;
     IngredientId: number;
     RecipeId: number;
+    ShoppingListId: number;
+    ShoppingItemId: number;
   };
   requestBodies: never;
   headers: {

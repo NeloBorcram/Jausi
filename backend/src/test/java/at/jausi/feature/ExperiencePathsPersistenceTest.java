@@ -34,7 +34,8 @@ class ExperiencePathsPersistenceTest {
                         "starter-catalog",
                         "starter-variants",
                         "starter-pantry-matching",
-                        "pantry-quick-start");
+                        "pantry-quick-start",
+                        "shopping-list");
         for (String key : ExperienceFlagBoundary.PATH_KEYS) {
             assertThat(store.read(key))
                     .isEqualTo(
@@ -107,7 +108,8 @@ class ExperiencePathsPersistenceTest {
                 .containsExactly("NEW", "NEW", "NONE");
         assertThat(
                         jdbc.queryForList(
-                                "select actor_account_id from experience_flag_change where feature_key = ?",
+                                "select actor_account_id from experience_flag_change where"
+                                        + " feature_key = ?",
                                 Long.class,
                                 key))
                 .containsOnly(oldAccount)

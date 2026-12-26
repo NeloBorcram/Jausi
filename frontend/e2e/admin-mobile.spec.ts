@@ -120,7 +120,7 @@ for (const width of [320, 360]) {
     expect(new URL(page.url()).pathname).toBe("/admin");
 
     const field = users.getByRole("searchbox");
-    const submit = users.getByRole("button", { name: "Suchen" });
+    const submit = users.getByRole("button", { name: "Suchen", exact: true });
     await expect(submit).toBeDisabled();
     await field.fill("example");
     expect(userRequests).toBe(0);

@@ -130,17 +130,22 @@ def install():
     print(json.dumps({**status, 'updated': updated}, sort_keys=True), flush=True)
 
 
-def configure_roles(revision):
-    status = read_status()
-    if status != {'production_revision': revision, 'staging_revision': revision}:
-        raise ValueError('Both application environments must run the approved revision before role setup')
-    # The role installer acquires its own release lock and independently checks the exact JAR.
+def configure_roles(staging_revision, production_revision=None):
+    if production_revision is None:
+        production_revision = staging_revision
+    if not all(re.fullmatch(REVISION, revision) for revision in (staging_revision, production_revision)):
+        raise ValueError('Supply exact reviewed application revisions')
+    expected = {'production_revision': production_revision, 'staging_revision': staging_revision}
+    # The trusted release status validates both installed manifests and JAR checksums.
+    if read_status() != expected:
+        raise ValueError('Both application environments must run their approved revision before role setup')
+    # Each role installer also acquires its own release lock and independently verifies its exact JAR.
     path = ROOT / 'infra/identity/admin_write_setup.py'
-    for environment in ('staging', 'production'):
+    for environment, revision in (('staging', staging_revision), ('production', production_revision)):
         subprocess.run(['/usr/bin/python3', '-EsB', str(path), environment, '--revision', revision],
                        cwd=path.parent, env=ENV, check=True)
-    if read_status() != status:
-        raise ValueError('Application revision changed during role setup')
+        if read_status() != expected:
+            raise ValueError('Application revision changed during role setup')
     print('JAUSI Staging and production role setup completed', flush=True)
 
 
@@ -148,14 +153,23 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('action', choices=('install', 'status', 'configure-roles'))
     parser.add_argument('--revision')
+    parser.add_argument('--staging-revision')
+    parser.add_argument('--production-revision')
     args = parser.parse_args()
     if os.geteuid() != 0:
         parser.error('Run as root from the checksum-verified reviewed archive')
+    supplied = (args.revision, args.staging_revision, args.production_revision)
     if args.action == 'configure-roles':
-        if not args.revision or not re.fullmatch(REVISION, args.revision):
-            parser.error('Supply the exact reviewed application revision')
-    elif args.revision:
-        parser.error('Revision is only needed for role setup')
+        if args.revision is not None:
+            if args.staging_revision is not None or args.production_revision is not None:
+                parser.error('Use a single revision or separate environment revisions, not both')
+            revisions = (args.revision, args.revision)
+        else:
+            revisions = (args.staging_revision, args.production_revision)
+        if not all(revision is not None and re.fullmatch(REVISION, revision) for revision in revisions):
+            parser.error('Supply exact reviewed application revisions')
+    elif any(value is not None for value in supplied):
+        parser.error('Revisions are only needed for role setup')
     os.umask(0o077)
     try:
         if args.action == 'install':
@@ -163,7 +177,7 @@ def main():
         elif args.action == 'status':
             print(json.dumps(read_status(), sort_keys=True), flush=True)
         else:
-            configure_roles(args.revision)
+            configure_roles(*revisions)
     except (OSError, ValueError, SyntaxError, subprocess.SubprocessError) as error:
         # Do not publish subprocess output, environment settings, tokens or passwords.
         if isinstance(error, ValueError):

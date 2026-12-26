@@ -13,6 +13,7 @@ const PATHS = [
   "starter-variants",
   "starter-pantry-matching",
   "pantry-quick-start",
+  "shopping-list",
 ] as const;
 export type ExperiencePath = (typeof PATHS)[number];
 export type ExperiencePathHints = Partial<Record<ExperiencePath, boolean>>;
@@ -66,7 +67,9 @@ export function createExperiencePathHints(
   }
 
   function visible(key: ExperiencePath): boolean {
-    return confirmed.value[key] !== false;
+    return key === "shopping-list"
+      ? confirmed.value[key] === true
+      : confirmed.value[key] !== false;
   }
 
   async function refresh(): Promise<void> {
