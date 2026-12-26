@@ -99,6 +99,24 @@ class OwnerReadinessGateTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
         self.assertIn("READY_FOR_HUMAN_REVIEW", result.stdout)
 
+    def test_explicit_app_only_scope_defers_identity_evidence(self):
+        keep = {"full_release_tests", "n_minus_one", "staging_deployed",
+                "protected_smoke", "backup_restore", "capacity_gate"}
+        self.report["checks"] = {key: value for key, value in self.report["checks"].items()
+                                 if key in keep}
+        self.assertNotEqual(self.invoke("readiness").returncode, 0)
+        result = self.invoke("readiness", RELEASE_SCOPE="app-only")
+        self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
+        self.assertIn("READY_FOR_HUMAN_REVIEW", result.stdout)
+        for key in ("backup_restore", "capacity_gate", "protected_smoke"):
+            with self.subTest(key=key):
+                row = self.report["checks"].pop(key)
+                self.assertNotEqual(self.invoke("readiness", RELEASE_SCOPE="app-only").returncode, 0)
+                self.report["checks"][key] = row
+
+    def test_invalid_release_scope_is_rejected(self):
+        self.assertNotEqual(self.invoke("readiness", RELEASE_SCOPE="other").returncode, 0)
+
     def test_missing_failed_stale_or_other_release_evidence_stops_the_gate(self):
         mutations = (
             lambda report: report["checks"].pop("browser_google_login"),

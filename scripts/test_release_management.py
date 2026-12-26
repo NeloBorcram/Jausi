@@ -51,6 +51,13 @@ class ReleaseTest(unittest.TestCase):
         self.mock("awk", 'echo "${MOCK_MEMORY_KB:-2000000}"')
         self.mock("backup", 'echo backup >> "$TEST_ROOT/events"\necho "$PWD" >> "$TEST_ROOT/backups"\nexit "${MOCK_BACKUP_FAIL:-0}"')
         self.mock("docker", '''echo "$*" >> "$TEST_ROOT/events"
+if [[ "$*" == "compose config --format json" ]]; then
+    printf '%s\n' "$MOCK_APP_COMPOSE"
+elif [[ "$*" == "compose ps -q app" ]]; then
+    echo synthetic-container
+elif [[ "$*" == "inspect synthetic-container" ]]; then
+    printf '%s\n' "$MOCK_APP_CONTAINER"
+fi
 if [[ "$*" == *"wget"* ]]; then
     if [[ "$*" == *"staging-app"* ]]; then app="$TEST_ROOT/staging/app.jar"
     else app="$TEST_ROOT/production/app.jar"; fi
@@ -167,6 +174,36 @@ exit 0''')
         self.assert_ok(self.invoke("production", f"rollback {REV2}"))
         self.assertEqual(sha(self.prod / "app.jar"), sha(self.old))
         self.assertEqual(sha(self.stage / "app.jar"), sha(self.new))
+
+    def app_only(self, compose_env=None, live_env=None):
+        import json
+        command = ["java", "-XX:MaxRAMPercentage=65", "-jar", "/app/app.jar"]
+        service = {"command": command, "environment": compose_env or {}}
+        config = {"Cmd": command, "Env": live_env or [],
+                  "Labels": {"com.docker.compose.project": "jausi-netcup",
+                             "com.docker.compose.service": "app"}}
+        app = {"Config": config, "State": {"Running": True}}
+        return self.invoke("production", f"promote-app-only {REV2} {sha(self.new)} {REV1}",
+                           MOCK_APP_COMPOSE=json.dumps({"name": "jausi-netcup",
+                                                       "services": {"app": service}}),
+                           MOCK_APP_CONTAINER=json.dumps([app]))
+
+    def test_app_only_promotes_the_legacy_app(self):
+        self.assert_ok(self.stage_artifact())
+        self.assert_ok(self.app_only())
+        self.assertEqual(sha(self.prod / "app.jar"), sha(self.new))
+
+    def test_app_only_rejects_identity_settings_before_any_backup_or_change(self):
+        self.assert_ok(self.stage_artifact())
+        for compose, live in (({"OIDC_CLIENT_ID": "jausi"}, None),
+                              (None, ["SPRING_PROFILES_ACTIVE=identity"]),
+                              (None, ["JAVA_TOOL_OPTIONS=-Dexample=true"])):
+            with self.subTest(compose=compose, live=live):
+                result = self.app_only(compose, live)
+                self.assert_failed(result)
+                self.assertIn(b"App-only promotion requires", result.stderr)
+                self.assertFalse((self.root / "backups").exists())
+                self.assertEqual(sha(self.prod / "app.jar"), sha(self.old))
 
     def test_changed_migration_is_not_compatible(self):
         changed = self.root / "changed.jar"
