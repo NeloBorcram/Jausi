@@ -44,6 +44,8 @@ body {
     max-width: 430px;
     grid-template-columns: minmax(0, 1fr);
     margin-inline: auto;
+    /* The outer login already supplies gutters. PatternFly's desktop padding shrinks this grid. */
+    padding-inline: 0;
 }
 
 #kc-header {
@@ -92,8 +94,27 @@ body {
 }
 
 .pf-v5-c-login__main {
+    min-width: 0;
     padding: 0;
     overflow: visible;
+}
+
+/* Preserve the distinct warning, error and success states. */
+.pf-v5-c-login__main .pf-v5-c-alert.pf-m-info {
+    --pf-v5-c-alert--BorderTopColor: var(--jausi-violet);
+    --pf-v5-c-alert__icon--Color: var(--jausi-violet);
+    --pf-v5-c-alert__title--Color: var(--jausi-violet-dark);
+    border-top-color: var(--jausi-violet);
+    background-color: #f5effb;
+}
+
+#kc-totp-settings {
+    overflow-wrap: anywhere;
+}
+
+#kc-totp-secret-qr-code {
+    max-width: 100%;
+    height: auto;
 }
 
 .pf-v5-c-login__main-header {
@@ -182,13 +203,12 @@ body {
     margin-top: 8px;
 }
 
-/* Official Google G: https://developers.google.com/static/identity/images/g-logo.png
-   https://developers.google.com/identity/branding-guidelines
-   Provider login remains a Keycloak broker link, not a separate Google SDK flow. */
+/* Use the single Google image provided by Keycloak's social-providers.ftl. */
 #kc-social-providers #social-google {
     display: flex;
     align-items: center;
-    justify-content: center;
+    /* Override the inherited pf-v5-u-justify-content-space-between utility. */
+    justify-content: center !important;
     gap: 10px;
     min-height: 44px;
     padding: 10px 12px;
@@ -203,20 +223,10 @@ body {
     box-shadow: none;
 }
 
-#social-google::before {
-    content: "";
+#kc-social-providers #social-google > img {
     flex: 0 0 18px;
     width: 18px;
     height: 18px;
-    background: url("../img/google-g.png") center / contain no-repeat;
-}
-
-#social-google img,
-#social-google picture,
-#social-google i,
-#social-google svg,
-#social-google .kc-social-provider-logo {
-    display: none;
 }
 
 #social-google > span {
@@ -247,6 +257,25 @@ body {
 }
 
 @media (max-width: 480px) {
+    .pf-v5-c-login__main-header,
+    .pf-v5-c-login__main > .pf-v5-c-login__main-body {
+        padding-inline: 16px;
+    }
+
+    #kc-totp-settings {
+        padding-inline-start: 1.25rem;
+    }
+
+    #kc-totp-settings-form .pf-v5-c-form__actions {
+        flex-wrap: wrap !important;
+    }
+
+    .pf-v5-c-login__main .pf-v5-c-form-control input,
+    .pf-v5-c-login__main .pf-v5-c-form-control select {
+        min-width: 0;
+        font-size: max(16px, 1rem);
+    }
+
     .login-pf-page,
     .pf-v5-c-login {
         padding: 12px 12px 24px;
