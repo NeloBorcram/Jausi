@@ -15,7 +15,7 @@ export interface paths {
     put?: never;
     /**
      * Grant or revoke a Jausi client role on a different linked account
-     * @description Requires separate activation, fresh live OWNER and local MFA. Self changes and USER changes are forbidden. Unknown results must not be replayed.
+     * @description Requires separate activation, live OWNER and local MFA unless the OWNER exemption is enabled. Self changes and USER changes are forbidden. Unknown results must not be replayed.
      */
     post: {
       parameters: {
@@ -163,7 +163,7 @@ export interface paths {
     put?: never;
     /**
      * Explicitly retry the exact frozen pending deletion
-     * @description OWNER-only with fresh live roles and MFA, separate recovery approval, explicit confirmation and durable retry event. No caller-supplied identity. Never retries automatically.
+     * @description OWNER-only with fresh live roles and MFA unless exempted for OWNER, separate recovery approval, explicit confirmation and durable retry event. No caller-supplied identity. Never retries automatically.
      */
     post: {
       parameters: {
@@ -358,7 +358,7 @@ export interface paths {
     };
     /**
      * Read recent administrative audit events
-     * @description Disabled by default. Requires an authenticated session and effective OWNER, ADMIN or MODERATOR role with current role assurance and fresh MFA. OWNER and ADMIN can read all events; MODERATOR reads only events of the current actor. No client-supplied actor or role is used. Returns at most 100 events in descending event ID order. A successful read must itself be recorded before any events are returned.
+     * @description Disabled by default. Requires an authenticated session and effective OWNER, ADMIN or MODERATOR role with current role assurance and fresh MFA (optional for OWNER under the explicit exemption). OWNER and ADMIN can read all events; MODERATOR reads only events of the current actor. No client-supplied actor or role is used. Returns at most 100 events in descending event ID order. A successful read must itself be recorded before any events are returned.
      */
     get: {
       parameters: {
@@ -685,7 +685,7 @@ export interface paths {
     };
     /**
      * Read the current session's normal-view controls
-     * @description Read-only, uncached UI status for the current authenticated session. Availability requires the admin-console flag. Entering and restoring are advertised only with fresh MFA and independently confirmed elevated roles; POST authorizes separately.
+     * @description Read-only, uncached UI status for the current authenticated session. Availability requires the admin-console flag. Entering and restoring are advertised only with fresh MFA (unless exempted for OWNER) and independently confirmed elevated roles; POST authorizes separately.
      */
     get: {
       parameters: {
@@ -717,7 +717,7 @@ export interface paths {
     put?: never;
     /**
      * Restrict the current session to ordinary user permissions
-     * @description Requires an authenticated session and CSRF. Enabling suppresses every elevated application role in this session. Disabling requires fresh local MFA and an independently confirmed current elevated role. No roles are assigned or changed.
+     * @description Requires an authenticated session and CSRF. Enabling suppresses every elevated application role in this session. Disabling requires fresh local MFA (unless exempted for OWNER) and an independently confirmed current elevated role. No roles are assigned or changed.
      */
     post: {
       parameters: {

@@ -49,7 +49,7 @@
     "privileged": "Currently using privileged access",
     "enter": "Switch to normal view",
     "restore": "Restore privileged access",
-    "reauthenticate": "Sign out and sign in again with MFA to restore privileged access.",
+    "reauthenticate": "Sign out and sign in again to restore privileged access.",
     "failed": "The change could not be confirmed. Refresh the current session status before trying again.",
     "retry": "Refresh view status"
   },
@@ -84,12 +84,17 @@
       "title": "Administration",
       "noActions": "No administrative actions are available for this account yet.",
       "access": {
+        "adminOperations": "Operations",
+        "adminActions": "Account actions",
+        "adminRoles": "Role management",
+        "on": "Enabled",
+        "off": "Disabled",
         "title": "Your administration access",
         "roles": "Roles from the last permission check",
         "readOnly": "Read-only administration areas",
         "users": "User directory (read-only)",
         "audit": "Audit log (read-only)",
-        "hint": "Every request checks your permission again. Account and role changes are not available here yet."
+        "hint": "Every request checks your permission again."
       },
       "users": {
         "summaryTitle": "Status of displayed accounts",

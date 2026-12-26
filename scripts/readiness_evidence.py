@@ -60,6 +60,11 @@ def blockers(report, revision, production_revision, app_sha256, identity_assets_
     checks = report.get("checks")
     if not isinstance(checks, dict):
         return failed + list(required)
+    if scope == "full-identity" and "owner_subject_exception" in checks:
+        if "owner_mfa" in checks:
+            failed.append("conflicting_owner_evidence")
+        required = tuple("owner_subject_exception" if key == "owner_mfa" else key
+                         for key in required)
     for key in required:
         row = checks.get(key)
         try:

@@ -154,13 +154,13 @@ describe("administration page", () => {
       /<section[^>]*aria-labelledby="admin-access-title"[^>]*>[\s\S]*?<\/section>/,
     )?.[0];
     expect(summary).toContain("Your administration access");
+    expect(summary).toMatch(/Account actions\s*·\s*Disabled/);
+    expect(summary).toMatch(/Role management\s*·\s*Disabled/);
     expect(summary).toContain("Roles from the last permission check");
     expect(summary?.match(/>Owner<\/li>/g)).toHaveLength(1);
     expect(summary).toContain("User directory (read-only)");
     expect(summary).toContain("Audit log (read-only)");
-    expect(summary).toContain(
-      "Account and role changes are not available here yet.",
-    );
+    expect(summary).toContain("Every request checks your permission again.");
     expect(summary).not.toContain("<button");
     expect(request).not.toHaveBeenCalled();
   });

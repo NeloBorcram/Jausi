@@ -5,6 +5,7 @@ import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -19,6 +20,9 @@ public final class CurrentRoles {
     private final IdentityRoleMapper mapper;
     private final LiveRoleSource live;
     private final PrivilegedAuthentication privileged;
+
+    @Value("${jausi.admin.owner.exempt.subject:}")
+    private String ownerExemptSubject = "";
 
     CurrentRoles(
             CurrentAccount current,
@@ -53,8 +57,7 @@ public final class CurrentRoles {
                 || !authentication.isAuthenticated()
                 || !(authentication.getPrincipal() instanceof LinkedOidcUser user)
                 || !account.getId().equals(user.accountId())
-                || !account.isLinked()
-                || !privileged.isFreshMfa(user)) {
+                || !account.isLinked()) {
             return basic;
         }
         try {
@@ -62,10 +65,16 @@ public final class CurrentRoles {
                 return basic;
             Set<AppRole> asserted = mapper.roles(user);
             if (asserted.equals(basic)) return basic;
+            boolean fresh = privileged.isFreshMfa(user);
+            if (!fresh
+                    && (ownerExemptSubject.isBlank()
+                            || !ownerExemptSubject.equals(user.getSubject())
+                            || !asserted.contains(AppRole.OWNER))) return basic;
             Set<AppRole> currentRoles = live.currentRoles(user);
             if (currentRoles == null) return basic;
             EnumSet<AppRole> result = EnumSet.copyOf(asserted);
             result.retainAll(currentRoles);
+            if (!fresh) result.retainAll(Set.of(AppRole.OWNER));
             result.add(AppRole.USER);
             return Set.copyOf(result);
         } catch (RuntimeException unavailable) {
