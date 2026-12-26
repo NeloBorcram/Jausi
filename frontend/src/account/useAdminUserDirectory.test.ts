@@ -68,6 +68,32 @@ describe("admin user directory", () => {
     expect(loadUsers).toHaveBeenCalledTimes(1);
     expect(directory.rows.value).toHaveLength(0);
   });
+  it("pages through owner results without broadening admin access", async () => {
+    const { directory, loadUsers, permissions } = fixture();
+    const second = {
+      users: [{ ...result.users[1], accountId: 44 }],
+      truncated: false,
+    };
+    loadUsers.mockResolvedValueOnce({ ok: true, data: result });
+    loadUsers.mockResolvedValueOnce({ ok: true, data: second });
+    await directory.browse();
+    expect(directory.hasNext.value).toBe(true);
+    await directory.nextPage();
+    expect(loadUsers).toHaveBeenLastCalledWith("", 10, 43);
+    expect(directory.rows.value[0]?.accountId).toBe(44);
+    expect(directory.pageNumber.value).toBe(2);
+    expect(directory.hasNext.value).toBe(false);
+    await directory.previousPage();
+    expect(loadUsers).toHaveBeenLastCalledWith("", 10);
+    expect(directory.pageNumber.value).toBe(1);
+    permissions.value = { ...allowed, roles: ["USER", "ADMIN"] };
+    await directory.search("first");
+    expect(directory.hasNext.value).toBe(false);
+    const calls = loadUsers.mock.calls.length;
+    await directory.nextPage();
+    expect(loadUsers).toHaveBeenCalledTimes(calls);
+  });
+
   it.each(["OWNER", "ADMIN"])(
     "accepts an explicit server grant and bounded search for %s",
     async (role) => {

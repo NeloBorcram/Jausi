@@ -107,6 +107,25 @@ class ExperienceFlagService {
         return result;
     }
 
+    record BetaChange(ExperienceFlagStore.BetaRoster roster, List<Long> newlyAdded) {}
+
+    /** Return the exact membership delta; notification is deliberately outside this transaction. */
+    @Transactional
+    BetaChange changeBetaWithNotifications(long revision, List<Long> targetIds, boolean notify) {
+        long actor = requireTargetAdmin();
+        validateRevision(revision);
+        List<Long> targets = validatedTargets(targetIds);
+        var before = store.readBeta();
+        if (before.revision() != revision) throw ApiException.conflict("Beta roster changed; refresh.");
+        var result = store.changeBeta(revision, targets, actor);
+        checkTargetAdmin(actor);
+        Set<Long> previous = Set.copyOf(before.targetIds());
+        List<Long> newlyAdded = notify
+                ? result.targetIds().stream().filter(id -> !previous.contains(id)).toList()
+                : List.of();
+        return new BetaChange(result, newlyAdded);
+    }
+
     private static void validateRevision(long revision) {
         if (revision < 0 || revision >= MAX_SAFE_INTEGER) {
             throw ApiException.validation("other", "INVALID");

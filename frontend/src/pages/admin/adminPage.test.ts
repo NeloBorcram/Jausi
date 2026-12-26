@@ -236,8 +236,8 @@ describe("administration page", () => {
     expect(html).toContain(
       "Results may be limited by permissions or search limits.",
     );
-    expect(html).toContain("Show first 10 accounts");
-    expect(html.match(/<button\b/g)).toHaveLength(3); // Browse, search and audit only
+    expect(html).toContain("Browse accounts");
+    expect(html.match(/<button\b/g)).toHaveLength(5); // Browse, search, pagination and audit only
   });
 
   it("shows a clearly limited overview and one expandable read-only account detail", async () => {
@@ -254,8 +254,8 @@ describe("administration page", () => {
     expect(details[0]).not.toMatch(/\sopen(?:[\s=>])/);
     expect(details[1]).toMatch(/\sopen(?:[\s=>])/);
     expect(html.match(/<summary\b/g)).toHaveLength(2);
-    expect(html).toContain("Show first 10 accounts");
-    expect(html.match(/<button\b/g)).toHaveLength(3);
+    expect(html).toContain("Browse accounts");
+    expect(html.match(/<button\b/g)).toHaveLength(5);
     expect(request).not.toHaveBeenCalled();
   });
 

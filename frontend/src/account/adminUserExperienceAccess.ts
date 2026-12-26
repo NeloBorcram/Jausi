@@ -2,10 +2,12 @@ import { computed, onScopeDispose, readonly, ref, watch, type Ref } from "vue";
 import {
   canManageExperienceTargets,
   parseBetaRoster,
+  parseBetaUpdate,
   parseExperienceFlags,
   parseTargetIds,
   sameTargetIds,
   type BetaRoster,
+  type BetaNotificationOutcome,
   type ExperienceFlag,
   type ExperienceFlagKey,
 } from "./experienceFlags";
@@ -17,7 +19,9 @@ type TargetUpdate = { revision: number; targetIds: number[] };
 type Api = {
   loadFlags: () => Promise<unknown>;
   loadBeta: () => Promise<unknown>;
-  saveBeta: (body: TargetUpdate) => Promise<unknown>;
+  saveBeta: (
+    body: TargetUpdate & { sendNotification?: boolean },
+  ) => Promise<unknown>;
   saveFlag: (
     key: ExperienceFlagKey,
     body: TargetUpdate & { audience: "SELECTED" },
@@ -46,6 +50,7 @@ export function createAdminUserExperienceAccess(
   );
   const status = ref<Status>("idle");
   const beta = ref<BetaRoster | null>(null);
+  const notificationOutcome = ref<BetaNotificationOutcome | null>(null);
   const flags = ref<ExperienceFlag[]>([]);
   const betaMember = computed(() =>
     allowed.value && beta.value && account.value
@@ -71,6 +76,7 @@ export function createAdminUserExperienceAccess(
   function clear(next: Status = "idle") {
     generation++;
     beta.value = null;
+    notificationOutcome.value = null;
     flags.value = [];
     status.value = next;
   }
@@ -164,19 +170,31 @@ export function createAdminUserExperienceAccess(
     );
   }
 
-  async function setBeta(granted: boolean): Promise<boolean> {
+  async function setBeta(
+    granted: boolean,
+    sendNotification = false,
+  ): Promise<boolean> {
     const prior = beta.value;
     if (!prior) return false;
     const targetIds = updateTargets(prior, granted);
     if (!targetIds) return false;
     const run = ++generation;
     status.value = "saving";
+    notificationOutcome.value = null;
+    const notify = granted && sendNotification;
     try {
-      const verified = parseBetaRoster(
-        await api.saveBeta({ revision: prior.revision, targetIds }),
+      const confirmed = parseBetaUpdate(
+        await api.saveBeta({
+          revision: prior.revision,
+          targetIds,
+          ...(notify ? { sendNotification: true } : {}),
+        }),
+        notify ? 1 : 0,
       );
+      const verified = confirmed?.roster;
       if (!current(run)) return false;
       if (
+        !confirmed ||
         !verified ||
         verified.revision !== prior.revision + 1 ||
         !sameTargetIds(verified.targetIds, targetIds)
@@ -185,6 +203,7 @@ export function createAdminUserExperienceAccess(
         return false;
       }
       beta.value = verified;
+      notificationOutcome.value = confirmed.outcome;
       status.value = "ready";
       return true;
     } catch {
@@ -242,6 +261,7 @@ export function createAdminUserExperienceAccess(
     allowed,
     status: readonly(status),
     betaMember,
+    notificationOutcome: readonly(notificationOutcome),
     selectedFlags,
     refresh,
     canSetBeta,

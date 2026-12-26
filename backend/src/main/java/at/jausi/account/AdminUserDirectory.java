@@ -38,10 +38,17 @@ class AdminUserDirectory {
     }
 
     Result search(String query, int limit) {
+        return search(query, limit, null);
+    }
+
+    Result search(String query, int limit, Long after) {
         Set<AppRole> effective = actorRoles.roles();
         boolean owner = effective.contains(AppRole.OWNER);
         if (!owner && !effective.contains(AppRole.ADMIN)) throw denied();
-        if (query == null && !owner) throw denied();
+        if ((query == null || after != null) && !owner) throw denied();
+        if (after != null && (after < 1 || after > 9_007_199_254_740_991L)) {
+            throw ApiException.validation("after", "INVALID");
+        }
         if ((query != null && (query.length() < 2 || query.length() > 254))
                 || limit < 1
                 || limit > 50) {
@@ -56,9 +63,12 @@ class AdminUserDirectory {
             var identity = source.getIfAvailable();
             if (identity == null || issuer.isBlank()) throw unavailable();
             long start = System.nanoTime();
+            String normalized = Account.normalizeEmail(query);
+            var page = PageRequest.of(0, limit + 1);
             var candidates =
-                    accounts.adminCandidates(
-                            issuer, Account.normalizeEmail(query), PageRequest.of(0, limit + 1));
+                    after == null
+                            ? accounts.adminCandidates(issuer, normalized, page)
+                            : accounts.adminCandidatesAfter(issuer, normalized, after, page);
             if (candidates.size() > limit + 1) throw unavailable();
 
             var rows = new ArrayList<User>();
@@ -80,10 +90,11 @@ class AdminUserDirectory {
             }
             // Revalidate the actor after the target checks. Never return elevated targets using a
             // stale OWNER grant; gaining OWNER mid-request does not widen this result either.
-            Set<AppRole> after = actorRoles.roles();
+            Set<AppRole> refreshedRoles = actorRoles.roles();
             if (owner
-                    ? !after.contains(AppRole.OWNER)
-                    : !after.contains(AppRole.OWNER) && !after.contains(AppRole.ADMIN)) {
+                    ? !refreshedRoles.contains(AppRole.OWNER)
+                    : !refreshedRoles.contains(AppRole.OWNER)
+                            && !refreshedRoles.contains(AppRole.ADMIN)) {
                 throw denied();
             }
             // ADMIN results are potentially incomplete by authorization regardless of match count.

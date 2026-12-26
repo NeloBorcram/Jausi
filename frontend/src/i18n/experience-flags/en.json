@@ -51,5 +51,14 @@
   "addAccess": "Grant access",
   "accountAccessLimit": "Changes apply only to this account. Each targeted group can have at most 100 accounts.",
   "betaCount": "({count} accounts)",
-  "betaFromUsers": "You can also assign or remove beta membership directly from an account in Users."
+  "betaFromUsers": "You can also assign or remove beta membership directly from an account in Users.",
+  "notifyBeta": "Send beta welcome email",
+  "notifyBetaBulk": "Send beta welcome emails to new members ({count})",
+  "betaNotificationAccepted": "Beta membership saved. The welcome email was accepted by the mail service.",
+  "betaNotificationFailure": "Beta membership saved, but the welcome email could not be confirmed by the mail service.",
+  "betaNotificationSkipped": "Beta membership saved. The welcome email was skipped because email sending or the recipient is unavailable.",
+  "betaNotificationUnconfirmed": "Beta membership saved, but the email result was not confirmed. Do not repeat the membership change to resend.",
+  "betaNotificationAcceptedBulk": "Welcome emails accepted by the mail service: {count}.",
+  "betaNotificationFailureBulk": "Welcome emails not confirmed by the mail service: {count}.",
+  "betaNotificationSkippedBulk": "Welcome emails skipped (sending or recipient unavailable): {count}."
 }

@@ -57,12 +57,20 @@ const {
   truncated: usersTruncated,
   search: searchUsers,
   browse,
+  pageNumber,
+  hasNext,
+  hasPrevious,
+  nextPage,
+  previousPage,
+  refreshPage,
   invalidate: clearUsers,
 } = createAdminUserDirectory(
   session,
   permissions,
-  (q, limit) =>
-    request("get", "/admin/users", { query: q ? { q, limit } : { limit } }),
+  (q, limit, after) =>
+    request("get", "/admin/users", {
+      query: q ? { q, limit, after } : { limit, after },
+    }),
   sessionRevision,
   isOffline,
 );
@@ -160,12 +168,10 @@ async function submitUserSearch() {
 async function reloadChangedAccount(accountId: number) {
   if (!usersAllowed.value || selectedAccountId.value !== accountId) return;
   const run = ++directorySequence;
-  const query = userQuery.value;
   const statusFilter = userStatusFilter.value;
   const roleFilter = userRoleFilter.value;
   accountChangeStatus.value = "refreshing";
-  if (validUserQuery(query)) await searchUsers(query);
-  else await browse();
+  await refreshPage();
   if (run !== directorySequence || !usersAllowed.value) return;
   if (usersStatus.value !== "ready") {
     accountChangeStatus.value = "refreshFailed";
@@ -472,6 +478,31 @@ function eventTime(value: string): string {
             {{ t("pages.admin.users.truncated") }}
           </p>
         </div>
+        <nav
+          v-if="owner && (hasPrevious || hasNext)"
+          class="users-pagination"
+          :aria-label="t('pages.admin.users.pagination')"
+        >
+          <button
+            type="button"
+            class="btn-secondary"
+            :disabled="!hasPrevious"
+            @click="previousPage"
+          >
+            {{ t("pages.admin.users.previousPage") }}
+          </button>
+          <span>{{
+            t("pages.admin.users.pageNumber", { page: pageNumber })
+          }}</span>
+          <button
+            type="button"
+            class="btn-secondary"
+            :disabled="!hasNext"
+            @click="nextPage"
+          >
+            {{ t("pages.admin.users.nextPage") }}
+          </button>
+        </nav>
         <section
           v-if="usersStatus === 'ready' && visibleUsers.length"
           class="user-result-summary"
@@ -768,6 +799,14 @@ function eventTime(value: string): string {
   word-break: normal;
   hyphens: none;
   font-size: clamp(1.15rem, 3vw, 1.65rem);
+}
+.users-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  justify-content: space-between;
+  margin-block: var(--space-2);
 }
 .browse-users {
   justify-self: start;
