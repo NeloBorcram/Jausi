@@ -65,10 +65,12 @@ verify_migration_approval() {
     [[ "$(cat "$migration_approval")" == "$1"$'\n'"$2" ]]
 }
 
-verify_legacy_app() {
-    python3 -I - <<'PY'
+verify_app_profile() {
+    python3 -I - "$1" <<'PY'
 import json
+import re
 import subprocess
+import sys
 
 prefixes = ("OIDC_", "JAUSI_IDENTITY_", "SPRING_PROFILES_", "SPRING_CONFIG_", "SPRING_SECURITY_OAUTH2_")
 settings = {"SPRING_APPLICATION_JSON", "JAVA_TOOL_OPTIONS", "JDK_JAVA_OPTIONS", "_JAVA_OPTIONS"}
@@ -81,6 +83,26 @@ def docker(*args):
 
 def legacy(names):
     return not any(name.startswith(prefixes) or name in settings for name in names)
+
+def existing_oidc(rendered, live_entries):
+    protected = prefixes + ("JAUSI_ADMIN_", "JAUSI_SESSIONS_")
+    expected = {
+        "SPRING_PROFILES_ACTIVE": "identity",
+        "OIDC_CLIENT_ID": "jausi",
+        "OIDC_ISSUER_URI": "https://auth.jausi.at/realms/jausi",
+        "OIDC_REDIRECT_URI": "https://app.jausi.at/login/oauth2/code/keycloak",
+    }
+
+    def relevant(name):
+        return name.startswith(protected) or name in settings
+
+    pairs = [entry.split("=", 1) for entry in live_entries if relevant(entry.partition("=")[0])]
+    live = dict(pairs)
+    desired = {key: value for key, value in rendered.items() if relevant(key)}
+    secret = desired.get("OIDC_CLIENT_SECRET")
+    return (len(live) == len(pairs) and live == desired and isinstance(secret, str)
+            and re.fullmatch(r"[A-Za-z0-9_-]{20,128}", secret)
+            and desired == dict(expected, OIDC_CLIENT_SECRET=secret))
 
 
 try:
@@ -98,8 +120,10 @@ try:
              and not service.get("entrypoint")
              and live["State"]["Running"] is True
              and labels["com.docker.compose.project"] == "jausi-netcup"
-             and labels["com.docker.compose.service"] == "app"
-             and legacy(rendered_env) and legacy(names))
+             and labels["com.docker.compose.service"] == "app")
+    mode, = sys.argv[1:]
+    valid = valid and ((mode == "legacy" and legacy(rendered_env) and legacy(names))
+                       or (mode == "existing-oidc" and existing_oidc(rendered_env, config["Env"])))
 except (KeyError, TypeError, ValueError, OSError, subprocess.SubprocessError):
     valid = False
 raise SystemExit(0 if valid else 1)
@@ -152,7 +176,7 @@ if [[ "$header" == status ]]; then
     fi
     exit 0
 fi
-if [[ "$header" =~ ^(promote|promote-app-only)\ ([0-9a-f]{40})\ ([0-9a-f]{64})\ ([0-9a-f]{40})$ ]]; then
+if [[ "$header" =~ ^(promote|promote-app-only|promote-existing-oidc-app)\ ([0-9a-f]{40})\ ([0-9a-f]{64})\ ([0-9a-f]{40})$ ]]; then
     promotion=${BASH_REMATCH[1]}
     target="${BASH_REMATCH[2]} ${BASH_REMATCH[3]}"
     baseline=${BASH_REMATCH[4]}
@@ -160,7 +184,9 @@ if [[ "$header" =~ ^(promote|promote-app-only)\ ([0-9a-f]{40})\ ([0-9a-f]{64})\ 
     valid_release "$stage/staged.release" "$stage/app.jar" || fail "No healthy staged candidate"
     [[ "$(cat "$stage/staged.release")" == "$target" ]] || fail "Staged revision/checksum changed"
     if [[ "$promotion" == promote-app-only ]]; then
-        verify_legacy_app || fail "App-only promotion requires the standard legacy application configuration"
+        verify_app_profile legacy || fail "App-only promotion requires the standard legacy application configuration"
+    elif [[ "$promotion" == promote-existing-oidc-app ]]; then
+        verify_app_profile existing-oidc || fail "Existing OIDC promotion requires matching standard production OIDC settings"
     fi
     source_jar="$stage/app.jar"
 elif [[ "$header" =~ ^rollback\ ([0-9a-f]{40}|legacy)$ ]]; then
@@ -196,6 +222,7 @@ compatible=false
 if same_migrations app.jar "$candidate"; then
     compatible=true
 else
+    [[ "${promotion:-}" != promote-existing-oidc-app ]] || fail "Existing OIDC app promotion cannot change migrations"
     /usr/local/sbin/jausi-release-migrations --append-only app.jar "$candidate" ||
         fail "Existing migrations changed, were removed, or cannot be verified"
     verify_migration_approval "$current" "$target" ||
@@ -221,7 +248,7 @@ record release.previous "$current"
 # A failed or interrupted migration must not be mistaken for a healthy release.
 rm -f release.current
 atomic_copy "$candidate" app.jar
-if start_app "$prod" app; then
+if start_app "$prod" app && { [[ "${promotion:-}" != promote-existing-oidc-app ]] || verify_app_profile existing-oidc; }; then
     record release.current "$target"
     atomic_copy app.jar app.jar.last-good
     echo "Production: $target"

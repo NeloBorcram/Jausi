@@ -22,6 +22,17 @@ class ReadinessEvidenceTest(unittest.TestCase):
             self.assertTrue(evidence.blockers(report,REV,BASE,APP,ASSETS,NOW))
     def test_exact_complete_current_evidence_is_ready_for_review(self):
         self.assertEqual([],evidence.blockers(self.report(),REV,BASE,APP,ASSETS,NOW))
+
+    def test_existing_oidc_requires_positive_google_browser_and_production_identity_evidence(self):
+        report = self.report()
+        scope = {"scope": "existing-oidc-app"}
+        self.assertEqual([], evidence.blockers(report, REV, BASE, APP, ASSETS, NOW, **scope))
+        report["checks"].pop("owner_mfa")
+        self.assertEqual([], evidence.blockers(report, REV, BASE, APP, ASSETS, NOW, **scope))
+        report["checks"].pop("browser_google_login")
+        report["checks"].pop("production_identity_preflight")
+        self.assertEqual(["browser_google_login", "production_identity_preflight"],
+                         evidence.blockers(report, REV, BASE, APP, ASSETS, NOW, **scope))
     def test_different_deployed_artifact_or_production_baseline_blocks(self):
         for field in ("app_sha256","identity_assets_sha256","production_revision"):
             report=self.report();report[field]="0"*len(report[field]);self.assertTrue(evidence.blockers(report,REV,BASE,APP,ASSETS,NOW))

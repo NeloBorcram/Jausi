@@ -185,6 +185,7 @@ test.describe("ingredient input feedback (findings 8, 9)", () => {
 /** Texts of the suggestions that have the given background colour. */
 const optionsWithBackground = (page: Page, colour: string) =>
   page
+    .getByRole("listbox")
     .getByRole("option")
     .evaluateAll(
       (options, wanted) =>
@@ -201,7 +202,7 @@ test("suggestions: hovering a row and the arrow keys leave exactly one selected 
   await register(page, uniqueEmail());
   const input = page.getByRole("combobox", { name: "Zutat" });
   await input.fill("reis");
-  const options = page.getByRole("option");
+  const options = page.getByRole("listbox").getByRole("option");
   await options.nth(2).waitFor();
   // Nothing is selected after typing (#196); ArrowDown selects the first row.
   await input.press("ArrowDown");
