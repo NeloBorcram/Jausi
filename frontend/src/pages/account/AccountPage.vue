@@ -273,6 +273,8 @@ async function confirmDeletion(): Promise<void> {
       </div>
     </section>
 
+    <AccountPreferencesPanel />
+
     <section
       v-if="options?.canMigrate"
       class="group"
@@ -481,7 +483,6 @@ async function confirmDeletion(): Promise<void> {
         </div>
       </div>
     </section>
-    <AccountPreferencesPanel />
   </div>
 </template>
 
