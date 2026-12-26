@@ -221,6 +221,8 @@ WORD_BUDGETS = {
     "docs/team/production-readiness.md": 900,  # Artefaktbindung und umgebungsübergreifende Abnahmebelege
     "docs/team/staging-release.md": 950,  # eigener Betriebsablauf mit sicherer Promotion und Rückweg
     "docs/team/geraetetest.md": 450,
+    "docs/team/selbsthosting.md": 400,  # eigenständige Anleitung für private Betreiber
+    "docs/team/projektstatus.md": 650,  # wiederholbarer Meilensteinbericht mit belegter Ausgangsbasis
     "docs/team/agent-workflow.md": 650,  # Navigation und bedarfsweiser Kontext, keine zweite Architektur  # Vorlage mit leerer Protokolltabelle
 }
 ADR_BUDGET = 1000
