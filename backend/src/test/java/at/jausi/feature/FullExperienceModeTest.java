@@ -38,7 +38,8 @@ class FullExperienceModeTest {
         when(roles.roles()).thenReturn(Set.of(AppRole.USER, AppRole.OWNER));
         for (String key : ExperienceFlagBoundary.KEYS) {
             when(store.read(key))
-                    .thenReturn(new ExperienceFlagStore.Setting(key, ExperienceAudience.NONE, 0, null));
+                    .thenReturn(
+                            new ExperienceFlagStore.Setting(key, ExperienceAudience.NONE, 0, null));
         }
     }
 
@@ -49,11 +50,10 @@ class FullExperienceModeTest {
             assertThat(boundary.adminTargetingEnabled()).isTrue();
             assertThat(service.readAdmin())
                     .hasSize(5)
-                    .allSatisfy(
-                            setting -> {
-                                assertThat(setting.audience()).isEqualTo(ExperienceAudience.ALL);
-                                assertThat(setting.revision()).isZero();
-                            });
+                    .allSatisfy(setting -> {
+                        assertThat(setting.audience()).isEqualTo(ExperienceAudience.ALL);
+                        assertThat(setting.revision()).isZero();
+                    });
             assertThat(service.exposure(ACTOR)).hasSize(4).containsOnlyValues(true);
             assertThat(
                             new PreferenceWizardPolicy(
@@ -70,12 +70,11 @@ class FullExperienceModeTest {
                 .thenReturn(new ExperienceFlagStore.Setting(key, ExperienceAudience.NONE, 1, null));
         assertThat(service.exposure(ACTOR)).containsEntry(key, false);
         assertThat(service.readAdmin())
-                .anySatisfy(
-                        setting -> {
-                            assertThat(setting.key()).isEqualTo(key);
-                            assertThat(setting.audience()).isEqualTo(ExperienceAudience.NONE);
-                            assertThat(setting.revision()).isEqualTo(1);
-                        });
+                .anySatisfy(setting -> {
+                    assertThat(setting.key()).isEqualTo(key);
+                    assertThat(setting.audience()).isEqualTo(ExperienceAudience.NONE);
+                    assertThat(setting.revision()).isEqualTo(1);
+                });
         when(store.read(key))
                 .thenReturn(new ExperienceFlagStore.Setting(key, ExperienceAudience.BETA, 2, null));
         when(store.betaMember(key, ACTOR, 2)).thenReturn(true, false);
