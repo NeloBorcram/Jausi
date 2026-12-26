@@ -87,14 +87,20 @@ class ExperiencePathExtensionTest {
 
     @Test
     void disabledRuntimePreservesLegacyPathsButKillAndInvalidApprovalCloseManagedHints() {
+        var hidden =
+                Map.of(
+                        "starter-catalog", false,
+                        "starter-variants", false,
+                        "starter-pantry-matching", false,
+                        "pantry-quick-start", false);
         environment.setProperty("jausi.experience.controls.enabled", "false");
         assertThat(service(false).exposure(41L)).isEmpty();
         environment.setProperty("jausi.experience.controls.enabled", "TRUE");
-        assertThat(service(false).exposure(41L)).hasSize(4).containsOnlyValues(false);
+        assertThat(service(false).exposure(41L)).isEqualTo(hidden);
         environment.setProperty("jausi.experience.controls.enabled", "true");
-        assertThat(service(true).exposure(41L)).hasSize(4).containsOnlyValues(false);
+        assertThat(service(true).exposure(41L)).isEqualTo(hidden);
         environment.setProperty(PREFIX + "environment", "PRODUCTION");
-        assertThat(service(false).exposure(41L)).hasSize(4).containsOnlyValues(false);
+        assertThat(service(false).exposure(41L)).isEqualTo(hidden);
     }
 
     @Test
