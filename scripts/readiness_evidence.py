@@ -13,6 +13,11 @@ REQUIRED = (
     "session_revocation", "backup_restore", "production_identity_preflight",
     "least_privilege_clients", "retention_approval", "production_flags_review", "capacity_gate",
 )
+APP_ONLY_REQUIRED = (
+    "full_release_tests", "n_minus_one", "staging_deployed",
+    "protected_smoke", "backup_restore", "capacity_gate",
+)
+SCOPES = {"full-identity": REQUIRED, "app-only": APP_ONLY_REQUIRED}
 REVISION = re.compile(r"[0-9a-f]{40}")
 HASH = re.compile(r"[0-9a-f]{64}")
 LINK = re.compile(r"https://github\.com/NeloBorcram/Jausi/(?:actions/runs|issues|pull)/[1-9][0-9]*(?:#[A-Za-z0-9_-]+)?")
@@ -30,8 +35,12 @@ def source_revision(run, expected_id):
     return run["head_sha"]
 
 
-def blockers(report, revision, production_revision, app_sha256, identity_assets_sha256, now=None):
+def blockers(report, revision, production_revision, app_sha256, identity_assets_sha256, now=None,
+             *, scope="full-identity"):
     now = now or datetime.now(timezone.utc)
+    if scope not in SCOPES:
+        return ["invalid_scope"]
+    required = SCOPES[scope]
     expected = {"revision": revision, "production_revision": production_revision,
                 "app_sha256": app_sha256, "identity_assets_sha256": identity_assets_sha256}
     if not isinstance(report, dict):
@@ -45,8 +54,8 @@ def blockers(report, revision, production_revision, app_sha256, identity_assets_
             failed.append(key)
     checks = report.get("checks")
     if not isinstance(checks, dict):
-        return failed + list(REQUIRED)
-    for key in REQUIRED:
+        return failed + list(required)
+    for key in required:
         row = checks.get(key)
         try:
             if (not isinstance(row, dict) or row.get("passed") is not True
@@ -78,6 +87,7 @@ def main():
     parser.add_argument("report", type=Path)
     parser.add_argument("release_manifest", type=Path)
     parser.add_argument("identity_manifest", type=Path)
+    parser.add_argument("--scope", choices=SCOPES, default="full-identity")
     args = parser.parse_args()
     try:
         release = read_json(args.release_manifest)
@@ -85,10 +95,12 @@ def main():
         report = read_json(args.report)
         if identity["revision"] != release["revision"] or release.get("identity_assets_sha256") != identity["sha256"]:
             raise ValueError("Identity assets do not match release")
-        missing = blockers(report, release["revision"], release["compatibility_base"], release["sha256"], identity["sha256"])
+        missing = blockers(report, release["revision"], release["compatibility_base"],
+                           release["sha256"], identity["sha256"], scope=args.scope)
     except (ValueError, OSError, TypeError, KeyError):
         missing = ["invalid_evidence_or_manifests"]
-    print(json.dumps({"status": "BLOCKED" if missing else "READY_FOR_HUMAN_REVIEW", "blockers": missing}))
+    print(json.dumps({"status": "BLOCKED" if missing else "READY_FOR_HUMAN_REVIEW",
+                      "scope": args.scope, "blockers": missing}))
     if missing:
         raise SystemExit(1)
 

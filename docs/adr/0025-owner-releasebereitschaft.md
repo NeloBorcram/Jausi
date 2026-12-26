@@ -34,7 +34,7 @@ Die vorgeschlagene Umsetzung prüft die vorhandenen Nachweise direkt im Produkti
 Nur Repository-Owner und auslösender Owner dürfen eine Promotion mit expliziter Bestätigung starten. Manuel kann alle belegten Betriebsentscheidungen selbst bestätigen.
 Es gibt keine zusätzliche Teamreview-Pflicht. Der vollständige Identity-Nachweis bleibt die Voreinstellung.
 
-Für eine getrennte App-Auslieferung ohne Identity-Profil ist der Umfang `app-only` vorgesehen.
+Für eine getrennte App-Auslieferung mit der bisherigen Anmeldung ist der Umfang `app-only` vorgesehen.
 Er verlangt vollständige Release-Tests, N−1, Staging, geschützten Smoke, Rücksicherung und die Kapazitätsprüfung.
 Identity-Nachweise sind für die spätere Aktivierung erforderlich.
 Der VPS verweigert `app-only` unter der Release-Sperre, wenn Compose oder der laufende App-Container bereits Identity oder eine andere Startkonfiguration verwenden.

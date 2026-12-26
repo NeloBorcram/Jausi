@@ -1,6 +1,6 @@
 # Produktionsbereitschaft
 
-**Kurzfassung:** Gleiche Revisionen beweisen keine gleiche Konfiguration oder vollständige Identity-Abnahme. App, Identity-Dateien und Abnahmebelege werden getrennt geprüft. Dieser Ablauf veröffentlicht nichts und aktiviert keine Funktion.
+**Kurzfassung:** App, Identity-Dateien und Abnahmebelege werden getrennt geprüft.
 
 ## Release-Artefakte
 
@@ -29,7 +29,7 @@ Die [Vorlage](../../infra/netcup/readiness-evidence.example.json) enthält aussc
 | Betrieb | Rücksicherung beider Datenbestände, Produktions-Identity-Vorprüfung, minimale Dienstrechte und gemessene Kapazität |
 | Freigaben | Tatsächliche Aufbewahrungsentscheidung und expliziter Produktions-Flag-Review; offene Teamfragen nicht als beschlossen markieren |
 
-**Staging - Acceptance smoke** erhält die zuvor verifizierte Staging-Revision. Mit `with_basic=true` benötigt es das main-beschränkte Environment `netcup-staging-smoke` und dessen separate HTTP-Basic-Secrets. Fehlende Secrets sind ein Fehler. Die JSON-Belege nennen ihre begrenzte Abdeckung ausdrücklich. Sie führen keine Anmeldung, Mail- oder Kontolöschung aus und beweisen selbst keine installierte Revision.
+**Staging - Acceptance smoke** erhält die verifizierte Staging-Revision. `with_basic=true` benötigt das main-beschränkte Environment `netcup-staging-smoke` mit eigenen HTTP-Basic-Secrets. Der JSON-Beleg prüft Schutzgrenzen. Anmeldungen, Mail, Kontolöschung und Release-Installation werden getrennt geprüft.
 
 ## Readiness-Review
 
@@ -44,6 +44,8 @@ python3 scripts/readiness_evidence.py readiness-evidence.json release/release-ma
 Fehlende, negative, fremde oder mehr als 72 Stunden alte Nachweise ergeben BLOCKED. Belege aus der Zukunft oder einer anderen Revision werden ebenfalls abgelehnt. Vollständige Angaben ergeben READY_FOR_HUMAN_REVIEW. Das Werkzeug prüft Angaben und Belegadressen; deren Inhalt muss der Owner selbst bewerten.
 
 Die Promotion führt dieselbe Nachweisprüfung verbindlich vor SSH aus. `evidence_json` muss zum ausgewählten Release passen; `owner_approved=true` bestätigt dessen Prüfung. Repository-Owner und auslösender Owner müssen übereinstimmen. Manuel kann allein freigeben; das Gate verlangt keine Zustimmung weiterer Teammitglieder. Status und Rollback benötigen diese neuen Eingaben nicht. Bestehende Environment-Regeln und Schemafreigabe bleiben bestehen ([ADR-0025](../adr/0025-owner-releasebereitschaft.md)).
+
+**App-Auslieferung vor Identity:** `release_scope=app-only` benötigt Release-CI, N−1, Staging, geschützten Smoke, Rücksicherung und Kapazitätsprüfung. Der VPS prüft Compose und den laufenden App-Container unter der Release-Sperre auf den Standardstart mit Legacy-Anmeldung. Der aktualisierte Release-Helfer ist Voraussetzung. Identity-Aktivierung und ihre Abnahme folgen separat. Die Voreingabe `full-identity` verlangt weiterhin alle Belege.
 
 ## Implementierungsfolge
 
