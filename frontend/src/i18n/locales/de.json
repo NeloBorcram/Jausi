@@ -533,6 +533,12 @@
     "logoutHint": "Melde dich oben ab, um diese Sitzung zu beenden. Das Abmelden auf allen Geräten ist hier noch nicht verfügbar."
   },
   "profile": {
+    "wizardTitle": "Deine Kochvorlieben",
+    "wizardHint": "Freiwillig: Lege Kochvorlieben für spätere Rezeptvorschläge fest. Du kannst sie jederzeit im Konto ändern oder entfernen.",
+    "wizardStart": "Kochvorlieben festlegen",
+    "wizardSkip": "Jetzt nicht",
+    "wizardMore": "Weitere Vorlieben",
+    "wizardLess": "Weniger Vorlieben",
     "title": "Meine Kochvorlieben",
     "hint": "Freiwillig: Lege Kochvorlieben für spätere Rezeptvorschläge fest. Du kannst sie jederzeit ändern oder entfernen.",
     "edit": "Kochvorlieben bearbeiten",

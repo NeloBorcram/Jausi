@@ -533,6 +533,12 @@
     "logoutHint": "Use Sign out above to end this session. Signing out everywhere is not yet available here."
   },
   "profile": {
+    "wizardTitle": "Your cooking preferences",
+    "wizardHint": "Optional: choose preferences for future recipe suggestions. Change or remove them any time in your account.",
+    "wizardStart": "Set my preferences",
+    "wizardSkip": "Not now",
+    "wizardMore": "More preferences",
+    "wizardLess": "Fewer preferences",
     "title": "My cooking preferences",
     "hint": "Optional: choose preferences for future recipe suggestions. Change or remove them any time.",
     "edit": "Edit cooking preferences",

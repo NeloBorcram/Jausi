@@ -1,7 +1,11 @@
 <script setup lang="ts">
-import { computed, onUnmounted, ref, watch } from "vue";
+import { computed, nextTick, onUnmounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
-import { sessionRevision, useSession } from "../../account/useSession";
+import {
+  sessionRevision,
+  useSession,
+  validAccountId,
+} from "../../account/useSession";
 import { request, type ResponseData } from "../../api/client";
 import { writesBlocked } from "../../offline/offlineStatus";
 import type { components } from "../../api/schema";
@@ -10,12 +14,15 @@ type Preferences = ResponseData<"/account/preferences", "get">;
 type Input = components["schemas"]["AccountPreferenceInput"];
 type Diet = Input["diet"];
 
+const props = defineProps<{ wizard?: boolean }>();
+const emit = defineEmits<{ dismiss: []; completed: [] }>();
 const { t } = useI18n();
 const session = useSession();
 const allowed = computed(
   () =>
     session.state.value === "signedIn" &&
     !!session.email.value &&
+    (!props.wizard || validAccountId(session.accountId.value)) &&
     !writesBlocked.value,
 );
 const stored = ref<Preferences | null>(null);
@@ -23,6 +30,7 @@ const extended = computed(
   () => stored.value !== null && "cookingSkill" in stored.value,
 );
 const open = ref(false);
+const showMore = ref(false);
 const busy = ref(false);
 const message = ref<"saved" | "failed" | "">("");
 const diet = ref<Diet>(null);
@@ -57,14 +65,23 @@ function invalidate(): void {
   generation++;
   stored.value = null;
   open.value = false;
+  showMore.value = false;
   busy.value = false;
   message.value = "";
   resetFields();
 }
 
-async function currentSession(address: string | null): Promise<boolean> {
+async function currentSession(
+  address: string | null,
+  actor: string | null,
+): Promise<boolean> {
   const result = await request("get", "/session");
-  return result.ok && result.data.email === address;
+  return (
+    result.ok &&
+    result.data.email === address &&
+    (!props.wizard ||
+      (validAccountId(actor) && result.data.accountId === actor))
+  );
 }
 
 function validNumber(value: unknown, maximum: number): boolean {
@@ -146,18 +163,29 @@ async function load(): Promise<void> {
   if (!allowed.value) return;
   const run = generation;
   const address = session.email.value;
+  const actor = session.accountId.value;
   const result = await request("get", "/account/preferences");
   if (run !== generation || !allowed.value || !result.ok) return;
   if (!valid(result.data) || !result.data.enabled) return;
   // Do not display data from a different session established in another tab.
-  if (!(await currentSession(address)) || run !== generation || !allowed.value)
+  if (
+    !(await currentSession(address, actor)) ||
+    run !== generation ||
+    !allowed.value
+  )
     return;
   stored.value = result.data;
   resetFields();
 }
 
 watch(
-  [session.state, session.email, sessionRevision, writesBlocked],
+  [
+    session.state,
+    session.email,
+    session.accountId,
+    sessionRevision,
+    writesBlocked,
+  ],
   () => void load(),
   {
     flush: "sync",
@@ -166,11 +194,16 @@ watch(
 );
 onUnmounted(invalidate);
 
-function edit(): void {
+async function edit(): Promise<void> {
   if (!allowed.value || !stored.value?.enabled) return;
   resetFields();
+  showMore.value = false;
   message.value = "";
   open.value = true;
+  if (props.wizard) {
+    await nextTick();
+    document.getElementById("profile-diet")?.focus();
+  }
 }
 
 function cancel(): void {
@@ -178,6 +211,7 @@ function cancel(): void {
   resetFields();
   message.value = "";
   open.value = false;
+  if (props.wizard) emit("dismiss");
 }
 
 function optionalNumber(text: string): number | null {
@@ -194,29 +228,47 @@ async function save(clear = false): Promise<void> {
         preferredServings: optionalNumber(servings.value),
       };
   if (extended.value) {
-    body.householdSize = clear ? null : optionalNumber(householdSize.value);
-    body.cookingSkill = clear ? null : cookingSkill.value;
-    body.preferredEffort = clear ? null : preferredEffort.value;
-    body.preferredCuisine = clear ? null : preferredCuisine.value;
-    body.preferredBudget = clear ? null : preferredBudget.value;
-    body.dislikedIngredients = clear ? null : dislikedIngredients.value;
-    body.availableEquipment = clear ? null : availableEquipment.value;
-    body.preferredCategories = clear ? null : preferredCategories.value;
+    const optional: Partial<Input> = {
+      householdSize: clear ? null : optionalNumber(householdSize.value),
+      cookingSkill: clear ? null : cookingSkill.value,
+      preferredEffort: clear ? null : preferredEffort.value,
+      preferredCuisine: clear ? null : preferredCuisine.value,
+      preferredBudget: clear ? null : preferredBudget.value,
+      dislikedIngredients: clear ? null : dislikedIngredients.value,
+      availableEquipment: clear ? null : availableEquipment.value,
+      preferredCategories: clear ? null : preferredCategories.value,
+    };
+    if (!props.wizard) {
+      Object.assign(body, optional);
+    } else {
+      // Only include changed optional fields. Collapsing the details does not discard
+      // edits, while unseen fields retain the server's current values.
+      for (const [field, value] of Object.entries(optional)) {
+        const previous = stored.value[field as keyof Preferences];
+        const changed = Array.isArray(value)
+          ? JSON.stringify([...value].sort()) !==
+            JSON.stringify(Array.isArray(previous) ? [...previous].sort() : [])
+          : value !== (previous ?? null);
+        if (changed) Object.assign(body, { [field]: value });
+      }
+    }
   }
   if (
     !validNumber(body.preferredCookingMinutes, 240) ||
     !validNumber(body.preferredServings, 12) ||
-    (extended.value && !validNumber(body.householdSize, 20))
+    (body.householdSize !== undefined && !validNumber(body.householdSize, 20))
   ) {
+    if (props.wizard && body.householdSize !== undefined) showMore.value = true;
     message.value = "failed";
     return;
   }
   const run = generation;
   const address = session.email.value;
+  const actor = session.accountId.value;
   busy.value = true;
   message.value = "";
   try {
-    if (!(await currentSession(address))) {
+    if (!(await currentSession(address, actor))) {
       if (run === generation) invalidate();
       return;
     }
@@ -227,7 +279,7 @@ async function save(clear = false): Promise<void> {
       message.value = "failed";
       return;
     }
-    if (!(await currentSession(address))) {
+    if (!(await currentSession(address, actor))) {
       if (run === generation) invalidate();
       return;
     }
@@ -236,6 +288,7 @@ async function save(clear = false): Promise<void> {
     resetFields();
     message.value = "saved";
     open.value = false;
+    if (props.wizard) emit("completed");
   } finally {
     if (run === generation) busy.value = false;
   }
@@ -248,13 +301,25 @@ async function save(clear = false): Promise<void> {
     class="profile-panel"
     aria-labelledby="profile-title"
   >
-    <h2 id="profile-title">{{ t("profile.title") }}</h2>
+    <h2 id="profile-title">
+      {{ wizard ? t("profile.wizardTitle") : t("profile.title") }}
+    </h2>
     <div class="profile-card">
-      <p>{{ t("profile.hint") }}</p>
+      <p>{{ wizard ? t("profile.wizardHint") : t("profile.hint") }}</p>
       <p v-if="message === 'saved'" role="status">{{ t("profile.saved") }}</p>
-      <button v-if="!open" type="button" @click="edit">
-        {{ t("profile.edit") }}
-      </button>
+      <template v-if="!open">
+        <div v-if="wizard" class="profile-actions">
+          <button type="button" @click="edit">
+            {{ t("profile.wizardStart") }}
+          </button>
+          <button type="button" class="btn-secondary" @click="cancel">
+            {{ t("profile.wizardSkip") }}
+          </button>
+        </div>
+        <button v-else type="button" @click="edit">
+          {{ t("profile.edit") }}
+        </button>
+      </template>
       <form v-else @submit.prevent="save()">
         <fieldset :disabled="busy || !allowed">
           <legend>{{ t("profile.optional") }}</legend>
@@ -285,7 +350,19 @@ async function save(clear = false): Promise<void> {
             step="1"
             inputmode="numeric"
           />
-          <template v-if="extended">
+          <button
+            v-if="wizard && extended"
+            type="button"
+            class="btn-secondary"
+            :aria-expanded="showMore"
+            @click="showMore = !showMore"
+          >
+            {{ showMore ? t("profile.wizardLess") : t("profile.wizardMore") }}
+          </button>
+          <div
+            v-if="extended && (!wizard || showMore)"
+            class="profile-extended"
+          >
             <label for="profile-household">{{
               t("profile.householdSize")
             }}</label>
@@ -548,17 +625,17 @@ async function save(clear = false): Promise<void> {
                 }}</label>
               </div>
             </fieldset>
-          </template>
+          </div>
           <p>{{ t("profile.allergyNotice") }}</p>
           <p v-if="message === 'failed'" role="alert">
             {{ t("profile.failed") }}
           </p>
           <button type="submit">{{ t("profile.save") }}</button>
-          <button type="button" @click="save(true)">
+          <button v-if="!wizard" type="button" @click="save(true)">
             {{ t("profile.clear") }}
           </button>
           <button type="button" @click="cancel">
-            {{ t("profile.cancel") }}
+            {{ wizard ? t("profile.wizardSkip") : t("profile.cancel") }}
           </button>
         </fieldset>
       </form>
@@ -567,6 +644,19 @@ async function save(clear = false): Promise<void> {
 </template>
 
 <style scoped>
+.profile-extended {
+  display: contents;
+}
+.profile-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.profile-actions button {
+  flex: 1 1 130px;
+  width: auto;
+}
+
 .profile-panel {
   margin: 22px 0 var(--space-4);
   min-width: 0;

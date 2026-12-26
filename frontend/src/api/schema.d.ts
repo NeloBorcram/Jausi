@@ -610,6 +610,8 @@ export interface paths {
           content: {
             "application/json": {
               developerPreview: boolean;
+              /** @description Optional preference setup invitation for this current session. Missing means false; does not authorize preference writes. */
+              preferenceWizard?: boolean;
             };
           };
         };

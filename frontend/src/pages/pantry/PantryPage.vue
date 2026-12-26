@@ -17,6 +17,7 @@ import HeroCard from "../../components/HeroCard.vue";
 import StateCard from "../../components/StateCard.vue";
 import StarterCatalog from "../recipes/StarterCatalog.vue";
 import QuickPantryPicker from "./QuickPantryPicker.vue";
+import PreferenceWizardInvitation from "./PreferenceWizardInvitation.vue";
 import carrotImage from "../../assets/moehrchen-tasche.webp";
 import breziImage from "../../assets/figures/brezi.webp";
 import cheeseImage from "../../assets/figures/kaesi.webp";
@@ -78,6 +79,10 @@ const canSaveQuick = () =>
 watch(sessionRevision, () => {
   quickOpen.value = false;
 });
+async function focusPantryInput(): Promise<void> {
+  await nextTick();
+  addField.value?.$el.querySelector("input")?.focus();
+}
 function plusAction() {
   if (addField.value?.hasText || !canQuickWrite()) {
     addField.value?.submitOrFocus();
@@ -228,6 +233,7 @@ async function undoAndFocus({ kind, item }: UndoOffer): Promise<void> {
       />
     </template>
   </ActionBar>
+  <PreferenceWizardInvitation @close="focusPantryInput" />
   <QuickPantryPicker
     v-if="quickOpen"
     :pantry="items"

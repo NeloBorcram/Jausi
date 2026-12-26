@@ -399,6 +399,9 @@ paths:
                 additionalProperties: false
                 properties:
                   developerPreview: { type: boolean }
+                  preferenceWizard:
+                    type: boolean
+                    description: Optional preference setup invitation for this current session. Missing means false; does not authorize preference writes.
         '401': { $ref: '#/components/responses/Unauthenticated' }
   /auth/backchannel-logout:
     post:
