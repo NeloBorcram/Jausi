@@ -1,5 +1,6 @@
 import de from "../i18n/starter-catalog/de.json";
 import en from "../i18n/starter-catalog/en.json";
+import { missingIngredientIds } from "../matching/matching";
 
 type Diet = "vegetarian" | "vegan";
 type StarterVariant = { id: string; name: string; diet: Diet };
@@ -89,6 +90,12 @@ export function starterCatalogMessages(locale: string) {
     dietHint,
     variantLabel,
     showMore,
+    pantryMatch,
+    pantrySort,
+    pantryUnknown,
+    pantryHint,
+    pantryAll,
+    pantryMissing,
     guide,
   } = dictionary(locale);
   return {
@@ -115,6 +122,12 @@ export function starterCatalogMessages(locale: string) {
     dietHint,
     variantLabel,
     showMore,
+    pantryMatch,
+    pantrySort,
+    pantryUnknown,
+    pantryHint,
+    pantryAll,
+    pantryMissing,
     guide,
   };
 }
@@ -146,10 +159,12 @@ export function starterRecipe(
 const QUICK_MINUTES = 20;
 const FEW_INGREDIENTS = 6;
 
+type DiscoveryOptions = { query?: unknown; filter?: unknown; sort?: unknown };
+
 /** Pure discovery: unexpected controls are treated as the default. No user preferences are read. */
 export function selectStarterRecipes(
   locale: string,
-  options: { query?: unknown; filter?: unknown; sort?: unknown } = {},
+  options: DiscoveryOptions = {},
 ): StarterRecipe[] {
   const query =
     typeof options.query === "string"
@@ -186,4 +201,40 @@ export function selectStarterRecipes(
     default:
       return result;
   }
+}
+
+/**
+ * Match only the already supplied pantry's canonical IDs. Unknown data never means an empty
+ * pantry; no amount, ingredient substitution, recipe import, storage or preference is inferred.
+ */
+export function selectMatchedStarterRecipes(
+  locale: string,
+  options: DiscoveryOptions,
+  pantry: ReadonlySet<number> | null,
+) {
+  const result = selectStarterRecipes(locale, options).map((recipe) => {
+    const missing =
+      pantry === null
+        ? null
+        : new Set(
+            missingIngredientIds(
+              recipe.ingredients.map((line) => line.ingredientId),
+              pantry,
+            ),
+          );
+    const missingIngredients = recipe.ingredients
+      .filter((line) => missing?.delete(line.ingredientId))
+      .map(({ ingredientId, name }) => ({ ingredientId, name }));
+    return {
+      ...recipe,
+      missingCount: missing === null ? null : missingIngredients.length,
+      missingIngredients,
+    };
+  });
+  // Ties preserve curated order, and unknown pantry data leaves that order intact.
+  return options.sort === "pantry" && pantry !== null
+    ? result.sort(
+        (a, b) => a.missingIngredients.length - b.missingIngredients.length,
+      )
+    : result;
 }

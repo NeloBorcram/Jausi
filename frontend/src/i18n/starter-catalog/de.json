@@ -1929,5 +1929,11 @@
     "apply": "Vorschläge anzeigen"
   },
   "variantLabel": "Alternative zum Ausprobieren",
-  "showMore": "Mehr Rezepte anzeigen"
+  "showMore": "Mehr Rezepte anzeigen",
+  "pantryMatch": "Mit meinem Vorrat abgleichen",
+  "pantrySort": "Wenigste fehlende Zutaten",
+  "pantryUnknown": "Vorrat derzeit nicht verfügbar – kein Abgleich möglich.",
+  "pantryHint": "Vergleich nur mit vorhandenen Zutaten. Mengen werden nicht geprüft, Zutaten nicht automatisch ersetzt.",
+  "pantryAll": "Alle angegebenen Zutaten im Vorrat (Mengen nicht geprüft)",
+  "pantryMissing": "Fehlende Zutaten"
 }

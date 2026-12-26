@@ -36,6 +36,7 @@ const {
   noFullMatch,
   failure,
   offlineSince,
+  pantryIds,
   load,
 } = useArchiveMatching();
 useKeptFilter(fullyMatchingOnly);
@@ -297,6 +298,7 @@ function ingredientCountText(item: Item): string {
   </template>
   <StarterCatalog
     v-if="!writesBlocked && !loading && (archiveEmpty || hasRecipes)"
+    :pantry-ids="pantryIds"
   />
 </template>
 

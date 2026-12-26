@@ -1929,5 +1929,11 @@
     "apply": "Show suggestions"
   },
   "variantLabel": "Variation to try",
-  "showMore": "Show more recipes"
+  "showMore": "Show more recipes",
+  "pantryMatch": "Match against my pantry",
+  "pantrySort": "Fewest missing ingredients",
+  "pantryUnknown": "Pantry currently unavailable – matching is not possible.",
+  "pantryHint": "Compares ingredient presence only. Quantities are not checked and ingredients are not automatically substituted.",
+  "pantryAll": "All listed ingredients in pantry (quantities not checked)",
+  "pantryMissing": "Missing ingredients"
 }
