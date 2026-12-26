@@ -4,10 +4,12 @@ import unittest
 from unittest.mock import patch, Mock
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "infra" / "identity"))
 if sys.platform == "win32":
-    sys.modules.setdefault("fcntl", Mock())
-import owner_console as ops
+    with patch.dict(sys.modules, {"fcntl": Mock()}):
+        import owner_console as ops
+else:
+    import owner_console as ops
 
 APP = "10000000-0000-0000-0000-000000000001"
 USER = "20000000-0000-0000-0000-000000000002"

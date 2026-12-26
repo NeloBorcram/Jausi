@@ -160,10 +160,15 @@ function eventTime(value: string): string {
       </ul>
       <ul v-if="ownerCapabilities.length" class="admin-access-list">
         <li v-for="item in ownerCapabilities" :key="item.key">
-          {{ t(`pages.admin.access.${item.key}`) }}
-          ·
           {{
-            t(item.enabled ? "pages.admin.access.on" : "pages.admin.access.off")
+            t("pages.admin.access.capability", {
+              label: t(`pages.admin.access.${item.key}`),
+              status: t(
+                item.enabled
+                  ? "pages.admin.access.on"
+                  : "pages.admin.access.off",
+              ),
+            })
           }}
         </li>
       </ul>

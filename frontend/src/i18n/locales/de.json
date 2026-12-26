@@ -84,6 +84,7 @@
       "title": "Verwaltung",
       "noActions": "Für dieses Konto sind noch keine Verwaltungsaktionen verfügbar.",
       "access": {
+        "capability": "{label} · {status}",
         "adminOperations": "Betrieb",
         "adminActions": "Kontoaktionen",
         "adminRoles": "Rollenverwaltung",

@@ -84,6 +84,7 @@
       "title": "Administration",
       "noActions": "No administrative actions are available for this account yet.",
       "access": {
+        "capability": "{label} · {status}",
         "adminOperations": "Operations",
         "adminActions": "Account actions",
         "adminRoles": "Role management",
