@@ -36,5 +36,6 @@ Ein ADR hält eine folgenreiche Entscheidung, ihre Alternativen und ihre Begrün
 | [0027](0027-laufzeitfreigaben.md) | Laufzeitfreigaben für Nutzererlebnis | Vorgeschlagen |
 | [0028](0028-gezielte-freigaben.md) | Gezielte Freigaben für Beta-Tester und ausgewählte Konten | Vorgeschlagen |
 | [0029](0029-app-versionierung.md) | Semantische App-Version und eindeutige Build-Identität | Vorgeschlagen |
+| [0030](0030-ci-pruefprofile.md) | Schnelle Prüfprofile und nachvollziehbare Releases | Vorgeschlagen |
 
 Die Entscheidungen dazu stehen in [teamfragen.md](../team/teamfragen.md#entschieden) (T1 bis T9).

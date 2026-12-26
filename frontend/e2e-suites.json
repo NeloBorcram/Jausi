@@ -1,0 +1,19 @@
+{
+  "smoke": [
+    "account.spec.ts",
+    "account-switch-save.spec.ts",
+    "pantry.spec.ts",
+    "recipes.spec.ts",
+    "quick-pantry.spec.ts",
+    "offline.spec.ts",
+    "accessibility.spec.ts",
+    "starter-catalog.spec.ts",
+    "matching.spec.ts"
+  ],
+  "fixtures": [
+    "admin-status-focus.spec.ts",
+    "admin-account-experience.spec.ts",
+    "preference-wizard.spec.ts",
+    "catalogue-contract-smoke.spec.ts"
+  ]
+}
