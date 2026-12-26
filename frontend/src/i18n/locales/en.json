@@ -97,7 +97,8 @@
         "readOnly": "Read-only administration areas",
         "users": "User directory (read-only)",
         "audit": "Audit log (read-only)",
-        "hint": "Every request checks your permission again."
+        "hint": "Every request checks your permission again.",
+        "disabledHint": "Some administrative actions are unavailable in this environment. See Overview for your current permissions. A deployment administrator must enable the missing capability."
       },
       "users": {
         "summaryTitle": "Status of displayed accounts",
@@ -133,7 +134,10 @@
           "ADMIN": "Administrator",
           "MODERATOR": "Moderator",
           "DEV": "Developer"
-        }
+        },
+        "refreshing": "Change verified. Refreshing account details…",
+        "refreshed": "Change verified. The account information has been refreshed.",
+        "refreshFailed": "Change verified, but the account directory could not be refreshed. Search again before attempting another change."
       },
       "audit": {
         "actorFilter": "Filter by acting account ID",
@@ -168,6 +172,11 @@
           "FAILURE": "Failed",
           "DENIED": "Denied"
         }
+      },
+      "overview": "Overview",
+      "operations": {
+        "hint": "Inspect pending Jausi account and identity operations. Server deployments, infrastructure backups and release history are managed separately in GitHub Actions.",
+        "unavailable": "The server has not enabled private administrative operations in this environment."
       }
     },
     "login": {

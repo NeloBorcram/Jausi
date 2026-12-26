@@ -10,5 +10,7 @@
   "complete": "Role change verified. Refresh the directory before another change.",
   "pending": "Result unknown. Inspect pending operations before any further action.",
   "busy": "Another operation is pending.",
-  "failed": "No change was applied."
+  "failed": "No change was applied.",
+  "assigned": "Assigned",
+  "notAssigned": "Not assigned"
 }

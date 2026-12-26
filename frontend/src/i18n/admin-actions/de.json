@@ -11,5 +11,5 @@
   "pending": "Der Ausgang ist unklar. Nicht erneut ausführen. Der offene Verwaltungsauftrag muss privat geprüft werden.",
   "busy": "Ein anderer Verwaltungsauftrag ist offen. Keine Änderung gestartet; den offenen Auftrag zuerst prüfen.",
   "failed": "Es wurde keine Änderung bestätigt. Kontostatus neu laden, bevor du es erneut versuchst.",
-  "hint": "Nur für freigegebenes Staging. Eigene Rechte und private Inhalte werden hier nicht bearbeitet."
+  "hint": "Nur bei aktivierter Kontoverwaltung verfügbar. Eigene Berechtigungen und private Inhalte sind hier nicht änderbar."
 }

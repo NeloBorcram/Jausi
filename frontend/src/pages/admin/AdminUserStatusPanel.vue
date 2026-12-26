@@ -10,6 +10,7 @@ import de from "../../i18n/admin-actions/de.json";
 import en from "../../i18n/admin-actions/en.json";
 
 const props = defineProps<{ target: unknown }>();
+const emit = defineEmits<{ changed: [] }>();
 const target = computed(() => props.target);
 const { t: actionText } = useI18n({ useScope: "local", messages: { de, en } });
 const id = useId();
@@ -50,6 +51,10 @@ async function cancelConfirmation(): Promise<void> {
   if (status.value === "idle") actionButton.value?.focus();
 }
 
+async function applyChange(): Promise<void> {
+  await confirm();
+  if (status.value === "complete") emit("changed");
+}
 onUnmounted(invalidate);
 </script>
 
@@ -79,7 +84,7 @@ onUnmounted(invalidate);
       <p :id="id + '-confirmation'">
         {{ actionText(isEnabled ? "confirmSuspend" : "confirmResume") }}
       </p>
-      <button type="button" class="btn-danger" @click="confirm">
+      <button type="button" class="btn-danger" @click="applyChange">
         {{ actionText("confirm") }}
       </button>
       <button
@@ -100,6 +105,8 @@ onUnmounted(invalidate);
   display: grid;
   gap: var(--space-2);
   margin-top: var(--space-3);
+  padding-block: var(--space-3);
+  border-top: 1px solid var(--border);
 }
 .admin-actions p,
 .admin-actions h4 {

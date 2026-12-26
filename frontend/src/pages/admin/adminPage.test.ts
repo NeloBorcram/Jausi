@@ -134,6 +134,29 @@ async function directoryWith(data: ResponseData<"/admin/users", "get"> | null) {
 }
 
 describe("administration page", () => {
+  it("uses the user directory as the owner's only initial visible workspace", async () => {
+    await permissions(OWNER);
+    const html = await render();
+    expect(html).toMatch(/href="#users-title"[^>]*aria-current="page"/);
+    expect(html).not.toMatch(/href="#audit-title"[^>]*aria-current="page"/);
+    const users = html.match(
+      /<section[^>]*aria-labelledby="users-title"[^>]*>/,
+    )?.[0];
+    const audit = html.match(
+      /<section[^>]*aria-labelledby="audit-title"[^>]*>/,
+    )?.[0];
+    expect(users).toBeDefined();
+    expect(users).not.toContain("display:none");
+    expect(audit).toContain("display:none");
+  });
+
+  it("defaults a moderator without user-directory access to the audit workspace", async () => {
+    await permissions(MODERATOR);
+    const html = await render();
+    expect(html).toMatch(/href="#audit-title"[^>]*aria-current="page"/);
+    expect(html).not.toContain('href="#users-title"');
+  });
+
   it("does not render a directory or audit without a console grant", async () => {
     await permissions({
       adminConsole: false,

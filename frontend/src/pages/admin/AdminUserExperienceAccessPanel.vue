@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, useId } from "vue";
+import { computed, onMounted, useId, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { createAdminUserExperienceAccess } from "../../account/adminUserExperienceAccess";
 import { useAdminAccess } from "../../account/useAdminAccess";
@@ -68,6 +68,18 @@ const labels: Record<ExperienceFlagKey, string> = {
 const busy = computed(
   () => status.value === "loading" || status.value === "saving",
 );
+// Mount only for the selected account. Read its verified feature membership
+// immediately instead of requiring a second click.
+onMounted(() => {
+  if (allowed.value) void refresh();
+});
+watch(
+  [allowed, target, access.permissions, sessionRevision, writesBlocked],
+  () => {
+    if (allowed.value) void refresh();
+  },
+  { flush: "post", deep: true },
+);
 async function toggleBeta() {
   if (betaMember.value !== null && (await setBeta(!betaMember.value)))
     emit("changed");
@@ -79,16 +91,18 @@ async function toggleSelected(key: ExperienceFlagKey, member: boolean) {
 
 <template>
   <section v-if="allowed" class="user-experience-access" :aria-labelledby="id">
-    <h4 :id="id">{{ accessText("accountAccessTitle") }}</h4>
+    <header class="access-header">
+      <h4 :id="id">{{ accessText("accountAccessTitle") }}</h4>
+      <button
+        type="button"
+        class="btn-secondary"
+        :disabled="busy"
+        @click="refresh"
+      >
+        {{ accessText("refresh") }}
+      </button>
+    </header>
     <p>{{ accessText("betaHint") }}</p>
-    <button
-      type="button"
-      class="btn-secondary"
-      :disabled="busy"
-      @click="refresh"
-    >
-      {{ accessText(status === "idle" ? "loadAccountAccess" : "refresh") }}
-    </button>
     <p v-if="busy || status === 'error'" role="status">
       {{ accessText(status) }}
     </p>
@@ -143,6 +157,18 @@ async function toggleSelected(key: ExperienceFlagKey, member: boolean) {
   display: grid;
   gap: var(--space-2);
   margin-top: var(--space-3);
+  padding-block: var(--space-3);
+  border-top: 1px solid var(--border);
+}
+.user-experience-access :is(h4, h5, p) {
+  margin: 0;
+}
+.access-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
 }
 .user-experience-access button {
   min-height: 44px;

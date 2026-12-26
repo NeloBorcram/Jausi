@@ -94,6 +94,8 @@ for (const width of [320, 360]) {
     await expect(
       page.getByRole("heading", { name: "Verwaltung", exact: true }),
     ).toBeVisible();
+    const nav = page.getByRole("navigation", { name: "Verwaltungsbereiche" });
+    await nav.locator('a[href="#admin-access-title"]').click();
     const access = page.getByRole("region", {
       name: "Dein Verwaltungszugriff",
       exact: true,
@@ -106,7 +108,6 @@ for (const width of [320, 360]) {
     await expect(access.getByRole("button")).toHaveCount(0);
     expect(userRequests).toBe(0);
     expect(auditRequests).toBe(0);
-    const nav = page.getByRole("navigation", { name: "Verwaltungsbereiche" });
     const users = page.getByRole("region", { name: "Benutzer", exact: true });
     const audit = page.getByRole("region", { name: "Audit-Protokoll" });
     await expect(nav).toBeVisible();
@@ -128,6 +129,12 @@ for (const width of [320, 360]) {
     await expect(users.getByText("2 passende Konten")).toBeVisible();
     await expect(users.getByText("Deaktiviert", { exact: true })).toBeVisible();
     expect(userRequests).toBe(1);
+    for (const control of [field, submit]) {
+      const box = await control.boundingBox();
+      expect(box?.height).toBeGreaterThanOrEqual(44);
+      expect(box?.x).toBeGreaterThanOrEqual(0);
+      expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(width + 1);
+    }
 
     const auditLink = nav.getByRole("link", { name: "Audit-Protokoll" });
     await auditLink.focus();
@@ -205,8 +212,6 @@ for (const width of [320, 360]) {
     for (const control of [
       link,
       auditLink,
-      field,
-      submit,
       audit.getByLabel("Aktion", { exact: true }),
       audit.getByLabel("Ergebnis", { exact: true }),
       actor,
