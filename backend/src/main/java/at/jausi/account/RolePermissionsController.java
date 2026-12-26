@@ -1,6 +1,7 @@
 package at.jausi.account;
 
 import at.jausi.feature.ExperienceFlagBoundary;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import java.util.List;
 import java.util.Set;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -80,7 +81,11 @@ class RolePermissionsController {
                         && (effectiveRoles.contains(AppRole.OWNER)
                                 || effectiveRoles.contains(AppRole.ADMIN))
                         && experienceFlags != null
-                        && experienceFlags.anyEnabled());
+                        && experienceFlags.anyEnabled(),
+                adminUsers
+                        && effectiveRoles.contains(AppRole.USER)
+                        && experienceFlags != null
+                        && experienceFlags.adminTargetingEnabled());
     }
 
     record Permissions(
@@ -90,5 +95,6 @@ class RolePermissionsController {
             boolean adminActions,
             boolean adminRoles,
             boolean adminOperations,
-            boolean adminExperienceFlags) {}
+            boolean adminExperienceFlags,
+            @JsonInclude(JsonInclude.Include.NON_DEFAULT) boolean adminExperienceTargets) {}
 }

@@ -18,5 +18,21 @@
   "saving": "Saving …",
   "error": "Change not confirmed. Please refresh.",
   "configured": "Current: {audience}",
-  "newSince": "New accounts from {date}"
+  "newSince": "New accounts from {date}",
+  "BETA": "Beta testers",
+  "SELECTED": "Selected users",
+  "betaTitle": "Beta testers",
+  "betaHint": "Membership in this group allows only features whose audience is Beta testers. It grants no administrative permissions.",
+  "saveBeta": "Apply beta membership",
+  "selectedCount": "Selected accounts: {count} of {max}",
+  "targetId": "Account #{id}",
+  "remove": "Remove",
+  "removeTarget": "Remove {target}",
+  "searchLabel": "Find an account by email",
+  "search": "Search",
+  "searchError": "User search unavailable. Please try again.",
+  "noMatches": "No accessible accounts found.",
+  "searchLimited": "Results may be limited. Narrow your search.",
+  "targetingUnavailable": "Targeted management is not available. You can still choose an approved non-targeted audience.",
+  "selectedHint": "Only the accounts in this list can see the feature. An empty list shows it to nobody."
 }

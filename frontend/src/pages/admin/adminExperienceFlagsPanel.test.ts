@@ -68,6 +68,11 @@ type Bindings = {
   choices: Ref<Partial<Record<string, ExperienceFlag["audience"]>>>;
   save: (key: string) => Promise<void>;
   refresh: () => Promise<void>;
+  targetDrafts: Ref<Partial<Record<string, number[]>>>;
+  betaDraft: Ref<number[]>;
+  saveBeta: () => Promise<void>;
+  rows: Ref<ExperienceFlag[]>;
+  status: Ref<string>;
 };
 const panel = AdminExperienceFlagsPanel as unknown as {
   setup: (props: unknown, context: SetupContext) => Bindings;
@@ -331,4 +336,148 @@ it("keeps other rows and drafts after an explicit revision-bound save", async ()
   expect(bindings.choices.value["preference-wizard"]).toBe("NEW");
   expect(text()).toContain("Vegetarian and vegan variants");
   expect(text()).toContain("Current: All users");
+});
+
+describe("targeted experience controls", () => {
+  const TARGET_GRANT = {
+    ...GRANT,
+    adminUsers: true,
+    adminExperienceTargets: true,
+  };
+  const STARTER = { ...NONE, key: "starter-catalog" };
+  const SELECTED = {
+    ...STARTER,
+    audience: "SELECTED",
+    enabledAt: "2026-12-26T12:00:00Z",
+    targetIds: [12, 18],
+  };
+
+  function mockTargetLoad(flags: unknown[], targetIds: number[] = [12]) {
+    api.mockImplementation(async (method, path) => {
+      const endpoint = String(path);
+      if (method === "get" && endpoint === "/admin/experience-flags")
+        return ok(flags);
+      if (method === "get" && endpoint === "/admin/experience-beta")
+        return ok({ revision: 6, targetIds });
+      return conflict;
+    });
+  }
+
+  it("does not expose targeting or request beta membership when directory permission is missing", async () => {
+    access.permissions.value = { ...TARGET_GRANT, adminUsers: false };
+    api.mockResolvedValueOnce(ok([NONE]));
+    mount();
+    await settle();
+    expect(api).toHaveBeenCalledExactlyOnceWith(
+      "get",
+      "/admin/experience-flags",
+    );
+    expect(text()).not.toContain('value="SELECTED"');
+    expect(text()).not.toContain('value="BETA"');
+  });
+
+  it("loads both cohorts and edits existing SELECTED membership without switching the audience", async () => {
+    access.permissions.value = TARGET_GRANT;
+    mockTargetLoad([SELECTED, NONE]);
+    mount();
+    await settle();
+    expect(api).toHaveBeenCalledWith("get", "/admin/experience-flags");
+    expect(api).toHaveBeenCalledWith("get", "/admin/experience-beta");
+    expect(bindings.targetDrafts.value["starter-catalog"]).toEqual([12, 18]);
+    expect(bindings.betaDraft.value).toEqual([12]);
+
+    bindings.targetDrafts.value["starter-catalog"] = [19];
+    bindings.choices.value["preference-wizard"] = "NEW";
+    api.mockResolvedValueOnce(
+      ok({ ...SELECTED, revision: SELECTED.revision + 1, targetIds: [19] }),
+    );
+    await bindings.save("starter-catalog");
+    await settle();
+    expect(api).toHaveBeenLastCalledWith(
+      "patch",
+      "/admin/experience-flags/{key}",
+      {
+        params: { key: "starter-catalog" },
+        body: { audience: "SELECTED", revision: 3, targetIds: [19] },
+      },
+    );
+    expect(bindings.choices.value["preference-wizard"]).toBe("NEW");
+    expect(bindings.betaDraft.value).toEqual([12]);
+    expect(bindings.targetDrafts.value["starter-catalog"]).toEqual([19]);
+  });
+
+  it("saves beta membership with its own revision and preserves all per-feature drafts", async () => {
+    access.permissions.value = TARGET_GRANT;
+    mockTargetLoad([SELECTED, NONE]);
+    mount();
+    await settle();
+
+    bindings.targetDrafts.value["starter-catalog"] = [21];
+    bindings.betaDraft.value = [18, 19];
+    api.mockResolvedValueOnce(ok({ revision: 7, targetIds: [18, 19] }));
+    await bindings.saveBeta();
+    await settle();
+    expect(api).toHaveBeenLastCalledWith("patch", "/admin/experience-beta", {
+      body: { revision: 6, targetIds: [18, 19] },
+    });
+    expect(bindings.targetDrafts.value["starter-catalog"]).toEqual([21]);
+    expect(bindings.betaDraft.value).toEqual([18, 19]);
+  });
+
+  it("explicitly saves an empty selected cohort, not a silently widened ALL audience", async () => {
+    access.permissions.value = TARGET_GRANT;
+    mockTargetLoad([SELECTED]);
+    mount();
+    await settle();
+
+    bindings.targetDrafts.value["starter-catalog"] = [];
+    api.mockResolvedValueOnce(ok({ ...SELECTED, revision: 4, targetIds: [] }));
+    await bindings.save("starter-catalog");
+    await settle();
+    expect(api).toHaveBeenLastCalledWith(
+      "patch",
+      "/admin/experience-flags/{key}",
+      {
+        params: { key: "starter-catalog" },
+        body: { audience: "SELECTED", revision: 3, targetIds: [] },
+      },
+    );
+  });
+
+  it("does not accept a mismatched selected-membership acknowledgement", async () => {
+    access.permissions.value = TARGET_GRANT;
+    mockTargetLoad([SELECTED]);
+    mount();
+    await settle();
+
+    bindings.targetDrafts.value["starter-catalog"] = [19];
+    api.mockResolvedValueOnce(
+      ok({ ...SELECTED, revision: 4, targetIds: [99] }),
+    );
+    await bindings.save("starter-catalog");
+    await settle();
+    expect(bindings.status.value).toBe("error");
+    expect(bindings.rows.value).toEqual([]);
+  });
+
+  it("invalidates both drafts and ignores a pending beta save after a session change", async () => {
+    access.permissions.value = TARGET_GRANT;
+    mockTargetLoad([SELECTED]);
+    mount();
+    await settle();
+
+    bindings.betaDraft.value = [19];
+    const pending = deferred<{ revision: number; targetIds: number[] }>();
+    api.mockReturnValueOnce(pending.promise as never);
+    const saving = bindings.saveBeta();
+    access.permissions.value = null;
+    access.allowed.value = false;
+    sessionRevision.value++;
+    pending.resolve({ ok: true, data: { revision: 7, targetIds: [19] } });
+    await saving;
+    await settle();
+    expect(bindings.targetDrafts.value).toEqual({});
+    expect(bindings.betaDraft.value).toEqual([]);
+    expect(bindings.rows.value).toEqual([]);
+  });
 });

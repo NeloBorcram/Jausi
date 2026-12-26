@@ -5,6 +5,7 @@ import at.jausi.account.CurrentAccount;
 import at.jausi.account.CurrentRoles;
 import at.jausi.web.ApiException;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -13,10 +14,13 @@ import org.springframework.core.env.Environment;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 class ExperienceFlagService {
+    static final int MAX_TARGETS = 100;
+    private static final long MAX_SAFE_INTEGER = 9_007_199_254_740_991L;
     private final CurrentAccount current;
     private final CurrentRoles roles;
     private final ExperienceFlagBoundary boundary;
@@ -36,28 +40,105 @@ class ExperienceFlagService {
         this.configuration = configuration;
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     List<ExperienceFlagStore.Setting> readAdmin() {
         long actor = requireAdmin();
+        boolean includeTargets = adminTargetingAllowed();
         List<ExperienceFlagStore.Setting> result = new ArrayList<>();
         for (String key : ExperienceFlagBoundary.KEYS) {
-            if (boundary.enabled(key)) result.add(store.read(key));
+            if (!boundary.enabled(key)) continue;
+            var setting = store.read(key);
+            if (includeTargets && setting.audience() == ExperienceAudience.SELECTED) {
+                setting = setting.withTargets(store.targetIds(key));
+            }
+            result.add(setting);
         }
         checkAdmin(actor);
+        if (includeTargets && !adminTargetingAllowed()) throw forbidden();
         return List.copyOf(result);
     }
 
     @Transactional
     ExperienceFlagStore.Setting change(String key, ExperienceAudience audience, long revision) {
+        return changeInternal(key, audience, revision, null);
+    }
+
+    @Transactional
+    ExperienceFlagStore.Setting change(
+            String key, ExperienceAudience audience, long revision, List<Long> targetIds) {
+        return changeInternal(key, audience, revision, targetIds);
+    }
+
+    private ExperienceFlagStore.Setting changeInternal(
+            String key, ExperienceAudience audience, long revision, List<Long> targetIds) {
         long actor = requireAdmin();
         if (!boundary.enabled(key)) throw forbidden();
-        if (audience == null || revision < 0 || revision >= 9_007_199_254_740_991L) {
+        if (audience == null) throw ApiException.validation("other", "INVALID");
+        validateRevision(revision);
+        boolean targeted =
+                audience == ExperienceAudience.BETA || audience == ExperienceAudience.SELECTED;
+        if (targeted && !adminTargetingAllowed()) throw forbidden();
+        if ((audience == ExperienceAudience.SELECTED) != (targetIds != null)) {
+            throw ApiException.validation("targetIds", "INVALID");
+        }
+        ExperienceFlagStore.Setting result =
+                audience == ExperienceAudience.SELECTED
+                        ? store.change(key, audience, revision, actor, validatedTargets(targetIds))
+                        : store.change(key, audience, revision, actor);
+        checkAdmin(actor);
+        if (!boundary.enabled(key) || (targeted && !adminTargetingAllowed())) throw forbidden();
+        return result;
+    }
+
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+    ExperienceFlagStore.BetaRoster readBeta() {
+        long actor = requireTargetAdmin();
+        var result = store.readBeta();
+        checkTargetAdmin(actor);
+        return result;
+    }
+
+    @Transactional
+    ExperienceFlagStore.BetaRoster changeBeta(long revision, List<Long> targetIds) {
+        long actor = requireTargetAdmin();
+        validateRevision(revision);
+        var result = store.changeBeta(revision, validatedTargets(targetIds), actor);
+        checkTargetAdmin(actor);
+        return result;
+    }
+
+    private static void validateRevision(long revision) {
+        if (revision < 0 || revision >= MAX_SAFE_INTEGER) {
             throw ApiException.validation("other", "INVALID");
         }
-        ExperienceFlagStore.Setting result = store.change(key, audience, revision, actor);
+    }
+
+    private static List<Long> validatedTargets(List<Long> targetIds) {
+        if (targetIds == null || targetIds.size() > MAX_TARGETS) {
+            throw ApiException.validation("targetIds", "INVALID");
+        }
+        Set<Long> unique = new HashSet<>();
+        for (Long target : targetIds) {
+            if (target == null || target <= 0 || target > MAX_SAFE_INTEGER || !unique.add(target)) {
+                throw ApiException.validation("targetIds", "INVALID");
+            }
+        }
+        return unique.stream().sorted().toList();
+    }
+
+    private boolean adminTargetingAllowed() {
+        return boundary.adminTargetingEnabled();
+    }
+
+    private long requireTargetAdmin() {
+        long actor = requireAdmin();
+        if (!adminTargetingAllowed()) throw forbidden();
+        return actor;
+    }
+
+    private void checkTargetAdmin(long actor) {
         checkAdmin(actor);
-        if (!boundary.enabled(key)) throw forbidden();
-        return result;
+        if (!adminTargetingAllowed()) throw forbidden();
     }
 
     /** Display hint only; no scope or domain permission is conferred by this result. */
@@ -109,11 +190,26 @@ class ExperienceFlagService {
         try {
             ExperienceFlagStore.Setting setting = store.read(key);
             if (setting == null || !key.equals(setting.key())) return false;
-            var created =
-                    setting.audience() == ExperienceAudience.NEW ? store.createdAt(actor) : null;
-            return setting.audience().includes(created, setting.enabledAt())
+            boolean allowed =
+                    switch (setting.audience()) {
+                        case BETA ->
+                                boundary.targetingEnabled()
+                                        && store.betaMember(key, actor, setting.revision());
+                        case SELECTED ->
+                                boundary.targetingEnabled()
+                                        && store.selected(key, actor, setting.revision());
+                        case NEW ->
+                                setting.audience()
+                                        .includes(store.createdAt(actor), setting.enabledAt());
+                        case NONE, ALL -> setting.audience().includes(null, setting.enabledAt());
+                    };
+            boolean targeted =
+                    setting.audience() == ExperienceAudience.BETA
+                            || setting.audience() == ExperienceAudience.SELECTED;
+            return allowed
                     && current.id() == actor
-                    && boundary.enabled(key);
+                    && boundary.enabled(key)
+                    && (!targeted || boundary.targetingEnabled());
         } catch (RuntimeException unavailable) {
             return false;
         }
