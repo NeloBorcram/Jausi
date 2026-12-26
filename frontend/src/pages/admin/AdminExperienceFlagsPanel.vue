@@ -10,10 +10,12 @@ import {
   canManageExperienceTargets,
   parseExperienceFlags,
   parseBetaRoster,
+  parseBetaUpdate,
   parseTargetIds,
   sameTargetIds,
   targetedAudiences,
   type BetaRoster,
+  type BetaNotificationOutcome,
   type ExperienceFlag,
   type ExperienceFlagKey,
   type ExperienceAudience,
@@ -48,6 +50,22 @@ const canTarget = computed(
 const rows = ref<ExperienceFlag[]>([]);
 const beta = ref<BetaRoster | null>(null);
 const betaDraft = ref<number[]>([]);
+const betaNotification = ref(true);
+const notificationOutcome = ref<BetaNotificationOutcome | null>(null);
+const betaAdditions = computed(() => {
+  const draft = parseTargetIds(betaDraft.value);
+  const roster = beta.value;
+  return draft && roster
+    ? draft.filter((accountId) => !roster.targetIds.includes(accountId)).length
+    : 0;
+});
+watch(
+  betaAdditions,
+  (added) => {
+    if (!added) betaNotification.value = true;
+  },
+  { flush: "sync" },
+);
 const targetDrafts = ref<Partial<Record<ExperienceFlagKey, number[]>>>({});
 const choices = ref<Partial<Record<ExperienceFlagKey, ExperienceAudience>>>({});
 const statusKey = ref<ExperienceFlagKey | "beta" | null>(null);
@@ -115,6 +133,8 @@ function discardData() {
   targetDrafts.value = {};
   beta.value = null;
   betaDraft.value = [];
+  betaNotification.value = true;
+  notificationOutcome.value = null;
   statusKey.value = null;
 }
 
@@ -226,13 +246,23 @@ async function saveBeta() {
   const run = ++generation;
   statusKey.value = "beta";
   status.value = "saving";
+  notificationOutcome.value = null;
+  const recipients = betaNotification.value ? betaAdditions.value : 0;
   try {
     const response = await request("patch", "/admin/experience-beta", {
-      body: { revision: prior.revision, targetIds: targets },
+      body: {
+        revision: prior.revision,
+        targetIds: targets,
+        ...(recipients ? { sendNotification: true } : {}),
+      },
     });
     if (run !== generation || !canTarget.value) return;
-    const confirmed = response.ok ? parseBetaRoster(response.data) : null;
+    const update = response.ok
+      ? parseBetaUpdate(response.data, recipients)
+      : null;
+    const confirmed = update?.roster;
     if (
+      !update ||
       !confirmed ||
       confirmed.revision !== prior.revision + 1 ||
       !sameTargetIds(confirmed.targetIds, targets)
@@ -242,6 +272,7 @@ async function saveBeta() {
     }
     beta.value = confirmed;
     betaDraft.value = [...confirmed.targetIds];
+    notificationOutcome.value = update.outcome;
     status.value = "saved";
     emit("changed");
   } catch {
@@ -366,6 +397,16 @@ function activationDate(value: string) {
         <p>{{ flagsText("betaHint") }}</p>
         <p>{{ flagsText("betaFromUsers") }}</p>
         <AdminExperienceTargetPicker v-model="betaDraft" :disabled="busy" />
+        <label v-if="betaAdditions" class="beta-notification">
+          <input
+            v-model="betaNotification"
+            type="checkbox"
+            :disabled="!canSaveBeta"
+          />
+          <span>{{
+            flagsText("notifyBetaBulk", { count: betaAdditions })
+          }}</span>
+        </label>
         <button
           type="button"
           class="btn-primary"
@@ -382,6 +423,34 @@ function activationDate(value: string) {
         >
           {{ flagsText(status) }}
         </p>
+        <div v-if="statusKey === 'beta' && notificationOutcome" role="status">
+          <p v-if="notificationOutcome === 'unconfirmed'">
+            {{ flagsText("betaNotificationUnconfirmed") }}
+          </p>
+          <template v-else>
+            <p v-if="notificationOutcome.sent">
+              {{
+                flagsText("betaNotificationAcceptedBulk", {
+                  count: notificationOutcome.sent,
+                })
+              }}
+            </p>
+            <p v-if="notificationOutcome.failed">
+              {{
+                flagsText("betaNotificationFailureBulk", {
+                  count: notificationOutcome.failed,
+                })
+              }}
+            </p>
+            <p v-if="notificationOutcome.skipped">
+              {{
+                flagsText("betaNotificationSkippedBulk", {
+                  count: notificationOutcome.skipped,
+                })
+              }}
+            </p>
+          </template>
+        </div>
       </div>
     </details>
     <p v-if="status === 'loading' || status === 'error'" role="status">
@@ -466,6 +535,18 @@ function activationDate(value: string) {
   font-weight: 400;
   font-size: 0.875rem;
   color: var(--text-muted);
+}
+.beta-notification {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 44px;
+  cursor: pointer;
+}
+.beta-notification input {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
 }
 .experience-flags__beta-content {
   display: grid;

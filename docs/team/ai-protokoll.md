@@ -210,4 +210,6 @@ Jeder AI-Einsatz im Projekt mit Datum, Werkzeug, Aufgabe und menschlicher Entsch
 
 | 26.12.2026 | ChatGPT | Wiederholbare Host-Verwaltungsproben | AI untersuchte die nach erfolgreichem Release fehlgeschlagene Rechteprüfung, trennte widersprüchliche Leserechte und ergänzte Regressionstests für die Windows-Archivübertragung. Manuel beauftragte die vollständige Einrichtung; die Live-Proben und die manuelle Produktionsfreigabe bleiben erforderlich. |
 
+| 26.12.2026 | ChatGPT | Kontoseiten und Beta-Willkommensmail | AI koordinierte getrennte Frontend-, Backend- und Testdurchgänge für die freiwillige Mail und ergänzte die blätterbare Owner-Kontenübersicht. Manuel beauftragte einen PR und die anschließende Auslieferung; Live-Versand, Teamentscheidung und Produktionsfreigabe bleiben separat. |
+
 Neue Einträge: eine Zeile pro Aufgabe oder Sitzung, höchstens zwei Sätze (AI-Beitrag, menschliche Entscheidung). Nicht übernommene Vorschläge halten wir mit Begründung fest. Personenbezogene Daten und Zugangsdaten gehören nicht in AI-Eingaben.

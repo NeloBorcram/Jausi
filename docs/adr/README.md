@@ -42,4 +42,6 @@ Ein ADR hält eine folgenreiche Entscheidung, ihre Alternativen und ihre Begrün
 
 | [0032](0032-begrenzter-identitaetssupport.md) | Begrenzter privater Identitätssupport | Vorgeschlagen |
 
+| [0034](0034-beta-willkommensmail.md) | Optionale Beta-Willkommensmail | Vorgeschlagen (T31) |
+
 Die Entscheidungen dazu stehen in [teamfragen.md](../team/teamfragen.md#entschieden) (T1 bis T9).

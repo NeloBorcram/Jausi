@@ -89,6 +89,55 @@ def settings_for(target, support_secret, role_secret):
     }
 
 
+def beta_mail_settings(raw):
+    """Only copy a valid, existing, purpose-limited Brevo relay configuration."""
+    values = {}
+    required = {"SMTP_HOST", "SMTP_PORT", "SMTP_FROM", "SMTP_USER", "SMTP_PASSWORD"}
+    for line in raw.decode().splitlines():
+        # Reject ambiguous dotenv syntax for the keys used by the app. No expansion,
+        # quote handling, sourcing a file into a shell, or reading other credentials.
+        match = re.match(r"^\s*(?:export\s+)?(SMTP_[A-Z_]+)\s*=", line)
+        if not match or match[1] not in required:
+            continue
+        key = match[1]
+        if key in values or not line.startswith(key + "="):
+            return {}
+        values[key] = line[len(key) + 1:]
+    if (set(values) != required
+            or values["SMTP_HOST"] != "smtp-relay.brevo.com"
+            or values["SMTP_PORT"] != "2525"
+            or values["SMTP_FROM"] != "noreply@jausi.at"
+            or not re.fullmatch(r"[A-Za-z0-9._%+-]{1,200}@smtp-brevo\.com", values["SMTP_USER"])
+            or not re.fullmatch(r"[A-Za-z0-9._~+/-]{20,256}", values["SMTP_PASSWORD"])):
+        return {}
+    return {
+        "JAUSI_BETA_MAIL_ENABLED": "true",
+        "JAUSI_BETA_MAIL_HOST": values["SMTP_HOST"],
+        "JAUSI_BETA_MAIL_PORT": values["SMTP_PORT"],
+        "JAUSI_BETA_MAIL_FROM": values["SMTP_FROM"],
+        "JAUSI_BETA_MAIL_USERNAME": values["SMTP_USER"],
+        "JAUSI_BETA_MAIL_PASSWORD": values["SMTP_PASSWORD"],
+    }
+
+
+def optional_beta_mail_settings(identity_dir, previous):
+    # Respect an intentionally configured/disabled app-specific relay on subsequent runs.
+    if any(key.startswith("JAUSI_BETA_MAIL_") for key in previous):
+        ops.report("Beta mail: existing app configuration retained")
+        return {}
+    try:
+        # The file belongs to this exact selected realm and is root-only.
+        backup.require_private_directory(identity_dir)
+        settings = beta_mail_settings(ops.private(identity_dir / ".env"))
+    except (ValueError, OSError):
+        settings = {}
+    if not settings:
+        ops.report("Beta mail: skipped; private noreply relay configuration unavailable or invalid")
+        return {}
+    ops.report("Beta mail: relay configured for application; delivery not tested")
+    return settings
+
+
 def patch_settings(raw, settings):
     """Only these explicit, administrator-authorized settings may be replaced."""
     remaining = dict(settings)
@@ -526,7 +575,8 @@ def main():
         # Owner setup retains its existing stricter patch validation: no silent overwrite
         # of an operator's prior subject or reader mapping.
         ops.patch(ops.private(ops.ROOT / "app.env"), owner_settings)
-        ops.activate({**owner_settings, **settings_for(args.target, gateway_secret, role_secret)},
+        mail_settings = optional_beta_mail_settings(identity_dir, previous)
+        ops.activate({**owner_settings, **settings_for(args.target, gateway_secret, role_secret), **mail_settings},
                      previous, patch_settings)
         ops.report(args.target + " role and support management configured, app healthy")
 

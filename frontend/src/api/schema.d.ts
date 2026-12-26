@@ -295,9 +295,11 @@ export interface paths {
     get: {
       parameters: {
         query?: {
-          /** @description Trimmed account email search text. Omit for an audited OWNER overview of up to ten linked accounts. */
+          /** @description Trimmed account email search text. Omit for an audited OWNER overview, ten linked accounts per page. */
           q?: string;
           limit?: number;
+          /** @description OWNER only. Continue after the last returned account ID; omit for the first page. */
+          after?: number;
         };
         header?: never;
         path?: never;
@@ -525,7 +527,7 @@ export interface paths {
     head?: never;
     /**
      * Replace the beta-tester audience at its current revision
-     * @description Product membership only; never grants an access role. All IDs must denote existing accounts.
+     * @description Product membership only; never grants an access role. All IDs must denote existing accounts. Optional notification attempts occur after membership commits and only for newly added accounts with a currently verified email. Requests with stale revisions or existing memberships never repeat a notification.
      */
     patch: {
       parameters: {
@@ -539,11 +541,16 @@ export interface paths {
           "application/json": {
             revision: number;
             targetIds: components["schemas"]["ExperienceTargetIds"];
+            /**
+             * @description Request a welcome email for newly added beta testers.
+             * @default false
+             */
+            sendNotification?: boolean;
           };
         };
       };
       responses: {
-        /** @description Confirmed membership and incremented revision; no-store. */
+        /** @description Confirmed membership and incremented revision; notification summary only when requested. Sent means accepted by the mail relay, not confirmed inbox delivery. Membership remains changed when mail fails or is skipped; do not retry an uncertain notification. */
         200: {
           headers: {
             "Cache-Control"?: "no-store";
@@ -2122,6 +2129,15 @@ export interface components {
     ExperienceBetaRoster: {
       revision: number;
       targetIds: components["schemas"]["ExperienceTargetIds"];
+      notification?: components["schemas"]["BetaWelcomeNotification"];
+    };
+    BetaWelcomeNotification: {
+      /** @description Mail relay accepted submission. */
+      sent: number;
+      /** @description Submission failed or its outcome is uncertain; not retried automatically. */
+      failed: number;
+      /** @description No verified recipient or configured provider was available, or the bounded send budget was exhausted (at most ten recipients per request). */
+      skipped: number;
     };
     FeaturePreferenceSnapshot: {
       /** @enum {string|null} */

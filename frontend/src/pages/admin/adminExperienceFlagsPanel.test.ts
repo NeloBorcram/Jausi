@@ -70,6 +70,10 @@ type Bindings = {
   refresh: () => Promise<void>;
   targetDrafts: Ref<Partial<Record<string, number[]>>>;
   betaDraft: Ref<number[]>;
+  betaNotification: Ref<boolean>;
+  notificationOutcome: Ref<
+    null | "unconfirmed" | { sent: number; failed: number; skipped: number }
+  >;
   saveBeta: () => Promise<void>;
   rows: Ref<ExperienceFlag[]>;
   status: Ref<string>;
@@ -504,15 +508,41 @@ describe("targeted experience controls", () => {
 
     bindings.targetDrafts.value["starter-catalog"] = [21];
     bindings.betaDraft.value = [18, 19];
-    api.mockResolvedValueOnce(ok({ revision: 7, targetIds: [18, 19] }));
+    const notification = { sent: 1, failed: 0, skipped: 1 };
+    api.mockResolvedValueOnce(
+      ok({ revision: 7, targetIds: [18, 19], notification }),
+    );
     await bindings.saveBeta();
     await settle();
     expect(api).toHaveBeenLastCalledWith("patch", "/admin/experience-beta", {
-      body: { revision: 6, targetIds: [18, 19] },
+      body: { revision: 6, targetIds: [18, 19], sendNotification: true },
     });
     expect(bindings.targetDrafts.value["starter-catalog"]).toEqual([21]);
     expect(bindings.betaDraft.value).toEqual([18, 19]);
+    expect(bindings.notificationOutcome.value).toEqual(notification);
   });
+
+  it.each(["removal", "opted-out addition"] as const)(
+    "sends no notification request for %s",
+    async (mode) => {
+      access.permissions.value = TARGET_GRANT;
+      mockTargetLoad([SELECTED, NONE]);
+      mount();
+      await settle();
+      const targetIds = mode === "removal" ? [] : [12, 19];
+      bindings.betaDraft.value = targetIds;
+      if (mode === "opted-out addition")
+        bindings.betaNotification.value = false;
+      api.mockResolvedValueOnce(ok({ revision: 7, targetIds }));
+      await bindings.saveBeta();
+      await settle();
+      expect(api).toHaveBeenLastCalledWith("patch", "/admin/experience-beta", {
+        body: { revision: 6, targetIds },
+      });
+      expect(bindings.notificationOutcome.value).toBeNull();
+      expect(bindings.betaDraft.value).toEqual(targetIds);
+    },
+  );
 
   it("explicitly saves an empty selected cohort, not a silently widened ALL audience", async () => {
     access.permissions.value = TARGET_GRANT;

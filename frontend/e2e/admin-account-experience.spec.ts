@@ -31,8 +31,19 @@ async function openDirectory(
       }
       if (path === "/api/admin/experience-beta" && method === "PATCH") {
         expect(body.revision).toBe(beta.revision);
+        const gained = (body.targetIds as number[]).filter(
+          (id) => !beta.targetIds.includes(id),
+        ).length;
         beta = { revision: beta.revision + 1, targetIds: body.targetIds };
-        return route.fulfill({ json: beta });
+        return route.fulfill({
+          json:
+            body.sendNotification === true
+              ? {
+                  ...beta,
+                  notification: { sent: gained, failed: 0, skipped: 0 },
+                }
+              : beta,
+        });
       }
       if (
         path === "/api/admin/experience-flags/starter-catalog" &&
@@ -116,7 +127,7 @@ async function openDirectory(
   });
   await page.goto("/admin");
   if (role === "OWNER") {
-    await page.getByRole("button", { name: "Show first 10 accounts" }).click();
+    await page.getByRole("button", { name: "Browse accounts" }).click();
   } else {
     const directory = page.getByRole("region", { name: "Users", exact: true });
     await directory.getByLabel("Search accounts by email").fill("example.org");
@@ -160,8 +171,20 @@ for (const role of ["OWNER", "ADMIN"] as const) {
         page.getByRole("region", { name: "Client roles", exact: true }),
       ).toHaveCount(0);
 
+    const welcome = panel.getByRole("checkbox", {
+      name: "Send beta welcome email",
+      exact: true,
+    });
+    const accepted = panel.getByText(
+      "Beta membership saved. The welcome email was accepted by the mail service.",
+      { exact: true },
+    );
+    await expect(welcome).toBeChecked();
     await panel.getByRole("button", { name: "Make beta tester" }).click();
+    await expect(accepted).toBeVisible();
+    await expect(welcome).toHaveCount(0);
     await panel.getByRole("button", { name: "Remove beta tester" }).click();
+    await expect(accepted).toHaveCount(0);
     await expect(
       panel.getByRole("button", { name: "Make beta tester" }),
     ).toBeVisible();
@@ -182,7 +205,7 @@ for (const role of ["OWNER", "ADMIN"] as const) {
     expect(writes).toEqual([
       {
         path: "/api/admin/experience-beta",
-        body: { revision: 3, targetIds: [7, 9] },
+        body: { revision: 3, targetIds: [7, 9], sendNotification: true },
       },
       {
         path: "/api/admin/experience-beta",

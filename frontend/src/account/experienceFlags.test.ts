@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   canManageExperienceFlags,
   parseExperienceFlags,
+  parseBetaNotification,
 } from "./experienceFlags";
 
 const initial = {
@@ -104,5 +105,31 @@ describe("multiple registered experience paths", () => {
     expect(
       parseExperienceFlags([{ ...initial, key: "operations" }]),
     ).toBeNull();
+  });
+});
+
+describe("beta notification delivery counts", () => {
+  it("accepts only counts adding exactly to new recipients", () => {
+    expect(
+      parseBetaNotification({ sent: 2, failed: 1, skipped: 2 }, 5),
+    ).toEqual({ sent: 2, failed: 1, skipped: 2 });
+    expect(
+      parseBetaNotification({ sent: 0, failed: 0, skipped: 0 }, 0),
+    ).toEqual({ sent: 0, failed: 0, skipped: 0 });
+  });
+  it.each([
+    null,
+    undefined,
+    [],
+    {},
+    { sent: "1", failed: 0, skipped: 0 },
+    { sent: 1, failed: -1, skipped: 1 },
+    { sent: 0.5, failed: 0.5, skipped: 0 },
+    { sent: 0, failed: 0, skipped: 0 },
+    { sent: 2, failed: 0, skipped: 0 },
+    { sent: 1, failed: 0, skipped: 0, recipient: "private@example.test" },
+    { sent: Number.MAX_SAFE_INTEGER + 1, failed: 0, skipped: 0 },
+  ])("rejects malformed or mismatched count response %j", (value) => {
+    expect(parseBetaNotification(value, 1)).toBe("unconfirmed");
   });
 });
