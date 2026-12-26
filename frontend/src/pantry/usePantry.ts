@@ -1,5 +1,7 @@
 import { computed, onScopeDispose, ref, watch, type Ref } from "vue";
 import { request, type ApiResult } from "../api/client";
+import { captureSessionScope } from "../account/sessionScope";
+import { sessionRevision, useSession } from "../account/useSession";
 import type { components } from "../api/schema";
 import { i18n } from "../i18n";
 import { savePantry } from "../offline/offlineCache";
@@ -117,28 +119,27 @@ export function usePantry(options: PantryOptions = {}): Pantry {
   }
 
   const loading = ref(false);
+  let loadGeneration = 0;
 
   async function load(): Promise<void> {
+    const current = captureSessionScope();
+    const run = ++loadGeneration;
     loading.value = true;
     try {
-      await fetchList();
+      const result = await loadPantry();
+      if (!current() || run !== loadGeneration) return;
+      if (result.failure) {
+        failure.value = result.failure;
+        return;
+      }
+      items.value = result.data;
+      loaded.value = true;
+      failure.value = null;
+      offlineSince.value = result.savedAt;
+      if (result.savedAt === null) settleUnsent();
     } finally {
-      loading.value = false;
+      if (run === loadGeneration) loading.value = false;
     }
-  }
-
-  async function fetchList(): Promise<void> {
-    // Unreachable server: the copy of the last connection is shown, read-only (US-30).
-    const result = await loadPantry();
-    if (result.failure) {
-      failure.value = result.failure;
-      return;
-    }
-    items.value = result.data;
-    loaded.value = true;
-    failure.value = null;
-    offlineSince.value = result.savedAt;
-    if (result.savedAt === null) settleUnsent();
   }
 
   /** Changes run one after another, so a removal never overtakes an add that is still in flight. */
@@ -147,7 +148,11 @@ export function usePantry(options: PantryOptions = {}): Pantry {
     action: (...args: A) => Promise<void>,
   ): (...args: A) => Promise<void> {
     return (...args) => {
-      const run = queue.then(() => action(...args));
+      const current = captureSessionScope();
+      const run = queue.then(() => {
+        if (current() && useSession().state.value !== "signedOut")
+          return action(...args);
+      });
       queue = run.catch(() => undefined);
       return run;
     };
@@ -160,11 +165,19 @@ export function usePantry(options: PantryOptions = {}): Pantry {
     action: "add" | "restore" | "change",
   ): Promise<void> {
     unsent.value = null;
+    const current = captureSessionScope();
+    if (writesBlocked.value || offlineSince.value !== null) {
+      return failChange(
+        { ok: false, kind: "offline" },
+        { action, ingredientId, target },
+      );
+    }
     const path =
       target === "usedUp"
         ? "/pantry/{ingredientId}/used-up"
         : "/pantry/{ingredientId}";
     const result = await request("put", path, { params: { ingredientId } });
+    if (!current()) return;
     if (!result.ok) {
       return failChange(result, { action, ingredientId, target });
     }
@@ -178,6 +191,7 @@ export function usePantry(options: PantryOptions = {}): Pantry {
     if (!loaded.value) {
       // The first load failed, so the list holds only this item: fetch the whole pantry now.
       const reloaded = await request("get", "/pantry");
+      if (!current()) return;
       if (reloaded.ok) {
         items.value = reloaded.data;
         loaded.value = true;
@@ -215,6 +229,21 @@ export function usePantry(options: PantryOptions = {}): Pantry {
     startUndoTimer();
   }
   onScopeDispose(closeUndo);
+  // The old component can stay mounted briefly after another tab signs out.
+  watch(
+    [sessionRevision, useSession().accountId],
+    () => {
+      loadGeneration++;
+      items.value = [];
+      loaded.value = false;
+      loading.value = false;
+      failure.value = null;
+      offlineSince.value = null;
+      unsent.value = null;
+      closeUndo();
+    },
+    { flush: "sync" },
+  );
   // Nobody can undo without a connection: the offer waits and then gets its full time again.
   watch(writesBlocked, (blocked) => {
     if (undoOffer.value === null) return;
@@ -227,10 +256,12 @@ export function usePantry(options: PantryOptions = {}): Pantry {
     ingredientId: number,
     target: "present" | "usedUp",
   ): Promise<void> {
+    const current = captureSessionScope();
     const before = items.value.find(
       (item) => item.ingredientId === ingredientId,
     );
     await saveNow(ingredientId, target, "change");
+    if (!current()) return;
     if (failure.value === null && before) {
       offerUndo({
         kind: target === "usedUp" ? "usedUp" : "back",
@@ -241,12 +272,20 @@ export function usePantry(options: PantryOptions = {}): Pantry {
 
   async function removeNow(ingredientId: number): Promise<void> {
     unsent.value = null;
+    const current = captureSessionScope();
+    if (writesBlocked.value || offlineSince.value !== null) {
+      return failChange(
+        { ok: false, kind: "offline" },
+        { action: "delete", ingredientId, target: null },
+      );
+    }
     const removed = items.value.find(
       (item) => item.ingredientId === ingredientId,
     );
     const result = await request("delete", "/pantry/{ingredientId}", {
       params: { ingredientId },
     });
+    if (!current()) return;
     if (!result.ok) {
       return failChange(result, {
         action: "delete",
@@ -266,6 +305,7 @@ export function usePantry(options: PantryOptions = {}): Pantry {
   const retry = load;
 
   async function undoNow(item?: PantryItem): Promise<void> {
+    const current = captureSessionScope();
     const before = item ?? undoOffer.value?.item;
     if (!before) return;
     // This item's offer does not run out while the request is on its way. A later change's
@@ -275,6 +315,7 @@ export function usePantry(options: PantryOptions = {}): Pantry {
     if (offered()) stopUndoTimer();
     const target = before.usedUp ? "usedUp" : "present";
     await saveNow(before.ingredientId, target, "restore");
+    if (!current()) return;
     // A success closed the offer already; after a server error it closes too.
     if (unsent.value === null && offered()) closeUndo();
   }

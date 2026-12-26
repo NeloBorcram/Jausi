@@ -1,39 +1,43 @@
 # Gerätetest (Vorlage)
 
-> Nicht verlangt und nicht protokolliert durchgeführt; die App wurde nur informell auf einem Handy über das private Netz (Tailscale) ausprobiert, Messwerte liegen nicht vor. Die Vorlage bleibt als möglicher Ausbau.
+> Nicht durchgeführt. Bisher nur informelle Handynutzung über Tailscale, ohne Messprotokoll. Kein Nachweis der Offline-Abnahme.
 
-Manuelle Prüfung auf einem echten Smartphone für die Demo aus [mvp.md](../mvp.md) und die Anforderungen NFR-01, NFR-02, NFR-07 und NFR-10 aus [requirements.md](../requirements.md). Je einmal Android und iPhone. Ergebnisse stehen in der Tabelle am Ende.
+Prüfung der [MVP-Demo](../mvp.md) und [Anforderungen](../requirements.md): Android (Chrome) und iPhone (Safari), je im Browser und als installierte Web-App. Ein Laptop dient als zweites Gerät.
 
 ## Vorbereitung
 
-1. Jausi auf dem Rechner starten ([README](../../README.md#lokal-starten)) und die Adresse des Rechners im lokalen Netz ermitteln.
-2. Smartphone und Rechner im selben WLAN; die App unter `http://<Adresse>:8080` im Browser des Telefons öffnen. Die Firewall muss Port 8080 zulassen.
-3. Keine Konten vorhanden; der Zutatenkatalog enthält Reis, Tomate und Ei. Ein zweites Gerät mit Browser, etwa ein Laptop, steht bereit.
-4. Für die Messung mit dem Referenzdatensatz: 200 Zutaten im Vorrat und 100 Rezepte anlegen. Sonst gelten die Demo-Daten und das Protokoll vermerkt das.
-5. Gerät, Betriebssystem und Browser mit Version notieren.
+1. Freigegebenen Staging-Build mit gültigem HTTPS nutzen; Build/Revision notieren. Service Worker brauchen einen sicheren Ursprung: WLAN-HTTP über die Rechner-IP genügt nicht. Keine Produktionskonten einsetzen.
+2. Neues Browserprofil ohne Jausi-Daten; zwei synthetische Konten A und B, jeweils unterschiedliche Testrezepte und Vorräte. Online anmelden, Daten laden und Service Worker aktivieren lassen.
+3. Gerät, Betriebssystem, Browser mit Version und Installationsart notieren. Für Leistungsmessungen 200 Vorratszutaten und 100 Rezepte; sonst Demodaten vermerken.
 
-## Demo am Telefon
+## Demo und Offline-Abnahme
 
-Die Schritte 1 bis 8 stehen im Abschnitt „Geplanter vollständiger Demo-Anwendungsfall“ von [mvp.md](../mvp.md#-geplanter-vollständiger-demo-anwendungsfall). Jeder Schritt wird einzeln protokolliert.
+Die acht Schritte der [MVP-Demo](../mvp.md#-geplanter-vollständiger-demo-anwendungsfall) einzeln protokollieren. Zusätzlich folgende Fälle je Gerät und Installationsart prüfen:
+
+| Fall | Vorgehen und Sollzustand |
+| --- | --- |
+| Offline lesen (US-30 AK 1) | Flugmodus, auch WLAN aus; App vollständig schließen und starten. Vorrat, Archiv, Rezeptdetails und Matching bleiben mit letztem Stand und Offline-Hinweis lesbar. |
+| Nur lesen (AK 2) | Hinzufügen, Abhaken, Rückgängig, Rezept erstellen/bearbeiten/löschen versuchen. Keine Änderungen oder automatische Warteschlange. |
+| Wiederverbinden | Mit Laptop online in Konto A ändern, Telefon verbinden. Aktueller Stand erscheint; Offline-Hinweis verschwindet. Keine früheren Offline-Änderungen werden nachgesendet. |
+| Abmelden (AK 3) | Im Flugmodus abmelden, App neu starten. A bleibt abgemeldet, alte Daten fehlen. Wiederverbinden und B anmelden. Keine A-Daten in B, auch nach erneutem Offline-Start. |
+| Zweiter Tab | A in zwei Tabs öffnen; im zweiten abmelden und B anmelden. Erster Tab darf alte Daten nicht wieder anzeigen oder Änderungen für A in B ausführen. |
+| Keine Kopie | Neues Browserprofil ohne vorherigen Online-Besuch: keine Offline-Daten versprechen. Bei gelöschtem Gerätespeicher erneut online laden. |
 
 ## Prüfungen je Anforderung
 
-| Anforderung | Vorgehen | Bestanden, wenn |
-| --- | --- | --- |
-| NFR-01 | Alle Seiten durchgehen: Registrierung, Anmeldung, Vorrat, Archiv, Rezept anlegen, Details, Datenschutz, Impressum. Hochformat mit 360 Pixel Breite oder schmaler | Kein horizontales Scrollen; Vorrat und Archiv sind von der Hauptnavigation mit einem Tipp erreichbar; alle Texte deutsch; Kopfzeile, untere Leiste und (abgemeldet) Datenschutz/Impressum bleiben beim Scrollen sichtbar, auch in der installierten App |
-| NFR-10 | Rezeptdetails öffnen; Schriftgröße über die Entwicklerwerkzeuge oder Augenschein prüfen; Kontrast mit einem Prüfwerkzeug messen | Fließtext mindestens 16 Pixel; Kontrast mindestens 4,5:1 |
-| NFR-02 | Im Vorrat eine Zutat entfernen oder hinzufügen und die Zeit bis zur neuen Anzeige im Archiv stoppen, 5 Wiederholungen, größten Wert notieren | Höchstens 1 Sekunde |
-| NFR-07 | In Vorrat und Rezeptformular ein bis drei Buchstaben tippen und die Zeit bis zu den Vorschlägen stoppen, 5 Wiederholungen, größten Wert notieren | Höchstens 1 Sekunde nach jeder Eingabe |
+| Anforderung | Vorgehen und Sollzustand |
+| --- | --- |
+| NFR-01 | Alle öffentlichen und Konto-Seiten, Hochformat ≤ 360 px: kein horizontales Scrollen; Hauptnavigation erreichbar; deutsche Texte; Kopf-/Fußnavigation sichtbar wie vorgesehen. |
+| NFR-10 | Details: Fließtext ≥ 16 px, Kontrast ≥ 4,5:1. |
+| NFR-02 | Vorrat ändern, neue Archivübereinstimmung anzeigen; fünf Wiederholungen, Maximum ≤ 1 s. |
+| NFR-07 | Zutatenvorschläge nach 1–3 Zeichen im Vorrat und Rezeptformular; fünf Wiederholungen, Maximum ≤ 1 s. |
 
-Zeiten lassen sich am Telefon per Bildschirmaufnahme (Einzelbilder) oder über die Netzwerkansicht der Entwicklerwerkzeuge eines verbundenen Rechners ermitteln. Das Verfahren steht in der Bemerkung.
+Zeiten per Bildschirmaufnahme oder Entwicklerwerkzeug messen; Verfahren vermerken.
 
 ## Protokoll
 
-Eine Zeile je Schritt oder Messung; leer lassen, bis geprüft wurde.
+Eine Zeile je Fall, Gerät und Installationsart. Leer lassen, bis tatsächlich geprüft.
 
-| Gerät | Browser | Datum | Schritt | Ergebnis | Messwert | Bemerkung |
-| --- | --- | --- | --- | --- | --- | --- |
-|  |  |  |  |  |  |  |
-|  |  |  |  |  |  |  |
-|  |  |  |  |  |  |  |
-|  |  |  |  |  |  |  |
+| Gerät / OS | Browser / Installation | Datum / Build | Fall | Ergebnis | Messwert / Beleg |
+| --- | --- | --- | --- | --- | --- |
+|  |  |  |  |  |  |

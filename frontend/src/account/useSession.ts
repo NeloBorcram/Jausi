@@ -280,11 +280,16 @@ function sendServerLogout(): Promise<AccountOutcome | null> {
   return attempt;
 }
 
+/** Whether a deferred or in-flight server logout must finish first. */
+export function hasPendingLogout(): boolean {
+  return finishingLogout !== null || pendingLogout?.isPending() === true;
+}
+
 /**
  * Retries a server logout that was not acknowledged. A failed response is not proof
  * that the old session ended. Never restore that session until DELETE succeeds or returns 401.
  */
-function finishPendingLogout(): Promise<AccountOutcome | null> {
+export function finishPendingLogout(): Promise<AccountOutcome | null> {
   if (finishingLogout) return finishingLogout;
   if (!pendingLogout?.isPending()) return Promise.resolve(null);
   // Stay signed out even before the request completes. Do not retain a stale device copy.

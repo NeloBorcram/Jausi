@@ -83,7 +83,7 @@ Workflow [App CI & Staging Deployment](../.github/workflows/app-ci.yml): PRs und
 | US-24 Anmelden, abmelden | 1–4 | BE `SessionTest` (30 Minuten Inaktivität), `SessionCookie*Test`, `AccountIsolationTest`; FE `useSession.test.ts`; E2E `account.spec`, `acceptance.spec` › US-24 AK 1 (zweiter Browserkontext), `ux-nav.spec`, `ux-status.spec` | ✅ |
 | US-26 Konto löschen | 1–3 | BE `AccountDeletionTest`; FE `account/useAccountDeletion.test.ts`; E2E `account.spec` › account deletion | ✅ |
 | US-31 Datenschutz, Impressum | 1–3 | FE `legal/legal.test.ts`, `pages/legal/legalPages.test.ts`; AK 3: offene Punkte in #36 | 🟡 |
-| US-30 Offline lesen | 1–3 | FE `offline/offline{Fallback,Cache,Rules,Recheck,Writes}.test.ts` (Kopie, nur lesen, Löschen beim Abmelden, 7 Tage Höchstalter, Serverprüfung); E2E `offline.spec` (AK 1–3), `ux-status.spec`, `offline-{badge,writes,review}.spec` | ✅ |
+| US-30 Offline lesen | 1–3 | FE `offline/offline{Fallback,Cache,Rules,Recheck,Writes}.test.ts`, `offlineLogoutRecovery.test.ts`, `offlineSessionIsolation.test.ts`; E2E `offline.spec` (AK 1–3), `ux-status.spec`, `offline-{badge,writes,review}.spec` | ✅ |
 
 | NFR | Prüfung | Status |
 | --- | --- | --- |
