@@ -45,6 +45,20 @@ const diets = new Map<string, Diet>([
   ["carrot-ginger-soup", "vegan"],
   ["apple-yoghurt-oats", "vegetarian"],
   ["chickpea-cucumber-yoghurt-wraps", "vegetarian"],
+  ["soy-mince-tacos", "vegan"],
+  ["milk-apple-pancakes", "vegetarian"],
+  ["oat-apple-pancakes", "vegan"],
+  ["smoked-tofu-noodle-pan", "vegan"],
+  ["black-bean-avocado-rice", "vegan"],
+  ["cauliflower-tahini-wraps", "vegan"],
+  ["cabbage-potato-skillet", "vegan"],
+  ["miso-pak-choi-udon", "vegan"],
+  ["pea-lemon-risotto", "vegetarian"],
+  ["tomato-mozzarella-gnocchi", "vegetarian"],
+  ["pear-walnut-yoghurt", "vegetarian"],
+  ["carrot-hummus-bulgur", "vegan"],
+  ["potato-herb-scrambled-eggs", "vegetarian"],
+  ["aubergine-tomato-lentils", "vegan"],
 ]);
 
 // A related recipe is a separately edited, complete recipe, not an automatic
@@ -57,6 +71,9 @@ const variants = new Map<string, string[]>([
   ["chili-con-carne", ["chili-sin-carne"]],
   ["mushroom-cream-pasta", ["mushroom-plant-pasta"]],
   ["chicken-pepper-rice", ["chickpea-pepper-rice"]],
+  ["minced-meat-tacos", ["soy-mince-tacos"]],
+  ["milk-apple-pancakes", ["oat-apple-pancakes"]],
+  ["chicken-noodle-pan", ["smoked-tofu-noodle-pan"]],
 ]);
 
 /** The fixed starter set is local, independent of user data and never edited in place. */
