@@ -34,6 +34,10 @@ Die acht Schritte der [MVP-Demo](../mvp.md#-geplanter-vollständiger-demo-anwend
 
 Zeiten per Bildschirmaufnahme oder Entwicklerwerkzeug messen; Verfahren vermerken.
 
+## Erster Nutzen
+
+Fünf unerfahrene Personen ohne Anleitung mit Testkonten prüfen. Zielvorschlag: mindestens vier finden in drei Minuten ein Gericht; zehn Zutaten in höchstens 60 Sekunden. Beobachten, ob fehlende Zutaten, optionale Vorlieben und Offline-Status verstanden werden. Zeiten, Abbrüche und Rückfragen erfassen; keine Ergebnisse vorwegnehmen.
+
 ## Protokoll
 
 Eine Zeile je Fall, Gerät und Installationsart. Leer lassen, bis tatsächlich geprüft.
