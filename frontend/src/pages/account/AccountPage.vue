@@ -33,6 +33,10 @@ const route = useRoute();
 const session = useSession();
 const { options, failed, migrate } = useIdentity();
 const migrationBusy = ref(false);
+// A replacement needs a fresh password proof. Never retry it as a bodyless request.
+const retryReplacement = computed(
+  () => route.query.migrationFailed === "replacement",
+);
 const migrationFailed = computed(
   () => failed.value || route.query.migrationFailed === "1",
 );
@@ -204,7 +208,18 @@ async function confirmDeletion(): Promise<void> {
       {{ t("account.offlineNote") }}
     </OfflineHint>
     <p v-if="formError" role="alert">{{ formError }}</p>
-    <p v-if="migrationFailed && !options?.linked" role="alert" class="notice">
+    <p
+      v-if="retryReplacement && options?.canMigrate"
+      role="alert"
+      class="notice"
+    >
+      {{ t("identity.replacementStartFailed") }}
+    </p>
+    <p
+      v-else-if="migrationFailed && !options?.linked"
+      role="alert"
+      class="notice"
+    >
       {{ t("identity.migrationStartFailed") }}
     </p>
 
@@ -263,7 +278,14 @@ async function confirmDeletion(): Promise<void> {
       <h2 id="identity-heading">{{ t("identity.title") }}</h2>
       <div class="card">
         <p>{{ t("identity.migrationHint") }}</p>
+        <RouterLink
+          v-if="retryReplacement"
+          :to="{ name: 'login', query: { migration: '1' } }"
+        >
+          {{ t("identity.retryReplacement") }}
+        </RouterLink>
         <button
+          v-else
           type="button"
           :disabled="writesBlocked || migrationBusy"
           @click="retryMigration"

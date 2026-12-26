@@ -13,10 +13,12 @@ async function mockIdentity(
 ) {
   let signedIn = initial.signedIn;
   let migrations = 0;
+  const attempts: string[] = [];
   let pauseRetry: Promise<void> | undefined;
   let releaseRetry: (() => void) | undefined;
 
-  await page.route("**/api/**", async (route) => {
+  const apiRequest = (url: URL) => url.pathname.startsWith("/api/");
+  await page.route(apiRequest, async (route) => {
     const request = route.request();
     const path = new URL(request.url()).pathname;
     if (path === "/api/session" && request.method() === "GET") {
@@ -28,6 +30,7 @@ async function mockIdentity(
           });
     }
     if (path === "/api/session" && request.method() === "POST") {
+      attempts.push("login");
       expect(request.postDataJSON()).toEqual({
         email: EMAIL,
         password: PASSWORD,
@@ -46,6 +49,7 @@ async function mockIdentity(
     }
     if (path === "/api/auth/migrate" && request.method() === "POST") {
       expect(signedIn).toBe(true);
+      attempts.push(request.postDataJSON()?.replacementEmail ?? "original");
       migrations++;
       if (migrations > 1 && pauseRetry) await pauseRetry;
       return route.fulfill({
@@ -54,7 +58,9 @@ async function mockIdentity(
       });
     }
     if (path === "/api/auth/permissions" && request.method() === "GET") {
-      return route.fulfill({ json: { adminConsole: false, roles: ["USER"] } });
+      return route.fulfill({
+        json: { adminConsole: false, roles: ["USER"] },
+      });
     }
     if (
       ["/api/recipes", "/api/pantry"].includes(path) &&
@@ -67,6 +73,7 @@ async function mockIdentity(
   });
 
   return {
+    attempts,
     migrations: () => migrations,
     holdRetry: () => {
       pauseRetry = new Promise<void>((resolve) => (releaseRetry = resolve));
@@ -74,6 +81,57 @@ async function mockIdentity(
     releaseRetry: () => releaseRetry?.(),
   };
 }
+
+test("a failed address change requires fresh credentials and never retries with the old address", async ({
+  page,
+}) => {
+  const mock = await mockIdentity(page, { signedIn: false, linked: false });
+  await page.goto("/login?migration=1");
+  const submit = page.getByRole("button", {
+    name: "Konto verknüpfen",
+    exact: true,
+  });
+  const replacement = page.getByLabel("Neue E-Mail-Adresse (optional)");
+  for (const address of ["one@example.org", "two@example.org"]) {
+    await expect(replacement).toHaveValue("");
+    await page.getByLabel("E-Mail-Adresse", { exact: true }).fill(EMAIL);
+    await page.getByLabel("Passwort", { exact: true }).fill(PASSWORD);
+    await replacement.fill(address);
+    await submit.click();
+    await expect(page).toHaveURL(/\/account\?migrationFailed=replacement$/);
+    await expect(
+      page.getByRole("alert").filter({ hasText: FAILED }),
+    ).toContainText("Passwort");
+    await expect(submit).toHaveCount(0);
+    await page
+      .getByRole("link", { name: "Mit neuer Adresse erneut versuchen" })
+      .click();
+    await expect(page).toHaveURL(/\/login\?migration=1$/);
+    await expect(page.getByLabel("Passwort", { exact: true })).toHaveValue("");
+  }
+  expect(mock.attempts).toEqual([
+    "login",
+    "one@example.org",
+    "login",
+    "two@example.org",
+  ]);
+});
+
+test("callback rejection offers a fresh transfer without identifying a conflicting account", async ({
+  page,
+}) => {
+  const mock = await mockIdentity(page, { signedIn: false, linked: false });
+  await page.goto("/login?identityError=1");
+  await expect(page.getByRole("alert")).toContainText("verifizierte");
+  await page
+    .getByRole("button", { name: "Bestehendes Jausi-Konto übernehmen" })
+    .click();
+  await expect(
+    page.getByLabel("E-Mail-Adresse", { exact: true }),
+  ).toBeFocused();
+  await expect(page.getByRole("alert")).toHaveCount(0);
+  expect(mock.attempts).toEqual([]);
+});
 
 test("legacy login stays usable if migration start fails, with feedback and a retry", async ({
   page,

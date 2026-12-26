@@ -29,6 +29,46 @@ class IdentityReplacementPersistenceTest {
     @Autowired IdentityAccountService identities;
 
     @Test
+    void occupiedAddressLeavesBothAccountsIntactAndAllowsCorrectedTransfer() {
+        TestAccount legacy = TestAccount.register(port);
+        TestAccount other = TestAccount.register(port);
+        long id =
+                jdbc.queryForObject(
+                        "select id from account where email = ?", Long.class, legacy.email());
+        long recipe =
+                jdbc.queryForObject(
+                        "insert into recipe (account_id, name, normalized_name, instructions) values (?, 'Rice', 'rice', 'Cook') returning id",
+                        Long.class,
+                        id);
+        assertThat(legacy.client().put("/api/pantry/" + RICE, null).status()).isEqualTo(200);
+        String subject = UUID.randomUUID().toString();
+
+        assertThatThrownBy(() ->
+                        identities.resolve(ISSUER, subject, other.email(), true, id, other.email()))
+                .isInstanceOf(OAuth2AuthenticationException.class);
+        for (TestAccount owner : java.util.List.of(legacy, other)) {
+            assertThat(
+                            new ApiClient(port)
+                                    .post(
+                                            "/api/session",
+                                            credentials(owner.email(), owner.password()))
+                                    .status())
+                    .isEqualTo(200);
+        }
+        String corrected = "corrected-" + UUID.randomUUID() + "@example.org";
+        assertThat(identities.resolve(ISSUER, subject, corrected, true, id, corrected).getId())
+                .isEqualTo(id);
+        assertThat(
+                        jdbc.queryForObject(
+                                "select r.account_id from recipe r join pantry_item p on p.account_id = r.account_id where r.id = ? and p.ingredient_id = ?",
+                                Long.class,
+                                recipe,
+                                RICE))
+                .isEqualTo(id);
+        assertThat(other.client().get("/api/session").status()).isEqualTo(200);
+    }
+
+    @Test
     void replacementRetainsBusinessDataAndOldEmailCannotBeReused() {
         TestAccount legacy = TestAccount.register(port);
         assertThat(legacy.client().put("/api/pantry/" + RICE, null).status()).isEqualTo(200);
