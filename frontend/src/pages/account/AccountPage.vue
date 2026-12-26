@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import BuildVersion from "../../components/BuildVersion.vue";
 import LinkedAccountDeletionPanel from "./LinkedAccountDeletionPanel.vue";
 import PersonalSecurityPanel from "./PersonalSecurityPanel.vue";
 import AccountPreferencesPanel from "./AccountPreferencesPanel.vue";
@@ -483,6 +484,8 @@ async function confirmDeletion(): Promise<void> {
         </div>
       </div>
     </section>
+
+    <BuildVersion />
   </div>
 </template>
 

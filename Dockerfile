@@ -3,6 +3,7 @@
 
 FROM node:24-alpine AS frontend
 WORKDIR /build/frontend
+COPY VERSION /build/VERSION
 COPY frontend/package.json frontend/package-lock.json ./
 RUN --mount=type=cache,target=/root/.npm npm ci
 COPY frontend/ ./
@@ -10,6 +11,7 @@ RUN npm run build
 
 FROM eclipse-temurin:21-jdk AS backend
 WORKDIR /build/backend
+COPY VERSION /build/VERSION
 COPY backend/mvnw backend/pom.xml ./
 COPY backend/.mvn .mvn
 RUN --mount=type=cache,target=/root/.m2 bash mvnw -B -q dependency:go-offline
@@ -17,7 +19,7 @@ COPY backend/src src
 COPY --from=frontend /build/frontend/dist target/classes/static
 RUN --mount=type=cache,target=/root/.m2 \
     bash mvnw -B -q package -DskipTests -Dspotless.check.skip=true \
-    && cp target/jausi-*.jar /build/jausi.jar
+    && cp "target/jausi-$(cat /build/VERSION).jar" /build/jausi.jar
 
 FROM eclipse-temurin:21-jre-alpine
 RUN addgroup -S jausi && adduser -S -G jausi jausi

@@ -22,7 +22,7 @@ $env:POSTGRES_PASSWORD = '<selbst gewählt>'
 docker compose --profile database up -d postgres
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\build.ps1
 $env:SPRING_PROFILES_ACTIVE = 'dev'
-java -jar .\backend\target\jausi-0.0.1-SNAPSHOT.jar
+java -jar ".\backend\target\jausi-$((Get-Content VERSION -Raw).Trim()).jar"
 ```
 
 Ohne Testdaten `SPRING_PROFILES_ACTIVE` weglassen und `SPRING_DATASOURCE_URL` (`jdbc:postgresql://localhost:5432/jausi`), `_USERNAME` (`jausi`) und `_PASSWORD` setzen.
@@ -41,7 +41,7 @@ export POSTGRES_PASSWORD='<selbst gewählt>'
 docker compose --profile database up -d postgres
 bash scripts/build.sh
 export SPRING_PROFILES_ACTIVE=dev
-java -jar backend/target/jausi-0.0.1-SNAPSHOT.jar
+java -jar "backend/target/jausi-$(cat VERSION).jar"
 ```
 
 ### Build und laufende Entwicklung
@@ -93,7 +93,7 @@ Der Avatar (`PUT /api/account/avatar`) steht in [mvp.md](mvp.md), widerspricht a
 
 ## Azure und Releases
 
-In Betrieb ist [netcup](team/netcup-vps.md); Azure ist nur vorbereitet.
+Betrieb: [netcup](team/netcup-vps.md). [App-Version](adr/0029-app-versionierung.md). Azure nur vorbereitet.
 
 - **Infrastruktur** in Germany West Central: `infra/app/bootstrap.bicep` legt die Ressourcengruppe an. `main.bicep` beschreibt einen gemeinsamen F1-Plan (kostenlos, Standard) oder B1-Plan (optional), Staging- und Produktions-App und je eine OIDC-Identität.
 - **Kosten:** Preisabfrage am 23.11.2026: 0,01802 USD/Stunde für den gemeinsamen Plan, etwa 13,15 USD bei 730 Stunden, ohne weitere Dienste. Budget und Wahl: T6/T7 in [teamfragen.md](team/teamfragen.md).
