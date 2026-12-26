@@ -1,11 +1,11 @@
-name: Production - Promote / Rollback
+name: Jausi Operations - Production
 on:
   workflow_dispatch:
     inputs:
       action:
-        description: Inspect release revisions, promote the staged artifact, or roll back
+        description: Inspect revisions, back up production, promote a staged artifact, or roll back
         type: choice
-        options: [status, promote, rollback]
+        options: [status, backup, promote, rollback]
         default: status
         required: true
       revision:
@@ -13,10 +13,10 @@ on:
         type: string
         required: false
       release_scope:
-        description: Full Identity, legacy app-only, or frontend update with existing OIDC
+        description: Normal v0 application release, full Identity review, legacy app-only, or existing OIDC frontend update
         type: choice
-        options: [full-identity, app-only, existing-oidc-app]
-        default: full-identity
+        options: [v0-app, full-identity, app-only, existing-oidc-app]
+        default: v0-app
         required: true
       owner_approved:
         description: I am the repository owner and approve this exact production release after reviewing its readiness evidence
@@ -24,7 +24,7 @@ on:
         default: false
         required: false
       evidence_json:
-        description: Complete readiness evidence for the selected release (required for promote; no secrets or personal data)
+        description: Readiness evidence for the full Identity and legacy scopes (v0-app uses verified CI instead)
         type: string
         default: '{}'
         required: false
@@ -44,6 +44,16 @@ jobs:
     timeout-minutes: 15
     environment: netcup-production
     steps:
+      - name: Require the owner on main for production status, backup or rollback
+        if: inputs.action != 'promote'
+        env:
+          ACTOR: ${{ github.actor }}
+          TRIGGERING_ACTOR: ${{ github.triggering_actor }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          set -euo pipefail
+          [[ -n "$OWNER" && "$GITHUB_REF" == refs/heads/main && "$ACTOR" == "$OWNER" && "$TRIGGERING_ACTOR" == "$OWNER" ]]
+
       - name: Require the owner's explicit production release decision
         id: owner-approval
         if: inputs.action == 'promote'
@@ -73,7 +83,7 @@ jobs:
           REVISION: ${{ inputs.revision }}
         run: |
           set -euo pipefail
-          if [[ "$ACTION" == status ]]; then
+          if [[ "$ACTION" == status || "$ACTION" == backup ]]; then
             [[ -z "$REVISION" ]]
             exit 0
           fi
@@ -145,6 +155,26 @@ jobs:
         run: |
           set -euo pipefail
           python3 scripts/identity_release.py --revision "$REVISION" --output identity-release --verify
+          if [[ "${RELEASE_SCOPE:-full-identity}" == v0-app ]]; then
+            [[ "$BASELINE" =~ ^[0-9a-f]{40}$ && "$REVISION" =~ ^[0-9a-f]{40}$ ]]
+            git merge-base --is-ancestor "$BASELINE" "$REVISION"
+            [[ "$(git rev-parse HEAD)" == "$REVISION" ]]
+            # The existing helper can promote same-schema releases. New migrations use the
+            # updated production-only helper; never fabricate the legacy approval file.
+            if git diff --quiet "$BASELINE" "$REVISION" -- backend/src/main/resources/db/migration; then
+              command=promote
+            else
+              command=promote-v0
+            fi
+            printf 'promotion-command=%s\n' "$command" >> "$GITHUB_OUTPUT"
+            {
+              echo '## v0 application release'
+              printf 'Revision: %s\nProduction baseline: %s\n' "$REVISION" "$BASELINE"
+              echo 'Exact release CI, N-1, staging acceptance and artifact checks passed.'
+              echo 'Production identity configuration is not changed. Physical-device and full Identity acceptance are not implied.'
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           if [[ "${RELEASE_SCOPE:-full-identity}" == existing-oidc-app ]]; then
             [[ "$BASELINE" =~ ^[0-9a-f]{40}$ && "$REVISION" =~ ^[0-9a-f]{40}$ ]]
             git merge-base --is-ancestor "$BASELINE" "$REVISION"
@@ -172,13 +202,29 @@ jobs:
             echo 'Artifact checks and the required attestations for this scope passed.'
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Request status, verified promotion or rollback over restricted SSH
+      - name: Verify the existing production OIDC routes before a v0 release
+        if: inputs.action == 'promote' && inputs.release_scope == 'v0-app'
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --max-time 10 https://app.jausi.at/api/auth/options |
+            jq -e '.enabled == true' > /dev/null
+          curl --fail --silent --show-error --max-time 10 \
+            https://auth.jausi.at/realms/jausi/.well-known/openid-configuration |
+            jq -e '.issuer == "https://auth.jausi.at/realms/jausi"' > /dev/null
+          login=$(curl --fail --silent --show-error --max-time 10 --output /dev/null \
+            --write-out '%{redirect_url}' https://app.jausi.at/oauth2/authorization/keycloak)
+          [[ "$login" == 'https://auth.jausi.at/realms/jausi/protocol/openid-connect/auth?'* ]]
+          [[ $(curl --silent --show-error --max-time 10 --output /dev/null \
+            --write-out '%{http_code}' https://auth.jausi.at/admin/) == 404 ]]
+
+      - name: Request status, backup, verified promotion or rollback over restricted SSH
         env:
           ACTION: ${{ inputs.action }}
           RELEASE_SCOPE: ${{ inputs.release_scope }}
           REVISION: ${{ inputs.revision }}
           DIGEST: ${{ steps.manifest.outputs.digest }}
           BASELINE: ${{ steps.manifest.outputs.baseline }}
+          V0_COMMAND: ${{ steps.readiness.outputs.promotion-command }}
           VPS_HOST: ${{ vars.NETCUP_VPS_HOST }}
           VPS_KEY: ${{ secrets.NETCUP_SSH_KEY }}
           VPS_KNOWN_HOSTS: ${{ vars.NETCUP_SSH_KNOWN_HOSTS }}
@@ -189,6 +235,9 @@ jobs:
           : "${VPS_KNOWN_HOSTS:?Missing NETCUP_SSH_KNOWN_HOSTS}"
           if [[ "$ACTION" == promote ]]; then
             case "${RELEASE_SCOPE:-full-identity}" in
+              v0-app)
+                [[ "$V0_COMMAND" == promote || "$V0_COMMAND" == promote-v0 ]]
+                request="$V0_COMMAND $REVISION $DIGEST $BASELINE" ;;
               full-identity) request="promote $REVISION $DIGEST $BASELINE" ;;
               app-only) request="promote-app-only $REVISION $DIGEST $BASELINE" ;;
               existing-oidc-app) request="promote-existing-oidc-app $REVISION $DIGEST $BASELINE" ;;
@@ -196,6 +245,9 @@ jobs:
             esac
           elif [[ "$ACTION" == rollback ]]; then
             request="rollback $REVISION"
+          elif [[ "$ACTION" == backup ]]; then
+            [[ -z "$REVISION" ]]
+            request=backup-production
           else
             [[ "$ACTION" == status ]]
             request=status
@@ -215,7 +267,7 @@ jobs:
           fi
 
       - name: Verify production HTTPS
-        if: inputs.action != 'status'
+        if: inputs.action == 'promote' || inputs.action == 'rollback'
         run: |
           curl --fail --silent --show-error --retry 12 --retry-all-errors --retry-delay 5 \
             --max-time 10 https://app.jausi.at/actuator/health
@@ -223,7 +275,7 @@ jobs:
             'https://app.jausi.at/login?returnTo=/recipes&expired=1'
 
       - name: Verify the preserved production OIDC routes
-        if: inputs.action == 'promote' && inputs.release_scope == 'existing-oidc-app'
+        if: inputs.action == 'promote' && (inputs.release_scope == 'existing-oidc-app' || inputs.release_scope == 'v0-app')
         run: |
           set -euo pipefail
           curl --fail --silent --show-error --max-time 10 https://app.jausi.at/api/auth/options |

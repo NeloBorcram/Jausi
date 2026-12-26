@@ -22,7 +22,8 @@ class AuditController {
             CurrentAccount current,
             CurrentRoles roles,
             AuditService audit,
-            @Value("${jausi.admin.audit.enabled:false}") boolean enabled) {
+            @Value("#{${jausi.experience.full:false} or ${jausi.admin.audit.enabled:false}}")
+                    boolean enabled) {
         this.current = current;
         this.roles = roles;
         this.audit = audit;

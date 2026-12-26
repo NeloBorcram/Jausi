@@ -33,26 +33,27 @@
 
 - Staging: `/opt/jausi-staging`, eigene Datenbank und private Zugangsdaten. Nur Testdaten, kein Import von Produktionsdaten. Keine Datenbank-Ports am Host.
 - Produktion: `/opt/jausi-netcup`. Caddy ist der einzige gemeinsame Dienst. Das separate Edge-Netz verbindet ihn nur mit der Staging-App.
-- Vor Release **Actions → Production - Promote / Rollback → Run workflow → main**: `status` ohne Revision. Verifizierte Produktionsrevision als Baseline; `legacy` oder fehlende Revision manuell klären.
+- Vor Release **Actions → Jausi Operations - Production → Run workflow → main**: `status` ohne Revision. Verifizierte Produktionsrevision als Baseline; `legacy` oder fehlende Revision manuell klären.
 - **App CI & Staging Deployment** auf main starten. Die produktive SHA als `compatibility_base` und für Staging ausdrücklich `deploy_staging=true` angeben. Ohne diese Option erfolgt nur der Test. Browser-Smoke ist Standard; `full_browser_suite=true` verlangt die vollständige Suite. N−1 baut den alten Server aus der Revision neu, nicht aus dem Produktions-JAR.
 - Laufübersicht: Version, SHA, Prüfergebnisse; optionale [geschützte Abnahme](staging-acceptance.md).
-- Nach fachlicher Staging-Abnahme **Production - Promote / Rollback** als Owner mit `promote`, Staging-SHA, `evidence_json` und `owner_approved=true` starten. Manuel kann allein freigeben. Die [Readiness-Prüfung](production-readiness.md#readiness-review) prüft Nachweise und Artefakte vor SSH. Derselbe Release-Lauf benötigt Quality gate, Artefakt, N−1, Staging und öffentliche Abnahme. Serverseitig bleiben Prüfsummen- und Baselineschutz bestehen.
+- Nach fachlicher Staging-Abnahme **Jausi Operations - Production** als Owner mit `promote`, Staging-SHA, `release_scope=v0-app` und `owner_approved=true` starten. Andere Scopes: zusätzlich `evidence_json`. Manuel kann allein freigeben. Die [Readiness-Prüfung](production-readiness.md#readiness-review) prüft Nachweise und Artefakte vor SSH. Derselbe Lauf benötigt Quality gate, Artefakt, N−1 und Staging-Abnahme; Prüfsummen- und Baselineschutz bleiben.
 - Die Produktionsdatei `release.current` nennt Revision und Prüfsumme. Das CI-Artefakt mit Release-Manifest bleibt 90 Tage verfügbar. Jede Änderung erfordert eine Sicherung.
 - Workflow und VPS-Protokoll gemeinsam aktualisieren. Außerhalb laufender Releases Befehle per Staging-Playbook mit `--tags release_commands` installieren. Vor Produktion Status-Abfrage und Baseline-Schutz verifizieren. Alte Helfer verweigern neue Promotions; keine alte Workflow-Version verwenden.
-- Zum Rückweg denselben Workflow mit `rollback` und dem **aktuell produktiven** Commit ausführen. Die vorige geprüfte JAR wird nur bei unveränderten Migrationen übernommen; der Datenbestand bleibt erhalten. Auch dann können fachliche Änderungen inkompatibel sein. Bei geänderten Migrationen manuell prüfen; keine automatische Wiederherstellung.
-- Bei fehlgeschlagener inkompatibler Migration bleibt die vorige JAR erhalten. Die App bleibt gestoppt, falls die vorherige Version nicht sicher startbar ist. Mit [Sicherung und Wiederherstellung](netcup-vps.md#sicherung-und-wiederherstellung) fortfahren. Niemals blind ein altes Backup einspielen.
+- Rollback: `rollback` und **aktuell produktiven** Commit angeben. Vorige JAR nur bei unveränderten Migrationen; Daten bleiben erhalten. Fachliche Kompatibilität prüfen. Bei Schemaänderung keine automatische Wiederherstellung.
+- Bei inkompatibler Fehlmigration bleibt die vorige JAR erhalten; die App stoppt, falls sie nicht sicher startbar ist. Mit [Sicherung und Wiederherstellung](netcup-vps.md#sicherung-und-wiederherstellung) fortfahren. Niemals blind ein altes Backup einspielen.
 
 ## Schema-Promotion
 
 Neue Migrationen benötigen Staging-Abnahme, geprüfte Rücksicherung und einen abgestimmten Wartungs- und Wiederherstellungsplan. Alte Migrationen dürfen sich nicht ändern.
 
 - Geprüfte VPS-Helfer außerhalb laufender Releases per Staging-Playbook mit `--tags release_commands` installieren.
-- Admin erstellt `/etc/jausi/approved-migration` (root, 0600) mit exakt zwei geprüften Manifestzeilen: `release.current`, dann `staged.release`. Das Verzeichnis gehört root (0700).
-- Normale Promotion binnen 30 Minuten. Die App stoppt vor der Sicherung; danach wird die Freigabe verbraucht. Datenverlust beim manuellen Restore vorab klären. Identity zunächst deaktiviert lassen.
+- Bei `v0-app`: Aktualisierter Produktionshelfer erforderlich; keine Markerdatei.
+- Bei den älteren Release-Scopes: Admin erstellt `/etc/jausi/approved-migration` (root, 0600) mit exakt zwei geprüften Manifestzeilen: `release.current`, dann `staged.release`. Das Verzeichnis gehört root (0700).
+- Bei Markerfreigabe: Normale Promotion binnen 30 Minuten. Die App stoppt vor der Sicherung; danach wird die Freigabe verbraucht. Datenverlust beim manuellen Restore vorab klären. Identity zunächst deaktiviert lassen.
 
 ## Feature Flags und Ressourcen
 
-`app.env` bleibt je VPS-Umgebung privat. Standard: `jausi.features.kill-switch=true`, `jausi.features.rules` leer. Semikolongetrennte Regeln wie `developer-preview=DEV` (OFF, DEV, ALL, COHORT mit positiven IDs). Fehler sperren Flags. `GET /api/auth/features` (Sitzung, no-store): `developerPreview`, unabhängig von Rechten. Kein UI-Konsument/Änderungs-Audit. Produktion: aus. Container kontrolliert neu erstellen:
+Gemeinsame Produktdefaults: [ADR-0031](../adr/0031-v0-vollstaendiger-funktionsumfang.md). Legacy-Preview: `jausi.features.kill-switch=true`, `jausi.features.rules` leer. Semikolongetrennte Regeln wie `developer-preview=DEV` (OFF, DEV, ALL, COHORT mit positiven IDs). Fehler sperren Flags. `GET /api/auth/features` (Sitzung, no-store): `developerPreview`, unabhängig von Rechten. Kein UI-Konsument/Änderungs-Audit. Produktion: aus. Container kontrolliert neu erstellen:
 
 ```bash
 cd /opt/jausi-netcup

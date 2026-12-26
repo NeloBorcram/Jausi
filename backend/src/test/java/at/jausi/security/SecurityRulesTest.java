@@ -45,7 +45,7 @@ class SecurityRulesTest {
     }
 
     @Test
-    void featureExposureReturnsOnlyTheOffHintWithoutChangingRights() {
+    void featureExposureReturnsFullProductDefaultsWithoutChangingRights() {
         var account = TestAccount.register(port);
         var client = account.client();
         var before = client.get("/api/auth/permissions");
@@ -54,7 +54,14 @@ class SecurityRulesTest {
 
         assertThat(response.status()).isEqualTo(200);
         assertThat(response.headers().firstValue("cache-control")).contains("no-store");
-        assertThat(response.json().size()).isEqualTo(1);
+        assertThat(response.json().size()).isEqualTo(3);
+        assertThat(response.json().path("preferenceWizard").asBoolean()).isTrue();
+        assertThat(response.json().path("experienceFlags").size()).isEqualTo(4);
+        var flags = response.json().path("experienceFlags");
+        assertThat(flags.path("starter-catalog").asBoolean()).isTrue();
+        assertThat(flags.path("starter-variants").asBoolean()).isTrue();
+        assertThat(flags.path("starter-pantry-matching").asBoolean()).isTrue();
+        assertThat(flags.path("pantry-quick-start").asBoolean()).isTrue();
         assertThat(response.json().path("developerPreview").isBoolean()).isTrue();
         assertThat(response.json().path("developerPreview").asBoolean()).isFalse();
         assertThat(client.get("/api/auth/permissions").json()).isEqualTo(before.json());

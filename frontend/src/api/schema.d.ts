@@ -357,8 +357,8 @@ export interface paths {
       cookie?: never;
     };
     /**
-     * Read approved environment-scoped experience controls
-     * @description Requires current effective ADMIN or OWNER. Only approved protected staging paths appear.
+     * Read registered experience controls
+     * @description Requires current effective ADMIN or OWNER. Full product mode exposes the registered controls in every environment; untouched controls default to ALL.
      */
     get: {
       parameters: {
@@ -413,7 +413,7 @@ export interface paths {
     options?: never;
     head?: never;
     /**
-     * Set the audience of an approved experience path
+     * Set the audience of a registered experience path
      * @description Changes display only, not permissions or deployment. Current revision is required.
      */
     patch: {
@@ -665,15 +665,15 @@ export interface paths {
               roles: ("USER" | "OWNER" | "ADMIN" | "MODERATOR" | "DEV")[];
               /** @description Whether the dormant console is enabled for this current session; true only with an effective OWNER, ADMIN, MODERATOR or DEV role and the server-side activation flag. Missing means false. This does not authorize any administrative action. */
               adminConsole?: boolean;
-              /** @description Whether the separately enabled and audited account search is available to this session. Missing means false. */
+              /** @description Whether audited account search is available to this session. Missing means false. */
               adminUsers?: boolean;
               /** @description Whether separately approved role controls are available to the effective OWNER. */
               adminRoles?: boolean;
-              /** @description Whether the separately enabled operation diagnostic is available to the effective OWNER. */
+              /** @description Whether the operation diagnostic is available to the effective OWNER. */
               adminOperations?: boolean;
-              /** @description Whether any separately approved experience controls are available to ADMIN or OWNER. Missing means false. */
+              /** @description Whether registered experience controls are available to ADMIN or OWNER. Missing means false. */
               adminExperienceFlags?: boolean;
-              /** @description Whether separately approved targeted user audiences may be managed by this session. Missing means false. */
+              /** @description Whether targeted user audiences may be managed by this session. Missing means false. */
               adminExperienceTargets?: boolean;
               /** @description Whether separately approved deployment status controls are available. Missing means false. */
               adminActions?: boolean;
@@ -700,7 +700,7 @@ export interface paths {
     };
     /**
      * Discover feature exposure of the current application session
-     * @description Read-only exposure hints, independent of authorization. Defaults to false; evaluated from server-owned rollout configuration and current effective roles.
+     * @description Read-only exposure hints, independent of authorization; evaluated from server-owned controls and current effective roles.
      */
     get: {
       parameters: {
@@ -722,7 +722,7 @@ export interface paths {
               developerPreview: boolean;
               /** @description Optional preference setup invitation for this current session. Missing means false; does not authorize preference writes. */
               preferenceWizard?: boolean;
-              /** @description Optional display hints for this session. Missing means runtime controls are disabled and existing paths retain their defaults. When configured, unapproved or unavailable paths are false. No operation is authorized by these hints. */
+              /** @description Optional display hints for this session. Full product mode evaluates untouched registered paths as ALL and retains explicit audience choices. Missing means legacy runtime controls are disabled. Unavailable paths are false. No operation is authorized by these hints. */
               experienceFlags?: {
                 "starter-catalog": boolean;
                 "starter-variants": boolean;

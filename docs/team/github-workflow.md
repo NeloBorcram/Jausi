@@ -62,7 +62,7 @@ Maven nutzt einen Fingerabdruck der Auflösungsdaten und Maven-Wrapper-Version; 
 
 Ausgangsmessung: [fehlgeschlagener Release vom 26.12.2026](https://github.com/NeloBorcram/Jausi/actions/runs/51988579138), 6m31s bis zur Validierung ohne Auslieferung und vorangehende Warteschlange. Ein Lauf ist kein garantierter Zielwert. Parallelzeiten nicht addieren; Stichprobengrößen und Unterschiede im Testumfang berücksichtigen.
 
-**Production - Promote / Rollback** ([netcup-deploy.yml](../../.github/workflows/netcup-deploy.yml)) übernimmt die geprüfte Revision nur auf manuellen Auftrag. Die [Staging-Abnahme](staging-acceptance.md) prüft zusätzlich Erreichbarkeit und Zugangsgrenzen. Fachliche Abnahme bleibt erforderlich.
+**Jausi Operations - Production** ([netcup-deploy.yml](../../.github/workflows/netcup-deploy.yml)) übernimmt die geprüfte Revision nur auf manuellen Auftrag. Die [Staging-Abnahme](staging-acceptance.md) prüft zusätzlich Erreichbarkeit und Zugangsgrenzen. Fachliche Abnahme bleibt erforderlich.
 
 ## Schutz für main aktivieren
 

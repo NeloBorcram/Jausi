@@ -18,7 +18,8 @@ class NormalViewStatusController {
     NormalViewStatusController(
             CurrentAccount current,
             CurrentRoles roles,
-            @Value("${jausi.admin.console.enabled:false}") boolean available) {
+            @Value("#{${jausi.experience.full:false} or ${jausi.admin.console.enabled:false}}")
+                    boolean available) {
         this.current = current;
         this.roles = roles;
         this.available = available;

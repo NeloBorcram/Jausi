@@ -41,11 +41,13 @@ Lokal mit bereits heruntergeladenen Artefakten:
 python3 scripts/readiness_evidence.py readiness-evidence.json release/release-manifest.json identity-release/identity-assets-manifest.json
 ```
 
-Fehlende, negative, fremde oder mehr als 72 Stunden alte Nachweise ergeben BLOCKED. Belege aus der Zukunft oder einer anderen Revision werden ebenfalls abgelehnt. Vollständige Angaben ergeben READY_FOR_HUMAN_REVIEW. Das Werkzeug prüft Angaben und Belegadressen; deren Inhalt muss der Owner selbst bewerten.
+Fehlende, negative, fremde, zukünftige oder über 72 Stunden alte Nachweise ergeben BLOCKED. Vollständige Angaben ergeben READY_FOR_HUMAN_REVIEW; der Owner prüft die Beleginhalte.
 
-Die Promotion führt dieselbe Nachweisprüfung verbindlich vor SSH aus. `evidence_json` muss zum ausgewählten Release passen; `owner_approved=true` bestätigt dessen Prüfung. Repository-Owner und auslösender Owner müssen übereinstimmen. Manuel kann allein freigeben; das Gate verlangt keine Zustimmung weiterer Teammitglieder. Status und Rollback benötigen diese neuen Eingaben nicht. Bestehende Environment-Regeln und Schemafreigabe bleiben bestehen ([ADR-0025](../adr/0025-owner-releasebereitschaft.md)).
+Die Legacy- und Identity-Scopes prüfen die Nachweise vor SSH. `evidence_json` muss zum Release passen; `owner_approved=true` bestätigt die Prüfung. Repository-Owner und auslösender Owner müssen übereinstimmen. Status und Rollback benötigen keine Nachweise. Environment-Regeln bleiben bestehen ([ADR-0025](../adr/0025-owner-releasebereitschaft.md)).
 
-**App-Auslieferung vor Identity:** `release_scope=app-only` benötigt Release-CI, N−1, Staging, geschützten Smoke, Rücksicherung und Kapazitätsprüfung. Der VPS prüft Compose und den laufenden App-Container unter der Release-Sperre auf den Standardstart mit Legacy-Anmeldung. Der aktualisierte Release-Helfer ist Voraussetzung. Identity-Aktivierung und ihre Abnahme folgen separat. Die Voreingabe `full-identity` verlangt weiterhin alle Belege.
+**App-Auslieferung vor Identity:** `release_scope=app-only` benötigt Release-CI, N−1, Staging, geschützten Smoke, Rücksicherung und Kapazitätsprüfung. Der VPS prüft Compose und den laufenden App-Container unter der Release-Sperre auf den Standardstart mit Legacy-Anmeldung. Der aktualisierte Release-Helfer ist Voraussetzung. Identity-Aktivierung und ihre Abnahme folgen separat. Der Scope `full-identity` verlangt weiterhin alle Belege.
+
+**Voreinstellung `v0-app`:** CI und Staging-Nachweise, Owner, exakte Baseline, OIDC und Sicherung; neuer Root-Helfer für additive Migrationen ohne Markerdatei. Siehe [ADR-0031](../adr/0031-v0-vollstaendiger-funktionsumfang.md).
 
 ## Implementierungsfolge
 
@@ -75,4 +77,4 @@ Lesende Laufzeitprüfung im privaten VPS-Checkout: `sudo --preserve-env=SSH_CONN
 - App-Variablen gehören in das private `app.env` der jeweiligen Umgebung. Keycloak-Compose-Secrets sind davon getrennt. Produktion verwendet den vorhandenen App-Environment-Overlay aus der VPS-Einrichtung.
 - Operations bleibt deaktiviert. Diese Vorbereitung ändert weder VPS, Produktionsdaten noch Environment-Freigaben.
 
-Bei neuen Migrationen gelten weiterhin Sicherung, Rücksicherungsplan und einmalige serverseitige Schemafreigabe. Nach Merge den gesamten main-Stand erneut vollständig testen, nach Staging ausliefern und dort abnehmen. Erst danach eine gesondert beauftragte Produktions-Promotion erwägen.
+Bei neuen Migrationen gelten weiterhin Sicherung und Rücksicherungsplan; die älteren Release-Scopes benötigen die einmalige serverseitige Schemafreigabe. Nach Merge den gesamten main-Stand erneut vollständig testen, nach Staging ausliefern und dort abnehmen. Erst danach eine gesondert beauftragte Produktions-Promotion erwägen.
