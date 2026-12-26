@@ -329,7 +329,18 @@ async function undoAndFocus({ kind, item }: UndoOffer): Promise<void> {
       ref="recipeAction"
       class="pantry-recipe-action"
     >
-      <RouterLink class="btn-secondary" :to="{ name: 'archive' }">
+      <RouterLink
+        class="btn-secondary"
+        :to="{
+          name: 'archive',
+          query:
+            !writesBlocked &&
+            pathVisible('starter-catalog') &&
+            pathVisible('starter-pantry-matching')
+              ? { cook: '1' }
+              : {},
+        }"
+      >
         <AppIcon name="book" :size="18" />
         {{ t("pantry.cookAction") }}
       </RouterLink>
