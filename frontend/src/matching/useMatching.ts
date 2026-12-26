@@ -1,5 +1,10 @@
-import { computed, ref, type Ref } from "vue";
+import { computed, ref, watch, type Ref } from "vue";
 import { request } from "../api/client";
+import { sessionRevision, useSession } from "../account/useSession";
+import {
+  captureSessionScope,
+  staleSessionResult,
+} from "../account/sessionScope";
 import {
   isUnreachable,
   readRecipes,
@@ -26,6 +31,8 @@ export type ArchiveMatching = {
   /** All archive recipes with their matching, in archive order. */
   items: Ref<MatchedRecipe[]>;
   loading: Ref<boolean>;
+  /** The current live pantry's present IDs for optional starter discovery; null if unknown. */
+  pantryIds: Ref<ReadonlySet<number> | null>;
   /** Filter flag "only fully matching recipes" (US-08). */
   fullyMatchingOnly: Ref<boolean>;
   /** items, or only the fully matching ones while the filter is on; archive order kept. */
@@ -63,7 +70,10 @@ async function loadPantryIds(): Promise<Loaded<Set<number>>> {
 
 /** Loads the archive; offline from the local copy (US-30). */
 async function loadRecipes(): Promise<Loaded<Recipe[]>> {
+  const current = captureSessionScope();
   const result = await request("get", "/recipes");
+  if (!current() || (result.ok && useSession().state.value === "signedOut"))
+    return failed(staleSessionResult);
   if (result.ok) {
     saveRecipes(result.data, new Date());
     return { data: result.data, savedAt: null, failure: null };
@@ -118,6 +128,33 @@ export function useArchiveMatching(): ArchiveMatching {
   const fullyMatchingOnly = ref(false);
   const failure = ref<Failure | null>(null);
   const offlineSince = ref<Date | null>(null);
+  const session = useSession();
+  const livePantry = ref<{
+    ids: Set<number>;
+    revision: number;
+    accountId: string | null;
+  } | null>(null);
+  const pantryIds = computed<ReadonlySet<number> | null>(() =>
+    session.state.value === "signedIn" &&
+    livePantry.value?.revision === sessionRevision.value &&
+    livePantry.value.accountId === session.accountId.value
+      ? livePantry.value.ids
+      : null,
+  );
+  let generation = 0;
+  watch(
+    [sessionRevision, session.accountId],
+    () => {
+      generation++;
+      livePantry.value = null;
+      items.value = [];
+      loaded.value = false;
+      failure.value = null;
+      offlineSince.value = null;
+      loading.value = false;
+    },
+    { flush: "sync" },
+  );
 
   const pantryKnown = computed(() =>
     items.value.every((m) => m.missingCount !== null),
@@ -136,27 +173,48 @@ export function useArchiveMatching(): ArchiveMatching {
   const archiveEmpty = computed(() => loaded.value && items.value.length === 0);
 
   async function load(): Promise<void> {
+    const current = captureSessionScope();
+    const run = ++generation;
+    const revision = sessionRevision.value;
+    const accountId = session.accountId.value;
+    livePantry.value = null;
     loading.value = true;
-    const [recipes, pantry] = await Promise.all([
-      loadRecipes(),
-      loadPantryIds(),
-    ]);
-    if (recipes.failure) {
-      failure.value = recipes.failure;
-    } else {
-      // Natural order in the UI language (#210); a language switch reloads the archive.
-      const sorted = sortRecipesByName(recipes.data, i18n.global.locale.value);
-      items.value = match(sorted, pantry.data);
-      loaded.value = true;
-      failure.value = pantry.failure;
-      offlineSince.value = oldest(recipes.savedAt, pantry.savedAt);
+    try {
+      const [recipes, pantry] = await Promise.all([
+        loadRecipes(),
+        loadPantryIds(),
+      ]);
+      if (!current() || run !== generation) return;
+      if (recipes.failure) {
+        failure.value = recipes.failure;
+      } else {
+        const sorted = sortRecipesByName(
+          recipes.data,
+          i18n.global.locale.value,
+        );
+        items.value = match(sorted, pantry.data);
+        loaded.value = true;
+        failure.value = pantry.failure;
+        offlineSince.value = oldest(recipes.savedAt, pantry.savedAt);
+        if (
+          !pantry.failure &&
+          pantry.savedAt === null &&
+          recipes.savedAt === null &&
+          session.state.value === "signedIn" &&
+          session.accountId.value === accountId
+        ) {
+          livePantry.value = { ids: pantry.data, revision, accountId };
+        }
+      }
+    } finally {
+      if (run === generation) loading.value = false;
     }
-    loading.value = false;
   }
 
   return {
     items,
     loading,
+    pantryIds,
     fullyMatchingOnly,
     visible,
     noFullMatch,
@@ -173,12 +231,26 @@ export function useRecipeMatching(id: number): RecipeMatching {
   const failure = ref<Failure | null>(null);
   const offlineSince = ref<Date | null>(null);
   const allPresent = computed(() => matched.value?.missingCount === 0);
+  let generation = 0;
+  watch(
+    [sessionRevision, useSession().accountId],
+    () => {
+      generation++;
+      matched.value = null;
+      failure.value = null;
+      offlineSince.value = null;
+    },
+    { flush: "sync" },
+  );
 
   async function load(source?: Promise<Loaded<Recipe>>): Promise<void> {
+    const current = captureSessionScope();
+    const run = ++generation;
     const [recipe, pantry] = await Promise.all([
       source ?? loadRecipe(id),
       loadPantryIds(),
     ]);
+    if (!current() || run !== generation) return;
     if (recipe.failure) {
       failure.value = recipe.failure;
       return;

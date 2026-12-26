@@ -1,8 +1,14 @@
-import { ref, type Ref } from "vue";
-import { request } from "../api/client";
+import { ref, watch, type Ref } from "vue";
+import { isPageHeld, request } from "../api/client";
+import {
+  captureSessionScope,
+  staleSessionResult,
+} from "../account/sessionScope";
+import { sessionRevision, useSession } from "../account/useSession";
 import { removeRecipeFromCopy } from "../offline/offlinePreload";
+import { writesBlocked } from "../offline/offlineStatus";
 import { toFailure, type Failure } from "./failure";
-import { loadRecipe, type Loaded } from "./loadRecipe";
+import { failed, loadRecipe, type Loaded } from "./loadRecipe";
 import type { Recipe } from "./types";
 
 export type RecipeDetail = {
@@ -30,9 +36,27 @@ export function useRecipeDetail(id: number): RecipeDetail {
   const confirmingDelete = ref(false);
 
   const deleteUnsent = ref(false);
+  let generation = 0;
+  watch(
+    [sessionRevision, useSession().accountId],
+    () => {
+      generation++;
+      confirmingDelete.value = false;
+      deleteUnsent.value = false;
+      offlineSince.value = null;
+      // An explicitly held edit keeps its input for same-account recovery.
+      if (isPageHeld()) return;
+      recipe.value = null;
+      failure.value = null;
+    },
+    { flush: "sync" },
+  );
 
   async function load(): Promise<Loaded<Recipe>> {
+    const current = captureSessionScope();
+    const run = ++generation;
     const loaded = await loadRecipe(id);
+    if (!current() || run !== generation) return failed(staleSessionResult);
     if (loaded.failure) {
       failure.value = loaded.failure;
     } else {
@@ -54,8 +78,17 @@ export function useRecipeDetail(id: number): RecipeDetail {
 
   async function confirmDelete(): Promise<boolean> {
     if (!confirmingDelete.value) return false;
+    if (useSession().state.value === "signedOut") return false;
     deleteUnsent.value = false;
+    if (writesBlocked.value || offlineSince.value !== null) {
+      failure.value = { kind: "offline" };
+      deleteUnsent.value = true;
+      confirmingDelete.value = false;
+      return false;
+    }
+    const current = captureSessionScope();
     const result = await request("delete", "/recipes/{id}", { params: { id } });
+    if (!current()) return false;
     confirmingDelete.value = false;
     if (result.ok) {
       failure.value = null;

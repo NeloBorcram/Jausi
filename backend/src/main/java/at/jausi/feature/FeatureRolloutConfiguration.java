@@ -10,7 +10,8 @@ import org.springframework.core.env.Environment;
 /** Loads a startup-only feature policy from server-owned configuration, never request inputs. */
 @Configuration(proxyBeanMethods = false)
 class FeatureRolloutConfiguration {
-    private static final Set<String> REGISTRY = Set.of("developer-preview");
+    private static final Set<String> REGISTRY =
+            Set.of("developer-preview", PreferenceWizardPolicy.FEATURE);
     private static final int MAX_CONFIGURATION_LENGTH = 21_000;
 
     @Bean

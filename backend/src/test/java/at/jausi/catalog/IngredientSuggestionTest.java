@@ -28,7 +28,7 @@ import org.springframework.test.web.servlet.ResultActions;
 @Import(TestcontainersConfiguration.class)
 class IngredientSuggestionTest {
     /** Catalog size from data/seed/ingredients.csv (V2 migration). */
-    private static final int CATALOG_SIZE = 227;
+    private static final int CATALOG_SIZE = 265;
 
     /** "Eis" is not in the catalog; AK 3 adds it as a test row and removes it again. */
     private static final long EIS_ID = 900_101L;
@@ -74,6 +74,7 @@ class IngredientSuggestionTest {
                                             "Preiselbeeren",
                                             "Putenfleisch",
                                             "Reis",
+                                            "Reisessig",
                                             "Reisnudeln",
                                             "Rindfleisch",
                                             "Risottoreis",
@@ -129,7 +130,7 @@ class IngredientSuggestionTest {
         search(null)
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(CATALOG_SIZE)))
-                .andExpect(jsonPath("$[0].name").value("Ahornsirup"));
+                .andExpect(jsonPath("$[0].name").value("Agar-Agar"));
     }
 
     @Test

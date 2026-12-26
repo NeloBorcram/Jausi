@@ -6,7 +6,7 @@ import mascotUrl from "../../assets/moehrchen-tasche.webp";
 import { afterLoginTarget } from "../../account/returnTo";
 import { takeLoginFocus } from "../../account/signOut";
 import { identityLoginUrl, useIdentity } from "../../account/useIdentity";
-import { useSession } from "../../account/useSession";
+import { prepareIdentitySignIn, useSession } from "../../account/useSession";
 import AppIcon from "../../components/AppIcon.vue";
 import PasswordInput from "../../components/PasswordInput.vue";
 import WriteAlert from "../../components/WriteAlert.vue";
@@ -33,6 +33,26 @@ const replacementInvalid = ref(false);
 const fieldErrors = ref<{ email?: "REQUIRED"; password?: "REQUIRED" }>({});
 const formError = ref("");
 const busy = ref(false);
+const identityBusy = ref(false);
+const identityLogoutFailed = ref(false);
+
+async function enterIdentity(automatic = false): Promise<void> {
+  if (identityBusy.value) return;
+  identityBusy.value = true;
+  identityLogoutFailed.value = false;
+  try {
+    // Do not let a deferred server logout delete the newly authenticated session on return.
+    if (!(await prepareIdentitySignIn())) {
+      identityLogoutFailed.value = true;
+      return;
+    }
+    if (automatic) window.location.replace(identityLoginUrl);
+    else window.location.assign(identityLoginUrl);
+  } finally {
+    identityBusy.value = false;
+  }
+}
+
 const passwordField = useTemplateRef("passwordField");
 const emailField = useTemplateRef<HTMLInputElement>("emailField");
 // On a clean login, use Keycloak directly after the server confirms the feature.
@@ -50,7 +70,7 @@ watch(options, (current) => {
     route.query.identityError !== "1" &&
     route.query.returnTo === undefined
   ) {
-    window.location.replace(identityLoginUrl);
+    void enterIdentity(true);
   }
 });
 // After signing out or returning from Keycloak for migration, focus the form (#173).
@@ -164,10 +184,21 @@ async function submit(): Promise<void> {
     class="surface auth-card jausi-login-identity-card"
   >
     <p>{{ t("identity.loginHint") }}</p>
+    <p
+      v-if="identityLogoutFailed && notice !== 'account.logoutFailed'"
+      role="alert"
+    >
+      {{ t("account.logoutFailed") }}
+    </p>
     <p>
-      <a class="jausi-login-identity-primary" :href="identityLoginUrl">{{
-        t("identity.login")
-      }}</a>
+      <button
+        type="button"
+        class="jausi-login-identity-primary"
+        :disabled="identityBusy"
+        @click="enterIdentity()"
+      >
+        {{ t("identity.login") }}
+      </button>
     </p>
   </div>
   <form

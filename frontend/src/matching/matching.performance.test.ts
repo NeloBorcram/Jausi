@@ -3,11 +3,11 @@ import { computeMatching, type MatchingRecipe } from "./matching";
 
 /**
  * NFR-02: matching with the reference dataset takes at most one second.
- * Reference dataset (docs/requirements.md): the whole catalog (218 ingredients,
+ * Reference dataset (docs/requirements.md): the whole catalog (265 ingredients,
  * data/seed/ingredients.csv), 200 pantry items, 100 recipes with 20 ingredients each.
  * This measures the pure computation on the development machine, not the page on a test device.
  */
-const CATALOG_SIZE = 218;
+const CATALOG_SIZE = 265;
 const PANTRY_SIZE = 200;
 const RECIPE_COUNT = 100;
 const INGREDIENTS_PER_RECIPE = 20;

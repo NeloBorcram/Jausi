@@ -4,7 +4,7 @@ import { RouterLink, useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
 import mascotUrl from "../../assets/moehrchen-tasche.webp";
 import { identityLoginUrl, useIdentity } from "../../account/useIdentity";
-import { useSession } from "../../account/useSession";
+import { prepareIdentitySignIn, useSession } from "../../account/useSession";
 import PasswordInput from "../../components/PasswordInput.vue";
 import WriteAlert from "../../components/WriteAlert.vue";
 import { alertText, errorText } from "../../i18n";
@@ -22,6 +22,23 @@ const formError = ref("");
 const busy = ref(false);
 const passwordField = useTemplateRef("passwordField");
 const unsent = useFailedUntilReconnect();
+
+async function enterIdentity(): Promise<void> {
+  if (busy.value) return;
+  busy.value = true;
+  formError.value = "";
+  try {
+    // Registration uses the same identity entry point as login. Do not leave a
+    // pending logout that could end the newly created session on return.
+    if (!(await prepareIdentitySignIn())) {
+      formError.value = t("account.logoutFailed");
+      return;
+    }
+    window.location.assign(identityLoginUrl);
+  } finally {
+    busy.value = false;
+  }
+}
 
 async function submit(): Promise<void> {
   busy.value = true;
@@ -56,13 +73,16 @@ async function submit(): Promise<void> {
   </div>
   <section v-if="options?.enabled" class="surface auth-card">
     <p>{{ t("identity.registerHint") }}</p>
+    <p v-if="formError" role="alert">{{ formError }}</p>
     <p>
       <RouterLink :to="{ name: 'privacy' }">{{
         t("pages.register.privacyLink")
       }}</RouterLink>
     </p>
     <p>
-      <a :href="identityLoginUrl">{{ t("identity.register") }}</a>
+      <button type="button" :disabled="busy" @click="enterIdentity">
+        {{ t("identity.register") }}
+      </button>
     </p>
   </section>
   <form
