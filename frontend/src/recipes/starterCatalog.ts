@@ -2,7 +2,11 @@ import de from "../i18n/starter-catalog/de.json";
 import en from "../i18n/starter-catalog/en.json";
 
 type Diet = "vegetarian" | "vegan";
-type StarterRecipe = (typeof de.recipes)[number] & { diet: Diet | null };
+type StarterVariant = { id: string; name: string; diet: Diet };
+type StarterRecipe = (typeof de.recipes)[number] & {
+  diet: Diet | null;
+  variants: StarterVariant[];
+};
 
 /** Manually curated from the listed ingredients only; recipe or packaging changes require review. */
 const diets = new Map<string, Diet>([
@@ -16,6 +20,42 @@ const diets = new Map<string, Diet>([
   ["tomato-bean-pot", "vegan"],
   ["potato-quark", "vegetarian"],
   ["banana-oat-pancakes", "vegan"],
+  ["spinach-tofu-scramble", "vegan"],
+  ["chickpea-lemon-couscous", "vegan"],
+  ["potato-white-bean-dip", "vegan"],
+  ["lentil-bolognese", "vegan"],
+  ["chili-sin-carne", "vegan"],
+  ["mushroom-cream-pasta", "vegetarian"],
+  ["mushroom-plant-pasta", "vegan"],
+  ["chickpea-pepper-rice", "vegan"],
+  ["tomato-mozzarella-toast", "vegetarian"],
+  ["zucchini-fritters", "vegetarian"],
+  ["peanut-rice-noodles", "vegan"],
+  ["potato-leek-soup", "vegan"],
+  ["pumpkin-chickpea-bake", "vegan"],
+  ["red-lentil-spinach-curry", "vegan"],
+  ["sweet-potato-beans", "vegan"],
+  ["egg-broccoli-rice", "vegetarian"],
+  ["beetroot-feta-salad", "vegetarian"],
+  ["white-bean-tomato-toast", "vegan"],
+  ["coconut-broccoli-rice", "vegan"],
+  ["apple-carrot-slaw", "vegan"],
+  ["quinoa-avocado-bean-bowl", "vegan"],
+  ["carrot-ginger-soup", "vegan"],
+  ["apple-yoghurt-oats", "vegetarian"],
+  ["chickpea-cucumber-yoghurt-wraps", "vegetarian"],
+]);
+
+// A related recipe is a separately edited, complete recipe, not an automatic
+// substitution or an assertion that two ingredients are interchangeable.
+const variants = new Map<string, string[]>([
+  ["spinach-omelette", ["spinach-tofu-scramble"]],
+  ["tuna-lemon-couscous", ["chickpea-lemon-couscous"]],
+  ["potato-quark", ["potato-white-bean-dip"]],
+  ["minced-meat-bolognese", ["lentil-bolognese"]],
+  ["chili-con-carne", ["chili-sin-carne"]],
+  ["mushroom-cream-pasta", ["mushroom-plant-pasta"]],
+  ["chicken-pepper-rice", ["chickpea-pepper-rice"]],
 ]);
 
 /** The fixed starter set is local, independent of user data and never edited in place. */
@@ -47,6 +87,8 @@ export function starterCatalogMessages(locale: string) {
     empty,
     results,
     dietHint,
+    variantLabel,
+    showMore,
     guide,
   } = dictionary(locale);
   return {
@@ -71,16 +113,25 @@ export function starterCatalogMessages(locale: string) {
     empty,
     results,
     dietHint,
+    variantLabel,
+    showMore,
     guide,
   };
 }
 
 /** Return independent copies so editing a prefilled form never changes the catalogue. */
 export function starterCatalog(locale: string): StarterRecipe[] {
-  return dictionary(locale).recipes.map((recipe) => ({
+  const recipes = dictionary(locale).recipes;
+  const byId = new Map(recipes.map((recipe) => [recipe.id, recipe]));
+  return recipes.map((recipe) => ({
     ...recipe,
     diet: diets.get(recipe.id) ?? null,
     ingredients: recipe.ingredients.map((ingredient) => ({ ...ingredient })),
+    variants: (variants.get(recipe.id) ?? []).flatMap((id) => {
+      const target = byId.get(id);
+      const diet = diets.get(id);
+      return target && diet ? [{ id, name: target.name, diet }] : [];
+    }),
   }));
 }
 

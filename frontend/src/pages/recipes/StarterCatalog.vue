@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, useId } from "vue";
+import { computed, nextTick, ref, useId, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import {
   selectStarterRecipes,
@@ -23,6 +23,15 @@ const recipes = computed(() =>
     sort: sort.value,
   }),
 );
+const PAGE_SIZE = 12;
+const shownCount = ref(PAGE_SIZE);
+const cards = ref<HTMLElement | null>(null);
+const displayedRecipes = computed(() =>
+  recipes.value.slice(0, shownCount.value),
+);
+watch(recipes, () => {
+  shownCount.value = PAGE_SIZE;
+});
 const filtered = computed(
   () =>
     query.value !== "" || filter.value !== "all" || sort.value !== "curated",
@@ -31,6 +40,14 @@ function applyGuide(controls: ReturnType<typeof guidedRecipeControls>): void {
   query.value = controls.query;
   filter.value = controls.filter;
   sort.value = controls.sort;
+}
+async function showMore(): Promise<void> {
+  const firstNew = shownCount.value;
+  shownCount.value += PAGE_SIZE;
+  await nextTick();
+  cards.value
+    ?.querySelectorAll<HTMLAnchorElement>(".starter-catalog__link")
+    [firstNew]?.focus();
 }
 function reset(): void {
   query.value = "";
@@ -92,9 +109,9 @@ function reset(): void {
         {{ messages.reset }}
       </button>
     </div>
-    <div class="starter-catalog__grid">
+    <div ref="cards" class="starter-catalog__grid">
       <article
-        v-for="recipe in recipes"
+        v-for="recipe in displayedRecipes"
         :key="recipe.id"
         class="starter-catalog__card"
       >
@@ -118,8 +135,26 @@ function reset(): void {
             recipe.ingredients.map((ingredient) => ingredient.name).join(", ")
           }}
         </p>
+        <div v-if="recipe.variants.length" class="starter-catalog__variants">
+          <span>{{ messages.variantLabel }}</span>
+          <RouterLink
+            v-for="variant in recipe.variants"
+            :key="variant.id"
+            :to="{ name: 'recipe-create', query: { starter: variant.id } }"
+          >
+            {{ `${messages[variant.diet]}: ${variant.name}` }}
+          </RouterLink>
+        </div>
       </article>
     </div>
+    <button
+      v-if="shownCount < recipes.length"
+      type="button"
+      class="btn-secondary starter-catalog__more"
+      @click="showMore"
+    >
+      {{ messages.showMore }}
+    </button>
     <p class="starter-catalog__ingredients">{{ messages.dietHint }}</p>
     <p class="starter-catalog__ingredients">{{ messages.ingredientHint }}</p>
   </details>
@@ -220,5 +255,22 @@ function reset(): void {
 }
 .starter-catalog__ingredients {
   font-size: 0.9375rem;
+}
+.starter-catalog__variants {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: 0.9375rem;
+  border-top: 1px solid currentColor;
+  margin-top: var(--space-2);
+  padding-top: var(--space-2);
+}
+.starter-catalog__variants a {
+  align-content: center;
+  min-height: 44px;
+  font-weight: 600;
+}
+.starter-catalog__more {
+  margin-top: var(--space-3);
 }
 </style>

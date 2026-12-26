@@ -460,6 +460,1446 @@
           "quantity": "1 EL"
         }
       ]
+    },
+    {
+      "id": "spinach-tofu-scramble",
+      "name": "Spinat-Tofu-Pfanne",
+      "summary": "Pflanzliche Variante zum Spinat-Omelett mit würzigem Tofu.",
+      "instructions": "Tofu abtropfen lassen und mit einer Gabel grob zerdrücken. Spinat waschen.\nÖl erhitzen, Tofu mit Kurkuma und Salz etwa 5 Minuten braten. Den Spinat unterheben und zusammenfallen lassen. Mit Pfeffer abschmecken.",
+      "servings": 2,
+      "minutes": 15,
+      "ingredients": [
+        {
+          "ingredientId": 165,
+          "name": "Tofu",
+          "quantity": "250 g"
+        },
+        {
+          "ingredientId": 22,
+          "name": "Spinat",
+          "quantity": "100 g"
+        },
+        {
+          "ingredientId": 166,
+          "name": "Öl",
+          "quantity": "1 EL"
+        },
+        {
+          "ingredientId": 206,
+          "name": "Kurkuma",
+          "quantity": "½ TL"
+        },
+        {
+          "ingredientId": 186,
+          "name": "Salz",
+          "quantity": "nach Geschmack"
+        },
+        {
+          "ingredientId": 187,
+          "name": "Pfeffer",
+          "quantity": "nach Geschmack"
+        }
+      ]
+    },
+    {
+      "id": "chickpea-lemon-couscous",
+      "name": "Zitronen-Couscous mit Kichererbsen",
+      "summary": "Couscous mit Kichererbsen statt Fisch, frisch mit Tomaten und Zitrone.",
+      "instructions": "Couscous nach Packungsangabe mit als vegan gekennzeichneter heißer Gemüsebrühe quellen lassen. Mit einer Gabel auflockern.\nGekochte Kichererbsen abspülen und abtropfen lassen. Tomaten würfeln. Alles mit Zitronensaft, Olivenöl und Pfeffer vermischen.",
+      "servings": 2,
+      "minutes": 15,
+      "ingredients": [
+        {
+          "ingredientId": 113,
+          "name": "Couscous",
+          "quantity": "150 g"
+        },
+        {
+          "ingredientId": 181,
+          "name": "Gemüsebrühe",
+          "quantity": "200 ml"
+        },
+        {
+          "ingredientId": 162,
+          "name": "Kichererbsen",
+          "quantity": "240 g gekocht"
+        },
+        {
+          "ingredientId": 1,
+          "name": "Tomate",
+          "quantity": "2"
+        },
+        {
+          "ingredientId": 52,
+          "name": "Zitrone",
+          "quantity": "½"
+        },
+        {
+          "ingredientId": 167,
+          "name": "Olivenöl",
+          "quantity": "1 EL"
+        },
+        {
+          "ingredientId": 187,
+          "name": "Pfeffer",
+          "quantity": "nach Geschmack"
+        }
+      ]
+    },
+    {
+      "id": "potato-white-bean-dip",
+      "name": "Erdäpfel mit Kräuter-Bohnen-Dip",
+      "summary": "Cremiger Dip aus weißen Bohnen statt Topfen.",
+      "instructions": "Erdäpfel waschen und in Salzwasser je nach Größe 15–25 Minuten weich kochen.\nGekochte weiße Bohnen abspülen, mit Zitronensaft und Olivenöl cremig zerdrücken. Schnittlauch einrühren und mit Salz und Pfeffer würzen. Bei Bedarf etwas Kochwasser unterrühren. Zu den halbierten Erdäpfeln servieren.",
+      "servings": 2,
+      "minutes": 30,
+      "ingredients": [
+        {
+          "ingredientId": 2,
+          "name": "Erdäpfel",
+          "quantity": "500 g"
+        },
+        {
+          "ingredientId": 163,
+          "name": "Weiße Bohnen",
+          "quantity": "240 g gekocht"
+        },
+        {
+          "ingredientId": 52,
+          "name": "Zitrone",
+          "quantity": "½"
+        },
+        {
+          "ingredientId": 167,
+          "name": "Olivenöl",
+          "quantity": "2 EL"
+        },
+        {
+          "ingredientId": 197,
+          "name": "Schnittlauch",
+          "quantity": "2 EL"
+        },
+        {
+          "ingredientId": 186,
+          "name": "Salz",
+          "quantity": "nach Geschmack"
+        },
+        {
+          "ingredientId": 187,
+          "name": "Pfeffer",
+          "quantity": "nach Geschmack"
+        }
+      ]
+    },
+    {
+      "id": "minced-meat-bolognese",
+      "name": "Spaghetti mit Fleischsauce",
+      "summary": "Eine einfache Tomatensauce mit Faschiertem und Karotten.",
+      "instructions": "Nudeln nach Packungsangabe in Salzwasser kochen. Zwiebel, Knoblauch und Karotte fein schneiden. In einer Pfanne mit Öl 3 Minuten anschwitzen.\nFaschiertes zugeben, zerkleinern und vollständig durchgaren. Passierte Tomaten und Oregano hinzufügen, etwa 15 Minuten köcheln. Mit Salz und Pfeffer würzen, zu den Nudeln servieren.",
+      "servings": 2,
+      "minutes": 30,
+      "ingredients": [
+        {
+          "ingredientId": 110,
+          "name": "Nudeln",
+          "quantity": "200 g"
+        },
+        {
+          "ingredientId": 3,
+          "name": "Zwiebel",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 6,
+          "name": "Knoblauch",
+          "quantity": "2 Zehen"
+        },
+        {
+          "ingredientId": 7,
+          "name": "Karotte",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 166,
+          "name": "Öl",
+          "quantity": "1 EL"
+        },
+        {
+          "ingredientId": 97,
+          "name": "Faschiertes",
+          "quantity": "250 g"
+        },
+        {
+          "ingredientId": 179,
+          "name": "Passierte Tomaten",
+          "quantity": "300 ml"
+        },
+        {
+          "ingredientId": 192,
+          "name": "Oregano",
+          "quantity": "1 TL"
+        },
+        {
+          "ingredientId": 186,
+          "name": "Salz",
+          "quantity": "nach Geschmack"
+        },
+        {
+          "ingredientId": 187,
+          "name": "Pfeffer",
+          "quantity": "nach Geschmack"
+        }
+      ]
+    },
+    {
+      "id": "lentil-bolognese",
+      "name": "Spaghetti mit Linsen-Tomatensauce",
+      "summary": "Eine herzhafte pflanzliche Variante mit roten Linsen.",
+      "instructions": "Zwiebel, Knoblauch und Karotte fein schneiden und in Öl 3 Minuten anschwitzen. Rote Linsen abspülen und mit passierten Tomaten, Oregano und 250 ml Wasser hinzufügen.\nUnter gelegentlichem Rühren 15–20 Minuten köcheln, bis die Linsen weich sind. Als vegan gekennzeichnete Nudeln in Salzwasser kochen. Sauce mit Salz und Pfeffer würzen und servieren.",
+      "servings": 2,
+      "minutes": 30,
+      "ingredients": [
+        {
+          "ingredientId": 110,
+          "name": "Nudeln",
+          "quantity": "200 g"
+        },
+        {
+          "ingredientId": 3,
+          "name": "Zwiebel",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 6,
+          "name": "Knoblauch",
+          "quantity": "2 Zehen"
+        },
+        {
+          "ingredientId": 7,
+          "name": "Karotte",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 166,
+          "name": "Öl",
+          "quantity": "1 EL"
+        },
+        {
+          "ingredientId": 161,
+          "name": "Rote Linsen",
+          "quantity": "100 g"
+        },
+        {
+          "ingredientId": 179,
+          "name": "Passierte Tomaten",
+          "quantity": "300 ml"
+        },
+        {
+          "ingredientId": 192,
+          "name": "Oregano",
+          "quantity": "1 TL"
+        },
+        {
+          "ingredientId": 186,
+          "name": "Salz",
+          "quantity": "nach Geschmack"
+        },
+        {
+          "ingredientId": 187,
+          "name": "Pfeffer",
+          "quantity": "nach Geschmack"
+        }
+      ]
+    },
+    {
+      "id": "chili-con-carne",
+      "name": "Chili con Carne",
+      "summary": "Ein einfacher Topf mit Bohnen, Mais und Faschiertem.",
+      "instructions": "Zwiebel und Paprika würfeln und in Öl anbraten. Faschiertes dazugeben, zerkleinern und vollständig durchgaren.\nGekochte Kidneybohnen und Mais abtropfen lassen und mit Dosentomaten, Paprikapulver und Kreuzkümmel dazugeben. Etwa 15 Minuten köcheln lassen. Mit Salz und Pfeffer abschmecken.",
+      "servings": 2,
+      "minutes": 30,
+      "ingredients": [
+        {
+          "ingredientId": 3,
+          "name": "Zwiebel",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 8,
+          "name": "Paprika",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 166,
+          "name": "Öl",
+          "quantity": "1 EL"
+        },
+        {
+          "ingredientId": 97,
+          "name": "Faschiertes",
+          "quantity": "250 g"
+        },
+        {
+          "ingredientId": 164,
+          "name": "Kidneybohnen",
+          "quantity": "240 g gekocht"
+        },
+        {
+          "ingredientId": 37,
+          "name": "Mais",
+          "quantity": "100 g"
+        },
+        {
+          "ingredientId": 180,
+          "name": "Dosentomaten",
+          "quantity": "400 g"
+        },
+        {
+          "ingredientId": 188,
+          "name": "Paprikapulver",
+          "quantity": "1 TL"
+        },
+        {
+          "ingredientId": 190,
+          "name": "Kreuzkümmel",
+          "quantity": "½ TL"
+        },
+        {
+          "ingredientId": 186,
+          "name": "Salz",
+          "quantity": "nach Geschmack"
+        },
+        {
+          "ingredientId": 187,
+          "name": "Pfeffer",
+          "quantity": "nach Geschmack"
+        }
+      ]
+    },
+    {
+      "id": "chili-sin-carne",
+      "name": "Chili sin Carne mit Bohnen und Linsen",
+      "summary": "Die pflanzliche Variante mit Linsen und zwei Vorratsdosen.",
+      "instructions": "Zwiebel und Paprika würfeln und in Öl 4 Minuten anbraten. Rote Linsen abspülen, mit Dosentomaten, Paprikapulver, Kreuzkümmel und 250 ml Wasser dazugeben.\nEtwa 20 Minuten unter Rühren köcheln, bis die Linsen weich sind. Gekochte Kidneybohnen und Mais abtropfen lassen, einrühren und erhitzen. Mit Salz und Pfeffer abschmecken.",
+      "servings": 2,
+      "minutes": 30,
+      "ingredients": [
+        {
+          "ingredientId": 3,
+          "name": "Zwiebel",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 8,
+          "name": "Paprika",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 166,
+          "name": "Öl",
+          "quantity": "1 EL"
+        },
+        {
+          "ingredientId": 161,
+          "name": "Rote Linsen",
+          "quantity": "80 g"
+        },
+        {
+          "ingredientId": 164,
+          "name": "Kidneybohnen",
+          "quantity": "240 g gekocht"
+        },
+        {
+          "ingredientId": 37,
+          "name": "Mais",
+          "quantity": "100 g"
+        },
+        {
+          "ingredientId": 180,
+          "name": "Dosentomaten",
+          "quantity": "400 g"
+        },
+        {
+          "ingredientId": 188,
+          "name": "Paprikapulver",
+          "quantity": "1 TL"
+        },
+        {
+          "ingredientId": 190,
+          "name": "Kreuzkümmel",
+          "quantity": "½ TL"
+        },
+        {
+          "ingredientId": 186,
+          "name": "Salz",
+          "quantity": "nach Geschmack"
+        },
+        {
+          "ingredientId": 187,
+          "name": "Pfeffer",
+          "quantity": "nach Geschmack"
+        }
+      ]
+    },
+    {
+      "id": "mushroom-cream-pasta",
+      "name": "Champignon-Nudeln mit Oberssauce",
+      "summary": "Sämige Nudeln mit Champignons und Schlagobers.",
+      "instructions": "Vegetarische Nudeln nach Packungsangabe kochen. Champignons in Scheiben schneiden, Zwiebel fein würfeln. Beides in Öl kräftig anbraten, bis die Pilze leicht gebräunt sind.\nSchlagobers zugeben und kurz einkochen. Mit gehackter Petersilie, Salz und Pfeffer würzen. Mit den abgetropften Nudeln vermengen.",
+      "servings": 2,
+      "minutes": 25,
+      "ingredients": [
+        {
+          "ingredientId": 110,
+          "name": "Nudeln",
+          "quantity": "200 g"
+        },
+        {
+          "ingredientId": 33,
+          "name": "Champignon",
+          "quantity": "250 g"
+        },
+        {
+          "ingredientId": 3,
+          "name": "Zwiebel",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 166,
+          "name": "Öl",
+          "quantity": "1 EL"
+        },
+        {
+          "ingredientId": 74,
+          "name": "Schlagobers",
+          "quantity": "150 ml"
+        },
+        {
+          "ingredientId": 196,
+          "name": "Petersilie",
+          "quantity": "2 EL"
+        },
+        {
+          "ingredientId": 186,
+          "name": "Salz",
+          "quantity": "nach Geschmack"
+        },
+        {
+          "ingredientId": 187,
+          "name": "Pfeffer",
+          "quantity": "nach Geschmack"
+        }
+      ]
+    },
+    {
+      "id": "mushroom-plant-pasta",
+      "name": "Champignon-Nudeln mit Pflanzensauce",
+      "summary": "Cremige Pilzsauce ohne Schlagobers, mit ungesüßtem Pflanzendrink.",
+      "instructions": "Als vegan gekennzeichnete Nudeln nach Packungsangabe kochen. Champignons in Scheiben schneiden, Zwiebel fein würfeln und beides in Öl goldbraun braten.\nSpeisestärke in ungesüßtem Pflanzendrink glatt rühren, zu den Pilzen geben und etwa 3 Minuten unter Rühren köcheln, bis die Sauce bindet. Petersilie, Salz und Pfeffer hinzufügen, mit den Nudeln mischen.",
+      "servings": 2,
+      "minutes": 25,
+      "ingredients": [
+        {
+          "ingredientId": 110,
+          "name": "Nudeln",
+          "quantity": "200 g"
+        },
+        {
+          "ingredientId": 33,
+          "name": "Champignon",
+          "quantity": "250 g"
+        },
+        {
+          "ingredientId": 3,
+          "name": "Zwiebel",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 166,
+          "name": "Öl",
+          "quantity": "1 EL"
+        },
+        {
+          "ingredientId": 90,
+          "name": "Pflanzendrink",
+          "quantity": "200 ml"
+        },
+        {
+          "ingredientId": 141,
+          "name": "Speisestärke",
+          "quantity": "2 TL"
+        },
+        {
+          "ingredientId": 196,
+          "name": "Petersilie",
+          "quantity": "2 EL"
+        },
+        {
+          "ingredientId": 186,
+          "name": "Salz",
+          "quantity": "nach Geschmack"
+        },
+        {
+          "ingredientId": 187,
+          "name": "Pfeffer",
+          "quantity": "nach Geschmack"
+        }
+      ]
+    },
+    {
+      "id": "chicken-pepper-rice",
+      "name": "Paprika-Reis mit Hühnerfleisch",
+      "summary": "Eine schnelle Reispfanne mit Paprika und Huhn.",
+      "instructions": "Reis nach Packungsangabe kochen. Zwiebel und Paprika in Streifen schneiden. Hühnerfleisch in mundgerechte Stücke schneiden und in Öl vollständig durchgaren.\nZwiebel und Paprika dazugeben und bissfest braten. Reis unterheben und mit Paprikapulver, Salz und Pfeffer würzen.",
+      "servings": 2,
+      "minutes": 30,
+      "ingredients": [
+        {
+          "ingredientId": 108,
+          "name": "Reis",
+          "quantity": "150 g"
+        },
+        {
+          "ingredientId": 3,
+          "name": "Zwiebel",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 8,
+          "name": "Paprika",
+          "quantity": "2"
+        },
+        {
+          "ingredientId": 95,
+          "name": "Hühnerfleisch",
+          "quantity": "250 g"
+        },
+        {
+          "ingredientId": 166,
+          "name": "Öl",
+          "quantity": "1 EL"
+        },
+        {
+          "ingredientId": 188,
+          "name": "Paprikapulver",
+          "quantity": "1 TL"
+        },
+        {
+          "ingredientId": 186,
+          "name": "Salz",
+          "quantity": "nach Geschmack"
+        },
+        {
+          "ingredientId": 187,
+          "name": "Pfeffer",
+          "quantity": "nach Geschmack"
+        }
+      ]
+    },
+    {
+      "id": "chickpea-pepper-rice",
+      "name": "Paprika-Reis mit Kichererbsen",
+      "summary": "Eine würzige pflanzliche Reispfanne mit Kichererbsen.",
+      "instructions": "Reis nach Packungsangabe kochen. Zwiebel und Paprika in Streifen schneiden. In Öl bissfest braten.\nGekochte Kichererbsen abspülen, abtropfen und dazugeben. Unter Rühren erhitzen, Reis unterheben, mit Paprikapulver, Salz und Pfeffer abschmecken.",
+      "servings": 2,
+      "minutes": 25,
+      "ingredients": [
+        {
+          "ingredientId": 108,
+          "name": "Reis",
+          "quantity": "150 g"
+        },
+        {
+          "ingredientId": 3,
+          "name": "Zwiebel",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 8,
+          "name": "Paprika",
+          "quantity": "2"
+        },
+        {
+          "ingredientId": 162,
+          "name": "Kichererbsen",
+          "quantity": "240 g gekocht"
+        },
+        {
+          "ingredientId": 166,
+          "name": "Öl",
+          "quantity": "1 EL"
+        },
+        {
+          "ingredientId": 188,
+          "name": "Paprikapulver",
+          "quantity": "1 TL"
+        },
+        {
+          "ingredientId": 186,
+          "name": "Salz",
+          "quantity": "nach Geschmack"
+        },
+        {
+          "ingredientId": 187,
+          "name": "Pfeffer",
+          "quantity": "nach Geschmack"
+        }
+      ]
+    },
+    {
+      "id": "tomato-mozzarella-toast",
+      "name": "Tomaten-Mozzarella-Toast",
+      "summary": "Knuspriges Brot mit Tomaten und geschmolzenem Mozzarella.",
+      "instructions": "Brot auf ein Backblech legen und mit Olivenöl bestreichen. Tomaten und vegetarischen Mozzarella ohne tierisches Lab in Scheiben schneiden.\nDamit das Brot belegen und im vorgeheizten Backofen bei 200 °C etwa 8 Minuten überbacken. Mit Basilikum und Pfeffer bestreuen.",
+      "servings": 2,
+      "minutes": 15,
+      "ingredients": [
+        {
+          "ingredientId": 123,
+          "name": "Brot",
+          "quantity": "4 Scheiben"
+        },
+        {
+          "ingredientId": 167,
+          "name": "Olivenöl",
+          "quantity": "1 EL"
+        },
+        {
+          "ingredientId": 1,
+          "name": "Tomate",
+          "quantity": "2"
+        },
+        {
+          "ingredientId": 83,
+          "name": "Mozzarella",
+          "quantity": "125 g"
+        },
+        {
+          "ingredientId": 195,
+          "name": "Basilikum",
+          "quantity": "einige Blätter"
+        },
+        {
+          "ingredientId": 187,
+          "name": "Pfeffer",
+          "quantity": "nach Geschmack"
+        }
+      ]
+    },
+    {
+      "id": "zucchini-fritters",
+      "name": "Zucchini-Laibchen",
+      "summary": "Goldbraune Gemüse-Laibchen aus der Pfanne.",
+      "instructions": "Zucchini grob raspeln, leicht salzen, kurz stehen lassen und gründlich ausdrücken. Mit Eiern, Mehl, Petersilie und Pfeffer verrühren.\nÖl in einer Pfanne erhitzen. Aus kleinen Portionen flache Laibchen formen und beidseitig goldbraun braten, bis die Eimasse vollständig gestockt ist.",
+      "servings": 2,
+      "minutes": 25,
+      "ingredients": [
+        {
+          "ingredientId": 10,
+          "name": "Zucchini",
+          "quantity": "300 g"
+        },
+        {
+          "ingredientId": 186,
+          "name": "Salz",
+          "quantity": "nach Geschmack"
+        },
+        {
+          "ingredientId": 71,
+          "name": "Ei",
+          "quantity": "2"
+        },
+        {
+          "ingredientId": 119,
+          "name": "Mehl",
+          "quantity": "50 g"
+        },
+        {
+          "ingredientId": 196,
+          "name": "Petersilie",
+          "quantity": "1 EL"
+        },
+        {
+          "ingredientId": 187,
+          "name": "Pfeffer",
+          "quantity": "nach Geschmack"
+        },
+        {
+          "ingredientId": 166,
+          "name": "Öl",
+          "quantity": "2 EL"
+        }
+      ]
+    },
+    {
+      "id": "peanut-rice-noodles",
+      "name": "Reisnudeln mit Erdnusssauce",
+      "summary": "Eine schnelle Nudelschüssel mit Karotten, Gurke und Erdnusssauce.",
+      "instructions": "Als vegan gekennzeichnete Reisnudeln nach Packungsangabe zubereiten. Karotte und Gurke in dünne Streifen schneiden.\nErdnussbutter mit veganer Sojasauce, Limettensaft und 3 EL warmem Wasser glatt rühren. Nudeln, Gemüse und Sauce vermengen und mit Sesam bestreuen.",
+      "servings": 2,
+      "minutes": 20,
+      "ingredients": [
+        {
+          "ingredientId": 112,
+          "name": "Reisnudeln",
+          "quantity": "150 g"
+        },
+        {
+          "ingredientId": 7,
+          "name": "Karotte",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 9,
+          "name": "Gurke",
+          "quantity": "½"
+        },
+        {
+          "ingredientId": 159,
+          "name": "Erdnussbutter",
+          "quantity": "2 EL"
+        },
+        {
+          "ingredientId": 175,
+          "name": "Sojasauce",
+          "quantity": "1 EL"
+        },
+        {
+          "ingredientId": 53,
+          "name": "Limette",
+          "quantity": "½"
+        },
+        {
+          "ingredientId": 154,
+          "name": "Sesam",
+          "quantity": "1 TL"
+        }
+      ]
+    },
+    {
+      "id": "potato-leek-soup",
+      "name": "Cremige Erdäpfel-Lauch-Suppe",
+      "summary": "Eine einfache Suppe mit Pflanzendrink.",
+      "instructions": "Erdäpfel schälen und würfeln. Lauch gründlich waschen und in Ringe schneiden. In Öl kurz anschwitzen.\nErdäpfel und als vegan gekennzeichnete Gemüsebrühe zugeben und etwa 20 Minuten weich kochen. Ungesüßten Pflanzendrink einrühren, fein pürieren und mit Muskat, Salz und Pfeffer abschmecken.",
+      "servings": 2,
+      "minutes": 30,
+      "ingredients": [
+        {
+          "ingredientId": 2,
+          "name": "Erdäpfel",
+          "quantity": "400 g"
+        },
+        {
+          "ingredientId": 24,
+          "name": "Lauch",
+          "quantity": "1 Stange"
+        },
+        {
+          "ingredientId": 166,
+          "name": "Öl",
+          "quantity": "1 EL"
+        },
+        {
+          "ingredientId": 181,
+          "name": "Gemüsebrühe",
+          "quantity": "500 ml"
+        },
+        {
+          "ingredientId": 90,
+          "name": "Pflanzendrink",
+          "quantity": "150 ml"
+        },
+        {
+          "ingredientId": 202,
+          "name": "Muskatnuss",
+          "quantity": "1 Prise"
+        },
+        {
+          "ingredientId": 186,
+          "name": "Salz",
+          "quantity": "nach Geschmack"
+        },
+        {
+          "ingredientId": 187,
+          "name": "Pfeffer",
+          "quantity": "nach Geschmack"
+        }
+      ]
+    },
+    {
+      "id": "pumpkin-chickpea-bake",
+      "name": "Ofenkürbis mit Kichererbsen",
+      "summary": "Ein unkompliziertes Blechgericht mit Kürbis und Gewürzen.",
+      "instructions": "Backofen auf 200 °C vorheizen. Kürbis gegebenenfalls schälen, entkernen und klein würfeln. Gekochte Kichererbsen abspülen und gut abtropfen lassen.\nMit Olivenöl, Kreuzkümmel, Paprikapulver, Salz und Pfeffer mischen. Auf einem Blech verteilen und etwa 25–30 Minuten rösten, bis der Kürbis weich ist.",
+      "servings": 2,
+      "minutes": 40,
+      "ingredients": [
+        {
+          "ingredientId": 12,
+          "name": "Kürbis",
+          "quantity": "500 g"
+        },
+        {
+          "ingredientId": 162,
+          "name": "Kichererbsen",
+          "quantity": "240 g gekocht"
+        },
+        {
+          "ingredientId": 167,
+          "name": "Olivenöl",
+          "quantity": "2 EL"
+        },
+        {
+          "ingredientId": 190,
+          "name": "Kreuzkümmel",
+          "quantity": "½ TL"
+        },
+        {
+          "ingredientId": 188,
+          "name": "Paprikapulver",
+          "quantity": "1 TL"
+        },
+        {
+          "ingredientId": 186,
+          "name": "Salz",
+          "quantity": "nach Geschmack"
+        },
+        {
+          "ingredientId": 187,
+          "name": "Pfeffer",
+          "quantity": "nach Geschmack"
+        }
+      ]
+    },
+    {
+      "id": "red-lentil-spinach-curry",
+      "name": "Rote-Linsen-Spinat-Curry",
+      "summary": "Würzige Linsen und Spinat in einer Kokossauce.",
+      "instructions": "Zwiebel, Knoblauch und Ingwer fein hacken, in Öl kurz anschwitzen und Currypulver hinzufügen. Rote Linsen abspülen, mit Kokosmilch und 200 ml Wasser dazugeben.\nEtwa 20 Minuten sanft köcheln, bis die Linsen weich sind. Gewaschenen Spinat unterheben und zusammenfallen lassen. Mit Salz und Limettensaft abschmecken.",
+      "servings": 2,
+      "minutes": 30,
+      "ingredients": [
+        {
+          "ingredientId": 3,
+          "name": "Zwiebel",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 6,
+          "name": "Knoblauch",
+          "quantity": "2 Zehen"
+        },
+        {
+          "ingredientId": 40,
+          "name": "Ingwer",
+          "quantity": "1 cm"
+        },
+        {
+          "ingredientId": 166,
+          "name": "Öl",
+          "quantity": "1 EL"
+        },
+        {
+          "ingredientId": 205,
+          "name": "Currypulver",
+          "quantity": "2 TL"
+        },
+        {
+          "ingredientId": 161,
+          "name": "Rote Linsen",
+          "quantity": "150 g"
+        },
+        {
+          "ingredientId": 183,
+          "name": "Kokosmilch",
+          "quantity": "200 ml"
+        },
+        {
+          "ingredientId": 22,
+          "name": "Spinat",
+          "quantity": "100 g"
+        },
+        {
+          "ingredientId": 186,
+          "name": "Salz",
+          "quantity": "nach Geschmack"
+        },
+        {
+          "ingredientId": 53,
+          "name": "Limette",
+          "quantity": "½"
+        }
+      ]
+    },
+    {
+      "id": "sweet-potato-beans",
+      "name": "Süßkartoffeln mit würzigen Kidneybohnen",
+      "summary": "Ofengeröstete Süßkartoffeln mit einer einfachen Bohnenfüllung.",
+      "instructions": "Backofen auf 200 °C vorheizen. Süßkartoffeln waschen, längs halbieren, mit Öl bestreichen und 30–35 Minuten weich backen.\nGekochte Kidneybohnen abspülen und mit gewürfelten Tomaten, Paprikapulver, Salz und Pfeffer in einem Topf etwa 8 Minuten erhitzen. Auf den Süßkartoffeln verteilen und mit Limettensaft beträufeln.",
+      "servings": 2,
+      "minutes": 45,
+      "ingredients": [
+        {
+          "ingredientId": 32,
+          "name": "Süßkartoffel",
+          "quantity": "2 mittelgroße"
+        },
+        {
+          "ingredientId": 166,
+          "name": "Öl",
+          "quantity": "1 EL"
+        },
+        {
+          "ingredientId": 164,
+          "name": "Kidneybohnen",
+          "quantity": "240 g gekocht"
+        },
+        {
+          "ingredientId": 1,
+          "name": "Tomate",
+          "quantity": "2"
+        },
+        {
+          "ingredientId": 188,
+          "name": "Paprikapulver",
+          "quantity": "1 TL"
+        },
+        {
+          "ingredientId": 186,
+          "name": "Salz",
+          "quantity": "nach Geschmack"
+        },
+        {
+          "ingredientId": 187,
+          "name": "Pfeffer",
+          "quantity": "nach Geschmack"
+        },
+        {
+          "ingredientId": 53,
+          "name": "Limette",
+          "quantity": "½"
+        }
+      ]
+    },
+    {
+      "id": "egg-broccoli-rice",
+      "name": "Brokkoli-Eierreis",
+      "summary": "Eine einfache gebratene Reispfanne mit Brokkoli und Ei.",
+      "instructions": "Reis nach Packungsangabe kochen. Brokkoli in kleine Röschen teilen, Karotte würfeln und beides in Öl mit einem Schuss Wasser bissfest braten.\nGemüse zur Seite schieben, Eier in die Pfanne geben und vollständig stocken lassen. Reis und vegetarische Sojasauce dazugeben und unter Rühren erhitzen.",
+      "servings": 2,
+      "minutes": 30,
+      "ingredients": [
+        {
+          "ingredientId": 108,
+          "name": "Reis",
+          "quantity": "150 g"
+        },
+        {
+          "ingredientId": 13,
+          "name": "Brokkoli",
+          "quantity": "200 g"
+        },
+        {
+          "ingredientId": 7,
+          "name": "Karotte",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 166,
+          "name": "Öl",
+          "quantity": "1 EL"
+        },
+        {
+          "ingredientId": 71,
+          "name": "Ei",
+          "quantity": "2"
+        },
+        {
+          "ingredientId": 175,
+          "name": "Sojasauce",
+          "quantity": "2 EL"
+        }
+      ]
+    },
+    {
+      "id": "beetroot-feta-salad",
+      "name": "Rote-Rüben-Feta-Salat",
+      "summary": "Ein kalter Salat mit gekochten Roten Rüben, Feta und Walnüssen.",
+      "instructions": "Gekochte Rote Rüben in Würfel schneiden. Vogerlsalat waschen und gut abtropfen lassen. Vegetarischen Feta ohne tierisches Lab zerbröseln.\nMit Walnüssen vermengen. Olivenöl, Balsamessig, Salz und Pfeffer verrühren und über den Salat geben.",
+      "servings": 2,
+      "minutes": 15,
+      "ingredients": [
+        {
+          "ingredientId": 29,
+          "name": "Rote Rüben",
+          "quantity": "250 g gekocht"
+        },
+        {
+          "ingredientId": 45,
+          "name": "Vogerlsalat",
+          "quantity": "100 g"
+        },
+        {
+          "ingredientId": 85,
+          "name": "Feta",
+          "quantity": "100 g"
+        },
+        {
+          "ingredientId": 146,
+          "name": "Walnuss",
+          "quantity": "30 g"
+        },
+        {
+          "ingredientId": 167,
+          "name": "Olivenöl",
+          "quantity": "2 EL"
+        },
+        {
+          "ingredientId": 171,
+          "name": "Balsamessig",
+          "quantity": "1 EL"
+        },
+        {
+          "ingredientId": 186,
+          "name": "Salz",
+          "quantity": "nach Geschmack"
+        },
+        {
+          "ingredientId": 187,
+          "name": "Pfeffer",
+          "quantity": "nach Geschmack"
+        }
+      ]
+    },
+    {
+      "id": "white-bean-tomato-toast",
+      "name": "Bohnen-Tomaten-Brot",
+      "summary": "Knuspriges Brot mit würzigen weißen Bohnen und Tomaten.",
+      "instructions": "Gekochte weiße Bohnen abspülen und in einer Pfanne mit Olivenöl, fein gehacktem Knoblauch und Tomatenwürfeln erhitzen. Einige Bohnen mit einer Gabel zerdrücken.\nMit Basilikum, Salz und Pfeffer abschmecken. Als vegan gekennzeichnetes Brot toasten und die Bohnen darauf verteilen.",
+      "servings": 2,
+      "minutes": 15,
+      "ingredients": [
+        {
+          "ingredientId": 163,
+          "name": "Weiße Bohnen",
+          "quantity": "240 g gekocht"
+        },
+        {
+          "ingredientId": 167,
+          "name": "Olivenöl",
+          "quantity": "1 EL"
+        },
+        {
+          "ingredientId": 6,
+          "name": "Knoblauch",
+          "quantity": "2 Zehen"
+        },
+        {
+          "ingredientId": 1,
+          "name": "Tomate",
+          "quantity": "2"
+        },
+        {
+          "ingredientId": 195,
+          "name": "Basilikum",
+          "quantity": "einige Blätter"
+        },
+        {
+          "ingredientId": 186,
+          "name": "Salz",
+          "quantity": "nach Geschmack"
+        },
+        {
+          "ingredientId": 187,
+          "name": "Pfeffer",
+          "quantity": "nach Geschmack"
+        },
+        {
+          "ingredientId": 123,
+          "name": "Brot",
+          "quantity": "4 Scheiben"
+        }
+      ]
+    },
+    {
+      "id": "coconut-broccoli-rice",
+      "name": "Kokos-Reis mit Brokkoli und Karotten",
+      "summary": "Ein mildes Gemüsegericht mit Kokosmilch.",
+      "instructions": "Reis nach Packungsangabe kochen. Brokkoli in kleine Röschen teilen, Karotten in dünne Scheiben schneiden.\nGemüse in Öl kurz anbraten, Kokosmilch und Currypulver hinzufügen und etwa 8 Minuten bissfest köcheln. Mit Salz abschmecken und mit Reis servieren.",
+      "servings": 2,
+      "minutes": 25,
+      "ingredients": [
+        {
+          "ingredientId": 108,
+          "name": "Reis",
+          "quantity": "150 g"
+        },
+        {
+          "ingredientId": 13,
+          "name": "Brokkoli",
+          "quantity": "200 g"
+        },
+        {
+          "ingredientId": 7,
+          "name": "Karotte",
+          "quantity": "2"
+        },
+        {
+          "ingredientId": 166,
+          "name": "Öl",
+          "quantity": "1 EL"
+        },
+        {
+          "ingredientId": 183,
+          "name": "Kokosmilch",
+          "quantity": "200 ml"
+        },
+        {
+          "ingredientId": 205,
+          "name": "Currypulver",
+          "quantity": "1 TL"
+        },
+        {
+          "ingredientId": 186,
+          "name": "Salz",
+          "quantity": "nach Geschmack"
+        }
+      ]
+    },
+    {
+      "id": "apple-carrot-slaw",
+      "name": "Apfel-Karotten-Rohkost",
+      "summary": "Ein frischer, fruchtiger Salat mit Kürbiskernen.",
+      "instructions": "Apfel und Karotten waschen und grob raspeln. Mit Zitronensaft verrühren.\nKürbiskerne in einer trockenen Pfanne kurz rösten. Mit Olivenöl, Salz und Pfeffer über die Rohkost geben und vermischen.",
+      "servings": 2,
+      "minutes": 12,
+      "ingredients": [
+        {
+          "ingredientId": 49,
+          "name": "Apfel",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 7,
+          "name": "Karotte",
+          "quantity": "3"
+        },
+        {
+          "ingredientId": 52,
+          "name": "Zitrone",
+          "quantity": "½"
+        },
+        {
+          "ingredientId": 153,
+          "name": "Kürbiskerne",
+          "quantity": "30 g"
+        },
+        {
+          "ingredientId": 167,
+          "name": "Olivenöl",
+          "quantity": "1 EL"
+        },
+        {
+          "ingredientId": 186,
+          "name": "Salz",
+          "quantity": "nach Geschmack"
+        },
+        {
+          "ingredientId": 187,
+          "name": "Pfeffer",
+          "quantity": "nach Geschmack"
+        }
+      ]
+    },
+    {
+      "id": "salmon-potatoes",
+      "name": "Ofenlachs mit Erdäpfeln",
+      "summary": "Ein Blechgericht mit Lachs, Erdäpfeln und Zitrone.",
+      "instructions": "Backofen auf 200 °C vorheizen. Erdäpfel in kleine Spalten schneiden, mit Olivenöl und Salz mischen und etwa 20 Minuten backen.\nLachs mit Zitronensaft und Pfeffer würzen, neben die Erdäpfel auf das Blech legen und je nach Dicke weitere 12–15 Minuten garen, bis der Fisch durchgegart ist. Mit Dill bestreuen.",
+      "servings": 2,
+      "minutes": 40,
+      "ingredients": [
+        {
+          "ingredientId": 2,
+          "name": "Erdäpfel",
+          "quantity": "500 g"
+        },
+        {
+          "ingredientId": 167,
+          "name": "Olivenöl",
+          "quantity": "2 EL"
+        },
+        {
+          "ingredientId": 186,
+          "name": "Salz",
+          "quantity": "nach Geschmack"
+        },
+        {
+          "ingredientId": 103,
+          "name": "Lachs",
+          "quantity": "2 Filets"
+        },
+        {
+          "ingredientId": 52,
+          "name": "Zitrone",
+          "quantity": "½"
+        },
+        {
+          "ingredientId": 187,
+          "name": "Pfeffer",
+          "quantity": "nach Geschmack"
+        },
+        {
+          "ingredientId": 198,
+          "name": "Dill",
+          "quantity": "1 EL"
+        }
+      ]
+    },
+    {
+      "id": "turkey-veggie-wraps",
+      "name": "Puten-Gemüse-Wraps",
+      "summary": "Gefüllte Tortillas mit Pute, Paprika und Gurke.",
+      "instructions": "Putenfleisch in dünne Streifen schneiden und in Öl vollständig durchgaren. Paprika und Gurke in Streifen schneiden, Joghurt mit Salz und Pfeffer verrühren.\nTortillas kurz erwärmen, mit Joghurt bestreichen, mit Pute und Gemüse füllen und einrollen.",
+      "servings": 2,
+      "minutes": 20,
+      "ingredients": [
+        {
+          "ingredientId": 96,
+          "name": "Putenfleisch",
+          "quantity": "250 g"
+        },
+        {
+          "ingredientId": 166,
+          "name": "Öl",
+          "quantity": "1 EL"
+        },
+        {
+          "ingredientId": 8,
+          "name": "Paprika",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 9,
+          "name": "Gurke",
+          "quantity": "½"
+        },
+        {
+          "ingredientId": 78,
+          "name": "Joghurt",
+          "quantity": "100 g"
+        },
+        {
+          "ingredientId": 186,
+          "name": "Salz",
+          "quantity": "nach Geschmack"
+        },
+        {
+          "ingredientId": 187,
+          "name": "Pfeffer",
+          "quantity": "nach Geschmack"
+        },
+        {
+          "ingredientId": 126,
+          "name": "Tortilla",
+          "quantity": "4"
+        }
+      ]
+    },
+    {
+      "id": "quinoa-avocado-bean-bowl",
+      "name": "Quinoa-Bowl mit Avocado und Bohnen",
+      "summary": "Eine schnelle Schüssel mit frischem Gemüse und Bohnen.",
+      "instructions": "Quinoa gründlich abspülen und nach Packungsangabe kochen. Gekochte weiße Bohnen abspülen, Tomaten und Avocado würfeln.\nQuinoa in zwei Schüsseln verteilen, Gemüse und Bohnen darauf anrichten. Mit Zitronensaft, Olivenöl, Salz und Pfeffer abschmecken.",
+      "servings": 2,
+      "minutes": 25,
+      "ingredients": [
+        {
+          "ingredientId": 115,
+          "name": "Quinoa",
+          "quantity": "150 g"
+        },
+        {
+          "ingredientId": 163,
+          "name": "Weiße Bohnen",
+          "quantity": "240 g gekocht"
+        },
+        {
+          "ingredientId": 1,
+          "name": "Tomate",
+          "quantity": "2"
+        },
+        {
+          "ingredientId": 42,
+          "name": "Avocado",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 52,
+          "name": "Zitrone",
+          "quantity": "½"
+        },
+        {
+          "ingredientId": 167,
+          "name": "Olivenöl",
+          "quantity": "1 EL"
+        },
+        {
+          "ingredientId": 186,
+          "name": "Salz",
+          "quantity": "nach Geschmack"
+        },
+        {
+          "ingredientId": 187,
+          "name": "Pfeffer",
+          "quantity": "nach Geschmack"
+        }
+      ]
+    },
+    {
+      "id": "carrot-ginger-soup",
+      "name": "Karotten-Ingwer-Suppe",
+      "summary": "Eine aromatische Suppe mit Kokosmilch.",
+      "instructions": "Karotten, Zwiebel und Ingwer schälen und klein schneiden. In Öl kurz anschwitzen, als vegan gekennzeichnete Gemüsebrühe hinzufügen.\nEtwa 20 Minuten weich kochen, Kokosmilch hinzufügen und fein pürieren. Mit Salz, Pfeffer und Zitronensaft abschmecken.",
+      "servings": 2,
+      "minutes": 30,
+      "ingredients": [
+        {
+          "ingredientId": 7,
+          "name": "Karotte",
+          "quantity": "400 g"
+        },
+        {
+          "ingredientId": 3,
+          "name": "Zwiebel",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 40,
+          "name": "Ingwer",
+          "quantity": "2 cm"
+        },
+        {
+          "ingredientId": 166,
+          "name": "Öl",
+          "quantity": "1 EL"
+        },
+        {
+          "ingredientId": 181,
+          "name": "Gemüsebrühe",
+          "quantity": "400 ml"
+        },
+        {
+          "ingredientId": 183,
+          "name": "Kokosmilch",
+          "quantity": "150 ml"
+        },
+        {
+          "ingredientId": 186,
+          "name": "Salz",
+          "quantity": "nach Geschmack"
+        },
+        {
+          "ingredientId": 187,
+          "name": "Pfeffer",
+          "quantity": "nach Geschmack"
+        },
+        {
+          "ingredientId": 52,
+          "name": "Zitrone",
+          "quantity": "½"
+        }
+      ]
+    },
+    {
+      "id": "apple-yoghurt-oats",
+      "name": "Apfel-Joghurt-Haferflocken",
+      "summary": "Ein frisches Frühstück ohne Herd.",
+      "instructions": "Haferflocken mit Joghurt und Milch verrühren und etwa 10 Minuten quellen lassen. Apfel waschen und klein würfeln.\nApfel und Walnüsse unter die Haferflocken mischen, mit Zimt bestreuen.",
+      "servings": 2,
+      "minutes": 15,
+      "ingredients": [
+        {
+          "ingredientId": 118,
+          "name": "Haferflocken",
+          "quantity": "80 g"
+        },
+        {
+          "ingredientId": 78,
+          "name": "Joghurt",
+          "quantity": "200 g"
+        },
+        {
+          "ingredientId": 72,
+          "name": "Milch",
+          "quantity": "100 ml"
+        },
+        {
+          "ingredientId": 49,
+          "name": "Apfel",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 146,
+          "name": "Walnuss",
+          "quantity": "30 g"
+        },
+        {
+          "ingredientId": 201,
+          "name": "Zimt",
+          "quantity": "½ TL"
+        }
+      ]
+    },
+    {
+      "id": "chickpea-cucumber-yoghurt-wraps",
+      "name": "Kichererbsen-Wraps mit Gurken-Joghurt",
+      "summary": "Schnelle vegetarische Wraps mit würziger Kichererbsenfüllung.",
+      "instructions": "Gekochte Kichererbsen abspülen und mit Paprikapulver und Öl in einer Pfanne 5 Minuten erhitzen. Gurke würfeln, mit Joghurt, Salz und Pfeffer verrühren.\nVegetarische Tortillas kurz erwärmen, Kichererbsen und Gurken-Joghurt darauf verteilen und einrollen.",
+      "servings": 2,
+      "minutes": 15,
+      "ingredients": [
+        {
+          "ingredientId": 162,
+          "name": "Kichererbsen",
+          "quantity": "240 g gekocht"
+        },
+        {
+          "ingredientId": 188,
+          "name": "Paprikapulver",
+          "quantity": "1 TL"
+        },
+        {
+          "ingredientId": 166,
+          "name": "Öl",
+          "quantity": "1 EL"
+        },
+        {
+          "ingredientId": 9,
+          "name": "Gurke",
+          "quantity": "½"
+        },
+        {
+          "ingredientId": 78,
+          "name": "Joghurt",
+          "quantity": "150 g"
+        },
+        {
+          "ingredientId": 186,
+          "name": "Salz",
+          "quantity": "nach Geschmack"
+        },
+        {
+          "ingredientId": 187,
+          "name": "Pfeffer",
+          "quantity": "nach Geschmack"
+        },
+        {
+          "ingredientId": 126,
+          "name": "Tortilla",
+          "quantity": "4"
+        }
+      ]
     }
   ],
   "search": "Rezept oder Zutat",
@@ -487,5 +1927,7 @@
     "back": "Zurück",
     "cancel": "Abbrechen",
     "apply": "Vorschläge anzeigen"
-  }
+  },
+  "variantLabel": "Alternative zum Ausprobieren",
+  "showMore": "Mehr Rezepte anzeigen"
 }

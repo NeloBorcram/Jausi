@@ -460,6 +460,1446 @@
           "quantity": "1 tbsp"
         }
       ]
+    },
+    {
+      "id": "spinach-tofu-scramble",
+      "name": "Spinach and tofu scramble",
+      "summary": "A plant-based take on the spinach omelette using seasoned tofu.",
+      "instructions": "Drain the tofu and roughly crumble it with a fork. Wash the spinach.\nHeat the oil and fry the tofu with turmeric and salt for about 5 minutes. Stir in the spinach until wilted. Season with pepper.",
+      "servings": 2,
+      "minutes": 15,
+      "ingredients": [
+        {
+          "ingredientId": 165,
+          "name": "Tofu",
+          "quantity": "250 g"
+        },
+        {
+          "ingredientId": 22,
+          "name": "Spinach",
+          "quantity": "100 g"
+        },
+        {
+          "ingredientId": 166,
+          "name": "Oil",
+          "quantity": "1 tbsp"
+        },
+        {
+          "ingredientId": 206,
+          "name": "Turmeric",
+          "quantity": "½ tsp"
+        },
+        {
+          "ingredientId": 186,
+          "name": "Salt",
+          "quantity": "to taste"
+        },
+        {
+          "ingredientId": 187,
+          "name": "Pepper",
+          "quantity": "to taste"
+        }
+      ]
+    },
+    {
+      "id": "chickpea-lemon-couscous",
+      "name": "Lemon couscous with chickpeas",
+      "summary": "Couscous with chickpeas instead of fish, fresh tomatoes and lemon.",
+      "instructions": "Prepare the couscous with hot vegetable stock labelled vegan, following the packet directions. Loosen with a fork.\nRinse and drain cooked chickpeas and dice the tomatoes. Combine everything with lemon juice, olive oil and pepper.",
+      "servings": 2,
+      "minutes": 15,
+      "ingredients": [
+        {
+          "ingredientId": 113,
+          "name": "Couscous",
+          "quantity": "150 g"
+        },
+        {
+          "ingredientId": 181,
+          "name": "Vegetable stock",
+          "quantity": "200 ml"
+        },
+        {
+          "ingredientId": 162,
+          "name": "Chickpeas",
+          "quantity": "240 g cooked"
+        },
+        {
+          "ingredientId": 1,
+          "name": "Tomato",
+          "quantity": "2"
+        },
+        {
+          "ingredientId": 52,
+          "name": "Lemon",
+          "quantity": "½"
+        },
+        {
+          "ingredientId": 167,
+          "name": "Olive oil",
+          "quantity": "1 tbsp"
+        },
+        {
+          "ingredientId": 187,
+          "name": "Pepper",
+          "quantity": "to taste"
+        }
+      ]
+    },
+    {
+      "id": "potato-white-bean-dip",
+      "name": "Potatoes with herby white bean dip",
+      "summary": "A creamy white bean dip in place of quark.",
+      "instructions": "Wash the potatoes and boil in salted water for 15–25 minutes, depending on size, until tender.\nRinse cooked white beans and mash with lemon juice and olive oil until creamy. Stir in the chives, salt and pepper. Add a little potato cooking water if needed. Serve with the halved potatoes.",
+      "servings": 2,
+      "minutes": 30,
+      "ingredients": [
+        {
+          "ingredientId": 2,
+          "name": "Potatoes",
+          "quantity": "500 g"
+        },
+        {
+          "ingredientId": 163,
+          "name": "White beans",
+          "quantity": "240 g cooked"
+        },
+        {
+          "ingredientId": 52,
+          "name": "Lemon",
+          "quantity": "½"
+        },
+        {
+          "ingredientId": 167,
+          "name": "Olive oil",
+          "quantity": "2 tbsp"
+        },
+        {
+          "ingredientId": 197,
+          "name": "Chives",
+          "quantity": "2 tbsp"
+        },
+        {
+          "ingredientId": 186,
+          "name": "Salt",
+          "quantity": "to taste"
+        },
+        {
+          "ingredientId": 187,
+          "name": "Pepper",
+          "quantity": "to taste"
+        }
+      ]
+    },
+    {
+      "id": "minced-meat-bolognese",
+      "name": "Spaghetti with meat sauce",
+      "summary": "A simple sauce with minced meat, tomatoes and carrots.",
+      "instructions": "Cook the pasta in salted water following the packet directions. Finely chop the onion, garlic and carrot and soften in oil for 3 minutes.\nAdd the minced meat, break it up and cook thoroughly. Add the passata and oregano and simmer for about 15 minutes. Season with salt and pepper and serve with the pasta.",
+      "servings": 2,
+      "minutes": 30,
+      "ingredients": [
+        {
+          "ingredientId": 110,
+          "name": "Pasta",
+          "quantity": "200 g"
+        },
+        {
+          "ingredientId": 3,
+          "name": "Onion",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 6,
+          "name": "Garlic",
+          "quantity": "2 cloves"
+        },
+        {
+          "ingredientId": 7,
+          "name": "Carrot",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 166,
+          "name": "Oil",
+          "quantity": "1 tbsp"
+        },
+        {
+          "ingredientId": 97,
+          "name": "Minced meat",
+          "quantity": "250 g"
+        },
+        {
+          "ingredientId": 179,
+          "name": "Passata",
+          "quantity": "300 ml"
+        },
+        {
+          "ingredientId": 192,
+          "name": "Oregano",
+          "quantity": "1 tsp"
+        },
+        {
+          "ingredientId": 186,
+          "name": "Salt",
+          "quantity": "to taste"
+        },
+        {
+          "ingredientId": 187,
+          "name": "Pepper",
+          "quantity": "to taste"
+        }
+      ]
+    },
+    {
+      "id": "lentil-bolognese",
+      "name": "Spaghetti with lentil tomato sauce",
+      "summary": "A hearty plant-based version with red lentils.",
+      "instructions": "Finely chop the onion, garlic and carrot and soften in oil for 3 minutes. Rinse the red lentils and add with passata, oregano and 250 ml water.\nSimmer for 15–20 minutes, stirring occasionally, until the lentils are tender. Cook vegan-labelled pasta in salted water. Season the sauce with salt and pepper and serve.",
+      "servings": 2,
+      "minutes": 30,
+      "ingredients": [
+        {
+          "ingredientId": 110,
+          "name": "Pasta",
+          "quantity": "200 g"
+        },
+        {
+          "ingredientId": 3,
+          "name": "Onion",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 6,
+          "name": "Garlic",
+          "quantity": "2 cloves"
+        },
+        {
+          "ingredientId": 7,
+          "name": "Carrot",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 166,
+          "name": "Oil",
+          "quantity": "1 tbsp"
+        },
+        {
+          "ingredientId": 161,
+          "name": "Red lentils",
+          "quantity": "100 g"
+        },
+        {
+          "ingredientId": 179,
+          "name": "Passata",
+          "quantity": "300 ml"
+        },
+        {
+          "ingredientId": 192,
+          "name": "Oregano",
+          "quantity": "1 tsp"
+        },
+        {
+          "ingredientId": 186,
+          "name": "Salt",
+          "quantity": "to taste"
+        },
+        {
+          "ingredientId": 187,
+          "name": "Pepper",
+          "quantity": "to taste"
+        }
+      ]
+    },
+    {
+      "id": "chili-con-carne",
+      "name": "Chilli con carne",
+      "summary": "An easy one-pot meal with beans, sweetcorn and minced meat.",
+      "instructions": "Dice the onion and bell pepper and fry in oil. Add the minced meat, break it up and cook thoroughly.\nDrain cooked kidney beans and sweetcorn. Add them with the tinned tomatoes, paprika and cumin. Simmer for about 15 minutes. Season with salt and pepper.",
+      "servings": 2,
+      "minutes": 30,
+      "ingredients": [
+        {
+          "ingredientId": 3,
+          "name": "Onion",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 8,
+          "name": "Bell pepper",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 166,
+          "name": "Oil",
+          "quantity": "1 tbsp"
+        },
+        {
+          "ingredientId": 97,
+          "name": "Minced meat",
+          "quantity": "250 g"
+        },
+        {
+          "ingredientId": 164,
+          "name": "Kidney beans",
+          "quantity": "240 g cooked"
+        },
+        {
+          "ingredientId": 37,
+          "name": "Sweetcorn",
+          "quantity": "100 g"
+        },
+        {
+          "ingredientId": 180,
+          "name": "Tinned tomatoes",
+          "quantity": "400 g"
+        },
+        {
+          "ingredientId": 188,
+          "name": "Paprika",
+          "quantity": "1 tsp"
+        },
+        {
+          "ingredientId": 190,
+          "name": "Cumin",
+          "quantity": "½ tsp"
+        },
+        {
+          "ingredientId": 186,
+          "name": "Salt",
+          "quantity": "to taste"
+        },
+        {
+          "ingredientId": 187,
+          "name": "Pepper",
+          "quantity": "to taste"
+        }
+      ]
+    },
+    {
+      "id": "chili-sin-carne",
+      "name": "Chilli sin carne with beans and lentils",
+      "summary": "The plant-based version with lentils and two pantry tins.",
+      "instructions": "Dice the onion and bell pepper and fry in oil for 4 minutes. Rinse red lentils and add with the tinned tomatoes, paprika, cumin and 250 ml water.\nSimmer for about 20 minutes, stirring, until the lentils are tender. Drain cooked kidney beans and sweetcorn, stir in and heat through. Season with salt and pepper.",
+      "servings": 2,
+      "minutes": 30,
+      "ingredients": [
+        {
+          "ingredientId": 3,
+          "name": "Onion",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 8,
+          "name": "Bell pepper",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 166,
+          "name": "Oil",
+          "quantity": "1 tbsp"
+        },
+        {
+          "ingredientId": 161,
+          "name": "Red lentils",
+          "quantity": "80 g"
+        },
+        {
+          "ingredientId": 164,
+          "name": "Kidney beans",
+          "quantity": "240 g cooked"
+        },
+        {
+          "ingredientId": 37,
+          "name": "Sweetcorn",
+          "quantity": "100 g"
+        },
+        {
+          "ingredientId": 180,
+          "name": "Tinned tomatoes",
+          "quantity": "400 g"
+        },
+        {
+          "ingredientId": 188,
+          "name": "Paprika",
+          "quantity": "1 tsp"
+        },
+        {
+          "ingredientId": 190,
+          "name": "Cumin",
+          "quantity": "½ tsp"
+        },
+        {
+          "ingredientId": 186,
+          "name": "Salt",
+          "quantity": "to taste"
+        },
+        {
+          "ingredientId": 187,
+          "name": "Pepper",
+          "quantity": "to taste"
+        }
+      ]
+    },
+    {
+      "id": "mushroom-cream-pasta",
+      "name": "Pasta with creamy mushroom sauce",
+      "summary": "Creamy pasta with mushrooms and whipping cream.",
+      "instructions": "Cook vegetarian pasta following the packet directions. Slice the mushrooms and finely dice the onion. Fry both in oil until the mushrooms are lightly browned.\nAdd the cream and reduce briefly. Season with chopped parsley, salt and pepper. Toss with the drained pasta.",
+      "servings": 2,
+      "minutes": 25,
+      "ingredients": [
+        {
+          "ingredientId": 110,
+          "name": "Pasta",
+          "quantity": "200 g"
+        },
+        {
+          "ingredientId": 33,
+          "name": "Mushroom",
+          "quantity": "250 g"
+        },
+        {
+          "ingredientId": 3,
+          "name": "Onion",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 166,
+          "name": "Oil",
+          "quantity": "1 tbsp"
+        },
+        {
+          "ingredientId": 74,
+          "name": "Whipping cream",
+          "quantity": "150 ml"
+        },
+        {
+          "ingredientId": 196,
+          "name": "Parsley",
+          "quantity": "2 tbsp"
+        },
+        {
+          "ingredientId": 186,
+          "name": "Salt",
+          "quantity": "to taste"
+        },
+        {
+          "ingredientId": 187,
+          "name": "Pepper",
+          "quantity": "to taste"
+        }
+      ]
+    },
+    {
+      "id": "mushroom-plant-pasta",
+      "name": "Pasta with plant-based mushroom sauce",
+      "summary": "A creamy mushroom sauce without dairy cream, using unsweetened plant-based drink.",
+      "instructions": "Cook vegan-labelled pasta following the packet directions. Slice the mushrooms, finely dice the onion and fry both in oil until golden.\nWhisk cornflour into unsweetened plant-based drink, stir into the mushrooms and simmer for about 3 minutes while stirring until thickened. Add parsley, salt and pepper and toss with the pasta.",
+      "servings": 2,
+      "minutes": 25,
+      "ingredients": [
+        {
+          "ingredientId": 110,
+          "name": "Pasta",
+          "quantity": "200 g"
+        },
+        {
+          "ingredientId": 33,
+          "name": "Mushroom",
+          "quantity": "250 g"
+        },
+        {
+          "ingredientId": 3,
+          "name": "Onion",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 166,
+          "name": "Oil",
+          "quantity": "1 tbsp"
+        },
+        {
+          "ingredientId": 90,
+          "name": "Plant-based drink",
+          "quantity": "200 ml"
+        },
+        {
+          "ingredientId": 141,
+          "name": "Cornflour",
+          "quantity": "2 tsp"
+        },
+        {
+          "ingredientId": 196,
+          "name": "Parsley",
+          "quantity": "2 tbsp"
+        },
+        {
+          "ingredientId": 186,
+          "name": "Salt",
+          "quantity": "to taste"
+        },
+        {
+          "ingredientId": 187,
+          "name": "Pepper",
+          "quantity": "to taste"
+        }
+      ]
+    },
+    {
+      "id": "chicken-pepper-rice",
+      "name": "Bell pepper and chicken rice",
+      "summary": "A quick rice skillet with peppers and chicken.",
+      "instructions": "Cook rice following the packet directions. Slice the onion and bell pepper. Cut the chicken into bite-sized pieces and cook thoroughly in oil.\nAdd the onion and pepper and fry until tender-crisp. Stir in rice and season with paprika, salt and pepper.",
+      "servings": 2,
+      "minutes": 30,
+      "ingredients": [
+        {
+          "ingredientId": 108,
+          "name": "Rice",
+          "quantity": "150 g"
+        },
+        {
+          "ingredientId": 3,
+          "name": "Onion",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 8,
+          "name": "Bell pepper",
+          "quantity": "2"
+        },
+        {
+          "ingredientId": 95,
+          "name": "Chicken",
+          "quantity": "250 g"
+        },
+        {
+          "ingredientId": 166,
+          "name": "Oil",
+          "quantity": "1 tbsp"
+        },
+        {
+          "ingredientId": 188,
+          "name": "Paprika",
+          "quantity": "1 tsp"
+        },
+        {
+          "ingredientId": 186,
+          "name": "Salt",
+          "quantity": "to taste"
+        },
+        {
+          "ingredientId": 187,
+          "name": "Pepper",
+          "quantity": "to taste"
+        }
+      ]
+    },
+    {
+      "id": "chickpea-pepper-rice",
+      "name": "Bell pepper and chickpea rice",
+      "summary": "A seasoned plant-based rice skillet with chickpeas.",
+      "instructions": "Cook rice following the packet directions. Slice the onion and bell pepper. Fry in oil until tender-crisp.\nRinse and drain cooked chickpeas and add them to the pan. Stir until heated through, mix in the rice and season with paprika, salt and pepper.",
+      "servings": 2,
+      "minutes": 25,
+      "ingredients": [
+        {
+          "ingredientId": 108,
+          "name": "Rice",
+          "quantity": "150 g"
+        },
+        {
+          "ingredientId": 3,
+          "name": "Onion",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 8,
+          "name": "Bell pepper",
+          "quantity": "2"
+        },
+        {
+          "ingredientId": 162,
+          "name": "Chickpeas",
+          "quantity": "240 g cooked"
+        },
+        {
+          "ingredientId": 166,
+          "name": "Oil",
+          "quantity": "1 tbsp"
+        },
+        {
+          "ingredientId": 188,
+          "name": "Paprika",
+          "quantity": "1 tsp"
+        },
+        {
+          "ingredientId": 186,
+          "name": "Salt",
+          "quantity": "to taste"
+        },
+        {
+          "ingredientId": 187,
+          "name": "Pepper",
+          "quantity": "to taste"
+        }
+      ]
+    },
+    {
+      "id": "tomato-mozzarella-toast",
+      "name": "Tomato and mozzarella toast",
+      "summary": "Crisp bread topped with tomatoes and melted mozzarella.",
+      "instructions": "Arrange bread on a baking tray and brush with olive oil. Slice tomatoes and mozzarella labelled vegetarian, without animal rennet.\nTop the bread and bake in a preheated oven at 200 °C for about 8 minutes. Scatter basil and pepper over the toast.",
+      "servings": 2,
+      "minutes": 15,
+      "ingredients": [
+        {
+          "ingredientId": 123,
+          "name": "Bread",
+          "quantity": "4 slices"
+        },
+        {
+          "ingredientId": 167,
+          "name": "Olive oil",
+          "quantity": "1 tbsp"
+        },
+        {
+          "ingredientId": 1,
+          "name": "Tomato",
+          "quantity": "2"
+        },
+        {
+          "ingredientId": 83,
+          "name": "Mozzarella",
+          "quantity": "125 g"
+        },
+        {
+          "ingredientId": 195,
+          "name": "Basil",
+          "quantity": "a few leaves"
+        },
+        {
+          "ingredientId": 187,
+          "name": "Pepper",
+          "quantity": "to taste"
+        }
+      ]
+    },
+    {
+      "id": "zucchini-fritters",
+      "name": "Courgette fritters",
+      "summary": "Golden vegetable fritters from the frying pan.",
+      "instructions": "Coarsely grate the courgettes, lightly salt, leave briefly and squeeze out excess liquid. Mix with eggs, flour, parsley and pepper.\nHeat oil in a frying pan. Shape small portions into flat fritters and fry on both sides until golden and the egg mixture is fully cooked.",
+      "servings": 2,
+      "minutes": 25,
+      "ingredients": [
+        {
+          "ingredientId": 10,
+          "name": "Courgette",
+          "quantity": "300 g"
+        },
+        {
+          "ingredientId": 186,
+          "name": "Salt",
+          "quantity": "to taste"
+        },
+        {
+          "ingredientId": 71,
+          "name": "Egg",
+          "quantity": "2"
+        },
+        {
+          "ingredientId": 119,
+          "name": "Flour",
+          "quantity": "50 g"
+        },
+        {
+          "ingredientId": 196,
+          "name": "Parsley",
+          "quantity": "1 tbsp"
+        },
+        {
+          "ingredientId": 187,
+          "name": "Pepper",
+          "quantity": "to taste"
+        },
+        {
+          "ingredientId": 166,
+          "name": "Oil",
+          "quantity": "2 tbsp"
+        }
+      ]
+    },
+    {
+      "id": "peanut-rice-noodles",
+      "name": "Rice noodles with peanut sauce",
+      "summary": "A quick noodle bowl with carrot, cucumber and peanut sauce.",
+      "instructions": "Prepare vegan-labelled rice noodles following the packet directions. Cut the carrot and cucumber into thin strips.\nWhisk peanut butter with vegan soy sauce, lime juice and 3 tbsp warm water. Toss noodles, vegetables and sauce together and sprinkle with sesame seeds.",
+      "servings": 2,
+      "minutes": 20,
+      "ingredients": [
+        {
+          "ingredientId": 112,
+          "name": "Rice noodles",
+          "quantity": "150 g"
+        },
+        {
+          "ingredientId": 7,
+          "name": "Carrot",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 9,
+          "name": "Cucumber",
+          "quantity": "½"
+        },
+        {
+          "ingredientId": 159,
+          "name": "Peanut butter",
+          "quantity": "2 tbsp"
+        },
+        {
+          "ingredientId": 175,
+          "name": "Soy sauce",
+          "quantity": "1 tbsp"
+        },
+        {
+          "ingredientId": 53,
+          "name": "Lime",
+          "quantity": "½"
+        },
+        {
+          "ingredientId": 154,
+          "name": "Sesame seeds",
+          "quantity": "1 tsp"
+        }
+      ]
+    },
+    {
+      "id": "potato-leek-soup",
+      "name": "Creamy potato and leek soup",
+      "summary": "A simple soup made with plant-based drink.",
+      "instructions": "Peel and dice the potatoes. Wash the leek thoroughly, slice into rings and soften briefly in oil.\nAdd potatoes and vegetable stock labelled vegan and cook for about 20 minutes until tender. Stir in unsweetened plant-based drink, blend until smooth and season with nutmeg, salt and pepper.",
+      "servings": 2,
+      "minutes": 30,
+      "ingredients": [
+        {
+          "ingredientId": 2,
+          "name": "Potatoes",
+          "quantity": "400 g"
+        },
+        {
+          "ingredientId": 24,
+          "name": "Leek",
+          "quantity": "1 stalk"
+        },
+        {
+          "ingredientId": 166,
+          "name": "Oil",
+          "quantity": "1 tbsp"
+        },
+        {
+          "ingredientId": 181,
+          "name": "Vegetable stock",
+          "quantity": "500 ml"
+        },
+        {
+          "ingredientId": 90,
+          "name": "Plant-based drink",
+          "quantity": "150 ml"
+        },
+        {
+          "ingredientId": 202,
+          "name": "Nutmeg",
+          "quantity": "1 pinch"
+        },
+        {
+          "ingredientId": 186,
+          "name": "Salt",
+          "quantity": "to taste"
+        },
+        {
+          "ingredientId": 187,
+          "name": "Pepper",
+          "quantity": "to taste"
+        }
+      ]
+    },
+    {
+      "id": "pumpkin-chickpea-bake",
+      "name": "Roasted pumpkin with chickpeas",
+      "summary": "An easy tray bake with pumpkin and spices.",
+      "instructions": "Preheat the oven to 200 °C. Peel the pumpkin if needed, remove the seeds and dice it. Rinse cooked chickpeas and drain well.\nToss with olive oil, cumin, paprika, salt and pepper. Spread on a tray and roast for about 25–30 minutes, until the pumpkin is tender.",
+      "servings": 2,
+      "minutes": 40,
+      "ingredients": [
+        {
+          "ingredientId": 12,
+          "name": "Pumpkin",
+          "quantity": "500 g"
+        },
+        {
+          "ingredientId": 162,
+          "name": "Chickpeas",
+          "quantity": "240 g cooked"
+        },
+        {
+          "ingredientId": 167,
+          "name": "Olive oil",
+          "quantity": "2 tbsp"
+        },
+        {
+          "ingredientId": 190,
+          "name": "Cumin",
+          "quantity": "½ tsp"
+        },
+        {
+          "ingredientId": 188,
+          "name": "Paprika",
+          "quantity": "1 tsp"
+        },
+        {
+          "ingredientId": 186,
+          "name": "Salt",
+          "quantity": "to taste"
+        },
+        {
+          "ingredientId": 187,
+          "name": "Pepper",
+          "quantity": "to taste"
+        }
+      ]
+    },
+    {
+      "id": "red-lentil-spinach-curry",
+      "name": "Red lentil and spinach curry",
+      "summary": "Spiced lentils and spinach in a coconut sauce.",
+      "instructions": "Finely chop the onion, garlic and ginger, gently fry in oil and add curry powder. Rinse red lentils and add with coconut milk and 200 ml water.\nSimmer gently for about 20 minutes until the lentils are tender. Stir in washed spinach until wilted. Season with salt and lime juice.",
+      "servings": 2,
+      "minutes": 30,
+      "ingredients": [
+        {
+          "ingredientId": 3,
+          "name": "Onion",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 6,
+          "name": "Garlic",
+          "quantity": "2 cloves"
+        },
+        {
+          "ingredientId": 40,
+          "name": "Ginger",
+          "quantity": "1 cm"
+        },
+        {
+          "ingredientId": 166,
+          "name": "Oil",
+          "quantity": "1 tbsp"
+        },
+        {
+          "ingredientId": 205,
+          "name": "Curry powder",
+          "quantity": "2 tsp"
+        },
+        {
+          "ingredientId": 161,
+          "name": "Red lentils",
+          "quantity": "150 g"
+        },
+        {
+          "ingredientId": 183,
+          "name": "Coconut milk",
+          "quantity": "200 ml"
+        },
+        {
+          "ingredientId": 22,
+          "name": "Spinach",
+          "quantity": "100 g"
+        },
+        {
+          "ingredientId": 186,
+          "name": "Salt",
+          "quantity": "to taste"
+        },
+        {
+          "ingredientId": 53,
+          "name": "Lime",
+          "quantity": "½"
+        }
+      ]
+    },
+    {
+      "id": "sweet-potato-beans",
+      "name": "Sweet potatoes with spiced kidney beans",
+      "summary": "Roasted sweet potatoes with an easy bean topping.",
+      "instructions": "Preheat the oven to 200 °C. Wash the sweet potatoes, halve lengthwise, brush with oil and bake for 30–35 minutes until tender.\nRinse cooked kidney beans and heat them with diced tomatoes, paprika, salt and pepper for about 8 minutes. Spoon onto the sweet potatoes and drizzle with lime juice.",
+      "servings": 2,
+      "minutes": 45,
+      "ingredients": [
+        {
+          "ingredientId": 32,
+          "name": "Sweet potato",
+          "quantity": "2 medium"
+        },
+        {
+          "ingredientId": 166,
+          "name": "Oil",
+          "quantity": "1 tbsp"
+        },
+        {
+          "ingredientId": 164,
+          "name": "Kidney beans",
+          "quantity": "240 g cooked"
+        },
+        {
+          "ingredientId": 1,
+          "name": "Tomato",
+          "quantity": "2"
+        },
+        {
+          "ingredientId": 188,
+          "name": "Paprika",
+          "quantity": "1 tsp"
+        },
+        {
+          "ingredientId": 186,
+          "name": "Salt",
+          "quantity": "to taste"
+        },
+        {
+          "ingredientId": 187,
+          "name": "Pepper",
+          "quantity": "to taste"
+        },
+        {
+          "ingredientId": 53,
+          "name": "Lime",
+          "quantity": "½"
+        }
+      ]
+    },
+    {
+      "id": "egg-broccoli-rice",
+      "name": "Broccoli and egg fried rice",
+      "summary": "An easy fried rice skillet with broccoli and egg.",
+      "instructions": "Cook rice following the packet directions. Cut broccoli into small florets, dice the carrot and fry both in oil with a splash of water until tender-crisp.\nPush the vegetables aside, add eggs and cook until completely set. Stir in the rice and vegetarian soy sauce and heat through.",
+      "servings": 2,
+      "minutes": 30,
+      "ingredients": [
+        {
+          "ingredientId": 108,
+          "name": "Rice",
+          "quantity": "150 g"
+        },
+        {
+          "ingredientId": 13,
+          "name": "Broccoli",
+          "quantity": "200 g"
+        },
+        {
+          "ingredientId": 7,
+          "name": "Carrot",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 166,
+          "name": "Oil",
+          "quantity": "1 tbsp"
+        },
+        {
+          "ingredientId": 71,
+          "name": "Egg",
+          "quantity": "2"
+        },
+        {
+          "ingredientId": 175,
+          "name": "Soy sauce",
+          "quantity": "2 tbsp"
+        }
+      ]
+    },
+    {
+      "id": "beetroot-feta-salad",
+      "name": "Beetroot and feta salad",
+      "summary": "A cool salad with cooked beetroot, feta and walnuts.",
+      "instructions": "Dice the cooked beetroot. Wash the lamb’s lettuce and drain well. Crumble vegetarian feta made without animal rennet.\nCombine with walnuts. Mix olive oil, balsamic vinegar, salt and pepper and pour over the salad.",
+      "servings": 2,
+      "minutes": 15,
+      "ingredients": [
+        {
+          "ingredientId": 29,
+          "name": "Beetroot",
+          "quantity": "250 g cooked"
+        },
+        {
+          "ingredientId": 45,
+          "name": "Lamb's lettuce",
+          "quantity": "100 g"
+        },
+        {
+          "ingredientId": 85,
+          "name": "Feta",
+          "quantity": "100 g"
+        },
+        {
+          "ingredientId": 146,
+          "name": "Walnut",
+          "quantity": "30 g"
+        },
+        {
+          "ingredientId": 167,
+          "name": "Olive oil",
+          "quantity": "2 tbsp"
+        },
+        {
+          "ingredientId": 171,
+          "name": "Balsamic vinegar",
+          "quantity": "1 tbsp"
+        },
+        {
+          "ingredientId": 186,
+          "name": "Salt",
+          "quantity": "to taste"
+        },
+        {
+          "ingredientId": 187,
+          "name": "Pepper",
+          "quantity": "to taste"
+        }
+      ]
+    },
+    {
+      "id": "white-bean-tomato-toast",
+      "name": "White bean and tomato toast",
+      "summary": "Crisp toast with seasoned white beans and tomatoes.",
+      "instructions": "Rinse cooked white beans and heat in a pan with olive oil, finely chopped garlic and diced tomatoes. Mash a few beans with a fork.\nSeason with basil, salt and pepper. Toast vegan-labelled bread and spoon the beans on top.",
+      "servings": 2,
+      "minutes": 15,
+      "ingredients": [
+        {
+          "ingredientId": 163,
+          "name": "White beans",
+          "quantity": "240 g cooked"
+        },
+        {
+          "ingredientId": 167,
+          "name": "Olive oil",
+          "quantity": "1 tbsp"
+        },
+        {
+          "ingredientId": 6,
+          "name": "Garlic",
+          "quantity": "2 cloves"
+        },
+        {
+          "ingredientId": 1,
+          "name": "Tomato",
+          "quantity": "2"
+        },
+        {
+          "ingredientId": 195,
+          "name": "Basil",
+          "quantity": "a few leaves"
+        },
+        {
+          "ingredientId": 186,
+          "name": "Salt",
+          "quantity": "to taste"
+        },
+        {
+          "ingredientId": 187,
+          "name": "Pepper",
+          "quantity": "to taste"
+        },
+        {
+          "ingredientId": 123,
+          "name": "Bread",
+          "quantity": "4 slices"
+        }
+      ]
+    },
+    {
+      "id": "coconut-broccoli-rice",
+      "name": "Coconut rice with broccoli and carrots",
+      "summary": "A mild vegetable dish with coconut milk.",
+      "instructions": "Cook rice following the packet directions. Cut broccoli into small florets and thinly slice the carrots.\nBriefly fry vegetables in oil, add coconut milk and curry powder and simmer for about 8 minutes until tender-crisp. Season with salt and serve with rice.",
+      "servings": 2,
+      "minutes": 25,
+      "ingredients": [
+        {
+          "ingredientId": 108,
+          "name": "Rice",
+          "quantity": "150 g"
+        },
+        {
+          "ingredientId": 13,
+          "name": "Broccoli",
+          "quantity": "200 g"
+        },
+        {
+          "ingredientId": 7,
+          "name": "Carrot",
+          "quantity": "2"
+        },
+        {
+          "ingredientId": 166,
+          "name": "Oil",
+          "quantity": "1 tbsp"
+        },
+        {
+          "ingredientId": 183,
+          "name": "Coconut milk",
+          "quantity": "200 ml"
+        },
+        {
+          "ingredientId": 205,
+          "name": "Curry powder",
+          "quantity": "1 tsp"
+        },
+        {
+          "ingredientId": 186,
+          "name": "Salt",
+          "quantity": "to taste"
+        }
+      ]
+    },
+    {
+      "id": "apple-carrot-slaw",
+      "name": "Apple and carrot slaw",
+      "summary": "A fresh, fruity salad with pumpkin seeds.",
+      "instructions": "Wash and coarsely grate the apple and carrots. Toss with lemon juice.\nBriefly toast pumpkin seeds in a dry frying pan. Add to the slaw with olive oil, salt and pepper and mix together.",
+      "servings": 2,
+      "minutes": 12,
+      "ingredients": [
+        {
+          "ingredientId": 49,
+          "name": "Apple",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 7,
+          "name": "Carrot",
+          "quantity": "3"
+        },
+        {
+          "ingredientId": 52,
+          "name": "Lemon",
+          "quantity": "½"
+        },
+        {
+          "ingredientId": 153,
+          "name": "Pumpkin seeds",
+          "quantity": "30 g"
+        },
+        {
+          "ingredientId": 167,
+          "name": "Olive oil",
+          "quantity": "1 tbsp"
+        },
+        {
+          "ingredientId": 186,
+          "name": "Salt",
+          "quantity": "to taste"
+        },
+        {
+          "ingredientId": 187,
+          "name": "Pepper",
+          "quantity": "to taste"
+        }
+      ]
+    },
+    {
+      "id": "salmon-potatoes",
+      "name": "Baked salmon with potatoes",
+      "summary": "A tray bake with salmon, potatoes and lemon.",
+      "instructions": "Preheat the oven to 200 °C. Cut potatoes into small wedges, toss with olive oil and salt and bake for about 20 minutes.\nSeason salmon with lemon juice and pepper, place alongside the potatoes and bake for another 12–15 minutes depending on thickness, until the fish is cooked through. Scatter with dill.",
+      "servings": 2,
+      "minutes": 40,
+      "ingredients": [
+        {
+          "ingredientId": 2,
+          "name": "Potatoes",
+          "quantity": "500 g"
+        },
+        {
+          "ingredientId": 167,
+          "name": "Olive oil",
+          "quantity": "2 tbsp"
+        },
+        {
+          "ingredientId": 186,
+          "name": "Salt",
+          "quantity": "to taste"
+        },
+        {
+          "ingredientId": 103,
+          "name": "Salmon",
+          "quantity": "2 fillets"
+        },
+        {
+          "ingredientId": 52,
+          "name": "Lemon",
+          "quantity": "½"
+        },
+        {
+          "ingredientId": 187,
+          "name": "Pepper",
+          "quantity": "to taste"
+        },
+        {
+          "ingredientId": 198,
+          "name": "Dill",
+          "quantity": "1 tbsp"
+        }
+      ]
+    },
+    {
+      "id": "turkey-veggie-wraps",
+      "name": "Turkey and vegetable wraps",
+      "summary": "Filled tortillas with turkey, bell pepper and cucumber.",
+      "instructions": "Slice the turkey into thin strips and cook thoroughly in oil. Slice the bell pepper and cucumber and season the yoghurt with salt and pepper.\nBriefly warm the tortillas, spread with yoghurt, fill with turkey and vegetables and roll up.",
+      "servings": 2,
+      "minutes": 20,
+      "ingredients": [
+        {
+          "ingredientId": 96,
+          "name": "Turkey",
+          "quantity": "250 g"
+        },
+        {
+          "ingredientId": 166,
+          "name": "Oil",
+          "quantity": "1 tbsp"
+        },
+        {
+          "ingredientId": 8,
+          "name": "Bell pepper",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 9,
+          "name": "Cucumber",
+          "quantity": "½"
+        },
+        {
+          "ingredientId": 78,
+          "name": "Yoghurt",
+          "quantity": "100 g"
+        },
+        {
+          "ingredientId": 186,
+          "name": "Salt",
+          "quantity": "to taste"
+        },
+        {
+          "ingredientId": 187,
+          "name": "Pepper",
+          "quantity": "to taste"
+        },
+        {
+          "ingredientId": 126,
+          "name": "Tortilla",
+          "quantity": "4"
+        }
+      ]
+    },
+    {
+      "id": "quinoa-avocado-bean-bowl",
+      "name": "Quinoa bowl with avocado and beans",
+      "summary": "A quick bowl with fresh vegetables and beans.",
+      "instructions": "Rinse quinoa thoroughly and cook according to the packet directions. Rinse cooked white beans and dice tomatoes and avocado.\nDivide quinoa between two bowls, add the vegetables and beans and season with lemon juice, olive oil, salt and pepper.",
+      "servings": 2,
+      "minutes": 25,
+      "ingredients": [
+        {
+          "ingredientId": 115,
+          "name": "Quinoa",
+          "quantity": "150 g"
+        },
+        {
+          "ingredientId": 163,
+          "name": "White beans",
+          "quantity": "240 g cooked"
+        },
+        {
+          "ingredientId": 1,
+          "name": "Tomato",
+          "quantity": "2"
+        },
+        {
+          "ingredientId": 42,
+          "name": "Avocado",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 52,
+          "name": "Lemon",
+          "quantity": "½"
+        },
+        {
+          "ingredientId": 167,
+          "name": "Olive oil",
+          "quantity": "1 tbsp"
+        },
+        {
+          "ingredientId": 186,
+          "name": "Salt",
+          "quantity": "to taste"
+        },
+        {
+          "ingredientId": 187,
+          "name": "Pepper",
+          "quantity": "to taste"
+        }
+      ]
+    },
+    {
+      "id": "carrot-ginger-soup",
+      "name": "Carrot and ginger soup",
+      "summary": "An aromatic soup with coconut milk.",
+      "instructions": "Peel and chop the carrots, onion and ginger. Soften briefly in oil and add vegetable stock labelled vegan.\nCook for about 20 minutes until tender. Add coconut milk and blend until smooth. Season with salt, pepper and lemon juice.",
+      "servings": 2,
+      "minutes": 30,
+      "ingredients": [
+        {
+          "ingredientId": 7,
+          "name": "Carrot",
+          "quantity": "400 g"
+        },
+        {
+          "ingredientId": 3,
+          "name": "Onion",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 40,
+          "name": "Ginger",
+          "quantity": "2 cm"
+        },
+        {
+          "ingredientId": 166,
+          "name": "Oil",
+          "quantity": "1 tbsp"
+        },
+        {
+          "ingredientId": 181,
+          "name": "Vegetable stock",
+          "quantity": "400 ml"
+        },
+        {
+          "ingredientId": 183,
+          "name": "Coconut milk",
+          "quantity": "150 ml"
+        },
+        {
+          "ingredientId": 186,
+          "name": "Salt",
+          "quantity": "to taste"
+        },
+        {
+          "ingredientId": 187,
+          "name": "Pepper",
+          "quantity": "to taste"
+        },
+        {
+          "ingredientId": 52,
+          "name": "Lemon",
+          "quantity": "½"
+        }
+      ]
+    },
+    {
+      "id": "apple-yoghurt-oats",
+      "name": "Apple yoghurt oats",
+      "summary": "A fresh breakfast without cooking.",
+      "instructions": "Stir rolled oats into yoghurt and milk and leave for about 10 minutes to soften. Wash and dice the apple.\nMix apple and walnuts into the oats and sprinkle with cinnamon.",
+      "servings": 2,
+      "minutes": 15,
+      "ingredients": [
+        {
+          "ingredientId": 118,
+          "name": "Rolled oats",
+          "quantity": "80 g"
+        },
+        {
+          "ingredientId": 78,
+          "name": "Yoghurt",
+          "quantity": "200 g"
+        },
+        {
+          "ingredientId": 72,
+          "name": "Milk",
+          "quantity": "100 ml"
+        },
+        {
+          "ingredientId": 49,
+          "name": "Apple",
+          "quantity": "1"
+        },
+        {
+          "ingredientId": 146,
+          "name": "Walnut",
+          "quantity": "30 g"
+        },
+        {
+          "ingredientId": 201,
+          "name": "Cinnamon",
+          "quantity": "½ tsp"
+        }
+      ]
+    },
+    {
+      "id": "chickpea-cucumber-yoghurt-wraps",
+      "name": "Chickpea wraps with cucumber yoghurt",
+      "summary": "Quick vegetarian wraps with a spiced chickpea filling.",
+      "instructions": "Rinse cooked chickpeas and heat in a frying pan with paprika and oil for 5 minutes. Dice cucumber and stir into yoghurt with salt and pepper.\nBriefly warm vegetarian tortillas, fill with chickpeas and cucumber yoghurt and roll up.",
+      "servings": 2,
+      "minutes": 15,
+      "ingredients": [
+        {
+          "ingredientId": 162,
+          "name": "Chickpeas",
+          "quantity": "240 g cooked"
+        },
+        {
+          "ingredientId": 188,
+          "name": "Paprika",
+          "quantity": "1 tsp"
+        },
+        {
+          "ingredientId": 166,
+          "name": "Oil",
+          "quantity": "1 tbsp"
+        },
+        {
+          "ingredientId": 9,
+          "name": "Cucumber",
+          "quantity": "½"
+        },
+        {
+          "ingredientId": 78,
+          "name": "Yoghurt",
+          "quantity": "150 g"
+        },
+        {
+          "ingredientId": 186,
+          "name": "Salt",
+          "quantity": "to taste"
+        },
+        {
+          "ingredientId": 187,
+          "name": "Pepper",
+          "quantity": "to taste"
+        },
+        {
+          "ingredientId": 126,
+          "name": "Tortilla",
+          "quantity": "4"
+        }
+      ]
     }
   ],
   "search": "Recipe or ingredient",
@@ -487,5 +1927,7 @@
     "back": "Back",
     "cancel": "Cancel",
     "apply": "Show suggestions"
-  }
+  },
+  "variantLabel": "Variation to try",
+  "showMore": "Show more recipes"
 }
