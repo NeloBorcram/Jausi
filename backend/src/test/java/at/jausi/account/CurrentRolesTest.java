@@ -149,13 +149,16 @@ class CurrentRolesTest {
         Map<String, Object> claims =
                 new HashMap<>(
                         Map.of(
-                                "iss", issuer,
-                                "aud", List.of("jausi"),
-                                "sid", "session-test",
+                                "iss",
+                                issuer,
+                                "aud",
+                                List.of("jausi"),
+                                "sid",
+                                "session-test",
                                 "resource_access",
-                                        Map.of(
-                                                "jausi",
-                                                Map.of("roles", List.of("ADMIN", "OWNER", "DEV")))));
+                                Map.of(
+                                        "jausi",
+                                        Map.of("roles", List.of("ADMIN", "OWNER", "DEV")))));
         setPrincipal(claims);
 
         // Default mode cannot grant a non-MFA administrative role.
@@ -168,8 +171,7 @@ class CurrentRolesTest {
                 new StagingAdminActionsConfiguration.Runtime(
                         mock(StagingAdminCommand.class), mock(StagingAdminCommand.class));
         var permissions =
-                new RolePermissionsController(delegation, true, true, true, runtime)
-                        .permissions();
+                new RolePermissionsController(delegation, true, true, true, runtime).permissions();
         assertThat(permissions.adminConsole()).isTrue();
         assertThat(permissions.adminUsers()).isTrue();
         assertThat(permissions.adminActions()).isFalse();

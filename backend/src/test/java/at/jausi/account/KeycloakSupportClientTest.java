@@ -90,10 +90,7 @@ class KeycloakSupportClientTest {
         var staging = IdentityDeployment.staging();
         var production =
                 IdentityDeployment.approved(
-                                "PRODUCTION",
-                                "https://auth.jausi.at/realms/jausi",
-                                false,
-                                true)
+                                "PRODUCTION", "https://auth.jausi.at/realms/jausi", false, true)
                         .orElseThrow();
         for (var deployment : List.of(staging, production)) {
             List<Request> requests = new ArrayList<>();

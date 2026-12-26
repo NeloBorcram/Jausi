@@ -63,7 +63,8 @@ class StagingAdminCommandTest {
     void basicNormalViewModeratorAndDevCannotDispatch() {
         ready(Set.of(AppRole.USER));
         assertEquals(Result.DENIED, command.execute(8L, Action.SUSPEND, null));
-        when(roles.sensitiveRoles()).thenReturn(Set.of(AppRole.USER, AppRole.MODERATOR, AppRole.DEV));
+        when(roles.sensitiveRoles())
+                .thenReturn(Set.of(AppRole.USER, AppRole.MODERATOR, AppRole.DEV));
         assertEquals(Result.DENIED, command.execute(8L, Action.RESUME, null));
         when(roles.sensitiveRoles()).thenReturn(Set.of(AppRole.OWNER));
         assertEquals(Result.DENIED, command.execute(8L, Action.SUSPEND, null));

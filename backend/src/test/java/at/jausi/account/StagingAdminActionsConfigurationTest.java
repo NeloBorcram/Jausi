@@ -101,7 +101,8 @@ class StagingAdminActionsConfigurationTest {
     @Test
     void discoveryUsesTheSameRuntimeGateAndCurrentEffectiveRoles() {
         when(roles.roles()).thenReturn(Set.of(AppRole.USER, AppRole.OWNER), Set.of(AppRole.USER));
-        when(roles.sensitiveRoles()).thenReturn(Set.of(AppRole.USER, AppRole.OWNER), Set.of(AppRole.USER));
+        when(roles.sensitiveRoles())
+                .thenReturn(Set.of(AppRole.USER, AppRole.OWNER), Set.of(AppRole.USER));
         var controller =
                 new RolePermissionsController(roles, true, true, true, runtime(approved()));
         assertThat(controller.permissions().adminActions()).isTrue();
@@ -150,8 +151,7 @@ class StagingAdminActionsConfigurationTest {
             assertThat(runtime(env).enabled()).isTrue();
             env.withProperty(gate, "true");
         }
-        for (String secret :
-                new String[] {"synthetic-app", "synthetic-read", SUPPORT_SECRET, ""})
+        for (String secret : new String[] {"synthetic-app", "synthetic-read", SUPPORT_SECRET, ""})
             assertThat(
                             runtime(env.withProperty("jausi.admin.roles.client-secret", secret))
                                     .rolesEnabled())
