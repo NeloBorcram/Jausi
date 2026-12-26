@@ -12,6 +12,12 @@ on:
         required: true
         default: '{}'
         type: string
+      release_scope:
+        description: Evidence scope to review
+        type: choice
+        options: [full-identity, app-only]
+        default: full-identity
+        required: true
 
 permissions:
   contents: read
@@ -76,6 +82,7 @@ jobs:
       - name: Validate reviewed attestations
         env:
           EVIDENCE_JSON: ${{ inputs.evidence_json }}
+          RELEASE_SCOPE: ${{ inputs.release_scope }}
         run: |
           set -euo pipefail
           python3 - <<'PY'
@@ -83,7 +90,7 @@ jobs:
           from pathlib import Path
           Path('readiness-evidence.json').write_text(os.environ['EVIDENCE_JSON'])
           PY
-          python3 scripts/readiness_evidence.py readiness-evidence.json release/release-manifest.json identity-release/identity-assets-manifest.json > readiness-result.json
+          python3 scripts/readiness_evidence.py readiness-evidence.json release/release-manifest.json identity-release/identity-assets-manifest.json --scope "$RELEASE_SCOPE" > readiness-result.json
       - name: Publish review status
         if: always()
         run: |
@@ -94,6 +101,8 @@ jobs:
           result = json.loads(path.read_text()) if path.exists() else {'status':'BLOCKED','blockers':['artifact_or_source_validation']}
           with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as summary:
               summary.write('## Production readiness review\n\n' + result['status'] + '\n\n')
+              if 'scope' in result:
+                  summary.write('Release scope: ' + result['scope'] + '\n\n')
               summary.write('Evidence links are operator attestations and still need human review. No deployment or activation was performed.\n\n')
               summary.write('Missing or invalid checks: ' + ', '.join(result['blockers']) + '\n')
           PY

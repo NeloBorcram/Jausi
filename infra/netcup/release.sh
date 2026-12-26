@@ -65,6 +65,47 @@ verify_migration_approval() {
     [[ "$(cat "$migration_approval")" == "$1"$'\n'"$2" ]]
 }
 
+verify_legacy_app() {
+    python3 -I - <<'PY'
+import json
+import subprocess
+
+prefixes = ("OIDC_", "JAUSI_IDENTITY_", "SPRING_PROFILES_", "SPRING_CONFIG_", "SPRING_SECURITY_OAUTH2_")
+settings = {"SPRING_APPLICATION_JSON", "JAVA_TOOL_OPTIONS", "JDK_JAVA_OPTIONS", "_JAVA_OPTIONS"}
+command = ["java", "-XX:MaxRAMPercentage=65", "-jar", "/app/app.jar"]
+
+
+def docker(*args):
+    return subprocess.check_output(["docker", *args], timeout=30, stderr=subprocess.DEVNULL)
+
+
+def legacy(names):
+    return not any(name.startswith(prefixes) or name in settings for name in names)
+
+
+try:
+    model = json.loads(docker("compose", "config", "--format", "json"))
+    service = model["services"]["app"]
+    container_id, = docker("compose", "ps", "-q", "app").decode().split()
+    live, = json.loads(docker("inspect", container_id))
+    config = live["Config"]
+    names = [entry.partition("=")[0] for entry in config["Env"]]
+    labels = config["Labels"]
+    rendered_env = service.get("environment", {})
+    valid = (model["name"] == "jausi-netcup"
+             and isinstance(rendered_env, dict)
+             and service["command"] == config["Cmd"] == command
+             and not service.get("entrypoint")
+             and live["State"]["Running"] is True
+             and labels["com.docker.compose.project"] == "jausi-netcup"
+             and labels["com.docker.compose.service"] == "app"
+             and legacy(rendered_env) and legacy(names))
+except (KeyError, TypeError, ValueError, OSError, subprocess.SubprocessError):
+    valid = False
+raise SystemExit(0 if valid else 1)
+PY
+}
+
 read -r -t 20 -n 180 header || fail "No release request"
 if [[ "$mode" == stage ]]; then
     [[ "$header" =~ ^([0-9a-f]{40})\ ([0-9a-f]{64})$ ]] || fail "Invalid staging release"
@@ -111,12 +152,16 @@ if [[ "$header" == status ]]; then
     fi
     exit 0
 fi
-if [[ "$header" =~ ^promote\ ([0-9a-f]{40})\ ([0-9a-f]{64})\ ([0-9a-f]{40})$ ]]; then
-    target="${BASH_REMATCH[1]} ${BASH_REMATCH[2]}"
-    baseline=${BASH_REMATCH[3]}
+if [[ "$header" =~ ^(promote|promote-app-only)\ ([0-9a-f]{40})\ ([0-9a-f]{64})\ ([0-9a-f]{40})$ ]]; then
+    promotion=${BASH_REMATCH[1]}
+    target="${BASH_REMATCH[2]} ${BASH_REMATCH[3]}"
+    baseline=${BASH_REMATCH[4]}
     [[ "${target%% *}" != "$baseline" ]] || fail "Candidate must differ from compatibility baseline"
     valid_release "$stage/staged.release" "$stage/app.jar" || fail "No healthy staged candidate"
     [[ "$(cat "$stage/staged.release")" == "$target" ]] || fail "Staged revision/checksum changed"
+    if [[ "$promotion" == promote-app-only ]]; then
+        verify_legacy_app || fail "App-only promotion requires the standard legacy application configuration"
+    fi
     source_jar="$stage/app.jar"
 elif [[ "$header" =~ ^rollback\ ([0-9a-f]{40}|legacy)$ ]]; then
     revision=${BASH_REMATCH[1]}

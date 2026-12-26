@@ -12,6 +12,12 @@ on:
         description: Exact staged SHA (promote), current production SHA (rollback), empty for status
         type: string
         required: false
+      release_scope:
+        description: Required evidence (app-only requires legacy login on the VPS)
+        type: choice
+        options: [full-identity, app-only]
+        default: full-identity
+        required: true
       owner_approved:
         description: I am the repository owner and approve this exact production release after reviewing its readiness evidence
         type: boolean
@@ -133,6 +139,7 @@ jobs:
         env:
           REVISION: ${{ inputs.revision }}
           EVIDENCE_JSON: ${{ inputs.evidence_json }}
+          RELEASE_SCOPE: ${{ inputs.release_scope }}
         run: |
           set -euo pipefail
           python3 scripts/identity_release.py --revision "$REVISION" --output identity-release --verify
@@ -147,16 +154,17 @@ jobs:
           path.write_text(os.environ['EVIDENCE_JSON'])
           read_json(path)
           PY
-          python3 scripts/readiness_evidence.py "$evidence_path" release-manifest.json identity-release/identity-assets-manifest.json
+          python3 scripts/readiness_evidence.py "$evidence_path" release-manifest.json identity-release/identity-assets-manifest.json --scope "${RELEASE_SCOPE:-full-identity}"
           {
             echo '## Owner-confirmed production readiness'
-            printf 'Revision: %s\n\n' "$REVISION"
-            echo 'Artifact checks and all current readiness attestations passed. No additional teammate review is required by this gate.'
+            printf 'Revision: %s\n\nRelease scope: %s\n\n' "$REVISION" "${RELEASE_SCOPE:-full-identity}"
+            echo 'Artifact checks and the required attestations for this scope passed.'
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Request status, verified promotion or rollback over restricted SSH
         env:
           ACTION: ${{ inputs.action }}
+          RELEASE_SCOPE: ${{ inputs.release_scope }}
           REVISION: ${{ inputs.revision }}
           DIGEST: ${{ steps.manifest.outputs.digest }}
           BASELINE: ${{ steps.manifest.outputs.baseline }}
@@ -169,7 +177,11 @@ jobs:
           : "${VPS_KEY:?Missing NETCUP_SSH_KEY}"
           : "${VPS_KNOWN_HOSTS:?Missing NETCUP_SSH_KNOWN_HOSTS}"
           if [[ "$ACTION" == promote ]]; then
-            request="promote $REVISION $DIGEST $BASELINE"
+            case "${RELEASE_SCOPE:-full-identity}" in
+              full-identity) request="promote $REVISION $DIGEST $BASELINE" ;;
+              app-only) request="promote-app-only $REVISION $DIGEST $BASELINE" ;;
+              *) exit 1 ;;
+            esac
           elif [[ "$ACTION" == rollback ]]; then
             request="rollback $REVISION"
           else
