@@ -234,25 +234,55 @@ export function compareStarterVariant(
 const QUICK_MINUTES = 20;
 const FEW_INGREDIENTS = 6;
 
-type DiscoveryOptions = { query?: unknown; filter?: unknown; sort?: unknown };
+type DiscoveryOptions = {
+  query?: unknown;
+  filter?: unknown;
+  sort?: unknown;
+  quickOnly?: unknown;
+  fewOnly?: unknown;
+};
+
+/** Search both the accent-free spelling and the German transliterated spelling.
+ * Keep the canonical catalogue names untouched. */
+function searchForms(value: string, locale: string): string[] {
+  const normalized = value
+    .toLocaleLowerCase(locale === "en" ? "en" : "de")
+    .normalize("NFD")
+    .replace(/ß/g, "ss");
+  const fold = (text: string) => text.replace(/\p{M}/gu, "");
+  return [fold(normalized), fold(normalized.replace(/([aou])\u0308/g, "$1e"))];
+}
 
 /** Pure discovery: unexpected controls are treated as the default. No user preferences are read. */
 export function selectStarterRecipes(
   locale: string,
   options: DiscoveryOptions = {},
 ): StarterRecipe[] {
-  const query =
+  const terms =
     typeof options.query === "string"
-      ? options.query.trim().toLocaleLowerCase(locale === "en" ? "en" : "de")
-      : "";
+      ? options.query
+          .split(/[\s,]+/u)
+          .filter(Boolean)
+          .map((term) => searchForms(term, locale))
+      : [];
   const result = starterCatalog(locale).filter((recipe) => {
-    if (
-      query &&
-      ![recipe.name, ...recipe.ingredients.map(({ name }) => name)].some(
-        (name) =>
-          name.toLocaleLowerCase(locale === "en" ? "en" : "de").includes(query),
+    if (terms.length) {
+      const names = [
+        recipe.name,
+        ...recipe.ingredients.map(({ name }) => name),
+      ].flatMap((name) => searchForms(name, locale));
+      if (
+        !terms.every((forms) =>
+          forms.some(
+            (term) => term && names.some((name) => name.includes(term)),
+          ),
+        )
       )
-    )
+        return false;
+    }
+    if (options.quickOnly === true && recipe.minutes > QUICK_MINUTES)
+      return false;
+    if (options.fewOnly === true && recipe.ingredients.length > FEW_INGREDIENTS)
       return false;
     switch (options.filter) {
       case "quick":
