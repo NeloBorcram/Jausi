@@ -188,4 +188,8 @@ Jeder AI-Einsatz im Projekt mit Datum, Werkzeug, Aufgabe und menschlicher Entsch
 
 | 25.12.2026 | ChatGPT | GitHub-Betriebsschutz (#533) | AI prüfte die lesende VPS-Abnahme und GitHub-Regeln, bereitete umgebungsgebundene Aktivierung, gezielte Code-Owner-Reviews und PowerShell-Einzeiler vor und prüfte 36 Tests. Manuel beauftragte die Schutzmaßnahmen ohne Änderung der Entwicklungsrechte; GitHub-Admin-Konfiguration, Merge und Aktivierung bleiben getrennt. |
 
+| 26.12.2026 | ChatGPT | Nutzerreise und Katalog (#546–#550) | AI koordinierte unabhängige Tests und Kandidaten für ersten Vorrat, Rezeptvarianten, Katalog, Offline-Abmeldung, Kochvorlieben und Vorratsabgleich und bereinigte drei überholte Issues. Manuel beauftragte die nutzerorientierte Vorbereitung; Review, Geräteabnahme, Scope- und Produktionsfreigaben bleiben getrennt. |
+
+| 26.12.2026 | ChatGPT | Nutzeroberfläche und Laufzeitfreigaben (#548, #557) | AI veröffentlichte sechs geprüfte Kandidaten, koordinierte zusätzliche Sitzungsisolation, Rezeptvergleiche und einen optionalen Vorlieben-Assistenten, bereitete Laufzeitfreigaben und getrennte Tests vor und prüfte die gemeinsame Integration. Manuel beauftragte Commit, Push und weitere P0/P1-Arbeiten mit deaktivierten Operations; Merge, Produktivaktivierung, Teamfreigabe und Geräteabnahme bleiben getrennt. |
+
 Neue Einträge: eine Zeile pro Aufgabe oder Sitzung, höchstens zwei Sätze (AI-Beitrag, menschliche Entscheidung). Nicht übernommene Vorschläge halten wir mit Begründung fest. Personenbezogene Daten und Zugangsdaten gehören nicht in AI-Eingaben.
