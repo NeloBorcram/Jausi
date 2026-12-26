@@ -192,4 +192,6 @@ Jeder AI-Einsatz im Projekt mit Datum, Werkzeug, Aufgabe und menschlicher Entsch
 
 | 26.12.2026 | ChatGPT | Nutzeroberfläche und Laufzeitfreigaben (#548, #557) | AI veröffentlichte sechs geprüfte Kandidaten, koordinierte zusätzliche Sitzungsisolation, Rezeptvergleiche und einen optionalen Vorlieben-Assistenten, bereitete Laufzeitfreigaben und getrennte Tests vor und prüfte die gemeinsame Integration. Manuel beauftragte Commit, Push und weitere P0/P1-Arbeiten mit deaktivierten Operations; Merge, Produktivaktivierung, Teamfreigabe und Geräteabnahme bleiben getrennt. |
 
+| 26.12.2026 | ChatGPT | Gezielte Laufzeitfreigaben (#564) | AI erstellte unabhängige Tests, API-Vertrag, einen ADR-Vorschlag und revisionsgesicherte Beta- und Einzelauswahl mit geschützter Verwaltungsoberfläche. Manuel beauftragte einen Review-PR; Operations bleiben deaktiviert, keine Auslieferung oder neue Identitätsprivilegien. |
+
 Neue Einträge: eine Zeile pro Aufgabe oder Sitzung, höchstens zwei Sätze (AI-Beitrag, menschliche Entscheidung). Nicht übernommene Vorschläge halten wir mit Begründung fest. Personenbezogene Daten und Zugangsdaten gehören nicht in AI-Eingaben.

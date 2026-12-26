@@ -278,8 +278,11 @@ paths:
               additionalProperties: false
               required: [audience, revision]
               properties:
-                audience: { type: string, enum: [NONE, NEW, ALL] }
-                revision: { type: integer, minimum: 0, maximum: 9007199254740991 }
+                audience: { type: string, enum: [NONE, NEW, ALL, BETA, SELECTED] }
+                revision: { type: integer, minimum: 0, maximum: 9007199254740990 }
+                targetIds:
+                  description: Required only for SELECTED; not permitted for other audiences. An empty list exposes the path to nobody.
+                  $ref: '#/components/schemas/ExperienceTargetIds'
       responses:
         '200':
           description: Saved flag, with new revision.
@@ -293,6 +296,62 @@ paths:
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '403':
           description: Insufficient role or missing approval.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '409':
+          description: Revision conflict; reload before editing.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /admin/experience-beta:
+    get:
+      tags: [Account]
+      summary: Read the approved beta-tester audience
+      description: Requires current ADMIN or OWNER and separately approved targeted rollout, account directory and audit. No store.
+      responses:
+        '200':
+          description: Current non-privileged beta membership and revision.
+          headers:
+            Cache-Control:
+              schema: { type: string, enum: [no-store] }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExperienceBetaRoster' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403':
+          description: Insufficient role or targeting approval.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+    patch:
+      tags: [Account]
+      summary: Replace the beta-tester audience at its current revision
+      description: Product membership only; never grants an access role. All IDs must denote existing accounts.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [revision, targetIds]
+              properties:
+                revision: { type: integer, minimum: 0, maximum: 9007199254740990 }
+                targetIds: { $ref: '#/components/schemas/ExperienceTargetIds' }
+      responses:
+        '200':
+          description: Confirmed membership and incremented revision; no-store.
+          headers:
+            Cache-Control:
+              schema: { type: string, enum: [no-store] }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExperienceBetaRoster' }
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403':
+          description: Insufficient role or targeting approval.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -375,6 +434,9 @@ paths:
                   adminExperienceFlags:
                     type: boolean
                     description: Whether any separately approved experience controls are available to ADMIN or OWNER. Missing means false.
+                  adminExperienceTargets:
+                    type: boolean
+                    description: Whether separately approved targeted user audiences may be managed by this session. Missing means false.
                   adminActions:
                     type: boolean
                     description: Whether separately approved deployment status controls are available. Missing means false.
@@ -1206,9 +1268,24 @@ components:
       required: [key, audience, revision, enabledAt]
       properties:
         key: { type: string, enum: [preference-wizard, starter-catalog, starter-variants, starter-pantry-matching, pantry-quick-start] }
-        audience: { type: string, enum: [NONE, NEW, ALL] }
+        audience: { type: string, enum: [NONE, NEW, ALL, BETA, SELECTED] }
         revision: { type: integer, minimum: 0, maximum: 9007199254740991 }
         enabledAt: { type: [string, 'null'], format: date-time }
+        targetIds:
+          description: Present only for SELECTED when targeted administration is approved; sorted current target IDs.
+          $ref: '#/components/schemas/ExperienceTargetIds'
+    ExperienceTargetIds:
+      type: array
+      maxItems: 100
+      uniqueItems: true
+      items: { type: integer, minimum: 1, maximum: 9007199254740991 }
+    ExperienceBetaRoster:
+      type: object
+      additionalProperties: false
+      required: [revision, targetIds]
+      properties:
+        revision: { type: integer, minimum: 0, maximum: 9007199254740991 }
+        targetIds: { $ref: '#/components/schemas/ExperienceTargetIds' }
     FeaturePreferenceSnapshot:
       type: object
       required: [tier, features]

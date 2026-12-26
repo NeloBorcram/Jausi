@@ -18,5 +18,21 @@
   "saving": "Wird gespeichert …",
   "error": "Änderung nicht bestätigt. Bitte aktualisieren.",
   "configured": "Aktuell: {audience}",
-  "newSince": "Neue Konten ab {date}"
+  "newSince": "Neue Konten ab {date}",
+  "BETA": "Beta-Tester",
+  "SELECTED": "Ausgewählte Nutzer",
+  "betaTitle": "Beta-Tester",
+  "betaHint": "Mitglieder dieser Gruppe sehen nur entsprechend freigegebene Beta-Funktionen. Sie erhalten keine Verwaltungsrechte.",
+  "saveBeta": "Beta-Mitgliedschaft übernehmen",
+  "selectedCount": "Ausgewählte Konten: {count} von {max}",
+  "targetId": "Konto #{id}",
+  "remove": "Entfernen",
+  "removeTarget": "{target} entfernen",
+  "searchLabel": "Konto per E-Mail suchen",
+  "search": "Suchen",
+  "searchError": "Benutzersuche nicht verfügbar. Bitte erneut versuchen.",
+  "noMatches": "Keine zugänglichen Konten gefunden.",
+  "searchLimited": "Die Treffer können begrenzt sein. Suche eingrenzen.",
+  "targetingUnavailable": "Gezielte Verwaltung ist nicht verfügbar. Andere freigegebene Zielgruppen bleiben wählbar.",
+  "selectedHint": "Nur die ausgewählten Konten sehen die Funktion. Ohne Auswahl sieht sie niemand."
 }

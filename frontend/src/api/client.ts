@@ -218,6 +218,8 @@ export async function request<P extends PathWith<M>, M extends Method>(
     "/admin/users/{accountId}/status",
     "/admin/users/{targetId}/status",
     "/admin/users/{targetId}/roles",
+    "/admin/experience-flags/{key}",
+    "/admin/experience-beta",
     "/admin/operations",
     "/admin/operations/deletions/{operationId}/retry",
   ]).has(path);
@@ -229,6 +231,7 @@ export async function request<P extends PathWith<M>, M extends Method>(
     (method === "get" &&
       (path === "/account/sessions" ||
         path === "/auth/permissions" ||
+        path === "/admin/experience-flags" ||
         path === "/admin/audit" ||
         path === "/admin/users"));
   const send = () => {

@@ -5,11 +5,13 @@ import java.time.Instant;
 enum ExperienceAudience {
     NONE,
     NEW,
-    ALL;
+    ALL,
+    BETA,
+    SELECTED;
 
     boolean includes(Instant accountCreatedAt, Instant enabledAt) {
         return switch (this) {
-            case NONE -> false;
+            case NONE, BETA, SELECTED -> false;
             case ALL -> true;
             case NEW ->
                     accountCreatedAt != null

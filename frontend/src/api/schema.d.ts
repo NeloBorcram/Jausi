@@ -434,8 +434,10 @@ export interface paths {
         content: {
           "application/json": {
             /** @enum {string} */
-            audience: "NONE" | "NEW" | "ALL";
+            audience: "NONE" | "NEW" | "ALL" | "BETA" | "SELECTED";
             revision: number;
+            /** @description Required only for SELECTED; not permitted for other audiences. An empty list exposes the path to nobody. */
+            targetIds?: components["schemas"]["ExperienceTargetIds"];
           };
         };
       };
@@ -453,6 +455,107 @@ export interface paths {
         400: components["responses"]["Validation"];
         401: components["responses"]["Unauthenticated"];
         /** @description Insufficient role or missing approval. */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Revision conflict; reload before editing. */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    trace?: never;
+  };
+  "/admin/experience-beta": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Read the approved beta-tester audience
+     * @description Requires current ADMIN or OWNER and separately approved targeted rollout, account directory and audit. No store.
+     */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Current non-privileged beta membership and revision. */
+        200: {
+          headers: {
+            "Cache-Control"?: "no-store";
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["ExperienceBetaRoster"];
+          };
+        };
+        401: components["responses"]["Unauthenticated"];
+        /** @description Insufficient role or targeting approval. */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Replace the beta-tester audience at its current revision
+     * @description Product membership only; never grants an access role. All IDs must denote existing accounts.
+     */
+    patch: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": {
+            revision: number;
+            targetIds: components["schemas"]["ExperienceTargetIds"];
+          };
+        };
+      };
+      responses: {
+        /** @description Confirmed membership and incremented revision; no-store. */
+        200: {
+          headers: {
+            "Cache-Control"?: "no-store";
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["ExperienceBetaRoster"];
+          };
+        };
+        400: components["responses"]["Validation"];
+        401: components["responses"]["Unauthenticated"];
+        /** @description Insufficient role or targeting approval. */
         403: {
           headers: {
             [name: string]: unknown;
@@ -570,6 +673,8 @@ export interface paths {
               adminOperations?: boolean;
               /** @description Whether any separately approved experience controls are available to ADMIN or OWNER. Missing means false. */
               adminExperienceFlags?: boolean;
+              /** @description Whether separately approved targeted user audiences may be managed by this session. Missing means false. */
+              adminExperienceTargets?: boolean;
               /** @description Whether separately approved deployment status controls are available. Missing means false. */
               adminActions?: boolean;
             };
@@ -2006,10 +2111,17 @@ export interface components {
         | "starter-pantry-matching"
         | "pantry-quick-start";
       /** @enum {string} */
-      audience: "NONE" | "NEW" | "ALL";
+      audience: "NONE" | "NEW" | "ALL" | "BETA" | "SELECTED";
       revision: number;
       /** Format: date-time */
       enabledAt: string | null;
+      /** @description Present only for SELECTED when targeted administration is approved; sorted current target IDs. */
+      targetIds?: components["schemas"]["ExperienceTargetIds"];
+    };
+    ExperienceTargetIds: number[];
+    ExperienceBetaRoster: {
+      revision: number;
+      targetIds: components["schemas"]["ExperienceTargetIds"];
     };
     FeaturePreferenceSnapshot: {
       /** @enum {string|null} */

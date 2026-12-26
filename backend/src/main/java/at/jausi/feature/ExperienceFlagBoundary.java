@@ -42,6 +42,30 @@ public class ExperienceFlagBoundary {
         }
     }
 
+    /** Additional approval for processing per-account audience memberships. */
+    public boolean targetingEnabled() {
+        try {
+            return anyEnabled()
+                    && exact("jausi.experience.targets.enabled", "true")
+                    && exact("jausi.experience.targets.exposure-approved", "true")
+                    && exact("jausi.experience.targets.security-approved", "true")
+                    && exact("jausi.experience.targets.privacy-approved", "true");
+        } catch (RuntimeException unavailable) {
+            return false;
+        }
+    }
+
+    public boolean adminTargetingEnabled() {
+        try {
+            return targetingEnabled()
+                    && exact("jausi.admin.console.enabled", "true")
+                    && exact("jausi.admin.users.enabled", "true")
+                    && exact("jausi.admin.audit.enabled", "true");
+        } catch (RuntimeException unavailable) {
+            return false;
+        }
+    }
+
     public boolean anyEnabled() {
         return KEYS.stream().anyMatch(this::enabled);
     }

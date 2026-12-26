@@ -7,11 +7,18 @@ import { sessionRevision } from "../../account/useSession";
 import { writesBlocked } from "../../offline/offlineStatus";
 import {
   canManageExperienceFlags,
+  canManageExperienceTargets,
   parseExperienceFlags,
+  parseBetaRoster,
+  parseTargetIds,
+  sameTargetIds,
+  targetedAudiences,
+  type BetaRoster,
   type ExperienceFlag,
   type ExperienceFlagKey,
   type ExperienceAudience,
 } from "../../account/experienceFlags";
+import AdminExperienceTargetPicker from "./AdminExperienceTargetPicker.vue";
 import en from "../../i18n/experience-flags/en.json";
 import de from "../../i18n/experience-flags/de.json";
 
@@ -29,9 +36,15 @@ const canManage = computed(
       ?.adminExperienceFlags === true &&
     canManageExperienceFlags(permissions.value),
 );
+const canTarget = computed(
+  () => canManage.value && canManageExperienceTargets(permissions.value),
+);
 const rows = ref<ExperienceFlag[]>([]);
+const beta = ref<BetaRoster | null>(null);
+const betaDraft = ref<number[]>([]);
+const targetDrafts = ref<Partial<Record<ExperienceFlagKey, number[]>>>({});
 const choices = ref<Partial<Record<ExperienceFlagKey, ExperienceAudience>>>({});
-const statusKey = ref<ExperienceFlagKey | null>(null);
+const statusKey = ref<ExperienceFlagKey | "beta" | null>(null);
 const status = ref<"idle" | "loading" | "saving" | "saved" | "error">("idle");
 const wasVisible = ref(false);
 let generation = 0;
@@ -47,40 +60,89 @@ const busy = computed(
   () => status.value === "loading" || status.value === "saving",
 );
 
+function optionsFor(flag: ExperienceFlag): ExperienceAudience[] {
+  return canTarget.value
+    ? [...options, ...targetedAudiences]
+    : targetedAudiences.includes(flag.audience)
+      ? [...options, flag.audience]
+      : options;
+}
+
 function canSave(flag: ExperienceFlag): boolean {
   const desired = choices.value[flag.key];
+  if (
+    !canManage.value ||
+    busy.value ||
+    desired === undefined ||
+    flag.revision >= Number.MAX_SAFE_INTEGER ||
+    !optionsFor(flag).includes(desired)
+  )
+    return false;
+  if (targetedAudiences.includes(desired) && !canTarget.value) return false;
+  if (desired === "BETA" && beta.value === null) return false;
+  if (desired === "SELECTED") {
+    const targets = parseTargetIds(targetDrafts.value[flag.key] ?? []);
+    return (
+      targets !== null &&
+      (desired !== flag.audience ||
+        (flag.targetIds !== undefined &&
+          !sameTargetIds(targets, flag.targetIds)))
+    );
+  }
+  return desired !== flag.audience;
+}
+
+const canSaveBeta = computed(() => {
+  const draft = parseTargetIds(betaDraft.value);
   return (
-    canManage.value &&
+    canTarget.value &&
     !busy.value &&
-    desired !== undefined &&
-    options.includes(desired) &&
-    desired !== flag.audience &&
-    flag.revision < Number.MAX_SAFE_INTEGER
+    beta.value !== null &&
+    beta.value.revision < Number.MAX_SAFE_INTEGER &&
+    draft !== null &&
+    !sameTargetIds(draft, beta.value.targetIds)
   );
+});
+
+function discardData() {
+  rows.value = [];
+  choices.value = {};
+  targetDrafts.value = {};
+  beta.value = null;
+  betaDraft.value = [];
+  statusKey.value = null;
 }
 
 function clear() {
   generation++;
-  rows.value = [];
-  choices.value = {};
-  statusKey.value = null;
+  discardData();
   status.value = "idle";
   wasVisible.value = false;
+}
+
+function unconfirmed() {
+  discardData();
+  status.value = "error";
 }
 
 async function refresh() {
   if (!canManage.value || busy.value) return;
   const run = ++generation;
   status.value = "loading";
-  statusKey.value = null;
-  rows.value = [];
-  choices.value = {};
+  discardData();
   try {
     const response = await request("get", "/admin/experience-flags");
     if (run !== generation || !canManage.value) return;
     const data = response.ok ? parseExperienceFlags(response.data) : null;
-    if (data === null) {
-      status.value = "error";
+    if (
+      data === null ||
+      (canTarget.value &&
+        data.some(
+          (row) => row.audience === "SELECTED" && row.targetIds === undefined,
+        )) ||
+      (!canTarget.value && data.some((row) => row.targetIds !== undefined))
+    ) {
+      unconfirmed();
       return;
     }
     rows.value = data;
@@ -88,9 +150,23 @@ async function refresh() {
     choices.value = Object.fromEntries(
       data.map((row) => [row.key, row.audience]),
     );
+    targetDrafts.value = Object.fromEntries(
+      data.map((row) => [row.key, [...(row.targetIds ?? [])]]),
+    );
+    if (canTarget.value && data.length) {
+      const result = await request("get", "/admin/experience-beta");
+      if (run !== generation || !canTarget.value) return;
+      const verified = result.ok ? parseBetaRoster(result.data) : null;
+      if (!verified) {
+        status.value = "error";
+        return;
+      }
+      beta.value = verified;
+      betaDraft.value = [...verified.targetIds];
+    }
     status.value = "idle";
   } catch {
-    if (run === generation) status.value = "error";
+    if (run === generation && canManage.value) unconfirmed();
   }
 }
 
@@ -98,16 +174,22 @@ async function save(key: ExperienceFlagKey) {
   const prior = rows.value.find((row) => row.key === key);
   const desired = choices.value[key];
   if (!prior || desired === undefined || !canSave(prior)) return;
+  const targets =
+    desired === "SELECTED"
+      ? parseTargetIds(targetDrafts.value[key] ?? [])
+      : null;
+  if (desired === "SELECTED" && targets === null) return;
   const run = ++generation;
   statusKey.value = key;
   status.value = "saving";
   try {
     const response = await request("patch", "/admin/experience-flags/{key}", {
-      // The generated key type is widened together with the server registry.
-      params: {
-        key: prior.key,
+      params: { key: prior.key },
+      body: {
+        audience: desired,
+        revision: prior.revision,
+        ...(targets === null ? {} : { targetIds: targets }),
       },
-      body: { audience: desired, revision: prior.revision },
     });
     if (run !== generation || !canManage.value) return;
     const data = response.ok ? parseExperienceFlags([response.data]) : null;
@@ -116,30 +198,54 @@ async function save(key: ExperienceFlagKey) {
       !confirmed ||
       confirmed.key !== key ||
       confirmed.audience !== desired ||
-      confirmed.revision !== prior.revision + 1
+      confirmed.revision !== prior.revision + 1 ||
+      (targets !== null &&
+        (confirmed.targetIds === undefined ||
+          !sameTargetIds(targets, confirmed.targetIds)))
     ) {
-      rows.value = [];
-      choices.value = {};
-      statusKey.value = null;
-      status.value = "error";
+      unconfirmed();
       return;
     }
-    // A confirmed change belongs to exactly one path. Keep the others and their drafts.
     rows.value = rows.value.map((row) => (row.key === key ? confirmed : row));
     choices.value[key] = confirmed.audience;
+    targetDrafts.value[key] = [...(confirmed.targetIds ?? [])];
     status.value = "saved";
   } catch {
-    if (run === generation && canManage.value) {
-      rows.value = [];
-      choices.value = {};
-      statusKey.value = null;
-      status.value = "error";
+    if (run === generation && canManage.value) unconfirmed();
+  }
+}
+
+async function saveBeta() {
+  const prior = beta.value;
+  const targets = parseTargetIds(betaDraft.value);
+  if (!prior || targets === null || !canSaveBeta.value) return;
+  const run = ++generation;
+  statusKey.value = "beta";
+  status.value = "saving";
+  try {
+    const response = await request("patch", "/admin/experience-beta", {
+      body: { revision: prior.revision, targetIds: targets },
+    });
+    if (run !== generation || !canTarget.value) return;
+    const confirmed = response.ok ? parseBetaRoster(response.data) : null;
+    if (
+      !confirmed ||
+      confirmed.revision !== prior.revision + 1 ||
+      !sameTargetIds(confirmed.targetIds, targets)
+    ) {
+      unconfirmed();
+      return;
     }
+    beta.value = confirmed;
+    betaDraft.value = [...confirmed.targetIds];
+    status.value = "saved";
+  } catch {
+    if (run === generation && canTarget.value) unconfirmed();
   }
 }
 
 watch(
-  [canManage, permissions, sessionRevision],
+  [canManage, canTarget, permissions, sessionRevision],
   () => {
     clear();
     if (canManage.value) void refresh();
@@ -167,6 +273,27 @@ function activationDate(value: string) {
   >
     <h2 :id="id">{{ flagsText("title") }}</h2>
     <p>{{ flagsText("description") }}</p>
+    <div v-if="canTarget && beta" class="experience-flags__row">
+      <h3>{{ flagsText("betaTitle") }}</h3>
+      <p>{{ flagsText("betaHint") }}</p>
+      <AdminExperienceTargetPicker v-model="betaDraft" :disabled="busy" />
+      <button
+        type="button"
+        class="btn-primary"
+        :disabled="!canSaveBeta"
+        @click="saveBeta"
+      >
+        {{ flagsText("saveBeta") }}
+      </button>
+      <p
+        v-if="
+          statusKey === 'beta' && (status === 'saving' || status === 'saved')
+        "
+        role="status"
+      >
+        {{ flagsText(status) }}
+      </p>
+    </div>
     <div v-for="flag in rows" :key="flag.key" class="experience-flags__row">
       <h3>{{ flagsText(labels[flag.key]) }}</h3>
       <p>
@@ -183,10 +310,26 @@ function activationDate(value: string) {
         v-model="choices[flag.key]"
         :disabled="busy"
       >
-        <option v-for="option in options" :key="option" :value="option">
+        <option
+          v-for="option in optionsFor(flag)"
+          :key="option"
+          :value="option"
+          :disabled="!canTarget && targetedAudiences.includes(option)"
+        >
           {{ flagsText(option) }}
         </option>
       </select>
+      <template v-if="canTarget && choices[flag.key] === 'SELECTED'">
+        <p>{{ flagsText("selectedHint") }}</p>
+        <AdminExperienceTargetPicker
+          :model-value="targetDrafts[flag.key] ?? []"
+          :disabled="busy"
+          @update:model-value="targetDrafts[flag.key] = $event"
+        />
+      </template>
+      <p v-else-if="!canTarget && targetedAudiences.includes(flag.audience)">
+        {{ flagsText("targetingUnavailable") }}
+      </p>
       <button
         type="button"
         class="btn-primary"

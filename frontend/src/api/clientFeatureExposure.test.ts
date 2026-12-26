@@ -51,3 +51,39 @@ describe("feature exposure snapshot", () => {
     expect(proxyAnswered.value).toBe(false);
   });
 });
+
+describe("targeted experience controls", () => {
+  it("uses fresh, uncached requests for the admin flag and beta lists", async () => {
+    fetchMock.mockImplementation(
+      async () => new Response("[]", { status: 200 }),
+    );
+    await request("get", "/admin/experience-flags");
+    await request("get", "/admin/experience-beta");
+    expect(fetchMock).toHaveBeenNthCalledWith(
+      1,
+      "/api/admin/experience-flags",
+      expect.objectContaining({ cache: "no-store" }),
+    );
+    expect(fetchMock).toHaveBeenNthCalledWith(
+      2,
+      "/api/admin/experience-beta",
+      expect.objectContaining({ cache: "no-store" }),
+    );
+  });
+
+  it("does not disrupt the session or connectivity on a stale target-control failure", async () => {
+    const unauthenticated = vi.fn();
+    onUnauthenticated(unauthenticated);
+    fetchMock.mockResolvedValueOnce(new Response(null, { status: 401 }));
+    await request("get", "/admin/experience-beta");
+    fetchMock.mockRejectedValueOnce(new Error("unreachable"));
+    expect(
+      await request("patch", "/admin/experience-beta", {
+        body: { revision: 0, targetIds: [] },
+      }),
+    ).toMatchObject({ ok: false, kind: "offline" });
+    expect(unauthenticated).not.toHaveBeenCalled();
+    expect(isOffline.value).toBe(false);
+    expect(proxyAnswered.value).toBe(false);
+  });
+});
