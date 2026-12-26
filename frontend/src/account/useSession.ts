@@ -7,7 +7,6 @@ import {
   type ErrorCode,
   type FieldError,
 } from "../api/client";
-import { isUnreachable } from "../offline/offlineCache";
 import type { components } from "../api/schema";
 
 /** Mascot figure code of the account; null shows the initial (#174). */
@@ -74,6 +73,7 @@ export type PendingLogoutStore = {
   set: (pending: boolean) => void;
 };
 let pendingLogout: PendingLogoutStore | null = null;
+let finishingLogout: Promise<AccountOutcome | null> | null = null;
 
 /**
  * The last known e-mail on this device, so a reload while offline or while GET /session is
@@ -176,11 +176,18 @@ export function confirmAccount(
 export async function recheckSignedOut(): Promise<void> {
   const signedOut = () => state.value !== "signedIn" && email.value === null;
   // A logout still pending must not be undone by the session the server still has.
-  if (!signedOut() || pendingLogout?.isPending()) return;
+  if (!signedOut() || pendingLogout?.isPending() || finishingLogout) return;
+  const revision = sessionRevision.value;
   const release = holdOnUnauthenticated();
   const result = await request("get", "/session");
   release();
-  if (result.ok && signedOut())
+  if (
+    result.ok &&
+    signedOut() &&
+    revision === sessionRevision.value &&
+    !pendingLogout?.isPending() &&
+    !finishingLogout
+  )
     confirmAccount(
       result.data.email,
       result.data.avatar,
@@ -199,6 +206,7 @@ export function resetSession(): void {
   signOutHandlers = [];
   localSignOutHandlers = [];
   pendingLogout = null;
+  finishingLogout = null;
   knownEmail = null;
 }
 
@@ -254,21 +262,39 @@ export function describeLogout(outcome: AccountOutcome): LogoutFollowUp {
   return { leave: false, localOnlyHint: false };
 }
 
+/** A server logout is acknowledged only by success or an already ended session (401). */
+function sendServerLogout(): Promise<AccountOutcome | null> {
+  if (finishingLogout) return finishingLogout;
+  const store = pendingLogout;
+  const attempt = (async () => {
+    const result = await request("delete", "/session");
+    if (result.ok || (result.kind === "error" && result.status === 401)) {
+      store?.set(false);
+      return null;
+    }
+    return toOutcome(result);
+  })().finally(() => {
+    if (finishingLogout === attempt) finishingLogout = null;
+  });
+  finishingLogout = attempt;
+  return attempt;
+}
+
 /**
- * Sends the DELETE /session that an offline logout could not send.
- * Returns a failed outcome while it still cannot be sent; null when nothing is pending or it is done.
+ * Retries a server logout that was not acknowledged. A failed response is not proof
+ * that the old session ended. Never restore that session until DELETE succeeds or returns 401.
  */
-async function finishPendingLogout(): Promise<AccountOutcome | null> {
-  if (!pendingLogout?.isPending()) return null;
-  const result = await request("delete", "/session");
-  // Any answer from the server settles it (success, 401, other HTTP errors).
-  if (result.ok || !isUnreachable(result)) {
-    pendingLogout.set(false);
-    return null;
-  }
-  // The local sign-out stands, even though the server does not know yet.
-  signOutLocally();
-  return toOutcome(result);
+function finishPendingLogout(): Promise<AccountOutcome | null> {
+  if (finishingLogout) return finishingLogout;
+  if (!pendingLogout?.isPending()) return Promise.resolve(null);
+  // Stay signed out even before the request completes. Do not retain a stale device copy.
+  clearSession({ signal: false });
+  return sendServerLogout();
+}
+
+/** Complete any deferred logout before redirecting to a new identity login. */
+export async function prepareIdentitySignIn(): Promise<boolean> {
+  return (await finishPendingLogout()) === null;
 }
 
 export function useSession(): Session {
@@ -278,7 +304,11 @@ export function useSession(): Session {
     accountId,
     load: async () => {
       // Until the server answers, the last known account stays visible (state "unknown").
-      if (email.value === null) {
+      if (
+        email.value === null &&
+        !pendingLogout?.isPending() &&
+        !finishingLogout
+      ) {
         const knownId = knownEmail?.readAccountId?.();
         accountId.value = validAccountId(knownId) ? knownId : null;
         email.value = knownEmail?.read() ?? null;
@@ -287,7 +317,14 @@ export function useSession(): Session {
       }
       const pending = await finishPendingLogout();
       if (pending) return pending;
+      const revision = sessionRevision.value;
       const result = await request("get", "/session");
+      if (revision !== sessionRevision.value || pendingLogout?.isPending()) {
+        // A late answer from before logout or another login must not restore the old session.
+        return result.ok
+          ? { ok: false, kind: "error", code: "UNAUTHENTICATED", fields: {} }
+          : toOutcome(result);
+      }
       if (!result.ok) {
         if (result.kind === "error" && result.status === 401) {
           signOutLocally();
@@ -330,6 +367,7 @@ export function useSession(): Session {
       return { ok: true };
     },
     register: async (address, password) => {
+      if (finishingLogout) await finishingLogout;
       // Session cookies can change before the new response body has been read.
       authenticationChanged();
       return startNewSession(
@@ -344,6 +382,7 @@ export function useSession(): Session {
       );
     },
     login: async (address, password) => {
+      if (finishingLogout) await finishingLogout;
       authenticationChanged();
       return startNewSession(
         (await request("post", "/session", {
@@ -356,26 +395,13 @@ export function useSession(): Session {
       );
     },
     logout: async () => {
-      // Known to be offline: no request; the server ends the session by itself and the
-      // marker makes the logout up for when the connection is back (#173).
-      if (typeof navigator !== "undefined" && navigator.onLine === false) {
-        pendingLogout?.set(true);
-        clearSession();
-        return { ok: false, kind: "offline" };
-      }
-      const result = await request("delete", "/session");
-      if (!result.ok) {
-        if (result.kind === "offline") {
-          // No network: the device still must not keep the data of a signed-out user.
-          pendingLogout?.set(true);
-          clearSession();
-          return toOutcome(result);
-        }
-        // 401: the session was already gone, so signing out locally is correct
-        if (result.status !== 401) return toOutcome(result);
-      }
+      // Protect the device immediately, even while the server response is still pending.
+      // The marker is removed only after server acknowledgement or an explicit new session.
+      pendingLogout?.set(true);
       clearSession();
-      return { ok: true };
+      if (typeof navigator !== "undefined" && navigator.onLine === false)
+        return { ok: false, kind: "offline" };
+      return (await sendServerLogout()) ?? { ok: true };
     },
   };
 }
