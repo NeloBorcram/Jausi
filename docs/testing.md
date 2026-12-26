@@ -98,7 +98,7 @@ Workflow [App CI & Staging Deployment](../.github/workflows/app-ci.yml): PRs und
 | NFR-09 Offline lesbar | wie US-30; Serverausfall (502–504) in `offlineRules.test.ts`; E2E getrennte Verbindung und 502 | ✅ |
 | NFR-10 Kontrast, Schrift | E2E `accessibility.spec`, `style-b-login.spec`, `legal-redesign.spec` (axe, WCAG 2 A und AA), `ux-layout.spec` (Schrift ≥ 16 px); nicht auf dem Testgerät | 🟡 |
 
-Zusätzliche Tests, die keiner Story gehören:
+Tests:
 
 | Thema | Tests |
 | --- | --- |
@@ -112,13 +112,13 @@ Zusätzliche Tests, die keiner Story gehören:
 
 ## Messwerte
 
-Stand: 23.12.2026, App-CI-Lauf 51207296642, knapp 3 Minuten (E2E: Summe der Shards).
+26.12.2026: [main-CI](https://github.com/NeloBorcram/Jausi/actions/runs/51945632600); [Release-Test](https://github.com/NeloBorcram/Jausi/actions/runs/51898056180) (ältere Revision).
 
 | Suite | Tests | Zeilenabdeckung |
 | --- | --- | --- |
-| Frontend (Vitest) | 757 | 81,5 % |
-| Backend (JUnit, JaCoCo) | 329 | nicht erfasst (Schwelle 80 % erfüllt) |
-| E2E (Playwright) | 292 | nicht gemessen |
+| Frontend (Vitest) | 1519 | 81,11 % |
+| Backend (JUnit, JaCoCo) | 868 | Schwelle 80 % erfüllt |
+| E2E (Playwright, Release) | 314 | nicht gemessen |
 
 ## Gefundene Fehler
 
