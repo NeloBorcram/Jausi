@@ -1,6 +1,6 @@
 package at.jausi.shopping;
 
-import at.jausi.account.AccountRepository;
+import at.jausi.account.AccountWriteLock;
 import at.jausi.catalog.Ingredient;
 import at.jausi.catalog.IngredientCatalog;
 import at.jausi.shopping.ShoppingController.BatchInput;
@@ -31,17 +31,17 @@ class ShoppingService {
     private static final int MAX_BATCH = 50;
     private static final long MAX_SAFE_INTEGER = 9_007_199_254_740_991L;
 
-    private final AccountRepository accounts;
+    private final AccountWriteLock accountLock;
     private final ShoppingListRepository lists;
     private final ShoppingItemRepository items;
     private final IngredientCatalog catalog;
 
     ShoppingService(
-            AccountRepository accounts,
+            AccountWriteLock accountLock,
             ShoppingListRepository lists,
             ShoppingItemRepository items,
             IngredientCatalog catalog) {
-        this.accounts = accounts;
+        this.accountLock = accountLock;
         this.lists = lists;
         this.items = items;
         this.catalog = catalog;
@@ -63,7 +63,7 @@ class ShoppingService {
     ListDetail create(long actor, ListInput input) {
         String name = requiredText(input == null ? null : input.name(), "name");
         // Account lock also serializes concurrent creations competing for the quota.
-        accounts.findByIdForUpdate(actor).orElseThrow(ShoppingService::notFound);
+        if (!accountLock.acquire(actor)) throw notFound();
         if (lists.countByAccountId(actor) >= MAX_LISTS) {
             throw ApiException.conflict("Shopping list limit reached.");
         }
