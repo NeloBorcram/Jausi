@@ -114,7 +114,7 @@
         "filteredCount": "Showing {count} of {total} returned accounts.",
         "resultCount": "{count} matching account | {count} matching accounts",
         "title": "Users",
-        "hint": "Search for accounts and review their current status and roles. This view is read-only.",
+        "hint": "Find accounts, review their status and manage roles or feature access when authorized.",
         "searchLabel": "Search accounts by email",
         "queryHint": "Enter at least 2 characters.",
         "search": "Search",

@@ -17,6 +17,7 @@ import AppIcon from "../../components/AppIcon.vue";
 import AdminUserStatusPanel from "./AdminUserStatusPanel.vue";
 import AdminUserRolePanel from "./AdminUserRolePanel.vue";
 import AdminOperationsPanel from "./AdminOperationsPanel.vue";
+import AdminUserExperienceAccessPanel from "./AdminUserExperienceAccessPanel.vue";
 import AdminExperienceFlagsPanel from "./AdminExperienceFlagsPanel.vue";
 
 const { t, locale } = useI18n();
@@ -65,6 +66,8 @@ const {
   isOffline,
 );
 const userQuery = ref("");
+const globalFeatureRevision = ref(0);
+const userFeatureRevision = ref(0);
 const userRoles = ["USER", "OWNER", "ADMIN", "MODERATOR", "DEV"] as const;
 // Display only the verified permission response, never the token or profile claims.
 const ownRoles = computed(() => {
@@ -411,6 +414,12 @@ function eventTime(value: string): string {
                 v-if="selectedAccountId === user.accountId"
                 :target="user"
               />
+              <AdminUserExperienceAccessPanel
+                v-if="selectedAccountId === user.accountId"
+                :key="userFeatureRevision"
+                :target="user"
+                @changed="globalFeatureRevision++"
+              />
               <AdminUserStatusPanel
                 v-if="selectedAccountId === user.accountId"
                 :target="user"
@@ -565,7 +574,10 @@ function eventTime(value: string): string {
           </ol>
         </section>
         <div v-if="experienceVisible" id="admin-features" tabindex="-1">
-          <AdminExperienceFlagsPanel />
+          <AdminExperienceFlagsPanel
+            :key="globalFeatureRevision"
+            @changed="userFeatureRevision++"
+          />
         </div>
         <div v-if="operationsEnabled" id="admin-operations" tabindex="-1">
           <AdminOperationsPanel />

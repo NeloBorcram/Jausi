@@ -27,7 +27,7 @@ export function validUserQuery(query: string): boolean {
   return length >= 2 && length <= 254;
 }
 
-function isDirectoryUser(value: unknown): value is DirectoryUser {
+export function isDirectoryUser(value: unknown): value is DirectoryUser {
   if (typeof value !== "object" || value === null) return false;
   const user = value as DirectoryUser;
   return (

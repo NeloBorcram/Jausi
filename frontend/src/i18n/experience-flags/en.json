@@ -35,5 +35,19 @@
   "noMatches": "No accessible accounts found.",
   "searchLimited": "Results may be limited. Narrow your search.",
   "targetingUnavailable": "Targeted management is not available. You can still choose an approved non-targeted audience.",
-  "selectedHint": "Only the accounts in this list can see the feature. An empty list shows it to nobody."
+  "selectedHint": "Only the accounts in this list can see the feature. An empty list shows it to nobody.",
+  "accountAccessTitle": "Feature access",
+  "loadAccountAccess": "Load feature access",
+  "disabledAccountAccess": "This account is disabled. Existing access can be removed, but new access cannot be granted.",
+  "member": "Assigned",
+  "notMember": "Not assigned",
+  "removeBetaMember": "Remove beta tester",
+  "addBetaMember": "Make beta tester",
+  "selectedAccessTitle": "Individual feature access",
+  "selectedAccessHint": "Only features configured for selected users appear here. Change audiences in the global feature controls.",
+  "noSelectedFeatures": "No features currently use the selected-user audience.",
+  "removeFeatureAccess": "Remove access to {feature}",
+  "addFeatureAccess": "Grant access to {feature}",
+  "addAccess": "Grant access",
+  "accountAccessLimit": "Changes apply only to this account. Each targeted group can have at most 100 accounts."
 }

@@ -114,7 +114,7 @@
         "filteredCount": "{count} von {total} geladenen Konten angezeigt.",
         "resultCount": "{count} passendes Konto | {count} passende Konten",
         "title": "Benutzer",
-        "hint": "Konten suchen und ihren aktuellen Status und ihre Rollen einsehen. Diese Ansicht ist schreibgeschützt.",
+        "hint": "Konten suchen, ihren Status prüfen und – bei entsprechender Berechtigung – Rollen oder Funktionszugriff verwalten.",
         "searchLabel": "Konten anhand der E-Mail-Adresse suchen",
         "queryHint": "Mindestens 2 Zeichen eingeben.",
         "search": "Suchen",

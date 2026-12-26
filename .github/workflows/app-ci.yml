@@ -449,7 +449,11 @@ jobs:
             sleep 1
           done
           [[ "$ready" == true ]] || { cat "$RUNNER_TEMP/jausi-focus-preview.log"; exit 1; }
-          npm run test:e2e -- admin-status-focus.spec.ts
+          specs=(admin-status-focus.spec.ts)
+          if [[ -f e2e/admin-account-experience.spec.ts ]]; then
+            specs+=(admin-account-experience.spec.ts)
+          fi
+          npm run test:e2e -- "${specs[@]}"
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         if: failure()
         with:

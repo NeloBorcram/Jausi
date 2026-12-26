@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onUnmounted, useId } from "vue";
 import { useI18n } from "vue-i18n";
+import { isDirectoryUser } from "../../account/useAdminUserDirectory";
 import { createAdminUserRoles } from "../../account/adminUserRoles";
 import { useAdminAccess } from "../../account/useAdminAccess";
 import { sessionRevision, useSession } from "../../account/useSession";
@@ -12,6 +13,9 @@ const props = defineProps<{ target: unknown }>();
 const target = computed(() => props.target),
   id = useId();
 const { t: roleText } = useI18n({ useScope: "local", messages: { de, en } });
+const enabled = computed(
+  () => isDirectoryUser(target.value) && target.value.enabled,
+);
 const roles = ["OWNER", "ADMIN", "MODERATOR", "DEV"] as const;
 const { allowed, selection, status, prepare, cancel, confirm, invalidate } =
   createAdminUserRoles(
@@ -52,6 +56,7 @@ onUnmounted(invalidate);
         :key="role"
         type="button"
         class="btn-secondary"
+        :disabled="!enabled && !hasRole(role)"
         @click="prepare(role, !hasRole(role))"
       >
         {{ roleText(hasRole(role) ? "revoke" : "grant", { role }) }}
