@@ -1,8 +1,16 @@
+import { readFileSync } from "node:fs";
 import { defineConfig } from "vite";
 import vue from "@vitejs/plugin-vue";
 import { VitePWA } from "vite-plugin-pwa";
 import { manifest } from "./src/pwa/manifest";
 import { adminMockPlugin } from "./scripts/dev-admin-mock.mjs";
+import { releaseMetadata } from "./scripts/release-version.mjs";
+
+const version = readFileSync(
+  new URL("../VERSION", import.meta.url),
+  "utf8",
+).trim();
+const release = releaseMetadata(version, process.env.GITHUB_SHA);
 
 // Mode "mock" (npm run dev:mock): /api goes to the loopback contract preview.
 // It generates synthetic responses, not authenticated sessions.
@@ -53,6 +61,8 @@ export default defineConfig(({ mode, command }) => ({
     }),
   ],
   define: {
+    __JAUSI_VERSION__: JSON.stringify(release.version),
+    __JAUSI_REVISION__: JSON.stringify(release.revision),
     // vue-i18n feature flags: Composition API only, no devtools in production.
     __VUE_I18N_FULL_INSTALL__: true,
     __VUE_I18N_LEGACY_API__: false,

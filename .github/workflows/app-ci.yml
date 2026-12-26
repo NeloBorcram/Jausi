@@ -91,6 +91,9 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
+      - name: Prüfe kanonische Jausi-Version
+        run: python3 scripts/release_artifact.py check-version
+
       - name: Prüfe Dokumentation auf Konsistenz
         run: python3 scripts/check-docs.py
 
@@ -264,13 +267,15 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p release
-          cp backend/target/jausi-0.0.1-SNAPSHOT.jar release/app.jar
+          version=$(python3 scripts/release_artifact.py check-version)
+          artifact=$(python3 scripts/release_artifact.py find-jar backend/target --expected-version "$version")
+          cp "$artifact" release/app.jar
           identity_assets_sha256=$(jq -er .sha256 identity-release/identity-assets-manifest.json)
           cd release
           sha256sum app.jar > app.jar.sha256
-          jq -n --arg revision "$GITHUB_SHA" --arg sha256 "$(cut -d' ' -f1 app.jar.sha256)" \
+          jq -n --arg version "$version" --arg revision "$GITHUB_SHA" --arg sha256 "$(cut -d' ' -f1 app.jar.sha256)" \
             --arg compatibility_base "$COMPATIBILITY_BASE" --arg run_id "$GITHUB_RUN_ID" --arg identity_assets_sha256 "$identity_assets_sha256" \
-            '{revision: $revision, sha256: $sha256, compatibility_base: $compatibility_base, run_id: $run_id, identity_assets_sha256: $identity_assets_sha256}' > release-manifest.json
+            '{version: $version, revision: $revision, sha256: $sha256, compatibility_base: $compatibility_base, run_id: $run_id, identity_assets_sha256: $identity_assets_sha256}' > release-manifest.json
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: jausi-app
@@ -403,7 +408,8 @@ jobs:
           cd "$RUNNER_TEMP/nminus-one/backend"
           chmod +x mvnw
           bash "$GITHUB_WORKSPACE/scripts/mvn-ci.sh" -q -DskipTests package
-          cp target/jausi-0.0.1-SNAPSHOT.jar "$RUNNER_TEMP/previous-api.jar"
+          artifact=$(python3 "$GITHUB_WORKSPACE/scripts/release_artifact.py" find-jar target)
+          cp "$artifact" "$RUNNER_TEMP/previous-api.jar"
       - name: Test upgrade, app rollback and re-promotion without restoring the database
         run: |
           set -euo pipefail

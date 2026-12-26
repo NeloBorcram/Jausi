@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createSSRApp } from "vue";
 import { renderToString } from "vue/server-renderer";
@@ -41,6 +42,25 @@ describe("informational staging notice", () => {
     expect(en).toContain("test data only");
     expect(en).toContain('role="note"');
     expect(en).not.toContain("<button");
+  });
+
+  it("renders the bundled release identity in both languages even offline", async () => {
+    const version = readFileSync(
+      new URL("../../../VERSION", import.meta.url),
+      "utf8",
+    ).trim();
+    const sha = process.env.GITHUB_SHA ?? "";
+    vi.stubGlobal("navigator", { onLine: false });
+    const de = await render("app-staging.jausi.at");
+    const en = await render("app-staging.jausi.at", "en");
+    for (const html of [de, en]) {
+      expect(html).toContain(`v${version}`);
+      if (/^[0-9a-f]{40}$/.test(sha)) expect(html).toContain(sha.slice(0, 8));
+    }
+    if (!/^[0-9a-f]{40}$/.test(sha)) {
+      expect(de).toContain("lokaler Build");
+      expect(en).toContain("local build");
+    }
   });
 
   it("does not render a warning in production or without browser location", async () => {
