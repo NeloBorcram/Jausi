@@ -2136,7 +2136,7 @@ export interface components {
       sent: number;
       /** @description Submission failed or its outcome is uncertain; not retried automatically. */
       failed: number;
-      /** @description No verified recipient or configured provider was available */
+      /** @description No verified recipient or configured provider was available, or the bounded send budget was exhausted (at most ten recipients per request). */
       skipped: number;
     };
     FeaturePreferenceSnapshot: {
