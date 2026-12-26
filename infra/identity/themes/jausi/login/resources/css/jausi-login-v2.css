@@ -44,6 +44,8 @@ body {
     max-width: 430px;
     grid-template-columns: minmax(0, 1fr);
     margin-inline: auto;
+    /* The outer login already supplies gutters. PatternFly's desktop padding shrinks this grid. */
+    padding-inline: 0;
 }
 
 #kc-header {

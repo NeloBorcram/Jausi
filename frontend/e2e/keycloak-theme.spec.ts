@@ -20,6 +20,9 @@ for (const width of [320, 360, 390, 1280]) {
       <style id="fallback">
         * { box-sizing: border-box }
         body { margin: 0 }
+        @media (min-width: 1200px) {
+          .pf-v5-c-login__container { padding-inline: 98px }
+        }
         .pf-v5-c-login__main-header { border-top: 4px solid blue }
         .pf-v5-c-button.pf-m-primary { background: blue }
         .pf-v5-c-alert.pf-m-info { border-top: 2px solid blue }
@@ -92,6 +95,11 @@ for (const width of [320, 360, 390, 1280]) {
       .toHaveCSS("border-top-color", "rgb(107, 76, 154)", { timeout: 500 });
     for (const input of ["#username", "#totp"]) {
       await expect(page.locator(input)).toHaveCSS("font-size", "16px");
+    }
+    if (width === 1280) {
+      expect(
+        (await page.locator(".pf-v5-c-login__main").boundingBox())?.width,
+      ).toBe(430);
     }
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
