@@ -51,6 +51,17 @@ class ShoppingItemRow {
     @Column(nullable = false)
     private boolean checked;
 
+    @Column(nullable = false)
+    private boolean received;
+
+    boolean received() {
+        return received;
+    }
+
+    void receive() {
+        received = true;
+    }
+
     protected ShoppingItemRow() {}
 
     ShoppingItemRow(

@@ -356,6 +356,7 @@ function ingredientCountText(item: Item): string {
   </template>
   <StarterCatalog
     v-if="starterCatalogVisible && !cookingJourney"
+    :initially-open="route.query.discover === '1'"
     :pantry-ids="pantryIds"
     :variants-enabled="pathVisible('starter-variants')"
     :pantry-matching-enabled="pathVisible('starter-pantry-matching')"

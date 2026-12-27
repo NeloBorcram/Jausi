@@ -27,6 +27,9 @@ const { t } = useI18n();
 const id = useId();
 const workspace = useShoppingWorkspace(() => props.enabled);
 const { available, loaded, lists, busy, failure, list } = workspace;
+const activeLists = computed(() =>
+  lists.value.filter((entry) => !entry.archived),
+);
 const mode = ref<"all" | "missing" | null>(null);
 type StockStatus = "enough" | "missing" | "unknown";
 const statuses = ["enough", "missing", "unknown"] as const;
@@ -243,7 +246,7 @@ async function savePlan(current: number): Promise<void> {
         @click="mode === 'missing' ? close() : begin('missing', $event)"
       >
         <AppIcon name="shopping-cart" :size="18" />
-        {{ t(compact ? "shopping.plan" : "shopping.addMissing") }}
+        {{ t("shopping.addMissing") }}
       </button>
       <button
         type="button"
@@ -251,6 +254,7 @@ async function savePlan(current: number): Promise<void> {
         :disabled="busy || shoppingTransferBusy || failure === 'uncertain'"
         @click="begin('all', $event)"
       >
+        <AppIcon name="shopping-cart" :size="18" />
         {{ t(compact ? "shopping.addAllShort" : "shopping.addAll") }}
       </button>
     </div>
@@ -350,7 +354,11 @@ async function savePlan(current: number): Promise<void> {
           v-model="chooseId"
           :disabled="busy || shoppingTransferBusy"
         >
-          <option v-for="entry in lists" :key="entry.id" :value="entry.id">
+          <option
+            v-for="entry in activeLists"
+            :key="entry.id"
+            :value="entry.id"
+          >
             {{ entry.name }}
           </option>
           <option value="new">{{ t("shopping.newList") }}</option>

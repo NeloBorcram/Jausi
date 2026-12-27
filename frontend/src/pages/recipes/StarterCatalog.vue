@@ -8,10 +8,7 @@ import {
 
 import type { guidedRecipeControls } from "../../recipes/starterGuide";
 import StarterGuide from "./StarterGuide.vue";
-import StarterMealControls from "./StarterMealControls.vue";
 import RecipeThumbnail from "./RecipeThumbnail.vue";
-import StarterVariantComparison from "./StarterVariantComparison.vue";
-import { useExperiencePathHints } from "../../account/experiencePaths";
 
 // Undefined preserves the starter view on the empty pantry page. Null means the
 // archive does not know the current live pantry and must not claim any match.
@@ -21,16 +18,17 @@ const props = withDefaults(
     variantsEnabled?: boolean;
     pantryMatchingEnabled?: boolean;
     openForCooking?: boolean;
+    initiallyOpen?: boolean;
   }>(),
   {
     pantryIds: undefined,
     variantsEnabled: true,
     pantryMatchingEnabled: true,
     openForCooking: false,
+    initiallyOpen: false,
   },
 );
 const { locale } = useI18n();
-const { visible: pathVisible } = useExperiencePathHints();
 const messages = computed(() => starterCatalogMessages(locale.value));
 const query = ref("");
 const searchInput = ref<HTMLInputElement | null>(null);
@@ -143,7 +141,7 @@ function reset(): void {
     :id="`${controlsId}-panel`"
     ref="catalog"
     class="starter-catalog surface"
-    :open="openForCooking"
+    :open="openForCooking || initiallyOpen"
   >
     <summary>{{ messages.heading }}</summary>
     <p>{{ messages.intro }}</p>
@@ -225,7 +223,7 @@ function reset(): void {
         <RecipeThumbnail :recipe-id="recipe.id" />
         <RouterLink
           class="starter-catalog__link"
-          :to="{ name: 'recipe-create', query: { starter: recipe.id } }"
+          :to="{ name: 'starter-recipe', params: { id: recipe.id } }"
         >
           {{ recipe.name }}
         </RouterLink>
@@ -237,11 +235,6 @@ function reset(): void {
           {{ recipe.minutes }} {{ messages.minutes }} {{ " · " }}
           {{ recipe.servings }}
           {{ messages.servings }}
-        </p>
-        <p class="starter-catalog__ingredients">
-          {{
-            recipe.ingredients.map((ingredient) => ingredient.name).join(", ")
-          }}
         </p>
         <div
           v-if="recipe.missingCount !== null"
@@ -259,12 +252,6 @@ function reset(): void {
             {{ recipe.missingIngredients.map(({ name }) => name).join(", ") }}
           </p>
         </div>
-        <StarterMealControls
-          v-if="pathVisible('shopping-list')"
-          :recipe="recipe"
-          :pantry-ids="pantryMatchingEnabled ? pantryIds : null"
-          :variants-enabled="variantsEnabled"
-        />
         <div
           v-if="variantsEnabled && recipe.variants.length"
           class="starter-catalog__variants"
@@ -272,15 +259,10 @@ function reset(): void {
           <span>{{ messages.variantLabel }}</span>
           <div v-for="variant in recipe.variants" :key="variant.id">
             <RouterLink
-              :to="{ name: 'recipe-create', query: { starter: variant.id } }"
+              :to="{ name: 'starter-recipe', params: { id: variant.id } }"
             >
               {{ `${messages[variant.diet]}: ${variant.name}` }}
             </RouterLink>
-            <StarterVariantComparison
-              :source-id="recipe.id"
-              :variant-id="variant.id"
-              :pantry-ids="pantryMatchingEnabled ? pantryIds : undefined"
-            />
           </div>
         </div>
       </article>
@@ -394,6 +376,7 @@ function reset(): void {
   }
 }
 .starter-catalog__card {
+  position: relative;
   border: 1px solid currentColor;
   border-radius: 12px;
   padding: var(--space-3);
@@ -408,6 +391,11 @@ function reset(): void {
   align-items: center;
   min-height: 44px;
   font-weight: 700;
+}
+.starter-catalog__link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
 }
 .starter-catalog__meta {
   font-weight: 600;
@@ -425,6 +413,8 @@ function reset(): void {
   padding-top: var(--space-2);
 }
 .starter-catalog__variants a {
+  position: relative;
+  z-index: 1;
   align-content: center;
   min-height: 44px;
   font-weight: 600;

@@ -102,5 +102,6 @@ class ShoppingGuestController {
             BigDecimal packSize,
             BigDecimal missingAmount,
             Long packages,
-            boolean checked) {}
+            boolean checked,
+            boolean received) {}
 }

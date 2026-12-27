@@ -46,7 +46,9 @@ class ShoppingMembershipService {
 
     @Transactional
     ShoppingMembershipController.Invitation issue(long actor, long listId) {
-        ownerLocked(actor, listId);
+        if (ownerLocked(actor, listId).archived()) {
+            throw ApiException.conflict("Shopping list archived.");
+        }
         if (store.members(listId).size() >= MAX_MEMBERS) throw limit();
         byte[] bytes = new byte[32];
         RANDOM.nextBytes(bytes);
@@ -88,6 +90,7 @@ class ShoppingMembershipService {
         long listId = store.invitedList(hash).orElseThrow(ShoppingMembershipService::notFound);
         ShoppingListRow list =
                 lists.findForUpdateById(listId).orElseThrow(ShoppingMembershipService::notFound);
+        if (list.archived()) throw notFound();
         // Re-read after the lock: issue/revoke/other acceptance may have won the race.
         store.invitation(listId)
                 .filter(row -> row.hash().equals(hash) && row.expiresAt().isAfter(Instant.now()))
@@ -112,8 +115,8 @@ class ShoppingMembershipService {
         return new ShoppingMembershipController.MemberState(members, expiry);
     }
 
-    private void ownerLocked(long actor, long listId) {
-        lists.findForUpdateByIdAndAccountId(listId, actor)
+    private ShoppingListRow ownerLocked(long actor, long listId) {
+        return lists.findForUpdateByIdAndAccountId(listId, actor)
                 .orElseThrow(ShoppingMembershipService::notFound);
     }
 

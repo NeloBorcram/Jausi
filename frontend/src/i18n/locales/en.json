@@ -511,6 +511,8 @@
     },
     "illustration": "Serving illustration; use the ingredient list.",
     "meal": {
+      "editCopy": "Edit a copy",
+      "editFullRecipe": "Edit full recipe",
       "plan": "Plan this meal",
       "servings": "Servings for this meal",
       "resetServings": "Reset",
@@ -808,7 +810,8 @@
       "replace": "Replace link (old one stops working)",
       "revoke": "Revoke link",
       "ownerError": "Change not confirmed. Refresh the link status first.",
-      "disabled": "Guest sharing is currently disabled. You can still revoke this link."
+      "disabled": "Guest sharing is currently disabled. You can still revoke this link.",
+      "nativeShare": "Share link"
     },
     "nav": "Shopping",
     "intro": "Plan what to buy, from recipes or anything you need.",
@@ -830,7 +833,7 @@
     "confirmDeleteList": "Delete the whole list “{name}” and its items?",
     "cancel": "Cancel",
     "save": "Save",
-    "addItem": "Add an item",
+    "addItem": "Add an item · groceries or anything else",
     "itemPlaceholder": "e.g. milk, detergent",
     "add": "Add",
     "optionalDetails": "Quantity and category (optional)",
@@ -845,7 +848,7 @@
     "coveredGroup": "Covered by stock ({count})",
     "coveredHint": "Keep these quantities so the same stock is not counted twice when more recipes are added.",
     "bought": "Bought",
-    "boughtHint": "Checked items stay here. Checking does not change your pantry.",
+    "boughtHint": "Checking does not change your pantry until you finish shopping.",
     "check": "Mark {name} as bought",
     "uncheck": "Mark {name} as not bought",
     "editFor": "Edit {name}",
@@ -860,8 +863,8 @@
     "demandSummary": "Needed: {demand} · At home: {stock}",
     "unknownStock": "not specified",
     "plan": "Plan shopping",
-    "addAll": "Add all ingredients",
-    "addMissing": "Add missing ingredients",
+    "addAll": "Add all ingredients to shopping list",
+    "addMissing": "Add missing ingredients to shopping list",
     "mode": "Recipe shopping mode",
     "checkStock": "Which ingredients do you already have enough of?",
     "stockUnknown": "Pantry matching is unavailable. Confirm anything you have enough of; unknown items stay on the shopping list.",
@@ -900,7 +903,7 @@
     },
     "suggestions": "Shopping suggestions",
     "usedBefore": "Used before",
-    "addAllShort": "Add all",
+    "addAllShort": "Add all to shopping list",
     "stockStatus": {
       "enough": "Enough",
       "missing": "Missing",
@@ -910,6 +913,27 @@
     "clearHistory": "Clear shopping history",
     "clearHistoryConfirm": "Clear your suggestions only? Lists and favourites will remain.",
     "historyCleared": "Shopping history cleared.",
-    "historyClearFailed": "Could not clear shopping history."
+    "historyClearFailed": "Could not clear shopping history.",
+    "finish": "Finish shopping",
+    "finishHint": "Confirm the bought items. Catalogue ingredients go into your pantry; other items remain only on this list.",
+    "completed": "Shopping completed and archived.",
+    "received": "Bought items confirmed. The remaining items stay on the list.",
+    "manageLists": "Other lists and invitations",
+    "archive": "Shopping archive ({count})",
+    "archived": "Completed shopping list",
+    "backToActive": "Back to active shopping",
+    "display": {
+      "title": "List display",
+      "order": "Sort by",
+      "added": "Order added",
+      "alphabetical": "Alphabetical",
+      "category": "Categories",
+      "boughtPlacement": "Bought items",
+      "end": "End of list",
+      "inCategory": "End of category",
+      "collapsed": "Collapsed at end"
+    },
+    "liveUpdates": "Notify me of changes while this list is open",
+    "liveUpdated": "The shopping list was updated."
   }
 }

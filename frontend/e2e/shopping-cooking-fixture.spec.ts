@@ -212,7 +212,27 @@ test("phone-sized shopping and cooking: package display, manual non-food item, c
   const card = page.locator(".starter-catalog__card").filter({
     has: page.getByRole("link", { name: "Apfel-Zimt-Porridge", exact: true }),
   });
-  await card.getByRole("button", { name: "Jetzt kochen" }).click();
+  await expect(card.getByRole("button", { name: "Jetzt kochen" })).toHaveCount(
+    0,
+  );
+  await card
+    .getByRole("link", { name: "Apfel-Zimt-Porridge", exact: true })
+    .click();
+  await expect(page).toHaveURL(/\/recipes\/starter\/apple-oats$/);
+  await expect(
+    page.getByRole("heading", { name: "Apfel-Zimt-Porridge", level: 1 }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Zutaten", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Zubereitung", exact: true }),
+  ).toBeVisible();
+  await expect(page.getByLabel("Name", { exact: true })).toHaveCount(0);
+  await expect(
+    page.getByRole("link", { name: "Kopie bearbeiten" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Jetzt kochen" }).click();
   await expect(page).toHaveURL(/\/cooking\?resume=1$/);
   const guided = page.locator(".cooking-mode--hub");
   await expect(
@@ -434,11 +454,19 @@ test("shopping starts on first item, remembers the active list, and stock choice
   ).toBeVisible();
   await expect(page.locator("#shopping-new-list")).toHaveCount(0);
 
+  await page
+    .getByText("Weitere Listen und Einladungen", { exact: true })
+    .click();
   await page.locator(".list-selection button").click();
   await expect(
     page.getByRole("heading", { name: "Einkaufsliste 2" }),
   ).toBeVisible();
   await expect(input).toBeFocused();
+  if (!(await page.locator("#shopping-list-select").isVisible())) {
+    await page
+      .getByText("Weitere Listen und Einladungen", { exact: true })
+      .click();
+  }
   await page.locator("#shopping-list-select").selectOption("1");
   await expect(
     page.getByRole("heading", { name: "Einkaufsliste 1" }),

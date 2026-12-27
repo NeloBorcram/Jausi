@@ -3,11 +3,13 @@ import { computed, onMounted, onUnmounted, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute } from "vue-router";
 import { useGuestShopping, type GuestItem } from "../../shopping/guestShopping";
+import { categoryKeys, unitKeys } from "../../shopping/types";
+
 import {
-  categoryKeys,
-  shoppingCategories,
-  unitKeys,
-} from "../../shopping/types";
+  displayGroups,
+  useShoppingDisplay,
+} from "../../shopping/shoppingDisplay";
+import ShoppingDisplayOptions from "./ShoppingDisplayOptions.vue";
 
 const { t, locale } = useI18n();
 const route = useRoute();
@@ -21,11 +23,14 @@ const failureMessages = {
   network: "shopping.guest.network",
   conflict: "shopping.guest.conflict",
 } as const;
+const { order, placement } = useShoppingDisplay("guest");
 const groups = computed(() =>
-  shoppingCategories.flatMap((category) => {
-    const rows = remaining.value.filter((row) => row.category === category);
-    return rows.length ? [{ category, rows }] : [];
-  }),
+  displayGroups(
+    [...remaining.value, ...checked.value],
+    order.value,
+    placement.value,
+    locale.value,
+  ),
 );
 function quantity(row: GuestItem): string {
   const format = (n: number) =>
@@ -122,46 +127,53 @@ onUnmounted(() => {
       <p v-if="!remaining.length" role="status">
         {{ t("shopping.guest.allDone") }}
       </p>
-      <section v-for="group in groups" :key="group.category" class="surface">
-        <h2>{{ t(categoryKeys[group.category]) }}</h2>
-        <ul>
-          <li v-for="item in group.rows" :key="item.id">
-            <label class="guest-item">
-              <input
-                type="checkbox"
-                :checked="item.checked"
-                :disabled="busy"
-                :aria-label="t('shopping.check', { name: item.name })"
-                @click.prevent="guest.check(item.id, true)"
-              />
-              <span
-                ><strong>{{ item.name }}</strong
-                ><small>{{ quantity(item) }}</small></span
+      <div class="surface">
+        <ShoppingDisplayOptions
+          v-model:order="order"
+          v-model:placement="placement"
+        />
+        <component
+          :is="group.collapsed ? 'details' : 'section'"
+          v-for="group in groups"
+          :key="group.key"
+          class="guest-category"
+        >
+          <component
+            :is="group.collapsed ? 'summary' : 'h2'"
+            v-if="group.category || group.bought"
+          >
+            {{
+              group.bought
+                ? t("shopping.bought")
+                : t(categoryKeys[group.category!])
+            }}
+          </component>
+          <ul>
+            <li v-for="item in group.items" :key="item.id">
+              <label
+                class="guest-item"
+                :class="{ 'guest-item--checked': item.checked }"
               >
-            </label>
-          </li>
-        </ul>
-      </section>
-      <section v-if="checked.length" class="surface">
-        <h2>{{ t("shopping.bought") }}</h2>
-        <ul>
-          <li v-for="item in checked" :key="item.id">
-            <label class="guest-item guest-item--checked">
-              <input
-                type="checkbox"
-                :checked="true"
-                :disabled="busy"
-                :aria-label="t('shopping.uncheck', { name: item.name })"
-                @click.prevent="guest.check(item.id, false)"
-              />
-              <span
-                ><strong>{{ item.name }}</strong
-                ><small>{{ quantity(item) }}</small></span
-              >
-            </label>
-          </li>
-        </ul>
-      </section>
+                <input
+                  type="checkbox"
+                  :checked="item.checked"
+                  :disabled="busy || !!item.received"
+                  :aria-label="
+                    t(item.checked ? 'shopping.uncheck' : 'shopping.check', {
+                      name: item.name,
+                    })
+                  "
+                  @click.prevent="guest.check(item.id, !item.checked)"
+                />
+                <span
+                  ><strong>{{ item.name }}</strong
+                  ><small>{{ quantity(item) }}</small></span
+                >
+              </label>
+            </li>
+          </ul>
+        </component>
+      </div>
     </template>
     <p v-else-if="!busy && !failure" role="status">
       {{ t("shopping.offline") }}
@@ -197,6 +209,19 @@ onUnmounted(() => {
 .guest-progress progress {
   grid-column: 1 / -1;
   width: 100%;
+}
+.guest-category + .guest-category {
+  border-top: 1px solid var(--border);
+  padding-top: 4px;
+}
+.guest-category h2 {
+  font-size: 1rem;
+}
+.guest-category summary {
+  min-height: 44px;
+  align-content: center;
+  cursor: pointer;
+  font-weight: 600;
 }
 .guest-shopping ul {
   list-style: none;

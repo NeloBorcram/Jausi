@@ -36,7 +36,9 @@ watch(
   },
   { deep: true, flush: "sync" },
 );
-const CANCEL = { name: "archive" };
+const CANCEL = starter
+  ? { name: "starter-recipe", params: { id: starter.id } }
+  : { name: "archive" };
 
 const leave = useLeaveGuard(
   computed(() => form.dirty.value || (!!variantDraft && !variantSaved.value)),

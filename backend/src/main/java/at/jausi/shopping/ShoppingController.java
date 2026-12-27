@@ -57,6 +57,11 @@ class ShoppingController {
         shopping.delete(actor(), listId);
     }
 
+    @PostMapping("/{listId}/finish")
+    ListDetail finish(@PathVariable long listId) {
+        return shopping.finish(actor(), listId);
+    }
+
     @PostMapping("/{listId}/items")
     ListDetail add(@PathVariable long listId, @RequestBody BatchInput input) {
         return shopping.add(actor(), listId, input);
@@ -93,10 +98,15 @@ class ShoppingController {
             String name,
             long itemCount,
             long checkedCount,
-            ShoppingListAuthority.Role access) {}
+            ShoppingListAuthority.Role access,
+            boolean archived) {}
 
     record ListDetail(
-            long id, String name, List<ItemDetail> items, ShoppingListAuthority.Role access) {}
+            long id,
+            String name,
+            List<ItemDetail> items,
+            ShoppingListAuthority.Role access,
+            boolean archived) {}
 
     record BatchInput(List<ItemInput> items) {}
 
@@ -133,5 +143,6 @@ class ShoppingController {
             BigDecimal packSize,
             BigDecimal missingAmount,
             Long packages,
-            boolean checked) {}
+            boolean checked,
+            boolean received) {}
 }

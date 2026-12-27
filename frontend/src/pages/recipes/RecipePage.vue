@@ -291,6 +291,14 @@ async function remove(): Promise<void> {
         @close="close('head')"
         @dirty="unsaved.head = $event"
       />
+      <div
+        v-if="!writesBlocked && !Object.values(editing).some(Boolean)"
+        class="recipe-full-edit"
+      >
+        <RouterLink :to="{ name: 'recipe-edit', params: { id: recipe.id } }">{{
+          t("recipes.meal.editFullRecipe")
+        }}</RouterLink>
+      </div>
       <section
         v-if="
           mealEnabled && mealRecipe && !Object.values(editing).some(Boolean)
@@ -534,6 +542,16 @@ async function remove(): Promise<void> {
 </template>
 
 <style scoped>
+.recipe-full-edit {
+  display: flex;
+  justify-content: flex-end;
+}
+.recipe-full-edit a {
+  min-height: 44px;
+  align-content: center;
+  font-size: 0.9rem;
+}
+
 .meal-planning-card p {
   margin-block: var(--space-1);
   color: var(--text-muted);
