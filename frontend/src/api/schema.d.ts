@@ -15,7 +15,7 @@ export interface paths {
     put?: never;
     /**
      * Grant or revoke a Jausi client role on a different linked account
-     * @description Requires separate activation, live OWNER and local MFA unless the OWNER exemption is enabled. Self changes and USER changes are forbidden. Unknown results must not be replayed.
+     * @description Requires separate activation and fresh MFA unless the OWNER exemption applies. OWNER manages elevated roles; ADMIN may grant or revoke MODERATOR only on USER or pure MODERATOR accounts. Self changes and USER changes are forbidden. Unknown results must not be replayed.
      */
     post: {
       parameters: {
@@ -290,7 +290,7 @@ export interface paths {
     };
     /**
      * Search linked application accounts for support
-     * @description Disabled by default. Requires fresh local OTP unless exempted for OWNER, an authenticated session with authoritative current OWNER or ADMIN role, and separate directory and audit activation. Returns bounded minimal account metadata only; no passwords, identity subjects, tokens, recipes or pantry contents. No partial results on identity-source failure. Results must not be cached. A successful search is audited before returning metadata.
+     * @description Disabled by default. Requires fresh local OTP unless exempted for OWNER, an authenticated session with authoritative current OWNER or ADMIN role, and separate directory and audit activation. Returns bounded minimal account metadata only; no passwords, identity subjects, tokens, recipes or pantry contents. No partial results on identity-source failure. ADMIN searches reveal only USER and pure MODERATOR accounts. Results must not be cached. A successful search is audited before returning metadata.
      */
     get: {
       parameters: {
@@ -785,7 +785,7 @@ export interface paths {
               adminConsole?: boolean;
               /** @description Whether audited account search is available to this session. Missing means false. */
               adminUsers?: boolean;
-              /** @description Whether separately approved role controls are available to the effective OWNER. */
+              /** @description Whether separately approved role controls are available to the effective OWNER or ADMIN. ADMIN may manage only MODERATOR. */
               adminRoles?: boolean;
               /** @description Whether the operation diagnostic is available to the effective OWNER. */
               adminOperations?: boolean;

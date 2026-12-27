@@ -96,6 +96,13 @@ class ConfigureRolesTest(unittest.TestCase):
         self.assertTrue(all(call.kwargs["check"] for call in run.call_args_list))
 
     @patch.object(setup.subprocess, "run")
+    def test_staging_only_never_touches_production(self, run):
+        with patch.object(setup, "read_status", return_value=self.status()), redirect_stdout(io.StringIO()):
+            setup.configure_roles(self.staging, self.production, staging_only=True)
+        run.assert_called_once()
+        self.assertEqual(run.call_args.args[0][-3:], ["staging", "--revision", self.staging])
+
+    @patch.object(setup.subprocess, "run")
     def test_single_revision_retains_existing_behavior(self, run):
         with patch.object(setup, "read_status", return_value=self.status(production=self.staging)), redirect_stdout(io.StringIO()):
             setup.configure_roles(self.staging)

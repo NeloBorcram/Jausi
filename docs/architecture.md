@@ -2,11 +2,13 @@
 
 **Kurzfassung:** Jausi ist eine Client-Server-Web-App mit Konten (V3). Ein Programm liefert Oberfläche und API aus, dazu kommt eine Datenbank. Das Matching rechnet in der Web-App; eine lokale Kopie hält Vorrat und Rezepte offline lesbar. Technik: Spring Boot, Vue/TypeScript, PostgreSQL, Spring Security. Mit AI erarbeitet; Details in [Datenmodell](datenmodell.md), [API-Design](api.md), [Hosting](hosting.md) und den [ADRs](adr/README.md).
 
-**Begründung:** Jausi soll auf mehreren Geräten mit denselben Daten laufen, zuerst im Browser, später als eigene App. Client-Server erreicht das mit dem geringsten Umbau und passt zu den Kenntnissen des Teams. Ohne Verbindung bleiben Vorrat und Rezepte lesbar; ändern lässt sich nur online. ([ADR-0002](adr/0002-architekturstil-client-server.md), [ADR-0003](adr/0003-technologie-stack.md), [ADR-0005](adr/0005-offline-lesen-und-matching-im-client.md))
+**Begründung:** Mehrere Geräte greifen mit geringem Umbau auf dieselben Daten zu. Ohne Verbindung bleiben Vorrat und Rezepte lesbar; ändern lässt sich nur online. ([ADR-0002](adr/0002-architekturstil-client-server.md), [ADR-0003](adr/0003-technologie-stack.md), [ADR-0005](adr/0005-offline-lesen-und-matching-im-client.md))
+
+Aktuelle Diagramme: [Systemmodell](team/systemmodell.md).
 
 ## Leitlinie: bewusst einfach
 
-- **Ein Programm** (modularer Monolith) mit Modulen für Konto, Zutatenkatalog, Vorrat und Rezepte.
+- **Ein Programm** (modularer Monolith) mit Modulen für Konto, Zutatenkatalog, Vorrat, Rezepte, Einkauf, Audit und Funktionsfreigaben.
 - **Eine App-Datenbank**, ein Repository, ein App-Deployment. Identity separat ([ADR-0009](adr/0009-keycloak-identitaet.md)).
 - **Anmeldung über die Bausteine des Frameworks**, nicht selbst gebaut.
 - **Matching als reine Logik** in der Web-App, ohne Oberfläche, Netz oder Speicher: testbar und offline (NFR-05).
@@ -33,16 +35,21 @@ flowchart LR
             V["🧺 Vorrat"]
             R["📖 Rezepte"]
             Z["🥕 Zutatenkatalog"]
+            S["Einkaufsplanung (Beta)"]
+            F["Audit und Funktionsfreigabe"]
+            S --> V
             V -- "liest" --> Z
             R -- "liest" --> Z
         end
         DB[("🗄️ Datenbank<br/>eigener Container, EU")]
     end
-    E["✉️ E-Mail-Dienst<br/>nicht im MVP"]
+    E["✉️ SMTP-Relay<br/>optionale Beta-Mail"]
+    I["Keycloak · getrennte Identity-DB"]
+    K --> I
     U --> W
     W -- "HTTPS · JSON<br/>Cookie" --> API
     API -- "liest, schreibt" --> DB
-    API -. "nach dem MVP (US-25)" .-> E
+    API -. "optional außerhalb des MVP" .-> E
     classDef optional stroke-dasharray: 5 5
     class E optional
 ```
@@ -57,6 +64,8 @@ Containersicht nach C4. **Modulregel:** Jedes Modul schreibt nur seine eigenen T
 | **Vorrat** | Zutaten hinzufügen, anzeigen, entfernen; jede höchstens einmal | Vorratseintrag je Konto und Zutat | US-01–03, FR-02 |
 | **Rezepte** | Rezepte verwalten; Regeln für gültige Rezepte | Rezept, Rezeptzutat mit Menge als Freitext, je Konto | US-04–06, US-07, US-19, FR-03; später US-11, US-16 |
 | **Matching** (in der Web-App) | Fehlende Zutaten je Rezept, Anzahl, Filter „vollständig passend“; online und offline gleich | keine eigenen | US-08, US-09, FR-05, NFR-05; später US-10 |
+| **Einkaufsplanung** | Listenzugriff, Artikel, Favoriten, Empfang | Liste und Artikel | [Beta](team/einkaufsplanung.md) |
+| **Audit und Freigaben** | Zielgruppen und kontrollierte Verwaltung | Regeln, Audit, Mailversuche | [Systemmodell](team/systemmodell.md) |
 | **Datenbank** | Daten speichern und sichern | alle oben genannten | FR-06, NFR-03, NFR-06 |
 
 ## Qualitätsanforderungen in der Architektur
@@ -132,7 +141,7 @@ Maßstab: [requirements.md](requirements.md), [mvp.md](mvp.md#entscheidungen-der
 
 ## Ebene 2 · Plattform
 
-Getestet wird auf Android und iPhone; reine Android- oder iPhone-Apps scheiden aus.
+Zielgeräte: Android und iPhone.
 
 | Option | Speicherung auf dem Gerät | Verteilung | Passt zum Team |
 | --- | --- | --- | --- |
@@ -144,7 +153,7 @@ Beide App-Varianten nutzen nach dem MVP dieselbe Server-API.
 
 ## Kritische Bewertung der AI-Beiträge
 
-Der erste AI-Entwurf verglich nur Plattformen und ließ eine Server-Variante weg. Er empfahl die PWA, bevor die Kenntnisse des Teams bekannt waren. Der Nutzer hat ihn zurückgewiesen. Daraus entstanden der gleichwertige Vergleich von V1 bis V3 und die Option App-Hülle. Die Entscheidung für V3 kam vom Nutzer, nicht von der AI.
+Der erste AI-Entwurf verglich nur Plattformen und ließ eine Server-Variante weg. Er empfahl die PWA, bevor die Kenntnisse des Teams bekannt waren. Der Nutzer hat ihn zurückgewiesen. Daraus entstanden der gleichwertige Vergleich von V1 bis V3 und die Option App-Hülle. Der Nutzer wählte V3.
 
 ## Quellen
 

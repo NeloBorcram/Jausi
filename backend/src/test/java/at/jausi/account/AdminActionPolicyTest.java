@@ -31,6 +31,37 @@ class AdminActionPolicyTest {
     }
 
     @Test
+    void adminCanManageModeratorOnlyOnOrdinaryOrModeratorAccounts() {
+        var moderator = Set.of(USER, MODERATOR);
+        assertTrue(
+                AdminActionPolicy.permitted(1, SUPPORT, 2, MEMBER, true, GRANT_ROLE, MODERATOR, 1));
+        assertTrue(
+                AdminActionPolicy.permitted(
+                        1, SUPPORT, 2, moderator, true, REVOKE_ROLE, MODERATOR, 1));
+        for (AppRole elevated : Set.of(OWNER, ADMIN, DEV)) {
+            assertFalse(
+                    AdminActionPolicy.permitted(
+                            1, SUPPORT, 2, MEMBER, true, GRANT_ROLE, elevated, 1));
+            assertFalse(
+                    AdminActionPolicy.permitted(
+                            1,
+                            SUPPORT,
+                            2,
+                            Set.of(USER, MODERATOR, elevated),
+                            true,
+                            REVOKE_ROLE,
+                            MODERATOR,
+                            1));
+        }
+        assertFalse(
+                AdminActionPolicy.permitted(1, SUPPORT, 1, MEMBER, true, GRANT_ROLE, MODERATOR, 1));
+        assertFalse(
+                AdminActionPolicy.permitted(1, SUPPORT, 2, MEMBER, false, GRANT_ROLE, MODERATOR, 1));
+        assertFalse(
+                AdminActionPolicy.permitted(1, moderator, 2, MEMBER, true, GRANT_ROLE, MODERATOR, 1));
+    }
+
+    @Test
     void neverAllowSelfActionOrMalformedActorAndTarget() {
         assertFalse(
                 AdminActionPolicy.permitted(1, OWNERSHIP, 1, OWNERSHIP, true, SUSPEND, null, 3));

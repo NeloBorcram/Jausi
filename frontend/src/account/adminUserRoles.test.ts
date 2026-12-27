@@ -44,7 +44,7 @@ describe("confirmed role management", () => {
     expect(f.action.status.value).toBe("complete");
     f.scope.stop();
   });
-  it("rejects USER, self-target, absent approval and ADMIN-only", () => {
+  it("rejects USER and absent approval; admin may only grant or revoke Moderator", () => {
     const f = fixture();
     f.action.prepare("USER", true);
     expect(f.action.status.value).toBe("idle");
@@ -53,6 +53,26 @@ describe("confirmed role management", () => {
       adminConsole: true,
       adminUsers: true,
       adminRoles: true,
+    };
+    expect(f.action.allowed.value).toBe(true);
+    f.action.prepare("ADMIN", true);
+    expect(f.action.status.value).toBe("idle");
+    f.action.prepare("MODERATOR", true);
+    expect(f.action.status.value).toBe("confirming");
+    f.action.cancel();
+    f.target.value = {
+      accountId: 8,
+      email: "member@example.org",
+      roles: ["USER", "MODERATOR"],
+      enabled: true,
+    };
+    f.action.prepare("MODERATOR", false);
+    expect(f.action.status.value).toBe("confirming");
+    f.target.value = {
+      accountId: 8,
+      email: "member@example.org",
+      roles: ["USER", "DEV", "MODERATOR"],
+      enabled: true,
     };
     expect(f.action.allowed.value).toBe(false);
     f.permissions.value = {

@@ -37,3 +37,8 @@ Die App-Konfiguration wird erst nach erfolgreichen Prüfungen aktualisiert. Ein 
 Danach abmelden und neu anmelden. Der Owner kann andere Nutzer nach ihrer ersten Anmeldung verwalten. Die Oberfläche muss Rollenänderungen sowie den Widerruf von Sitzungen separat nachweisen; eine gesunde Anwendung allein bestätigt keine erfolgreiche Rollenvergabe. Eine administrative Rolle und die Beta-Mitgliedschaft sind getrennt.
 
 Während v0 schaltet der gemeinsame Host-Setup-Aufruf zusätzlich die befristete Delegation aus [ADR-0032](../../docs/adr/0032-begrenzter-identitaetssupport.md) ein. Erst nach erneuter Anmeldung und live bestätigter Rolle werden die zur Rolle passenden Bereiche sichtbar. Ohne frische lokale MFA bleiben Kontosperren und Rollenänderungen dem bestehenden ausgenommenen Owner vorbehalten. Vor Version 1 wird die Variable `JAUSI_ADMIN_DELEGATED_V0_ENABLED` entfernt oder auf `false` gesetzt und der App-Dienst neu erstellt. Der lokale MFA-Anmeldeweg muss vorher geprüft sein.
+
+
+### Beta-Mail und Staging-only
+
+Der neue Setup-Pfad prüft das vorhandene private Brevo-Relay unabhängig von der Rollenprovisionierung und vor deren temporären Kontoproben. Er sendet keine Nachricht. Für eine separate Mail-Prüfung aus dem exakt geprüften Archive-Checkout auf dem VPS: `sudo python3 infra/identity/admin_write_setup.py staging --revision <STAGING_SHA> --mail-only`. Der bestehende Setup-Wrapper unterstützt `-ConfigureOnly -StagingOnly -StagingRevision <SHA> -ProductionRevision <SHA>`. Produktion bleibt in diesem Modus unverändert. Erst freiwillige Beta-Testmail aus der Oberfläche und Postfachprüfung belegen die Zustellung.

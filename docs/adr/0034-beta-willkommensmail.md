@@ -63,3 +63,8 @@ die Berechtigung und Zugehörigkeit werden erneut vor SMTP geprüft. Der freiwil
 Empfänger für eine Live-Abnahme wird außerhalb des Tests ausdrücklich benannt.
 Die Tabelle enthält keine E-Mail-Adressen oder SMTP-Antworten, bleibt in der jeweiligen
 Umgebungsdatenbank und wird mit dem betroffenen Konto gelöscht.
+
+
+## Unabhängige Betriebsprüfung
+
+Der Host-Helfer bietet einen eigenen Mail-Aufruf ohne Keycloak-Admin-Anmeldung. Er prüft STARTTLS, Authentifizierung und Absender ohne Empfänger oder Nachricht. Eine fehlgeschlagene Rollenprobe verhindert eine vorher bestätigte Mail-Konfiguration nicht mehr. Die Prüfung vom VPS ist kein Nachweis der Zustellung aus dem App-Container.

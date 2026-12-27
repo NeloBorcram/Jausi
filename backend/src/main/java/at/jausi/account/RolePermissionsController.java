@@ -85,7 +85,7 @@ class RolePermissionsController {
                 adminConsole,
                 adminUsers,
                 adminUsers && adminActionsEnabled && canModifyAccounts,
-                adminUsers && adminRolesEnabled && sensitive.contains(AppRole.OWNER),
+                adminUsers && adminRolesEnabled && canModifyAccounts,
                 adminUsers && adminOperationsEnabled && effectiveRoles.contains(AppRole.OWNER),
                 adminConsole
                         && (effectiveRoles.contains(AppRole.OWNER)

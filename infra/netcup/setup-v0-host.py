@@ -130,7 +130,7 @@ def install():
     print(json.dumps({**status, 'updated': updated}, sort_keys=True), flush=True)
 
 
-def configure_roles(staging_revision, production_revision=None):
+def configure_roles(staging_revision, production_revision=None, *, staging_only=False):
     if production_revision is None:
         production_revision = staging_revision
     if not all(re.fullmatch(REVISION, revision) for revision in (staging_revision, production_revision)):
@@ -141,12 +141,16 @@ def configure_roles(staging_revision, production_revision=None):
         raise ValueError('Both application environments must run their approved revision before role setup')
     # Each role installer also acquires its own release lock and independently verifies its exact JAR.
     path = ROOT / 'infra/identity/admin_write_setup.py'
-    for environment, revision in (('staging', staging_revision), ('production', production_revision)):
+    targets = [('staging', staging_revision)]
+    if not staging_only:
+        targets.append(('production', production_revision))
+    for environment, revision in targets:
         subprocess.run(['/usr/bin/python3', '-EsB', str(path), environment, '--revision', revision],
                        cwd=path.parent, env=ENV, check=True)
         if read_status() != expected:
             raise ValueError('Application revision changed during role setup')
-    print('JAUSI Staging and production role setup completed', flush=True)
+    print('JAUSI Staging role setup completed' if staging_only else
+          'JAUSI Staging and production role setup completed', flush=True)
 
 
 def main():
@@ -155,9 +159,12 @@ def main():
     parser.add_argument('--revision')
     parser.add_argument('--staging-revision')
     parser.add_argument('--production-revision')
+    parser.add_argument('--staging-only', action='store_true')
     args = parser.parse_args()
     if os.geteuid() != 0:
         parser.error('Run as root from the checksum-verified reviewed archive')
+    if args.staging_only and (args.action != 'configure-roles' or args.revision is not None):
+        parser.error('Staging-only setup requires separate exact staging and production revisions')
     supplied = (args.revision, args.staging_revision, args.production_revision)
     if args.action == 'configure-roles':
         if args.revision is not None:
@@ -177,7 +184,10 @@ def main():
         elif args.action == 'status':
             print(json.dumps(read_status(), sort_keys=True), flush=True)
         else:
-            configure_roles(*revisions)
+            if args.staging_only:
+                configure_roles(*revisions, staging_only=True)
+            else:
+                configure_roles(*revisions)
     except (OSError, ValueError, SyntaxError, subprocess.SubprocessError) as error:
         # Do not publish subprocess output, environment settings, tokens or passwords.
         if isinstance(error, ValueError):
