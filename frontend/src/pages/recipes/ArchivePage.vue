@@ -68,11 +68,14 @@ const starterCatalogVisible = computed(
     (archiveEmpty.value || hasRecipes.value) &&
     pathVisible("starter-catalog"),
 );
+const cookingHub = computed(
+  () => route.name === "cooking" && pathVisible("shopping-list"),
+);
 const cookingJourney = computed(
   () =>
-    route.query.cook === "1" &&
     starterCatalogVisible.value &&
-    pathVisible("starter-pantry-matching"),
+    (cookingHub.value ||
+      (route.query.cook === "1" && pathVisible("starter-pantry-matching"))),
 );
 const emptyArchiveText = computed(() =>
   writesBlocked.value
@@ -105,7 +108,11 @@ const fullCount = computed(
 type Item = (typeof items.value)[number];
 
 function toRecipe(id: number) {
-  return { name: "recipe", params: { id } };
+  return {
+    name: "recipe",
+    params: { id },
+    ...(cookingHub.value ? { query: { cook: "1" } } : {}),
+  };
 }
 
 function badgeClass(item: Item): string[] {
@@ -149,8 +156,12 @@ function ingredientCountText(item: Item): string {
 
 <template>
   <HeroCard tone="violet" variant="list">
-    <template #title>{{ t("pages.archive.title") }}</template>
-    <template #subtitle>{{ t("recipes.archive.subtitle") }}</template>
+    <template #title>{{
+      t(cookingHub ? "pages.cooking.title" : "pages.archive.title")
+    }}</template>
+    <template #subtitle>{{
+      t(cookingHub ? "cooking.hubIntro" : "recipes.archive.subtitle")
+    }}</template>
     <template v-if="hasRecipes" #chip>{{
       t("recipes.archive.count", items.length)
     }}</template>
@@ -158,6 +169,9 @@ function ingredientCountText(item: Item): string {
       <img :src="carrotImage" alt="" width="62" height="62" />
     </template>
   </HeroCard>
+  <p v-if="route.name === 'cooking' && !cookingHub" role="status">
+    {{ t("cooking.unavailable") }}
+  </p>
   <p v-if="notice" role="status">{{ t(notice) }}</p>
   <OfflineHint v-if="writesBlocked">
     {{ t("offline.archiveBlocked") }}
