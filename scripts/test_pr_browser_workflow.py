@@ -47,6 +47,7 @@ class PrBrowserWorkflowTest(unittest.TestCase):
         gate = WORKFLOW["jobs"]["quality-gate"]
         self.assertIn("keyboard-focus", gate["needs"])
         self.assertIn("e2e", gate["needs"])
+        self.assertIn("identity-integration", gate["needs"])
         step = gate["steps"][0]
         self.assertEqual(step["env"]["FOCUS_RESULT"], "${{ needs.keyboard-focus.result }}")
         self.assertEqual(step["env"]["E2E_RESULT"], "${{ needs.e2e.result }}")
@@ -54,6 +55,7 @@ class PrBrowserWorkflowTest(unittest.TestCase):
             base = {
                 **os.environ,
                 "CHANGES_RESULT": "success", "REPOSITORY_RESULT": "success",
+                "IDENTITY_EXPECTED": "false", "IDENTITY_RESULT": "skipped",
                 "FRONTEND_EXPECTED": "true", "FRONTEND_RESULT": "success",
                 "BACKEND_EXPECTED": "true", "BACKEND_RESULT": "success",
                 "BUILD_EXPECTED": "false", "BUILD_RESULT": "skipped",
@@ -68,7 +70,7 @@ class PrBrowserWorkflowTest(unittest.TestCase):
                 ("true", "failure", False), ("true", "cancelled", False),
                 ("true", "skipped", False), ("true", "", False),
             )
-            for prefix in ("FOCUS", "E2E"):
+            for prefix in ("FOCUS", "E2E", "IDENTITY"):
                 for required, outcome, successful in cases:
                     with self.subTest(prefix=prefix, required=required, outcome=outcome):
                         env = dict(base, **{

@@ -230,4 +230,6 @@ Jeder AI-Einsatz im Projekt mit Datum, Werkzeug, Aufgabe und menschlicher Entsch
 
 | 27.12.2026 | ChatGPT | Rollen, Beta-Mail und Systemmodell | AI ergänzte begrenzte Moderatorenverwaltung, unabhängige Tests, einen separaten Relay-Prüfpfad und aktualisierte Architekturmodelle. Manuel beauftragte die Staging-Abnahme und Vorbereitung einer separat genehmigten Produktions-Promotion; Teamfreigabe und tatsächliche Zustellung bleiben nachzuweisen. |
 
+| 27.12.2026 | ChatGPT | Keycloak-Berechtigungstest | AI bereitete den quellgebundenen FGAP-Backport, eine echte Keycloak- und PostgreSQL-Prüfung sowie einen Staging-Rückweg vor. Manuel beauftragte die Staging-Erprobung; Produktions- und Teamfreigabe bleiben getrennt. |
+
 Neue Einträge: eine Zeile pro Aufgabe oder Sitzung, höchstens zwei Sätze (AI-Beitrag, menschliche Entscheidung). Nicht übernommene Vorschläge halten wir mit Begründung fest. Personenbezogene Daten und Zugangsdaten gehören nicht in AI-Eingaben.

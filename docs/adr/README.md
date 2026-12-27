@@ -47,4 +47,6 @@ Ein ADR hält eine folgenreiche Entscheidung, ihre Alternativen und ihre Begrün
 
 | [0035](0035-delegierte-moderatorenverwaltung.md) | Delegierte Moderatorenverwaltung | Vorgeschlagen |
 
+| [0036](0036-keycloak-fgap-backport.md) | Befristeter Keycloak-FGAP-Backport | Vorgeschlagen |
+
 Die Entscheidungen dazu stehen in [teamfragen.md](../team/teamfragen.md#entschieden) (T1 bis T9).
