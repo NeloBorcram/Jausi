@@ -9,6 +9,7 @@ from pathlib import Path
 LABELS = {
     "changes": "Change detection",
     "repository-checks": "Repository / contracts / workflow checks",
+    "identity-integration": "Real Keycloak writer integration",
     "frontend": "Frontend checks",
     "backend": "Backend checks",
     "keyboard-focus": "Keyboard and browser fixture checks",

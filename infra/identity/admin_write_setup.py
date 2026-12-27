@@ -5,6 +5,7 @@ Run on the reviewed release under a private administrator SSH session. Each real
 is isolated; existing app configuration is retained on failed health validation.
 """
 import argparse
+from contextlib import nullcontext
 import base64
 import fcntl
 import http.client
@@ -26,6 +27,7 @@ from pathlib import Path
 import admin_support_proxy as proxy
 import backup
 import owner_console as ops
+import staging_fgap_backport
 
 SUPPORT = "jausi-admin-support"
 ROLES = "jausi-admin-roles"
@@ -605,42 +607,45 @@ def main():
         phase = "identity backup"
         backup.backup(identity_dir, container, datetime.now(timezone.utc))
         ops.report(args.target + " identity backup verified")
-        try:
-            phase = "private administrator login"
-            ops.login()
-            phase = "isolated clients and role definitions"
-            app = ops.client("jausi")
-            ops.require(previous.get("JAUSI_IDENTITY_APPLICATION_CLIENT_UUID", app) == app)
-            definitions = role_definitions(app)
-            phase = "verified owner and reader"
-            owner_settings = ensure_owner_readiness(previous, app, ip)
-            reader_secret = owner_settings["JAUSI_IDENTITY_SESSION_CLIENT_SECRET"]
-            phase = "isolated writer clients"
-            support_user, support_secret = ensure_client(SUPPORT, app)
-            role_user, role_secret = ensure_client(ROLES, app)
-            ops.require(len({support_secret, role_secret, previous["OIDC_CLIENT_SECRET"],
-                             reader_secret}) == 4)
-            phase = "fine-grained permission configuration"
-            provision_policies(app, support_user, role_user, definitions)
-            phase = "private credential verification"
-            role_token = token(ip, ROLES, role_secret)
-            support_token = token(ip, SUPPORT, support_secret)
-            phase = "private support interface setup"
-            gateway_secret, gateway_ip = setup_gateway(args.target, identity_dir, support_secret)
-            ops.require(len({gateway_secret, role_secret, support_secret, previous["OIDC_CLIENT_SECRET"],
-                             reader_secret}) == 5)
-            phase = "temporary account permission probes"
-            verify_writers(ip, app, definitions, role_token, support_token, gateway_secret, gateway_ip)
-            ops.report(args.target + " role and support permissions verified")
-        finally:
-            ops.run("docker", "exec", ops.KC, "rm", "-f", ops.CONFIG)
-        phase = "activate approved app configuration"
-        # Owner setup retains its existing stricter patch validation: no silent overwrite
-        # of an operator's prior subject or reader mapping.
-        ops.patch(ops.private(ops.ROOT / "app.env"), owner_settings)
-        ops.activate({**owner_settings, **settings_for(args.target, gateway_secret, role_secret)},
-                     previous, patch_settings)
-        ops.report(args.target + " role and support management configured, app healthy")
+        phase = "staging Keycloak backport"
+        with staging_fgap_backport.activated() if args.target == "staging" else nullcontext():
+            ip = private_ip(ops.KC, ops.EDGE)
+            try:
+                phase = "private administrator login"
+                ops.login()
+                phase = "isolated clients and role definitions"
+                app = ops.client("jausi")
+                ops.require(previous.get("JAUSI_IDENTITY_APPLICATION_CLIENT_UUID", app) == app)
+                definitions = role_definitions(app)
+                phase = "verified owner and reader"
+                owner_settings = ensure_owner_readiness(previous, app, ip)
+                reader_secret = owner_settings["JAUSI_IDENTITY_SESSION_CLIENT_SECRET"]
+                phase = "isolated writer clients"
+                support_user, support_secret = ensure_client(SUPPORT, app)
+                role_user, role_secret = ensure_client(ROLES, app)
+                ops.require(len({support_secret, role_secret, previous["OIDC_CLIENT_SECRET"],
+                                 reader_secret}) == 4)
+                phase = "fine-grained permission configuration"
+                provision_policies(app, support_user, role_user, definitions)
+                phase = "private credential verification"
+                role_token = token(ip, ROLES, role_secret)
+                support_token = token(ip, SUPPORT, support_secret)
+                phase = "private support interface setup"
+                gateway_secret, gateway_ip = setup_gateway(args.target, identity_dir, support_secret)
+                ops.require(len({gateway_secret, role_secret, support_secret, previous["OIDC_CLIENT_SECRET"],
+                                 reader_secret}) == 5)
+                phase = "temporary account permission probes"
+                verify_writers(ip, app, definitions, role_token, support_token, gateway_secret, gateway_ip)
+                ops.report(args.target + " role and support permissions verified")
+            finally:
+                ops.run("docker", "exec", ops.KC, "rm", "-f", ops.CONFIG)
+            phase = "activate approved app configuration"
+            # Owner setup retains its existing stricter patch validation: no silent overwrite
+            # of an operator's prior subject or reader mapping.
+            ops.patch(ops.private(ops.ROOT / "app.env"), owner_settings)
+            ops.activate({**owner_settings, **settings_for(args.target, gateway_secret, role_secret)},
+                         previous, patch_settings)
+            ops.report(args.target + " role and support management configured, app healthy")
 
 
 if __name__ == "__main__":

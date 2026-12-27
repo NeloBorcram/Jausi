@@ -3,7 +3,7 @@
 import sys
 
 
-CHECKS = ("frontend", "backend", "infra", "workflows", "api", "catalog", "azure")
+CHECKS = ("frontend", "backend", "infra", "workflows", "api", "catalog", "azure", "identity")
 
 
 def classify(paths):
@@ -21,6 +21,8 @@ def classify(paths):
             checks["backend"] = checks["catalog"] = checks["infra"] = True
         elif path.startswith("api/"):
             checks["frontend"] = checks["backend"] = checks["api"] = True
+        elif path.startswith("infra/identity/") or path == "scripts/check_keycloak_writer_integration.py":
+            checks["infra"] = checks["identity"] = True
         elif path.startswith("infra/netcup/"):
             checks["infra"] = True
         elif path.startswith("data/"):
@@ -30,6 +32,8 @@ def classify(paths):
             checks.update(dict.fromkeys(("frontend", "backend", "infra", "api", "catalog"), True))
             if path.startswith((".github/workflows/", ".github/actions/")):
                 checks["workflows"] = True
+                if path == ".github/workflows/app-ci.yml":
+                    checks["identity"] = True
             if path.startswith("infra/app/"):
                 checks["azure"] = True
     return checks
