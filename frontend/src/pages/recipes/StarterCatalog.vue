@@ -155,7 +155,7 @@ function reset(): void {
     :id="`${controlsId}-panel`"
     ref="catalog"
     class="starter-catalog surface"
-    :open="cooking"
+    :open="openForCooking"
   >
     <summary>{{ messages.heading }}</summary>
     <p>{{ messages.intro }}</p>
