@@ -180,8 +180,12 @@ class ShoppingInvitationLinkTest {
                                 list + "/items",
                                 Map.of(
                                         "items",
-                                        List.of(Map.of(
-                                                "name", "Private item", "category", "PANTRY")))),
+                                        List.of(
+                                                Map.of(
+                                                        "name",
+                                                        "Private item",
+                                                        "category",
+                                                        "PANTRY")))),
                         200)
                 .path("items")
                 .get(0)
@@ -197,7 +201,8 @@ class ShoppingInvitationLinkTest {
 
     private static String inviteNamed(ApiClient owner, String list, String inviterName) {
         return success(
-                        owner.post(list + "/members/invitation", Map.of("inviterName", inviterName)),
+                        owner.post(
+                                list + "/members/invitation", Map.of("inviterName", inviterName)),
                         200)
                 .path("code")
                 .asString();
