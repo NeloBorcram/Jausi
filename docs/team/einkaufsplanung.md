@@ -35,7 +35,8 @@ Der schnelle Weg bleibt ohne Mengen nutzbar. Details zu Menge, Einheit und Packu
 | P1 (Beta) | Gemeinsame Einkaufslisten für angemeldete Konten mit einmaliger Einladung, Bearbeitung und Widerruf | #318 |
 | P1 (geplant) | Dauerhafte Haushalte mit gemeinsamem Vorrat und automatischer Aktualisierung | #318 |
 | P1 (Beta) | Gastlinks mit Widerruf, 72-Stunden-Ablauf und Abhaken; Live-Ansicht. Hinzufügen und Kopieren als eigene Liste später | Erweiterung von #318 |
-| P1 (geplant) | Erhalt bestätigen, Vorrat optional buchen; Kochabschluss mit bestätigter Verbrauchsbuchung, keine doppelte Buchung | US-20, FR-13, #84, #176 |
+| P1 (geplant) | [Erhalt bestätigen und optionalen gemessenen Vorrat buchen](stock-receipts.md); keine doppelte Buchung | US-20, FR-13, #84, #176 |
+| P2 (geplant) | Kochabschluss mit bestätigter Verbrauchsbuchung | US-20, FR-13, #84, #176 |
 | P1 (Beta) | Persönliche Favoriten für häufige Einkaufsartikel (Lebensmittel und Zusatzartikel), schnelle Wiederverwendung | #86 |
 | P1 (geplant) | Gespeicherte Sortierung | #86 |
 | P2 (geplant) | Opt-in Benachrichtigungen, danach Offline-Schreiben mit sichtbaren Konflikten | US-28, FR-19 |

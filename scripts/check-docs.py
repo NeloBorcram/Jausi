@@ -223,6 +223,7 @@ WORD_BUDGETS = {
     "docs/team/geraetetest.md": 450,
     "docs/team/selbsthosting.md": 400,  # eigenständige Anleitung für private Betreiber
     "docs/team/einkaufsplanung.md": 700,  # optionaler Produktumfang: getrennt vom Kurs-MVP
+    "docs/team/stock-receipts.md": 1100,  # separater technischer Vertragsentwurf für Mengen und Erhaltsbuchung
     "docs/team/projektstatus.md": 650,  # wiederholbarer Meilensteinbericht mit belegter Ausgangsbasis
     "docs/team/agent-workflow.md": 650,  # Navigation und bedarfsweiser Kontext, keine zweite Architektur  # Vorlage mit leerer Protokolltabelle
 }
