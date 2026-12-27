@@ -73,7 +73,10 @@ class ShoppingInvitationLinkTest {
         assertThat(recipient.send("POST", ACCEPT, Map.of("code", code), false).status())
                 .isEqualTo(403);
 
-        assertThat(success(recipient.post(ACCEPT, Map.of("code", code)), 200).path("listId").asLong())
+        assertThat(
+                        success(recipient.post(ACCEPT, Map.of("code", code)), 200)
+                                .path("listId")
+                                .asLong())
                 .isEqualTo(id(list));
         assertThat(recipient.get(list).status()).isEqualTo(200);
         assertThat(recipient.get(privateList).status()).isEqualTo(404);
@@ -125,7 +128,9 @@ class ShoppingInvitationLinkTest {
         assertShared(recipient, list, true);
         assertShared(owner, privateList, false);
         long item = addItem(owner, list);
-        success(recipient.send("PATCH", list + "/items/" + item, Map.of("checked", true), true), 200);
+        success(
+                recipient.send("PATCH", list + "/items/" + item, Map.of("checked", true), true),
+                200);
         assertShared(owner, list, true);
         assertShared(recipient, list, true);
         success(owner.post(list + "/finish", Map.of()), 200);
@@ -175,7 +180,8 @@ class ShoppingInvitationLinkTest {
                                 list + "/items",
                                 Map.of(
                                         "items",
-                                        List.of(Map.of("name", "Private item", "category", "PANTRY")))),
+                                        List.of(Map.of(
+                                                "name", "Private item", "category", "PANTRY")))),
                         200)
                 .path("items")
                 .get(0)
@@ -190,7 +196,9 @@ class ShoppingInvitationLinkTest {
     }
 
     private static String inviteNamed(ApiClient owner, String list, String inviterName) {
-        return success(owner.post(list + "/members/invitation", Map.of("inviterName", inviterName)), 200)
+        return success(
+                        owner.post(list + "/members/invitation", Map.of("inviterName", inviterName)),
+                        200)
                 .path("code")
                 .asString();
     }

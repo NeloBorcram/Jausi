@@ -68,9 +68,11 @@ class ShoppingMembershipController {
 
     @PostMapping("/shopping-invitations/accept")
     ResponseEntity<Accepted> accept(@RequestBody AcceptInput input) {
-        return privateResponse(membership.accept(
-                actor(), input == null ? null : input.code(),
-                input != null && Boolean.TRUE.equals(input.viaLink())));
+        return privateResponse(
+                membership.accept(
+                        actor(),
+                        input == null ? null : input.code(),
+                        input != null && Boolean.TRUE.equals(input.viaLink())));
     }
 
     private long actor() {

@@ -128,7 +128,9 @@ class FullExperienceModeTest {
         assertThat(service.enabled(household, ACTOR)).isTrue();
         assertThat(service.exposure(ACTOR)).containsEntry(household, true);
         when(store.read(household))
-                .thenReturn(new ExperienceFlagStore.Setting(household, ExperienceAudience.NONE, 1, null));
+                .thenReturn(
+                        new ExperienceFlagStore.Setting(
+                                household, ExperienceAudience.NONE, 1, null));
         assertThat(service.enabled(household, ACTOR)).isFalse();
         assertThat(service.exposure(ACTOR)).doesNotContainEntry(household, true);
     }
