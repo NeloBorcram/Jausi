@@ -3275,7 +3275,7 @@ export interface components {
     ShoppingListSummary: {
       id: number;
       name: string;
-      /** @description Completed list */
+      /** @description Completed list, excluded from active shopping. */
       archived?: boolean;
       itemCount: number;
       checkedCount: number;
@@ -3284,7 +3284,7 @@ export interface components {
     ShoppingList: {
       id: number;
       name: string;
-      /** @description Completed list */
+      /** @description Completed list, excluded from active shopping. */
       archived?: boolean;
       access?: components["schemas"]["ShoppingListAccess"];
       items: components["schemas"]["ShoppingItem"][];

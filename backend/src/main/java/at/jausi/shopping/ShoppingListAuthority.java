@@ -25,9 +25,11 @@ class ShoppingListAuthority {
 
     /** Caller holds a transaction; list lock serializes edits with membership revocation. */
     Accessible writable(long actor, long listId) {
-        Accessible access = check(
-                actor,
-                lists.findForUpdateById(listId).orElseThrow(ShoppingListAuthority::notFound));
+        Accessible access =
+                check(
+                        actor,
+                        lists.findForUpdateById(listId)
+                                .orElseThrow(ShoppingListAuthority::notFound));
         if (access.list().archived()) throw ApiException.conflict("Shopping list archived.");
         return access;
     }

@@ -1900,7 +1900,7 @@ components:
       properties:
         id: { type: integer, minimum: 1 }
         name: { type: string }
-        archived: { type: boolean, description: Completed list, excluded from active shopping. }
+        archived: { type: boolean, description: 'Completed list, excluded from active shopping.' }
         itemCount: { type: integer, minimum: 0 }
         checkedCount: { type: integer, minimum: 0 }
         access: { $ref: '#/components/schemas/ShoppingListAccess' }
@@ -1911,7 +1911,7 @@ components:
       properties:
         id: { type: integer, minimum: 1 }
         name: { type: string }
-        archived: { type: boolean, description: Completed list, excluded from active shopping. }
+        archived: { type: boolean, description: 'Completed list, excluded from active shopping.' }
         access: { $ref: '#/components/schemas/ShoppingListAccess' }
         items:
           type: array
