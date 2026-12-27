@@ -273,7 +273,8 @@ class ExperienceTargetAudienceTest {
 
     @Test
     void flagHttpBoundaryRejectsExtraActorClaimsAndInvalidSelectedLists() {
-        var controller = new ExperienceFlagController(service(false));
+        var controller =
+                new ExperienceFlagController(service(false), mock(BetaWelcomeDelivery.class));
         var json = JsonMapper.builder().build();
         for (String invalid :
                 List.of(

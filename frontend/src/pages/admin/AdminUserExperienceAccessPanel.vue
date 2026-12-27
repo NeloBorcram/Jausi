@@ -8,6 +8,7 @@ import { request } from "../../api/client";
 import { writesBlocked } from "../../offline/offlineStatus";
 import { isDirectoryUser } from "../../account/useAdminUserDirectory";
 import type { ExperienceFlagKey } from "../../account/experienceFlags";
+import AdminBetaWelcomeStatus from "./AdminBetaWelcomeStatus.vue";
 import en from "../../i18n/experience-flags/en.json";
 import de from "../../i18n/experience-flags/de.json";
 
@@ -157,6 +158,12 @@ async function toggleSelected(key: ExperienceFlagKey, member: boolean) {
           )
         }}
       </p>
+      <AdminBetaWelcomeStatus
+        v-if="isDirectoryUser(target)"
+        :key="`${target.accountId}:${betaMember}`"
+        :target-id="target.accountId"
+        :enabled="enabled"
+      />
       <h5>{{ accessText("selectedAccessTitle") }}</h5>
       <p>{{ accessText("selectedAccessHint") }}</p>
       <p v-if="!selectedFlags.length">{{ accessText("noSelectedFeatures") }}</p>

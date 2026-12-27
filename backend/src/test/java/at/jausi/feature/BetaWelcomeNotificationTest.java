@@ -15,10 +15,12 @@ import at.jausi.account.AppRole;
 import at.jausi.account.CurrentAccount;
 import at.jausi.account.CurrentRoles;
 import at.jausi.web.ApiException;
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.aop.framework.ProxyFactory;
@@ -46,6 +48,7 @@ class BetaWelcomeNotificationTest {
     private final ExperienceFlagStore store = mock(ExperienceFlagStore.class);
     private final VerifiedBetaRecipient recipients = mock(VerifiedBetaRecipient.class);
     private final BetaWelcomeMailSender sender = mock(BetaWelcomeMailSender.class);
+    private final BetaWelcomeAttempts attempts = mock(BetaWelcomeAttempts.class);
     private final PlatformTransactionManager transactions = mock(PlatformTransactionManager.class);
     private final SimpleTransactionStatus status = new SimpleTransactionStatus();
     private final JsonMapper json = JsonMapper.builder().build();
@@ -70,10 +73,18 @@ class BetaWelcomeNotificationTest {
         var factory = new ProxyFactory(service);
         factory.setProxyTargetClass(true);
         factory.addAdvice(advice);
+        when(attempts.reserve(
+                        org.mockito.ArgumentMatchers.anyLong(),
+                        any(),
+                        org.mockito.ArgumentMatchers.eq(false)))
+                .thenReturn(BetaWelcomeAttempts.Reservation.CLAIMED);
+        when(attempts.member(org.mockito.ArgumentMatchers.anyLong())).thenReturn(true);
+        var proxy = (ExperienceFlagService) factory.getProxy();
         controller =
                 new ExperienceFlagController(
-                        (ExperienceFlagService) factory.getProxy(),
-                        new BetaWelcomeNotifier(recipients, sender));
+                        proxy,
+                        new BetaWelcomeDelivery(
+                                proxy, attempts, new BetaWelcomeNotifier(recipients, sender)));
     }
 
     @Test
@@ -213,6 +224,120 @@ class BetaWelcomeNotificationTest {
         verify(transactions).commit(status);
         verify(transactions, never()).rollback(status);
         verify(sender).send(VERIFIED_ADDRESS);
+    }
+
+    @Test
+    void manualSubmissionHasDurableAcceptedStatusWithoutMembershipChangesOrRecipientDisclosure() {
+        var request = UUID.randomUUID();
+        var persisted =
+                new BetaWelcomeAttempts.Status(
+                        true,
+                        true,
+                        false,
+                        true,
+                        Instant.parse("2026-12-27T09:15:00Z"),
+                        new BetaWelcomeAttempts.Attempt(
+                                Instant.parse("2026-12-27T09:00:00Z"),
+                                BetaWelcomeAttempts.Outcome.ACCEPTED));
+        when(attempts.status(NEW, true)).thenReturn(persisted);
+        var response = controller.sendWelcome(NEW, mailRequest(request, false));
+        assertThat(response.getHeaders().getCacheControl()).isEqualTo("no-store");
+        assertThat(response.getBody()).isEqualTo(persisted);
+        assertThat(controller.readWelcome(NEW).getBody()).isEqualTo(persisted);
+        var ordered = inOrder(attempts, sender);
+        ordered.verify(attempts).reserve(NEW, request, false);
+        ordered.verify(sender).send(VERIFIED_ADDRESS);
+        ordered.verify(attempts).complete(NEW, request, BetaWelcomeAttempts.Outcome.ACCEPTED);
+        assertThat(response.toString()).doesNotContain(VERIFIED_ADDRESS);
+        verifyNoInteractions(store);
+    }
+
+    @Test
+    void ambiguousSmtpTimeoutIsRecordedAndRepeatingRequestIdNeverSendsAgain() {
+        var request = UUID.randomUUID();
+        when(attempts.reserve(NEW, request, true))
+                .thenReturn(
+                        BetaWelcomeAttempts.Reservation.CLAIMED,
+                        BetaWelcomeAttempts.Reservation.REPLAY);
+        doThrow(new IllegalStateException("private SMTP timeout"))
+                .when(sender)
+                .send(VERIFIED_ADDRESS);
+        var persisted =
+                new BetaWelcomeAttempts.Status(
+                        true,
+                        true,
+                        false,
+                        true,
+                        Instant.now(),
+                        new BetaWelcomeAttempts.Attempt(
+                                Instant.now(), BetaWelcomeAttempts.Outcome.UNCONFIRMED));
+        when(attempts.status(NEW, true)).thenReturn(persisted);
+        assertThat(controller.sendWelcome(NEW, mailRequest(request, true)).getBody())
+                .isEqualTo(persisted);
+        assertThat(controller.sendWelcome(NEW, mailRequest(request, true)).getBody())
+                .isEqualTo(persisted);
+        verify(sender).send(VERIFIED_ADDRESS);
+        verify(attempts).complete(NEW, request, BetaWelcomeAttempts.Outcome.UNCONFIRMED);
+        verifyNoInteractions(store);
+    }
+
+    @Test
+    void manualSendRejectsCooldownConfirmationAndNonMemberWithoutMail() {
+        var request = UUID.randomUUID();
+        for (var rejected :
+                List.of(
+                        BetaWelcomeAttempts.Reservation.COOLDOWN,
+                        BetaWelcomeAttempts.Reservation.CONFIRMATION_REQUIRED,
+                        BetaWelcomeAttempts.Reservation.NOT_MEMBER)) {
+            when(attempts.reserve(NEW, request, false)).thenReturn(rejected);
+            assertBadStatus(
+                    rejected == BetaWelcomeAttempts.Reservation.NOT_MEMBER
+                            ? HttpStatus.FORBIDDEN
+                            : HttpStatus.CONFLICT,
+                    () -> controller.sendWelcome(NEW, mailRequest(request, false)));
+        }
+        verifyNoInteractions(recipients, sender, store);
+    }
+
+    @Test
+    void roleLostDuringVerifiedRecipientLookupStopsBeforeSmtpAndRecordsSkipped() {
+        var request = UUID.randomUUID();
+        when(recipients.find(NEW))
+                .thenAnswer(call -> {
+                    when(roles.roles()).thenReturn(Set.of(AppRole.USER));
+                    return Optional.of(VERIFIED_ADDRESS);
+                });
+        assertBadStatus(
+                HttpStatus.FORBIDDEN,
+                () -> controller.sendWelcome(NEW, mailRequest(request, false)));
+        verify(sender, never()).send(VERIFIED_ADDRESS);
+        verify(attempts).complete(NEW, request, BetaWelcomeAttempts.Outcome.SKIPPED);
+        assertBadStatus(HttpStatus.FORBIDDEN, () -> controller.readWelcome(NEW));
+    }
+
+    @Test
+    void malformedManualRequestAndUnprivilegedReadNeverTouchAttemptStorage() {
+        for (String invalid :
+                List.of(
+                        "{}",
+                        "{\"requestId\":\"1-1-1-1-1\",\"confirmDuplicate\":false}",
+                        "{\"requestId\":\""
+                                + UUID.randomUUID()
+                                + "\",\"confirmDuplicate\":false,\"email\":\"bad@example.test\"}")) {
+            assertBadStatus(
+                    HttpStatus.BAD_REQUEST,
+                    () -> controller.sendWelcome(NEW, json.readTree(invalid)));
+        }
+        when(roles.roles()).thenReturn(Set.of(AppRole.USER));
+        assertBadStatus(HttpStatus.FORBIDDEN, () -> controller.readWelcome(NEW));
+        assertBadStatus(
+                HttpStatus.FORBIDDEN,
+                () -> controller.sendWelcome(NEW, mailRequest(UUID.randomUUID(), true)));
+        verifyNoInteractions(recipients, sender, attempts, store);
+    }
+
+    private JsonNode mailRequest(UUID id, boolean confirm) {
+        return json.valueToTree(Map.of("requestId", id.toString(), "confirmDuplicate", confirm));
     }
 
     private void rosterChange(long revision, List<Long> before, List<Long> after) {

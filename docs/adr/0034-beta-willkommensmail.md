@@ -43,3 +43,23 @@ Tests für Berechtigung, Revision, Commit-Reihenfolge, Empfängerprüfung, MIME-
 ## Erneute Prüfung und Referenzen
 
 Vor externer Nutzereinführung, automatischen Wiederholungen oder weiteren Mail-Arten. Siehe T31 in [teamfragen.md](../team/teamfragen.md#offen).
+
+## Erweiterung: Dauerhafter Status und bewusster erneuter Versand (#597)
+
+Pro Konto und Request-UUID wird ein neutraler Versuch **vor** SMTP atomar gespeichert.
+Die Reservierung prüft aktuelle Beta-Mitgliedschaft unter demselben kurzen Datenbank-Lock
+wie deren Änderung; SMTP läuft außerhalb der Transaktion. Ein erneuter Aufruf derselben
+UUID sendet nie erneut. Neue Versuche pro Konto sind frühestens nach 15 Minuten möglich.
+Falls ein früherer Versuch angenommen wurde oder unbestätigt blieb (auch bei unterbrochenem
+Prozess), muss ein Betreiber das mögliche Duplikat ausdrücklich bestätigen. Es gibt keine
+automatische Wiederholung und keine Mail beim Entfernen einer Mitgliedschaft.
+
+In Administration → Benutzer → Funktionszugriff stehen der letzte neutrale Status,
+Zeitpunkt und Konfigurationshinweis für den Mailversand. „Von SMTP angenommen“
+bestätigt **keine** Zustellung im Postfach; ein Timeout kann trotzdem eine Mail ausgelöst
+haben. Vor Einführung des Status erteilte Einladungen können nicht rückwirkend bestimmt
+werden. Nur autorisierte Admins/Owner können aktuelle Beta-Konten einzeln benachrichtigen;
+die Berechtigung und Zugehörigkeit werden erneut vor SMTP geprüft. Der freiwillige
+Empfänger für eine Live-Abnahme wird außerhalb des Tests ausdrücklich benannt.
+Die Tabelle enthält keine E-Mail-Adressen oder SMTP-Antworten, bleibt in der jeweiligen
+Umgebungsdatenbank und wird mit dem betroffenen Konto gelöscht.

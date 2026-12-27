@@ -71,6 +71,32 @@ describe("targeted experience controls", () => {
     );
   });
 
+  it("uses no-store and never replays a manual beta mail request after a 403", async () => {
+    fetchMock.mockResolvedValueOnce(new Response(null, { status: 200 }));
+    await request("get", "/admin/experience-beta/{targetId}/welcome", {
+      params: { targetId: 7 },
+    });
+    fetchMock.mockResolvedValueOnce(new Response(null, { status: 403 }));
+    await request("post", "/admin/experience-beta/{targetId}/welcome", {
+      params: { targetId: 7 },
+      body: {
+        requestId: "00000000-0000-4000-8000-000000000001",
+        confirmDuplicate: false,
+      },
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(fetchMock).toHaveBeenNthCalledWith(
+      1,
+      "/api/admin/experience-beta/7/welcome",
+      expect.objectContaining({ cache: "no-store", method: "GET" }),
+    );
+    expect(fetchMock).toHaveBeenNthCalledWith(
+      2,
+      "/api/admin/experience-beta/7/welcome",
+      expect.objectContaining({ cache: "no-store", method: "POST" }),
+    );
+  });
+
   it("does not disrupt the session or connectivity on a stale target-control failure", async () => {
     const unauthenticated = vi.fn();
     onUnauthenticated(unauthenticated);

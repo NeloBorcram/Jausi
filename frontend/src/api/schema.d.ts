@@ -586,6 +586,115 @@ export interface paths {
     };
     trace?: never;
   };
+  "/admin/experience-beta/{targetId}/welcome": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        targetId: number;
+      };
+      cookie?: never;
+    };
+    /**
+     * Read the last beta welcome mail attempt and relay configuration
+     * @description Requires current ADMIN or OWNER and targeted administration. Only current beta members expose attempt history; relayConfigured is a configuration hint, not a delivery check. No addresses or SMTP responses are returned.
+     */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          targetId: number;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Current mail status. No attempt is synonymous with not requested. */
+        200: {
+          headers: {
+            "Cache-Control"?: "no-store";
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["BetaWelcomeStatus"];
+          };
+        };
+        400: components["responses"]["Validation"];
+        401: components["responses"]["Unauthenticated"];
+        /** @description Insufficient role or targeting approval. */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    put?: never;
+    /**
+     * Explicitly request a beta welcome mail without changing membership
+     * @description Requires current ADMIN or OWNER and current beta membership. The request ID is reserved before SMTP; repeats of the same ID never send again. At most one new attempt per account every 15 minutes. A previous accepted or uncertain attempt requires explicit confirmation. No automatic retries.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          targetId: number;
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": {
+            /** Format: uuid */
+            requestId: string;
+            confirmDuplicate: boolean;
+          };
+        };
+      };
+      responses: {
+        /** @description Current mail attempt status; acceptance by SMTP never guarantees inbox delivery. */
+        200: {
+          headers: {
+            "Cache-Control"?: "no-store";
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["BetaWelcomeStatus"];
+          };
+        };
+        400: components["responses"]["Validation"];
+        401: components["responses"]["Unauthenticated"];
+        /** @description Insufficient role or targeting approval, or no current beta membership. */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Cooldown or explicit duplicate-mail confirmation required; refresh status. */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/admin/audit": {
     parameters: {
       query?: never;
@@ -2905,6 +3014,23 @@ export interface components {
       failed: number;
       /** @description No verified recipient or configured provider was available, or the bounded send budget was exhausted (at most ten recipients per request). */
       skipped: number;
+    };
+    BetaWelcomeStatus: {
+      member: boolean;
+      relayConfigured: boolean;
+      canSend: boolean;
+      requiresConfirmation: boolean;
+      /** Format: date-time */
+      retryAfter: string | null;
+      lastAttempt: null | {
+        /** Format: date-time */
+        attemptedAt: string;
+        /**
+         * @description ATTEMPTING may indicate an interrupted request; ACCEPTED is SMTP acceptance only.
+         * @enum {string}
+         */
+        outcome: "ATTEMPTING" | "ACCEPTED" | "SKIPPED" | "UNCONFIRMED";
+      };
     };
     FeaturePreferenceSnapshot: {
       /** @enum {string|null} */
