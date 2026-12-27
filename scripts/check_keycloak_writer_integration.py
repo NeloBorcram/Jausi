@@ -147,7 +147,8 @@ def baseline(app, roles, support_secret, role_secret):
 
     def observe(*args, **kwargs):
         status, data = original(*args, **kwargs)
-        observed.append(status)
+        if args[1] == "GET" and args[3] == role_token and args[2].startswith(REALM + "/users/"):
+            observed.append(status)
         return status, data
 
     setup.request = observe
