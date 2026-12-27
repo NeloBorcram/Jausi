@@ -100,7 +100,9 @@ def install_transport():
     def mutate(method, path, payload):
         if method != "update":
             raise ValueError("Unexpected update operation")
-        json_request("PUT", REALM + ("/" + path if path else ""), admin_token(), payload, expected=(204,))
+        # Keycloak authorization resource updates can return 201 instead of 204.
+        # The real verifier checks the resulting stored policies and permissions.
+        json_request("PUT", REALM + ("/" + path if path else ""), admin_token(), payload, expected=(201, 204))
 
     def assign_scope(resource, enabled):
         json_request("PUT" if enabled else "DELETE", REALM + "/" + resource, admin_token(), expected=(204,))
