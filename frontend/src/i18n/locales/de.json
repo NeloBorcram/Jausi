@@ -366,6 +366,29 @@
     "addButton": "Zutat hinzufügen"
   },
   "recipes": {
+    "substitutions": {
+      "open": "Zutatenalternativen",
+      "title": "Eine andere Variante ausprobieren",
+      "hint": "Wähle Vorschläge für eine separate Rezeptkopie. Das ist keine Garantie für vegetarische, vegane oder allergenfreie Gerichte; prüfe alle Zutaten und Produkte.",
+      "mode": "Vorschläge für",
+      "vegetarian": "Vegetarische Ideen",
+      "plant": "Pflanzliche Ideen",
+      "useSuggested": "Vorgeschlagene Alternativen wählen",
+      "clear": "Alle Originalzutaten behalten",
+      "noSuggestions": "Keine verlässlichen direkten Alternativen vorhanden. Du kannst dennoch eine separate Kopie bearbeiten.",
+      "keep": "Original behalten",
+      "quantityBlank": "Lege eine neue Menge fest und passe die Zubereitung an.",
+      "manual": "Prüfe diese Zutaten einzeln: {names}. Produkt und Zubereitung sind entscheidend.",
+      "duplicate": "Zwei Zutaten würden gleich. Behalte eine Originalzutat oder wähle eine andere Alternative; Mengen wurden nicht zusammengeführt.",
+      "unavailable": "Zutatenvorschläge sind nicht verfügbar. Versuche es erneut.",
+      "selected": "{count} Alternative gewählt | {count} Alternativen gewählt",
+      "copy": "Bearbeitbare Kopie prüfen",
+      "suffix": " – Alternative",
+      "copyReview": "Das ist eine neue, ungespeicherte Kopie. Mengen sind nur Ausgangspunkte. Prüfe alle Zutaten und passe die unverändert übernommene Zubereitung an. Das Original bleibt erhalten.",
+      "reviewConfirmation": "Ich habe Zutaten, Mengen und Zubereitung dieser Kopie geprüft.",
+      "lostTitle": "Rezeptkopie nicht mehr verfügbar",
+      "lost": "Dieser private Entwurf war nur in der ursprünglichen Sitzung verfügbar. Erstelle beim Rezept eine neue Kopie."
+    },
     "archive": {
       "empty": "Noch keine Rezepte",
       "emptyTextWithoutCatalog": "Schreibe dein erstes eigenes Rezept.",

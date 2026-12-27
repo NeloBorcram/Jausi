@@ -34,6 +34,7 @@ import { useExperiencePathHints } from "../../account/experiencePaths";
 import RecipeShoppingAction from "../shopping/RecipeShoppingAction.vue";
 import RecipeIngredientsEdit from "./RecipeIngredientsEdit.vue";
 import RecipePreparationEdit from "./RecipePreparationEdit.vue";
+import RecipeSubstitutions from "./RecipeSubstitutions.vue";
 
 const { t, locale } = useI18n();
 const { visible: pathVisible } = useExperiencePathHints();
@@ -240,6 +241,14 @@ async function remove(): Promise<void> {
         :ingredients="recipe.ingredients"
         :missing-ids="missingIds"
         :enabled="pathVisible('shopping-list')"
+      />
+      <RecipeSubstitutions
+        v-if="
+          pathVisible('starter-variants') &&
+          !Object.values(editing).some(Boolean)
+        "
+        :recipe="recipe"
+        :disabled="writesBlocked || offlineSince !== null"
       />
       <section
         class="card surface"

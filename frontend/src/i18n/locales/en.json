@@ -366,6 +366,29 @@
     "addButton": "Add ingredient"
   },
   "recipes": {
+    "substitutions": {
+      "open": "Ingredient alternatives",
+      "title": "Try a different version",
+      "hint": "Choose suggestions for a separate recipe copy. This does not certify that the dish is vegetarian, vegan or allergen-safe; check every ingredient and product.",
+      "mode": "Show suggestions for",
+      "vegetarian": "Vegetarian ideas",
+      "plant": "Plant-based ideas",
+      "useSuggested": "Choose suggested swaps",
+      "clear": "Keep all original ingredients",
+      "noSuggestions": "No reliable direct swaps here. You can still review and edit a separate copy.",
+      "keep": "Keep original",
+      "quantityBlank": "Set a new quantity and adapt the preparation for this choice.",
+      "manual": "Review these ingredients individually: {names}. Product and preparation matter.",
+      "duplicate": "Two ingredients would become the same. Keep one original or pick another option; no quantities were combined.",
+      "unavailable": "Ingredient suggestions are unavailable. Try again.",
+      "selected": "{count} replacement selected | {count} replacements selected",
+      "copy": "Review an editable copy",
+      "suffix": " – alternative",
+      "copyReview": "This is a new, unsaved copy. Suggested quantities are starting points only. Review all ingredients and adapt the preparation, which was copied unchanged. The original recipe stays as it is.",
+      "reviewConfirmation": "I have reviewed the ingredients, quantities and preparation for this copy.",
+      "lostTitle": "Recipe copy no longer available",
+      "lost": "This private draft was available only in the original session. Return to your recipe to create a fresh copy."
+    },
     "archive": {
       "empty": "No recipes yet",
       "emptyTextWithoutCatalog": "Write your first recipe.",

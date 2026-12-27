@@ -38,11 +38,11 @@ Registrierte, voneinander unabhängige Pfade:
 | --- | --- |
 | `preference-wizard` | Freiwilliger Vorlieben-Assistent |
 | `starter-catalog` | Beispielrezepte entdecken |
-| `starter-variants` | Varianten und Vergleich bei Beispielrezepten |
+| `starter-variants` | Varianten, Vergleich bei Beispielrezepten und alternative Zutaten für eigene Rezeptkopien |
 | `starter-pantry-matching` | Beispielrezepte nach vorhandenem Vorrat finden |
 | `pantry-quick-start` | Hervorgehobener Schnellstart beim leeren Vorrat |
 
-Varianten und Vorratsabgleich sind Elemente des Beispielkatalogs. Ohne Katalog bleiben sie dort unsichtbar, auch wenn sie separat freigegeben sind. Eigene Rezepte, manuelle Zutatenwahl und bestehender Vorratsabgleich bleiben unverändert.
+Varianten und Vorratsabgleich bleiben ohne Beispielkatalog dort unsichtbar. Erweiterung zur Erprobung: Derselbe Varianten-Schalter zeigt bei eigenen Rezepten unverbindliche Ersatzvorschläge nach Katalog-ID. Eine geprüfte Kopie wird separat gespeichert; keine automatische Ernährungs- oder Allergeneinstufung. Übergabe kurzzeitig im Arbeitsspeicher derselben Sitzung, keine Rezeptdaten in der URL. Manuelle Zutatenwahl und Vorratsabgleich bleiben unverändert.
 
 Voraussetzungen sind `jausi.experience.controls.enabled=true`, `jausi.features.controls.environment=STAGING`, `jausi.features.controls.protected-staging=true`, kein globaler Kill-Switch. Für jeden Schlüssel sind `jausi.features.controls.<Schlüssel>.exposure-approved=true`, `security-approved=true` und `privacy-approved=true` unter demselben Präfix nötig. Das Administrationsmenü erfordert zusätzlich `jausi.admin.console.enabled=true`. Der Assistent erfordert freigegebene Profilvorlieben. Ohne aktivierte Laufzeitsteuerung bleiben vorhandene Oberflächenpfade unverändert; mit aktivierter Laufzeitsteuerung beginnen die registrierten Pfade bei NONE. Keine Änderung an Rollen, Operations oder persönlichen Schaltern.
 
