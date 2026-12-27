@@ -42,18 +42,21 @@ class ShoppingService {
     private final ShoppingItemRepository items;
     private final IngredientCatalog catalog;
     private final ShoppingAccess access;
+    private final ShoppingListAuthority authority;
 
     ShoppingService(
             AccountWriteLock accountLock,
             ShoppingListRepository lists,
             ShoppingItemRepository items,
             IngredientCatalog catalog,
-            ShoppingAccess access) {
+            ShoppingAccess access,
+            ShoppingListAuthority authority) {
         this.accountLock = accountLock;
         this.lists = lists;
         this.items = items;
         this.catalog = catalog;
         this.access = access;
+        this.authority = authority;
     }
 
     @Transactional(readOnly = true)
@@ -64,7 +67,8 @@ class ShoppingService {
                                 row.getId(),
                                 row.getName(),
                                 row.getItemCount(),
-                                row.getCheckedCount()))
+                                row.getCheckedCount(),
+                                ShoppingListAuthority.Role.valueOf(row.getAccessRole())))
                 .toList();
     }
 
@@ -77,21 +81,21 @@ class ShoppingService {
             throw ApiException.conflict("Shopping list limit reached.");
         }
         ShoppingListRow list = lists.save(new ShoppingListRow(actor, name));
-        return new ListDetail(list.id(), list.name(), List.of());
+        return new ListDetail(list.id(), list.name(), List.of(), ShoppingListAuthority.Role.OWNER);
     }
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     ListDetail detail(long actor, long listId) {
-        ShoppingListRow list =
-                lists.findByIdAndAccountId(listId, actor).orElseThrow(ShoppingService::notFound);
-        return detail(list, items.findByListIdOrderById(list.id()));
+        ShoppingListAuthority.Accessible access = authority.readable(actor, listId);
+        return detail(access.list(), items.findByListIdOrderById(listId), access.role());
     }
 
     @Transactional
     ListDetail rename(long actor, long listId, ListInput input) {
         ShoppingListRow list = locked(actor, listId);
         list.rename(requiredText(input == null ? null : input.name(), "name"));
-        return detail(list, items.findByListIdOrderById(list.id()));
+        return detail(
+                list, items.findByListIdOrderById(list.id()), ShoppingListAuthority.Role.OWNER);
     }
 
     @Transactional
@@ -101,7 +105,8 @@ class ShoppingService {
 
     @Transactional
     ListDetail add(long actor, long listId, BatchInput input) {
-        ShoppingListRow list = locked(actor, listId);
+        ShoppingListAuthority.Accessible access = authority.writable(actor, listId);
+        ShoppingListRow list = access.list();
         if (input == null
                 || input.items() == null
                 || input.items().isEmpty()
@@ -165,12 +170,13 @@ class ShoppingService {
                                         addition.quantity())));
             }
         }
-        return detail(list, rows);
+        return detail(list, rows, access.role());
     }
 
     @Transactional
     ListDetail edit(long actor, long listId, long itemId, ItemEdit input) {
-        ShoppingListRow list = locked(actor, listId);
+        ShoppingListAuthority.Accessible access = authority.writable(actor, listId);
+        ShoppingListRow list = access.list();
         List<ShoppingItemRow> rows = items.findByListIdOrderById(list.id());
         ShoppingItemRow row = item(rows, itemId);
         if (input == null || input.checked() == null)
@@ -185,29 +191,31 @@ class ShoppingService {
                         input.packSize());
         if (!input.checked()) requireNoOpenDuplicate(rows, row, category, quantity);
         row.replace(category, quantity, input.checked());
-        return detail(list, rows);
+        return detail(list, rows, access.role());
     }
 
     @Transactional
     ListDetail check(long actor, long listId, long itemId, CheckInput input) {
-        ShoppingListRow list = locked(actor, listId);
+        ShoppingListAuthority.Accessible access = authority.writable(actor, listId);
+        ShoppingListRow list = access.list();
         List<ShoppingItemRow> rows = items.findByListIdOrderById(list.id());
         ShoppingItemRow row = item(rows, itemId);
         if (input == null || input.checked() == null)
             throw ApiException.validation("checked", "REQUIRED");
         if (!input.checked()) requireNoOpenDuplicate(rows, row, row.category(), row.quantity());
         row.setChecked(input.checked());
-        return detail(list, rows);
+        return detail(list, rows, access.role());
     }
 
     @Transactional
     ListDetail remove(long actor, long listId, long itemId) {
-        ShoppingListRow list = locked(actor, listId);
+        ShoppingListAuthority.Accessible access = authority.writable(actor, listId);
+        ShoppingListRow list = access.list();
         List<ShoppingItemRow> rows = new ArrayList<>(items.findByListIdOrderById(list.id()));
         ShoppingItemRow row = item(rows, itemId);
         items.delete(row);
         rows.remove(row);
-        return detail(list, rows);
+        return detail(list, rows, access.role());
     }
 
     @Transactional(readOnly = true)
@@ -268,7 +276,7 @@ class ShoppingService {
                 rows.stream().filter(ShoppingService::guestVisible).toList();
         return new GuestList(
                 list.guestExpiresAt(),
-                detail(list, visible).items().stream()
+                detail(list, visible, ShoppingListAuthority.Role.OWNER).items().stream()
                         .map(item ->
                                 new GuestItem(
                                         item.id(),
@@ -312,7 +320,8 @@ class ShoppingService {
                 .orElseThrow(ShoppingService::notFound);
     }
 
-    private ListDetail detail(ShoppingListRow list, List<ShoppingItemRow> rows) {
+    private ListDetail detail(
+            ShoppingListRow list, List<ShoppingItemRow> rows, ShoppingListAuthority.Role role) {
         Map<Long, Ingredient> ingredients =
                 ingredients(rows.stream().map(ShoppingItemRow::ingredientId).toList());
         Language language = Language.current();
@@ -340,7 +349,8 @@ class ShoppingService {
                                     quantity.packages(),
                                     row.checked());
                         })
-                        .toList());
+                        .toList(),
+                role);
     }
 
     private Map<Long, Ingredient> ingredients(List<Long> ids) {

@@ -88,9 +88,15 @@ class ShoppingController {
 
     record ListInput(String name) {}
 
-    record ListSummary(long id, String name, long itemCount, long checkedCount) {}
+    record ListSummary(
+            long id,
+            String name,
+            long itemCount,
+            long checkedCount,
+            ShoppingListAuthority.Role access) {}
 
-    record ListDetail(long id, String name, List<ItemDetail> items) {}
+    record ListDetail(
+            long id, String name, List<ItemDetail> items, ShoppingListAuthority.Role access) {}
 
     record BatchInput(List<ItemInput> items) {}
 

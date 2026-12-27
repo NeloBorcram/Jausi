@@ -1,5 +1,6 @@
 import type { components } from "../api/schema";
 
+export type ShoppingMemberState = components["schemas"]["ShoppingMemberState"];
 export type ShoppingListSummary = components["schemas"]["ShoppingListSummary"];
 export type ShoppingList = components["schemas"]["ShoppingList"];
 export type ShoppingItem = components["schemas"]["ShoppingItem"];

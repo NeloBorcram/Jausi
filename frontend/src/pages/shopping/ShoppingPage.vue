@@ -17,6 +17,7 @@ import { useShoppingWorkspace } from "../../shopping/useShoppingWorkspace";
 import ManualShoppingItem from "./ManualShoppingItem.vue";
 import ShoppingRow from "./ShoppingRow.vue";
 import ShoppingGuestShare from "./ShoppingGuestShare.vue";
+import ShoppingMemberPanel from "./ShoppingMemberPanel.vue";
 
 const { t, locale } = useI18n();
 const route = useRoute();
@@ -31,11 +32,17 @@ const {
   available,
   favorites,
   favoritesLoaded,
+  isOwner,
 } = workspace;
 const newName = ref("");
 const createOpen = ref(false);
 const rename = ref("");
 const deleting = ref(false);
+const leaving = ref(false);
+const joinCode = ref("");
+const validJoinCode = computed(() =>
+  /^[A-Za-z0-9_-]{43}$/.test(joinCode.value.trim()),
+);
 const checkingAvailability = ref(true);
 const showAllFavorites = ref(false);
 const canExpandFavorites = computed(() => favorites.value.length > 6);
@@ -43,7 +50,6 @@ const favoriteStatus = ref("");
 const visibleFavorites = computed(() =>
   showAllFavorites.value ? favorites.value : favorites.value.slice(0, 6),
 );
-const guestActive = ref(false);
 let guestRefreshTimer: ReturnType<typeof setInterval> | undefined;
 const writable = computed(
   () => available.value && !busy.value && failure.value !== "uncertain",
@@ -98,6 +104,8 @@ watch(
     rename.value = "";
     newName.value = "";
     deleting.value = false;
+    leaving.value = false;
+    joinCode.value = "";
     createOpen.value = false;
     showAllFavorites.value = false;
     favoriteStatus.value = "";
@@ -111,7 +119,7 @@ watch(
     rename.value = list.value?.name ?? "";
     favoriteStatus.value = "";
     deleting.value = false;
-    guestActive.value = false;
+    leaving.value = false;
   },
 );
 watch(locale, () => {
@@ -128,10 +136,9 @@ onMounted(async () => {
   await hints.refresh();
   checkingAvailability.value = false;
   if (available.value && !loaded.value && !busy.value) void refresh(true);
-  // Never interrupt an open edit form to poll changes from a guest.
+  // Never interrupt an open edit form to poll changes from another shopper.
   guestRefreshTimer = setInterval(() => {
     if (
-      guestActive.value &&
       writable.value &&
       list.value &&
       document.visibilityState === "visible" &&
@@ -158,6 +165,21 @@ async function deleteCurrent(): Promise<void> {
   if (!writable.value) return;
   if (await workspace.deleteList()) {
     deleting.value = false;
+    await refresh();
+  }
+}
+async function joinList(): Promise<void> {
+  if (!writable.value || !validJoinCode.value) return;
+  const acceptedId = await workspace.acceptInvite(joinCode.value);
+  if (acceptedId === null) return;
+  joinCode.value = "";
+  createOpen.value = false;
+  if (await workspace.loadLists()) await workspace.openList(acceptedId);
+}
+async function leaveCurrent(): Promise<void> {
+  if (!writable.value || isOwner.value) return;
+  if (await workspace.leaveList()) {
+    leaving.value = false;
     await refresh();
   }
 }
@@ -234,7 +256,12 @@ async function reuseFavorite(item: ShoppingFavorite): Promise<void> {
             >
               <option value="" disabled>{{ t("shopping.targetList") }}</option>
               <option v-for="entry in lists" :key="entry.id" :value="entry.id">
-                {{ entry.name }}
+                {{ entry.name
+                }}{{
+                  entry.access === "EDITOR"
+                    ? " · " + t("shopping.members.shared")
+                    : ""
+                }}
               </option>
             </select>
             <button
@@ -267,6 +294,29 @@ async function reuseFavorite(item: ShoppingFavorite): Promise<void> {
             {{ t("shopping.createList") }}
           </button>
         </form>
+        <details class="join-list">
+          <summary>{{ t("shopping.members.joinTitle") }}</summary>
+          <p>{{ t("shopping.members.joinHint") }}</p>
+          <form class="new-list-form" @submit.prevent="joinList">
+            <label for="shopping-join-code">{{
+              t("shopping.members.code")
+            }}</label>
+            <input
+              id="shopping-join-code"
+              v-model="joinCode"
+              type="text"
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+              maxlength="43"
+              :disabled="!writable"
+              required
+            />
+            <button type="submit" :disabled="!writable || !validJoinCode">
+              {{ t("shopping.members.accept") }}
+            </button>
+          </form>
+        </details>
       </section>
       <p v-if="loaded && busy && list === null" role="status">
         {{ t("status.loading") }}
@@ -278,6 +328,7 @@ async function reuseFavorite(item: ShoppingFavorite): Promise<void> {
         >
           <div>
             <h2>{{ list.name }}</h2>
+            <p v-if="!isOwner">{{ t("shopping.members.editor") }}</p>
             <p>{{ t("shopping.remaining", { count: remaining.length }) }}</p>
           </div>
           <button
@@ -296,7 +347,7 @@ async function reuseFavorite(item: ShoppingFavorite): Promise<void> {
               t('shopping.progressLabel', { bought: checked.length, total })
             "
           />
-          <details class="list-options">
+          <details v-if="isOwner" class="list-options">
             <summary>{{ t("shopping.listOptions") }}</summary>
             <form class="rename-form" @submit.prevent="renameCurrent">
               <label for="shopping-rename">{{ t("shopping.listName") }}</label>
@@ -343,14 +394,46 @@ async function reuseFavorite(item: ShoppingFavorite): Promise<void> {
               </button>
             </div>
           </details>
+          <div v-else class="list-options">
+            <button
+              v-if="!leaving"
+              type="button"
+              class="btn-secondary"
+              :disabled="!writable"
+              @click="leaving = true"
+            >
+              {{ t("shopping.members.leave") }}
+            </button>
+            <div v-else class="delete-confirm">
+              <p>{{ t("shopping.members.leaveHint") }}</p>
+              <button
+                type="button"
+                class="btn-secondary"
+                :disabled="!writable"
+                @click="leaving = false"
+              >
+                {{ t("shopping.cancel") }}
+              </button>
+              <button type="button" :disabled="!writable" @click="leaveCurrent">
+                {{ t("shopping.members.confirmLeave") }}
+              </button>
+            </div>
+          </div>
         </section>
 
+        <ShoppingMemberPanel
+          v-if="isOwner"
+          :key="list.id"
+          :workspace="workspace"
+          :disabled="!writable"
+        />
+
         <ShoppingGuestShare
+          v-if="isOwner"
           :key="list.id"
           :list-id="list.id"
           :enabled="hints.visible('shopping-guest')"
           :disabled="!writable"
-          @active="guestActive = $event"
         />
         <ManualShoppingItem :disabled="!writable" :add="addItem" />
 
@@ -599,12 +682,17 @@ async function reuseFavorite(item: ShoppingFavorite): Promise<void> {
 .list-options {
   grid-column: 1/-1;
 }
+.join-list summary,
 .list-options summary,
 .covered-aisle summary {
   min-height: 44px;
   align-content: center;
   cursor: pointer;
   font-weight: 600;
+}
+.join-list p {
+  margin: 0 0 var(--space-1);
+  color: var(--text-muted);
 }
 .list-options form {
   margin-bottom: var(--space-2);

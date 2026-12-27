@@ -25,7 +25,8 @@ Der schnelle Weg bleibt ohne Mengen nutzbar. Details zu Menge, Einheit und Packu
 | --- | --- | --- |
 | P0 (Beta) | Persönliche Listen; freie und Katalogartikel; alles oder fehlende Zutaten; Chips; Mengen zusammenführen; Packungen berechnen; Kategorien; Abhaken; wieder öffnen | US-12, FR-09, #83, #549 |
 | P0 (Beta) | Schnelle Rezepterfassung und Kochmodus; Schritte fokussieren; Zutaten stets erreichbar | US-16, #238 |
-| P1 (geplant) | Haushalte mit Einladung, eigener Mitgliedschaft und gemeinsamen Listen; aktuelle Ansicht auf zwei Geräten | #318 |
+| P1 (Beta) | Gemeinsame Einkaufslisten für angemeldete Konten mit einmaliger Einladung, Bearbeitung und Widerruf | #318 |
+| P1 (geplant) | Dauerhafte Haushalte mit gemeinsamem Vorrat und automatischer Aktualisierung | #318 |
 | P1 (Beta) | Gastlinks mit Widerruf, 72-Stunden-Ablauf und Abhaken; Live-Ansicht. Hinzufügen und Kopieren als eigene Liste später | Erweiterung von #318 |
 | P1 (geplant) | Erhalt bestätigen, Vorrat optional buchen; Kochabschluss mit bestätigter Verbrauchsbuchung, keine doppelte Buchung | US-20, FR-13, #84, #176 |
 | P1 (Beta) | Persönliche Favoriten für häufige Einkaufsartikel (Lebensmittel und Zusatzartikel), schnelle Wiederverwendung | #86 |
@@ -39,9 +40,9 @@ Der schnelle Weg bleibt ohne Mengen nutzbar. Details zu Menge, Einheit und Packu
 - 250 g und 500 g Mehl ergeben gemeinsam 750 g Bedarf. Mit 200 g bekanntem Vorrat fehlen 550 g; eine 1-kg-Packung reicht. Angaben ohne Menge werden nie als exakte Zahl behandelt.
 - Artikelnamen, Mengen und Packungen in der Liste bearbeiten. Abgehakte Artikel wandern nach unten, können zurückgesetzt werden und bleiben nach Neuladen erhalten.
 - Artikelfavoriten per Stern speichern und in einer beliebigen eigenen Liste erneut hinzufügen. Menge und Packung übernehmen, aber niemals alten Vorrat oder Abhakstatus.
-- Konten sehen eigene Listen und Favoriten; der Gastlink erlaubt nur eine eingeschränkte Liste. „Einkaufen & Kochen (Beta)“ teilt eine Freigabe. Gehostetes Staging öffnet die unberührte Zielgruppe im vollen Produktmodus. Andernorts bleibt sie aus; Owner kann sie gezielt öffnen. Explizite Wahl bleibt erhalten.
+- Zwei Konten sehen ausschließlich eigene oder explizit geteilte Listen; Favoriten bleiben privat. Der Gastlink erlaubt nur eine eingeschränkte Liste. „Einkaufen & Kochen (Beta)“ teilt eine Freigabe. Gehostetes Staging öffnet die unberührte Zielgruppe im vollen Produktmodus. Andernorts bleibt sie aus; Owner kann sie gezielt öffnen. Explizite Wahl bleibt erhalten.
 - Der Menüpunkt Kochen öffnet eine Rezeptübersicht mit Beispielkatalog. Gespeicherte Rezepte öffnen direkt den ersten Kochschritt. Auf Mobilgeräten bleiben alle Schritte erreichbar. Vorhandene pflanzliche Varianten bleiben verwendbar.
-- Keine automatische Vorratsänderung, Offline-Warteschlange oder Haushaltsfreigabe. Unbekannte Mengen werden nicht geschätzt. Einkauf und Kochmodus benötigen aktive Online-Freigabe; Kochfortschritt bleibt lokal.
+- Keine automatische Vorratsänderung, Offline-Warteschlange oder vollständige Haushaltsfreigabe. Eingeladene Listenmitglieder können Artikel bearbeiten; Eigentümer können den Zugang widerrufen. Unbekannte Mengen werden nicht geschätzt. Einkauf und Kochmodus benötigen aktive Online-Freigabe; Kochfortschritt bleibt lokal.
 
 ## Nächste Sicherheits- und UX-Grenzen
 

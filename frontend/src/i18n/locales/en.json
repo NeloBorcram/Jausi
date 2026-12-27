@@ -686,6 +686,33 @@
     "unavailable": "Cooking mode is not currently available for this account."
   },
   "shopping": {
+    "members": {
+      "title": "Share with a household member",
+      "hint": "Invite another signed-in Jausi user to edit this list. Your other lists and pantry stay private.",
+      "manage": "Manage members",
+      "issueCode": "Create invitation",
+      "replaceCode": "Replace invitation",
+      "cancelCode": "Cancel invitation",
+      "code": "Invitation code",
+      "shareCode": "Send this one-time code privately. The recipient signs in to Jausi, opens Shopping, and joins with the code. It expires in 24 hours.",
+      "copyCode": "Copy code",
+      "copied": "Invitation code copied.",
+      "manualCopy": "Select the code above and copy it manually.",
+      "inviteActive": "An invitation is active. Replace it to generate a new code, or cancel it.",
+      "roster": "Members with editing access",
+      "empty": "No members yet.",
+      "revokeFor": "Remove access for {email}",
+      "revoke": "Remove access",
+      "confirmRevoke": "Confirm removal",
+      "joinTitle": "Join a shared list",
+      "joinHint": "Enter the code from the list owner. You can edit shopping items; your account email will be visible to the owner.",
+      "accept": "Join list",
+      "shared": "Shared",
+      "editor": "Shared list · You can edit items",
+      "leave": "Leave shared list",
+      "leaveHint": "You will lose access. The shopping list and items remain with the owner.",
+      "confirmLeave": "Leave list"
+    },
     "favorites": {
       "title": "Favorites",
       "empty": "Star an item below to add it here for your next shop.",
