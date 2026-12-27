@@ -87,11 +87,20 @@ class StagingAdminCommandTest {
     void adminMayRequestModeratorChangeForCoordinatorAuthorization() {
         ready(Set.of(AppRole.USER, AppRole.ADMIN));
         when(coordinator.execute(
-                        any(UUID.class), eq(4L), eq(8L), eq(Action.GRANT_ROLE), eq(AppRole.MODERATOR)))
+                        any(UUID.class),
+                        eq(4L),
+                        eq(8L),
+                        eq(Action.GRANT_ROLE),
+                        eq(AppRole.MODERATOR)))
                 .thenReturn(Result.COMPLETE);
         assertEquals(Result.COMPLETE, command.execute(8L, Action.GRANT_ROLE, AppRole.MODERATOR));
         verify(coordinator)
-                .execute(any(UUID.class), eq(4L), eq(8L), eq(Action.GRANT_ROLE), eq(AppRole.MODERATOR));
+                .execute(
+                        any(UUID.class),
+                        eq(4L),
+                        eq(8L),
+                        eq(Action.GRANT_ROLE),
+                        eq(AppRole.MODERATOR));
     }
 
     @Test

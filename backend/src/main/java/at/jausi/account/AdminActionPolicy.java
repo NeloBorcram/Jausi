@@ -4,10 +4,10 @@ import java.util.Objects;
 import java.util.Set;
 
 /**
- * Decision policy for approved support and role actions. Call only with fresh effective
- * actor roles and authoritative target roles. The enabled OWNER count is authoritative, evaluated
- * under the realm's mutation serialization; an unknown count cannot authorize removal of an enabled
- * OWNER. The policy does not authenticate, lock, mutate or expose an endpoint.
+ * Decision policy for approved support and role actions. Call only with fresh effective actor roles
+ * and authoritative target roles. The enabled OWNER count is authoritative, evaluated under the
+ * realm's mutation serialization; an unknown count cannot authorize removal of an enabled OWNER.
+ * The policy does not authenticate, lock, mutate or expose an endpoint.
  */
 final class AdminActionPolicy {
     enum Action {

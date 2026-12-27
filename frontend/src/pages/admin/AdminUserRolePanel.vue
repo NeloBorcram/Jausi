@@ -17,7 +17,6 @@ const { t: roleText } = useI18n({ useScope: "local", messages: { de, en } });
 const enabled = computed(
   () => isDirectoryUser(target.value) && target.value.enabled,
 );
-const roles = ["ADMIN", "MODERATOR", "DEV", "OWNER"] as const;
 const { t: appText } = useI18n({ useScope: "global" });
 const cancelButton = useTemplateRef<HTMLButtonElement>("cancelButton");
 function roleName(role: string) {
@@ -39,7 +38,7 @@ const {
   async (targetId, role, granted) => {
     const response = await request("post", "/admin/users/{targetId}/roles", {
       params: { targetId },
-      body: { role: role as (typeof roles)[number], granted },
+      body: { role: role as "ADMIN" | "MODERATOR" | "DEV" | "OWNER", granted },
     });
     return response.ok ? response.data : null;
   },

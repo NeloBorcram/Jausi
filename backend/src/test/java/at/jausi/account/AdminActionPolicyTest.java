@@ -56,9 +56,11 @@ class AdminActionPolicyTest {
         assertFalse(
                 AdminActionPolicy.permitted(1, SUPPORT, 1, MEMBER, true, GRANT_ROLE, MODERATOR, 1));
         assertFalse(
-                AdminActionPolicy.permitted(1, SUPPORT, 2, MEMBER, false, GRANT_ROLE, MODERATOR, 1));
+                AdminActionPolicy.permitted(
+                        1, SUPPORT, 2, MEMBER, false, GRANT_ROLE, MODERATOR, 1));
         assertFalse(
-                AdminActionPolicy.permitted(1, moderator, 2, MEMBER, true, GRANT_ROLE, MODERATOR, 1));
+                AdminActionPolicy.permitted(
+                        1, moderator, 2, MEMBER, true, GRANT_ROLE, MODERATOR, 1));
     }
 
     @Test
