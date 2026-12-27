@@ -12,7 +12,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,12 +20,15 @@ import org.springframework.transaction.annotation.Transactional;
 class ShoppingHistory {
     private static final int LIMIT = 12;
     private static final int MAX_HISTORY = 1000;
-    private final JdbcTemplate jdbc;
+    private final ShoppingHistoryRepository history;
     private final IngredientCatalog catalog;
     private final AccountWriteLock accountLock;
 
-    ShoppingHistory(JdbcTemplate jdbc, IngredientCatalog catalog, AccountWriteLock accountLock) {
-        this.jdbc = jdbc;
+    ShoppingHistory(
+            ShoppingHistoryRepository history,
+            IngredientCatalog catalog,
+            AccountWriteLock accountLock) {
+        this.history = history;
         this.catalog = catalog;
         this.accountLock = accountLock;
     }
@@ -37,41 +39,24 @@ class ShoppingHistory {
                 ingredientId == null
                         ? "custom:" + name.toLowerCase(Locale.ROOT)
                         : "ingredient:" + ingredientId;
-        jdbc.update(
-                """
-                insert into shopping_history
-                    (account_id, identity_key, ingredient_id, custom_name, category, uses)
-                values (?, ?, ?, ?, ?, 1)
-                on conflict (account_id, identity_key) do update set
-                    custom_name = excluded.custom_name, category = excluded.category,
-                    uses = case when shopping_history.uses < 2147483647
-                        then shopping_history.uses + 1 else shopping_history.uses end,
-                    last_used = now()
-                """,
-                actor,
-                key,
-                ingredientId,
-                name,
-                category.name());
+        ShoppingHistoryRow row =
+                history.findByAccountIdAndIdentityKey(actor, key)
+                        .orElseGet(() -> new ShoppingHistoryRow(actor, key, ingredientId));
+        row.record(name, category);
+        history.save(row);
     }
 
     void trim(long actor) {
-        jdbc.update(
-                """
-                delete from shopping_history where account_id = ? and identity_key in (
-                    select identity_key from shopping_history where account_id = ?
-                    order by last_used desc, uses desc, identity_key offset ?
-                )
-                """,
-                actor,
-                actor,
-                MAX_HISTORY);
+        if (history.countByAccountId(actor) <= MAX_HISTORY) return;
+        List<ShoppingHistoryRow> rows =
+                history.findByAccountIdOrderByLastUsedDescUsesDescIdAsc(actor);
+        history.deleteAllInBatch(rows.subList(MAX_HISTORY, rows.size()));
     }
 
     @Transactional
     void clear(long actor) {
         if (!accountLock.acquire(actor)) throw ApiException.notFound("Shopping history not found.");
-        jdbc.update("delete from shopping_history where account_id = ?", actor);
+        history.deleteByAccountId(actor);
     }
 
     @Transactional(readOnly = true)
@@ -80,23 +65,11 @@ class ShoppingHistory {
         if (term.isEmpty() || term.length() > 100 || Input.hasControlOrLineBreak(term)) {
             throw ApiException.validation("search", "INVALID");
         }
-        var rows =
-                jdbc.query(
-                        """
-                        select ingredient_id, custom_name, category, uses from shopping_history
-                        where account_id = ?
-                        order by uses desc, last_used desc, identity_key
-                        """,
-                        (rs, ignored) ->
-                                new HistoryItem(
-                                        rs.getObject("ingredient_id", Long.class),
-                                        rs.getString("custom_name"),
-                                        ShoppingCategory.valueOf(rs.getString("category")),
-                                        rs.getInt("uses")),
-                        actor);
+        List<ShoppingHistoryRow> rows =
+                history.findByAccountIdOrderByUsesDescLastUsedDescIdAsc(actor);
         List<Long> ids =
                 rows.stream()
-                        .map(HistoryItem::ingredientId)
+                        .map(ShoppingHistoryRow::ingredientId)
                         .filter(Objects::nonNull)
                         .distinct()
                         .toList();
@@ -108,13 +81,13 @@ class ShoppingHistory {
         Language language = Language.current();
         return rows.stream()
                 .map(row ->
-                        row.ingredientId() == null
-                                ? row
-                                : new HistoryItem(
-                                        row.ingredientId(),
-                                        ingredients.get(row.ingredientId()).getName(language),
-                                        row.category(),
-                                        row.uses()))
+                        new HistoryItem(
+                                row.ingredientId(),
+                                row.ingredientId() == null
+                                        ? row.customName()
+                                        : ingredients.get(row.ingredientId()).getName(language),
+                                row.category(),
+                                row.uses()))
                 .filter(row -> row.name().toLowerCase(Locale.ROOT).contains(term))
                 .sorted(
                         Comparator.comparing(
