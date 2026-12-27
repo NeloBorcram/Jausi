@@ -32,6 +32,8 @@ Empfehlung: persistente Listen im Monolithen, zunächst als abschaltbare, privat
 
 Bedarf gleicher Zutat und kompatibler Einheit summieren, bekannten Vorrat nur einmal abziehen, Packungen erst danach aufrunden. Unbekannte Mengen nicht raten. Abhaken bedeutet gekauft; erst bestätigter Erhalt darf später Vorrat ändern.
 
+Private Einkaufsfavoriten erweitern dieselbe Beta: je Konto maximal 100 wiederverwendbare Artikelvorlagen (Katalog-ID bzw. normalisierter Freitext und Kategorie). Menge und Packungsgröße bleiben erhalten; ein früherer Vorrat und Abhakstatus werden nicht gespeichert. Kein Zugriff für andere Konten.
+
 ## Folgen
 
 - Weitere Iteration: Mitgliedschaft mit expliziter Einladung; getrennte Haushalts- und App-Rollen.

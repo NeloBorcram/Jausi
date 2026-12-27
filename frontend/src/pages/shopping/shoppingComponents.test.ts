@@ -147,7 +147,12 @@ const flour: ShoppingItem = {
   packages: 1,
   checked: false,
 };
-type RowProps = { item: ShoppingItem; disabled: boolean };
+type RowProps = {
+  item: ShoppingItem;
+  disabled: boolean;
+  favorite?: boolean;
+  favoritesReady?: boolean;
+};
 type RowBindings = {
   editing: Ref<boolean>;
   removing: Ref<boolean>;
@@ -166,6 +171,24 @@ type RowBindings = {
   save: () => void;
 };
 describe("shopping item row", () => {
+  it("offers a labelled star only after favorites are loaded, with an explicit pressed state", () => {
+    const row = mountModel<RowProps, RowBindings>(ShoppingRow, {
+      item: flour,
+      disabled: false,
+      favoritesReady: false,
+      favorite: false,
+    });
+    expect(row.html()).not.toContain("Save Flour as a favorite");
+    row.props.favoritesReady = true;
+    expect(row.html()).toContain("Save Flour as a favorite");
+    expect(row.html()).toContain('aria-pressed="false"');
+    row.props.favorite = true;
+    expect(row.html()).toContain("Remove Flour from favorites");
+    expect(row.html()).toContain('aria-pressed="true"');
+    row.props.disabled = true;
+    expect(row.html()).toMatch(/shopping-star[^>]*disabled/);
+  });
+
   it("shows packs and stock, validates the edit, and emits canonical numeric values", () => {
     const row = mountModel<RowProps, RowBindings>(ShoppingRow, {
       item: flour,

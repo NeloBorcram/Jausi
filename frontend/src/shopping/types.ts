@@ -3,6 +3,7 @@ import type { components } from "../api/schema";
 export type ShoppingListSummary = components["schemas"]["ShoppingListSummary"];
 export type ShoppingList = components["schemas"]["ShoppingList"];
 export type ShoppingItem = components["schemas"]["ShoppingItem"];
+export type ShoppingFavorite = components["schemas"]["ShoppingFavorite"];
 export type ShoppingItemInput = components["schemas"]["ShoppingItemInput"];
 export type ShoppingItemEdit = components["schemas"]["ShoppingItemEdit"];
 export type ShoppingCategory = components["schemas"]["ShoppingCategory"];

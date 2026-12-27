@@ -2242,6 +2242,139 @@ export interface paths {
     };
     trace?: never;
   };
+  "/shopping-favorites": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Read the current account's reusable shopping favorites
+     * @description Requires enabled shopping-list audience. Up to 100 favorites, newest first. No stock or checked state is stored.
+     */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The account's shopping favorites. */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["ShoppingFavorite"][];
+          };
+        };
+        401: components["responses"]["Unauthenticated"];
+        404: components["responses"]["NotFound"];
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/shopping-lists/{listId}/items/{itemId}/favorite": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        listId: components["parameters"]["ShoppingListId"];
+        itemId: components["parameters"]["ShoppingItemId"];
+      };
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Star an item from the current account's shopping list
+     * @description Idempotent. Save a reusable template identified by catalog ID or case-insensitive custom name and category, including quantity and pack size, but never stock or checked state. An existing template is kept unchanged; unstar and star again to replace it. The source list and item must belong to this account. No list or pantry data is changed.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          listId: components["parameters"]["ShoppingListId"];
+          itemId: components["parameters"]["ShoppingItemId"];
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The updated collection of own shopping favorites. */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["ShoppingFavorite"][];
+          };
+        };
+        401: components["responses"]["Unauthenticated"];
+        403: components["responses"]["Forbidden"];
+        404: components["responses"]["NotFound"];
+        409: components["responses"]["Conflict"];
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/shopping-favorites/{favoriteId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        favoriteId: number;
+      };
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Unstar an own shopping favorite */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          favoriteId: number;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The remaining collection of own shopping favorites. */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["ShoppingFavorite"][];
+          };
+        };
+        401: components["responses"]["Unauthenticated"];
+        403: components["responses"]["Forbidden"];
+        404: components["responses"]["NotFound"];
+      };
+    };
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/recipes": {
     parameters: {
       query?: never;
@@ -2514,6 +2647,18 @@ export interface components {
       /** @description Rounded-up missingAmount divided by packSize when both are known. */
       packages: number | null;
       checked: boolean;
+    };
+    ShoppingFavorite: {
+      id: number;
+      ingredientId: number | null;
+      name: string;
+      category: components["schemas"]["ShoppingCategory"];
+      quantityText: string | null;
+      /** @description Reusable requested quantity; never net of previous stock. */
+      amount: number | null;
+      /** @enum {string|null} */
+      unit: "G" | "ML" | "COUNT" | null;
+      packSize: number | null;
     };
     ExperienceFlag: {
       /** @enum {string} */
