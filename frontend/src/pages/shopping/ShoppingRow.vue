@@ -117,11 +117,14 @@ const primary = computed(() => {
   const row = props.item;
   if (row.missingAmount === 0) return t("shopping.covered");
   if (row.packages !== null && row.packSize !== null) {
-    return t("shopping.packages", {
-      count: fmt(row.packages),
-      size: measure(row.packSize, row.unit),
-      number: row.packages,
-    });
+    return t(
+      "shopping.packages",
+      {
+        count: fmt(row.packages),
+        size: measure(row.packSize, row.unit),
+      },
+      row.packages,
+    );
   }
   return row.missingAmount !== null
     ? measure(row.missingAmount, row.unit)

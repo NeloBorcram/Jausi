@@ -742,7 +742,7 @@
     "stockAmount": "Already at home",
     "packSize": "Pack size",
     "invalidNumber": "Enter a valid quantity with up to three decimal places.",
-    "packages": "{count} × {size} pack",
+    "packages": "{count} × {size} pack | {count} × {size} packs",
     "demandSummary": "Needed: {demand} · At home: {stock}",
     "unknownStock": "not specified",
     "plan": "Plan shopping",

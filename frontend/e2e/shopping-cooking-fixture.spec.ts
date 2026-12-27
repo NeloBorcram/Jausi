@@ -1,5 +1,9 @@
 import { expect, test } from "@playwright/test";
-import type { ShoppingItem, ShoppingList } from "../src/shopping/types";
+import type {
+  ShoppingFavorite,
+  ShoppingItem,
+  ShoppingList,
+} from "../src/shopping/types";
 
 // Synthetic private account and contract-shaped server data. No hosted account is used.
 test.use({ serviceWorkers: "block" });
@@ -33,6 +37,17 @@ test("phone-sized shopping and cooking: package display, manual non-food item, c
       },
     ],
   };
+  let favorites: ShoppingFavorite[] = [];
+  const flourFavorite: ShoppingFavorite = {
+    id: 21,
+    ingredientId: 119,
+    name: "Mehl",
+    category: "PANTRY",
+    quantityText: null,
+    amount: 750,
+    unit: "G",
+    packSize: 1000,
+  };
   await page.route(
     (url) => url.pathname.startsWith("/api/"),
     async (route) => {
@@ -58,6 +73,8 @@ test("phone-sized shopping and cooking: package display, manual non-food item, c
           case "/api/ingredients":
           case "/api/pantry":
             return route.fulfill({ json: [] });
+          case "/api/shopping-favorites":
+            return route.fulfill({ json: favorites });
           case "/api/shopping-lists":
             return route.fulfill({
               json: [
@@ -74,8 +91,41 @@ test("phone-sized shopping and cooking: package display, manual non-food item, c
             return route.fulfill({ json: list });
         }
       }
+      if (
+        method === "POST" &&
+        path === "/api/shopping-lists/8/items/1/favorite"
+      ) {
+        favorites = [flourFavorite];
+        return route.fulfill({ json: favorites });
+      }
+      if (method === "DELETE" && path === "/api/shopping-favorites/21") {
+        favorites = [];
+        return route.fulfill({ json: favorites });
+      }
       if (method === "POST" && path === "/api/shopping-lists/8/items") {
-        expect(route.request().postDataJSON()).toEqual({
+        const body = route.request().postDataJSON();
+        if (body.items[0].ingredientId === 119) {
+          expect(body).toEqual({
+            items: [
+              {
+                ingredientId: 119,
+                name: null,
+                category: "PANTRY",
+                quantityText: null,
+                amount: 750,
+                unit: "G",
+                packSize: 1000,
+              },
+            ],
+          });
+          Object.assign(list.items[0]!, {
+            amount: 1500,
+            missingAmount: 1300,
+            packages: 2,
+          });
+          return route.fulfill({ json: list });
+        }
+        expect(body).toEqual({
           items: [
             { name: "Waschmittel", quantityText: null, category: "HOUSEHOLD" },
           ],
@@ -132,6 +182,20 @@ test("phone-sized shopping and cooking: package display, manual non-food item, c
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(360);
+  await page
+    .getByRole("button", { name: "Mehl als Favorit speichern" })
+    .click();
+  const addFavorite = page.getByRole("button", {
+    name: "Mehl zur Einkaufsliste hinzufügen",
+  });
+  await expect(addFavorite).toBeVisible();
+  await addFavorite.click();
+  await expect(page.getByText("2 × Packungen à 1 kg")).toBeVisible();
+  await page
+    .getByRole("region", { name: "Favoriten" })
+    .getByRole("button", { name: "Mehl aus Favoriten entfernen" })
+    .click();
+  await expect(addFavorite).toHaveCount(0);
   // Cooking is reachable from the bottom navigation without hunting through Recipes.
   const cook = page.getByRole("link", { name: "Kochen", exact: true });
   await expect(cook).toBeVisible();

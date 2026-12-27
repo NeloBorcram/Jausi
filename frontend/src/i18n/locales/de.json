@@ -742,7 +742,7 @@
     "stockAmount": "Bereits zu Hause",
     "packSize": "Packungsgröße",
     "invalidNumber": "Gib eine gültige Menge mit bis zu drei Nachkommastellen ein.",
-    "packages": "{count} × Packung à {size}",
+    "packages": "{count} × Packung à {size} | {count} × Packungen à {size}",
     "demandSummary": "Benötigt: {demand} · Zu Hause: {stock}",
     "unknownStock": "nicht angegeben",
     "plan": "Einkauf planen",
