@@ -16,7 +16,7 @@ import org.springframework.security.web.util.matcher.OrRequestMatcher;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * An explicit capability header, not a cookie: exactly these two routes never use a browser
+ * An explicit capability header, not a cookie: only these capability routes never use a browser
  * session.
  */
 @Configuration
@@ -29,6 +29,7 @@ class ShoppingGuestSecurityConfiguration {
         return http.securityMatcher(
                         new OrRequestMatcher(
                                 paths.matcher(HttpMethod.GET, "/api/shared-shopping"),
+                                paths.matcher(HttpMethod.GET, "/api/shopping-invitations/preview"),
                                 paths.matcher(
                                         HttpMethod.PATCH, "/api/shared-shopping/items/{itemId}")))
                 .authorizeHttpRequests(authorize -> authorize.anyRequest().permitAll())

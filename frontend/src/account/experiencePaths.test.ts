@@ -70,6 +70,18 @@ describe("non-sensitive optional experience path hints", () => {
     expect(f.hints.visible("shopping-list")).toBe(false);
     f.scope.stop();
   });
+  it("keeps household invitations off until verified for the current identity", async () => {
+    const f = fixture();
+    expect(f.hints.visible("household")).toBe(false);
+    f.load.mockResolvedValue(
+      envelope({ "shopping-list": true, household: true }),
+    );
+    await f.hints.refresh();
+    expect(f.hints.visible("household")).toBe(true);
+    f.accountId.value = "99";
+    expect(f.hints.visible("household")).toBe(false);
+    f.scope.stop();
+  });
   it("applies explicit false for each independent path only after verifying current identity", async () => {
     const f = fixture();
     f.load.mockResolvedValue(

@@ -541,7 +541,8 @@ export interface paths {
             | "starter-pantry-matching"
             | "pantry-quick-start"
             | "shopping-list"
-            | "shopping-guest";
+            | "shopping-guest"
+            | "household";
         };
         cookie?: never;
       };
@@ -961,6 +962,8 @@ export interface paths {
                 "shopping-list"?: boolean;
                 /** @description Separate sharing beta; missing means false. */
                 "shopping-guest"?: boolean;
+                /** @description Enhanced household invitation links; missing means false. */
+                household?: boolean;
               };
             };
           };
@@ -2628,7 +2631,7 @@ export interface paths {
     put?: never;
     /**
      * Issue or replace a single-use shopping list invitation
-     * @description Owner only. One invitation per list, expires after 24 hours. Return the secret once; store only its hash. The recipient must sign in and explicitly accept.
+     * @description Owner only. One invitation per list, expires after 24 hours. Return the secret once; store only its hash. The recipient must sign in and explicitly accept. An optional sender display name is supplied deliberately, not derived from account email.
      */
     post: {
       parameters: {
@@ -2639,7 +2642,13 @@ export interface paths {
         };
         cookie?: never;
       };
-      requestBody?: never;
+      requestBody?: {
+        content: {
+          "application/json": {
+            inviterName?: string;
+          };
+        };
+      };
       responses: {
         /** @description The newly issued invitation. */
         200: {
@@ -2764,6 +2773,51 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/shopping-invitations/preview": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Preview one unexpired household invitation without an account
+     * @description Read-only, no-store preview of a single unconsumed invitation. The secret is supplied in a header, never a URL parameter. No items, identifiers or account email are returned. The household feature must be available to the inviting owner.
+     */
+    get: {
+      parameters: {
+        query?: never;
+        header: {
+          "X-Jausi-Invitation-Code": string;
+        };
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The named invitation only. */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              listName: string;
+              inviterName: string | null;
+            };
+          };
+        };
+        404: components["responses"]["NotFound"];
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/shopping-invitations/accept": {
     parameters: {
       query?: never;
@@ -2788,6 +2842,11 @@ export interface paths {
         content: {
           "application/json": {
             code: string;
+            /**
+             * @description Require enhanced household access for both accounts.
+             * @default false
+             */
+            viaLink?: boolean;
           };
         };
       };
@@ -3566,6 +3625,8 @@ export interface components {
       name: string;
       /** @description Completed list, excluded from active shopping. */
       archived?: boolean;
+      /** @description At least one authenticated editor belongs to the list. */
+      shared?: boolean;
       itemCount: number;
       checkedCount: number;
       access?: components["schemas"]["ShoppingListAccess"];
@@ -3575,6 +3636,8 @@ export interface components {
       name: string;
       /** @description Completed list, excluded from active shopping. */
       archived?: boolean;
+      /** @description At least one authenticated editor belongs to the list. */
+      shared?: boolean;
       access?: components["schemas"]["ShoppingListAccess"];
       items: components["schemas"]["ShoppingItem"][];
     };
@@ -3660,7 +3723,8 @@ export interface components {
         | "starter-pantry-matching"
         | "pantry-quick-start"
         | "shopping-list"
-        | "shopping-guest";
+        | "shopping-guest"
+        | "household";
       /** @enum {string} */
       audience: "NONE" | "NEW" | "ALL" | "BETA" | "SELECTED";
       revision: number;

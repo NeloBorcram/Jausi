@@ -99,14 +99,16 @@ class ShoppingController {
             long itemCount,
             long checkedCount,
             ShoppingListAuthority.Role access,
-            boolean archived) {}
+            boolean archived,
+            boolean shared) {}
 
     record ListDetail(
             long id,
             String name,
             List<ItemDetail> items,
             ShoppingListAuthority.Role access,
-            boolean archived) {}
+            boolean archived,
+            boolean shared) {}
 
     record BatchInput(List<ItemInput> items) {}
 

@@ -15,6 +15,7 @@
     "admin-account-experience.spec.ts",
     "preference-wizard.spec.ts",
     "catalogue-contract-smoke.spec.ts",
-    "shopping-cooking-fixture.spec.ts"
+    "shopping-cooking-fixture.spec.ts",
+    "household-invitation-fixture.spec.ts"
   ]
 }

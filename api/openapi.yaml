@@ -316,7 +316,7 @@ paths:
         - name: key
           in: path
           required: true
-          schema: { type: string, enum: [preference-wizard, starter-catalog, starter-variants, starter-pantry-matching, pantry-quick-start, shopping-list, shopping-guest] }
+          schema: { type: string, enum: [preference-wizard, starter-catalog, starter-variants, starter-pantry-matching, pantry-quick-start, shopping-list, shopping-guest, household] }
       requestBody:
         required: true
         content:
@@ -588,6 +588,7 @@ paths:
                       pantry-quick-start: { type: boolean }
                       shopping-list: { type: boolean, description: Optional shopping beta; missing means false. }
                       shopping-guest: { type: boolean, description: Separate sharing beta; missing means false. }
+                      household: { type: boolean, description: Enhanced household invitation links; missing means false. }
         '401': { $ref: '#/components/responses/Unauthenticated' }
   /auth/backchannel-logout:
     post:
@@ -1489,6 +1490,16 @@ paths:
       description: >-
         Owner only. One invitation per list, expires after 24 hours. Return the secret
         once; store only its hash. The recipient must sign in and explicitly accept.
+        An optional sender display name is supplied deliberately, not derived from account email.
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                inviterName: { type: string, minLength: 1, maxLength: 80 }
       responses:
         '200':
           description: The newly issued invitation.
@@ -1542,6 +1553,34 @@ paths:
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
+  /shopping-invitations/preview:
+    get:
+      tags: [Shopping]
+      summary: Preview one unexpired household invitation without an account
+      description: >-
+        Read-only, no-store preview of a single unconsumed invitation. The secret is
+        supplied in a header, never a URL parameter. No items, identifiers or account email
+        are returned. The household feature must be available to the inviting owner.
+      security: []
+      parameters:
+        - name: X-Jausi-Invitation-Code
+          in: header
+          required: true
+          schema: { type: string, pattern: '^[A-Za-z0-9_-]{43}$' }
+      responses:
+        '200':
+          description: The named invitation only.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [listName, inviterName]
+                properties:
+                  listName: { type: string }
+                  inviterName: { type: [string, 'null'] }
+        '404': { $ref: '#/components/responses/NotFound' }
+
   /shopping-invitations/accept:
     post:
       tags: [Shopping]
@@ -1560,6 +1599,7 @@ paths:
               required: [code]
               properties:
                 code: { type: string, pattern: '^[A-Za-z0-9_-]{43}$' }
+                viaLink: { type: boolean, default: false, description: Require enhanced household access for both accounts. }
       responses:
         '200':
           description: The accepted list ID.
@@ -2059,6 +2099,7 @@ components:
         id: { type: integer, minimum: 1 }
         name: { type: string }
         archived: { type: boolean, description: 'Completed list, excluded from active shopping.' }
+        shared: { type: boolean, description: At least one authenticated editor belongs to the list. }
         itemCount: { type: integer, minimum: 0 }
         checkedCount: { type: integer, minimum: 0 }
         access: { $ref: '#/components/schemas/ShoppingListAccess' }
@@ -2070,6 +2111,7 @@ components:
         id: { type: integer, minimum: 1 }
         name: { type: string }
         archived: { type: boolean, description: 'Completed list, excluded from active shopping.' }
+        shared: { type: boolean, description: At least one authenticated editor belongs to the list. }
         access: { $ref: '#/components/schemas/ShoppingListAccess' }
         items:
           type: array
@@ -2156,7 +2198,7 @@ components:
       additionalProperties: false
       required: [key, audience, revision, enabledAt]
       properties:
-        key: { type: string, enum: [preference-wizard, starter-catalog, starter-variants, starter-pantry-matching, pantry-quick-start, shopping-list, shopping-guest] }
+        key: { type: string, enum: [preference-wizard, starter-catalog, starter-variants, starter-pantry-matching, pantry-quick-start, shopping-list, shopping-guest, household] }
         audience: { type: string, enum: [NONE, NEW, ALL, BETA, SELECTED] }
         revision: { type: integer, minimum: 0, maximum: 9007199254740991 }
         enabledAt: { type: [string, 'null'], format: date-time }

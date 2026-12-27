@@ -37,11 +37,13 @@ class ShoppingMembershipStore {
                 .invitation(listId)
                 .map(row ->
                         new Invitation(
-                                row.getHash(), Instant.ofEpochSecond(row.getExpirySecond())));
+                                row.getHash(),
+                                Instant.ofEpochSecond(row.getExpirySecond()),
+                                row.getInviterName()));
     }
 
-    void saveInvite(long listId, String hash, Instant expiresAt) {
-        repository.saveInvite(listId, hash, expiresAt.getEpochSecond());
+    void saveInvite(long listId, String hash, Instant expiresAt, String inviterName) {
+        repository.saveInvite(listId, hash, expiresAt.getEpochSecond(), inviterName);
     }
 
     void revokeInvite(long listId) {
@@ -60,5 +62,5 @@ class ShoppingMembershipStore {
         return repository.leave(listId, accountId) == 1;
     }
 
-    record Invitation(String hash, Instant expiresAt) {}
+    record Invitation(String hash, Instant expiresAt, String inviterName) {}
 }

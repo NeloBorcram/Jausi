@@ -10,6 +10,7 @@ export const experienceFlagKeys = [
   "pantry-quick-start",
   "shopping-list",
   "shopping-guest",
+  "household",
 ] as const;
 export type ExperienceFlagKey = (typeof experienceFlagKeys)[number];
 export type ExperienceFlag = components["schemas"]["ExperienceFlag"];
