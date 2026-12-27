@@ -6,6 +6,7 @@ import { defineComponent, h } from "vue";
 export type IconName =
   | "basket"
   | "shopping-cart"
+  | "share"
   | "book"
   | "user"
   | "smile"
@@ -31,6 +32,7 @@ const ICONS: Record<IconName, string[]> = {
     "M11 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2",
     "M18 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2",
   ],
+  share: ["M12 15V3m-5 5 5-5 5 5M5 12v8h14v-8"],
   basket: ["M3 9h18l-2 11H5z", "M8 9l3-5", "M16 9l-3-5"],
   book: [
     "M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z",

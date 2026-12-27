@@ -511,6 +511,8 @@
     },
     "illustration": "Serviervorschlag; maßgeblich ist die Zutatenliste.",
     "meal": {
+      "editCopy": "Kopie bearbeiten",
+      "editFullRecipe": "Ganzes Rezept bearbeiten",
       "plan": "Für diese Mahlzeit planen",
       "servings": "Portionen für diese Mahlzeit",
       "resetServings": "Zurücksetzen",
@@ -808,7 +810,8 @@
       "replace": "Link ersetzen (alter wird ungültig)",
       "revoke": "Link widerrufen",
       "ownerError": "Änderung nicht bestätigt. Aktualisiere zuerst den Linkstatus.",
-      "disabled": "Die Gastfreigabe ist derzeit ausgeschaltet. Du kannst den Link weiterhin widerrufen."
+      "disabled": "Die Gastfreigabe ist derzeit ausgeschaltet. Du kannst den Link weiterhin widerrufen.",
+      "nativeShare": "Link teilen"
     },
     "nav": "Einkauf",
     "intro": "Plane den Einkauf aus Rezepten oder füge beliebige Dinge hinzu.",
@@ -830,7 +833,7 @@
     "confirmDeleteList": "Die gesamte Liste „{name}“ und ihre Einträge löschen?",
     "cancel": "Abbrechen",
     "save": "Speichern",
-    "addItem": "Etwas hinzufügen",
+    "addItem": "Etwas hinzufügen · Lebensmittel oder anderes",
     "itemPlaceholder": "z. B. Milch, Waschmittel",
     "add": "Hinzufügen",
     "optionalDetails": "Menge und Kategorie (optional)",
@@ -845,7 +848,7 @@
     "coveredGroup": "Durch Vorrat abgedeckt ({count})",
     "coveredHint": "Die Mengen bleiben erhalten, damit derselbe Vorrat bei weiteren Rezepten nicht doppelt angerechnet wird.",
     "bought": "Gekauft",
-    "boughtHint": "Abgehakte Einträge bleiben hier. Dein Vorrat wird dadurch nicht verändert.",
+    "boughtHint": "Abhaken ändert den Vorrat erst beim Einkaufsabschluss.",
     "check": "{name} als gekauft markieren",
     "uncheck": "Kaufmarkierung für {name} entfernen",
     "editFor": "{name} bearbeiten",
@@ -860,8 +863,8 @@
     "demandSummary": "Benötigt: {demand} · Zu Hause: {stock}",
     "unknownStock": "nicht angegeben",
     "plan": "Einkauf planen",
-    "addAll": "Alle Zutaten hinzufügen",
-    "addMissing": "Fehlende Zutaten hinzufügen",
+    "addAll": "Alle Zutaten zur Einkaufsliste",
+    "addMissing": "Fehlende Zutaten zur Einkaufsliste",
     "mode": "Einkaufsmodus",
     "checkStock": "Wovon hast du schon genug?",
     "stockUnknown": "Vorratsabgleich nicht verfügbar. Bestätige, wovon du genug hast. Unsichere Zutaten bleiben auf der Liste.",
@@ -900,7 +903,7 @@
     },
     "suggestions": "Einkaufsvorschläge",
     "usedBefore": "Schon verwendet",
-    "addAllShort": "Alle hinzufügen",
+    "addAllShort": "Alle zur Einkaufsliste",
     "stockStatus": {
       "enough": "Genug",
       "missing": "Fehlt",
@@ -910,6 +913,27 @@
     "clearHistory": "Einkaufsverlauf löschen",
     "clearHistoryConfirm": "Nur deine Vorschläge löschen? Listen und Favoriten bleiben erhalten.",
     "historyCleared": "Einkaufsverlauf gelöscht.",
-    "historyClearFailed": "Der Verlauf konnte nicht gelöscht werden."
+    "historyClearFailed": "Der Verlauf konnte nicht gelöscht werden.",
+    "finish": "Einkauf abschließen",
+    "finishHint": "Bestätige die gekauften Artikel. Katalogzutaten gehen in deinen Vorrat; andere Artikel bleiben nur auf der Liste.",
+    "completed": "Einkauf abgeschlossen und archiviert.",
+    "received": "Gekaufte Artikel bestätigt. Offene Artikel bleiben auf der Liste.",
+    "manageLists": "Weitere Listen und Einladungen",
+    "archive": "Einkaufsarchiv ({count})",
+    "archived": "Abgeschlossene Einkaufsliste",
+    "backToActive": "Zurück zum aktiven Einkauf",
+    "display": {
+      "title": "Listenansicht",
+      "order": "Sortieren nach",
+      "added": "Reihenfolge beim Hinzufügen",
+      "alphabetical": "Alphabetisch",
+      "category": "Kategorien",
+      "boughtPlacement": "Gekaufte Artikel",
+      "end": "Am Listenende",
+      "inCategory": "Am Kategorieende",
+      "collapsed": "Eingeklappt am Ende"
+    },
+    "liveUpdates": "Änderungen anzeigen, solange die Liste geöffnet ist",
+    "liveUpdated": "Die Einkaufsliste wurde aktualisiert."
   }
 }

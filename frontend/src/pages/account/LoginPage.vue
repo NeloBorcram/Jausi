@@ -299,7 +299,9 @@ async function submit(): Promise<void> {
   text-align: center;
 }
 .jausi-login-identity-primary {
-  display: flex;
+  display: inline-flex;
+  margin-inline: 0;
+  max-width: 100%;
   align-items: center;
   justify-content: center;
   min-height: 48px;

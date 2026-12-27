@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref, watch } from "vue";
+import AppIcon from "../../components/AppIcon.vue";
 import { useI18n } from "vue-i18n";
 import { useShoppingGuestLink } from "../../shopping/useShoppingGuestLink";
 
@@ -33,6 +34,17 @@ async function copyLink(): Promise<void> {
     input.value?.select();
   }
 }
+const canShare = typeof navigator.share === "function";
+async function shareLink(): Promise<void> {
+  const current = url.value;
+  if (!current) return;
+  try {
+    await navigator.share({ title: t("shopping.guest.title"), url: current });
+  } catch (error) {
+    if (!(error instanceof DOMException && error.name === "AbortError"))
+      await copyLink();
+  }
+}
 function date(value: string): string {
   return new Intl.DateTimeFormat(locale.value, {
     dateStyle: "medium",
@@ -54,6 +66,10 @@ function date(value: string): string {
       <input ref="input" type="text" readonly :value="url" spellcheck="false" />
     </label>
     <div class="guest-share-actions">
+      <button v-if="url && canShare" type="button" @click="shareLink">
+        <AppIcon name="share" :size="18" />
+        {{ t("shopping.guest.nativeShare") }}
+      </button>
       <button v-if="url" type="button" class="btn-secondary" @click="copyLink">
         {{ t(copied ? "shopping.guest.copied" : "shopping.guest.copy") }}
       </button>

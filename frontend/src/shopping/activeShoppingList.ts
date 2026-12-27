@@ -36,12 +36,13 @@ export function rememberShoppingList(id: number): void {
 
 /** The server must have just returned these accessible lists. */
 export function preferredShoppingList(
-  lists: readonly { id: number }[],
+  lists: readonly { id: number; archived?: boolean }[],
 ): number | undefined {
+  const active = lists.filter((entry) => !entry.archived);
   return (
-    (currentAccount() && lists.some(({ id }) => id === preferred)
+    (currentAccount() && active.some(({ id }) => id === preferred)
       ? preferred
-      : undefined) ?? lists[0]?.id
+      : undefined) ?? active[0]?.id
   );
 }
 

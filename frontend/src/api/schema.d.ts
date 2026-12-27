@@ -2038,7 +2038,7 @@ export interface paths {
       };
       requestBody?: never;
       responses: {
-        /** @description The account's own and accepted shared lists and counts, up to 40. */
+        /** @description The account's own and accepted shared lists and counts, up to 120 (20 active own lists; 100 total own lists). */
         200: {
           headers: {
             [name: string]: unknown;
@@ -2178,6 +2178,53 @@ export interface paths {
         404: components["responses"]["NotFound"];
       };
     };
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/shopping-lists/{listId}/finish": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        listId: components["parameters"]["ShoppingListId"];
+      };
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Confirm received checked items (owner only)
+     * @description Restore only checked catalogue ingredients with outstanding demand to the owner's presence-only pantry. Free-text items are never pantry entries. Previously received items are not booked again. Archive the list and revoke its guest link when no unbought demand remains. Atomic and safe to repeat.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          listId: components["parameters"]["ShoppingListId"];
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Updated list, possibly archived. */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["ShoppingList"];
+          };
+        };
+        401: components["responses"]["Unauthenticated"];
+        403: components["responses"]["Forbidden"];
+        404: components["responses"]["NotFound"];
+        409: components["responses"]["Conflict"];
+      };
+    };
+    delete?: never;
     options?: never;
     head?: never;
     patch?: never;
@@ -3206,6 +3253,8 @@ export interface components {
       missingAmount: number | null;
       packages: number | null;
       checked: boolean;
+      /** @description Confirmed by the list owner; no further item edits. */
+      received?: boolean;
     };
     /**
      * @description OWNER manages sharing and list metadata; EDITOR manages items.
@@ -3226,6 +3275,8 @@ export interface components {
     ShoppingListSummary: {
       id: number;
       name: string;
+      /** @description Completed list */
+      archived?: boolean;
       itemCount: number;
       checkedCount: number;
       access?: components["schemas"]["ShoppingListAccess"];
@@ -3233,6 +3284,8 @@ export interface components {
     ShoppingList: {
       id: number;
       name: string;
+      /** @description Completed list */
+      archived?: boolean;
       access?: components["schemas"]["ShoppingListAccess"];
       items: components["schemas"]["ShoppingItem"][];
     };
@@ -3288,6 +3341,8 @@ export interface components {
       /** @description Rounded-up missingAmount divided by packSize when both are known. */
       packages: number | null;
       checked: boolean;
+      /** @description Confirmed by the list owner; no further item edits. */
+      received?: boolean;
     };
     ShoppingHistoryItem: {
       ingredientId: number | null;

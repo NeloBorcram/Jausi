@@ -224,4 +224,8 @@ Jeder AI-Einsatz im Projekt mit Datum, Werkzeug, Aufgabe und menschlicher Entsch
 
 | 27.12.2026 | ChatGPT | Mobile UX v0.6 | AI integrierte die vier mobilen Abläufe, ortsfeste Auswahl, private Artikelhistorie, kleine Rezeptbilder und Tests in parallelen Arbeitsdurchgängen. Manuel genehmigte die Umsetzung zur Staging-Erprobung; Produktions- und Teamfreigabe bleiben getrennt. |
 
+| 27.12.2026 | ChatGPT | Rückmeldung zur mobilen Bedienung | AI zentrierte den Anmeldeknopf und bereitete eine Lese- und Planungsansicht für Beispielrezepte mit getrenntem Bearbeitungsweg vor. Manuel meldete die Alltagshürden im Staging; die Auslieferung bleibt ausstehend. |
+
+| 27.12.2026 | ChatGPT | Einkaufsablauf v0.7 | AI setzte Rezeptnavigation, Anzeigepräferenzen, native Freigabe und expliziten Einkaufsabschluss für die Staging-Erprobung um; Manuel beauftragte diese Beta, ohne Produktionsfreigabe. Geräteabnahme, Push und Mengenbuchung bleiben getrennt. |
+
 Neue Einträge: eine Zeile pro Aufgabe oder Sitzung, höchstens zwei Sätze (AI-Beitrag, menschliche Entscheidung). Nicht übernommene Vorschläge halten wir mit Begründung fest. Personenbezogene Daten und Zugangsdaten gehören nicht in AI-Eingaben.

@@ -201,3 +201,24 @@ test("only a server-confirmed linked identity displays the connected-account ind
   ).toHaveCount(0);
   expect(mock.migrations()).toBe(0);
 });
+
+test("central sign-in button stays centered at phone and desktop widths", async ({
+  page,
+}) => {
+  await mockIdentity(page, { signedIn: false, linked: false });
+  await page.goto("/login?expired=1");
+  const card = page.locator(".jausi-login-identity-card");
+  const button = card.getByRole("button");
+  await expect(button).toBeVisible();
+  for (const width of [320, 360, 768, 1280]) {
+    await page.setViewportSize({ width, height: 740 });
+    const cardBox = (await card.boundingBox())!;
+    const buttonBox = (await button.boundingBox())!;
+    expect(
+      Math.abs(
+        cardBox.x + cardBox.width / 2 - buttonBox.x - buttonBox.width / 2,
+      ),
+      `center difference at ${width}px`,
+    ).toBeLessThanOrEqual(1);
+  }
+});

@@ -22,6 +22,8 @@ interface ShoppingListRepository extends JpaRepository<ShoppingListRow, Long> {
 
     long countByAccountId(long accountId);
 
+    long countByAccountIdAndArchivedFalse(long accountId);
+
     interface Summary {
         long getId();
 
@@ -32,12 +34,14 @@ interface ShoppingListRepository extends JpaRepository<ShoppingListRow, Long> {
         long getCheckedCount();
 
         String getAccessRole();
+
+        boolean getArchived();
     }
 
     @Query(
             value =
                     """
-                    select l.id, l.name, count(i.id) as "itemCount",
+                    select l.id, l.name, l.archived, count(i.id) as "itemCount",
                            count(i.id) filter (where i.checked) as "checkedCount",
                            case when l.account_id = :accountId then 'OWNER' else 'EDITOR' end as "accessRole"
                     from shopping_list l left join shopping_item i on i.list_id = l.id
@@ -45,7 +49,7 @@ interface ShoppingListRepository extends JpaRepository<ShoppingListRow, Long> {
                         select 1 from shopping_list_member m
                         where m.list_id = l.id and m.account_id = :accountId
                     )
-                    group by l.id, l.name, l.account_id
+                    group by l.id, l.name, l.account_id, l.archived
                     order by l.id desc
                     """,
             nativeQuery = true)

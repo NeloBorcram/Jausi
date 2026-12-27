@@ -115,6 +115,7 @@ export function useShoppingWorkspace(enabled: () => boolean) {
       name: data.name,
       itemCount: data.items.length,
       checkedCount: data.items.filter((item) => item.checked).length,
+      ...(data.archived !== undefined ? { archived: data.archived } : {}),
       ...(data.access ? { access: data.access } : {}),
     };
     lists.value = [
@@ -164,6 +165,23 @@ export function useShoppingWorkspace(enabled: () => boolean) {
     );
   }
 
+  function closeList(): void {
+    list.value = null;
+  }
+
+  function finishList(): Promise<boolean> {
+    if (!isOwner.value || !list.value || list.value.archived)
+      return Promise.resolve(false);
+    return run(
+      () =>
+        request("post", "/shopping-lists/{listId}/finish", {
+          params: { listId: list.value!.id },
+        }),
+      "write",
+      acceptList,
+    );
+  }
+
   function renameList(name: string): Promise<boolean> {
     if (!isOwner.value) return Promise.resolve(false);
     return run(
@@ -197,7 +215,10 @@ export function useShoppingWorkspace(enabled: () => boolean) {
     listId: number,
     items: ShoppingItemInput[],
   ): Promise<boolean> {
-    if (!items.length || !lists.value.some((entry) => entry.id === listId))
+    if (
+      !items.length ||
+      !lists.value.some((entry) => entry.id === listId && !entry.archived)
+    )
       return Promise.resolve(false);
     return run(
       () =>
@@ -465,6 +486,8 @@ export function useShoppingWorkspace(enabled: () => boolean) {
     loadLists,
     openList,
     createList,
+    closeList,
+    finishList,
     renameList,
     deleteList,
     addItems,

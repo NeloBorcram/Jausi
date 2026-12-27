@@ -21,17 +21,30 @@ test("starter recipes are optional, editable and copied into the current account
   await discovery.press("Enter");
   await expect(choose).toBeVisible();
   await choose.click();
+  await expect(
+    page.getByRole("heading", { name: "Apfel-Zimt-Porridge", level: 1 }),
+  ).toBeVisible();
+  await expect(page.getByLabel("Name", { exact: true })).toHaveCount(0);
+  await page.getByRole("link", { name: "Kopie bearbeiten" }).click();
   await expect(page.getByLabel("Name", { exact: true })).toHaveValue(
     "Apfel-Zimt-Porridge",
   );
   await expect(page.getByText("Haferflocken", { exact: true })).toBeVisible();
   await page.getByRole("link", { name: "Abbrechen" }).click();
-  await expect(page.getByText("Noch keine Rezepte")).toBeVisible();
-
-  await discovery.click();
-  await choose.click();
+  await expect(
+    page.getByRole("heading", { name: "Apfel-Zimt-Porridge", level: 1 }),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "Kopie bearbeiten" }).click();
   await page.getByLabel("Name", { exact: true }).fill("Mein Frühstück");
   await page.getByRole("button", { name: "Speichern" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Mein Frühstück", level: 1 }),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "Ganzes Rezept bearbeiten" }).click();
+  await expect(page.getByLabel("Name", { exact: true })).toHaveValue(
+    "Mein Frühstück",
+  );
+  await page.getByRole("link", { name: "Abbrechen" }).click();
   await expect(
     page.getByRole("heading", { name: "Mein Frühstück", level: 1 }),
   ).toBeVisible();
@@ -171,6 +184,12 @@ test("a larger catalogue reveals bounded batches and a chosen plant-based varian
   await original
     .getByRole("link", { name: "Vegan: Spinat-Tofu-Pfanne", exact: true })
     .click();
+  await expect(
+    page.getByRole("heading", { name: "Spinat-Tofu-Pfanne", level: 1 }),
+  ).toBeVisible();
+  await expect(page.getByLabel("Name", { exact: true })).toHaveCount(0);
+  expect(creates).toBe(0);
+  await page.getByRole("link", { name: "Kopie bearbeiten" }).click();
   await expect(page.getByLabel("Name", { exact: true })).toHaveValue(
     "Spinat-Tofu-Pfanne",
   );

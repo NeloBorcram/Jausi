@@ -1199,7 +1199,7 @@ paths:
       description: Requires enabled shopping-list audience and current session. Newest list first.
       responses:
         '200':
-          description: The account's own and accepted shared lists and counts, up to 40.
+          description: The account's own and accepted shared lists and counts, up to 120 (20 active own lists; 100 total own lists).
           content:
             application/json:
               schema:
@@ -1267,6 +1267,27 @@ paths:
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
+  /shopping-lists/{listId}/finish:
+    parameters:
+      - $ref: '#/components/parameters/ShoppingListId'
+    post:
+      tags: [Shopping]
+      summary: Confirm received checked items (owner only)
+      description: >-
+        Restore only checked catalogue ingredients with outstanding demand to the owner's
+        presence-only pantry. Free-text items are never pantry entries. Previously received
+        items are not booked again. Archive the list and revoke its guest link when no
+        unbought demand remains. Atomic and safe to repeat.
+      responses:
+        '200':
+          description: Updated list, possibly archived.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ShoppingList' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
   /shopping-lists/{listId}/items:
     parameters:
       - $ref: '#/components/parameters/ShoppingListId'
@@ -1844,6 +1865,7 @@ components:
         missingAmount: { type: [number, 'null'] }
         packages: { type: [integer, 'null'] }
         checked: { type: boolean }
+        received: { type: boolean, description: Confirmed by the list owner; no further item edits. }
     ShoppingListAccess:
       type: string
       enum: [OWNER, EDITOR]
@@ -1878,6 +1900,7 @@ components:
       properties:
         id: { type: integer, minimum: 1 }
         name: { type: string }
+        archived: { type: boolean, description: Completed list, excluded from active shopping. }
         itemCount: { type: integer, minimum: 0 }
         checkedCount: { type: integer, minimum: 0 }
         access: { $ref: '#/components/schemas/ShoppingListAccess' }
@@ -1888,6 +1911,7 @@ components:
       properties:
         id: { type: integer, minimum: 1 }
         name: { type: string }
+        archived: { type: boolean, description: Completed list, excluded from active shopping. }
         access: { $ref: '#/components/schemas/ShoppingListAccess' }
         items:
           type: array
@@ -1943,6 +1967,7 @@ components:
         missingAmount: { type: [number, 'null'], description: Total demand less known stock (zero minimum); unknown stock receives no credit. }
         packages: { type: [integer, 'null'], description: Rounded-up missingAmount divided by packSize when both are known. }
         checked: { type: boolean }
+        received: { type: boolean, description: Confirmed by the list owner; no further item edits. }
 
     ShoppingHistoryItem:
       type: object

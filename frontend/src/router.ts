@@ -81,6 +81,12 @@ export const routes: RouteRecordRaw[] = [
     meta: { titleKey: "pages.archive.title" },
   },
   {
+    path: "/recipes/starter/:id",
+    name: "starter-recipe",
+    component: () => import("./pages/recipes/StarterRecipePage.vue"),
+    meta: { titleKey: "pages.recipe.title" },
+  },
+  {
     path: "/recipes/new",
     name: "recipe-create",
     component: () => import("./pages/recipes/RecipeCreatePage.vue"),
