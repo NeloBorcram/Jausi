@@ -234,4 +234,6 @@ Jeder AI-Einsatz im Projekt mit Datum, Werkzeug, Aufgabe und menschlicher Entsch
 
 | 27.12.2026 | ChatGPT | Rezeptübernahme, Zeitbereich und Designstandard | AI erarbeitete die drei getrennten UX-Arbeitsbereiche mit Akzeptanzkriterien und unabhängigen Prüfungen. Manuel beauftragte die Implementierung und Auslieferung im Staging; die Produktion bleibt separat. |
 
+| 28.12.2026 | ChatGPT | Geteilte Einkaufslisten und Einladungserlebnis | AI ergänzte getrennte Listenbereiche, sichere Einladungslinks und eine Staging-Zielgruppe mit eigenständigem Testdurchgang; der Frontend-Build und die Unit-Tests waren erfolgreich. Manuel beauftragte das verbesserte Teilen; gemeinsamer Vorrat, Live-Abnahme und Teamfreigabe bleiben getrennt. |
+
 Neue Einträge: eine Zeile pro Aufgabe oder Sitzung, höchstens zwei Sätze (AI-Beitrag, menschliche Entscheidung). Nicht übernommene Vorschläge halten wir mit Begründung fest. Personenbezogene Daten und Zugangsdaten gehören nicht in AI-Eingaben.
