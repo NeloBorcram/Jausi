@@ -220,4 +220,6 @@ Jeder AI-Einsatz im Projekt mit Datum, Werkzeug, Aufgabe und menschlicher Entsch
 
 | 27.12.2026 | ChatGPT | Mobile Verwaltung und getrennte Host-Konfiguration | AI reproduzierte in Firefox den Fokusverlust bei Kontosperren, ergänzte gezielte Regressionstests und eine optionale Firefox-Prüfung sowie einen nur konfigurierenden VPS-Aufruf mit getrennten Revisionen. Manuel beauftragte die Staging-Abnahme und den vorherigen v0.3.3-Produktionsrelease; Android-Gerät, Rollenänderung und Mailzustellung bleiben live zu prüfen. |
 
+| 27.12.2026 | ChatGPT | Einkaufs- und Koch-Beta v0.5 | AI erweiterte die Navigation, Favoriten, Listenfreigaben, E-Mail-Status und zugehörige Tests in getrennten Arbeitsdurchgängen; Manuel beauftragte die Weiterentwicklung und Staging-Erprobung ohne Zwischenabfragen. Produktionsfreigabe, vollständige Haushalte, Live-Zustellung und Geräteabnahme bleiben separat. |
+
 Neue Einträge: eine Zeile pro Aufgabe oder Sitzung, höchstens zwei Sätze (AI-Beitrag, menschliche Entscheidung). Nicht übernommene Vorschläge halten wir mit Begründung fest. Personenbezogene Daten und Zugangsdaten gehören nicht in AI-Eingaben.

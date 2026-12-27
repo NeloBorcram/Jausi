@@ -1,4 +1,4 @@
-As of: 23.12.2026
+As of: 27.12.2026
 
 **Jausi is a non-commercial student project and a demo.** Please enter test data only.
 
@@ -10,10 +10,12 @@ Manuel Grolitsch, Vienna, Austria, email: [contact@jausi.at](mailto:contact@jaus
 
 Jausi shows you which recipes you can cook with your pantry. For this, we process the following account data and content:
 
-- **Email address**, so you can sign in and your account is unique. An email address and password are required to create an account.
-- **Password**, not stored in plain text. We store only a password hash.
+- **Email address**, so you can sign in and your account is unique. For local registration, an email address and password are required. On the hosted app, the identity service Keycloak manages sign-in; if you choose Google sign-in, Google authenticates you and the identity service receives the account identifiers and email needed to link your account.
+- **Password**, not stored in plain text. Local accounts use a password hash; Jausi does not receive your Google password.
 - **Pantry and recipes**: the ingredients in your pantry, including used-up ones until you remove them, and your recipes with ingredients, quantities, preparation, servings and time.
 - **Avatar**: the figure you pick from our selection.
+- **Optional preferences**: cooking preferences and the features enabled for your account.
+- **Shopping beta**: your lists, food and other items, optional quantities, categories, checkmarks, and private item favourites. The list owner can invite another signed-in account; membership information and invitation expiry are stored.
 
 We do not ask for further details such as name, address or location. Please do not enter sensitive details in your recipes, for example about your health.
 
@@ -37,11 +39,11 @@ Jausi runs on a rented server of the German provider netcup. It is located in Nu
 
 ## Sharing
 
-Your data is stored on the server of our hosting provider netcup. We have a data processing agreement with netcup. Apart from that, we do not share it with anyone (exceptions for emails to us and the website jausi.at are described below), do not sell it and do not send it to any AI service. Other users cannot see your data.
+Your data is stored on the server of our hosting provider netcup. We have a data processing agreement with netcup. We do not sell your data or send it to any AI service. The identity, shopping-list sharing and email features described here have the indicated limited disclosures. Your private pantry, recipes and favourites are not shared by the shopping beta. If you invite another account to a list, it can read and edit that list; the owner can see the invited member’s email address and revoke access. If you create a guest link, anyone with that link can see the shopping items still needed and check or reopen them until the link expires (72 hours) or is revoked. Invitation codes and guest links are stored as hashes, not as the original secret. Do not put sensitive details in shared lists.
 
 ## How long do we store it?
 
-Until you delete your account. We then immediately delete the account, your pantry, your recipes and all sessions from the active database.
+Until you delete your account. We then immediately delete the account, your pantry, your recipes and all sessions from the active database. Lists you own, associated invitations, guest links and memberships, your personal favourites and email-attempt status are removed with your account. Items you added to a list owned by someone else are part of that shared list and can remain there.
 
 To protect against data loss, we back up the production database daily and before release changes. Backups exclude session data and remain on the same server. Older backups are routinely deleted after seven days following a successful new backup. If a backup fails, older backups may be retained longer. Deleted data may therefore remain in backups temporarily. Previously deleted accounts must be deleted again after a restore.
 
@@ -58,7 +60,7 @@ You have the right to
 
 ## Emails
 
-Jausi sends no automatic emails, not even a newsletter.
+Jausi sends no newsletter. The identity service can send account-related mail (such as verification or password reset), and an administrator may choose to send a beta welcome email through the configured mail relay (for the hosted setup, Brevo when configured). For the beta welcome email we record the attempt state and time against the account, not the message contents or SMTP credentials. Acceptance by the relay is not proof of inbox delivery.
 
 If you contact us by email, we process your address and message to handle your enquiry (legitimate interest, Art. 6(1)(f) GDPR).
 

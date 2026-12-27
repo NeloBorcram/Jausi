@@ -224,7 +224,7 @@
       "glance": {
         "title": "At a glance",
         "rows": [
-          "We only store your account, your pantry and your recipes.",
+          "We store your account data and the content you use in Jausi.",
           "No selling of your data, no tracking.",
           "You can delete your account yourself at any time."
         ]
