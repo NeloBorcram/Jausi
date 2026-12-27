@@ -232,4 +232,6 @@ Jeder AI-Einsatz im Projekt mit Datum, Werkzeug, Aufgabe und menschlicher Entsch
 
 | 27.12.2026 | ChatGPT | Keycloak-Berechtigungstest | AI bereitete den quellgebundenen FGAP-Backport, eine echte Keycloak- und PostgreSQL-Prüfung sowie einen Staging-Rückweg vor. Manuel beauftragte die Staging-Erprobung; Produktions- und Teamfreigabe bleiben getrennt. |
 
+| 27.12.2026 | ChatGPT | Rezeptübernahme, Zeitbereich und Designstandard | AI erarbeitete die drei getrennten UX-Arbeitsbereiche mit Akzeptanzkriterien und unabhängigen Prüfungen. Manuel beauftragte die Implementierung und Auslieferung im Staging; die Produktion bleibt separat. |
+
 Neue Einträge: eine Zeile pro Aufgabe oder Sitzung, höchstens zwei Sätze (AI-Beitrag, menschliche Entscheidung). Nicht übernommene Vorschläge halten wir mit Begründung fest. Personenbezogene Daten und Zugangsdaten gehören nicht in AI-Eingaben.

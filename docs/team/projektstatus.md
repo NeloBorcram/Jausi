@@ -29,6 +29,8 @@
 
 **Meilenstein v0.7.0 (27.12.2026):** main und Staging `2536a07c`, Produktion zuletzt `09b3ca5f` (v0.3.3). [PR #611](https://github.com/NeloBorcram/Jausi/pull/611), [CI](https://github.com/NeloBorcram/Jausi/actions/runs/52156805666), [Staging](https://github.com/NeloBorcram/Jausi/actions/runs/52157802667). 1704 Frontend- und 928 Backend-Tests grün. N−1 und öffentliche Staging-Abnahme grün; authentifizierte Abnahme nicht ausgeführt.
 
+**Nachtrag 27.12.:** v0.7.0 `e69a496d` wurde erfolgreich nach [Staging](https://github.com/NeloBorcram/Jausi/actions/runs/52162731300) und [Produktion](https://github.com/NeloBorcram/Jausi/actions/runs/52174414592) ausgeliefert. Die [echte Keycloak-Prüfung](https://github.com/NeloBorcram/Jausi/actions/runs/52179592849) bestätigte den Backport inklusive Rückweg; [#615](https://github.com/NeloBorcram/Jausi/pull/615) ist zusammengeführt. Rollen und Beta-Mail benötigen weiterhin eine geschützte Live-Abnahme. v0.8.0 ist der nächste Staging-Kandidat.
+
 | Teil | Punkte | Nachweis / nächste Abnahme |
 | --- | ---: | --- |
 | Konto und Anmeldung | 4 | Live-Rollen, Geräte- und SMTP-Nachweis offen |

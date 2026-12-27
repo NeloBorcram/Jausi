@@ -351,6 +351,117 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/theme-policy": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Read the instance-wide appearance policy
+     * @description Public, no-store response containing no account information.
+     */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The current public policy */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["ThemePolicy"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/theme-policy": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Read appearance policy and recent changes
+     * @description Requires enabled administration and verified OWNER or ADMIN.
+     */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description No-store policy and bounded administrative audit */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["ThemePolicyAdminView"];
+          };
+        };
+        401: components["responses"]["Unauthenticated"];
+        403: components["responses"]["Forbidden"];
+      };
+    };
+    /**
+     * Set the instance-wide appearance policy
+     * @description Requires verified OWNER or ADMIN. The expected revision prevents overwriting a concurrent change. The server audits successful changes without changing personal preferences.
+     */
+    put: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["ThemePolicy"];
+        };
+      };
+      responses: {
+        /** @description Updated policy and recent changes */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["ThemePolicyAdminView"];
+          };
+        };
+        400: components["responses"]["Validation"];
+        401: components["responses"]["Unauthenticated"];
+        403: components["responses"]["Forbidden"];
+        409: components["responses"]["Conflict"];
+      };
+    };
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/admin/experience-flags": {
     parameters: {
       query?: never;
@@ -1401,6 +1512,75 @@ export interface paths {
         400: components["responses"]["Validation"];
         401: components["responses"]["Unauthenticated"];
         403: components["responses"]["Forbidden"];
+        413: components["responses"]["PayloadTooLarge"];
+      };
+    };
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/account/starter-copy-preference": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Read the current account's example-recipe copy preference */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The saved mode; ASK if not chosen yet. */
+        200: {
+          headers: {
+            "Cache-Control"?: "no-store";
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["StarterCopyPreference"];
+          };
+        };
+        401: components["responses"]["Unauthenticated"];
+        404: components["responses"]["NotFound"];
+      };
+    };
+    /** Set the example-recipe copy preference for the current account */
+    put: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["StarterCopyPreference"];
+        };
+      };
+      responses: {
+        /** @description The saved mode. */
+        200: {
+          headers: {
+            "Cache-Control"?: "no-store";
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["StarterCopyPreference"];
+          };
+        };
+        400: components["responses"]["Validation"];
+        401: components["responses"]["Unauthenticated"];
+        403: components["responses"]["Forbidden"];
+        404: components["responses"]["NotFound"];
         413: components["responses"]["PayloadTooLarge"];
       };
     };
@@ -3111,6 +3291,94 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/recipes/starter/{starterKey}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Retrieve the current account's personal copy of an example recipe */
+    get: {
+      parameters: {
+        query?: never;
+        header?: {
+          /**
+           * @description Language of the catalog names (ADR-0006). The first supported entry wins, quality values are ignored. Supported are de and en, also with region (en-GB); missing or unsupported means de. Recipe names and instructions stay as entered.
+           * @example en
+           */
+          "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+        };
+        path: {
+          starterKey: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The independently editable personal copy. */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Recipe"];
+          };
+        };
+        400: components["responses"]["Validation"];
+        401: components["responses"]["Unauthenticated"];
+        404: components["responses"]["NotFound"];
+      };
+    };
+    /**
+     * Save a private example-recipe copy idempotently
+     * @description Associates a client catalogue key with a private recipe in the current account. The input is the selected catalogue variant at its original servings, not a projected meal. Subsequent requests with the same key return the existing recipe without changing it. Deleting the recipe removes the link. Ordinary recipe creation can still create an independent duplicate.
+     */
+    put: {
+      parameters: {
+        query?: never;
+        header?: {
+          /**
+           * @description Language of the catalog names (ADR-0006). The first supported entry wins, quality values are ignored. Supported are de and en, also with region (en-GB); missing or unsupported means de. Recipe names and instructions stay as entered.
+           * @example en
+           */
+          "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+        };
+        path: {
+          starterKey: string;
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["RecipeInput"];
+        };
+      };
+      responses: {
+        /** @description Created or existing personal recipe. */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Recipe"];
+          };
+        };
+        400: components["responses"]["Validation"];
+        401: components["responses"]["Unauthenticated"];
+        403: components["responses"]["Forbidden"];
+        404: components["responses"]["NotFound"];
+        409: components["responses"]["Conflict"];
+        413: components["responses"]["PayloadTooLarge"];
+      };
+    };
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/recipes/{id}": {
     parameters: {
       query?: never;
@@ -3228,6 +3496,27 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
+    ThemePolicy: {
+      /**
+       * @description Null uses the installation's unchanged built-in default and is permitted only with DEFAULT.
+       * @enum {string|null}
+       */
+      theme:
+        "classic" | "elegant" | "light" | "dark" | "contrast" | "system" | null;
+      /** @enum {string} */
+      mode: "DEFAULT" | "ENFORCED";
+      revision: number;
+    };
+    ThemePolicyAdminView: {
+      policy: components["schemas"]["ThemePolicy"];
+      recentChanges: {
+        policy: components["schemas"]["ThemePolicy"];
+        /** Format: int64 */
+        actorAccountId: number;
+        /** Format: date-time */
+        changedAt: string;
+      }[];
+    };
     ShoppingGuestStatus: {
       /** Format: date-time */
       expiresAt: string | null;
@@ -3472,7 +3761,12 @@ export interface components {
     AccountPreferenceInput: {
       /** @enum {string|null} */
       diet: "FLEXIBLE" | "VEGETARIAN" | "VEGAN" | null;
+      /** @description Legacy exact preference. When both new range bounds are supplied, equals the upper bound (or null when clearing). */
       preferredCookingMinutes: number | null;
+      /** @description Optional pair with preferredCookingMinutesMax; both null clear the preference. Minimum must not exceed maximum. When omitted, retain an existing range if the legacy value is unchanged. */
+      preferredCookingMinutesMin?: number | null;
+      /** @description Optional pair with preferredCookingMinutesMin; must equal preferredCookingMinutes. Both null clear. */
+      preferredCookingMinutesMax?: number | null;
       preferredServings: number | null;
       /** @enum {string|null} */
       cookingSkill?: "BEGINNER" | "INTERMEDIATE" | "EXPERIENCED" | null;
@@ -3513,7 +3807,12 @@ export interface components {
       enabled: boolean;
       /** @enum {string|null} */
       diet: "FLEXIBLE" | "VEGETARIAN" | "VEGAN" | null;
+      /** @description Legacy exact preference or the upper bound of a stored range. */
       preferredCookingMinutes: number | null;
+      /** @description Lower bound, or the legacy exact value when no separate range was stored. Null when unset. Absent on older servers. */
+      preferredCookingMinutesMin?: number | null;
+      /** @description Upper bound, or the legacy exact value when no separate range was stored. Null when unset. Absent on older servers. */
+      preferredCookingMinutesMax?: number | null;
       preferredServings: number | null;
       /** @enum {string|null} */
       cookingSkill?: "BEGINNER" | "INTERMEDIATE" | "EXPERIENCED" | null;
@@ -3587,6 +3886,13 @@ export interface components {
     RecipeIngredientInput: {
       ingredientId: number;
       quantity?: string | null;
+    };
+    StarterCopyPreference: {
+      /**
+       * @description Ask before cooking or shopping, automatically save, or continue without saving.
+       * @enum {string}
+       */
+      mode: "ASK" | "ALWAYS" | "NEVER";
     };
     /**
      * @description Valid according to the domain rules in docs/requirements.md.

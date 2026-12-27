@@ -87,7 +87,7 @@ class SecurityConfiguration {
         }
         return http.authorizeHttpRequests(authorize ->
                         authorize
-                                .requestMatchers(HttpMethod.GET, "/api/auth/options")
+                                .requestMatchers(HttpMethod.GET, "/api/auth/options", "/api/theme-policy")
                                 .permitAll()
                                 .requestMatchers(HttpMethod.POST, "/api/account", "/api/session")
                                 .permitAll()

@@ -2,6 +2,7 @@ package at.jausi.account;
 
 import at.jausi.web.ApiException;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.TreeSet;
 import org.springframework.beans.factory.annotation.Value;
@@ -38,6 +39,8 @@ class AccountPreferencesController {
             Set.of(
                     "diet",
                     "preferredCookingMinutes",
+                    "preferredCookingMinutesMin",
+                    "preferredCookingMinutesMax",
                     "preferredServings",
                     "cookingSkill",
                     "preferredEffort",
@@ -82,14 +85,25 @@ class AccountPreferencesController {
                 || !body.has("preferredServings")) {
             throw ApiException.validation("other", "INVALID");
         }
+        Integer minutes =
+                bounded(body.get("preferredCookingMinutes"), "preferredCookingMinutes", 240);
+        Integer minimum =
+                bounded(body.get("preferredCookingMinutesMin"), "preferredCookingMinutesMin", 240);
+        Integer maximum =
+                bounded(body.get("preferredCookingMinutesMax"), "preferredCookingMinutesMax", 240);
+        if (body.has("preferredCookingMinutesMin") != body.has("preferredCookingMinutesMax")
+                || (minimum == null) != (maximum == null)
+                || (minimum != null && minimum > maximum)
+                || (body.has("preferredCookingMinutesMax") && !Objects.equals(minutes, maximum))) {
+            throw ApiException.validation("preferredCookingMinutesMax", "INVALID");
+        }
         Preferences values =
                 new Preferences(
                         true,
                         choice(body.get("diet"), "diet", DIETS),
-                        bounded(
-                                body.get("preferredCookingMinutes"),
-                                "preferredCookingMinutes",
-                                240),
+                        minutes,
+                        minimum,
+                        maximum,
                         bounded(body.get("preferredServings"), "preferredServings", 12),
                         choice(body.get("cookingSkill"), "cookingSkill", SKILLS),
                         choice(body.get("preferredEffort"), "preferredEffort", EFFORTS),
@@ -147,6 +161,8 @@ class AccountPreferencesController {
             boolean enabled,
             String diet,
             Integer preferredCookingMinutes,
+            Integer preferredCookingMinutesMin,
+            Integer preferredCookingMinutesMax,
             Integer preferredServings,
             String cookingSkill,
             String preferredEffort,
@@ -158,12 +174,27 @@ class AccountPreferencesController {
             List<String> preferredCategories) {
         static Preferences empty(boolean enabled) {
             return new Preferences(
-                    enabled, null, null, null, null, null, null, null, null, null, null, null);
+                    enabled,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null);
         }
 
         boolean isEmpty() {
             return diet == null
                     && preferredCookingMinutes == null
+                    && preferredCookingMinutesMin == null
+                    && preferredCookingMinutesMax == null
                     && preferredServings == null
                     && cookingSkill == null
                     && preferredEffort == null
@@ -176,10 +207,25 @@ class AccountPreferencesController {
         }
 
         Preferences preserveMissing(Preferences previous, JsonNode body) {
+            // Previous clients know only the legacy value. Retain the full range when
+            // unrelated fields changed; an intentional legacy time edit becomes exact.
+            Integer minimum = preferredCookingMinutesMin;
+            Integer maximum = preferredCookingMinutesMax;
+            if (!body.has("preferredCookingMinutesMin")) {
+                if (Objects.equals(preferredCookingMinutes, previous.preferredCookingMinutes())) {
+                    minimum = previous.preferredCookingMinutesMin();
+                    maximum = previous.preferredCookingMinutesMax();
+                } else {
+                    minimum = preferredCookingMinutes;
+                    maximum = preferredCookingMinutes;
+                }
+            }
             return new Preferences(
                     true,
                     diet,
                     preferredCookingMinutes,
+                    minimum,
+                    maximum,
                     preferredServings,
                     body.has("cookingSkill") ? cookingSkill : previous.cookingSkill(),
                     body.has("preferredEffort") ? preferredEffort : previous.preferredEffort(),

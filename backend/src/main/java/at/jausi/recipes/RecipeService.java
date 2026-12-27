@@ -1,5 +1,6 @@
 package at.jausi.recipes;
 
+import at.jausi.account.AccountRepository;
 import at.jausi.catalog.Ingredient;
 import at.jausi.catalog.IngredientCatalog;
 import at.jausi.recipes.RecipeController.IngredientInput;
@@ -40,10 +41,12 @@ class RecipeService {
 
     private final RecipeRepository recipes;
     private final IngredientCatalog catalog;
+    private final AccountRepository accounts;
 
-    RecipeService(RecipeRepository recipes, IngredientCatalog catalog) {
+    RecipeService(RecipeRepository recipes, IngredientCatalog catalog, AccountRepository accounts) {
         this.recipes = recipes;
         this.catalog = catalog;
+        this.accounts = accounts;
     }
 
     @Transactional(readOnly = true)
@@ -72,6 +75,44 @@ class RecipeService {
         validate(input);
         checkNameFree(accountId, input.name(), null);
         Recipe recipe = new Recipe(accountId, input.name(), input.instructions().strip());
+        recipe.setServings(number(input.servings()));
+        recipe.setPreparationMinutes(number(input.preparationMinutes()));
+        fillIngredients(recipe, input);
+        return save(recipe);
+    }
+
+    @Transactional(readOnly = true)
+    RecipeResponse showStarterCopy(long accountId, String starterKey) {
+        Recipe recipe =
+                recipes.findByAccountIdAndStarterKey(accountId, starterKey)
+                        .orElseThrow(RecipeService::notFound);
+        return toResponse(recipe, namesOf(idsOf(recipe)));
+    }
+
+    @Transactional
+    RecipeResponse saveStarterCopy(long accountId, String starterKey, RecipeInput input) {
+        // Serialize imports for one account, including simultaneous browser tabs.
+        // The database also enforces a durable unique link; ordinary recipes have a null key.
+        accounts.findByIdForUpdate(accountId).orElseThrow(RecipeService::notFound);
+        var existing = recipes.findByAccountIdAndStarterKey(accountId, starterKey);
+        if (existing.isPresent()) {
+            Recipe recipe = existing.get();
+            return toResponse(recipe, namesOf(idsOf(recipe)));
+        }
+        validate(input);
+        // Keep a separately created recipe intact, even when it happens to have the same name.
+        String base = input.name().strip();
+        String name = base;
+        int suffix = 2;
+        while (recipes.existsByAccountIdAndNormalizedName(accountId, Recipe.normalize(name))) {
+            if (suffix > 1000) throw nameExists();
+            String number = " (" + suffix++ + ")";
+            int end = Math.min(base.length(), MAX_NAME - number.length());
+            if (end < base.length() && Character.isHighSurrogate(base.charAt(end - 1))) end--;
+            name = base.substring(0, end).stripTrailing() + number;
+        }
+        Recipe recipe = new Recipe(accountId, name, input.instructions().strip());
+        recipe.linkStarter(starterKey);
         recipe.setServings(number(input.servings()));
         recipe.setPreparationMinutes(number(input.preparationMinutes()));
         fillIngredients(recipe, input);

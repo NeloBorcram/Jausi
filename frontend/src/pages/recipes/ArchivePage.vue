@@ -187,11 +187,12 @@ function ingredientCountText(item: Item): string {
     </button>
   </p>
   <StarterCatalog
-    v-if="cookingJourney"
+    v-if="starterCatalogVisible && !hasRecipes"
+    :initially-open="route.query.discover === '1'"
     :pantry-ids="pantryIds"
     :variants-enabled="pathVisible('starter-variants')"
     :pantry-matching-enabled="pathVisible('starter-pantry-matching')"
-    open-for-cooking
+    :open-for-cooking="cookingJourney"
   />
   <StateCard
     v-if="failure?.kind === 'offline' && !hasRecipes"
@@ -355,11 +356,12 @@ function ingredientCountText(item: Item): string {
     </ul>
   </template>
   <StarterCatalog
-    v-if="starterCatalogVisible && !cookingJourney"
+    v-if="starterCatalogVisible && hasRecipes"
     :initially-open="route.query.discover === '1'"
     :pantry-ids="pantryIds"
     :variants-enabled="pathVisible('starter-variants')"
     :pantry-matching-enabled="pathVisible('starter-pantry-matching')"
+    :open-for-cooking="cookingJourney"
   />
 </template>
 

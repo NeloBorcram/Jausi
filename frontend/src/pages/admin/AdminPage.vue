@@ -20,6 +20,7 @@ import AdminUserRolePanel from "./AdminUserRolePanel.vue";
 import AdminOperationsPanel from "./AdminOperationsPanel.vue";
 import AdminUserExperienceAccessPanel from "./AdminUserExperienceAccessPanel.vue";
 import AdminExperienceFlagsPanel from "./AdminExperienceFlagsPanel.vue";
+import AdminThemePolicyPanel from "./AdminThemePolicyPanel.vue";
 
 const { t, locale } = useI18n();
 const { allowed, permissions } = useAdminAccess();
@@ -741,6 +742,7 @@ function eventTime(value: string): string {
         id="admin-features"
         tabindex="-1"
       >
+        <AdminThemePolicyPanel v-if="activeSection === 'admin-features'" />
         <AdminExperienceFlagsPanel
           :key="globalFeatureRevision"
           @changed="userFeatureRevision++"

@@ -331,6 +331,72 @@ describe("optional preference panel, mounted with the real Vue form", () => {
     expect(text(role(root, "status")!)).toContain("Kochvorlieben gespeichert");
   });
 
+  it("opens a range without inventing a preference, clamps the bounds and saves the selected span", async () => {
+    profile = {
+      ...initial,
+      preferredCookingMinutes: null,
+      preferredCookingMinutesMin: null,
+      preferredCookingMinutesMax: null,
+    };
+    const { root, completed } = await panel();
+    await click(root, "Kochvorlieben festlegen");
+    const enabled = element(root, "profile-time-enabled")!;
+    expect(enabled.checked).toBe(false);
+    expect(element(root, "profile-time-min")?.props.disabled).toBe(true);
+    const minimum = element(root, "profile-time-min")!;
+    const maximum = element(root, "profile-time-max")!;
+    enabled.checked = true;
+    enabled.fire("change");
+    await settle();
+    expect(minimum.props.disabled).toBe(false);
+    expect(minimum.props.value).toBe(15);
+    expect(maximum.props.value).toBe(45);
+    await type(root, "profile-time-min", "60");
+    expect(Number(minimum.value)).toBe(45);
+    expect(minimum.props["aria-valuetext"]).toContain("45");
+    await type(root, "profile-time-max", "90");
+    await type(root, "profile-time-min", "30");
+    expect(tag(root, "output") && text(tag(root, "output")!)).toContain(
+      "30–90",
+    );
+    await submit(root);
+    expect(writes()[0]?.[2]).toMatchObject({
+      body: {
+        preferredCookingMinutes: 90,
+        preferredCookingMinutesMin: 30,
+        preferredCookingMinutesMax: 90,
+      },
+    });
+    expect(completed).toHaveBeenCalledOnce();
+  });
+
+  it("shows legacy exact values as equal bounds and clears the time span alone", async () => {
+    profile = {
+      ...initial,
+      preferredCookingMinutesMin: 30,
+      preferredCookingMinutesMax: 30,
+    };
+    const { root } = await panel(false);
+    await click(root, "Kochvorlieben bearbeiten");
+    expect(element(root, "profile-time-min")?.props.value).toBe(30);
+    expect(element(root, "profile-time-max")?.props.value).toBe(30);
+    const enabled = element(root, "profile-time-enabled")!;
+    expect(enabled.checked).toBe(true);
+    enabled.checked = false;
+    enabled.fire("change");
+    await settle();
+    await submit(root);
+    expect(writes()[0]?.[2]).toMatchObject({
+      body: {
+        diet: "FLEXIBLE",
+        preferredCookingMinutes: null,
+        preferredCookingMinutesMin: null,
+        preferredCookingMinutesMax: null,
+        preferredServings: 2,
+      },
+    });
+  });
+
   it("skips before starting and cancels changed values without a write", async () => {
     const { root, dismiss, completed } = await panel();
     await click(root, "Jetzt nicht");

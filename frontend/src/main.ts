@@ -17,9 +17,21 @@ import { registerUpdatePrompt } from "./pwa/updatePrompt";
 import { registerSW } from "virtual:pwa-register";
 import "./style.css";
 import "./theme/themes.css";
-import { initializeTheme } from "./theme/preferences";
+import { initializeTheme, refreshThemePolicy } from "./theme/preferences";
 
-initializeTheme();
+const cachedTheme = initializeTheme();
+const firstTheme = refreshThemePolicy(true);
+// Apply cached policy before rendering; a new visitor waits only briefly for the current default.
+const themeReady = cachedTheme
+  ? Promise.resolve()
+  : Promise.race([
+      firstTheme,
+      new Promise<void>((resolve) => setTimeout(resolve, 600)),
+    ]);
+window.addEventListener("online", () => void refreshThemePolicy(true));
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") void refreshThemePolicy();
+});
 
 const router = createAppRouter(undefined, () => initialSession);
 const session = useSession();
@@ -100,4 +112,5 @@ const app = createApp(App).use(i18n).use(router);
 void router
   .isReady()
   .catch(() => undefined)
+  .then(() => themeReady)
   .then(() => app.mount("#app"));

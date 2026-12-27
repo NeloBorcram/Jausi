@@ -1,4 +1,6 @@
 import { expect, test } from "@playwright/test";
+import { starterRecipe } from "../src/recipes/starterCatalog";
+import type { Recipe } from "../src/recipes/types";
 import type {
   ShoppingFavorite,
   ShoppingItem,
@@ -38,6 +40,8 @@ test("phone-sized shopping and cooking: package display, manual non-food item, c
     ],
   };
   let favorites: ShoppingFavorite[] = [];
+  let personal: Recipe | null = null;
+  let copyMode = "ASK";
   const flourFavorite: ShoppingFavorite = {
     id: 21,
     ingredientId: 119,
@@ -69,7 +73,18 @@ test("phone-sized shopping and cooking: package display, manual non-food item, c
             return route.fulfill({
               json: { roles: ["USER"], adminConsole: false },
             });
+          case "/api/account/starter-copy-preference":
+            return route.fulfill({ json: { mode: copyMode } });
+          case "/api/recipes/starter/apple-oats":
+            return personal
+              ? route.fulfill({ json: personal })
+              : route.fulfill({ status: 404, json: {} });
+          case "/api/recipes/41":
+            return personal
+              ? route.fulfill({ json: personal })
+              : route.fulfill({ status: 404, json: {} });
           case "/api/recipes":
+            return route.fulfill({ json: personal ? [personal] : [] });
           case "/api/ingredients":
           case "/api/pantry":
             return route.fulfill({ json: [] });
@@ -90,6 +105,25 @@ test("phone-sized shopping and cooking: package display, manual non-food item, c
           case "/api/shopping-lists/8":
             return route.fulfill({ json: list });
         }
+      }
+      if (method === "PUT" && path === "/api/account/starter-copy-preference") {
+        copyMode = route.request().postDataJSON().mode;
+        return route.fulfill({ json: { mode: copyMode } });
+      }
+      if (method === "PUT" && path === "/api/recipes/starter/apple-oats") {
+        const source = starterRecipe("apple-oats", "de")!;
+        const body = route.request().postDataJSON();
+        expect(body.servings).toBe(source.servings);
+        expect(body.name).toBe(source.name);
+        personal ??= {
+          id: 41,
+          name: source.name,
+          preparationMinutes: source.minutes,
+          servings: source.servings,
+          instructions: source.instructions,
+          ingredients: source.ingredients,
+        };
+        return route.fulfill({ json: personal });
       }
       if (
         method === "POST" &&
@@ -230,10 +264,22 @@ test("phone-sized shopping and cooking: package display, manual non-food item, c
   ).toBeVisible();
   await expect(page.getByLabel("Name", { exact: true })).toHaveCount(0);
   await expect(
-    page.getByRole("link", { name: "Kopie bearbeiten" }),
+    page.getByRole("button", { name: "Kopie bearbeiten" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "In meine Rezepte übernehmen" }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Jetzt kochen" }).click();
+  const copyPrompt = page.getByRole("dialog", {
+    name: "Dieses Beispiel in deine Rezepte übernehmen?",
+  });
+  await expect(copyPrompt).toBeVisible();
+  await copyPrompt
+    .getByRole("button", { name: "Beispielrezepte immer übernehmen" })
+    .click();
   await expect(page).toHaveURL(/\/cooking\?resume=1$/);
+  expect(copyMode).toBe("ALWAYS");
+  expect(personal).not.toBeNull();
   const guided = page.locator(".cooking-mode--hub");
   await expect(
     guided.getByRole("heading", { name: /Schritt 1 von/ }),

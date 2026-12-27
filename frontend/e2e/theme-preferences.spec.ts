@@ -40,7 +40,7 @@ test("appearance is optional, persists on this device and returns to original", 
   await page.goto("/account");
   const theme = page.getByLabel("Design", { exact: true });
   const html = page.locator("html");
-  await expect(theme).toHaveValue("classic");
+  await expect(theme).toHaveValue("default");
   await expect(html).not.toHaveAttribute("data-theme", /.+/);
   const original = await page
     .locator("body")
@@ -59,7 +59,7 @@ test("appearance is optional, persists on this device and returns to original", 
   }
   await page.reload();
   await expect(theme).toHaveValue("contrast");
-  await theme.selectOption("classic");
+  await theme.selectOption("default");
   await expect(html).not.toHaveAttribute("data-theme", /.+/);
   expect(
     await page

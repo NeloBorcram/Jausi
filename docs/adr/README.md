@@ -49,4 +49,7 @@ Ein ADR hält eine folgenreiche Entscheidung, ihre Alternativen und ihre Begrün
 
 | [0036](0036-keycloak-fgap-backport.md) | Befristeter Keycloak-FGAP-Backport | Vorgeschlagen |
 
+| [0037](0037-private-beispielrezeptkopien.md) | Private Kopien redaktioneller Beispielrezepte | Vorgeschlagen |
+| [0038](0038-globales-erscheinungsbild.md) | Instanzweiter Designstandard | Vorgeschlagen |
+
 Die Entscheidungen dazu stehen in [teamfragen.md](../team/teamfragen.md#entschieden) (T1 bis T9).
