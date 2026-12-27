@@ -45,4 +45,6 @@ Ein ADR hält eine folgenreiche Entscheidung, ihre Alternativen und ihre Begrün
 | [0033](0033-einkaufsplanung-beta.md) | Einkaufsplanung als freiwillige Beta | Vorgeschlagen (T30) |
 | [0034](0034-beta-willkommensmail.md) | Optionale Beta-Willkommensmail | Vorgeschlagen (T31) |
 
+| [0035](0035-delegierte-moderatorenverwaltung.md) | Delegierte Moderatorenverwaltung | Vorgeschlagen |
+
 Die Entscheidungen dazu stehen in [teamfragen.md](../team/teamfragen.md#entschieden) (T1 bis T9).

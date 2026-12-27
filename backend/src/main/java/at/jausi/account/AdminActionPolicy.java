@@ -4,10 +4,10 @@ import java.util.Objects;
 import java.util.Set;
 
 /**
- * Dormant decision policy for approved support and role actions. Call only with fresh effective
- * actor roles and authoritative target roles. The enabled OWNER count is authoritative, evaluated
- * under the realm's mutation serialization; an unknown count cannot authorize removal of an enabled
- * OWNER. The policy does not authenticate, lock, mutate or expose an endpoint.
+ * Decision policy for approved support and role actions. Call only with fresh effective actor roles
+ * and authoritative target roles. The enabled OWNER count is authoritative, evaluated under the
+ * realm's mutation serialization; an unknown count cannot authorize removal of an enabled OWNER.
+ * The policy does not authenticate, lock, mutate or expose an endpoint.
  */
 final class AdminActionPolicy {
     enum Action {
@@ -39,16 +39,19 @@ final class AdminActionPolicy {
             return false;
         }
         boolean owner = actorRoles.contains(AppRole.OWNER);
-        if (!owner
-                && (!actorRoles.contains(AppRole.ADMIN)
-                        || !targetRoles.equals(Set.of(AppRole.USER)))) {
-            return false;
-        }
-
         boolean roleAction = action == Action.GRANT_ROLE || action == Action.REVOKE_ROLE;
         if (roleAction) {
-            if (!owner || role == null || role == AppRole.USER) return false;
-        } else if (role != null) {
+            if (role == null || role == AppRole.USER) return false;
+            if (!owner
+                    && (!actorRoles.contains(AppRole.ADMIN)
+                            || role != AppRole.MODERATOR
+                            || !moderatorTarget(targetRoles))) {
+                return false;
+            }
+        } else if (role != null
+                || (!owner
+                        && (!actorRoles.contains(AppRole.ADMIN)
+                                || !targetRoles.equals(Set.of(AppRole.USER))))) {
             return false;
         }
         if (targetEnabled
@@ -64,6 +67,11 @@ final class AdminActionPolicy {
             case GRANT_ROLE -> targetEnabled && !targetRoles.contains(role);
             case REVOKE_ROLE -> targetRoles.contains(role);
         };
+    }
+
+    static boolean moderatorTarget(Set<AppRole> roles) {
+        return Set.of(AppRole.USER).equals(roles)
+                || Set.of(AppRole.USER, AppRole.MODERATOR).equals(roles);
     }
 
     private static boolean validRoles(Set<AppRole> roles) {

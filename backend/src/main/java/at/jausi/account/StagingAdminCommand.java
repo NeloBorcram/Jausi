@@ -70,7 +70,9 @@ final class StagingAdminCommand {
             Set<AppRole> effective = Set.copyOf(roles.sensitiveRoles());
             if (!effective.contains(AppRole.USER)) return Result.DENIED;
             boolean owner = effective.contains(AppRole.OWNER);
-            if (!owner && (!effective.contains(AppRole.ADMIN) || role != null)) {
+            if (!owner
+                    && (!effective.contains(AppRole.ADMIN)
+                            || (role != null && role != AppRole.MODERATOR))) {
                 return Result.DENIED;
             }
         } catch (RuntimeException unavailable) {

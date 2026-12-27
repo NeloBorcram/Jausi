@@ -15,7 +15,7 @@
 > **Auf einen Blick**
 > - **Was:** Persönlicher Vorrat, Rezeptarchiv und passende Gerichte; Einkaufs- und Koch-Beta mit Einkaufsarchiv.
 > - **Für wen:** Menschen, die mit dem kochen wollen, was daheim ist, allen voran Studierende.
-> - **Wo:** im Smartphone-Browser, mit Konto auf jedem Gerät; eine eigene App kommt später.
+> - **Wo:** Smartphone-Browser, mit Konto auf jedem Gerät.
 > - **Stand:** [Checkout-Version](VERSION) · [Abnahme](#projektstand). Die App zeigt ihre Build-Version.
 
 ## Problem
@@ -147,7 +147,7 @@ Ohne Backend: `npm run dev:mock`, für die Admin-Oberfläche `npm run dev:mock -
 
 ## Projektstand
 
-Phasen und Abgaben: [kursvorgaben.md](docs/team/kursvorgaben.md). Teamentscheidungen: [teamfragen.md](docs/team/teamfragen.md).
+[Kursvorgaben](docs/team/kursvorgaben.md) · [Teamfragen](docs/team/teamfragen.md).
 
-- [Staging](docs/team/staging-release.md) · [Produktionsbereitschaft](docs/team/production-readiness.md) · [Statusbericht und Abnahme](docs/team/projektstatus.md).
+- [Staging](docs/team/staging-release.md) · [Produktionsbereitschaft](docs/team/production-readiness.md) · [Statusbericht und Abnahme](docs/team/projektstatus.md) · [Systemmodell und UML](docs/team/systemmodell.md).
 - Weiterentwicklung: [Identität und Zugriff](https://github.com/NeloBorcram/Jausi/issues/320), [Administration](https://github.com/NeloBorcram/Jausi/issues/368), [Beispielkatalog](https://github.com/NeloBorcram/Jausi/issues/547) · [Private Installation](https://github.com/NeloBorcram/Jausi/issues/579) · [Einkauf und Kochen](https://github.com/NeloBorcram/Jausi/issues/591).

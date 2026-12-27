@@ -228,4 +228,6 @@ Jeder AI-Einsatz im Projekt mit Datum, Werkzeug, Aufgabe und menschlicher Entsch
 
 | 27.12.2026 | ChatGPT | Einkaufsablauf v0.7 | AI setzte Rezeptnavigation, Anzeigepräferenzen, native Freigabe und expliziten Einkaufsabschluss für die Staging-Erprobung um; Manuel beauftragte diese Beta, ohne Produktionsfreigabe. Geräteabnahme, Push und Mengenbuchung bleiben getrennt. |
 
+| 27.12.2026 | ChatGPT | Rollen, Beta-Mail und Systemmodell | AI ergänzte begrenzte Moderatorenverwaltung, unabhängige Tests, einen separaten Relay-Prüfpfad und aktualisierte Architekturmodelle. Manuel beauftragte die Staging-Abnahme und Vorbereitung einer separat genehmigten Produktions-Promotion; Teamfreigabe und tatsächliche Zustellung bleiben nachzuweisen. |
+
 Neue Einträge: eine Zeile pro Aufgabe oder Sitzung, höchstens zwei Sätze (AI-Beitrag, menschliche Entscheidung). Nicht übernommene Vorschläge halten wir mit Begründung fest. Personenbezogene Daten und Zugangsdaten gehören nicht in AI-Eingaben.

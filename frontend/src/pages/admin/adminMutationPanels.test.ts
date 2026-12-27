@@ -241,10 +241,26 @@ describe("individual account role panel", () => {
     expect(api).toHaveBeenCalledOnce();
   });
 
+  it("offers only moderator changes to an authorized administrator", async () => {
+    access.permissions.value = { ...OWNER, roles: ["USER", "ADMIN"] };
+    const panel = mount<RoleBindings>(AdminUserRolePanel);
+    expect(panel.text()).toContain("Grant Moderator");
+    expect(panel.text()).not.toContain("Grant Administrator");
+    expect(panel.text()).not.toContain("Grant Owner");
+    expect(panel.text()).not.toContain("Grant Developer");
+    await panel.bindings.openConfirmation("ADMIN");
+    await panel.bindings.applyChange();
+    expect(api).not.toHaveBeenCalled();
+  });
+
   it("discards a prepared role change when permission disappears", async () => {
     const panel = mount<RoleBindings>(AdminUserRolePanel);
     await panel.bindings.openConfirmation("ADMIN");
-    access.permissions.value = { ...OWNER, roles: ["USER", "ADMIN"] };
+    access.permissions.value = {
+      ...OWNER,
+      roles: ["USER", "ADMIN"],
+      adminRoles: false,
+    };
     expect(panel.text()).not.toContain("Client roles");
     await panel.bindings.applyChange();
     expect(api).not.toHaveBeenCalled();

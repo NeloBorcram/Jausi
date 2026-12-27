@@ -79,7 +79,7 @@ class AdminUserDirectory {
                 if (current == null || current.roles() == null) throw unavailable();
                 var targetRoles = java.util.EnumSet.of(AppRole.USER);
                 targetRoles.addAll(current.roles());
-                if (owner || targetRoles.equals(Set.of(AppRole.USER))) {
+                if (owner || AdminActionPolicy.moderatorTarget(targetRoles)) {
                     rows.add(
                             new User(
                                     candidate.accountId(),
