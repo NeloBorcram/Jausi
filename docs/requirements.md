@@ -103,7 +103,7 @@ erDiagram
 - Änderungen am Vorrat ändern keine Rezepte; das Matching nutzt immer den aktuellen Vorrat.
 
 **Konto**
-- Konto: Anmeldung, Datenzuordnung, freiwilliger Avatar. Kochvorlieben außerhalb des MVP ([ADR-0019](adr/0019-freiwillige-profilvorlieben.md)).
+- Konto: Anmeldung, optionaler Avatar. [Kochvorlieben](adr/0019-freiwillige-profilvorlieben.md), [Beispielrezeptkopien](adr/0037-private-beispielrezeptkopien.md), [Designstandard](adr/0038-globales-erscheinungsbild.md) außerhalb des MVP.
 - Die E-Mail-Adresse ist eindeutig, unabhängig von Groß-/Kleinschreibung. Ein Passwort hat mindestens 8 Zeichen.
 - Jede Person sieht und ändert nur die Daten ihres eigenen Kontos.
 
@@ -112,7 +112,7 @@ erDiagram
 
 ## User Stories mit Akzeptanzkriterien
 
-Ein Klick öffnet eine Story mit ihren Akzeptanzkriterien (AK) im Format Gegeben / Wenn / Dann. Hinweistexte dürfen im Design umformuliert werden, ihre Aussage bleibt. Außer bei AF-6 ist die Person angemeldet.
+Stories nutzen Akzeptanzkriterien (AK): Gegeben / Wenn / Dann. Texte dürfen sinngemäß umformuliert werden. Anmeldung nötig außer AF-6.
 
 ### Story Map
 

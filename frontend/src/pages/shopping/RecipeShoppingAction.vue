@@ -2,6 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, ref, useId, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { sessionRevision } from "../../account/useSession";
+import { captureSessionScope } from "../../account/sessionScope";
 import {
   defaultShoppingListName,
   preferredShoppingList,
@@ -20,6 +21,7 @@ const props = withDefaults(
     missingIds?: ReadonlySet<number> | null;
     enabled: boolean;
     compact?: boolean;
+    beforeBegin?: () => Promise<boolean>;
   }>(),
   { missingIds: null, compact: false },
 );
@@ -31,6 +33,8 @@ const activeLists = computed(() =>
   lists.value.filter((entry) => !entry.archived),
 );
 const mode = ref<"all" | "missing" | null>(null);
+const preparing = ref(false);
+let disposed = false;
 type StockStatus = "enough" | "missing" | "unknown";
 const statuses = ["enough", "missing", "unknown"] as const;
 const checks = ref<Record<number, StockStatus>>({});
@@ -120,6 +124,7 @@ function clear(): void {
 
 watch([available, sessionRevision], clear, { flush: "sync" });
 onBeforeUnmount(() => {
+  disposed = true;
   generation++;
 });
 // Do not silently use a captured selection if someone edited the recipe.
@@ -158,21 +163,37 @@ function chooseStock(ingredientId: number, status: StockStatus): void {
   delete quantities.value[ingredientId];
 }
 
+const beginBlocked = computed(
+  () =>
+    !available.value ||
+    preparing.value ||
+    busy.value ||
+    shoppingTransferBusy.value ||
+    failure.value === "uncertain",
+);
+
 async function begin(
   value: "all" | "missing",
   event: MouseEvent,
 ): Promise<void> {
-  if (
-    !available.value ||
-    busy.value ||
-    shoppingTransferBusy.value ||
-    failure.value === "uncertain"
-  )
-    return;
+  if (beginBlocked.value) return;
+  if (props.beforeBegin) {
+    // Capture the real button before the async question; currentTarget becomes null.
+    trigger = event.currentTarget as HTMLElement;
+    const currentSession = captureSessionScope();
+    preparing.value = true;
+    try {
+      if (!(await props.beforeBegin()) || !currentSession() || disposed) return;
+      await nextTick(); // the selected private copy can replace the ingredients
+    } finally {
+      preparing.value = false;
+    }
+    if (!currentSession() || disposed || beginBlocked.value) return;
+  }
   const release = value === "all" ? startShoppingTransfer() : null;
   if (value === "all" && !release) return;
   const current = ++generation;
-  trigger = event.currentTarget as HTMLElement;
+  if (event.currentTarget) trigger = event.currentTarget as HTMLElement;
   success.value = null;
   changeMode(value);
   try {
@@ -242,7 +263,9 @@ async function savePlan(current: number): Promise<void> {
         type="button"
         :class="compact ? 'btn-secondary' : ''"
         :aria-expanded="mode === 'missing'"
-        :disabled="busy || shoppingTransferBusy || failure === 'uncertain'"
+        :disabled="
+          preparing || busy || shoppingTransferBusy || failure === 'uncertain'
+        "
         @click="mode === 'missing' ? close() : begin('missing', $event)"
       >
         <AppIcon name="shopping-cart" :size="18" />
@@ -251,7 +274,9 @@ async function savePlan(current: number): Promise<void> {
       <button
         type="button"
         class="btn-secondary"
-        :disabled="busy || shoppingTransferBusy || failure === 'uncertain'"
+        :disabled="
+          preparing || busy || shoppingTransferBusy || failure === 'uncertain'
+        "
         @click="begin('all', $event)"
       >
         <AppIcon name="shopping-cart" :size="18" />

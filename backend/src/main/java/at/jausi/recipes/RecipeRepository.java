@@ -20,6 +20,8 @@ public interface RecipeRepository extends JpaRepository<Recipe, Long> {
 
     Optional<Recipe> findByIdAndAccountId(Long id, Long accountId);
 
+    Optional<Recipe> findByAccountIdAndStarterKey(Long accountId, String starterKey);
+
     /**
      * Like {@link #findByIdAndAccountId}, but locks the recipe row until the transaction ends. A
      * concurrent delete or update waits; if the row was deleted first, the result is empty.

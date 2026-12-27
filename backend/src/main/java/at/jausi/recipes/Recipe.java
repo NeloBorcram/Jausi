@@ -27,6 +27,9 @@ public class Recipe {
     @Column(name = "account_id", nullable = false, updatable = false)
     private Long accountId;
 
+    @Column(name = "starter_key", length = 80, updatable = false)
+    private String starterKey;
+
     @Column(nullable = false)
     private String name;
 
@@ -53,6 +56,10 @@ public class Recipe {
         this.accountId = accountId;
         setName(name);
         this.instructions = instructions;
+    }
+
+    void linkStarter(String key) {
+        this.starterKey = key;
     }
 
     /** Stores the name without surrounding whitespace and recomputes normalizedName. */

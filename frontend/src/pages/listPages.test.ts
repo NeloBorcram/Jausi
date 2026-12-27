@@ -276,6 +276,20 @@ describe("archive page", () => {
     );
   });
 
+  it("puts the example catalogue before the empty archive and after an existing personal archive", async () => {
+    const empty = await archivePage({ "/recipes": ok([]), "/pantry": ok([]) });
+    expect(empty.indexOf('class="starter-catalog surface"')).toBeLessThan(
+      empty.indexOf("Noch keine Rezepte"),
+    );
+    const populated = await archivePage({
+      "/recipes": ok(recipes),
+      "/pantry": ok([]),
+    });
+    expect(populated.indexOf('href="/recipes/8"')).toBeLessThan(
+      populated.indexOf('class="starter-catalog surface"'),
+    );
+  });
+
   it("hides a managed starter catalogue while retaining the personal recipe entry", async () => {
     loaded.paths = { "starter-catalog": false };
     const html = await archivePage({ "/recipes": ok([]), "/pantry": ok([]) });
@@ -423,7 +437,7 @@ describe("starter recipe meal view", () => {
     expect(elements(html, "h1").map(text)).toEqual(["Apfel-Zimt-Porridge"]);
     expect(elements(html, "h2").map(text)).toEqual(["Zutaten", "Zubereitung"]);
     expect(text(html)).toContain("Haferflocken");
-    expect(html).toContain('href="/recipes/new?starter=apple-oats"');
+    expect(text(html)).toContain("In meine Rezepte übernehmen");
     expect(text(html)).toContain("Kopie bearbeiten");
     expect(html).not.toContain("<form");
     expect(text(html)).not.toContain("Jetzt kochen");

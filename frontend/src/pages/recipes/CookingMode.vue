@@ -11,6 +11,7 @@ import {
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
 import { sessionRevision } from "../../account/useSession";
+import { captureSessionScope } from "../../account/sessionScope";
 import AppIcon from "../../components/AppIcon.vue";
 import {
   stepIngredientContext,
@@ -27,6 +28,7 @@ const props = defineProps<{
   autoStart?: boolean;
   launchInHub?: boolean;
   hub?: boolean;
+  beforeStart?: () => Promise<boolean>;
 }>();
 const emit = defineEmits<{ pause: []; finish: [] }>();
 const { t } = useI18n({ useScope: "global" });
@@ -43,6 +45,8 @@ const displayedMissing = computed(() =>
 );
 const open = ref(props.hub === true);
 const confirmReplace = ref(false);
+const starting = ref(false);
+let disposed = false;
 const section = ref<"overview" | "ingredients" | "steps">("steps");
 const tabs = ["overview", "ingredients", "steps"] as const;
 const steps = computed(() => splitSteps(displayedRecipe.value.instructions));
@@ -103,6 +107,7 @@ watch(
   { immediate: true },
 );
 onScopeDispose(() => {
+  disposed = true;
   if (interval !== undefined) clearInterval(interval);
 });
 const startButton = ref<HTMLButtonElement | null>(null);
@@ -112,7 +117,19 @@ async function focusSection() {
   await nextTick();
   sectionTitle.value?.focus();
 }
-function start(force = false) {
+async function start(force = false) {
+  if (starting.value) return;
+  if (props.beforeStart && !force) {
+    const current = captureSessionScope();
+    starting.value = true;
+    try {
+      if (!(await props.beforeStart()) || !current() || disposed) return;
+      await nextTick();
+      if (!current() || disposed) return;
+    } finally {
+      starting.value = false;
+    }
+  }
   const result = cooking.start(props.recipe, props.missingIds, force);
   if (result === "busy") {
     confirmReplace.value = true;
@@ -209,6 +226,7 @@ onMounted(() => {
         type="button"
         class="btn-primary"
         :aria-expanded="open"
+        :disabled="starting"
         @click="start()"
       >
         {{ t(matches ? "cooking.resume" : "cooking.start") }}

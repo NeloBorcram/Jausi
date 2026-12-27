@@ -87,7 +87,8 @@ class SecurityConfiguration {
         }
         return http.authorizeHttpRequests(authorize ->
                         authorize
-                                .requestMatchers(HttpMethod.GET, "/api/auth/options")
+                                .requestMatchers(
+                                        HttpMethod.GET, "/api/auth/options", "/api/theme-policy")
                                 .permitAll()
                                 .requestMatchers(HttpMethod.POST, "/api/account", "/api/session")
                                 .permitAll()
@@ -121,8 +122,9 @@ class SecurityConfiguration {
                 .headers(headers ->
                         headers.contentSecurityPolicy(csp ->
                                 csp.policyDirectives(
-                                        "default-src 'self'; img-src 'self' data:; style-src 'self'; "
-                                                + "script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'")))
+                                        "default-src 'self'; img-src 'self' data:; style-src"
+                                                + " 'self'; script-src 'self'; connect-src 'self';"
+                                                + " frame-ancestors 'none'; base-uri 'self'")))
                 .build();
     }
 

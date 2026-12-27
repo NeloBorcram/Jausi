@@ -3,6 +3,7 @@ import { useI18n } from "vue-i18n";
 import de from "../i18n/theme/de.json";
 import en from "../i18n/theme/en.json";
 import ThemeSelect from "./ThemeSelect.vue";
+import { themeEnforced } from "./preferences";
 
 const { t: themeText } = useI18n({ useScope: "local", messages: { de, en } });
 </script>
@@ -27,8 +28,8 @@ const { t: themeText } = useI18n({ useScope: "local", messages: { de, en } });
       <path d="M12 5a7 7 0 0 1 0 14Z" />
     </svg>
     <ThemeSelect
-      :aria-label="themeText('shortcut')"
-      :title="themeText('shortcut')"
+      :aria-label="themeText(themeEnforced ? 'enforcedTitle' : 'shortcut')"
+      :title="themeText(themeEnforced ? 'enforcedTitle' : 'shortcut')"
     />
   </div>
 </template>
@@ -55,6 +56,9 @@ const { t: themeText } = useI18n({ useScope: "local", messages: { de, en } });
   opacity: 0;
   cursor: pointer;
   font-size: max(1rem, 16px);
+}
+.theme-shortcut select:disabled {
+  cursor: not-allowed;
 }
 .theme-shortcut:focus-within {
   outline: 3px solid var(--theme-focus, currentColor);

@@ -54,7 +54,7 @@ flowchart LR
     M --> F["🛒 Fehlende Zutaten<br/>je Rezept"]
 ```
 
-Das Matching prüft Vorhandensein, nicht Mengen. Je nach Freigabe: Schnellwahl, Kochvorlieben, Beispielrezepte und redaktionelle vegetarische oder vegane Varianten.
+Matching prüft Vorhandensein, nicht Mengen. Optional: Schnellwahl, Kochzeitbereich, Beispielrezepte (private Kopien) und vegetarische oder vegane Varianten. Eigene Rezepte zuerst.
 
 ## Funktionsumfang (MVP)
 

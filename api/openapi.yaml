@@ -1,11 +1,11 @@
 openapi: 3.1.0
 info:
   title: Jausi API
-  version: 0.8.0
+  version: 0.9.0
   description: >-
     Contract for the MVP interfaces. Rules, rationale and story references are documented
     in docs/api.md (German). All endpoints except registration and login require a valid
-    session (except public identity options and the private signed logout callback and the separate capability-scoped shopping guest endpoints); the account is always derived from the session. Responses are language-neutral:
+    session (except public identity options, the public theme policy and the private signed logout callback and the separate capability-scoped shopping guest endpoints); the account is always derived from the session. Responses are language-neutral:
     errors carry codes, the web app translates them (ADR-0006). Request bodies may have at most
     262144 bytes (256 KB); a larger body on any path answers 413 (code PAYLOAD_TOO_LARGE).
 servers:
@@ -243,6 +243,47 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
+  /theme-policy:
+    get:
+      summary: Read the instance-wide appearance policy
+      description: Public, no-store response containing no account information.
+      security: []
+      responses:
+        '200':
+          description: The current public policy
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ThemePolicy' }
+  /admin/theme-policy:
+    get:
+      summary: Read appearance policy and recent changes
+      description: Requires enabled administration and verified OWNER or ADMIN.
+      responses:
+        '200':
+          description: No-store policy and bounded administrative audit
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ThemePolicyAdminView' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    put:
+      summary: Set the instance-wide appearance policy
+      description: Requires verified OWNER or ADMIN. The expected revision prevents overwriting a concurrent change. The server audits successful changes without changing personal preferences.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ThemePolicy' }
+      responses:
+        '200':
+          description: Updated policy and recent changes
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ThemePolicyAdminView' }
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
   /admin/experience-flags:
     get:
       tags: [Account]
@@ -848,6 +889,44 @@ paths:
         '400': { $ref: '#/components/responses/Validation' }
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '403': { $ref: '#/components/responses/Forbidden' }
+        '413': { $ref: '#/components/responses/PayloadTooLarge' }
+
+  /account/starter-copy-preference:
+    get:
+      tags: [Account]
+      summary: Read the current account's example-recipe copy preference
+      responses:
+        '200':
+          description: The saved mode; ASK if not chosen yet.
+          headers:
+            Cache-Control:
+              schema: { type: string, enum: [no-store] }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StarterCopyPreference' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      tags: [Account]
+      summary: Set the example-recipe copy preference for the current account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/StarterCopyPreference' }
+      responses:
+        '200':
+          description: The saved mode.
+          headers:
+            Cache-Control:
+              schema: { type: string, enum: [no-store] }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StarterCopyPreference' }
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
         '413': { $ref: '#/components/responses/PayloadTooLarge' }
 
   /account/avatar:
@@ -1715,6 +1794,57 @@ paths:
         '409': { $ref: '#/components/responses/Conflict' }
         '413': { $ref: '#/components/responses/PayloadTooLarge' }
 
+  /recipes/starter/{starterKey}:
+    get:
+      tags: [Recipes]
+      summary: Retrieve the current account's personal copy of an example recipe
+      parameters:
+        - name: starterKey
+          in: path
+          required: true
+          schema: { type: string, pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$', maxLength: 80 }
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: The independently editable personal copy.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Recipe' }
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      tags: [Recipes]
+      summary: Save a private example-recipe copy idempotently
+      description: >-
+        Associates a client catalogue key with a private recipe in the current account.
+        The input is the selected catalogue variant at its original servings, not a projected meal.
+        Subsequent requests with the same key return the existing recipe without changing it.
+        Deleting the recipe removes the link. Ordinary recipe creation can still create an independent duplicate.
+      parameters:
+        - name: starterKey
+          in: path
+          required: true
+          schema: { type: string, pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$', maxLength: 80 }
+        - $ref: '#/components/parameters/AcceptLanguage'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RecipeInput' }
+      responses:
+        '200':
+          description: Created or existing personal recipe.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Recipe' }
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '413': { $ref: '#/components/responses/PayloadTooLarge' }
+
   /recipes/{id}:
     parameters:
       - $ref: '#/components/parameters/RecipeId'
@@ -1829,6 +1959,33 @@ components:
       schema: { type: integer, minimum: 1, maximum: 9007199254740991 }
 
   schemas:
+    ThemePolicy:
+      type: object
+      additionalProperties: false
+      required: [theme, mode, revision]
+      properties:
+        theme:
+          type: [string, 'null']
+          enum: [classic, elegant, light, dark, contrast, system, null]
+          description: Null uses the installation's unchanged built-in default and is permitted only with DEFAULT.
+        mode: { type: string, enum: [DEFAULT, ENFORCED] }
+        revision: { type: integer, minimum: 0, maximum: 9007199254740991 }
+    ThemePolicyAdminView:
+      type: object
+      additionalProperties: false
+      required: [policy, recentChanges]
+      properties:
+        policy: { $ref: '#/components/schemas/ThemePolicy' }
+        recentChanges:
+          type: array
+          maxItems: 10
+          items:
+            type: object
+            required: [policy, actorAccountId, changedAt]
+            properties:
+              policy: { $ref: '#/components/schemas/ThemePolicy' }
+              actorAccountId: { type: integer, minimum: 1, format: int64 }
+              changedAt: { type: string, format: date-time }
     ShoppingGuestStatus:
       type: object
       additionalProperties: false
@@ -2138,6 +2295,17 @@ components:
           type: [integer, 'null']
           minimum: 1
           maximum: 240
+          description: Legacy exact preference. When both new range bounds are supplied, equals the upper bound (or null when clearing).
+        preferredCookingMinutesMin:
+          type: [integer, 'null']
+          minimum: 1
+          maximum: 240
+          description: Optional pair with preferredCookingMinutesMax; both null clear the preference. Minimum must not exceed maximum. When omitted, retain an existing range if the legacy value is unchanged.
+        preferredCookingMinutesMax:
+          type: [integer, 'null']
+          minimum: 1
+          maximum: 240
+          description: Optional pair with preferredCookingMinutesMin; must equal preferredCookingMinutes. Both null clear.
         preferredServings:
           type: [integer, 'null']
           minimum: 1
@@ -2191,6 +2359,17 @@ components:
           type: [integer, 'null']
           minimum: 1
           maximum: 240
+          description: Legacy exact preference or the upper bound of a stored range.
+        preferredCookingMinutesMin:
+          type: [integer, 'null']
+          minimum: 1
+          maximum: 240
+          description: Lower bound, or the legacy exact value when no separate range was stored. Null when unset. Absent on older servers.
+        preferredCookingMinutesMax:
+          type: [integer, 'null']
+          minimum: 1
+          maximum: 240
+          description: Upper bound, or the legacy exact value when no separate range was stored. Null when unset. Absent on older servers.
         preferredServings:
           type: [integer, 'null']
           minimum: 1
@@ -2270,6 +2449,16 @@ components:
       properties:
         ingredientId: { type: integer }
         quantity: { type: [string, 'null'], maxLength: 50 }
+    StarterCopyPreference:
+      type: object
+      additionalProperties: false
+      required: [mode]
+      properties:
+        mode:
+          type: string
+          enum: [ASK, ALWAYS, NEVER]
+          description: Ask before cooking or shopping, automatically save, or continue without saving.
+
     RecipeInput:
       type: object
       required: [name, ingredients, instructions]

@@ -1,5 +1,14 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, useId, watch } from "vue";
+import { computed, nextTick, onUnmounted, ref, useId, watch } from "vue";
+import { sessionRevision, useSession } from "../../account/useSession";
+import { captureSessionScope } from "../../account/sessionScope";
+import { writesBlocked } from "../../offline/offlineStatus";
+import { request } from "../../api/client";
+import {
+  preferCookingTime,
+  preferredTime,
+  type CookingTimeRange,
+} from "../../recipes/preferredCookingTime";
 import { useI18n } from "vue-i18n";
 import {
   selectMatchedStarterRecipes,
@@ -28,7 +37,7 @@ const props = withDefaults(
     initiallyOpen: false,
   },
 );
-const { locale } = useI18n();
+const { t, locale } = useI18n();
 const messages = computed(() => starterCatalogMessages(locale.value));
 const query = ref("");
 const searchInput = ref<HTMLInputElement | null>(null);
@@ -43,8 +52,54 @@ const sort = ref(
 );
 const controlsId = useId();
 const catalog = ref<HTMLDetailsElement | null>(null);
-const recipes = computed(() =>
-  selectMatchedStarterRecipes(
+const session = useSession();
+const catalogOpen = ref(false);
+const preferredRange = ref<CookingTimeRange | null>(null);
+let preferenceGeneration = 0;
+async function loadPreferredRange(): Promise<void> {
+  const run = ++preferenceGeneration;
+  preferredRange.value = null;
+  if (
+    !catalogOpen.value ||
+    session.state.value !== "signedIn" ||
+    !session.email.value ||
+    writesBlocked.value
+  )
+    return;
+  const current = captureSessionScope();
+  const result = await request("get", "/account/preferences");
+  if (run !== preferenceGeneration || !current() || !result.ok) return;
+  if (!result.data.enabled) return;
+  const confirmation = await request("get", "/session");
+  if (
+    run !== preferenceGeneration ||
+    !current() ||
+    !confirmation.ok ||
+    confirmation.data.email !== session.email.value ||
+    (session.accountId.value !== null &&
+      confirmation.data.accountId !== session.accountId.value) ||
+    writesBlocked.value
+  )
+    return;
+  preferredRange.value = preferredTime(result.data);
+}
+watch(
+  [
+    catalogOpen,
+    session.state,
+    session.accountId,
+    session.email,
+    sessionRevision,
+    writesBlocked,
+  ],
+  () => void loadPreferredRange(),
+  { flush: "sync" },
+);
+onUnmounted(() => {
+  preferenceGeneration++;
+});
+const recipes = computed(() => {
+  const result = selectMatchedStarterRecipes(
     locale.value,
     {
       query: query.value,
@@ -56,8 +111,11 @@ const recipes = computed(() =>
     props.pantryMatchingEnabled && sort.value === "pantry"
       ? (props.pantryIds ?? null)
       : null,
-  ),
-);
+  );
+  return sort.value === "curated"
+    ? preferCookingTime(result, preferredRange.value)
+    : result;
+});
 const PAGE_SIZE = 12;
 const shownCount = ref(PAGE_SIZE);
 const cards = ref<HTMLElement | null>(null);
@@ -142,9 +200,10 @@ function reset(): void {
     ref="catalog"
     class="starter-catalog surface"
     :open="openForCooking || initiallyOpen"
+    @toggle="catalogOpen = ($event.target as HTMLDetailsElement).open"
   >
     <summary>{{ messages.heading }}</summary>
-    <p>{{ messages.intro }}</p>
+    <p>{{ t("recipes.starterCopy.catalogueIntro") }}</p>
     <StarterGuide @apply="applyGuide" />
     <div class="starter-catalog__controls">
       <label class="starter-catalog__search" :for="`${controlsId}-query`">
