@@ -9,12 +9,10 @@ import at.jausi.support.ApiClient;
 import at.jausi.support.ApiTest;
 import at.jausi.support.TestAccount;
 import at.jausi.web.ApiException;
-
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.boot.test.web.server.LocalServerPort;
-
 import tools.jackson.databind.json.JsonMapper;
 
 @ApiTest

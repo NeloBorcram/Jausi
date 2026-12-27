@@ -4,7 +4,9 @@ import at.jausi.account.AppRole;
 import at.jausi.account.CurrentAccount;
 import at.jausi.account.CurrentRoles;
 import at.jausi.web.ApiException;
-
+import java.time.Instant;
+import java.util.List;
+import java.util.Objects;
 import org.springframework.core.env.Environment;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
@@ -12,10 +14,6 @@ import org.springframework.security.authentication.AuthenticationCredentialsNotF
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.time.Instant;
-import java.util.List;
-import java.util.Objects;
 
 @Service
 class ThemePolicyService {

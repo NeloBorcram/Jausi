@@ -10,7 +10,7 @@ import at.jausi.account.AppRole;
 import at.jausi.account.CurrentAccount;
 import at.jausi.account.CurrentRoles;
 import at.jausi.web.ApiException;
-
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -18,8 +18,6 @@ import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpStatus;
 import org.springframework.mock.env.MockEnvironment;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.Set;
 
 /** Real PostgreSQL policy round-trip; the service uses only the verified current role and actor. */
 @SpringBootTest

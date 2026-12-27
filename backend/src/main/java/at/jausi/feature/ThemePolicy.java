@@ -1,7 +1,6 @@
 package at.jausi.feature;
 
 import at.jausi.web.ApiException;
-
 import java.util.Set;
 
 /** Only named, bundled themes are supported. Null means use the installation default. */

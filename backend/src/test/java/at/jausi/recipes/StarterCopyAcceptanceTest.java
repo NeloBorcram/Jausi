@@ -3,22 +3,19 @@ package at.jausi.recipes;
 import static at.jausi.recipes.RecipeApi.body;
 import static at.jausi.recipes.RecipeApi.ingredientId;
 import static at.jausi.recipes.RecipeApi.line;
-
 import static org.assertj.core.api.Assertions.assertThat;
 
 import at.jausi.support.ApiClient;
 import at.jausi.support.ApiTest;
 import at.jausi.support.TestAccount;
-
-import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.web.server.LocalServerPort;
-import org.springframework.test.context.TestPropertySource;
-
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.test.context.TestPropertySource;
 
 /** Acceptance contract for private, repeatable example-recipe copying (#616). */
 @ApiTest

@@ -11,14 +11,6 @@ import at.jausi.web.ApiError;
 import at.jausi.web.ApiException;
 import at.jausi.web.Input;
 import at.jausi.web.Language;
-
-import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.http.HttpStatus;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
-import tools.jackson.databind.JsonNode;
-
 import java.text.Collator;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -28,6 +20,11 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.JsonNode;
 
 /** Recipe use cases of one account: validation, persistence and the response with catalog names. */
 @Service

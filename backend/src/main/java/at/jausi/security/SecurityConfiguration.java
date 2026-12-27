@@ -3,13 +3,12 @@ package at.jausi.security;
 import at.jausi.account.IdentityUserService;
 import at.jausi.web.ApiError;
 import at.jausi.web.RequestSizeLimitFilter;
-
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
-
+import java.io.IOException;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -36,13 +35,10 @@ import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.csrf.CsrfFilter;
 import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.security.web.csrf.CsrfTokenRepository;
-import org.springframework.session.web.http.CookieSerializer;
 import org.springframework.session.web.http.CookieSerializer.CookieValue;
+import org.springframework.session.web.http.CookieSerializer;
 import org.springframework.web.filter.OncePerRequestFilter;
-
 import tools.jackson.databind.json.JsonMapper;
-
-import java.io.IOException;
 
 /**
  * Only /api/** needs a session, except registration and login. Everything else is static content or
@@ -127,8 +123,8 @@ class SecurityConfiguration {
                         headers.contentSecurityPolicy(csp ->
                                 csp.policyDirectives(
                                         "default-src 'self'; img-src 'self' data:; style-src"
-                                            + " 'self'; script-src 'self'; connect-src 'self';"
-                                            + " frame-ancestors 'none'; base-uri 'self'")))
+                                                + " 'self'; script-src 'self'; connect-src 'self';"
+                                                + " frame-ancestors 'none'; base-uri 'self'")))
                 .build();
     }
 

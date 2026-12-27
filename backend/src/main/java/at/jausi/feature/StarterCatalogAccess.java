@@ -2,7 +2,6 @@ package at.jausi.feature;
 
 import at.jausi.account.CurrentAccount;
 import at.jausi.web.ApiException;
-
 import org.springframework.stereotype.Component;
 
 /** Preserve the legacy example catalogue while respecting explicit audience restrictions. */

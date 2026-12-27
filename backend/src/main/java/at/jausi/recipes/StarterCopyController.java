@@ -4,7 +4,6 @@ import at.jausi.feature.StarterCatalogAccess;
 import at.jausi.recipes.RecipeController.RecipeInput;
 import at.jausi.recipes.RecipeController.RecipeResponse;
 import at.jausi.web.ApiException;
-
 import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
