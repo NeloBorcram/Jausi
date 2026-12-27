@@ -34,6 +34,8 @@ Bedarf gleicher Zutat und kompatibler Einheit summieren, bekannten Vorrat nur ei
 
 Private Einkaufsfavoriten erweitern dieselbe Beta: je Konto maximal 100 wiederverwendbare Artikelvorlagen (Katalog-ID bzw. normalisierter Freitext und Kategorie). Menge und Packungsgröße bleiben erhalten; ein früherer Vorrat und Abhakstatus werden nicht gespeichert. Kein Zugriff für andere Konten.
 
+Die mobile Erprobung v0.6 ergänzt eine private, löschbare Historie von maximal 1.000 verschiedenen Artikeln pro Konto. Nur erfolgreiche Hinzufügungen zählen; Vorschläge sind unabhängig vom Listenlebenszyklus, Präfix und Häufigkeit priorisiert. Keine Übernahme von Mengen, Kaufstatus oder anderen Mitgliedsdaten.
+
 ## Folgen
 
 - Beta-Erweiterung: explizite Listenmitgliedschaft mit einmalig verwendbarem, privat übermitteltem Einladungscode (256 Bit, nur Hash gespeichert, 24 Stunden gültig; eine offene Einladung und bis zu zehn Mitglieder pro Liste). Angemeldete Empfänger bestätigen die Einladung. Mitglieder können Artikel bearbeiten und verlassen; Eigentümer verwalten Mitglieder, Listenname und Löschung. Keine Haushalts-, Vorrats- oder App-Rollenfreigabe. Mitglieds-E-Mail ist dem Eigentümer nach bestätigter Einladung sichtbar.

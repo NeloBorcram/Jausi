@@ -23,6 +23,8 @@ Sitzungsübersicht ohne Sitzungskennungen (#332). Kochvorlieben: [ADR-0019](adr/
 
 [OpenAPI 3.1](../api/openapi.yaml) definiert alle Endpunkte und Formate. Gültige Rezepte nach den [fachlichen Regeln](requirements.md#fachliche-regeln). `GET /api/recipes` liefert alle Rezepte des Kontos vollständig, damit die Web-App mit zwei Anfragen (Vorrat, Rezepte) Archiv, Matching und lokale Kopie füllt ([ADR-0005](adr/0005-offline-lesen-und-matching-im-client.md)).
 
+Einkaufshistorie: `GET/DELETE /api/shopping-history`.
+
 ## Matching
 
 Das Matching ist eine **reine Funktion in der Web-App** ohne Zugriff auf Netz, Speicher oder Oberfläche ([ADR-0005](adr/0005-offline-lesen-und-matching-im-client.md)). Die Web-App übergibt ihr Vorrat und Rezepte aus `GET /api/pantry` und `GET /api/recipes` oder, ohne Verbindung, aus der lokalen Kopie (US-30). Dieselbe Funktion liefert die Anzahl im Archiv und die fehlenden Zutaten in den Rezeptdetails (US-09 AK 1 bis 3); die API kennt kein Matching:
@@ -36,7 +38,7 @@ Fehlend ist jede Zutat des Rezepts, die nicht im Vorrat steht oder aufgebraucht 
 
 ## Fehler
 
-Format und Codes stehen in der Spezifikation. Die API liefert nur Codes (`code`, je Feld `field` und `reason`), keine Texte für Nutzer; die Web-App übersetzt sie ([ADR-0006](adr/0006-sprache-im-code-und-mehrsprachigkeit.md)). Bewusste Entscheidungen dazu:
+Die API liefert nur Codes (`code`, je Feld `field` und `reason`), keine Texte für Nutzer; die Web-App übersetzt sie ([ADR-0006](adr/0006-sprache-im-code-und-mehrsprachigkeit.md)). Bewusste Entscheidungen dazu:
 
 - **Fremde Daten ergeben `404`, nicht `403`**, damit sie weder lesbar noch erkennbar sind; `403` bedeutet fehlende Berechtigung oder fehlgeschlagene CSRF-Prüfung.
 - **`INVALID_CHARACTERS`** meldet Steuerzeichen; Zeilenumbrüche nur in den Zubereitungsschritten erlaubt.

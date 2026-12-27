@@ -6,9 +6,9 @@ import type { PantryItem } from "../pantry/usePantry";
 export function quickRecipeOptions(
   catalog: Ingredient[],
   pantry: PantryItem[],
-  selectedIds: readonly number[],
 ): { pantry: Ingredient[]; common: Ingredient[]; remaining: Ingredient[] } {
-  const used = new Set(selectedIds);
+  // Selection is presentation state, not a filter: removing entries reflows every chip.
+  const used = new Set<number>();
   const available = catalog.filter(({ id }) => {
     if (used.has(id)) return false;
     used.add(id);

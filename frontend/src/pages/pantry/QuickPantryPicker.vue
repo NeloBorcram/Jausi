@@ -18,6 +18,7 @@ const dialog = ref<HTMLDialogElement | null>(null);
 const title = ref<HTMLHeadingElement | null>(null);
 const {
   selected,
+  savedIds,
   query,
   all,
   loading,
@@ -25,7 +26,6 @@ const {
   ready,
   saving,
   interrupted,
-  selectedNames,
   options,
   load,
   close,
@@ -41,6 +41,13 @@ const {
     emit("close");
   },
 });
+
+function toggleIngredient(id: number): void {
+  if (saving.value || props.blocked || savedIds.value.includes(id)) return;
+  selected.value = selected.value.includes(id)
+    ? selected.value.filter((value) => value !== id)
+    : [...selected.value, id];
+}
 
 onMounted(() => {
   dialog.value?.showModal();
@@ -104,12 +111,20 @@ onBeforeUnmount(() => {
           v-for="ingredient in options"
           :key="ingredient.id"
           class="quick-pantry__choice"
+          :class="{
+            'quick-pantry__choice--selected':
+              selected.includes(ingredient.id) ||
+              savedIds.includes(ingredient.id),
+          }"
         >
           <input
-            v-model="selected"
             type="checkbox"
-            :value="ingredient.id"
-            :disabled="saving || blocked"
+            :checked="
+              selected.includes(ingredient.id) ||
+              savedIds.includes(ingredient.id)
+            "
+            :disabled="saving || blocked || savedIds.includes(ingredient.id)"
+            @change="toggleIngredient(ingredient.id)"
           />
           <span>{{ ingredient.name }}</span>
         </label>
@@ -118,8 +133,7 @@ onBeforeUnmount(() => {
     </template>
     <p v-if="interrupted" role="alert">{{ t("quickPantry.interrupted") }}</p>
     <p role="status">
-      {{ t("quickPantry.selected", { count: selected.length })
-      }}<span v-if="selectedNames">{{ ": " + selectedNames }}</span>
+      {{ t("quickPantry.selected", { count: selected.length }) }}
     </p>
     <div class="quick-pantry__actions">
       <button
@@ -144,9 +158,13 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .quick-pantry {
+  position: fixed;
+  inset-block-start: max(0.5rem, 3dvh);
+  inset-block-end: auto;
+  margin: 0 auto;
   width: min(32rem, calc(100vw - 1rem));
   max-width: calc(100vw - 1rem);
-  max-height: calc(100dvh - 1rem);
+  max-height: calc(97dvh - 0.5rem);
   overflow: auto;
   overflow-wrap: anywhere;
   padding: var(--space-3);
@@ -180,12 +198,18 @@ onBeforeUnmount(() => {
   border-radius: 12px;
   overflow-wrap: anywhere;
 }
+.quick-pantry__choice--selected {
+  background: var(--violet);
+  color: #fff;
+  border-color: var(--violet);
+}
 .quick-pantry__choice input {
   flex: none;
   width: 20px;
   height: 20px;
   min-height: 0;
   margin: 0;
+  accent-color: var(--violet-dark);
 }
 .quick-pantry__all,
 .quick-pantry__actions button {

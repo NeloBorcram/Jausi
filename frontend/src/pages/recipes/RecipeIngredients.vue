@@ -157,13 +157,18 @@ function change(ingredientId: number, field: "amount" | "unit", value: string) {
 }
 
 /** Keeps the keyboard position after a card disappears: the next card, else the previous. */
+function removeQuick(ingredientId: number): void {
+  if (writesBlocked.value || props.form.saving.value) return;
+  props.form.removeIngredient(ingredientId);
+  parts.value.delete(ingredientId);
+  compactIds.value.delete(ingredientId);
+}
+
 async function removeAndFocus(ingredientId: number): Promise<void> {
   const index = props.form.lines.value.findIndex(
     (line) => line.ingredientId === ingredientId,
   );
-  props.form.removeIngredient(ingredientId);
-  parts.value.delete(ingredientId);
-  compactIds.value.delete(ingredientId);
+  removeQuick(ingredientId);
   await nextTick();
   if (!cards.value?.focusRemove(index)) ingredientInput.value?.focus();
 }
@@ -197,12 +202,10 @@ async function removeAndFocus(ingredientId: number): Promise<void> {
     />
     <QuickRecipeIngredients
       :selected-ids="selectedIds"
-      :disabled="
-        writesBlocked ||
-        form.saving.value ||
-        MAX_INGREDIENTS <= selectedIds.length
-      "
+      :disabled="writesBlocked || form.saving.value"
+      :max-reached="MAX_INGREDIENTS <= selectedIds.length"
       @select="quickAdd"
+      @remove="removeQuick"
     />
     <p v-if="groupError" id="recipe-ingredients-error" role="alert">
       {{ groupError }}

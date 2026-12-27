@@ -17,6 +17,9 @@ type QuickPickerOptions = {
 export function useQuickPicker(props: QuickPickerOptions) {
   const catalog = ref<Ingredient[]>([]);
   const selected = ref<number[]>([]);
+  // Keep the list of candidates fixed for this dialog, even when some writes succeed.
+  const initialPantry = props.pantry().map((item) => ({ ...item }));
+  const savedIds = ref<number[]>([]);
   const query = ref("");
   const all = ref(false);
   const loading = ref(false);
@@ -34,7 +37,7 @@ export function useQuickPicker(props: QuickPickerOptions) {
       .join(", "),
   );
   const options = computed(() =>
-    quickCandidates(catalog.value, props.pantry(), query.value, all.value),
+    quickCandidates(catalog.value, initialPantry, query.value, all.value),
   );
   const present = (ingredientId: number) =>
     props
@@ -84,8 +87,12 @@ export function useQuickPicker(props: QuickPickerOptions) {
         () => !disposed && props.canWrite(),
         present,
         props.save,
-        (id) =>
-          (selected.value = selected.value.filter((value) => value !== id)),
+        (id) => {
+          if (present(id) && !savedIds.value.includes(id)) {
+            savedIds.value = [...savedIds.value, id];
+          }
+          selected.value = selected.value.filter((value) => value !== id);
+        },
       ));
     } catch {
       interrupted.value = true;
@@ -101,6 +108,7 @@ export function useQuickPicker(props: QuickPickerOptions) {
 
   return {
     selected,
+    savedIds,
     query,
     all,
     loading,

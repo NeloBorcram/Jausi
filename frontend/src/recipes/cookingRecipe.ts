@@ -5,6 +5,7 @@ import type { Recipe } from "./types";
 export type CookingRecipe = Omit<Recipe, "id"> & {
   id: number | string;
   summary?: string;
+  preparationReview?: string;
 };
 
 export function starterForCooking(

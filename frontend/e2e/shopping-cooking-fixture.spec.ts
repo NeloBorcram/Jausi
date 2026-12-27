@@ -205,23 +205,278 @@ test("phone-sized shopping and cooking: package display, manual non-food item, c
   await expect(
     page.getByRole("heading", { name: "Kochen", exact: true }),
   ).toBeVisible();
+  // The new hub is deliberately not another recipe catalog.
+  await expect(page.locator(".starter-catalog__card")).toHaveCount(0);
+  await page.getByRole("link", { name: "Rezepte entdecken" }).click();
+  await expect(page).toHaveURL(/\/recipes\?cook=1$/);
   const card = page.locator(".starter-catalog__card").filter({
     has: page.getByRole("link", { name: "Apfel-Zimt-Porridge", exact: true }),
   });
   await card.getByRole("button", { name: "Jetzt kochen" }).click();
+  await expect(page).toHaveURL(/\/cooking\?resume=1$/);
+  const guided = page.locator(".cooking-mode--hub");
   await expect(
-    card.getByRole("heading", { name: /Schritt 1 von/ }),
+    guided.getByRole("heading", { name: /Schritt 1 von/ }),
   ).toBeVisible();
-  await card.getByRole("button", { name: "Schritt erledigt" }).click();
+  const nextStep = guided.getByRole("button", {
+    name: "Schritt 2",
+    exact: true,
+  });
+  const position = () =>
+    nextStep.evaluate((element) => {
+      const rect = element.getBoundingClientRect();
+      return {
+        x: rect.x + window.scrollX,
+        y: rect.y + window.scrollY,
+        width: rect.width,
+        height: rect.height,
+      };
+    });
+  const before = await position();
+  await guided.getByRole("button", { name: "Erledigt & weiter" }).click();
   await expect(
-    card.getByRole("heading", { name: /Schritt 2 von/ }),
+    guided.getByRole("heading", { name: /Schritt 2 von/ }),
   ).toBeVisible();
-  await card.getByRole("button", { name: "Schritt 1 (erledigt)" }).click();
-  await card.getByRole("button", { name: "Schritt wieder öffnen" }).click();
+  const after = await position();
+  expect(after).toEqual(before); // selection must never shift controls
+  await guided.getByRole("button", { name: "Zutaten", exact: true }).click();
+  await guided.getByRole("button", { name: "Aktueller Schritt" }).click();
   await expect(
-    card.getByRole("button", { name: "Schritt 1", exact: true }),
+    guided.getByRole("heading", { name: /Schritt 2 von/ }),
+  ).toBeVisible();
+  await guided.getByRole("button", { name: "Gericht pausieren" }).click();
+  await expect(
+    page.getByRole("button", { name: "Weiterkochen" }),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "Vorrat", exact: true }).click();
+  await expect(page).toHaveURL(/\/pantry$/);
+  await page.getByRole("link", { name: "Kochen", exact: true }).click();
+  await page.getByRole("button", { name: "Weiterkochen" }).click();
+  await expect(
+    guided.getByRole("heading", { name: /Schritt 2 von/ }),
+  ).toBeVisible();
+  await guided.getByRole("button", { name: "Schritt 1 (erledigt)" }).click();
+  await guided.getByRole("button", { name: "Schritt wieder öffnen" }).click();
+  await expect(
+    guided.getByRole("button", { name: "Schritt 1", exact: true }),
   ).toBeVisible();
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(360);
+});
+
+test("shopping starts on first item, remembers the active list, and stock choices do not move", async ({
+  page,
+}) => {
+  const account = {
+    accountId: "42",
+    email: "fixture@example.invalid",
+    avatar: null,
+  };
+  const lists: ShoppingList[] = [];
+  let nextItem = 1;
+  const creates: string[] = [];
+  const flour: ShoppingItem = {
+    id: 1,
+    ingredientId: 119,
+    name: "Mehl",
+    category: "PANTRY",
+    quantityText: null,
+    amount: 250,
+    unit: "G",
+    stockAmount: null,
+    packSize: 1000,
+    missingAmount: 250,
+    packages: 1,
+    checked: false,
+  };
+  await page.route(
+    (url) => url.pathname.startsWith("/api/"),
+    async (route) => {
+      const path = new URL(route.request().url()).pathname;
+      const method = route.request().method();
+      if (method === "GET") {
+        switch (path) {
+          case "/api/session":
+            return route.fulfill({ json: account });
+          case "/api/auth/features":
+            return route.fulfill({
+              json: {
+                developerPreview: false,
+                preferenceWizard: false,
+                experienceFlags: {
+                  "shopping-list": true,
+                  "starter-catalog": true,
+                },
+              },
+            });
+          case "/api/auth/permissions":
+            return route.fulfill({
+              json: { roles: ["USER"], adminConsole: false },
+            });
+          case "/api/recipes":
+            return route.fulfill({
+              json: [
+                {
+                  id: 1,
+                  name: "Pfannkuchen",
+                  servings: 2,
+                  preparationMinutes: 10,
+                  instructions: "Verrühren.\nBraten.",
+                  ingredients: [
+                    { ingredientId: 119, name: "Mehl", quantity: "250 g" },
+                    { ingredientId: 71, name: "Ei", quantity: "2 Stück" },
+                  ],
+                },
+              ],
+            });
+          case "/api/recipes/1":
+            return route.fulfill({
+              json: {
+                id: 1,
+                name: "Pfannkuchen",
+                servings: 2,
+                preparationMinutes: 10,
+                instructions: "Verrühren.\nBraten.",
+                ingredients: [
+                  { ingredientId: 119, name: "Mehl", quantity: "250 g" },
+                  { ingredientId: 71, name: "Ei", quantity: "2 Stück" },
+                ],
+              },
+            });
+          case "/api/shopping-history":
+            return route.fulfill({
+              json:
+                new URL(route.request().url()).searchParams.get("search") ===
+                "T"
+                  ? [
+                      {
+                        ingredientId: null,
+                        name: "Toastbrot",
+                        category: "BAKERY",
+                        uses: 7,
+                      },
+                    ]
+                  : [],
+            });
+          case "/api/ingredients":
+            return route.fulfill({
+              json:
+                new URL(route.request().url()).searchParams.get("search") ===
+                "T"
+                  ? [{ id: 1, name: "Tomate" }]
+                  : [],
+            });
+          case "/api/pantry":
+          case "/api/shopping-favorites":
+            return route.fulfill({ json: [] });
+          case "/api/shopping-lists":
+            return route.fulfill({
+              json: [...lists].reverse().map(({ id, name, items }) => ({
+                id,
+                name,
+                itemCount: items.length,
+                checkedCount: 0,
+              })),
+            });
+        }
+      }
+      if (method === "POST" && path === "/api/shopping-lists") {
+        const { name } = route.request().postDataJSON();
+        creates.push(name);
+        const list = { id: lists.length + 1, name, items: [] };
+        lists.push(list);
+        return route.fulfill({ status: 201, json: list });
+      }
+      const match = /^\/api\/shopping-lists\/(\d+)(\/items)?$/.exec(path);
+      const list = match && lists.find(({ id }) => id === Number(match[1]));
+      if (list) {
+        if (method === "GET") return route.fulfill({ json: list });
+        if (method === "PUT") {
+          list.name = route.request().postDataJSON().name;
+          return route.fulfill({ json: list });
+        }
+        if (method === "POST" && match?.[2]) {
+          for (const item of route.request().postDataJSON().items) {
+            list.items.push({
+              ...flour,
+              id: nextItem++,
+              ingredientId: item.ingredientId ?? null,
+              name: item.name ?? (item.ingredientId === 71 ? "Ei" : "Mehl"),
+              category: item.category,
+              amount: item.amount ?? null,
+              unit: item.unit ?? null,
+              missingAmount: item.amount ?? null,
+              packSize: item.packSize ?? null,
+              packages: item.packSize ? 1 : null,
+            });
+          }
+          return route.fulfill({ json: list });
+        }
+      }
+      return route.fulfill({ status: 404, json: {} });
+    },
+  );
+
+  await page.goto("/shopping");
+  const input = page.getByLabel("Etwas hinzufügen");
+  await expect(input).toBeEnabled();
+  await input.fill("T");
+  const suggestions = page.getByRole("listbox").getByRole("option");
+  await expect(suggestions.first()).toContainText("Toastbrot");
+  await expect(suggestions.nth(1)).toContainText("Tomate");
+  await suggestions.first().click();
+  await expect(
+    page.getByRole("heading", { name: "Einkaufsliste 1" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("checkbox", { name: "Toastbrot als gekauft markieren" }),
+  ).toBeVisible();
+  await expect(page.locator("#shopping-new-list")).toHaveCount(0);
+
+  await page.locator(".list-selection button").click();
+  await expect(
+    page.getByRole("heading", { name: "Einkaufsliste 2" }),
+  ).toBeVisible();
+  await expect(input).toBeFocused();
+  await page.locator("#shopping-list-select").selectOption("1");
+  await expect(
+    page.getByRole("heading", { name: "Einkaufsliste 1" }),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "Rezepte", exact: true }).click();
+  await page.getByRole("link", { name: "Pfannkuchen", exact: true }).click();
+  const entry = page.locator(".shopping-entry");
+  const recipe = page.getByRole("region", { name: "Einkauf planen" });
+  await entry.locator("button").first().click();
+
+  const first = recipe.locator(".shopping-check-options").first();
+  await first.scrollIntoViewIfNeeded();
+  const buttons = first.getByRole("button");
+  const before = await Promise.all(
+    await buttons
+      .all()
+      .then((items) => items.map((button) => button.boundingBox())),
+  );
+  await buttons.first().click();
+  const after = await Promise.all(
+    await buttons
+      .all()
+      .then((items) => items.map((button) => button.boundingBox())),
+  );
+  expect(after).toEqual(before);
+  await expect(buttons.first()).toHaveAttribute("aria-pressed", "true");
+  await entry.locator("button").first().click();
+
+  // Immediate transfer reuses list 1 even though list 2 was created more recently.
+  await entry.locator("button").last().click();
+  await expect(
+    recipe.getByRole("status").filter({ hasText: /Einkaufsliste/ }),
+  ).toBeVisible();
+  expect(creates).toEqual(["Einkaufsliste 1", "Einkaufsliste 2"]);
+  expect(lists[0]?.items.map(({ name }) => name)).toEqual([
+    "Toastbrot",
+    "Mehl",
+    "Ei",
+  ]);
+  expect(lists[1]?.items).toHaveLength(0);
 });
