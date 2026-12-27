@@ -17,7 +17,9 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.TestPropertySource;
 import tools.jackson.databind.JsonNode;
 
-/** Acceptance: past typed items remain discoverable across lists and devices, never across accounts. */
+/**
+ * Acceptance: past typed items remain discoverable across lists and devices, never across accounts.
+ */
 @ApiTest
 @TestPropertySource(properties = "jausi.experience.full=true")
 class ShoppingHistoryTest {
@@ -99,14 +101,13 @@ class ShoppingHistoryTest {
         assertThat(bad.status()).isEqualTo(400);
         assertThat(success(client.get(HISTORY + "Transient"), 200).size()).isZero();
         long flour =
-                success(client.get("/api/ingredients?search=Mehl"), 200)
-                        .get(0)
-                        .path("id")
-                        .asLong();
+                success(client.get("/api/ingredients?search=Mehl"), 200).get(0).path("id").asLong();
         success(
                 client.post(
                         path + "/items",
-                        Map.of("items", List.of(Map.of("ingredientId", flour, "category", "PANTRY")))),
+                        Map.of(
+                                "items",
+                                List.of(Map.of("ingredientId", flour, "category", "PANTRY")))),
                 200);
         JsonNode row =
                 success(client.header("Accept-Language", "en").get(HISTORY + "Fl"), 200).get(0);

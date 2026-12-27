@@ -70,8 +70,7 @@ class ShoppingHistory {
 
     @Transactional
     void clear(long actor) {
-        if (!accountLock.acquire(actor))
-            throw ApiException.notFound("Shopping history not found.");
+        if (!accountLock.acquire(actor)) throw ApiException.notFound("Shopping history not found.");
         jdbc.update("delete from shopping_history where account_id = ?", actor);
     }
 
