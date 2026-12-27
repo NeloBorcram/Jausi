@@ -79,12 +79,12 @@ export type RecipeForm = {
   firstErrorField: ComputedRef<string | undefined>;
 };
 
-/** Optional public starter recipe; initially a clean new form, not a saved recipe. */
-type RecipeDraft = {
+/** Optional new-recipe input, either from a public starter or an explicitly reviewed copy. */
+export type RecipeDraft = {
   name: string;
   instructions: string;
-  servings: number;
-  minutes: number;
+  servings: number | null;
+  minutes: number | null;
   ingredients: FormLine[];
 };
 
