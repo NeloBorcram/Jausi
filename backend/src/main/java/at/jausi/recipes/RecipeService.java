@@ -1,6 +1,6 @@
 package at.jausi.recipes;
 
-import at.jausi.account.AccountRepository;
+import at.jausi.account.AccountWriteLock;
 import at.jausi.catalog.Ingredient;
 import at.jausi.catalog.IngredientCatalog;
 import at.jausi.recipes.RecipeController.IngredientInput;
@@ -41,12 +41,13 @@ class RecipeService {
 
     private final RecipeRepository recipes;
     private final IngredientCatalog catalog;
-    private final AccountRepository accounts;
+    private final AccountWriteLock accountLock;
 
-    RecipeService(RecipeRepository recipes, IngredientCatalog catalog, AccountRepository accounts) {
+    RecipeService(
+            RecipeRepository recipes, IngredientCatalog catalog, AccountWriteLock accountLock) {
         this.recipes = recipes;
         this.catalog = catalog;
-        this.accounts = accounts;
+        this.accountLock = accountLock;
     }
 
     @Transactional(readOnly = true)
@@ -93,7 +94,7 @@ class RecipeService {
     RecipeResponse saveStarterCopy(long accountId, String starterKey, RecipeInput input) {
         // Serialize imports for one account, including simultaneous browser tabs.
         // The database also enforces a durable unique link; ordinary recipes have a null key.
-        accounts.findByIdForUpdate(accountId).orElseThrow(RecipeService::notFound);
+        if (!accountLock.acquire(accountId)) throw notFound();
         var existing = recipes.findByAccountIdAndStarterKey(accountId, starterKey);
         if (existing.isPresent()) {
             Recipe recipe = existing.get();
