@@ -182,6 +182,21 @@ Im Release-Lauf bestanden auch der N−1-Test gegen die angegebene Produktionsba
 
 **Nachtrag 27.12.:** Der [PR-Prüflauf zu v0.3.3](https://github.com/NeloBorcram/Jausi/actions/runs/52022302691) weist 1570 Frontend-Tests (80,54 % Zeilenabdeckung), 895 Backend-Tests ohne Fehler oder übersprungene Tests sowie bestandene Browser-Fixtures aus [gemessen]. Er belegt keine Live-Rollenvergabe, Mailzustellung, Geräteabnahme oder Auslieferung.
 
+### Nachtrag 27.12.2026: v0.5.0
+
+Die [main-CI](https://github.com/NeloBorcram/Jausi/actions/runs/52031387559) und der [Staging-Release](https://github.com/NeloBorcram/Jausi/actions/runs/52031463788) prüfen dieselbe Revision `7c9ebe324b0d97812a205af5d417608d3b6db29a` [gemessen].
+
+| Prüfung | Ergebnis |
+| --- | --- |
+| Frontend | 1678 Tests in 154 Dateien; 83,01 % Zeilenabdeckung |
+| Backend | 925 Tests; keine Fehler oder übersprungenen Tests; JaCoCo-Prüfungen bestanden |
+| Browser-Fixtures mit API-Stubs | 15 Tests, darunter Einkaufs-/Kochfluss im Handyformat |
+| Release-Smoke an der gepackten App | 24 Tests bestanden |
+| N−1, Deployment und öffentliche Staging-Prüfung | bestanden; Kompatibilitätsbaseline `09b3ca5` |
+| Lint | 176 Warnungen, keine Fehler |
+
+Die Warnungen sind gegenüber der [main-CI vom 26.12.](https://github.com/NeloBorcram/Jausi/actions/runs/51945632600) mit 77 gestiegen. Die vollständige Browser-Suite war nicht ausgewählt; die geschützte Staging-Prüfung wurde übersprungen. Geräteabnahme, tatsächliche Mailzustellung und Wiederherstellung bleiben gesonderte Nachweise. Dieser Lauf belegt keine Produktionsauslieferung oder neue Teamfreigabe. Die historischen Zahlen und persönlichen Einschätzungen oben bleiben unverändert.
+
 ## 7 Risiken und Grenzen
 
 Fünf Risiken halten wir für die wichtigsten:
