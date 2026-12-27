@@ -19,6 +19,13 @@ flowchart TD
 
 Der schnelle Weg bleibt ohne Mengen nutzbar. Details zu Menge, Einheit und Packungsgröße sind optional. Der bisherige Vorrat bleibt unverändert. Eine ausdrückliche Erhalts- oder Verbrauchsbuchung ist noch nicht enthalten.
 
+## Schnellstart
+
+- **Rezepte:** alles oder fehlende Zutaten zur Liste hinzufügen; Vorrat per Chips prüfen.
+- **Einkaufen:** freie Artikel und Favoriten ergänzen, teilen oder abhaken.
+- **Kochen:** Rezept öffnen und aktuellen Schritt fokussieren.
+- **Verwaltung:** unter Features Zielgruppen wählen; im Konto den Status der Beta-Mail ansehen. Relay-Annahme ist keine bestätigte Zustellung.
+
 ## Lieferumfang und bestehende Planung
 
 | Priorität | Lieferumfang | Bestehende Planung |

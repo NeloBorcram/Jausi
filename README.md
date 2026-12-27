@@ -13,7 +13,7 @@
 
 > [!NOTE]
 > **Auf einen Blick**
-> - **Was:** Persönlicher Vorrat, Rezeptarchiv und passende Gerichte.
+> - **Was:** Persönlicher Vorrat, Rezeptarchiv und passende Gerichte; freiwillige Einkaufs- und Koch-Beta.
 > - **Für wen:** Menschen, die mit dem kochen wollen, was daheim ist, allen voran Studierende.
 > - **Wo:** im Smartphone-Browser, mit Konto auf jedem Gerät; eine eigene App kommt später.
 > - **Stand:** [Checkout-Version](VERSION) · [Abnahme](#projektstand). Die App zeigt ihre Build-Version.
@@ -58,7 +58,7 @@ Das Matching prüft Vorhandensein, nicht Mengen. Je nach Freigabe: Schnellwahl, 
 
 ## Funktionsumfang (MVP)
 
-Der [Kurs-MVP](docs/mvp.md) umfasst Konto, Vorrat, Archiv, Matching und Offline-Lesen. AI, Mengenautomatik und Einkaufslisten liegen außerhalb. [Einkaufsplanung, Kochmodus und Gastlinks](docs/team/einkaufsplanung.md) sind eine freiwillige Beta; Produktionsfreigabe separat.
+Der [Kurs-MVP](docs/mvp.md) umfasst Konto, Vorrat, Archiv, Matching und Offline-Lesen. AI, Mengenautomatik und Einkaufslisten liegen außerhalb. [Beta: Einkaufsplanung, Kochmodus und Freigaben](docs/team/einkaufsplanung.md). Produktionsfreigabe separat.
 
 ## Wegweiser
 

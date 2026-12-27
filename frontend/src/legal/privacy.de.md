@@ -1,4 +1,4 @@
-Stand: 23.12.2026
+Stand: 27.12.2026
 
 **Jausi ist ein nicht kommerzielles Studienprojekt und eine Demo.** Bitte gib nur Testdaten ein.
 
@@ -10,10 +10,12 @@ Manuel Grolitsch, Wien, Österreich, E-Mail: [contact@jausi.at](mailto:contact@j
 
 Jausi zeigt dir, welche Rezepte du mit deinem Vorrat kochen kannst. Dabei verarbeiten wir folgende Kontodaten und Inhalte:
 
-- **E-Mail-Adresse**, damit du dich anmelden kannst und dein Konto eindeutig ist. Ohne E-Mail-Adresse und Passwort lässt sich kein Konto anlegen.
-- **Passwort**, aber nicht im Klartext. Wir speichern nur einen Passwort-Hash.
+- **E-Mail-Adresse**, damit du dich anmelden kannst und dein Konto eindeutig ist. Bei lokaler Registrierung sind E-Mail-Adresse und Passwort erforderlich. In der gehosteten App verwaltet Keycloak die Anmeldung. Wählst du die Google-Anmeldung, authentifiziert dich Google; der Identitätsdienst erhält die zur Kontoverknüpfung nötigen Kontokennungen und die E-Mail-Adresse.
+- **Passwort**, aber nicht im Klartext. Lokale Konten verwenden einen Passwort-Hash; Jausi erhält dein Google-Passwort nicht.
 - **Vorrat und Rezepte**: die Zutaten in deinem Vorrat, auch aufgebrauchte, bis du sie entfernst, und deine Rezepte mit Zutaten, Mengen, Zubereitung, Portionen und Zeit.
 - **Avatar**: die Figur, die du aus unserer Auswahl nimmst.
+- **Freiwillige Einstellungen**: Kochvorlieben und für dein Konto freigegebene Funktionen.
+- **Einkaufs-Beta**: deine Listen, Lebensmittel und weitere Artikel, optionale Mengen, Kategorien, Kaufmarkierungen und private Artikelfavoriten. Der Listeneigentümer kann ein anderes angemeldetes Konto einladen; Mitgliedschaft und Ablauf der Einladung werden gespeichert.
 
 Weitere Angaben wie Name, Adresse oder Standort fragen wir nicht ab. Bitte trag keine sensiblen Angaben in deine Rezepte ein, zum Beispiel zu deiner Gesundheit.
 
@@ -37,11 +39,11 @@ Jausi läuft auf einem gemieteten Server des deutschen Anbieters netcup. Er steh
 
 ## Weitergabe
 
-Deine Daten liegen auf dem Server unseres Hosting-Anbieters netcup. Mit netcup besteht ein Vertrag zur Auftragsverarbeitung. Sonst geben wir sie an niemanden weiter (Ausnahmen für E-Mails an uns und die Website jausi.at stehen unten), verkaufen sie nicht und schicken sie an keinen AI-Dienst. Andere Nutzerinnen und Nutzer sehen deine Daten nicht.
+Deine Daten liegen auf dem Server unseres Hosting-Anbieters netcup. Mit netcup besteht ein Vertrag zur Auftragsverarbeitung. Wir verkaufen deine Daten nicht und schicken sie an keinen AI-Dienst. Für die hier beschriebenen Identitäts-, Einkaufsfreigabe- und E-Mail-Funktionen gibt es die jeweils genannten begrenzten Weitergaben. Dein privater Vorrat, deine Rezepte und Favoriten werden durch die Einkaufs-Beta nicht geteilt. Lädst du ein anderes Konto zu einer Liste ein, kann es diese Liste lesen und bearbeiten; der Eigentümer sieht die E-Mail-Adresse des eingeladenen Mitglieds und kann den Zugriff widerrufen. Erstellst du einen Gastlink, kann jeder mit diesem Link die noch benötigten Einkaufsartikel sehen und abhaken oder wieder öffnen, bis der Link abläuft (72 Stunden) oder widerrufen wird. Einladungscodes und Gastlinks werden nur als Hash, nicht im ursprünglichen Geheimformat gespeichert. Trag keine sensiblen Details in geteilte Listen ein.
 
 ## Wie lange speichern wir?
 
-Bis du dein Konto löschst. Dabei löschen wir sofort das Konto, deinen Vorrat, deine Rezepte und alle Sitzungen aus der laufenden Datenbank.
+Bis du dein Konto löschst. Dabei löschen wir sofort das Konto, deinen Vorrat, deine Rezepte und alle Sitzungen aus der laufenden Datenbank. Deine eigenen Listen mit Einladungen, Gastlinks und Mitgliedschaften, private Favoriten und der E-Mail-Versandstatus werden mit deinem Konto entfernt. Artikel, die du zu einer fremden geteilten Liste hinzugefügt hast, sind Teil dieser Liste und können dort verbleiben.
 
 Zum Schutz vor Datenverlust sichern wir die Produktionsdatenbank täglich und vor Release-Wechseln. Die Sicherungen enthalten keine Sitzungsdaten und bleiben auf demselben Server. Ältere Sicherungen werden nach einer erfolgreichen neuen Sicherung planmäßig nach sieben Tagen gelöscht. Bei einem Sicherungsfehler können ältere Sicherungen länger erhalten bleiben. Gelöschte Daten können deshalb vorübergehend noch in Sicherungen enthalten sein. Nach einer Wiederherstellung müssen zuvor gelöschte Konten erneut gelöscht werden.
 
@@ -58,7 +60,7 @@ Du hast das Recht auf
 
 ## E-Mails
 
-Jausi verschickt keine automatischen E-Mails, auch keinen Newsletter.
+Jausi verschickt keinen Newsletter. Der Identitätsdienst kann kontobezogene E-Mails senden (etwa zur Verifizierung oder zum Zurücksetzen des Passworts); bei einer Beta-Freigabe kann die Verwaltung eine Willkommensmail über den eingerichteten Mail-Relay versenden (beim gehosteten Aufbau Brevo, sofern konfiguriert). Für Beta-Willkommensmails speichern wir Status und Zeitpunkt des Versandversuchs kontobezogen, nicht den Nachrichteninhalt oder SMTP-Zugangsdaten. Die Annahme durch den Mail-Relay bestätigt keine Zustellung ins Postfach.
 
 Wenn du uns per E-Mail kontaktierst, verarbeiten wir deine Adresse und Nachricht zur Bearbeitung deiner Anfrage (berechtigtes Interesse, Art. 6 Abs. 1 lit. f DSGVO).
 
