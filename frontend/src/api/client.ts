@@ -224,6 +224,7 @@ export async function request<P extends PathWith<M>, M extends Method>(
     "/admin/users/{targetId}/roles",
     "/admin/experience-flags/{key}",
     "/admin/experience-beta",
+    "/admin/experience-beta/{targetId}/welcome",
     "/admin/operations",
     "/admin/operations/deletions/{operationId}/retry",
   ]).has(path);

@@ -8,6 +8,18 @@ async function openDirectory(
   targeting = true,
 ) {
   let beta = { revision: 3, targetIds: [9] };
+  const time = "2026-12-27T09:00:00Z";
+  const acceptedMail = new Set<number>();
+  const mailStatus = (target: number) => ({
+    member: beta.targetIds.includes(target),
+    relayConfigured: true,
+    canSend: beta.targetIds.includes(target),
+    requiresConfirmation: acceptedMail.has(target),
+    retryAfter: null,
+    lastAttempt: acceptedMail.has(target)
+      ? { outcome: "ACCEPTED", attemptedAt: time }
+      : null,
+  });
   const memberRoles = ["USER"];
   let selected = {
     key: "starter-catalog",
@@ -29,11 +41,26 @@ async function openDirectory(
         memberRoles.push("ADMIN");
         return route.fulfill({ json: { outcome: "COMPLETE" } });
       }
+      if (
+        path === "/api/admin/experience-beta/7/welcome" &&
+        method === "POST"
+      ) {
+        expect(beta.targetIds).toContain(7);
+        expect(body).toEqual({
+          requestId: expect.stringMatching(/^[0-9a-f-]{36}$/),
+          confirmDuplicate: acceptedMail.has(7),
+        });
+        acceptedMail.add(7);
+        return route.fulfill({ json: mailStatus(7) });
+      }
       if (path === "/api/admin/experience-beta" && method === "PATCH") {
         expect(body.revision).toBe(beta.revision);
-        const gained = (body.targetIds as number[]).filter(
+        const gainedIds = (body.targetIds as number[]).filter(
           (id) => !beta.targetIds.includes(id),
-        ).length;
+        );
+        const gained = gainedIds.length;
+        if (body.sendNotification === true)
+          gainedIds.forEach((id) => acceptedMail.add(id));
         beta = { revision: beta.revision + 1, targetIds: body.targetIds };
         return route.fulfill({
           json:
@@ -96,6 +123,9 @@ async function openDirectory(
           truncated: false,
         },
       });
+    if (/^\/api\/admin\/experience-beta\/\d+\/welcome$/.test(path)) {
+      return route.fulfill({ json: mailStatus(Number(path.split("/")[4])) });
+    }
     if (path === "/api/admin/experience-beta")
       return route.fulfill({ json: beta });
     if (path === "/api/admin/experience-flags")
@@ -176,7 +206,7 @@ for (const role of ["OWNER", "ADMIN"] as const) {
       exact: true,
     });
     const accepted = panel.getByText(
-      "Beta membership saved. The welcome email was accepted by the mail service.",
+      "Beta membership saved. The welcome email was accepted by the mail service. Inbox delivery is not confirmed.",
       { exact: true },
     );
     await expect(welcome).toBeChecked();
@@ -234,6 +264,52 @@ for (const role of ["OWNER", "ADMIN"] as const) {
     expect(writes).toHaveLength(4);
   });
 }
+
+test("mobile welcome status survives refresh and resends only with explicit duplicate confirmation", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  const { writes } = await openDirectory(page, "OWNER");
+  const panel = page.getByRole("region", {
+    name: "Feature access",
+    exact: true,
+  });
+  await panel.getByRole("button", { name: "Make beta tester" }).click();
+  await expect(
+    panel.getByText("Accepted by SMTP — inbox delivery not confirmed", {
+      exact: false,
+    }),
+  ).toBeVisible();
+  await panel.getByRole("button", { name: "Refresh email status" }).click();
+  await expect(
+    panel.getByText("Accepted by SMTP — inbox delivery not confirmed", {
+      exact: false,
+    }),
+  ).toBeVisible();
+  const resend = panel.getByRole("button", { name: "Send again", exact: true });
+  await expect(resend).toBeDisabled();
+  await panel
+    .getByRole("checkbox", {
+      name: "I understand a previous email may still arrive.",
+    })
+    .check();
+  await expect(resend).toBeEnabled();
+  await resend.click();
+  await expect(resend).toBeDisabled();
+  expect(writes).toEqual([
+    {
+      path: "/api/admin/experience-beta",
+      body: { revision: 3, targetIds: [7, 9], sendNotification: true },
+    },
+    {
+      path: "/api/admin/experience-beta/7/welcome",
+      body: { requestId: expect.any(String), confirmDuplicate: true },
+    },
+  ]);
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(360);
+});
 
 test("individual feature controls require the targeted-management grant", async ({
   page,

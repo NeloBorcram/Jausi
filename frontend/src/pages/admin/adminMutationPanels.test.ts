@@ -23,6 +23,10 @@ import AdminUserRolePanel from "./AdminUserRolePanel.vue";
 import AdminUserStatusPanel from "./AdminUserStatusPanel.vue";
 import AdminUserExperienceAccessPanel from "./AdminUserExperienceAccessPanel.vue";
 
+// The durable welcome-mail child has its own composable and Firefox/mobile fixture tests.
+vi.mock("./AdminBetaWelcomeStatus.vue", () => ({
+  default: { render: () => null },
+}));
 vi.mock("../../api/client", async (original) => ({
   ...(await original<typeof import("../../api/client")>()),
   request: vi.fn(),

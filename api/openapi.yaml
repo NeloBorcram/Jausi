@@ -367,6 +367,68 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
+  /admin/experience-beta/{targetId}/welcome:
+    parameters:
+      - name: targetId
+        in: path
+        required: true
+        schema: { type: integer, minimum: 1, maximum: 9007199254740991 }
+    get:
+      tags: [Account]
+      summary: Read the last beta welcome mail attempt and relay configuration
+      description: Requires current ADMIN or OWNER and targeted administration. Only current beta members expose attempt history; relayConfigured is a configuration hint, not a delivery check. No addresses or SMTP responses are returned.
+      responses:
+        '200':
+          description: Current mail status. No attempt is synonymous with not requested.
+          headers:
+            Cache-Control:
+              schema: { type: string, enum: [no-store] }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BetaWelcomeStatus' }
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403':
+          description: Insufficient role or targeting approval.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+    post:
+      tags: [Account]
+      summary: Explicitly request a beta welcome mail without changing membership
+      description: Requires current ADMIN or OWNER and current beta membership. The request ID is reserved before SMTP; repeats of the same ID never send again. At most one new attempt per account every 15 minutes. A previous accepted or uncertain attempt requires explicit confirmation. No automatic retries.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [requestId, confirmDuplicate]
+              properties:
+                requestId: { type: string, format: uuid }
+                confirmDuplicate: { type: boolean }
+      responses:
+        '200':
+          description: Current mail attempt status; acceptance by SMTP never guarantees inbox delivery.
+          headers:
+            Cache-Control:
+              schema: { type: string, enum: [no-store] }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BetaWelcomeStatus' }
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403':
+          description: Insufficient role or targeting approval, or no current beta membership.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '409':
+          description: Cooldown or explicit duplicate-mail confirmation required; refresh status.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
   /admin/audit:
     get:
       tags: [Account]
@@ -1768,6 +1830,26 @@ components:
         sent: { type: integer, minimum: 0, maximum: 100, description: Mail relay accepted submission. }
         failed: { type: integer, minimum: 0, maximum: 100, description: Submission failed or its outcome is uncertain; not retried automatically. }
         skipped: { type: integer, minimum: 0, maximum: 100, description: "No verified recipient or configured provider was available, or the bounded send budget was exhausted (at most ten recipients per request)." }
+
+    BetaWelcomeStatus:
+      type: object
+      additionalProperties: false
+      required: [member, relayConfigured, canSend, requiresConfirmation, retryAfter, lastAttempt]
+      properties:
+        member: { type: boolean }
+        relayConfigured: { type: boolean }
+        canSend: { type: boolean }
+        requiresConfirmation: { type: boolean }
+        retryAfter: { type: [string, 'null'], format: date-time }
+        lastAttempt:
+          oneOf:
+            - type: 'null'
+            - type: object
+              additionalProperties: false
+              required: [attemptedAt, outcome]
+              properties:
+                attemptedAt: { type: string, format: date-time }
+                outcome: { type: string, enum: [ATTEMPTING, ACCEPTED, SKIPPED, UNCONFIRMED], description: ATTEMPTING may indicate an interrupted request; ACCEPTED is SMTP acceptance only. }
 
     FeaturePreferenceSnapshot:
       type: object

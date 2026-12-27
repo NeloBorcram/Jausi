@@ -107,7 +107,7 @@ class ExperienceFlagService {
         return result;
     }
 
-    record BetaChange(ExperienceFlagStore.BetaRoster roster, List<Long> newlyAdded) {}
+    record BetaChange(ExperienceFlagStore.BetaRoster roster, List<Long> newlyAdded, long actor) {}
 
     /** Return the exact membership delta; notification is deliberately outside this transaction. */
     @Transactional
@@ -125,7 +125,7 @@ class ExperienceFlagService {
                 notify
                         ? result.targetIds().stream().filter(id -> !previous.contains(id)).toList()
                         : List.of();
-        return new BetaChange(result, newlyAdded);
+        return new BetaChange(result, newlyAdded, actor);
     }
 
     private static void validateRevision(long revision) {
@@ -145,6 +145,17 @@ class ExperienceFlagService {
             }
         }
         return unique.stream().sorted().toList();
+    }
+
+    long authorizeBetaMail(long target) {
+        long actor = requireTargetAdmin();
+        if (target <= 0 || target > MAX_SAFE_INTEGER)
+            throw ApiException.validation("other", "INVALID");
+        return actor;
+    }
+
+    void checkBetaMail(long actor) {
+        checkTargetAdmin(actor);
     }
 
     private boolean adminTargetingAllowed() {
