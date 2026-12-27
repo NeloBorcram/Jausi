@@ -243,6 +243,9 @@
     },
     "shopping": {
       "title": "Einkaufslisten"
+    },
+    "cooking": {
+      "title": "Kochen"
     }
   },
   "ingredients": {
@@ -676,7 +679,11 @@
     "minutes": "{minutes} Min.",
     "servings": "{servings} Portionen",
     "missing": "Fehlt im Vorrat",
-    "localOnly": "Fortschritt gilt nur für diese Ansicht. Dein Vorrat bleibt unverändert."
+    "localOnly": "Fortschritt gilt nur für diese Ansicht. Dein Vorrat bleibt unverändert.",
+    "nav": "Kochen",
+    "back": "Zurück zu Kochen",
+    "hubIntro": "Wähle ein Rezept und koche Schritt für Schritt.",
+    "unavailable": "Der Kochmodus ist für dieses Konto derzeit nicht verfügbar."
   },
   "shopping": {
     "nav": "Einkauf",
