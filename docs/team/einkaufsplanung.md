@@ -38,7 +38,7 @@ Der schnelle Weg bleibt ohne Mengen nutzbar. Details zu Menge, Einheit und Packu
 - 250 g und 500 g Mehl ergeben gemeinsam 750 g Bedarf. Mit 200 g bekanntem Vorrat fehlen 550 g; eine 1-kg-Packung reicht. Angaben ohne Menge werden nie als exakte Zahl behandelt.
 - Artikelnamen, Mengen und Packungen in der Liste bearbeiten. Abgehakte Artikel wandern nach unten, können zurückgesetzt werden und bleiben nach Neuladen erhalten.
 - Zwei Konten sehen ausschließlich eigene Listen. „Einkaufen & Kochen (Beta)“ teilt eine Freigabe. Gehostetes Staging öffnet die unberührte Zielgruppe im vollen Produktmodus. Andernorts bleibt sie aus; Owner kann sie gezielt öffnen. Explizite Wahl bleibt erhalten.
-- Auf Mobilgeräten mit wenigen Berührungen einen Kochschritt fokussieren, auch direkt aus dem Beispielkatalog ohne Speichern. Vorhandene pflanzliche Varianten bleiben verwendbar.
+- Der Menüpunkt Kochen öffnet eine Rezeptübersicht mit Beispielkatalog. Gespeicherte Rezepte öffnen direkt den ersten Kochschritt. Auf Mobilgeräten bleiben alle Schritte erreichbar. Vorhandene pflanzliche Varianten bleiben verwendbar.
 - Keine automatische Vorratsänderung, Offline-Warteschlange, Haushalts- oder Gastfreigabe. Unbekannte Mengen werden nicht geschätzt. Einkauf und Kochmodus benötigen aktive Online-Freigabe; Kochfortschritt bleibt lokal.
 
 ## Nächste Sicherheits- und UX-Grenzen

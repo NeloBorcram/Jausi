@@ -323,6 +323,7 @@ type CookProps = {
   recipe: CookingRecipe;
   missingIds: Set<number> | null;
   compact: boolean;
+  autoStart?: boolean;
 };
 type CookBindings = {
   open: Ref<boolean>;
@@ -345,6 +346,17 @@ const recipe: CookingRecipe = {
   servings: 2,
 };
 describe("guided cooking component", () => {
+  it("opens the first step directly from the cooking hub, with no writes", () => {
+    const cooking = mountModel<CookProps, CookBindings>(CookingMode, {
+      recipe,
+      missingIds: null,
+      compact: false,
+      autoStart: true,
+    });
+    expect(cooking.bindings.open.value).toBe(true);
+    expect(cooking.html()).toContain("Step 1 of 2");
+    expect(api).not.toHaveBeenCalled();
+  });
   it("focuses steps, supports corrections and displays ingredients without modifying pantry", async () => {
     const cooking = mountModel<CookProps, CookBindings>(CookingMode, {
       recipe,

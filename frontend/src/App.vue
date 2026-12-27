@@ -32,8 +32,19 @@ const router = useRouter();
 // The recipe sub pages are not nested under the archive route, so the router does not
 // mark their navigation item by itself (#103).
 const RECIPE_SUB_PAGES = ["recipe-create", "recipe", "recipe-edit"];
+const cookingRecipe = computed(
+  () =>
+    route.name === "recipe" &&
+    route.query.cook === "1" &&
+    shoppingHints.visible("shopping-list"),
+);
+const cookingSubPage = computed(() =>
+  cookingRecipe.value
+    ? { class: "router-link-active", "aria-current": "true" as const }
+    : {},
+);
 const recipeSubPage = computed(() =>
-  RECIPE_SUB_PAGES.includes(String(route.name))
+  RECIPE_SUB_PAGES.includes(String(route.name)) && !cookingRecipe.value
     ? { class: "router-link-active", "aria-current": "true" as const }
     : {},
 );
@@ -62,6 +73,8 @@ const back = computed(() => {
       to: { name: "recipe", params: { id: route.params.id } },
       name: t("recipes.detail.backRecipeLabel"),
     };
+  if (cookingRecipe.value)
+    return { to: { name: "cooking" }, name: t("cooking.back") };
   if (route.name === "recipe" || route.name === "recipe-create")
     return { to: { name: "archive" }, name: t("recipes.detail.backLabel") };
   if (
@@ -186,6 +199,14 @@ onUnmounted(() => {
         <RouterLink :to="{ name: 'archive' }" v-bind="recipeSubPage">
           <AppIcon name="book" />
           <span>{{ t("nav.recipes") }}</span>
+        </RouterLink>
+        <RouterLink
+          v-if="shoppingHints.visible('shopping-list')"
+          :to="{ name: 'cooking' }"
+          v-bind="cookingSubPage"
+        >
+          <AppIcon name="fork" />
+          <span>{{ t("cooking.nav") }}</span>
         </RouterLink>
         <RouterLink
           v-if="shoppingHints.visible('shopping-list')"

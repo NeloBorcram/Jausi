@@ -10,6 +10,7 @@ describe("router", () => {
     ["register", "/register"],
     ["pantry", "/pantry"],
     ["shopping", "/shopping"],
+    ["cooking", "/cooking"],
     ["archive", "/recipes"],
     ["recipe-create", "/recipes/new"],
     ["recipe", "/recipes/7"],
@@ -38,7 +39,7 @@ describe("router", () => {
 
   it("gives every page a title key", () => {
     const pages = router.getRoutes().filter((route) => !route.redirect);
-    expect(pages).toHaveLength(14);
+    expect(pages).toHaveLength(15);
     expect(pages.map((route) => route.name)).toContain("not-found");
     for (const route of pages) {
       expect(route.meta.titleKey, String(route.name)).toMatch(/^pages\./);

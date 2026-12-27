@@ -243,6 +243,9 @@
     },
     "shopping": {
       "title": "Shopping lists"
+    },
+    "cooking": {
+      "title": "Cook"
     }
   },
   "ingredients": {
@@ -676,7 +679,11 @@
     "minutes": "{minutes} min",
     "servings": "{servings} servings",
     "missing": "Missing from pantry",
-    "localOnly": "Progress is only tracked in this view. Your pantry stays unchanged."
+    "localOnly": "Progress is only tracked in this view. Your pantry stays unchanged.",
+    "nav": "Cook",
+    "back": "Back to cooking",
+    "hubIntro": "Choose a recipe and cook it step by step.",
+    "unavailable": "Cooking mode is not currently available for this account."
   },
   "shopping": {
     "nav": "Shopping",

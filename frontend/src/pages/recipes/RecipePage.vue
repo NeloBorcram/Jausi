@@ -38,7 +38,8 @@ import RecipePreparationEdit from "./RecipePreparationEdit.vue";
 const { t, locale } = useI18n();
 const { visible: pathVisible } = useExperiencePathHints();
 const router = useRouter();
-const id = Number(useRoute().params.id);
+const route = useRoute();
+const id = Number(route.params.id);
 const {
   recipe,
   failure,
@@ -232,6 +233,7 @@ async function remove(): Promise<void> {
         "
         :recipe="recipe"
         :missing-ids="missingIds"
+        :auto-start="route.query.cook === '1'"
       />
       <RecipeShoppingAction
         v-if="!anyUnsaved"

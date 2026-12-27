@@ -11,10 +11,11 @@ const props = defineProps<{
   recipe: CookingRecipe;
   missingIds?: ReadonlySet<number> | null;
   compact?: boolean;
+  autoStart?: boolean;
 }>();
 const { t } = useI18n({ useScope: "global" });
 const uid = useId();
-const open = ref(false);
+const open = ref(props.autoStart === true);
 const section = ref<"overview" | "ingredients" | "steps">("steps");
 const tabs = ["overview", "ingredients", "steps"] as const;
 const steps = computed(() => splitSteps(props.recipe.instructions));
