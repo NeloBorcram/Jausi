@@ -1475,6 +1475,38 @@ paths:
         '404': { $ref: '#/components/responses/NotFound' }
         '409': { $ref: '#/components/responses/Conflict' }
 
+  /shopping-history:
+    get:
+      tags: [Shopping]
+      summary: Search the current account's past shopping items
+      description: Matching historical names and catalog ingredients, prefix matches first, then ranked by use count and recency. Private, no-store. No old quantities or list metadata.
+      parameters:
+        - name: search
+          in: query
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 100 }
+      responses:
+        '200':
+          description: Up to twelve matching historical items.
+          content:
+            application/json:
+              schema:
+                type: array
+                maxItems: 12
+                items: { $ref: '#/components/schemas/ShoppingHistoryItem' }
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [Shopping]
+      summary: Clear the current account's quick-add history
+      description: Deletes only the private vocabulary; shopping lists and favorites remain unchanged.
+      responses:
+        '204': { description: History cleared. }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
   /shopping-favorites:
     get:
       tags: [Shopping]
@@ -1911,6 +1943,16 @@ components:
         missingAmount: { type: [number, 'null'], description: Total demand less known stock (zero minimum); unknown stock receives no credit. }
         packages: { type: [integer, 'null'], description: Rounded-up missingAmount divided by packSize when both are known. }
         checked: { type: boolean }
+
+    ShoppingHistoryItem:
+      type: object
+      additionalProperties: false
+      required: [ingredientId, name, category, uses]
+      properties:
+        ingredientId: { type: [integer, 'null'] }
+        name: { type: string }
+        category: { $ref: '#/components/schemas/ShoppingCategory' }
+        uses: { type: integer, minimum: 1, maximum: 2147483647 }
 
     ShoppingFavorite:
       type: object

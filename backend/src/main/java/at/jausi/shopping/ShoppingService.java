@@ -43,6 +43,7 @@ class ShoppingService {
     private final IngredientCatalog catalog;
     private final ShoppingAccess access;
     private final ShoppingListAuthority authority;
+    private final ShoppingHistory history;
 
     ShoppingService(
             AccountWriteLock accountLock,
@@ -50,13 +51,15 @@ class ShoppingService {
             ShoppingItemRepository items,
             IngredientCatalog catalog,
             ShoppingAccess access,
-            ShoppingListAuthority authority) {
+            ShoppingListAuthority authority,
+            ShoppingHistory history) {
         this.accountLock = accountLock;
         this.lists = lists;
         this.items = items;
         this.catalog = catalog;
         this.access = access;
         this.authority = authority;
+        this.history = history;
     }
 
     @Transactional(readOnly = true)
@@ -105,6 +108,8 @@ class ShoppingService {
 
     @Transactional
     ListDetail add(long actor, long listId, BatchInput input) {
+        // Account before list, consistent with favorite writes; serialize private history.
+        if (!accountLock.acquire(actor)) throw notFound();
         ShoppingListAuthority.Accessible access = authority.writable(actor, listId);
         ShoppingListRow list = access.list();
         if (input == null
@@ -169,7 +174,10 @@ class ShoppingService {
                                         addition.category(),
                                         addition.quantity())));
             }
+            history.record(
+                    actor, addition.ingredientId(), addition.customName(), addition.category());
         }
+        history.trim(actor);
         return detail(list, rows, access.role());
     }
 

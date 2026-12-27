@@ -25,7 +25,12 @@ import {
 } from "../../recipes/variantDraftHandoff";
 import AppIcon from "../../components/AppIcon.vue";
 
-const props = defineProps<{ recipe: Recipe; disabled: boolean }>();
+const props = defineProps<{
+  recipe: Recipe;
+  disabled: boolean;
+  allowPreview?: boolean;
+}>();
+const emit = defineEmits<{ preview: [ingredients: Recipe["ingredients"]] }>();
 const { t, locale } = useI18n();
 const router = useRouter();
 const account = useSession();
@@ -143,6 +148,26 @@ function quantityNeedsEdit(source: number): boolean {
       ?.options.find((option) => option.id === target)?.keepQuantity === false
   );
 }
+function applyForMeal(): void {
+  if (
+    !available.value ||
+    !loaded.value ||
+    !props.allowPreview ||
+    !count.value ||
+    !draft.value.ok
+  )
+    return;
+  // Only the chosen ingredients travel to the temporary plan. Neither recipe is saved.
+  emit(
+    "preview",
+    draft.value.draft.ingredients.map((line) => ({
+      ...line,
+      quantity: line.quantity || null,
+    })),
+  );
+  open.value = false;
+}
+
 async function continueToCopy(): Promise<void> {
   if (!available.value || !loaded.value || continuing.value || !draft.value.ok)
     return;
@@ -205,10 +230,9 @@ async function continueToCopy(): Promise<void> {
             {{ t("recipes.substitutions.useSuggested") }}
           </button>
           <button
-            v-if="count"
             type="button"
             class="btn-secondary"
-            :disabled="continuing"
+            :disabled="continuing || !count"
             @click="choices = {}"
           >
             {{ t("recipes.substitutions.clear") }}
@@ -261,8 +285,19 @@ async function continueToCopy(): Promise<void> {
         <p v-if="count" role="status">
           {{ t("recipes.substitutions.selected", { count }) }}
         </p>
+        <template v-if="allowPreview">
+          <p>{{ t("recipes.meal.alternativeReview") }}</p>
+          <button
+            type="button"
+            :disabled="!draft.ok || continuing || !count"
+            @click="applyForMeal"
+          >
+            {{ t("recipes.meal.useAlternatives") }}
+          </button>
+        </template>
         <button
           type="button"
+          class="btn-secondary"
           :disabled="!draft.ok || continuing"
           @click="continueToCopy"
         >

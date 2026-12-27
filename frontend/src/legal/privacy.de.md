@@ -15,7 +15,7 @@ Jausi zeigt dir, welche Rezepte du mit deinem Vorrat kochen kannst. Dabei verarb
 - **Vorrat und Rezepte**: die Zutaten in deinem Vorrat, auch aufgebrauchte, bis du sie entfernst, und deine Rezepte mit Zutaten, Mengen, Zubereitung, Portionen und Zeit.
 - **Avatar**: die Figur, die du aus unserer Auswahl nimmst.
 - **Freiwillige Einstellungen**: Kochvorlieben und für dein Konto freigegebene Funktionen.
-- **Einkaufs-Beta**: deine Listen, Lebensmittel und weitere Artikel, optionale Mengen, Kategorien, Kaufmarkierungen und private Artikelfavoriten. Der Listeneigentümer kann ein anderes angemeldetes Konto einladen; Mitgliedschaft und Ablauf der Einladung werden gespeichert.
+- **Einkaufs-Beta**: deine Listen, Lebensmittel und weitere Artikel, optionale Mengen, Kategorien, Kaufmarkierungen und private Artikelfavoriten. Der Listeneigentümer kann ein anderes angemeldetes Konto einladen; Mitgliedschaft und Ablauf der Einladung werden gespeichert. Private, auf 1.000 verschiedene Namen begrenzte Vorschläge aus früheren Einkäufen bleiben auch nach Listenlöschung verfügbar; du kannst sie in der Einkaufsansicht löschen. Sie werden nicht geteilt und bei Kontolöschung entfernt.
 
 Weitere Angaben wie Name, Adresse oder Standort fragen wir nicht ab. Bitte trag keine sensiblen Angaben in deine Rezepte ein, zum Beispiel zu deiner Gesundheit.
 

@@ -35,6 +35,11 @@ import RecipeShoppingAction from "../shopping/RecipeShoppingAction.vue";
 import RecipeIngredientsEdit from "./RecipeIngredientsEdit.vue";
 import RecipePreparationEdit from "./RecipePreparationEdit.vue";
 import RecipeSubstitutions from "./RecipeSubstitutions.vue";
+import ServingPicker from "./ServingPicker.vue";
+import { projectServings } from "../../recipes/servingProjection";
+import { sessionRevision } from "../../account/useSession";
+import type { Recipe } from "../../recipes/types";
+import type { CookingRecipe } from "../../recipes/cookingRecipe";
 
 const { t, locale } = useI18n();
 const { visible: pathVisible } = useExperiencePathHints();
@@ -104,8 +109,66 @@ const missingIds = computed(() =>
       )
     : null,
 );
+// A meal plan is a reversible, page-local projection. Saved ingredients and
+// original instructions are never modified by changing servings or alternatives.
+const servings = ref<number | null>(null);
+const alternativeIngredients = ref<Recipe["ingredients"] | null>(null);
+const mealEnabled = computed(() => pathVisible("shopping-list"));
+const alternativesEnabled = computed(() => pathVisible("starter-variants"));
+watch(
+  [recipe, sessionRevision, mealEnabled, alternativesEnabled],
+  () => {
+    servings.value = recipe.value?.servings ?? null;
+    alternativeIngredients.value = null;
+  },
+  { immediate: true, flush: "sync" },
+);
+const meal = computed(() => {
+  const saved = recipe.value;
+  if (!saved) return null;
+  const base = {
+    ...saved,
+    ingredients: alternativeIngredients.value ?? saved.ingredients,
+  };
+  return projectServings(
+    base,
+    servings.value ?? saved.servings ?? 0,
+    locale.value,
+  );
+});
+const scaled = computed(() =>
+  Boolean(
+    recipe.value?.servings &&
+    meal.value &&
+    meal.value.recipe.servings !== recipe.value.servings,
+  ),
+);
+const mealRecipe = computed<CookingRecipe | null>(() => {
+  if (!meal.value) return null;
+  const review = [
+    ...(alternativeIngredients.value
+      ? [t("recipes.meal.alternativeReview")]
+      : []),
+    ...(scaled.value ? [t("recipes.meal.scaledReview")] : []),
+    ...(scaled.value && meal.value.needsReview
+      ? [t("recipes.meal.unscaledReview")]
+      : []),
+  ].join(" ");
+  return {
+    ...meal.value.recipe,
+    ...(review ? { preparationReview: review } : {}),
+  };
+});
+const mealMissingIds = computed(() =>
+  alternativeIngredients.value !== null ? null : missingIds.value,
+);
+const mealHasStatus = computed(
+  () => hasStatus.value && alternativeIngredients.value === null,
+);
 const missingOnly = ref(false);
-const canFilterMissing = computed(() => hasStatus.value && !allPresent.value);
+const canFilterMissing = computed(
+  () => mealHasStatus.value && !allPresent.value,
+);
 watch(
   canFilterMissing,
   (available) => {
@@ -115,8 +178,8 @@ watch(
 );
 const visibleIngredients = computed(() =>
   visibleRecipeIngredients(
-    recipe.value?.ingredients ?? [],
-    missingIds.value,
+    mealRecipe.value?.ingredients ?? [],
+    mealMissingIds.value,
     missingOnly.value,
   ),
 );
@@ -216,7 +279,7 @@ async function remove(): Promise<void> {
       <RecipeHeadCard
         ref="headCard"
         :recipe="recipe"
-        :has-status="hasStatus"
+        :has-status="mealHasStatus"
         :all-present="allPresent"
         :missing-count="missingCount"
         :editing="editing.head"
@@ -228,25 +291,56 @@ async function remove(): Promise<void> {
         @close="close('head')"
         @dirty="unsaved.head = $event"
       />
-      <CookingMode
+      <section
         v-if="
-          pathVisible('shopping-list') && !Object.values(editing).some(Boolean)
+          mealEnabled && mealRecipe && !Object.values(editing).some(Boolean)
         "
-        :recipe="recipe"
-        :missing-ids="missingIds"
-        :auto-start="route.query.cook === '1'"
-      />
-      <RecipeShoppingAction
-        v-if="!anyUnsaved"
-        :ingredients="recipe.ingredients"
-        :missing-ids="missingIds"
-        :enabled="pathVisible('shopping-list')"
-      />
+        class="card surface meal-planning-card"
+        :aria-label="t('recipes.meal.plan')"
+      >
+        <ServingPicker
+          v-if="recipe.servings && servings !== null"
+          v-model="servings"
+          :original="recipe.servings"
+        />
+        <p v-if="scaled">{{ t("recipes.meal.scaledReview") }}</p>
+        <p v-if="scaled && meal?.needsReview" role="status">
+          {{ t("recipes.meal.unscaledReview") }}
+        </p>
+        <div v-if="alternativeIngredients" class="meal-preview">
+          <div>
+            <strong>{{ t("recipes.meal.alternativesActive") }}</strong>
+            <p>{{ t("recipes.meal.alternativeReview") }}</p>
+          </div>
+          <button
+            type="button"
+            class="btn-secondary"
+            @click="alternativeIngredients = null"
+          >
+            {{ t("recipes.substitutions.clear") }}
+          </button>
+        </div>
+        <RecipeSubstitutions
+          v-if="alternativesEnabled"
+          :recipe="recipe"
+          :disabled="writesBlocked || offlineSince !== null"
+          allow-preview
+          @preview="alternativeIngredients = $event"
+        />
+        <RecipeShoppingAction
+          :ingredients="mealRecipe.ingredients"
+          :missing-ids="mealMissingIds"
+          :enabled="mealEnabled"
+        />
+        <CookingMode
+          :recipe="mealRecipe"
+          :missing-ids="mealMissingIds"
+          :auto-start="route.query.cook === '1'"
+          launch-in-hub
+        />
+      </section>
       <RecipeSubstitutions
-        v-if="
-          pathVisible('starter-variants') &&
-          !Object.values(editing).some(Boolean)
-        "
+        v-else-if="alternativesEnabled && !Object.values(editing).some(Boolean)"
         :recipe="recipe"
         :disabled="writesBlocked || offlineSince !== null"
       />
@@ -288,7 +382,7 @@ async function remove(): Promise<void> {
           @close="close('ingredients')"
           @dirty="unsaved.ingredients = $event"
         />
-        <template v-if="!editing.ingredients && hasStatus">
+        <template v-if="!editing.ingredients && mealHasStatus">
           <div v-if="canFilterMissing" class="missing-overview">
             <span class="missing-pill">
               {{ t("matching.missingSummary", { count: missingCount }) }}
@@ -315,14 +409,14 @@ async function remove(): Promise<void> {
             v-for="line in visibleIngredients"
             :key="line.ingredientId"
             :class="{
-              'row-missing': hasStatus && isMissing(line.ingredientId),
+              'row-missing': mealHasStatus && isMissing(line.ingredientId),
             }"
           >
             <span v-if="line.quantity" class="quantity">{{
               line.quantity
             }}</span>
             <span class="ingredient-name">{{ line.name }}</span>
-            <template v-if="hasStatus">
+            <template v-if="mealHasStatus">
               <span :class="markClass(line.ingredientId)">
                 <template v-if="isMissing(line.ingredientId)">{{
                   t("recipes.detail.ingredientMissing")
@@ -440,6 +534,21 @@ async function remove(): Promise<void> {
 </template>
 
 <style scoped>
+.meal-planning-card p {
+  margin-block: var(--space-1);
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+.meal-preview {
+  display: grid;
+  gap: var(--space-1);
+  margin-block: var(--space-2);
+}
+.meal-preview button {
+  min-height: 44px;
+  justify-self: start;
+}
+
 /* Cards for ingredients and preparation. */
 .card {
   container-type: inline-size;

@@ -15,7 +15,7 @@ Jausi shows you which recipes you can cook with your pantry. For this, we proces
 - **Pantry and recipes**: the ingredients in your pantry, including used-up ones until you remove them, and your recipes with ingredients, quantities, preparation, servings and time.
 - **Avatar**: the figure you pick from our selection.
 - **Optional preferences**: cooking preferences and the features enabled for your account.
-- **Shopping beta**: your lists, food and other items, optional quantities, categories, checkmarks, and private item favourites. The list owner can invite another signed-in account; membership information and invitation expiry are stored.
+- **Shopping beta**: your lists, food and other items, optional quantities, categories, checkmarks, and private item favourites. The list owner can invite another signed-in account; membership information and invitation expiry are stored. Private suggestions from previously added items (up to 1,000 distinct names) remain available after list deletion. You can clear them in the shopping view; they are not shared and are removed with the account.
 
 We do not ask for further details such as name, address or location. Please do not enter sensitive details in your recipes, for example about your health.
 

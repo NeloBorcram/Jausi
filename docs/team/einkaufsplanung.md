@@ -21,9 +21,9 @@ Der schnelle Weg bleibt ohne Mengen nutzbar. Details zu Menge, Einheit und Packu
 
 ## Schnellstart
 
-- **Rezepte:** alles oder fehlende Zutaten zur Liste hinzufügen; Vorrat per Chips prüfen.
-- **Einkaufen:** freie Artikel und Favoriten ergänzen, teilen oder abhaken.
-- **Kochen:** Rezept öffnen und aktuellen Schritt fokussieren.
+- **Rezepte:** alles oder fehlende Zutaten zur Liste hinzufügen; Vorrat per ortsfesten Chips prüfen; Portionen und Alternativen wählen.
+- **Einkaufen:** Liste ohne Namen beginnen; frühere Artikel und Favoriten schnell ergänzen, teilen oder abhaken.
+- **Kochen:** Mahlzeit starten, Schritte fokussieren, mit optionalem Timer pausieren und im selben Tab fortsetzen.
 - **Verwaltung:** unter Features Zielgruppen wählen; im Konto den Status der Beta-Mail ansehen. Relay-Annahme ist keine bestätigte Zustellung.
 
 ## Lieferumfang und bestehende Planung
@@ -49,8 +49,8 @@ Der schnelle Weg bleibt ohne Mengen nutzbar. Details zu Menge, Einheit und Packu
 - Artikelnamen, Mengen und Packungen in der Liste bearbeiten. Abgehakte Artikel wandern nach unten, können zurückgesetzt werden und bleiben nach Neuladen erhalten.
 - Artikelfavoriten per Stern speichern und in einer beliebigen eigenen Liste erneut hinzufügen. Menge und Packung übernehmen, aber niemals alten Vorrat oder Abhakstatus.
 - Zwei Konten sehen ausschließlich eigene oder explizit geteilte Listen; Favoriten bleiben privat. Der Gastlink erlaubt nur eine eingeschränkte Liste. „Einkaufen & Kochen (Beta)“ teilt eine Freigabe. Gehostetes Staging öffnet die unberührte Zielgruppe im vollen Produktmodus. Andernorts bleibt sie aus; Owner kann sie gezielt öffnen. Explizite Wahl bleibt erhalten.
-- Der Menüpunkt Kochen öffnet eine Rezeptübersicht mit Beispielkatalog. Gespeicherte Rezepte öffnen direkt den ersten Kochschritt. Auf Mobilgeräten bleiben alle Schritte erreichbar. Eigene Rezepte können mit ausgewählten Alternativen als neue Kopie gespeichert werden. Originale bleiben unverändert; keine Ernährungs- oder Allergengarantie.
-- Keine automatische Vorratsänderung, Offline-Warteschlange oder vollständige Haushaltsfreigabe. Eingeladene Listenmitglieder können Artikel bearbeiten; Eigentümer können den Zugang widerrufen. Unbekannte Mengen werden nicht geschätzt. Einkauf und Kochmodus benötigen aktive Online-Freigabe; Kochfortschritt bleibt lokal.
+- Der Menüpunkt Kochen öffnet die aktuelle Mahlzeit oder den Rezeptkatalog. Gespeicherte Rezepte öffnen direkt den ersten Kochschritt. Auf Mobilgeräten bleiben alle Schritte erreichbar. Eigene Rezepte können mit ausgewählten Alternativen als neue Kopie gespeichert werden. Originale bleiben unverändert; keine Ernährungs- oder Allergengarantie.
+- Keine automatische Vorratsänderung, Offline-Warteschlange oder vollständige Haushaltsfreigabe. Eingeladene Listenmitglieder können Artikel bearbeiten; Eigentümer können den Zugang widerrufen. Unbekannte Mengen werden nicht geschätzt. Einkauf und Kochmodus benötigen aktive Online-Freigabe; Kochfortschritt bleibt im geöffneten Tab.
 
 ## Nächste Sicherheits- und UX-Grenzen
 

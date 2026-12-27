@@ -77,3 +77,76 @@ test("a new account can browse and sort the current starter catalogue", async ({
     expected.map((minutes) => new RegExp(`^\\s*${minutes}\\s+Min\\.`)),
   );
 });
+
+test("quick recipe choices keep their coordinates when chosen and unchosen", async ({
+  page,
+}) => {
+  const fixtures = new Map<string, unknown>([
+    [
+      "/api/session",
+      { accountId: "42", email: "starter@example.org", avatar: null },
+    ],
+    [
+      "/api/auth/features",
+      { developerPreview: false, preferenceWizard: false },
+    ],
+    ["/api/auth/permissions", { roles: ["USER"], adminConsole: false }],
+    ["/api/auth/options", { enabled: false, canMigrate: false, linked: false }],
+    ["/api/pantry", []],
+    ["/api/recipes", []],
+    [
+      "/api/ingredients",
+      [
+        { id: 1, name: "Tomate" },
+        { id: 71, name: "Ei" },
+        { id: 108, name: "Reis" },
+        { id: 119, name: "Mehl" },
+      ],
+    ],
+  ]);
+  await page.route("**/api/**", (route) => {
+    const path = new URL(route.request().url()).pathname;
+    return fixtures.has(path)
+      ? route.fulfill({ json: fixtures.get(path) })
+      : route.fulfill({ status: 404, json: { error: { code: "NOT_FOUND" } } });
+  });
+  await page.goto("/recipes/new");
+  const picker = page.locator(".quick-recipe");
+  const first = picker.getByRole("button", { name: "Tomate", exact: true });
+  const second = picker.getByRole("button", { name: "Ei", exact: true });
+  await expect(first).toHaveAttribute("aria-pressed", "false");
+  await expect(second).toHaveAttribute("aria-pressed", "false");
+  const initial = await picker
+    .locator(".quick-recipe__choice")
+    .evaluateAll((buttons) =>
+      buttons.map((button) => {
+        const { x, y, width, height } = button.getBoundingClientRect();
+        return { x: x + window.scrollX, y: y + window.scrollY, width, height };
+      }),
+    );
+  expect(initial).toHaveLength(4);
+  await first.click();
+  await expect(first).toHaveAttribute("aria-pressed", "true");
+  await expect(first).toBeFocused();
+  await expect(second).toHaveAttribute("aria-pressed", "false");
+  const chosen = await picker
+    .locator(".quick-recipe__choice")
+    .evaluateAll((buttons) =>
+      buttons.map((button) => {
+        const { x, y, width, height } = button.getBoundingClientRect();
+        return { x: x + window.scrollX, y: y + window.scrollY, width, height };
+      }),
+    );
+  expect(chosen).toEqual(initial);
+  await first.click();
+  await expect(first).toHaveAttribute("aria-pressed", "false");
+  const unchosen = await picker
+    .locator(".quick-recipe__choice")
+    .evaluateAll((buttons) =>
+      buttons.map((button) => {
+        const { x, y, width, height } = button.getBoundingClientRect();
+        return { x: x + window.scrollX, y: y + window.scrollY, width, height };
+      }),
+    );
+  expect(unchosen).toEqual(initial);
+});

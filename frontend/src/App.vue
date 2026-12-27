@@ -208,18 +208,18 @@ onUnmounted(() => {
         </RouterLink>
         <RouterLink
           v-if="shoppingHints.visible('shopping-list')"
+          :to="{ name: 'shopping' }"
+        >
+          <AppIcon name="shopping-cart" />
+          <span>{{ t("shopping.nav") }}</span>
+        </RouterLink>
+        <RouterLink
+          v-if="shoppingHints.visible('shopping-list')"
           :to="{ name: 'cooking' }"
           v-bind="cookingSubPage"
         >
           <AppIcon name="fork" />
           <span>{{ t("cooking.nav") }}</span>
-        </RouterLink>
-        <RouterLink
-          v-if="shoppingHints.visible('shopping-list')"
-          :to="{ name: 'shopping' }"
-        >
-          <AppIcon name="shopping-cart" />
-          <span>{{ t("shopping.nav") }}</span>
         </RouterLink>
       </template>
       <RouterLink v-else :to="{ name: 'login' }">{{

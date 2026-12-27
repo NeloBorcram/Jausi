@@ -222,4 +222,6 @@ Jeder AI-Einsatz im Projekt mit Datum, Werkzeug, Aufgabe und menschlicher Entsch
 
 | 27.12.2026 | ChatGPT | Einkaufs- und Koch-Beta v0.5 | AI erweiterte die Navigation, Favoriten, Listenfreigaben, E-Mail-Status und zugehörige Tests in getrennten Arbeitsdurchgängen; Manuel beauftragte die Weiterentwicklung und Staging-Erprobung ohne Zwischenabfragen. Produktionsfreigabe, vollständige Haushalte, Live-Zustellung und Geräteabnahme bleiben separat. |
 
+| 27.12.2026 | ChatGPT | Mobile UX v0.6 | AI integrierte die vier mobilen Abläufe, ortsfeste Auswahl, private Artikelhistorie, kleine Rezeptbilder und Tests in parallelen Arbeitsdurchgängen. Manuel genehmigte die Umsetzung zur Staging-Erprobung; Produktions- und Teamfreigabe bleiben getrennt. |
+
 Neue Einträge: eine Zeile pro Aufgabe oder Sitzung, höchstens zwei Sätze (AI-Beitrag, menschliche Entscheidung). Nicht übernommene Vorschläge halten wir mit Begründung fest. Personenbezogene Daten und Zugangsdaten gehören nicht in AI-Eingaben.

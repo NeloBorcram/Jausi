@@ -99,7 +99,9 @@ describe("open quick picker", () => {
     expect(p.interrupted.value).toBe(true);
     expect(p.selected.value).toEqual([rice.id]);
     expect(p.selectedNames.value).toBe("Reis");
-    expect(p.options.value).not.toContainEqual(tomato);
+    // The saved ingredient stays in its original slot, but no longer needs saving.
+    expect(p.options.value).toEqual([tomato, rice]);
+    expect(p.savedIds.value).toEqual([tomato.id]);
     expect(p.onClose).not.toHaveBeenCalled();
     await p.confirmSelection();
     expect(p.save.mock.calls.flat()).toEqual([tomato, rice, rice]);

@@ -445,14 +445,14 @@ type ActionBindings = {
   sufficient: Ref<Set<number>>;
   quantities: Ref<Record<number, string>>;
   chooseId: Ref<number | "new">;
-  newName: Ref<string>;
   success: Ref<number | null>;
   canSubmit: ComputedRef<boolean>;
   inputs: ComputedRef<ShoppingItemInput[]>;
   invalidStock: ComputedRef<boolean>;
   begin: (mode: "all" | "missing", event: MouseEvent) => Promise<void>;
   changeMode: (mode: "all" | "missing") => void;
-  toggleHave: (id: number) => void;
+  chooseStock: (id: number, status: "enough" | "missing" | "unknown") => void;
+  stockStatus: (id: number) => "enough" | "missing" | "unknown";
   save: () => Promise<void>;
   close: () => Promise<void>;
 };
@@ -487,7 +487,11 @@ describe("recipe-to-shopping action", () => {
       "Which ingredients do you already have enough of?",
     );
     expect(action.bindings.chooseId.value).toBe(1);
-    expect(action.bindings.sufficient.value).toEqual(new Set([71]));
+    expect(action.bindings.sufficient.value.size).toBe(0);
+    // Presence alone cannot prove a sufficient quantity.
+    expect(action.bindings.stockStatus(71)).toBe("unknown");
+    expect(action.bindings.stockStatus(119)).toBe("missing");
+    action.bindings.chooseStock(71, "enough");
     action.bindings.quantities.value[119] = "invalid";
     expect(action.bindings.invalidStock.value).toBe(true);
     expect(action.html()).toContain("Enter a valid quantity");
@@ -503,9 +507,9 @@ describe("recipe-to-shopping action", () => {
         stockAmount: 200,
       },
     ]);
-    action.bindings.toggleHave(71);
+    action.bindings.chooseStock(71, "unknown");
     expect(action.bindings.inputs.value).toHaveLength(2);
-    action.bindings.toggleHave(71);
+    action.bindings.chooseStock(71, "enough");
     api.mockResolvedValueOnce(ok(shoppingList));
     await action.bindings.save();
     expect(api).toHaveBeenLastCalledWith(
@@ -546,9 +550,8 @@ describe("recipe-to-shopping action", () => {
     expect(action.html()).toContain("Pantry matching is unavailable");
     action.bindings.changeMode("all");
     expect(action.html()).toContain("Plan the full recipe quantities");
-    action.bindings.newName.value = "";
-    expect(action.bindings.canSubmit.value).toBe(false);
-    action.bindings.newName.value = "Dinner";
+    expect(action.html()).not.toContain("List name");
+    expect(action.bindings.canSubmit.value).toBe(true);
     expect(action.bindings.inputs.value).toHaveLength(2);
     api.mockResolvedValueOnce(ok(shoppingList)).mockResolvedValueOnce({
       ok: false,
@@ -565,11 +568,89 @@ describe("recipe-to-shopping action", () => {
       ([verb, path]) => verb === "post" && path === "/shopping-lists",
     );
     expect(creates).toHaveLength(1);
+    expect(creates[0]?.[2]).toEqual({ body: { name: "Shopping list 1" } });
     expect(action.bindings.success.value).toBe(1);
     action.props.enabled = false;
     await nextTick();
     expect(action.bindings.success.value).toBeNull();
     expect(action.html()).not.toContain("Plan shopping");
     await action.bindings.close();
+  });
+  it("adds all ingredients immediately to the default list without a naming or confirmation dialogue", async () => {
+    api
+      .mockResolvedValueOnce(ok([shoppingSummary]))
+      .mockResolvedValueOnce(ok(shoppingList));
+    const action = mountModel<ActionProps, ActionBindings>(
+      RecipeShoppingAction,
+      {
+        ingredients: lines,
+        missingIds: null,
+        compact: false,
+        enabled: true,
+      },
+    );
+    await action.bindings.begin("all", trigger());
+    expect(api.mock.calls).toHaveLength(2);
+    expect(api).toHaveBeenLastCalledWith(
+      "post",
+      "/shopping-lists/{listId}/items",
+      {
+        params: { listId: 1 },
+        body: {
+          items: expect.arrayContaining([
+            expect.objectContaining({ ingredientId: 119 }),
+            expect.objectContaining({ ingredientId: 71 }),
+          ]),
+        },
+      },
+    );
+    expect(action.bindings.success.value).toBe(1);
+    expect(action.bindings.mode.value).toBeNull();
+  });
+  it("creates a numbered list directly from Add all when no list exists", async () => {
+    api
+      .mockResolvedValueOnce(ok([]))
+      .mockResolvedValueOnce(ok(shoppingList))
+      .mockResolvedValueOnce(ok(shoppingList));
+    const action = mountModel<ActionProps, ActionBindings>(
+      RecipeShoppingAction,
+      {
+        ingredients: lines,
+        missingIds: null,
+        compact: true,
+        enabled: true,
+      },
+    );
+    await action.bindings.begin("all", trigger());
+    expect(api.mock.calls).toHaveLength(3);
+    expect(api.mock.calls[1]).toEqual([
+      "post",
+      "/shopping-lists",
+      { body: { name: "Shopping list 1" } },
+    ]);
+    expect(action.bindings.success.value).toBe(1);
+    expect(action.bindings.mode.value).toBeNull();
+  });
+  it("clears every account-specific review and success when the session revision changes", async () => {
+    api.mockResolvedValueOnce(ok([shoppingSummary]));
+    const action = mountModel<ActionProps, ActionBindings>(
+      RecipeShoppingAction,
+      {
+        ingredients: lines,
+        missingIds: null,
+        compact: true,
+        enabled: true,
+      },
+    );
+    await action.bindings.begin("missing", trigger());
+    action.bindings.chooseStock(71, "enough");
+    action.bindings.quantities.value[119] = "100";
+    sessionRevision.value++;
+    await nextTick();
+    expect(action.bindings.mode.value).toBeNull();
+    expect(action.bindings.sufficient.value.size).toBe(0);
+    expect(action.bindings.quantities.value).toEqual({});
+    expect(action.bindings.chooseId.value).toBe("new");
+    expect(action.bindings.success.value).toBeNull();
   });
 });

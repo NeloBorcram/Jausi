@@ -4,7 +4,7 @@ import { quickRecipeOptions } from "./quickRecipeOptions";
 const ingredient = (id: number, name = "Ingredient " + id) => ({ id, name });
 
 describe("quick recipe picker suggestions", () => {
-  it("uses catalog identity and name, keeps pantry and common groups distinct, excludes selected ingredients and duplicates", () => {
+  it("uses catalog identity and name, keeps pantry and common groups distinct, keeps selected choices in place and excludes duplicates", () => {
     const rice = ingredient(108, "Rice");
     const eggs = ingredient(71, "Egg");
     const tomato = ingredient(1, "Tomato");
@@ -16,12 +16,26 @@ describe("quick recipe picker suggestions", () => {
         { ingredientId: eggs.id, name: "Egg", usedUp: true },
         { ingredientId: 1000, name: "Not in catalog", usedUp: false },
       ],
-      [tomato.id],
     );
     expect(options).toEqual({
       pantry: [rice],
-      common: [eggs],
+      common: [eggs, tomato],
       remaining: [uncommon],
+    });
+  });
+
+  it("keeps all catalog IDs in deterministic groups rather than re-filling choices", () => {
+    const catalog = [
+      ingredient(108),
+      ingredient(71),
+      ingredient(1),
+      ingredient(999),
+    ];
+    const stock = [{ ingredientId: 108, name: "Rice", usedUp: false }];
+    expect(quickRecipeOptions(catalog, stock)).toEqual({
+      pantry: [catalog[0]],
+      common: [catalog[1], catalog[2]],
+      remaining: [catalog[3]],
     });
   });
 
@@ -36,17 +50,16 @@ describe("quick recipe picker suggestions", () => {
         name,
         usedUp: false,
       })),
-      [],
     );
     expect(options.pantry).toEqual(catalog.slice(0, 8));
     expect(options.common).toEqual([]);
     expect(options.remaining).toEqual(catalog.slice(8));
   });
 
-  it("allows a user to browse every canonical unselected ingredient without having a pantry", () => {
+  it("allows a user to browse every canonical ingredient without having a pantry", () => {
     const uncommon = ingredient(999);
     const common = ingredient(108);
-    expect(quickRecipeOptions([uncommon, common], [], [])).toEqual({
+    expect(quickRecipeOptions([uncommon, common], [])).toEqual({
       pantry: [],
       common: [common],
       remaining: [uncommon],

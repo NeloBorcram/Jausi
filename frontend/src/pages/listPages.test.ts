@@ -324,7 +324,7 @@ describe("archive page", () => {
     const catalog = html.match(
       /<details[^>]*class="starter-catalog surface"[^>]*>/,
     )?.[0];
-    expect(catalog).not.toMatch(/\sopen(?:[\s=>])/);
+    expect(catalog).toMatch(/\sopen(?:[\s=>])/);
     expect(html).not.toContain('value="pantry"');
   });
 

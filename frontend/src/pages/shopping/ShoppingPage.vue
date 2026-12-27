@@ -1,10 +1,18 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, watch } from "vue";
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute } from "vue-router";
+import { sessionRevision } from "../../account/useSession";
 import { useExperiencePathHints } from "../../account/experiencePaths";
 import { writesBlocked } from "../../offline/offlineStatus";
 import AppIcon from "../../components/AppIcon.vue";
+import {
+  defaultShoppingListName,
+  preferredShoppingList,
+  rememberShoppingList,
+  shoppingTransferBusy,
+  startShoppingTransfer,
+} from "../../shopping/activeShoppingList";
 import { groupShoppingItems } from "../../shopping/shoppingPlan";
 import {
   categoryKeys,
@@ -34,8 +42,6 @@ const {
   favoritesLoaded,
   isOwner,
 } = workspace;
-const newName = ref("");
-const createOpen = ref(false);
 const rename = ref("");
 const deleting = ref(false);
 const leaving = ref(false);
@@ -52,7 +58,17 @@ const visibleFavorites = computed(() =>
 );
 let guestRefreshTimer: ReturnType<typeof setInterval> | undefined;
 const writable = computed(
-  () => available.value && !busy.value && failure.value !== "uncertain",
+  () =>
+    available.value &&
+    !busy.value &&
+    !shoppingTransferBusy.value &&
+    failure.value !== "uncertain",
+);
+const canAdd = computed(
+  () =>
+    writable.value &&
+    loaded.value &&
+    (list.value !== null || lists.value.length === 0),
 );
 const remaining = computed(
   () =>
@@ -84,10 +100,10 @@ async function refresh(preferRoute = false): Promise<void> {
   if (!(await workspace.loadLists())) return;
   const target =
     lists.value.find((entry) => entry.id === preferred)?.id ??
-    lists.value[0]?.id;
+    preferredShoppingList(lists.value);
   if (target !== undefined) {
     if (!(await workspace.openList(target))) return;
-  } else createOpen.value = true;
+  }
   await workspace.loadFavorites();
 }
 
@@ -99,14 +115,12 @@ async function selectList(event: Event): Promise<void> {
 }
 
 watch(
-  available,
-  (value) => {
+  [available, sessionRevision],
+  ([value]) => {
     rename.value = "";
-    newName.value = "";
     deleting.value = false;
     leaving.value = false;
     joinCode.value = "";
-    createOpen.value = false;
     showAllFavorites.value = false;
     favoriteStatus.value = "";
     if (value) void refresh(true);
@@ -116,6 +130,7 @@ watch(
 watch(
   () => list.value?.id,
   () => {
+    if (list.value) rememberShoppingList(list.value.id);
     rename.value = list.value?.name ?? "";
     favoriteStatus.value = "";
     deleting.value = false;
@@ -142,7 +157,8 @@ onMounted(async () => {
       writable.value &&
       list.value &&
       document.visibilityState === "visible" &&
-      !document.querySelector(".shopping-edit-form")
+      !document.querySelector(".shopping-edit-form") &&
+      !document.activeElement?.closest(".manual-item, form")
     ) {
       void workspace.openList(list.value.id);
     }
@@ -150,12 +166,34 @@ onMounted(async () => {
 });
 onUnmounted(() => clearInterval(guestRefreshTimer));
 
+async function createList(): Promise<boolean> {
+  const created = await workspace.createList(
+    defaultShoppingListName(t("shopping.defaultListName"), lists.value),
+  );
+  if (created && list.value) rememberShoppingList(list.value.id);
+  return created;
+}
+
 async function create(): Promise<void> {
-  if (!writable.value || !newName.value.trim()) return;
-  if (await workspace.createList(newName.value.trim())) {
-    createOpen.value = false;
-    newName.value = "";
+  if (!writable.value || !loaded.value) return;
+  const release = startShoppingTransfer();
+  if (!release) return;
+  let created = false;
+  try {
+    created = await createList();
+  } finally {
+    release();
   }
+  if (created) {
+    await nextTick();
+    document.getElementById("shopping-manual-name")?.focus();
+  }
+}
+
+async function ensureList(): Promise<boolean> {
+  if (list.value !== null) return true;
+  // Do not create a replacement for a known list that failed to load.
+  return loaded.value && lists.value.length === 0 && createList();
 }
 async function renameCurrent(): Promise<void> {
   if (!writable.value || !rename.value.trim()) return;
@@ -173,7 +211,6 @@ async function joinList(): Promise<void> {
   const acceptedId = await workspace.acceptInvite(joinCode.value);
   if (acceptedId === null) return;
   joinCode.value = "";
-  createOpen.value = false;
   if (await workspace.loadLists()) await workspace.openList(acceptedId);
 }
 async function leaveCurrent(): Promise<void> {
@@ -184,11 +221,15 @@ async function leaveCurrent(): Promise<void> {
   }
 }
 async function addItem(item: ShoppingItemInput): Promise<boolean> {
-  return (
-    writable.value &&
-    list.value !== null &&
-    workspace.addItems(list.value.id, [item])
-  );
+  if (!canAdd.value) return false;
+  const release = startShoppingTransfer();
+  if (!release) return false;
+  try {
+    if (!(await ensureList()) || !list.value) return false;
+    return await workspace.addItems(list.value.id, [item]);
+  } finally {
+    release();
+  }
 }
 function favoriteQuantity(item: ShoppingFavorite): string {
   if (item.amount === null || item.unit === null)
@@ -203,8 +244,15 @@ function favoriteQuantity(item: ShoppingFavorite): string {
 }
 async function reuseFavorite(item: ShoppingFavorite): Promise<void> {
   favoriteStatus.value = "";
-  if (writable.value && (await workspace.addFavorite(item.id))) {
-    favoriteStatus.value = t("shopping.favorites.added", { name: item.name });
+  if (!canAdd.value) return;
+  const release = startShoppingTransfer();
+  if (!release) return;
+  try {
+    if ((await ensureList()) && (await workspace.addFavorite(item.id))) {
+      favoriteStatus.value = t("shopping.favorites.added", { name: item.name });
+    }
+  } finally {
+    release();
   }
 }
 </script>
@@ -243,12 +291,13 @@ async function reuseFavorite(item: ShoppingFavorite): Promise<void> {
         class="shopping-lists surface"
         :aria-label="t('shopping.yourLists')"
       >
-        <div v-if="lists.length" class="list-controls">
-          <label for="shopping-list-select">{{
+        <div class="list-controls">
+          <label v-if="lists.length" for="shopping-list-select">{{
             t("shopping.yourLists")
           }}</label>
           <div class="list-selection">
             <select
+              v-if="lists.length"
               id="shopping-list-select"
               :value="list?.id ?? ''"
               :disabled="!writable"
@@ -264,36 +313,19 @@ async function reuseFavorite(item: ShoppingFavorite): Promise<void> {
                 }}
               </option>
             </select>
+            <p v-else class="no-active-list">
+              {{ t("shopping.noActiveList") }}
+            </p>
             <button
               type="button"
               class="btn-secondary"
               :disabled="!writable"
-              :aria-expanded="createOpen"
-              @click="createOpen = !createOpen"
+              @click="create"
             >
               <AppIcon name="plus" :size="18" /> {{ t("shopping.newList") }}
             </button>
           </div>
         </div>
-        <form
-          v-if="createOpen || !lists.length"
-          class="new-list-form"
-          @submit.prevent="create"
-        >
-          <label for="shopping-new-list">{{ t("shopping.listName") }}</label>
-          <input
-            id="shopping-new-list"
-            v-model="newName"
-            type="text"
-            maxlength="100"
-            :placeholder="t('shopping.defaultListName')"
-            :disabled="!writable"
-            required
-          />
-          <button type="submit" :disabled="!writable || !newName.trim()">
-            {{ t("shopping.createList") }}
-          </button>
-        </form>
         <details class="join-list">
           <summary>{{ t("shopping.members.joinTitle") }}</summary>
           <p>{{ t("shopping.members.joinHint") }}</p>
@@ -420,86 +452,72 @@ async function reuseFavorite(item: ShoppingFavorite): Promise<void> {
             </div>
           </div>
         </section>
-
-        <ShoppingMemberPanel
-          v-if="isOwner"
-          :key="list.id"
-          :workspace="workspace"
-          :disabled="!writable"
-        />
-
-        <ShoppingGuestShare
-          v-if="isOwner"
-          :key="list.id"
-          :list-id="list.id"
-          :enabled="hints.visible('shopping-guest')"
-          :disabled="!writable"
-        />
-        <ManualShoppingItem :disabled="!writable" :add="addItem" />
-
-        <section
-          v-if="favoritesLoaded"
-          class="shopping-favorites surface"
-          :aria-label="t('shopping.favorites.title')"
-        >
-          <h2>{{ t("shopping.favorites.title") }}</h2>
-          <p v-if="!favorites.length">{{ t("shopping.favorites.empty") }}</p>
-          <template v-else>
-            <ul>
-              <li v-for="favorite in visibleFavorites" :key="favorite.id">
-                <button
-                  type="button"
-                  class="btn-secondary favorite-add"
-                  :disabled="!writable"
-                  :aria-label="
-                    t('shopping.favorites.addFor', { name: favorite.name })
-                  "
-                  @click="reuseFavorite(favorite)"
+      </template>
+      <ManualShoppingItem v-if="loaded" :disabled="!canAdd" :add="addItem" />
+      <section
+        v-if="favoritesLoaded"
+        class="shopping-favorites surface"
+        :aria-label="t('shopping.favorites.title')"
+      >
+        <h2>{{ t("shopping.favorites.title") }}</h2>
+        <p v-if="!favorites.length">{{ t("shopping.favorites.empty") }}</p>
+        <template v-else>
+          <ul>
+            <li v-for="favorite in visibleFavorites" :key="favorite.id">
+              <button
+                type="button"
+                class="btn-secondary favorite-add"
+                :disabled="!canAdd"
+                :aria-label="
+                  t('shopping.favorites.addFor', { name: favorite.name })
+                "
+                @click="reuseFavorite(favorite)"
+              >
+                <AppIcon name="plus" :size="18" />
+                <span
+                  ><strong>{{ favorite.name }}</strong
+                  ><small v-if="favoriteQuantity(favorite)">{{
+                    favoriteQuantity(favorite)
+                  }}</small></span
                 >
-                  <AppIcon name="plus" :size="18" />
-                  <span
-                    ><strong>{{ favorite.name }}</strong
-                    ><small v-if="favoriteQuantity(favorite)">{{
-                      favoriteQuantity(favorite)
-                    }}</small></span
-                  >
-                </button>
-                <button
-                  type="button"
-                  class="btn-secondary favorite-unstar"
-                  :disabled="!writable"
-                  :aria-label="
-                    t('shopping.favorites.unstarFor', { name: favorite.name })
-                  "
-                  :title="
-                    t('shopping.favorites.unstarFor', { name: favorite.name })
-                  "
-                  @click="workspace.unstarFavorite(favorite.id)"
-                >
-                  <span aria-hidden="true">{{ "★" }}</span>
-                </button>
-              </li>
-            </ul>
-            <button
-              v-if="canExpandFavorites"
-              type="button"
-              class="btn-secondary favorite-expand"
-              :aria-expanded="showAllFavorites"
-              @click="showAllFavorites = !showAllFavorites"
-            >
-              {{
-                t(
-                  showAllFavorites
-                    ? "shopping.favorites.showLess"
-                    : "shopping.favorites.showAll",
-                  { count: favorites.length },
-                )
-              }}
-            </button>
-          </template>
-          <p v-if="favoriteStatus" role="status">{{ favoriteStatus }}</p>
-        </section>
+              </button>
+              <button
+                type="button"
+                class="btn-secondary favorite-unstar"
+                :disabled="!writable"
+                :aria-label="
+                  t('shopping.favorites.unstarFor', { name: favorite.name })
+                "
+                :title="
+                  t('shopping.favorites.unstarFor', { name: favorite.name })
+                "
+                @click="workspace.unstarFavorite(favorite.id)"
+              >
+                <span aria-hidden="true">{{ "★" }}</span>
+              </button>
+            </li>
+          </ul>
+          <button
+            v-if="canExpandFavorites"
+            type="button"
+            class="btn-secondary favorite-expand"
+            :aria-expanded="showAllFavorites"
+            @click="showAllFavorites = !showAllFavorites"
+          >
+            {{
+              t(
+                showAllFavorites
+                  ? "shopping.favorites.showLess"
+                  : "shopping.favorites.showAll",
+                { count: favorites.length },
+              )
+            }}
+          </button>
+        </template>
+        <p v-if="favoriteStatus" role="status">{{ favoriteStatus }}</p>
+      </section>
 
+      <template v-if="list">
         <p v-if="!list.items.length" class="shopping-empty">
           {{ t("shopping.empty") }}
         </p>
@@ -576,6 +594,20 @@ async function reuseFavorite(item: ShoppingFavorite): Promise<void> {
             />
           </ul>
         </section>
+        <ShoppingMemberPanel
+          v-if="isOwner"
+          :key="list.id"
+          :workspace="workspace"
+          :disabled="!writable"
+        />
+
+        <ShoppingGuestShare
+          v-if="isOwner"
+          :key="list.id"
+          :list-id="list.id"
+          :enabled="hints.visible('shopping-guest')"
+          :disabled="!writable"
+        />
       </template>
     </template>
   </div>
@@ -631,6 +663,12 @@ async function reuseFavorite(item: ShoppingFavorite): Promise<void> {
   display: flex;
   gap: var(--space-1);
   flex-wrap: wrap;
+}
+.no-active-list {
+  flex: 1 1 9rem;
+  margin: 0;
+  align-self: center;
+  color: var(--text-muted);
 }
 .list-selection select {
   flex: 1 1 9rem;

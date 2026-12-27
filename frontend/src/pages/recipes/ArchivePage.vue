@@ -68,13 +68,13 @@ const starterCatalogVisible = computed(
     (archiveEmpty.value || hasRecipes.value) &&
     pathVisible("starter-catalog"),
 );
-const cookingHub = computed(
-  () => route.name === "cooking" && pathVisible("shopping-list"),
+const fromCooking = computed(
+  () => route.query.cook === "1" && pathVisible("shopping-list"),
 );
 const cookingJourney = computed(
   () =>
     starterCatalogVisible.value &&
-    (cookingHub.value ||
+    (fromCooking.value ||
       (route.query.cook === "1" && pathVisible("starter-pantry-matching"))),
 );
 const emptyArchiveText = computed(() =>
@@ -111,7 +111,6 @@ function toRecipe(id: number) {
   return {
     name: "recipe",
     params: { id },
-    ...(cookingHub.value ? { query: { cook: "1" } } : {}),
   };
 }
 
@@ -156,12 +155,8 @@ function ingredientCountText(item: Item): string {
 
 <template>
   <HeroCard tone="violet" variant="list">
-    <template #title>{{
-      t(cookingHub ? "pages.cooking.title" : "pages.archive.title")
-    }}</template>
-    <template #subtitle>{{
-      t(cookingHub ? "cooking.hubIntro" : "recipes.archive.subtitle")
-    }}</template>
+    <template #title>{{ t("pages.archive.title") }}</template>
+    <template #subtitle>{{ t("recipes.archive.subtitle") }}</template>
     <template v-if="hasRecipes" #chip>{{
       t("recipes.archive.count", items.length)
     }}</template>
@@ -169,9 +164,6 @@ function ingredientCountText(item: Item): string {
       <img :src="carrotImage" alt="" width="62" height="62" />
     </template>
   </HeroCard>
-  <p v-if="route.name === 'cooking' && !cookingHub" role="status">
-    {{ t("cooking.unavailable") }}
-  </p>
   <p v-if="notice" role="status">{{ t(notice) }}</p>
   <OfflineHint v-if="writesBlocked">
     {{ t("offline.archiveBlocked") }}
@@ -239,7 +231,11 @@ function ingredientCountText(item: Item): string {
         :aria-pressed="!filterActive"
         @click="fullyMatchingOnly = false"
       >
-        <AppIcon v-if="!filterActive" name="check" :size="18" />
+        <AppIcon
+          name="check"
+          :size="18"
+          :class="{ 'archive-check-hidden': filterActive }"
+        />
         {{ t("recipes.archive.filterAllName") }}
         <span class="filter-pills__count">{{
           countText(searched.length)
@@ -252,7 +248,11 @@ function ingredientCountText(item: Item): string {
         :disabled="pantryUnknown"
         @click="fullyMatchingOnly = true"
       >
-        <AppIcon v-if="filterActive" name="check" :size="18" />
+        <AppIcon
+          name="check"
+          :size="18"
+          :class="{ 'archive-check-hidden': !filterActive }"
+        />
         {{ t("recipes.archive.filterFullName") }}
         <span v-if="!pantryUnknown" class="filter-pills__count">{{
           countText(fullCount)
@@ -371,6 +371,9 @@ function ingredientCountText(item: Item): string {
 }
 .archive-filters {
   margin: 12px 0 6px;
+}
+.archive-check-hidden {
+  visibility: hidden;
 }
 .archive-results {
   margin: 8px 0 6px;

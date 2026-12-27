@@ -2589,6 +2589,74 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/shopping-history": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Search the current account's past shopping items
+     * @description Matching historical names and catalog ingredients, prefix matches first, then ranked by use count and recency. Private, no-store. No old quantities or list metadata.
+     */
+    get: {
+      parameters: {
+        query: {
+          search: string;
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Up to twelve matching historical items. */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["ShoppingHistoryItem"][];
+          };
+        };
+        400: components["responses"]["Validation"];
+        401: components["responses"]["Unauthenticated"];
+        404: components["responses"]["NotFound"];
+      };
+    };
+    put?: never;
+    post?: never;
+    /**
+     * Clear the current account's quick-add history
+     * @description Deletes only the private vocabulary; shopping lists and favorites remain unchanged.
+     */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description History cleared. */
+        204: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        401: components["responses"]["Unauthenticated"];
+        403: components["responses"]["Forbidden"];
+        404: components["responses"]["NotFound"];
+      };
+    };
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/shopping-favorites": {
     parameters: {
       query?: never;
@@ -3220,6 +3288,12 @@ export interface components {
       /** @description Rounded-up missingAmount divided by packSize when both are known. */
       packages: number | null;
       checked: boolean;
+    };
+    ShoppingHistoryItem: {
+      ingredientId: number | null;
+      name: string;
+      category: components["schemas"]["ShoppingCategory"];
+      uses: number;
     };
     ShoppingFavorite: {
       id: number;

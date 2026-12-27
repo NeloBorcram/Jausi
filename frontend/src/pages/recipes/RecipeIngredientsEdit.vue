@@ -98,11 +98,16 @@ function unchosenError(text: string, unknown: boolean): string {
   });
 }
 
+function removeQuick(ingredientId: number): void {
+  if (writesBlocked.value || props.saving) return;
+  rows.value = rows.value.filter((r) => r.ingredientId !== ingredientId);
+  compactIds.value.delete(ingredientId);
+}
+
 /** Keeps the keyboard position after a row disappears: the next row, else the previous. */
 async function remove(ingredientId: number): Promise<void> {
   const index = rows.value.findIndex((r) => r.ingredientId === ingredientId);
-  rows.value = rows.value.filter((r) => r.ingredientId !== ingredientId);
-  compactIds.value.delete(ingredientId);
+  removeQuick(ingredientId);
   await nextTick();
   if (!cards.value?.focusRemove(index)) ingredientInput.value?.focus();
 }
@@ -156,15 +161,6 @@ async function submit(): Promise<void> {
 
 <template>
   <form novalidate class="ingredients-edit" @submit.prevent="submit()">
-    <IngredientCardList
-      ref="cards"
-      :rows="rows"
-      :too-long="tooLong"
-      :compact-ids="compactIds"
-      @amount="changeAmount"
-      @unit="changeUnit"
-      @remove="remove"
-    />
     <IngredientInput
       ref="ingredientInput"
       class="search"
@@ -175,10 +171,19 @@ async function submit(): Promise<void> {
     />
     <QuickRecipeIngredients
       :selected-ids="selectedIds"
-      :disabled="
-        writesBlocked || saving || MAX_INGREDIENTS <= selectedIds.length
-      "
+      :disabled="writesBlocked || saving"
+      :max-reached="MAX_INGREDIENTS <= selectedIds.length"
       @select="quickAdd"
+      @remove="removeQuick"
+    />
+    <IngredientCardList
+      ref="cards"
+      :rows="rows"
+      :too-long="tooLong"
+      :compact-ids="compactIds"
+      @amount="changeAmount"
+      @unit="changeUnit"
+      @remove="remove"
     />
     <p
       v-for="error in errors"
