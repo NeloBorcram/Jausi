@@ -58,7 +58,7 @@ Das Matching prüft Vorhandensein, nicht Mengen. Je nach Freigabe: Schnellwahl, 
 
 ## Funktionsumfang (MVP)
 
-Der [Kurs-MVP](docs/mvp.md) umfasst Konto, Vorrat, Archiv, Matching und Offline-Lesen. AI, Mengenautomatik und Einkaufslisten liegen außerhalb. [Einkaufsplanung und Kochmodus](docs/team/einkaufsplanung.md) sind eine freiwillige Beta; Produktionsfreigabe separat.
+Der [Kurs-MVP](docs/mvp.md) umfasst Konto, Vorrat, Archiv, Matching und Offline-Lesen. AI, Mengenautomatik und Einkaufslisten liegen außerhalb. [Einkaufsplanung, Kochmodus und Gastlinks](docs/team/einkaufsplanung.md) sind eine freiwillige Beta; Produktionsfreigabe separat.
 
 ## Wegweiser
 

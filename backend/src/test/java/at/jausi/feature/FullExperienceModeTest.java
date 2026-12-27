@@ -49,11 +49,13 @@ class FullExperienceModeTest {
             environment.setProperty("jausi.features.controls.environment", deployment);
             assertThat(boundary.adminTargetingEnabled()).isTrue();
             assertThat(service.readAdmin())
-                    .hasSize(6)
+                    .hasSize(7)
                     .allSatisfy(setting -> {
                         assertThat(setting.audience())
                                 .isEqualTo(
-                                        ExperienceFlagBoundary.SHOPPING.equals(setting.key())
+                                        (ExperienceFlagBoundary.SHOPPING.equals(setting.key())
+                                                        || ExperienceFlagBoundary.SHOPPING_GUEST
+                                                                .equals(setting.key()))
                                                 ? ExperienceAudience.NONE
                                                 : ExperienceAudience.ALL);
                         assertThat(setting.revision()).isZero();
@@ -110,6 +112,36 @@ class FullExperienceModeTest {
                 .thenReturn(new ExperienceFlagStore.Setting(key, ExperienceAudience.NONE, 0, null));
         environment.setProperty("jausi.experience.full", "false");
         assertThat(service.enabled(key, ACTOR)).isFalse();
+    }
+
+    @Test
+    void delegatedOwnerRequiresBothFlagsAndNeverGrantsAnAnonymousAccountSession() {
+        environment.setProperty(
+                "spring.security.oauth2.client.provider.keycloak.issuer-uri",
+                "https://auth-staging.jausi.at/realms/jausi");
+        when(account.id()).thenReturn(0L);
+        when(roles.roles()).thenReturn(Set.of());
+        assertThat(service.delegatedShoppingAllowed(ACTOR)).isTrue();
+        assertThat(service.enabled(ExperienceFlagBoundary.SHOPPING, ACTOR)).isFalse();
+        assertThat(service.delegatedShoppingAllowed(0)).isFalse();
+
+        String guest = ExperienceFlagBoundary.SHOPPING_GUEST;
+        when(store.read(guest))
+                .thenReturn(
+                        new ExperienceFlagStore.Setting(guest, ExperienceAudience.BETA, 1, null));
+        when(store.betaMember(guest, ACTOR, 1)).thenReturn(true, false);
+        assertThat(service.delegatedShoppingAllowed(ACTOR)).isTrue();
+        assertThat(service.delegatedShoppingAllowed(ACTOR)).isFalse();
+
+        when(store.read(guest))
+                .thenReturn(
+                        new ExperienceFlagStore.Setting(guest, ExperienceAudience.ALL, 2, null));
+        String shopping = ExperienceFlagBoundary.SHOPPING;
+        when(store.read(shopping))
+                .thenReturn(
+                        new ExperienceFlagStore.Setting(
+                                shopping, ExperienceAudience.NONE, 1, null));
+        assertThat(service.delegatedShoppingAllowed(ACTOR)).isFalse();
     }
 
     @Test

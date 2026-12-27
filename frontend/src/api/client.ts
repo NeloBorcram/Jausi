@@ -197,7 +197,10 @@ export async function request<P extends PathWith<M>, M extends Method>(
     ? [options?: RequestOptions<P, M>]
     : [options: RequestOptions<P, M>]
 ): Promise<ApiResult<ResponseData<P, M>>> {
-  const { params, query, body } = (options ?? {}) as {
+  // Erase the already-validated generic options before reading them, avoiding
+  // a combinatorial union of every operation's request options.
+  const rawOptions: unknown = options;
+  const { params, query, body } = (rawOptions ?? {}) as {
     params?: Record<string, unknown>;
     query?: Record<string, unknown>;
     body?: unknown;
@@ -215,6 +218,7 @@ export async function request<P extends PathWith<M>, M extends Method>(
     "/account/deletion/reauthenticate",
     "/account/sessions/revoke-others",
     "/account/feature-preferences",
+    "/shopping-lists/{listId}/guest-link",
     "/admin/users/{accountId}/status",
     "/admin/users/{targetId}/status",
     "/admin/users/{targetId}/roles",

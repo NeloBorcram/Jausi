@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from "vue";
+import { computed, onMounted, onUnmounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute } from "vue-router";
 import { useExperiencePathHints } from "../../account/experiencePaths";
@@ -16,6 +16,7 @@ import {
 import { useShoppingWorkspace } from "../../shopping/useShoppingWorkspace";
 import ManualShoppingItem from "./ManualShoppingItem.vue";
 import ShoppingRow from "./ShoppingRow.vue";
+import ShoppingGuestShare from "./ShoppingGuestShare.vue";
 
 const { t, locale } = useI18n();
 const route = useRoute();
@@ -42,6 +43,8 @@ const favoriteStatus = ref("");
 const visibleFavorites = computed(() =>
   showAllFavorites.value ? favorites.value : favorites.value.slice(0, 6),
 );
+const guestActive = ref(false);
+let guestRefreshTimer: ReturnType<typeof setInterval> | undefined;
 const writable = computed(
   () => available.value && !busy.value && failure.value !== "uncertain",
 );
@@ -108,6 +111,7 @@ watch(
     rename.value = list.value?.name ?? "";
     favoriteStatus.value = "";
     deleting.value = false;
+    guestActive.value = false;
   },
 );
 watch(locale, () => {
@@ -124,7 +128,20 @@ onMounted(async () => {
   await hints.refresh();
   checkingAvailability.value = false;
   if (available.value && !loaded.value && !busy.value) void refresh(true);
+  // Never interrupt an open edit form to poll changes from a guest.
+  guestRefreshTimer = setInterval(() => {
+    if (
+      guestActive.value &&
+      writable.value &&
+      list.value &&
+      document.visibilityState === "visible" &&
+      !document.querySelector(".shopping-edit-form")
+    ) {
+      void workspace.openList(list.value.id);
+    }
+  }, 8000);
 });
+onUnmounted(() => clearInterval(guestRefreshTimer));
 
 async function create(): Promise<void> {
   if (!writable.value || !newName.value.trim()) return;
@@ -328,6 +345,13 @@ async function reuseFavorite(item: ShoppingFavorite): Promise<void> {
           </details>
         </section>
 
+        <ShoppingGuestShare
+          :key="list.id"
+          :list-id="list.id"
+          :enabled="hints.visible('shopping-guest')"
+          :disabled="!writable"
+          @active="guestActive = $event"
+        />
         <ManualShoppingItem :disabled="!writable" :add="addItem" />
 
         <section

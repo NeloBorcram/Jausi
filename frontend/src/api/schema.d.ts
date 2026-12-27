@@ -429,7 +429,8 @@ export interface paths {
             | "starter-variants"
             | "starter-pantry-matching"
             | "pantry-quick-start"
-            | "shopping-list";
+            | "shopping-list"
+            | "shopping-guest";
         };
         cookie?: never;
       };
@@ -738,6 +739,8 @@ export interface paths {
                 "pantry-quick-start": boolean;
                 /** @description Optional shopping beta; missing means false. */
                 "shopping-list"?: boolean;
+                /** @description Separate sharing beta; missing means false. */
+                "shopping-guest"?: boolean;
               };
             };
           };
@@ -2375,6 +2378,191 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/shopping-lists/{listId}/guest-link": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        listId: components["parameters"]["ShoppingListId"];
+      };
+      cookie?: never;
+    };
+    /** Read the current guest link status without retrieving the credential */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          listId: components["parameters"]["ShoppingListId"];
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Active expiry, or null if no active guest link. */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["ShoppingGuestStatus"];
+          };
+        };
+        401: components["responses"]["Unauthenticated"];
+        404: components["responses"]["NotFound"];
+      };
+    };
+    put?: never;
+    /**
+     * Create or replace the 72-hour, check-only guest link
+     * @description Requires both shopping and guest audience grants and an owner session. The token is returned once and never stored in plaintext. Every replacement revokes the previous link.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          listId: components["parameters"]["ShoppingListId"];
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description New capability. Keep it secret; place the token in the shared URL fragment, not in the query. */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["ShoppingGuestLink"];
+          };
+        };
+        401: components["responses"]["Unauthenticated"];
+        403: components["responses"]["Forbidden"];
+        404: components["responses"]["NotFound"];
+      };
+    };
+    /** Revoke the guest link for this list */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          listId: components["parameters"]["ShoppingListId"];
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Revoked, including when no active link existed. */
+        204: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        401: components["responses"]["Unauthenticated"];
+        403: components["responses"]["Forbidden"];
+        404: components["responses"]["NotFound"];
+      };
+    };
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/shared-shopping": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Read buying information for exactly one list
+     * @description Independent of all session cookies. Requires an unexpired, unrevoked guest capability and the current list owner's two shopping audience grants. No account data, recipe data or pantry amounts. No caching.
+     */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Shared items and expiry. */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["ShoppingGuestList"];
+          };
+        };
+        404: components["responses"]["NotFound"];
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/shared-shopping/items/{itemId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        itemId: components["parameters"]["ShoppingItemId"];
+      };
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Check or reopen exactly one item on the linked list
+     * @description Independent of session cookies. Does not allow adding, editing or removing anything, and does not change pantry data.
+     */
+    patch: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          itemId: components["parameters"]["ShoppingItemId"];
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": {
+            checked: boolean;
+          };
+        };
+      };
+      responses: {
+        /** @description Updated shared items. */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["ShoppingGuestList"];
+          };
+        };
+        400: components["responses"]["Validation"];
+        404: components["responses"]["NotFound"];
+        409: components["responses"]["Conflict"];
+      };
+    };
+    trace?: never;
+  };
   "/recipes": {
     parameters: {
       query?: never;
@@ -2581,6 +2769,32 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
+    ShoppingGuestStatus: {
+      /** Format: date-time */
+      expiresAt: string | null;
+    };
+    ShoppingGuestLink: {
+      token: string;
+      /** Format: date-time */
+      expiresAt: string;
+    };
+    ShoppingGuestList: {
+      /** Format: date-time */
+      expiresAt: string;
+      items: components["schemas"]["ShoppingGuestItem"][];
+    };
+    ShoppingGuestItem: {
+      id: number;
+      name: string;
+      category: components["schemas"]["ShoppingCategory"];
+      quantityText: string | null;
+      /** @enum {string|null} */
+      unit: "G" | "ML" | "COUNT" | null;
+      packSize: number | null;
+      missingAmount: number | null;
+      packages: number | null;
+      checked: boolean;
+    };
     ShoppingListInput: {
       name: string;
     };
@@ -2668,7 +2882,8 @@ export interface components {
         | "starter-variants"
         | "starter-pantry-matching"
         | "pantry-quick-start"
-        | "shopping-list";
+        | "shopping-list"
+        | "shopping-guest";
       /** @enum {string} */
       audience: "NONE" | "NEW" | "ALL" | "BETA" | "SELECTED";
       revision: number;

@@ -14,6 +14,9 @@ interface ShoppingListRepository extends JpaRepository<ShoppingListRow, Long> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<ShoppingListRow> findForUpdateByIdAndAccountId(long id, long accountId);
 
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    Optional<ShoppingListRow> findForUpdateByGuestTokenHash(String guestTokenHash);
+
     long countByAccountId(long accountId);
 
     interface Summary {

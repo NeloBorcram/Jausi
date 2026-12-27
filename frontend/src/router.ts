@@ -69,6 +69,12 @@ export const routes: RouteRecordRaw[] = [
     meta: { titleKey: "pages.cooking.title" },
   },
   {
+    path: "/shared-shopping",
+    name: "shared-shopping",
+    component: () => import("./pages/shopping/SharedShoppingPage.vue"),
+    meta: { titleKey: "pages.shopping.title", public: true },
+  },
+  {
     path: "/recipes",
     name: "archive",
     component: () => import("./pages/recipes/ArchivePage.vue"),

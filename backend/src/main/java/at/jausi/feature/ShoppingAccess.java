@@ -15,6 +15,20 @@ public class ShoppingAccess {
         this.flags = flags;
     }
 
+    public void requireOwnerSharingEnabled() {
+        requireEnabled();
+        if (!flags.enabled(ExperienceFlagBoundary.SHOPPING_GUEST, current.id())) {
+            throw ApiException.notFound("Shopping guest links are unavailable.");
+        }
+    }
+
+    /** Caller must first verify the opaque capability against its persisted list. */
+    public void requireDelegatedOwner(long ownerId) {
+        if (!flags.delegatedShoppingAllowed(ownerId)) {
+            throw ApiException.notFound("Shopping guest link not found.");
+        }
+    }
+
     public void requireEnabled() {
         if (!flags.enabled(ExperienceFlagBoundary.SHOPPING, current.id())) {
             throw ApiException.notFound("Shopping lists are unavailable.");

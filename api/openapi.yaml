@@ -5,7 +5,7 @@ info:
   description: >-
     Contract for the MVP interfaces. Rules, rationale and story references are documented
     in docs/api.md (German). All endpoints except registration and login require a valid
-    session (except public identity options and the private signed logout callback); the account is always derived from the session. Responses are language-neutral:
+    session (except public identity options and the private signed logout callback and the separate capability-scoped shopping guest endpoints); the account is always derived from the session. Responses are language-neutral:
     errors carry codes, the web app translates them (ADR-0006). Request bodies may have at most
     262144 bytes (256 KB); a larger body on any path answers 413 (code PAYLOAD_TOO_LARGE).
 servers:
@@ -274,7 +274,7 @@ paths:
         - name: key
           in: path
           required: true
-          schema: { type: string, enum: [preference-wizard, starter-catalog, starter-variants, starter-pantry-matching, pantry-quick-start, shopping-list] }
+          schema: { type: string, enum: [preference-wizard, starter-catalog, starter-variants, starter-pantry-matching, pantry-quick-start, shopping-list, shopping-guest] }
       requestBody:
         required: true
         content:
@@ -483,6 +483,7 @@ paths:
                       starter-pantry-matching: { type: boolean }
                       pantry-quick-start: { type: boolean }
                       shopping-list: { type: boolean, description: Optional shopping beta; missing means false. }
+                      shopping-guest: { type: boolean, description: Separate sharing beta; missing means false. }
         '401': { $ref: '#/components/responses/Unauthenticated' }
   /auth/backchannel-logout:
     post:
@@ -1368,6 +1369,85 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
 
+  /shopping-lists/{listId}/guest-link:
+    parameters:
+      - $ref: '#/components/parameters/ShoppingListId'
+    get:
+      tags: [Shopping]
+      summary: Read the current guest link status without retrieving the credential
+      responses:
+        '200':
+          description: Active expiry, or null if no active guest link.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ShoppingGuestStatus' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    post:
+      tags: [Shopping]
+      summary: Create or replace the 72-hour, check-only guest link
+      description: Requires both shopping and guest audience grants and an owner session. The token is returned once and never stored in plaintext. Every replacement revokes the previous link.
+      responses:
+        '201':
+          description: New capability. Keep it secret; place the token in the shared URL fragment, not in the query.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ShoppingGuestLink' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [Shopping]
+      summary: Revoke the guest link for this list
+      responses:
+        '204':
+          description: Revoked, including when no active link existed.
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /shared-shopping:
+    get:
+      tags: [Shopping]
+      security:
+        - shoppingGuest: []
+      summary: Read buying information for exactly one list
+      description: Independent of all session cookies. Requires an unexpired, unrevoked guest capability and the current list owner's two shopping audience grants. No account data, recipe data or pantry amounts. No caching.
+      responses:
+        '200':
+          description: Shared items and expiry.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ShoppingGuestList' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /shared-shopping/items/{itemId}:
+    parameters:
+      - $ref: '#/components/parameters/ShoppingItemId'
+    patch:
+      tags: [Shopping]
+      security:
+        - shoppingGuest: []
+      summary: Check or reopen exactly one item on the linked list
+      description: Independent of session cookies. Does not allow adding, editing or removing anything, and does not change pantry data.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [checked]
+              properties:
+                checked: { type: boolean }
+      responses:
+        '200':
+          description: Updated shared items.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ShoppingGuestList' }
+        '400': { $ref: '#/components/responses/Validation' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
   /recipes:
     get:
       tags: [Recipes]
@@ -1475,6 +1555,12 @@ components:
         Session cookie of the framework's authentication (HttpOnly, Secure, SameSite=Lax), valid
         for 30 minutes after last use. The actual cookie name follows the framework.
 
+    shoppingGuest:
+      type: apiKey
+      in: header
+      name: X-Jausi-Guest-Token
+      description: Opaque 256-bit capability for one shopping list; never a general account credential.
+
   headers:
     SessionCookie:
       description: Sets the session cookie.
@@ -1520,6 +1606,43 @@ components:
       schema: { type: integer, minimum: 1, maximum: 9007199254740991 }
 
   schemas:
+    ShoppingGuestStatus:
+      type: object
+      additionalProperties: false
+      required: [expiresAt]
+      properties:
+        expiresAt: { type: [string, 'null'], format: date-time }
+    ShoppingGuestLink:
+      type: object
+      additionalProperties: false
+      required: [token, expiresAt]
+      properties:
+        token: { type: string, pattern: '^[A-Za-z0-9_-]{43}$' }
+        expiresAt: { type: string, format: date-time }
+    ShoppingGuestList:
+      type: object
+      additionalProperties: false
+      required: [expiresAt, items]
+      properties:
+        expiresAt: { type: string, format: date-time }
+        items:
+          type: array
+          maxItems: 250
+          items: { $ref: '#/components/schemas/ShoppingGuestItem' }
+    ShoppingGuestItem:
+      type: object
+      additionalProperties: false
+      required: [id, name, category, quantityText, unit, packSize, missingAmount, packages, checked]
+      properties:
+        id: { type: integer, minimum: 1 }
+        name: { type: string }
+        category: { $ref: '#/components/schemas/ShoppingCategory' }
+        quantityText: { type: [string, 'null'] }
+        unit: { type: [string, 'null'], enum: [G, ML, COUNT, null] }
+        packSize: { type: [number, 'null'] }
+        missingAmount: { type: [number, 'null'] }
+        packages: { type: [integer, 'null'] }
+        checked: { type: boolean }
     ShoppingListInput:
       type: object
       additionalProperties: false
@@ -1616,7 +1739,7 @@ components:
       additionalProperties: false
       required: [key, audience, revision, enabledAt]
       properties:
-        key: { type: string, enum: [preference-wizard, starter-catalog, starter-variants, starter-pantry-matching, pantry-quick-start, shopping-list] }
+        key: { type: string, enum: [preference-wizard, starter-catalog, starter-variants, starter-pantry-matching, pantry-quick-start, shopping-list, shopping-guest] }
         audience: { type: string, enum: [NONE, NEW, ALL, BETA, SELECTED] }
         revision: { type: integer, minimum: 0, maximum: 9007199254740991 }
         enabledAt: { type: [string, 'null'], format: date-time }

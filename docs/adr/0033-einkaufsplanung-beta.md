@@ -37,13 +37,14 @@ Private Einkaufsfavoriten erweitern dieselbe Beta: je Konto maximal 100 wiederve
 ## Folgen
 
 - Weitere Iteration: Mitgliedschaft mit expliziter Einladung; getrennte Haushalts- und App-Rollen.
-- Gastlink später als widerrufbare, zeitlich begrenzte Berechtigung für genau eine Liste. Nur Abhaken standardmäßig; Hinzufügen nur explizit. Keine Kontodaten oder Vorräte im Gast-API.
+- Gastfreigabe als eigenständig abschaltbare Beta: einmaliger Link für genau eine Liste, 72 Stunden gültig; eine neue Freigabe widerruft die alte. Nur Abhaken und Wiederöffnen. Kein Konto, Rezeptname oder Vorratsstand im Gast-API.
+- Alternative zur Sitzungsanmeldung: zufälliger 256-Bit-Schlüssel im URL-Fragment; Speicherung nur als SHA-256-Hash. Nur der eigene Header der exakt begrenzten Gast-API trägt den Schlüssel. Die Staging-Basisauthentifizierung bleibt getrennt. Die Berechtigung endet bei Ablauf, Widerruf, Listenlöschung oder fehlender Zielgruppenfreigabe.
 - Benachrichtigungen freiwillig; zunächst Aktualisierung über Polling. Keine zusätzlichen Dienste.
 - Kein Offline-Schreiben bis zur geprüften Konfliktbehandlung. Mengen- und Kochbuchungen erst nach Teamentscheidung und eigenen Tests.
 
 ## Bestätigung
 
-Tests: Kontotrennung, zweimaliger Bedarf, 250 g plus 500 g bei 1 kg Packung, 200 g Vorrat, unbekannte Mengen, Freitext, Abhaken, Wiederaufnahme und Gerätewechsel. Gastlinks und Haushalte erhalten getrennte Sicherheits- und Geräteabnahmen.
+Tests: Kontotrennung, zweimaliger Bedarf, 250 g plus 500 g bei 1 kg Packung, 200 g Vorrat, unbekannte Mengen, Freitext, Abhaken, Wiederaufnahme und Gerätewechsel. Gastlinks: getrennte Abnahme für unbefugte Änderung, Ablauf, Widerruf, Kontentrennung und Cache-Verzicht. Haushalte bleiben eine spätere Erweiterung.
 
 ## Erneute Prüfung und Referenzen
 
