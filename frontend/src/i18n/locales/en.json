@@ -686,6 +686,16 @@
     "unavailable": "Cooking mode is not currently available for this account."
   },
   "shopping": {
+    "favorites": {
+      "title": "Favorites",
+      "empty": "Star an item below to add it here for your next shop.",
+      "starFor": "Save {name} as a favorite",
+      "unstarFor": "Remove {name} from favorites",
+      "addFor": "Add {name} to the shopping list",
+      "added": "Added {name} to the list.",
+      "showAll": "Show all {count} favorites",
+      "showLess": "Show fewer favorites"
+    },
     "nav": "Shopping",
     "intro": "Plan what to buy, from recipes or anything you need.",
     "fromRecipes": "Explore recipes",
@@ -732,7 +742,7 @@
     "stockAmount": "Already at home",
     "packSize": "Pack size",
     "invalidNumber": "Enter a valid quantity with up to three decimal places.",
-    "packages": "{count} × {size} pack",
+    "packages": "{count} × {size} pack | {count} × {size} packs",
     "demandSummary": "Needed: {demand} · At home: {stock}",
     "unknownStock": "not specified",
     "plan": "Plan shopping",

@@ -11,11 +11,17 @@ import {
   type ShoppingUnit,
 } from "../../shopping/types";
 
-const props = defineProps<{ item: ShoppingItem; disabled: boolean }>();
+const props = defineProps<{
+  item: ShoppingItem;
+  disabled: boolean;
+  favorite?: boolean;
+  favoritesReady?: boolean;
+}>();
 const emit = defineEmits<{
   check: [value: boolean];
   edit: [value: ShoppingItemEdit];
   remove: [];
+  favorite: [];
 }>();
 const { t, locale } = useI18n();
 const editing = ref(false);
@@ -111,11 +117,14 @@ const primary = computed(() => {
   const row = props.item;
   if (row.missingAmount === 0) return t("shopping.covered");
   if (row.packages !== null && row.packSize !== null) {
-    return t("shopping.packages", {
-      count: fmt(row.packages),
-      size: measure(row.packSize, row.unit),
-      number: row.packages,
-    });
+    return t(
+      "shopping.packages",
+      {
+        count: fmt(row.packages),
+        size: measure(row.packSize, row.unit),
+      },
+      row.packages,
+    );
   }
   return row.missingAmount !== null
     ? measure(row.missingAmount, row.unit)
@@ -160,6 +169,32 @@ const demand = computed(() => {
           <span v-if="primary">{{ primary }}</span>
           <small v-if="demand">{{ demand }}</small>
         </span>
+      </button>
+      <button
+        v-if="!editing && favoritesReady"
+        class="shopping-edit shopping-star btn-secondary"
+        type="button"
+        :disabled="disabled"
+        :aria-pressed="favorite ?? false"
+        :aria-label="
+          t(
+            favorite
+              ? 'shopping.favorites.unstarFor'
+              : 'shopping.favorites.starFor',
+            { name: item.name },
+          )
+        "
+        :title="
+          t(
+            favorite
+              ? 'shopping.favorites.unstarFor'
+              : 'shopping.favorites.starFor',
+            { name: item.name },
+          )
+        "
+        @click="emit('favorite')"
+      >
+        <span aria-hidden="true">{{ favorite ? "★" : "☆" }}</span>
       </button>
       <button
         v-if="!editing"
@@ -355,6 +390,13 @@ const demand = computed(() => {
   place-items: center;
   margin: 0;
   padding: 8px;
+}
+.shopping-star {
+  font-size: 1.25rem;
+  line-height: 1;
+}
+.shopping-star[aria-pressed="true"] {
+  color: var(--violet);
 }
 .shopping-edit-form {
   margin: 0 0 var(--space-2) 28px;

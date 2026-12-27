@@ -9,6 +9,8 @@ import { groupShoppingItems } from "../../shopping/shoppingPlan";
 import {
   categoryKeys,
   failureKeys,
+  unitKeys,
+  type ShoppingFavorite,
   type ShoppingItemInput,
 } from "../../shopping/types";
 import { useShoppingWorkspace } from "../../shopping/useShoppingWorkspace";
@@ -19,12 +21,27 @@ const { t, locale } = useI18n();
 const route = useRoute();
 const hints = useExperiencePathHints();
 const workspace = useShoppingWorkspace(() => hints.visible("shopping-list"));
-const { list, lists, loaded, busy, failure, available } = workspace;
+const {
+  list,
+  lists,
+  loaded,
+  busy,
+  failure,
+  available,
+  favorites,
+  favoritesLoaded,
+} = workspace;
 const newName = ref("");
 const createOpen = ref(false);
 const rename = ref("");
 const deleting = ref(false);
 const checkingAvailability = ref(true);
+const showAllFavorites = ref(false);
+const canExpandFavorites = computed(() => favorites.value.length > 6);
+const favoriteStatus = ref("");
+const visibleFavorites = computed(() =>
+  showAllFavorites.value ? favorites.value : favorites.value.slice(0, 6),
+);
 const writable = computed(
   () => available.value && !busy.value && failure.value !== "uncertain",
 );
@@ -59,8 +76,10 @@ async function refresh(preferRoute = false): Promise<void> {
   const target =
     lists.value.find((entry) => entry.id === preferred)?.id ??
     lists.value[0]?.id;
-  if (target !== undefined) await workspace.openList(target);
-  else createOpen.value = true;
+  if (target !== undefined) {
+    if (!(await workspace.openList(target))) return;
+  } else createOpen.value = true;
+  await workspace.loadFavorites();
 }
 
 async function selectList(event: Event): Promise<void> {
@@ -77,6 +96,8 @@ watch(
     newName.value = "";
     deleting.value = false;
     createOpen.value = false;
+    showAllFavorites.value = false;
+    favoriteStatus.value = "";
     if (value) void refresh(true);
   },
   { flush: "post" },
@@ -85,6 +106,7 @@ watch(
   () => list.value?.id,
   () => {
     rename.value = list.value?.name ?? "";
+    favoriteStatus.value = "";
     deleting.value = false;
   },
 );
@@ -128,6 +150,23 @@ async function addItem(item: ShoppingItemInput): Promise<boolean> {
     list.value !== null &&
     workspace.addItems(list.value.id, [item])
   );
+}
+function favoriteQuantity(item: ShoppingFavorite): string {
+  if (item.amount === null || item.unit === null)
+    return item.quantityText ?? "";
+  const scaled =
+    item.amount >= 1000 && (item.unit === "G" || item.unit === "ML");
+  const unit = scaled ? (item.unit === "G" ? "KG" : "L") : item.unit;
+  const amount = new Intl.NumberFormat(locale.value, {
+    maximumFractionDigits: 3,
+  }).format(scaled ? item.amount / 1000 : item.amount);
+  return amount + " " + t(unitKeys[unit]);
+}
+async function reuseFavorite(item: ShoppingFavorite): Promise<void> {
+  favoriteStatus.value = "";
+  if (writable.value && (await workspace.addFavorite(item.id))) {
+    favoriteStatus.value = t("shopping.favorites.added", { name: item.name });
+  }
 }
 </script>
 
@@ -291,6 +330,69 @@ async function addItem(item: ShoppingItemInput): Promise<boolean> {
 
         <ManualShoppingItem :disabled="!writable" :add="addItem" />
 
+        <section
+          v-if="favoritesLoaded"
+          class="shopping-favorites surface"
+          :aria-label="t('shopping.favorites.title')"
+        >
+          <h2>{{ t("shopping.favorites.title") }}</h2>
+          <p v-if="!favorites.length">{{ t("shopping.favorites.empty") }}</p>
+          <template v-else>
+            <ul>
+              <li v-for="favorite in visibleFavorites" :key="favorite.id">
+                <button
+                  type="button"
+                  class="btn-secondary favorite-add"
+                  :disabled="!writable"
+                  :aria-label="
+                    t('shopping.favorites.addFor', { name: favorite.name })
+                  "
+                  @click="reuseFavorite(favorite)"
+                >
+                  <AppIcon name="plus" :size="18" />
+                  <span
+                    ><strong>{{ favorite.name }}</strong
+                    ><small v-if="favoriteQuantity(favorite)">{{
+                      favoriteQuantity(favorite)
+                    }}</small></span
+                  >
+                </button>
+                <button
+                  type="button"
+                  class="btn-secondary favorite-unstar"
+                  :disabled="!writable"
+                  :aria-label="
+                    t('shopping.favorites.unstarFor', { name: favorite.name })
+                  "
+                  :title="
+                    t('shopping.favorites.unstarFor', { name: favorite.name })
+                  "
+                  @click="workspace.unstarFavorite(favorite.id)"
+                >
+                  <span aria-hidden="true">{{ "★" }}</span>
+                </button>
+              </li>
+            </ul>
+            <button
+              v-if="canExpandFavorites"
+              type="button"
+              class="btn-secondary favorite-expand"
+              :aria-expanded="showAllFavorites"
+              @click="showAllFavorites = !showAllFavorites"
+            >
+              {{
+                t(
+                  showAllFavorites
+                    ? "shopping.favorites.showLess"
+                    : "shopping.favorites.showAll",
+                  { count: favorites.length },
+                )
+              }}
+            </button>
+          </template>
+          <p v-if="favoriteStatus" role="status">{{ favoriteStatus }}</p>
+        </section>
+
         <p v-if="!list.items.length" class="shopping-empty">
           {{ t("shopping.empty") }}
         </p>
@@ -312,6 +414,9 @@ async function addItem(item: ShoppingItemInput): Promise<boolean> {
               :key="item.id"
               :item="item"
               :disabled="!writable"
+              :favorite="!!workspace.favoriteFor(item)"
+              :favorites-ready="favoritesLoaded"
+              @favorite="workspace.toggleFavorite(item)"
               @check="workspace.setChecked(item.id, $event)"
               @edit="workspace.editItem(item.id, $event)"
               @remove="workspace.deleteItem(item.id)"
@@ -332,6 +437,9 @@ async function addItem(item: ShoppingItemInput): Promise<boolean> {
               :key="item.id"
               :item="item"
               :disabled="!writable"
+              :favorite="!!workspace.favoriteFor(item)"
+              :favorites-ready="favoritesLoaded"
+              @favorite="workspace.toggleFavorite(item)"
               @check="workspace.setChecked(item.id, $event)"
               @edit="workspace.editItem(item.id, $event)"
               @remove="workspace.deleteItem(item.id)"
@@ -352,6 +460,9 @@ async function addItem(item: ShoppingItemInput): Promise<boolean> {
               :key="item.id"
               :item="item"
               :disabled="!writable"
+              :favorite="!!workspace.favoriteFor(item)"
+              :favorites-ready="favoritesLoaded"
+              @favorite="workspace.toggleFavorite(item)"
               @check="workspace.setChecked(item.id, $event)"
               @edit="workspace.editItem(item.id, $event)"
               @remove="workspace.deleteItem(item.id)"
@@ -486,6 +597,69 @@ async function addItem(item: ShoppingItemInput): Promise<boolean> {
   color: var(--danger);
   border-color: var(--danger);
   background: var(--surface);
+}
+.shopping-favorites {
+  min-width: 0;
+  padding: var(--space-3);
+  border-radius: 12px;
+}
+.shopping-favorites h2 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+.shopping-favorites p {
+  margin: var(--space-1) 0 0;
+  color: var(--text-muted);
+}
+.shopping-favorites ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: var(--space-2) 0 0;
+  padding: 0;
+}
+.shopping-favorites li {
+  list-style: none;
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+  max-width: 100%;
+}
+.favorite-add,
+.favorite-unstar,
+.favorite-expand {
+  min-height: 44px;
+  margin: 0;
+}
+.favorite-add {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  border-radius: 12px 0 0 12px;
+}
+.favorite-add svg {
+  flex-shrink: 0;
+}
+.favorite-add span {
+  display: grid;
+  min-width: 0;
+}
+.favorite-add small {
+  color: var(--text-muted);
+}
+.favorite-unstar {
+  min-width: 44px;
+  padding-inline: 8px;
+  border-left: 0;
+  border-radius: 0 12px 12px 0;
+  font-size: 1.25rem;
+  color: var(--violet);
+}
+.favorite-expand {
+  margin-top: var(--space-2);
 }
 .shopping-aisle h2 {
   display: flex;

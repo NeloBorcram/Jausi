@@ -1305,6 +1305,69 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
 
+  /shopping-favorites:
+    get:
+      tags: [Shopping]
+      summary: Read the current account's reusable shopping favorites
+      description: Requires enabled shopping-list audience. Up to 100 favorites, newest first. No stock or checked state is stored.
+      responses:
+        '200':
+          description: The account's shopping favorites.
+          content:
+            application/json:
+              schema:
+                type: array
+                maxItems: 100
+                items: { $ref: '#/components/schemas/ShoppingFavorite' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /shopping-lists/{listId}/items/{itemId}/favorite:
+    parameters:
+      - $ref: '#/components/parameters/ShoppingListId'
+      - $ref: '#/components/parameters/ShoppingItemId'
+    post:
+      tags: [Shopping]
+      summary: Star an item from the current account's shopping list
+      description: >-
+        Idempotent. Save a reusable template identified by catalog ID or case-insensitive
+        custom name and category, including quantity and pack size, but never stock or checked
+        state. An existing template is kept unchanged; unstar and star again to replace it.
+        The source list and item must belong to this account. No list or pantry data is changed.
+      responses:
+        '200':
+          description: The updated collection of own shopping favorites.
+          content:
+            application/json:
+              schema:
+                type: array
+                maxItems: 100
+                items: { $ref: '#/components/schemas/ShoppingFavorite' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /shopping-favorites/{favoriteId}:
+    parameters:
+      - name: favoriteId
+        in: path
+        required: true
+        schema: { type: integer, minimum: 1, maximum: 9007199254740991 }
+    delete:
+      tags: [Shopping]
+      summary: Unstar an own shopping favorite
+      responses:
+        '200':
+          description: The remaining collection of own shopping favorites.
+          content:
+            application/json:
+              schema:
+                type: array
+                maxItems: 100
+                items: { $ref: '#/components/schemas/ShoppingFavorite' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
   /recipes:
     get:
       tags: [Recipes]
@@ -1533,6 +1596,20 @@ components:
         missingAmount: { type: [number, 'null'], description: Total demand less known stock (zero minimum); unknown stock receives no credit. }
         packages: { type: [integer, 'null'], description: Rounded-up missingAmount divided by packSize when both are known. }
         checked: { type: boolean }
+
+    ShoppingFavorite:
+      type: object
+      additionalProperties: false
+      required: [id, ingredientId, name, category, quantityText, amount, unit, packSize]
+      properties:
+        id: { type: integer, minimum: 1 }
+        ingredientId: { type: [integer, 'null'] }
+        name: { type: string }
+        category: { $ref: '#/components/schemas/ShoppingCategory' }
+        quantityText: { type: [string, 'null'] }
+        amount: { type: [number, 'null'], description: Reusable requested quantity; never net of previous stock. }
+        unit: { type: [string, 'null'], enum: [G, ML, COUNT, null] }
+        packSize: { type: [number, 'null'] }
 
     ExperienceFlag:
       type: object

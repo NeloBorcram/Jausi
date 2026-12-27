@@ -204,3 +204,85 @@ describe("shopping workspace: private list and server-acknowledged writes", () =
     expect(subject.list.value).toEqual(second);
   });
 });
+
+describe("shopping favorites", () => {
+  const favorite = {
+    id: 17,
+    ingredientId: 119,
+    name: "Flour",
+    category: "PANTRY" as const,
+    quantityText: null,
+    amount: 750,
+    unit: "G" as const,
+    packSize: 1000,
+  };
+
+  it("loads own reusable templates and stars a row using server state", async () => {
+    const subject = await opened();
+    requestMock.mockResolvedValueOnce(reply([]));
+    expect(await subject.loadFavorites()).toBe(true);
+    expect(subject.favoritesLoaded.value).toBe(true);
+    expect(requestMock).toHaveBeenLastCalledWith("get", "/shopping-favorites");
+    requestMock.mockResolvedValueOnce(reply([favorite]));
+    expect(await subject.toggleFavorite(flour)).toBe(true);
+    expect(requestMock).toHaveBeenLastCalledWith(
+      "post",
+      "/shopping-lists/{listId}/items/{itemId}/favorite",
+      { params: { listId: list.id, itemId: flour.id } },
+    );
+    expect(subject.favorites.value).toEqual([favorite]);
+    expect(subject.favoriteFor(flour)?.id).toBe(favorite.id);
+    requestMock.mockResolvedValueOnce(reply([]));
+    expect(await subject.toggleFavorite(flour)).toBe(true);
+    expect(requestMock).toHaveBeenLastCalledWith(
+      "delete",
+      "/shopping-favorites/{favoriteId}",
+      { params: { favoriteId: favorite.id } },
+    );
+    expect(subject.favorites.value).toEqual([]);
+  });
+
+  it("reuses quantity and pack, not a stale stock amount or checked state", async () => {
+    const subject = await opened();
+    requestMock.mockResolvedValueOnce(reply([favorite]));
+    await subject.loadFavorites();
+    requestMock.mockResolvedValueOnce(reply(list));
+    expect(await subject.addFavorite(favorite.id)).toBe(true);
+    expect(requestMock).toHaveBeenLastCalledWith(
+      "post",
+      "/shopping-lists/{listId}/items",
+      {
+        params: { listId: list.id },
+        body: {
+          items: [
+            {
+              ingredientId: 119,
+              name: null,
+              category: "PANTRY",
+              quantityText: null,
+              amount: 750,
+              unit: "G",
+              packSize: 1000,
+            },
+          ],
+        },
+      },
+    );
+    expect(await subject.addFavorite(999)).toBe(false);
+  });
+
+  it("discards old-account favorite responses", async () => {
+    const subject = await opened();
+    const late = deferred<ApiResult<(typeof favorite)[]>>();
+    requestMock.mockReturnValueOnce(late.promise);
+    const old = subject.loadFavorites();
+    session.accountId.value = "2";
+    session.email.value = "other@example.test";
+    sessionRevision.value++;
+    expect(subject.favoritesLoaded.value).toBe(false);
+    expect(subject.favorites.value).toEqual([]);
+    late.resolve(reply([favorite]));
+    expect(await old).toBe(false);
+    expect(subject.favorites.value).toEqual([]);
+  });
+});

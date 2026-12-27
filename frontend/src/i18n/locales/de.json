@@ -686,6 +686,16 @@
     "unavailable": "Der Kochmodus ist für dieses Konto derzeit nicht verfügbar."
   },
   "shopping": {
+    "favorites": {
+      "title": "Favoriten",
+      "empty": "Markiere einen Artikel unten mit einem Stern, damit er beim nächsten Einkauf hier verfügbar ist.",
+      "starFor": "{name} als Favorit speichern",
+      "unstarFor": "{name} aus Favoriten entfernen",
+      "addFor": "{name} zur Einkaufsliste hinzufügen",
+      "added": "{name} zur Liste hinzugefügt.",
+      "showAll": "Alle {count} Favoriten anzeigen",
+      "showLess": "Weniger Favoriten anzeigen"
+    },
     "nav": "Einkauf",
     "intro": "Plane den Einkauf aus Rezepten oder füge beliebige Dinge hinzu.",
     "fromRecipes": "Rezepte entdecken",
@@ -732,7 +742,7 @@
     "stockAmount": "Bereits zu Hause",
     "packSize": "Packungsgröße",
     "invalidNumber": "Gib eine gültige Menge mit bis zu drei Nachkommastellen ein.",
-    "packages": "{count} × Packung à {size}",
+    "packages": "{count} × Packung à {size} | {count} × Packungen à {size}",
     "demandSummary": "Benötigt: {demand} · Zu Hause: {stock}",
     "unknownStock": "nicht angegeben",
     "plan": "Einkauf planen",

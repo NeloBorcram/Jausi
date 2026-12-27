@@ -8,6 +8,8 @@ import {
 import { request, type ApiResult } from "../api/client";
 import { writesBlocked } from "../offline/offlineStatus";
 import type {
+  ShoppingFavorite,
+  ShoppingItem,
   ShoppingItemEdit,
   ShoppingItemInput,
   ShoppingList,
@@ -21,6 +23,8 @@ export function useShoppingWorkspace(enabled: () => boolean) {
   const lists = ref<ShoppingListSummary[]>([]);
   const list = ref<ShoppingList | null>(null);
   const loaded = ref(false);
+  const favorites = ref<ShoppingFavorite[]>([]);
+  const favoritesLoaded = ref(false);
   const busy = ref(false);
   const failure = ref<"load" | "write" | "uncertain" | null>(null);
   const available = computed(
@@ -39,6 +43,8 @@ export function useShoppingWorkspace(enabled: () => boolean) {
     lists.value = [];
     list.value = null;
     loaded.value = false;
+    favorites.value = [];
+    favoritesLoaded.value = false;
     busy.value = false;
     failure.value = null;
   }
@@ -221,9 +227,88 @@ export function useShoppingWorkspace(enabled: () => boolean) {
     );
   }
 
+  function acceptFavorites(data: ShoppingFavorite[]): void {
+    favorites.value = data;
+    favoritesLoaded.value = true;
+  }
+
+  function loadFavorites(): Promise<boolean> {
+    return run(
+      () => request("get", "/shopping-favorites"),
+      "load",
+      acceptFavorites,
+    );
+  }
+
+  function favoriteFor(item: ShoppingItem): ShoppingFavorite | undefined {
+    return favorites.value.find((entry) =>
+      item.ingredientId !== null
+        ? entry.ingredientId === item.ingredientId
+        : entry.ingredientId === null &&
+          entry.category === item.category &&
+          entry.name.toLowerCase() === item.name.toLowerCase(),
+    );
+  }
+
+  function unstarFavorite(favoriteId: number): Promise<boolean> {
+    if (!favorites.value.some((entry) => entry.id === favoriteId)) {
+      return Promise.resolve(false);
+    }
+    return run(
+      () =>
+        request("delete", "/shopping-favorites/{favoriteId}", {
+          params: { favoriteId },
+        }),
+      "write",
+      acceptFavorites,
+    );
+  }
+
+  function toggleFavorite(item: ShoppingItem): Promise<boolean> {
+    if (
+      !favoritesLoaded.value ||
+      !list.value?.items.some((entry) => entry.id === item.id)
+    ) {
+      return Promise.resolve(false);
+    }
+    const existing = favoriteFor(item);
+    if (existing) return unstarFavorite(existing.id);
+    return run(
+      () =>
+        request("post", "/shopping-lists/{listId}/items/{itemId}/favorite", {
+          params: { listId: list.value!.id, itemId: item.id },
+        }),
+      "write",
+      acceptFavorites,
+    );
+  }
+
+  function addFavorite(favoriteId: number): Promise<boolean> {
+    const favorite = favorites.value.find((entry) => entry.id === favoriteId);
+    if (!favorite || !list.value) return Promise.resolve(false);
+    return addItems(list.value.id, [
+      {
+        ingredientId: favorite.ingredientId,
+        name: favorite.ingredientId === null ? favorite.name : null,
+        category: favorite.category,
+        quantityText: favorite.quantityText,
+        amount: favorite.amount,
+        unit: favorite.unit,
+        packSize: favorite.packSize,
+      },
+    ]);
+  }
+
   return {
     lists,
     list,
+    favorites,
+    favoritesLoaded,
+    loadFavorites,
+    favoriteFor,
+    toggleFavorite,
+    unstarFavorite,
+    addFavorite,
     loaded,
     busy,
     failure,
