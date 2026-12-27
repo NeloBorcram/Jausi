@@ -132,8 +132,15 @@ test("phone-sized shopping and cooking: package display, manual non-food item, c
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(360);
-  await page.goto("/recipes");
-  await page.getByText("Beispielrezepte entdecken", { exact: true }).click();
+  // Cooking is reachable from the bottom navigation without hunting through Recipes.
+  const cook = page.getByRole("link", { name: "Kochen", exact: true });
+  await expect(cook).toBeVisible();
+  await cook.click();
+  await expect(page).toHaveURL(/\/cooking$/);
+  await expect(cook).toHaveAttribute("aria-current", "page");
+  await expect(
+    page.getByRole("heading", { name: "Kochen", exact: true }),
+  ).toBeVisible();
   const card = page.locator(".starter-catalog__card").filter({
     has: page.getByRole("link", { name: "Apfel-Zimt-Porridge", exact: true }),
   });
