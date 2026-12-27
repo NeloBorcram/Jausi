@@ -686,6 +686,33 @@
     "unavailable": "Der Kochmodus ist für dieses Konto derzeit nicht verfügbar."
   },
   "shopping": {
+    "members": {
+      "title": "Mit einem Haushaltsmitglied teilen",
+      "hint": "Lade eine andere angemeldete Jausi-Person ein, diese Liste zu bearbeiten. Deine übrigen Listen und dein Vorrat bleiben privat.",
+      "manage": "Mitglieder verwalten",
+      "issueCode": "Einladung erstellen",
+      "replaceCode": "Einladung ersetzen",
+      "cancelCode": "Einladung aufheben",
+      "code": "Einladungscode",
+      "shareCode": "Sende diesen einmalig verwendbaren Code privat. Die eingeladene Person meldet sich bei Jausi an, öffnet Einkaufen und tritt mit dem Code bei. Er ist 24 Stunden gültig.",
+      "copyCode": "Code kopieren",
+      "copied": "Einladungscode kopiert.",
+      "manualCopy": "Markiere den Code oben und kopiere ihn manuell.",
+      "inviteActive": "Eine Einladung ist aktiv. Ersetze sie für einen neuen Code oder hebe sie auf.",
+      "roster": "Mitglieder mit Bearbeitungsrecht",
+      "empty": "Noch keine Mitglieder.",
+      "revokeFor": "Zugriff für {email} entfernen",
+      "revoke": "Zugriff entfernen",
+      "confirmRevoke": "Entfernen bestätigen",
+      "joinTitle": "Geteilter Liste beitreten",
+      "joinHint": "Gib den Code des Listeneigentümers ein. Du kannst Einkaufsartikel bearbeiten; deine Konto-E-Mail wird für den Eigentümer sichtbar.",
+      "accept": "Liste beitreten",
+      "shared": "Geteilt",
+      "editor": "Geteilte Liste · Du kannst Artikel bearbeiten",
+      "leave": "Geteilte Liste verlassen",
+      "leaveHint": "Du verlierst den Zugriff. Die Einkaufsliste und Artikel bleiben beim Eigentümer.",
+      "confirmLeave": "Liste verlassen"
+    },
     "favorites": {
       "title": "Favoriten",
       "empty": "Markiere einen Artikel unten mit einem Stern, damit er beim nächsten Einkauf hier verfügbar ist.",

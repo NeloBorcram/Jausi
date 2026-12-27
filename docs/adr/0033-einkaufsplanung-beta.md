@@ -36,7 +36,7 @@ Private Einkaufsfavoriten erweitern dieselbe Beta: je Konto maximal 100 wiederve
 
 ## Folgen
 
-- Weitere Iteration: Mitgliedschaft mit expliziter Einladung; getrennte Haushalts- und App-Rollen.
+- Beta-Erweiterung: explizite Listenmitgliedschaft mit einmalig verwendbarem, privat übermitteltem Einladungscode (256 Bit, nur Hash gespeichert, 24 Stunden gültig; eine offene Einladung und bis zu zehn Mitglieder pro Liste). Angemeldete Empfänger bestätigen die Einladung. Mitglieder können Artikel bearbeiten und verlassen; Eigentümer verwalten Mitglieder, Listenname und Löschung. Keine Haushalts-, Vorrats- oder App-Rollenfreigabe. Mitglieds-E-Mail ist dem Eigentümer nach bestätigter Einladung sichtbar.
 - Gastfreigabe als eigenständig abschaltbare Beta: einmaliger Link für genau eine Liste, 72 Stunden gültig; eine neue Freigabe widerruft die alte. Nur Abhaken und Wiederöffnen. Kein Konto, Rezeptname oder Vorratsstand im Gast-API.
 - Alternative zur Sitzungsanmeldung: zufälliger 256-Bit-Schlüssel im URL-Fragment; Speicherung nur als SHA-256-Hash. Nur der eigene Header der exakt begrenzten Gast-API trägt den Schlüssel. Die Staging-Basisauthentifizierung bleibt getrennt. Die Berechtigung endet bei Ablauf, Widerruf, Listenlöschung oder fehlender Zielgruppenfreigabe.
 - Benachrichtigungen freiwillig; zunächst Aktualisierung über Polling. Keine zusätzlichen Dienste.

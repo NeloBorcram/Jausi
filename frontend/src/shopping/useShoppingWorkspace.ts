@@ -14,6 +14,7 @@ import type {
   ShoppingItemInput,
   ShoppingList,
   ShoppingListSummary,
+  ShoppingMemberState,
 } from "./types";
 
 /** The list is private and not cached. In-flight data and mutations belong only
@@ -24,6 +25,8 @@ export function useShoppingWorkspace(enabled: () => boolean) {
   const list = ref<ShoppingList | null>(null);
   const loaded = ref(false);
   const favorites = ref<ShoppingFavorite[]>([]);
+  const memberState = ref<ShoppingMemberState | null>(null);
+  const inviteCode = ref<string | null>(null);
   const favoritesLoaded = ref(false);
   const busy = ref(false);
   const failure = ref<"load" | "write" | "uncertain" | null>(null);
@@ -35,8 +38,18 @@ export function useShoppingWorkspace(enabled: () => boolean) {
       validAccountId(session.accountId.value) &&
       !writesBlocked.value,
   );
+  const isOwner = computed(
+    () => list.value !== null && list.value.access !== "EDITOR",
+  );
   let generation = 0;
   let disposed = false;
+
+  function clearMemberState(): void {
+    memberState.value = null;
+    inviteCode.value = null;
+  }
+
+  watch(() => list.value?.id, clearMemberState, { flush: "sync" });
 
   function invalidate(): void {
     generation++;
@@ -44,6 +57,7 @@ export function useShoppingWorkspace(enabled: () => boolean) {
     list.value = null;
     loaded.value = false;
     favorites.value = [];
+    clearMemberState();
     favoritesLoaded.value = false;
     busy.value = false;
     failure.value = null;
@@ -63,6 +77,7 @@ export function useShoppingWorkspace(enabled: () => boolean) {
     perform: () => Promise<ApiResult<T>>,
     kind: "load" | "write",
     apply: (data: T) => void,
+    rejected?: (status: number) => void,
   ): Promise<boolean> {
     if (!available.value || busy.value || disposed) return false;
     const runGeneration = generation;
@@ -75,6 +90,7 @@ export function useShoppingWorkspace(enabled: () => boolean) {
       const result = await perform();
       if (!current()) return false;
       if (!result.ok) {
+        if (result.kind === "error") rejected?.(result.status);
         failure.value =
           kind === "write" &&
           (result.kind === "offline" || result.status >= 500)
@@ -99,6 +115,7 @@ export function useShoppingWorkspace(enabled: () => boolean) {
       name: data.name,
       itemCount: data.items.length,
       checkedCount: data.items.filter((item) => item.checked).length,
+      ...(data.access ? { access: data.access } : {}),
     };
     lists.value = [
       summary,
@@ -121,6 +138,7 @@ export function useShoppingWorkspace(enabled: () => boolean) {
   }
 
   function openList(listId: number): Promise<boolean> {
+    if (busy.value || !available.value) return Promise.resolve(false);
     if (!lists.value.some((entry) => entry.id === listId))
       return Promise.resolve(false);
     // Never leave another list visible while a new target is being loaded.
@@ -129,6 +147,12 @@ export function useShoppingWorkspace(enabled: () => boolean) {
       () => request("get", "/shopping-lists/{listId}", { params: { listId } }),
       "load",
       acceptList,
+      (status) => {
+        if (status === 404) {
+          list.value = null;
+          lists.value = lists.value.filter((entry) => entry.id !== listId);
+        }
+      },
     );
   }
 
@@ -141,7 +165,7 @@ export function useShoppingWorkspace(enabled: () => boolean) {
   }
 
   function renameList(name: string): Promise<boolean> {
-    if (!list.value) return Promise.resolve(false);
+    if (!isOwner.value) return Promise.resolve(false);
     return run(
       () =>
         request("put", "/shopping-lists/{listId}", {
@@ -154,7 +178,7 @@ export function useShoppingWorkspace(enabled: () => boolean) {
   }
 
   function deleteList(): Promise<boolean> {
-    if (!list.value) return Promise.resolve(false);
+    if (!list.value || !isOwner.value) return Promise.resolve(false);
     const listId = list.value.id;
     return run(
       () =>
@@ -299,9 +323,134 @@ export function useShoppingWorkspace(enabled: () => boolean) {
     ]);
   }
 
+  function loadMembers(): Promise<boolean> {
+    if (!list.value || !isOwner.value) return Promise.resolve(false);
+    const listId = list.value.id;
+    return run(
+      () =>
+        request("get", "/shopping-lists/{listId}/members", {
+          params: { listId },
+        }),
+      "load",
+      (state) => {
+        if (list.value?.id !== listId) return;
+        // A refresh after the code was accepted or revoked must clear its plaintext.
+        if (
+          state.invitationExpiresAt !==
+            memberState.value?.invitationExpiresAt ||
+          state.invitationExpiresAt === null
+        ) {
+          inviteCode.value = null;
+        }
+        memberState.value = state;
+      },
+    );
+  }
+
+  function issueInvite(): Promise<boolean> {
+    if (!list.value || !isOwner.value || !memberState.value)
+      return Promise.resolve(false);
+    const listId = list.value.id;
+    inviteCode.value = null;
+    return run(
+      () =>
+        request("post", "/shopping-lists/{listId}/members/invitation", {
+          params: { listId },
+        }),
+      "write",
+      (data) => {
+        if (list.value?.id !== listId || !memberState.value) return;
+        inviteCode.value = data.code;
+        memberState.value = {
+          ...memberState.value,
+          invitationExpiresAt: data.expiresAt,
+        };
+      },
+    );
+  }
+
+  function cancelInvite(): Promise<boolean> {
+    if (!list.value || !isOwner.value || !memberState.value)
+      return Promise.resolve(false);
+    const listId = list.value.id;
+    inviteCode.value = null;
+    return run(
+      () =>
+        request("delete", "/shopping-lists/{listId}/members/invitation", {
+          params: { listId },
+        }),
+      "write",
+      (state) => {
+        if (list.value?.id === listId) memberState.value = state;
+      },
+    );
+  }
+
+  function revokeMember(membershipId: number): Promise<boolean> {
+    if (
+      !list.value ||
+      !isOwner.value ||
+      !memberState.value?.members.some((entry) => entry.id === membershipId)
+    )
+      return Promise.resolve(false);
+    const listId = list.value.id;
+    return run(
+      () =>
+        request("delete", "/shopping-lists/{listId}/members/{membershipId}", {
+          params: { listId, membershipId },
+        }),
+      "write",
+      (state) => {
+        if (list.value?.id === listId) memberState.value = state;
+      },
+    );
+  }
+
+  async function acceptInvite(code: string): Promise<number | null> {
+    const trimmed = code.trim();
+    if (!/^[A-Za-z0-9_-]{43}$/.test(trimmed)) return null;
+    let accepted: number | null = null;
+    const ok = await run(
+      () =>
+        request("post", "/shopping-invitations/accept", {
+          body: { code: trimmed },
+        }),
+      "write",
+      (data) => {
+        accepted = data.listId;
+      },
+    );
+    return ok ? accepted : null;
+  }
+
+  function leaveList(): Promise<boolean> {
+    if (!list.value || isOwner.value) return Promise.resolve(false);
+    const listId = list.value.id;
+    return run(
+      () =>
+        request("delete", "/shopping-lists/{listId}/membership", {
+          params: { listId },
+        }),
+      "write",
+      () => {
+        lists.value = lists.value.filter((entry) => entry.id !== listId);
+        list.value = null;
+      },
+    );
+  }
+
   return {
     lists,
     list,
+    isOwner,
+    memberState,
+    inviteCode,
+    loadMembers,
+    issueInvite,
+    cancelInvite,
+    revokeMember,
+    acceptInvite,
+    leaveList,
     favorites,
     favoritesLoaded,
     loadFavorites,

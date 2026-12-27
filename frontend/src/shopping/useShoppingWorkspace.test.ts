@@ -286,3 +286,97 @@ describe("shopping favorites", () => {
     expect(subject.favorites.value).toEqual([]);
   });
 });
+
+describe("authenticated shared shopping lists", () => {
+  const invite = { code: "A".repeat(43), expiresAt: "2026-12-29T12:00:00Z" };
+  const editorList = { ...list, access: "EDITOR" as const };
+  it("only lets the owner request invitations, and never keeps codes across account changes", async () => {
+    const subject = await opened();
+    requestMock.mockResolvedValueOnce(
+      reply({ members: [], invitationExpiresAt: null }),
+    );
+    expect(await subject.loadMembers()).toBe(true);
+    requestMock.mockResolvedValueOnce(reply(invite));
+    expect(await subject.issueInvite()).toBe(true);
+    expect(subject.inviteCode.value).toBe(invite.code);
+    session.accountId.value = "2";
+    session.email.value = "other@example.test";
+    sessionRevision.value++;
+    expect(subject.inviteCode.value).toBeNull();
+    expect(subject.memberState.value).toBeNull();
+  });
+
+  it("does not offer editor access to owner-only commands", async () => {
+    const subject = workspace();
+    requestMock.mockResolvedValueOnce(
+      reply([{ ...summary(editorList), access: "EDITOR" }]),
+    );
+    await subject.loadLists();
+    requestMock.mockResolvedValueOnce(reply(editorList));
+    await subject.openList(list.id);
+    requestMock.mockClear();
+    expect(await subject.loadMembers()).toBe(false);
+    expect(await subject.issueInvite()).toBe(false);
+    expect(await subject.renameList("No")).toBe(false);
+    expect(await subject.deleteList()).toBe(false);
+    expect(requestMock).not.toHaveBeenCalled();
+    requestMock.mockResolvedValueOnce(reply(undefined));
+    expect(await subject.leaveList()).toBe(true);
+    expect(requestMock).toHaveBeenLastCalledWith(
+      "delete",
+      "/shopping-lists/{listId}/membership",
+      { params: { listId: list.id } },
+    );
+    expect(subject.list.value).toBeNull();
+  });
+
+  it("removes a revoked shared list from the active view and list picker on 404", async () => {
+    const subject = workspace();
+    requestMock.mockResolvedValueOnce(
+      reply([{ ...summary(editorList), access: "EDITOR" }]),
+    );
+    await subject.loadLists();
+    requestMock.mockResolvedValueOnce(reply(editorList));
+    await subject.openList(list.id);
+    requestMock.mockResolvedValueOnce({
+      ok: false,
+      kind: "error",
+      status: 404,
+      error: { code: "NOT_FOUND", fields: [] },
+    });
+    expect(await subject.openList(list.id)).toBe(false);
+    expect(subject.list.value).toBeNull();
+    expect(subject.lists.value).toEqual([]);
+  });
+
+  it("accepts a code explicitly and remembers only the confirmed list ID", async () => {
+    const subject = workspace();
+    expect(await subject.acceptInvite("wrong")).toBeNull();
+    expect(requestMock).not.toHaveBeenCalled();
+    requestMock.mockResolvedValueOnce(reply({ listId: 7 }));
+    expect(await subject.acceptInvite(invite.code)).toBe(7);
+    expect(requestMock).toHaveBeenLastCalledWith(
+      "post",
+      "/shopping-invitations/accept",
+      { body: { code: invite.code } },
+    );
+  });
+
+  it("discards a late invitation from a previous identity", async () => {
+    const subject = await opened();
+    requestMock.mockResolvedValueOnce(
+      reply({ members: [], invitationExpiresAt: null }),
+    );
+    await subject.loadMembers();
+    const late = deferred<ApiResult<typeof invite>>();
+    requestMock.mockReturnValueOnce(late.promise);
+    const pending = subject.issueInvite();
+    session.accountId.value = "2";
+    session.email.value = "other@example.test";
+    sessionRevision.value++;
+    late.resolve(reply(invite));
+    expect(await pending).toBe(false);
+    expect(subject.inviteCode.value).toBeNull();
+    expect(subject.memberState.value).toBeNull();
+  });
+});

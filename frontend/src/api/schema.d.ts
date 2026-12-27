@@ -2026,7 +2026,7 @@ export interface paths {
       cookie?: never;
     };
     /**
-     * Personal shopping lists (optional beta)
+     * Own and accepted shared shopping lists (optional beta)
      * @description Requires enabled shopping-list audience and current session. Newest list first.
      */
     get: {
@@ -2038,7 +2038,7 @@ export interface paths {
       };
       requestBody?: never;
       responses: {
-        /** @description The account's shopping lists and counts, up to 20. */
+        /** @description The account's own and accepted shared lists and counts, up to 40. */
         200: {
           headers: {
             [name: string]: unknown;
@@ -2097,7 +2097,7 @@ export interface paths {
       };
       cookie?: never;
     };
-    /** Read personal shopping list and items */
+    /** Read own or accepted shared shopping list and items */
     get: {
       parameters: {
         query?: never;
@@ -2122,7 +2122,7 @@ export interface paths {
         404: components["responses"]["NotFound"];
       };
     };
-    /** Rename shopping list */
+    /** Rename shopping list (owner only) */
     put: {
       parameters: {
         query?: never;
@@ -2154,7 +2154,7 @@ export interface paths {
       };
     };
     post?: never;
-    /** Delete own shopping list and its items */
+    /** Delete own shopping list and its items (owner only) */
     delete: {
       parameters: {
         query?: never;
@@ -2285,7 +2285,7 @@ export interface paths {
       };
     };
     post?: never;
-    /** Remove an item from own shopping list */
+    /** Remove an item from an accessible shopping list */
     delete: {
       parameters: {
         query?: never;
@@ -2354,6 +2354,241 @@ export interface paths {
     };
     trace?: never;
   };
+  "/shopping-lists/{listId}/members": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        listId: components["parameters"]["ShoppingListId"];
+      };
+      cookie?: never;
+    };
+    /** Read the owner-only shopping list members and invitation expiry */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          listId: components["parameters"]["ShoppingListId"];
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        200: components["responses"]["ShoppingMemberState"];
+        401: components["responses"]["Unauthenticated"];
+        404: components["responses"]["NotFound"];
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/shopping-lists/{listId}/members/invitation": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        listId: components["parameters"]["ShoppingListId"];
+      };
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Issue or replace a single-use shopping list invitation
+     * @description Owner only. One invitation per list, expires after 24 hours. Return the secret once; store only its hash. The recipient must sign in and explicitly accept.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          listId: components["parameters"]["ShoppingListId"];
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The newly issued invitation. */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              code: string;
+              /** Format: date-time */
+              expiresAt: string;
+            };
+          };
+        };
+        401: components["responses"]["Unauthenticated"];
+        403: components["responses"]["Forbidden"];
+        404: components["responses"]["NotFound"];
+        409: components["responses"]["Conflict"];
+      };
+    };
+    /** Cancel an unused invitation (owner only) */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          listId: components["parameters"]["ShoppingListId"];
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        200: components["responses"]["ShoppingMemberState"];
+        401: components["responses"]["Unauthenticated"];
+        403: components["responses"]["Forbidden"];
+        404: components["responses"]["NotFound"];
+      };
+    };
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/shopping-lists/{listId}/members/{membershipId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        listId: components["parameters"]["ShoppingListId"];
+        membershipId: number;
+      };
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Revoke a member's access (owner only) */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          listId: components["parameters"]["ShoppingListId"];
+          membershipId: number;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        200: components["responses"]["ShoppingMemberState"];
+        401: components["responses"]["Unauthenticated"];
+        403: components["responses"]["Forbidden"];
+        404: components["responses"]["NotFound"];
+      };
+    };
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/shopping-lists/{listId}/membership": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        listId: components["parameters"]["ShoppingListId"];
+      };
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /**
+     * Leave a shopping list as a member
+     * @description Does not delete the list or items. Not available to the owner.
+     */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          listId: components["parameters"]["ShoppingListId"];
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Membership removed. */
+        204: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        401: components["responses"]["Unauthenticated"];
+        403: components["responses"]["Forbidden"];
+        404: components["responses"]["NotFound"];
+      };
+    };
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/shopping-invitations/accept": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Accept a shopping list invitation as the signed-in account
+     * @description Requires an active shopping-list grant. The invite is consumed atomically and confers list editor access only. The member's account email is visible to the list owner. No owner, app role, pantry or recipe access is granted.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": {
+            code: string;
+          };
+        };
+      };
+      responses: {
+        /** @description The accepted list ID. */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              listId: number;
+            };
+          };
+        };
+        400: components["responses"]["Validation"];
+        401: components["responses"]["Unauthenticated"];
+        403: components["responses"]["Forbidden"];
+        404: components["responses"]["NotFound"];
+        409: components["responses"]["Conflict"];
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/shopping-favorites": {
     parameters: {
       query?: never;
@@ -2408,8 +2643,8 @@ export interface paths {
     get?: never;
     put?: never;
     /**
-     * Star an item from the current account's shopping list
-     * @description Idempotent. Save a reusable template identified by catalog ID or case-insensitive custom name and category, including quantity and pack size, but never stock or checked state. An existing template is kept unchanged; unstar and star again to replace it. The source list and item must belong to this account. No list or pantry data is changed.
+     * Star an item from a shopping list the current account may edit
+     * @description Idempotent. Save a reusable template identified by catalog ID or case-insensitive custom name and category, including quantity and pack size, but never stock or checked state. An existing template is kept unchanged; unstar and star again to replace it. The source list and item must be accessible to this account. No list or pantry data is changed.
      */
     post: {
       parameters: {
@@ -2904,6 +3139,19 @@ export interface components {
       packages: number | null;
       checked: boolean;
     };
+    /**
+     * @description OWNER manages sharing and list metadata; EDITOR manages items.
+     * @enum {string}
+     */
+    ShoppingListAccess: "OWNER" | "EDITOR";
+    ShoppingMemberState: {
+      members: {
+        id: number;
+        email: string;
+      }[];
+      /** Format: date-time */
+      invitationExpiresAt: string | null;
+    };
     ShoppingListInput: {
       name: string;
     };
@@ -2912,10 +3160,12 @@ export interface components {
       name: string;
       itemCount: number;
       checkedCount: number;
+      access?: components["schemas"]["ShoppingListAccess"];
     };
     ShoppingList: {
       id: number;
       name: string;
+      access?: components["schemas"]["ShoppingListAccess"];
       items: components["schemas"]["ShoppingItem"][];
     };
     /** @enum {string} */
@@ -3295,6 +3545,15 @@ export interface components {
     };
   };
   responses: {
+    /** @description Owner-only member roster and active invitation expiry. */
+    ShoppingMemberState: {
+      headers: {
+        [name: string]: unknown;
+      };
+      content: {
+        "application/json": components["schemas"]["ShoppingMemberState"];
+      };
+    };
     /** @description Invalid input, e.g. required field empty, invalid e-mail, password too short or too long, duplicate ingredient or not in catalog, wrong password when deleting the account, a body that is not valid JSON or a path id that is not a number (code VALIDATION). */
     Validation: {
       headers: {

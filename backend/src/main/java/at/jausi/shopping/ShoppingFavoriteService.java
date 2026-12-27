@@ -19,19 +19,19 @@ class ShoppingFavoriteService {
     private static final int MAX_FAVORITES = 100;
     private final AccountWriteLock accountLock;
     private final ShoppingFavoriteRepository favorites;
-    private final ShoppingListRepository lists;
+    private final ShoppingListAuthority authority;
     private final ShoppingItemRepository items;
     private final IngredientCatalog catalog;
 
     ShoppingFavoriteService(
             AccountWriteLock accountLock,
             ShoppingFavoriteRepository favorites,
-            ShoppingListRepository lists,
+            ShoppingListAuthority authority,
             ShoppingItemRepository items,
             IngredientCatalog catalog) {
         this.accountLock = accountLock;
         this.favorites = favorites;
-        this.lists = lists;
+        this.authority = authority;
         this.items = items;
         this.catalog = catalog;
     }
@@ -45,9 +45,7 @@ class ShoppingFavoriteService {
     List<FavoriteDetail> star(long actor, long listId, long itemId) {
         // Account before list: serialize favorite quota/identity and protect source rows.
         if (!accountLock.acquire(actor)) throw notFound();
-        ShoppingListRow list =
-                lists.findForUpdateByIdAndAccountId(listId, actor)
-                        .orElseThrow(ShoppingFavoriteService::notFound);
+        ShoppingListRow list = authority.writable(actor, listId).list();
         ShoppingItemRow item =
                 items.findByListIdOrderById(list.id()).stream()
                         .filter(row -> row.id() == itemId)

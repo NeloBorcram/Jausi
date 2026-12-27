@@ -1195,11 +1195,11 @@ paths:
   /shopping-lists:
     get:
       tags: [Shopping]
-      summary: Personal shopping lists (optional beta)
+      summary: Own and accepted shared shopping lists (optional beta)
       description: Requires enabled shopping-list audience and current session. Newest list first.
       responses:
         '200':
-          description: The account's shopping lists and counts, up to 20.
+          description: The account's own and accepted shared lists and counts, up to 40.
           content:
             application/json:
               schema:
@@ -1231,7 +1231,7 @@ paths:
       - $ref: '#/components/parameters/ShoppingListId'
     get:
       tags: [Shopping]
-      summary: Read personal shopping list and items
+      summary: Read own or accepted shared shopping list and items
       responses:
         '200':
           description: Items including checked rows and computed missing quantities.
@@ -1242,7 +1242,7 @@ paths:
         '404': { $ref: '#/components/responses/NotFound' }
     put:
       tags: [Shopping]
-      summary: Rename shopping list
+      summary: Rename shopping list (owner only)
       requestBody:
         required: true
         content:
@@ -1260,7 +1260,7 @@ paths:
         '404': { $ref: '#/components/responses/NotFound' }
     delete:
       tags: [Shopping]
-      summary: Delete own shopping list and its items
+      summary: Delete own shopping list and its items (owner only)
       responses:
         '204':
           description: Deleted.
@@ -1357,7 +1357,7 @@ paths:
         '409': { $ref: '#/components/responses/Conflict' }
     delete:
       tags: [Shopping]
-      summary: Remove an item from own shopping list
+      summary: Remove an item from an accessible shopping list
       responses:
         '200':
           description: Entire updated list.
@@ -1367,6 +1367,113 @@ paths:
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
+
+  /shopping-lists/{listId}/members:
+    parameters:
+      - $ref: '#/components/parameters/ShoppingListId'
+    get:
+      tags: [Shopping]
+      summary: Read the owner-only shopping list members and invitation expiry
+      responses:
+        '200':
+          $ref: '#/components/responses/ShoppingMemberState'
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /shopping-lists/{listId}/members/invitation:
+    parameters:
+      - $ref: '#/components/parameters/ShoppingListId'
+    post:
+      tags: [Shopping]
+      summary: Issue or replace a single-use shopping list invitation
+      description: >-
+        Owner only. One invitation per list, expires after 24 hours. Return the secret
+        once; store only its hash. The recipient must sign in and explicitly accept.
+      responses:
+        '200':
+          description: The newly issued invitation.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [code, expiresAt]
+                properties:
+                  code: { type: string, pattern: '^[A-Za-z0-9_-]{43}$' }
+                  expiresAt: { type: string, format: date-time }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+    delete:
+      tags: [Shopping]
+      summary: Cancel an unused invitation (owner only)
+      responses:
+        '200':
+          $ref: '#/components/responses/ShoppingMemberState'
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /shopping-lists/{listId}/members/{membershipId}:
+    parameters:
+      - $ref: '#/components/parameters/ShoppingListId'
+      - name: membershipId
+        in: path
+        required: true
+        schema: { type: integer, minimum: 1, maximum: 9007199254740991 }
+    delete:
+      tags: [Shopping]
+      summary: Revoke a member's access (owner only)
+      responses:
+        '200':
+          $ref: '#/components/responses/ShoppingMemberState'
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /shopping-lists/{listId}/membership:
+    parameters:
+      - $ref: '#/components/parameters/ShoppingListId'
+    delete:
+      tags: [Shopping]
+      summary: Leave a shopping list as a member
+      description: Does not delete the list or items. Not available to the owner.
+      responses:
+        '204':
+          description: Membership removed.
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /shopping-invitations/accept:
+    post:
+      tags: [Shopping]
+      summary: Accept a shopping list invitation as the signed-in account
+      description: >-
+        Requires an active shopping-list grant. The invite is consumed atomically and confers
+        list editor access only. The member's account email is visible to the list owner.
+        No owner, app role, pantry or recipe access is granted.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [code]
+              properties:
+                code: { type: string, pattern: '^[A-Za-z0-9_-]{43}$' }
+      responses:
+        '200':
+          description: The accepted list ID.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [listId]
+                properties:
+                  listId: { type: integer, minimum: 1 }
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
 
   /shopping-favorites:
     get:
@@ -1390,12 +1497,12 @@ paths:
       - $ref: '#/components/parameters/ShoppingItemId'
     post:
       tags: [Shopping]
-      summary: Star an item from the current account's shopping list
+      summary: Star an item from a shopping list the current account may edit
       description: >-
         Idempotent. Save a reusable template identified by catalog ID or case-insensitive
         custom name and category, including quantity and pack size, but never stock or checked
         state. An existing template is kept unchanged; unstar and star again to replace it.
-        The source list and item must belong to this account. No list or pantry data is changed.
+        The source list and item must be accessible to this account. No list or pantry data is changed.
       responses:
         '200':
           description: The updated collection of own shopping favorites.
@@ -1705,6 +1812,27 @@ components:
         missingAmount: { type: [number, 'null'] }
         packages: { type: [integer, 'null'] }
         checked: { type: boolean }
+    ShoppingListAccess:
+      type: string
+      enum: [OWNER, EDITOR]
+      description: OWNER manages sharing and list metadata; EDITOR manages items.
+    ShoppingMemberState:
+      type: object
+      additionalProperties: false
+      required: [members, invitationExpiresAt]
+      properties:
+        members:
+          type: array
+          maxItems: 10
+          items:
+            type: object
+            required: [id, email]
+            properties:
+              id: { type: integer, minimum: 1 }
+              email: { type: string }
+        invitationExpiresAt:
+          type: [string, 'null']
+          format: date-time
     ShoppingListInput:
       type: object
       additionalProperties: false
@@ -1720,6 +1848,7 @@ components:
         name: { type: string }
         itemCount: { type: integer, minimum: 0 }
         checkedCount: { type: integer, minimum: 0 }
+        access: { $ref: '#/components/schemas/ShoppingListAccess' }
     ShoppingList:
       type: object
       additionalProperties: false
@@ -1727,6 +1856,7 @@ components:
       properties:
         id: { type: integer, minimum: 1 }
         name: { type: string }
+        access: { $ref: '#/components/schemas/ShoppingListAccess' }
         items:
           type: array
           maxItems: 250
@@ -2153,6 +2283,11 @@ components:
           fields: [{ field: ingredients, reason: REQUIRED }]
 
   responses:
+    ShoppingMemberState:
+      description: Owner-only member roster and active invitation expiry.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ShoppingMemberState' }
     Validation:
       description: >-
         Invalid input, e.g. required field empty, invalid e-mail, password too short or too long,
