@@ -11,6 +11,7 @@ describe("router", () => {
     ["pantry", "/pantry"],
     ["shopping", "/shopping"],
     ["cooking", "/cooking"],
+    ["shared-shopping", "/shared-shopping"],
     ["archive", "/recipes"],
     ["recipe-create", "/recipes/new"],
     ["recipe", "/recipes/7"],
@@ -28,18 +29,24 @@ describe("router", () => {
     expect(router.currentRoute.value.name).toBe("pantry");
   });
 
-  it("makes only login, registration and the legal pages public", () => {
+  it("makes only login, register, legal and guest shopping pages public", () => {
     const publicRoutes = router
       .getRoutes()
       .filter((route) => route.meta.public)
       .map((route) => route.name)
       .sort();
-    expect(publicRoutes).toEqual(["imprint", "login", "privacy", "register"]);
+    expect(publicRoutes).toEqual([
+      "imprint",
+      "login",
+      "privacy",
+      "register",
+      "shared-shopping",
+    ]);
   });
 
   it("gives every page a title key", () => {
     const pages = router.getRoutes().filter((route) => !route.redirect);
-    expect(pages).toHaveLength(15);
+    expect(pages).toHaveLength(16);
     expect(pages.map((route) => route.name)).toContain("not-found");
     for (const route of pages) {
       expect(route.meta.titleKey, String(route.name)).toMatch(/^pages\./);

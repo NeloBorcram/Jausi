@@ -79,6 +79,7 @@ const labels: Record<ExperienceFlagKey, string> = {
   "starter-pantry-matching": "starterPantryMatching",
   "pantry-quick-start": "pantryQuickStart",
   "shopping-list": "shoppingList",
+  "shopping-guest": "shoppingGuest",
 };
 const busy = computed(
   () => status.value === "loading" || status.value === "saving",

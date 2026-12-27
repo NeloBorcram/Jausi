@@ -6,6 +6,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import java.time.Instant;
 
 @Entity
 @Table(name = "shopping_list")
@@ -20,6 +21,12 @@ class ShoppingListRow {
     @Column(nullable = false)
     private String name;
 
+    @Column(name = "guest_token_hash", length = 64)
+    private String guestTokenHash;
+
+    @Column(name = "guest_expires_at")
+    private Instant guestExpiresAt;
+
     protected ShoppingListRow() {}
 
     ShoppingListRow(long accountId, String name) {
@@ -29,6 +36,28 @@ class ShoppingListRow {
 
     Long id() {
         return id;
+    }
+
+    long accountId() {
+        return accountId;
+    }
+
+    Instant guestExpiresAt() {
+        return guestExpiresAt;
+    }
+
+    boolean guestLinkActive(Instant now) {
+        return guestTokenHash != null && guestExpiresAt != null && guestExpiresAt.isAfter(now);
+    }
+
+    void grantGuest(String hash, Instant expiresAt) {
+        guestTokenHash = hash;
+        guestExpiresAt = expiresAt;
+    }
+
+    void revokeGuest() {
+        guestTokenHash = null;
+        guestExpiresAt = null;
     }
 
     String name() {

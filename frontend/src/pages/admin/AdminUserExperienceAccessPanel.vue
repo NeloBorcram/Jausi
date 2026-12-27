@@ -66,6 +66,7 @@ const labels: Record<ExperienceFlagKey, string> = {
   "starter-pantry-matching": "starterPantryMatching",
   "pantry-quick-start": "pantryQuickStart",
   "shopping-list": "shoppingList",
+  "shopping-guest": "shoppingGuest",
 };
 const betaNotification = ref(true);
 watch(

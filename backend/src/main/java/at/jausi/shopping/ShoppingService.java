@@ -3,6 +3,7 @@ package at.jausi.shopping;
 import at.jausi.account.AccountWriteLock;
 import at.jausi.catalog.Ingredient;
 import at.jausi.catalog.IngredientCatalog;
+import at.jausi.feature.ShoppingAccess;
 import at.jausi.shopping.ShoppingController.BatchInput;
 import at.jausi.shopping.ShoppingController.CheckInput;
 import at.jausi.shopping.ShoppingController.ItemDetail;
@@ -11,9 +12,14 @@ import at.jausi.shopping.ShoppingController.ItemInput;
 import at.jausi.shopping.ShoppingController.ListDetail;
 import at.jausi.shopping.ShoppingController.ListInput;
 import at.jausi.shopping.ShoppingController.ListSummary;
+import at.jausi.shopping.ShoppingGuestController.GuestItem;
+import at.jausi.shopping.ShoppingGuestController.GuestLink;
+import at.jausi.shopping.ShoppingGuestController.GuestList;
+import at.jausi.shopping.ShoppingGuestController.GuestStatus;
 import at.jausi.web.ApiException;
 import at.jausi.web.Input;
 import at.jausi.web.Language;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -35,16 +41,19 @@ class ShoppingService {
     private final ShoppingListRepository lists;
     private final ShoppingItemRepository items;
     private final IngredientCatalog catalog;
+    private final ShoppingAccess access;
 
     ShoppingService(
             AccountWriteLock accountLock,
             ShoppingListRepository lists,
             ShoppingItemRepository items,
-            IngredientCatalog catalog) {
+            IngredientCatalog catalog,
+            ShoppingAccess access) {
         this.accountLock = accountLock;
         this.lists = lists;
         this.items = items;
         this.catalog = catalog;
+        this.access = access;
     }
 
     @Transactional(readOnly = true)
@@ -199,6 +208,79 @@ class ShoppingService {
         items.delete(row);
         rows.remove(row);
         return detail(list, rows);
+    }
+
+    @Transactional(readOnly = true)
+    GuestStatus guestStatus(long actor, long listId) {
+        ShoppingListRow list =
+                lists.findByIdAndAccountId(listId, actor).orElseThrow(ShoppingService::notFound);
+        return new GuestStatus(list.guestLinkActive(Instant.now()) ? list.guestExpiresAt() : null);
+    }
+
+    @Transactional
+    GuestLink issueGuestLink(long actor, long listId) {
+        ShoppingListRow list = locked(actor, listId);
+        access.requireOwnerSharingEnabled();
+        ShoppingGuestToken.Issued issued = ShoppingGuestToken.issue(Instant.now());
+        list.grantGuest(issued.hash(), issued.expiresAt());
+        return new GuestLink(issued.secret(), issued.expiresAt());
+    }
+
+    @Transactional
+    void revokeGuestLink(long actor, long listId) {
+        locked(actor, listId).revokeGuest();
+    }
+
+    @Transactional
+    GuestList guestList(String capability) {
+        ShoppingListRow list = guestLocked(capability);
+        return guestDetail(list, items.findByListIdOrderById(list.id()));
+    }
+
+    @Transactional
+    GuestList guestCheck(String capability, long itemId, boolean checked) {
+        ShoppingListRow list = guestLocked(capability);
+        List<ShoppingItemRow> rows = items.findByListIdOrderById(list.id());
+        ShoppingItemRow row = item(rows, itemId);
+        if (!guestVisible(row)) throw notFound();
+        if (!checked) requireNoOpenDuplicate(rows, row, row.category(), row.quantity());
+        row.setChecked(checked);
+        return guestDetail(list, rows);
+    }
+
+    private ShoppingListRow guestLocked(String capability) {
+        String hash = ShoppingGuestToken.hashHeader(capability);
+        ShoppingListRow list =
+                lists.findForUpdateByGuestTokenHash(hash).orElseThrow(ShoppingService::notFound);
+        if (!list.guestLinkActive(Instant.now())) throw notFound();
+        access.requireDelegatedOwner(list.accountId());
+        return list;
+    }
+
+    private static boolean guestVisible(ShoppingItemRow row) {
+        var missing = row.quantity().missingAmount();
+        // Covered items are never disclosed, even if they had been checked before.
+        return missing == null || missing.signum() > 0;
+    }
+
+    private GuestList guestDetail(ShoppingListRow list, List<ShoppingItemRow> rows) {
+        List<ShoppingItemRow> visible =
+                rows.stream().filter(ShoppingService::guestVisible).toList();
+        return new GuestList(
+                list.guestExpiresAt(),
+                detail(list, visible).items().stream()
+                        .map(item ->
+                                new GuestItem(
+                                        item.id(),
+                                        item.name(),
+                                        item.category(),
+                                        item.quantityText(),
+                                        item.unit(),
+                                        item.packSize(),
+                                        item.missingAmount(),
+                                        item.packages(),
+                                        item.checked()))
+                        .toList());
     }
 
     private static void requireNoOpenDuplicate(

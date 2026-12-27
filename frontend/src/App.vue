@@ -29,6 +29,7 @@ const shoppingHints = useExperiencePathHints();
 const adminAllowed = adminAccess.allowed;
 const route = useRoute();
 const router = useRouter();
+const guestShoppingPage = computed(() => route.name === "shared-shopping");
 // The recipe sub pages are not nested under the archive route, so the router does not
 // mark their navigation item by itself (#103).
 const RECIPE_SUB_PAGES = ["recipe-create", "recipe", "recipe-edit"];
@@ -52,14 +53,17 @@ const recipeSubPage = computed(() =>
 // unknown (loading, offline, server error) the last known account stays in the navigation.
 const showAccount = computed(
   () =>
-    session.state.value === "signedIn" ||
-    (session.state.value === "unknown" && session.email.value !== null),
+    !guestShoppingPage.value &&
+    (session.state.value === "signedIn" ||
+      (session.state.value === "unknown" && session.email.value !== null)),
 );
 const initial = computed(() =>
   (session.email.value || "?").charAt(0).toLocaleUpperCase(),
 );
 // The main destinations stay reachable in every state except "signed out".
-const showNav = computed(() => session.state.value !== "signedOut");
+const showNav = computed(
+  () => !guestShoppingPage.value && session.state.value !== "signedOut",
+);
 // The login and register pages show only the logo: their form already offers both ways.
 // This holds while the session is still loading too, so the logo does not jump.
 const FORM_PAGES = ["login", "register"];
@@ -96,7 +100,9 @@ const mark = computed(() => {
 const signedOut = computed(() => session.state.value === "signedOut");
 const landingUrl = computed(() => landingPageUrl(locale.value));
 const logoOnly = computed(
-  () => formPage.value && session.state.value !== "signedIn",
+  () =>
+    guestShoppingPage.value ||
+    (formPage.value && session.state.value !== "signedIn"),
 );
 
 // Coming back to a tab, it follows a sign-in or sign-out made elsewhere.

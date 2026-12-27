@@ -197,6 +197,10 @@ class ExperienceFlagService {
             if (boundary.enabled(ExperienceFlagBoundary.SHOPPING)
                     && audienceAllows(ExperienceFlagBoundary.SHOPPING, actor)) {
                 result.put(ExperienceFlagBoundary.SHOPPING, true);
+                if (boundary.enabled(ExperienceFlagBoundary.SHOPPING_GUEST)
+                        && audienceAllows(ExperienceFlagBoundary.SHOPPING_GUEST, actor)) {
+                    result.put(ExperienceFlagBoundary.SHOPPING_GUEST, true);
+                }
             }
             return current.id() == actor ? Map.copyOf(result) : Map.copyOf(hiddenPaths());
         } catch (RuntimeException unavailable) {
@@ -214,6 +218,25 @@ class ExperienceFlagService {
     // through an enclosing rollback-only transaction.
     private boolean audienceAllows(String key, long actor) {
         try {
+            return audienceMatches(key, actor) && current.id() == actor;
+        } catch (RuntimeException unavailable) {
+            return false;
+        }
+    }
+
+    /**
+     * Only the shopping module may resolve a guest capability to its persisted owner. This is a
+     * rollout check, not an account session or account permission grant.
+     */
+    boolean delegatedShoppingAllowed(long owner) {
+        return owner > 0
+                && audienceMatches(ExperienceFlagBoundary.SHOPPING, owner)
+                && audienceMatches(ExperienceFlagBoundary.SHOPPING_GUEST, owner);
+    }
+
+    private boolean audienceMatches(String key, long actor) {
+        try {
+            if (!boundary.enabled(key)) return false;
             ExperienceFlagStore.Setting setting = effectiveSetting(store.read(key));
             if (setting == null || !key.equals(setting.key())) return false;
             boolean allowed =
@@ -232,10 +255,7 @@ class ExperienceFlagService {
             boolean targeted =
                     setting.audience() == ExperienceAudience.BETA
                             || setting.audience() == ExperienceAudience.SELECTED;
-            return allowed
-                    && current.id() == actor
-                    && boundary.enabled(key)
-                    && (!targeted || boundary.targetingEnabled());
+            return allowed && boundary.enabled(key) && (!targeted || boundary.targetingEnabled());
         } catch (RuntimeException unavailable) {
             return false;
         }

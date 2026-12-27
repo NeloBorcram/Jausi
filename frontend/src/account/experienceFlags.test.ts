@@ -99,6 +99,7 @@ describe("multiple registered experience paths", () => {
       "starter-pantry-matching",
       "pantry-quick-start",
       "shopping-list",
+      "shopping-guest",
     ];
     const flags = keys.map((key, revision) => ({ ...initial, key, revision }));
     expect(parseExperienceFlags(flags)).toEqual(flags);
