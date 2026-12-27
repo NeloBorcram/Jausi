@@ -9,10 +9,12 @@ import at.jausi.support.ApiClient;
 import at.jausi.support.ApiTest;
 import at.jausi.support.TestAccount;
 import at.jausi.web.ApiException;
+
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.boot.test.web.server.LocalServerPort;
+
 import tools.jackson.databind.json.JsonMapper;
 
 @ApiTest
@@ -57,8 +59,7 @@ class ThemePolicyApiTest {
     void invalidOrActorBearingRequestsNeverReachTheService(String body) {
         var service = mock(ThemePolicyService.class);
         var controller = new ThemePolicyController(service);
-        assertThatThrownBy(() ->
-                        controller.change(JsonMapper.builder().build().readTree(body)))
+        assertThatThrownBy(() -> controller.change(JsonMapper.builder().build().readTree(body)))
                 .isInstanceOf(ApiException.class);
         verifyNoInteractions(service);
     }

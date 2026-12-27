@@ -4,6 +4,7 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+
 import org.hibernate.annotations.Immutable;
 
 /** Read mapping; all writes use the revision-checked module repository. */
@@ -11,8 +12,7 @@ import org.hibernate.annotations.Immutable;
 @Immutable
 @Table(name = "theme_policy")
 class ThemePolicyRow {
-    @Id
-    private boolean singleton;
+    @Id private boolean singleton;
 
     @Column(columnDefinition = "text")
     private String theme;

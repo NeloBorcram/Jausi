@@ -2,7 +2,7 @@ package at.jausi.account;
 
 import at.jausi.feature.StarterCatalogAccess;
 import at.jausi.web.ApiException;
-import java.util.Set;
+
 import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
@@ -10,7 +10,10 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
+
 import tools.jackson.databind.JsonNode;
+
+import java.util.Set;
 
 @RestController
 class StarterCopyPreferencesController {
