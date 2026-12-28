@@ -238,4 +238,6 @@ Jeder AI-Einsatz im Projekt mit Datum, Werkzeug, Aufgabe und menschlicher Entsch
 
 | 28.12.2026 | ChatGPT | Dauerhafte Haushalte und mobiler Einkaufsablauf (#623) | AI koordinierte einen unabhängigen Testdurchgang und implementierte den getrennten gemeinsamen Vorrat, Mitgliederverwaltung, wiederverwendbare Einkaufslisten und die kompakte mobile Ansicht; 1761 lokale Frontend-Tests bestanden, CI- und Geräteabnahme bleiben gesonderte Nachweise. Manuel beauftragte die Beta-Erweiterung hinter dem Haushaltsflag und Review-PRs nach grünen Prüfungen, ohne Merge oder Auslieferung. |
 
+| 28.12.2026 | ChatGPT | Release-Gate: Browser-Regressionen | AI untersuchte 16 fehlgeschlagene E2E-Fälle anhand der CI-Berichte und koordinierte getrennte Fehlerkorrekturen sowie die Aktualisierung veralteter Testverträge ohne Abschwächung der Akzeptanzkriterien. Manuel beauftragte die vollständige erneute Prüfung, Staging und die Produktions-Promotion nur bei grünen Gates. |
+
 Neue Einträge: eine Zeile pro Aufgabe oder Sitzung, höchstens zwei Sätze (AI-Beitrag, menschliche Entscheidung). Nicht übernommene Vorschläge halten wir mit Begründung fest. Personenbezogene Daten und Zugangsdaten gehören nicht in AI-Eingaben.
