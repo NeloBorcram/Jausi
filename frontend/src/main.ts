@@ -93,7 +93,16 @@ void initialSession.then(async (outcome) => {
   await router.isReady().catch(() => undefined);
   if (router.currentRoute.value.name !== "pantry") return;
   const code = takePendingInvitation();
-  if (code) await router.replace({ name: "join-shopping", hash: "#" + code });
+  if (code) {
+    await router.replace({ name: "join-shopping", hash: "#" + code });
+  } else {
+    const householdCode = takePendingInvitation("household");
+    if (householdCode)
+      await router.replace({
+        name: "join-household",
+        hash: "#" + householdCode,
+      });
+  }
 });
 void initialSession.then(async (outcome) => {
   // A reload offline after signing out offline: the device is signed out, so no protected

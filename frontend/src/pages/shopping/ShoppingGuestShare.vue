@@ -18,6 +18,7 @@ const link = useShoppingGuestLink(
 );
 const { active, url, busy, expiresAt, failure } = link;
 const copied = ref(false);
+const validForHours = ref<72 | 168 | 720>(72);
 const input = ref<HTMLInputElement | null>(null);
 watch(active, (value) => emit("active", value), { immediate: true });
 watch(url, () => {
@@ -65,6 +66,20 @@ function date(value: string): string {
       {{ t("shopping.guest.linkLabel") }}
       <input ref="input" type="text" readonly :value="url" spellcheck="false" />
     </label>
+    <label v-if="enabled && !url">
+      {{ t("shopping.guest.duration") }}
+      <select v-model.number="validForHours" :disabled="disabled || busy">
+        <option :value="72">
+          {{ t("shopping.guest.days", { count: 3 }) }}
+        </option>
+        <option :value="168">
+          {{ t("shopping.guest.days", { count: 7 }) }}
+        </option>
+        <option :value="720">
+          {{ t("shopping.guest.days", { count: 30 }) }}
+        </option>
+      </select>
+    </label>
     <div class="guest-share-actions">
       <button v-if="url && canShare" type="button" @click="shareLink">
         <AppIcon name="share" :size="18" />
@@ -77,7 +92,7 @@ function date(value: string): string {
         v-if="enabled && !url && !failure"
         type="button"
         :disabled="disabled || busy"
-        @click="link.issue"
+        @click="link.issue(validForHours)"
       >
         {{ t(active ? "shopping.guest.replace" : "shopping.guest.create") }}
       </button>

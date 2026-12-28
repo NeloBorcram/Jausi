@@ -13,7 +13,7 @@
 
 > [!NOTE]
 > **Auf einen Blick**
-> - **Was:** Persönlicher Vorrat, Rezeptarchiv und passende Gerichte; Einkaufs- und Koch-Beta mit Einkaufsarchiv.
+> - **Was:** Persönlicher Vorrat, Rezeptarchiv und passende Gerichte; Einkaufs- und Koch-Beta mit geteilten Listen und freiwilligem Haushalt.
 > - **Für wen:** Menschen, die mit dem kochen wollen, was daheim ist, allen voran Studierende.
 > - **Wo:** Smartphone-Browser, mit Konto auf jedem Gerät.
 > - **Stand:** [Checkout-Version](VERSION) · [Abnahme](#projektstand). Die App zeigt ihre Build-Version.

@@ -1,12 +1,14 @@
 package at.jausi.shopping;
 
 import jakarta.persistence.LockModeType;
-import java.util.List;
-import java.util.Optional;
+
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+
+import java.util.List;
+import java.util.Optional;
 
 interface ShoppingListRepository extends JpaRepository<ShoppingListRow, Long> {
     Optional<ShoppingListRow> findByIdAndAccountId(long id, long accountId);
@@ -38,12 +40,14 @@ interface ShoppingListRepository extends JpaRepository<ShoppingListRow, Long> {
         boolean getArchived();
 
         boolean getShared();
+
+        boolean getKeepActive();
     }
 
     @Query(
             value =
                     """
-                    select l.id, l.name, l.archived, count(i.id) as "itemCount",
+                    select l.id, l.name, l.archived, l.keep_active as "keepActive", count(i.id) as "itemCount",
                            exists (select 1 from shopping_list_member m where m.list_id = l.id) as "shared",
                            count(i.id) filter (where i.checked) as "checkedCount",
                            case when l.account_id = :accountId then 'OWNER' else 'EDITOR' end as "accessRole"
@@ -52,7 +56,7 @@ interface ShoppingListRepository extends JpaRepository<ShoppingListRow, Long> {
                         select 1 from shopping_list_member m
                         where m.list_id = l.id and m.account_id = :accountId
                     )
-                    group by l.id, l.name, l.account_id, l.archived
+                    group by l.id, l.name, l.account_id, l.archived, l.keep_active
                     order by l.id desc
                     """,
             nativeQuery = true)

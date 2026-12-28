@@ -28,7 +28,7 @@ Mengen, Einheiten und Packungsgröße bleiben optional. Nur bestätigter Einkauf
 
 ## Einkaufsabschluss und Anzeige (v0.7)
 
-Persönliche und geteilte Listen stehen getrennt oberhalb des aktiven Einkaufs. Geteilte Listen bleiben auch nach Abschluss sichtbar, solange mindestens ein Mitglied Zugriff hat. Freigabe und Bearbeitung der Liste stehen in ihren Optionen; Anzeigeoptionen und Einladungsbeitritt sind allgemein. Eigentümer bestätigen Katalogzutaten für den persönlichen Vorrat. [Details](../adr/0033-einkaufsplanung-beta.md).
+Aktive Liste zuerst, getrennte persönliche/geteilte Listen im Menü, gekaufte Artikel eingeklappt, ortsfester Plus-Knopf. Einkaufsabschluss unter offenen Artikeln, bei vollständigem Abhaken oben. Geteilte Listen bleiben sichtbar. Wiederverwendbare Listen bleiben aktiv; bestätigte Artikel sind entfernbar. Vorratsbuchung persönlich oder gemeinsam.
 
 ## Lieferumfang und bestehende Planung
 
@@ -37,8 +37,8 @@ Persönliche und geteilte Listen stehen getrennt oberhalb des aktiven Einkaufs. 
 | P0 (Beta) | Persönliche Listen; freie und Katalogartikel; alles oder fehlende Zutaten; Chips; Mengen zusammenführen; Packungen berechnen; Kategorien; Abhaken; wieder öffnen | US-12, FR-09, #83, #549 |
 | P0 (Beta) | Schnelle Rezepterfassung und Kochmodus; Schritte fokussieren; Zutaten stets erreichbar | US-16, #238 |
 | P1 (Beta) | Gemeinsame Einkaufslisten für angemeldete Konten mit einmaliger Einladung, Bearbeitung und Widerruf | #318 |
-| P1 (geplant) | Dauerhafte Haushalte mit gemeinsamem Vorrat und automatischer Aktualisierung | #318 |
-| P1 (Beta) | Gastlinks mit Widerruf, 72-Stunden-Ablauf und Abhaken; Live-Ansicht. Hinzufügen und Kopieren als eigene Liste später | Erweiterung von #318 |
+| P1 (Beta) | Dauerhafte Haushalte mit Mitgliederverwaltung und gemeinsamem Vorrat, online | #318 |
+| P1 (Beta) | Gastlinks mit Widerruf, 3/7/30 Tagen Gültigkeit und Abhaken; Live-Ansicht. Hinzufügen und Kopieren als eigene Liste später | Erweiterung von #318 |
 | P1 (Beta / geplant) | Erhalt bestätigen und Katalogzutaten als vorhanden markieren (Beta); Mengen- oder Kochverbrauchsbuchung bleibt geplant | US-20, FR-13, #84, #176 |
 | P1 (Beta) | Persönliche Favoriten für häufige Einkaufsartikel (Lebensmittel und Zusatzartikel), schnelle Wiederverwendung | #86 |
 | P1 (Beta) | Lokale Sortierung | #86 |
@@ -54,12 +54,12 @@ Persönliche und geteilte Listen stehen getrennt oberhalb des aktiven Einkaufs. 
 - Artikelfavoriten per Stern speichern und in einer beliebigen eigenen Liste erneut hinzufügen. Menge und Packung übernehmen, aber niemals alten Vorrat oder Abhakstatus.
 - Zwei Konten sehen ausschließlich eigene oder explizit geteilte Listen; Favoriten bleiben privat. Der Gastlink erlaubt nur eine eingeschränkte Liste. „Einkaufen & Kochen (Beta)“ teilt eine Freigabe. Gehostetes Staging öffnet die unberührte Zielgruppe im vollen Produktmodus. Andernorts bleibt sie aus; Owner kann sie gezielt öffnen. Explizite Wahl bleibt erhalten.
 - Der Menüpunkt Kochen öffnet die aktuelle Mahlzeit oder den Rezeptkatalog. Gespeicherte Rezepte öffnen direkt den ersten Kochschritt. Auf Mobilgeräten bleiben alle Schritte erreichbar. Eigene Rezepte können mit ausgewählten Alternativen als neue Kopie gespeichert werden. Originale bleiben unverändert; keine Ernährungs- oder Allergengarantie.
-- Keine automatische Mengenbuchung, Offline-Warteschlange oder gemeinsame Vorratsfreigabe. Einkauf und Kochen benötigen Online-Freigabe; Kochfortschritt bleibt im Tab.
+- Keine automatische Mengenbuchung oder Offline-Warteschlange. Der gemeinsame Vorrat ist getrennt und nur online mit mindestens zwei Mitgliedern verfügbar. Einkauf und Kochen benötigen Online-Freigabe; Kochfortschritt bleibt im Tab.
 
 ## Nächste Sicherheits- und UX-Grenzen
 
-Listenmitgliedschaft ist kein Verwaltungsrecht. „Haushaltseinladungen (Beta)“ nutzt einen privaten 24-Stunden-Einmal-Link mit optionalem Absendernamen. Die öffentliche Vorschau zeigt nur Listen- und Absendernamen; Beitritt erfordert Anmeldung und Bestätigung. Im gehosteten Staging ist die unberührte Zielgruppe für alle offen. Bestehende Mitglieder behalten Zugriff bei ausgeschaltetem Link-Flag. Dauerhafte Haushalte und gemeinsamer Vorrat folgen separat.
+Listenmitgliedschaft ist kein Verwaltungsrecht. Private Einmalkodes (24 Stunden) erlauben benannte Einladungen; Beitritt verlangt Anmeldung und Bestätigung. Bestehende Listenmitglieder behalten Zugriff bei deaktiviertem Link-Flag. Dauerhafte Haushalte haben einen Eigentümer und bis zu zwölf Mitglieder. Gemeinsamer Vorrat erscheint ab zwei Mitgliedern zuerst; persönlicher Vorrat bleibt separat. [ADR-0039](../adr/0039-haushalt-und-vorrat.md).
 
-„Gastlinks (Beta)“ erlaubt Lesen und Abhaken für 72 Stunden. Beide Linkarten verwenden URL-Fragmente und gespeicherte Hashes. Staging behält seinen HTTP-Zugang. Ablauf, Widerruf, Listenlöschung oder fehlende Zielgruppenfreigabe sperren Links. Eine externe Kontosperre allein widerruft keinen Gastlink. Sichtbare Listen aktualisieren sich etwa alle acht Sekunden; kein Push.
+Gastlinks erlauben Lesen und Abhaken für 3 (Standard), 7 oder 30 Tage. Mitgliedschaften bleiben bis zum Widerruf gültig. Links verwenden Fragmente und gespeicherte Hashes. Kontosperre allein widerruft keine Gastlinks. Sichtbare Listen aktualisieren sich alle acht Sekunden.
 
-Warenkorb-Navigation später optional testen. Vor weiterer Freigabe auf iPhone und Android testen; tatsächliche Login-, Synchronisations- und Offline-Abnahme dokumentieren.
+Vor Freigabe auf iPhone und Android testen; Login-, Synchronisations- und Offline-Abnahme dokumentieren.

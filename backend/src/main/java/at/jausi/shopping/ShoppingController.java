@@ -3,8 +3,7 @@ package at.jausi.shopping;
 import at.jausi.account.CurrentAccount;
 import at.jausi.feature.ShoppingAccess;
 import at.jausi.web.ApiException;
-import java.math.BigDecimal;
-import java.util.List;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -16,6 +15,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.math.BigDecimal;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/shopping-lists")
@@ -58,8 +60,20 @@ class ShoppingController {
     }
 
     @PostMapping("/{listId}/finish")
-    ListDetail finish(@PathVariable long listId) {
-        return shopping.finish(actor(), listId);
+    ListDetail finish(@PathVariable long listId, @RequestBody(required = false) FinishInput input) {
+        return shopping.finish(actor(), listId, input == null ? null : input.pantry());
+    }
+
+    @PutMapping("/{listId}/retention")
+    ListDetail retention(@PathVariable long listId, @RequestBody RetentionInput input) {
+        if (input == null || input.keepActive() == null)
+            throw ApiException.validation("keepActive", "REQUIRED");
+        return shopping.retention(actor(), listId, input.keepActive());
+    }
+
+    @DeleteMapping("/{listId}/received")
+    ListDetail clearReceived(@PathVariable long listId) {
+        return shopping.clearReceived(actor(), listId);
     }
 
     @PostMapping("/{listId}/items")
@@ -100,7 +114,8 @@ class ShoppingController {
             long checkedCount,
             ShoppingListAuthority.Role access,
             boolean archived,
-            boolean shared) {}
+            boolean shared,
+            boolean keepActive) {}
 
     record ListDetail(
             long id,
@@ -108,7 +123,17 @@ class ShoppingController {
             List<ItemDetail> items,
             ShoppingListAuthority.Role access,
             boolean archived,
-            boolean shared) {}
+            boolean shared,
+            boolean keepActive) {}
+
+    enum PantryDestination {
+        PERSONAL,
+        HOUSEHOLD
+    }
+
+    record FinishInput(PantryDestination pantry) {}
+
+    record RetentionInput(Boolean keepActive) {}
 
     record BatchInput(List<ItemInput> items) {}
 

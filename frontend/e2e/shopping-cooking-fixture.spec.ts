@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { starterRecipe } from "../src/recipes/starterCatalog";
 import type { Recipe } from "../src/recipes/types";
 import type {
@@ -9,6 +9,27 @@ import type {
 
 // Synthetic private account and contract-shaped server data. No hosted account is used.
 test.use({ serviceWorkers: "block" });
+
+// The mobile composer is opt-in. The empty-list state may expose it directly.
+async function openManualComposer(page: Page) {
+  const input = page.locator("#shopping-manual-name");
+  if (!(await input.isVisible())) {
+    await page
+      .getByRole("button", {
+        name: /^(?:Etwas hinzufügen|Eintrag hinzufügen|Artikel hinzufügen|Add an item)$/,
+      })
+      .click();
+  }
+  await expect(input).toBeEnabled();
+  return input;
+}
+
+async function openListManagement(page: Page) {
+  const menu = page.locator(".shopping-lists > summary");
+  if (!(await menu.evaluate((summary) => summary.closest("details")?.open))) {
+    await menu.click();
+  }
+}
 
 test("phone-sized shopping and cooking: package display, manual non-food item, check and reopen, guided starter recipe", async ({
   page,
@@ -194,19 +215,25 @@ test("phone-sized shopping and cooking: package display, manual non-food item, c
   await expect(
     page.getByText("Benötigt: 750 g · Zu Hause: 200 g"),
   ).toBeVisible();
-  await page.getByLabel("Etwas hinzufügen").fill("Waschmittel");
+  await (await openManualComposer(page)).fill("Waschmittel");
   await page.getByText("Menge und Kategorie (optional)").click();
   await page.locator(".manual-fields select").selectOption("HOUSEHOLD");
   await page.getByRole("button", { name: "Hinzufügen", exact: true }).click();
   await expect(
     page.getByRole("checkbox", { name: "Waschmittel als gekauft markieren" }),
   ).toBeVisible();
+  await page.getByRole("button", { name: "Artikeleingabe schließen" }).click();
   await page
     .getByRole("checkbox", { name: "Mehl als gekauft markieren" })
     .click();
   const reopen = page.getByRole("checkbox", {
     name: "Kaufmarkierung für Mehl entfernen",
   });
+  const bought = page.locator(".compact-aisle > summary").filter({
+    hasText: "Gekauft",
+  });
+  await expect(bought).toBeVisible();
+  await bought.click();
   await expect(reopen).toBeVisible();
   await expect(reopen).toBeChecked();
   await reopen.click();
@@ -485,8 +512,7 @@ test("shopping starts on first item, remembers the active list, and stock choice
   );
 
   await page.goto("/shopping");
-  const input = page.getByLabel("Etwas hinzufügen");
-  await expect(input).toBeEnabled();
+  const input = await openManualComposer(page);
   await input.fill("T");
   const suggestions = page.getByRole("listbox").getByRole("option");
   await expect(suggestions.first()).toContainText("Toastbrot");
@@ -500,19 +526,13 @@ test("shopping starts on first item, remembers the active list, and stock choice
   ).toBeVisible();
   await expect(page.locator("#shopping-new-list")).toHaveCount(0);
 
-  await page
-    .getByText("Weitere Listen und Einladungen", { exact: true })
-    .click();
+  await openListManagement(page);
   await page.locator(".list-selection button").click();
   await expect(
     page.getByRole("heading", { name: "Einkaufsliste 2" }),
   ).toBeVisible();
   await expect(input).toBeFocused();
-  if (!(await page.locator("#shopping-list-select").isVisible())) {
-    await page
-      .getByText("Weitere Listen und Einladungen", { exact: true })
-      .click();
-  }
+  await openListManagement(page);
   await page.locator("#shopping-list-select").selectOption("1");
   await expect(
     page.getByRole("heading", { name: "Einkaufsliste 1" }),

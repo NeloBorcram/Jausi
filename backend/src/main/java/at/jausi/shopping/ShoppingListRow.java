@@ -6,6 +6,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+
 import java.time.Instant;
 
 @Entity
@@ -29,6 +30,17 @@ class ShoppingListRow {
 
     @Column(nullable = false)
     private boolean archived;
+
+    @Column(name = "keep_active", nullable = false)
+    private boolean keepActive;
+
+    boolean keepActive() {
+        return keepActive;
+    }
+
+    void keepActive(boolean value) {
+        keepActive = value;
+    }
 
     boolean archived() {
         return archived;

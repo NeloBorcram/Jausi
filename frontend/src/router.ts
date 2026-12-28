@@ -57,6 +57,18 @@ export const routes: RouteRecordRaw[] = [
     meta: { titleKey: "pages.pantry.title" },
   },
   {
+    path: "/household",
+    name: "household",
+    component: () => import("./pages/household/HouseholdPage.vue"),
+    meta: { titleKey: "pages.household.title" },
+  },
+  {
+    path: "/join-household",
+    name: "join-household",
+    component: () => import("./pages/household/JoinHouseholdPage.vue"),
+    meta: { titleKey: "pages.household.title", public: true },
+  },
+  {
     path: "/shopping",
     name: "shopping",
     component: () => import("./pages/shopping/ShoppingPage.vue"),

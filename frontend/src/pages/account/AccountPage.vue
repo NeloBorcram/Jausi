@@ -2,6 +2,7 @@
 import BuildVersion from "../../components/BuildVersion.vue";
 import LinkedAccountDeletionPanel from "./LinkedAccountDeletionPanel.vue";
 import PersonalSecurityPanel from "./PersonalSecurityPanel.vue";
+import { useExperiencePathHints } from "../../account/experiencePaths";
 import AccountPreferencesPanel from "./AccountPreferencesPanel.vue";
 import StarterCopyPreferencePanel from "./StarterCopyPreferencePanel.vue";
 import ThemePreferences from "../../theme/ThemePreferences.vue";
@@ -30,6 +31,7 @@ import { setNotice, takeNotice } from "../../notice";
 import { takeAvatarReturn } from "../../account/avatarReturn";
 import { writesBlocked } from "../../offline/offlineStatus";
 
+const householdHints = useExperiencePathHints();
 const { t } = useI18n();
 const router = useRouter();
 const route = useRoute();
@@ -275,6 +277,15 @@ async function confirmDeletion(): Promise<void> {
       </div>
     </section>
 
+    <section
+      v-if="householdHints.visible('household')"
+      class="surface"
+      style="padding: var(--space-3)"
+    >
+      <RouterLink class="btn-secondary" :to="{ name: 'household' }">{{
+        t("household.title")
+      }}</RouterLink>
+    </section>
     <AccountPreferencesPanel />
     <StarterCopyPreferencePanel />
 

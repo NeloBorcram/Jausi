@@ -3,9 +3,7 @@ package at.jausi.shopping;
 import at.jausi.account.CurrentAccount;
 import at.jausi.feature.ShoppingAccess;
 import at.jausi.web.ApiException;
-import java.math.BigDecimal;
-import java.time.Instant;
-import java.util.List;
+
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -18,7 +16,12 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+
 import tools.jackson.databind.JsonNode;
+
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.List;
 
 /** No anonymous account operations: the guest API can only read and check the linked list. */
 @RestController
@@ -43,11 +46,16 @@ class ShoppingGuestController {
     }
 
     @PostMapping("/api/shopping-lists/{listId}/guest-link")
-    ResponseEntity<GuestLink> issue(@PathVariable long listId) {
+    ResponseEntity<GuestLink> issue(
+            @PathVariable long listId, @RequestBody(required = false) GuestDuration input) {
         access.requireOwnerSharingEnabled();
         return ResponseEntity.status(HttpStatus.CREATED)
                 .cacheControl(CacheControl.noStore())
-                .body(shopping.issueGuestLink(account.id(), listId));
+                .body(
+                        shopping.issueGuestLink(
+                                account.id(),
+                                listId,
+                                input == null ? null : input.validForHours()));
     }
 
     @DeleteMapping("/api/shopping-lists/{listId}/guest-link")
@@ -81,6 +89,8 @@ class ShoppingGuestController {
                 .cacheControl(CacheControl.noStore())
                 .body(shopping.guestCheck(capability, itemId, input.path("checked").asBoolean()));
     }
+
+    record GuestDuration(Integer validForHours) {}
 
     record GuestStatus(Instant expiresAt) {}
 

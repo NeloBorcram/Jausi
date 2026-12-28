@@ -9,6 +9,8 @@ describe("router", () => {
     ["login", "/login"],
     ["register", "/register"],
     ["pantry", "/pantry"],
+    ["household", "/household"],
+    ["join-household", "/join-household"],
     ["shopping", "/shopping"],
     ["cooking", "/cooking"],
     ["shared-shopping", "/shared-shopping"],
@@ -38,6 +40,7 @@ describe("router", () => {
       .sort();
     expect(publicRoutes).toEqual([
       "imprint",
+      "join-household",
       "join-shopping",
       "login",
       "privacy",
@@ -48,7 +51,7 @@ describe("router", () => {
 
   it("gives every page a title key", () => {
     const pages = router.getRoutes().filter((route) => !route.redirect);
-    expect(pages).toHaveLength(18);
+    expect(pages).toHaveLength(20);
     expect(pages.map((route) => route.name)).toContain("not-found");
     for (const route of pages) {
       expect(route.meta.titleKey, String(route.name)).toMatch(/^pages\./);

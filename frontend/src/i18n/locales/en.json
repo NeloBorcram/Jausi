@@ -79,7 +79,9 @@
     "comingWith": "Coming with {issues}."
   },
   "pages": {
-    "joinShopping": { "title": "Shopping list invitation" },
+    "joinShopping": {
+      "title": "Shopping list invitation"
+    },
     "admin": {
       "navigation": "Administration sections",
       "title": "Administration",
@@ -247,6 +249,9 @@
     },
     "cooking": {
       "title": "Cook"
+    },
+    "household": {
+      "title": "Household"
     }
   },
   "ingredients": {
@@ -796,7 +801,7 @@
       "inviterName": "Your name on the invitation (optional)",
       "inviterNameHint": "Visible to anyone who receives this private link. Do not enter an email address.",
       "link": "Invitation link",
-      "shareLink": "Send this private, one-time link. The recipient signs in or creates an account, then confirms joining. It expires in 24 hours.",
+      "shareLink": "Send this private, one-time link. The recipient signs in or creates an account, then confirms joining. It expires in 24 hours. Access remains active until revoked.",
       "copyLink": "Copy invitation link",
       "sendLink": "Share invitation link",
       "linkCopied": "Invitation link copied.",
@@ -859,7 +864,7 @@
       "network": "The server could not confirm the list. Refresh before making more changes.",
       "conflict": "The list changed. Refresh and try again.",
       "share": "Share this list",
-      "shareHint": "Anyone with the private link can check or reopen shopping items for 72 hours. They cannot see your pantry or edit the list.",
+      "shareHint": "Anyone with the private link can check or reopen shopping items until it expires. They cannot see your pantry or edit the list.",
       "expiry": "Link expires {date}",
       "linkLabel": "Private shopping link",
       "copy": "Copy link",
@@ -869,7 +874,9 @@
       "revoke": "Revoke link",
       "ownerError": "Change not confirmed. Refresh the link status first.",
       "disabled": "Guest sharing is currently disabled. You can still revoke this link.",
-      "nativeShare": "Share link"
+      "nativeShare": "Share link",
+      "duration": "Link validity",
+      "days": "{count} days"
     },
     "nav": "Shopping",
     "intro": "Plan what to buy, from recipes or anything you need.",
@@ -976,7 +983,7 @@
     "finishHint": "Confirm the bought items. Catalogue ingredients go into your pantry; other items remain only on this list.",
     "completed": "Shopping completed and archived.",
     "received": "Bought items confirmed. The remaining items stay on the list.",
-    "manageLists": "Other lists and invitations",
+    "manageLists": "Manage lists",
     "archive": "Shopping archive ({count})",
     "archived": "Completed shopping list",
     "backToActive": "Back to active shopping",
@@ -992,6 +999,50 @@
       "collapsed": "Collapsed at end"
     },
     "liveUpdates": "Notify me of changes while this list is open",
-    "liveUpdated": "The shopping list was updated."
+    "liveUpdated": "The shopping list was updated.",
+    "quickAdd": "Add an item",
+    "closeComposer": "Close add item",
+    "generalSettings": "List settings and invitations",
+    "keepActive": "Keep this list active after shopping",
+    "keepActiveHint": "Confirmed items stay bought and the list can be reused. Clear received items when you no longer need them.",
+    "clearReceived": "Clear received items",
+    "clearReceivedHint": "Remove only confirmed items? Unconfirmed and open items remain.",
+    "finishDestination": "Add confirmed ingredients to",
+    "finishSharedHint": "Confirm bought catalogue ingredients in the shared pantry. Other items remain on the list."
+  },
+  "household": {
+    "title": "Household",
+    "intro": "Manage who can access your shared pantry. Your personal pantry and shopping list permissions stay separate.",
+    "unavailable": "Households need an enabled account and a live connection.",
+    "name": "Household name",
+    "create": "Create household",
+    "join": "Join household",
+    "joinHint": "Joining shares your account email with household members and gives them access to the shared pantry, not your personal data.",
+    "error": "Could not confirm the household change or load its data. Refresh and try again.",
+    "joinError": "Could not join this household. Check that you are not already a member, or ask for a new invitation.",
+    "owner": "Owner",
+    "member": "Member",
+    "members": "Members ({count})",
+    "remove": "Remove member",
+    "removeFor": "Remove member {email}",
+    "confirm": "Confirm",
+    "removeConfirm": "Remove this member from the household? They will lose shared pantry access.",
+    "leave": "Leave household",
+    "leaveConfirm": "Leave the household? You will lose shared pantry access. Your personal pantry is unchanged.",
+    "disband": "Dissolve household",
+    "disbandConfirm": "Dissolve this household permanently? The shared pantry and memberships will be deleted. Personal pantries stay private and unchanged.",
+    "invite": "Invite a household member",
+    "inviteHint": "Send a private, single-use invitation. It expires in 24 hours. Once accepted, membership stays active until withdrawn.",
+    "sharedPantry": "Shared pantry",
+    "personalPantry": "Personal pantry",
+    "pantryScope": "Pantry selection",
+    "sharedPantryHint": "Changes are visible to household members. Recipe suggestions still use your personal pantry.",
+    "pantryWaiting": "The shared pantry will appear once a second person joins.",
+    "emptyPantry": "Nothing in the shared pantry yet.",
+    "invitationTitle": "Household invitation",
+    "invitationMessage": "You have been invited to join “{name}”.",
+    "signIn": "To join the household, please sign in or create an account.",
+    "invitationUnavailable": "This invitation is invalid, expired or already used.",
+    "usedUpCount": "Used up ({count})"
   }
 }
