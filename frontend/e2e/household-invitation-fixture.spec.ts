@@ -848,10 +848,15 @@ for (const household of [false, true]) {
         await page.evaluate(() => document.documentElement.scrollWidth),
       ).toBeLessThanOrEqual(width);
       const nav = page.locator(".main-nav--bar");
-      if (await nav.isVisible()) {
-        const navBox = await nav.boundingBox();
-        expect(navBox).not.toBeNull();
+      await expect(nav).toBeVisible();
+      const navBox = await nav.boundingBox();
+      expect(navBox).not.toBeNull();
+      // The same navigation element is fixed at the bottom on phones and sits
+      // in the top header from 1024 px; the dock must clear it in either layout.
+      if (width < 1024) {
         expect(addBox!.y + addBox!.height).toBeLessThanOrEqual(navBox!.y);
+      } else {
+        expect(addBox!.y).toBeGreaterThanOrEqual(navBox!.y + navBox!.height);
       }
     }
 
