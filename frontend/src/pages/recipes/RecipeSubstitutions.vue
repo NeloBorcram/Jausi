@@ -198,7 +198,8 @@ async function continueToCopy(): Promise<void> {
       :aria-controls="uid + '-substitutions'"
       @click="toggle"
     >
-      <AppIcon name="basket" /> {{ t("recipes.substitutions.open") }}
+      <AppIcon name="basket" />
+      <span>{{ t("recipes.substitutions.open") }}</span>
     </button>
     <div v-if="open" :id="uid + '-substitutions'" class="substitutions-body">
       <h2>{{ t("recipes.substitutions.title") }}</h2>
@@ -311,6 +312,7 @@ async function continueToCopy(): Promise<void> {
 <style scoped>
 .recipe-substitutions {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   padding: var(--space-2);
   gap: var(--space-2);
 }
@@ -319,9 +321,20 @@ async function continueToCopy(): Promise<void> {
   display: inline-flex;
   gap: 8px;
   align-items: center;
+  min-width: 0;
+  max-width: 100%;
+}
+.substitutions-open :deep(svg) {
+  flex: none;
+}
+.substitutions-open span {
+  min-width: 0;
+  hyphens: auto;
+  overflow-wrap: anywhere;
 }
 .substitutions-body {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-2);
   padding: var(--space-1);
 }
