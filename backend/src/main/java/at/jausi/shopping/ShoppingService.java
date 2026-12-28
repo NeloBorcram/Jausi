@@ -76,7 +76,8 @@ class ShoppingService {
                                 row.getItemCount(),
                                 row.getCheckedCount(),
                                 ShoppingListAuthority.Role.valueOf(row.getAccessRole()),
-                                row.getArchived()))
+                                row.getArchived(),
+                                row.getShared()))
                 .toList();
     }
 
@@ -91,7 +92,7 @@ class ShoppingService {
         }
         ShoppingListRow list = lists.save(new ShoppingListRow(actor, name));
         return new ListDetail(
-                list.id(), list.name(), List.of(), ShoppingListAuthority.Role.OWNER, false);
+                list.id(), list.name(), List.of(), ShoppingListAuthority.Role.OWNER, false, false);
     }
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
@@ -402,7 +403,8 @@ class ShoppingService {
                         })
                         .toList(),
                 role,
-                list.archived());
+                list.archived(),
+                lists.hasMembers(list.id()));
     }
 
     private Map<Long, Ingredient> ingredients(List<Long> ids) {

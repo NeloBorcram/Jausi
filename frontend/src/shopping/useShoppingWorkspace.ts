@@ -116,6 +116,7 @@ export function useShoppingWorkspace(enabled: () => boolean) {
       itemCount: data.items.length,
       checkedCount: data.items.filter((item) => item.checked).length,
       ...(data.archived !== undefined ? { archived: data.archived } : {}),
+      ...(data.shared !== undefined ? { shared: data.shared } : {}),
       ...(data.access ? { access: data.access } : {}),
     };
     lists.value = [
@@ -364,11 +365,20 @@ export function useShoppingWorkspace(enabled: () => boolean) {
           inviteCode.value = null;
         }
         memberState.value = state;
+        reflectMembers(listId, state);
       },
     );
   }
 
-  function issueInvite(): Promise<boolean> {
+  function reflectMembers(listId: number, state: ShoppingMemberState): void {
+    const shared = state.members.length > 0;
+    if (list.value?.id === listId) list.value = { ...list.value, shared };
+    lists.value = lists.value.map((entry) =>
+      entry.id === listId ? { ...entry, shared } : entry,
+    );
+  }
+
+  function issueInvite(inviterName?: string): Promise<boolean> {
     if (!list.value || !isOwner.value || !memberState.value)
       return Promise.resolve(false);
     const listId = list.value.id;
@@ -377,6 +387,7 @@ export function useShoppingWorkspace(enabled: () => boolean) {
       () =>
         request("post", "/shopping-lists/{listId}/members/invitation", {
           params: { listId },
+          ...(inviterName ? { body: { inviterName } } : {}),
         }),
       "write",
       (data) => {
@@ -402,7 +413,10 @@ export function useShoppingWorkspace(enabled: () => boolean) {
         }),
       "write",
       (state) => {
-        if (list.value?.id === listId) memberState.value = state;
+        if (list.value?.id === listId) {
+          memberState.value = state;
+          reflectMembers(listId, state);
+        }
       },
     );
   }
@@ -422,7 +436,10 @@ export function useShoppingWorkspace(enabled: () => boolean) {
         }),
       "write",
       (state) => {
-        if (list.value?.id === listId) memberState.value = state;
+        if (list.value?.id === listId) {
+          memberState.value = state;
+          reflectMembers(listId, state);
+        }
       },
     );
   }

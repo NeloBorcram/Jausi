@@ -28,7 +28,7 @@ Mengen, Einheiten und Packungsgröße bleiben optional. Nur bestätigter Einkauf
 
 ## Einkaufsabschluss und Anzeige (v0.7)
 
-Aktiver Einkauf zuerst, weitere Listen und Archiv darunter. Eigentümer bestätigen gekaufte Katalogzutaten für den persönlichen Vorrat; offene Artikel bleiben. Sortierung und Ablage gekaufter Artikel sind lokale Anzeigeoptionen auch für Gäste. Natives Teilen-Menü mit Kopierfunktion. [Details](../adr/0033-einkaufsplanung-beta.md).
+Persönliche und geteilte Listen stehen getrennt oberhalb des aktiven Einkaufs. Geteilte Listen bleiben auch nach Abschluss sichtbar, solange mindestens ein Mitglied Zugriff hat. Freigabe und Bearbeitung der Liste stehen in ihren Optionen; Anzeigeoptionen und Einladungsbeitritt sind allgemein. Eigentümer bestätigen Katalogzutaten für den persönlichen Vorrat. [Details](../adr/0033-einkaufsplanung-beta.md).
 
 ## Lieferumfang und bestehende Planung
 
@@ -54,10 +54,12 @@ Aktiver Einkauf zuerst, weitere Listen und Archiv darunter. Eigentümer bestäti
 - Artikelfavoriten per Stern speichern und in einer beliebigen eigenen Liste erneut hinzufügen. Menge und Packung übernehmen, aber niemals alten Vorrat oder Abhakstatus.
 - Zwei Konten sehen ausschließlich eigene oder explizit geteilte Listen; Favoriten bleiben privat. Der Gastlink erlaubt nur eine eingeschränkte Liste. „Einkaufen & Kochen (Beta)“ teilt eine Freigabe. Gehostetes Staging öffnet die unberührte Zielgruppe im vollen Produktmodus. Andernorts bleibt sie aus; Owner kann sie gezielt öffnen. Explizite Wahl bleibt erhalten.
 - Der Menüpunkt Kochen öffnet die aktuelle Mahlzeit oder den Rezeptkatalog. Gespeicherte Rezepte öffnen direkt den ersten Kochschritt. Auf Mobilgeräten bleiben alle Schritte erreichbar. Eigene Rezepte können mit ausgewählten Alternativen als neue Kopie gespeichert werden. Originale bleiben unverändert; keine Ernährungs- oder Allergengarantie.
-- Keine automatische Mengenbuchung, Offline-Warteschlange oder Haushaltsfreigabe. Einkauf und Kochen benötigen Online-Freigabe; Kochfortschritt bleibt im Tab.
+- Keine automatische Mengenbuchung, Offline-Warteschlange oder gemeinsame Vorratsfreigabe. Einkauf und Kochen benötigen Online-Freigabe; Kochfortschritt bleibt im Tab.
 
 ## Nächste Sicherheits- und UX-Grenzen
 
-Haushaltsmitgliedschaft ist kein Verwaltungsrecht. „Gastlinks (Beta)“ erlaubt neben der Einkaufsliste eine eigene Zielgruppe. Der Eigentümer erzeugt einen Link, kopiert ihn und kann ihn widerrufen oder ersetzen. Ein Link gilt 72 Stunden und erlaubt ausschließlich Lesen und Abhaken. Der Schlüssel steht im URL-Fragment und wird nur als Hash gespeichert. Staging erfordert weiterhin den bestehenden HTTP-Zugang; Produktion benötigt für Gäste kein Jausi-Konto. Gast-API und Oberfläche zeigen nur Einkaufsartikel, keine Konto-, Bestands- oder Rezeptdaten. Sichtbare Listen aktualisieren sich etwa alle acht Sekunden; optionaler Änderungshinweis, kein Push. Schaltet der Admin eine Zielgruppe aus, ist der Link bis zur erneuten Freigabe nicht nutzbar. Eine externe Kontosperre allein widerruft keinen bereits delegierten Gastlink; Widerruf, Listenlöschung oder Ablauf beenden ihn.
+Listenmitgliedschaft ist kein Verwaltungsrecht. „Haushaltseinladungen (Beta)“ nutzt einen privaten 24-Stunden-Einmal-Link mit optionalem Absendernamen. Die öffentliche Vorschau zeigt nur Listen- und Absendernamen; Beitritt erfordert Anmeldung und Bestätigung. Im gehosteten Staging ist die unberührte Zielgruppe für alle offen. Bestehende Mitglieder behalten Zugriff bei ausgeschaltetem Link-Flag. Dauerhafte Haushalte und gemeinsamer Vorrat folgen separat.
+
+„Gastlinks (Beta)“ erlaubt Lesen und Abhaken für 72 Stunden. Beide Linkarten verwenden URL-Fragmente und gespeicherte Hashes. Staging behält seinen HTTP-Zugang. Ablauf, Widerruf, Listenlöschung oder fehlende Zielgruppenfreigabe sperren Links. Eine externe Kontosperre allein widerruft keinen Gastlink. Sichtbare Listen aktualisieren sich etwa alle acht Sekunden; kein Push.
 
 Warenkorb-Navigation später optional testen. Vor weiterer Freigabe auf iPhone und Android testen; tatsächliche Login-, Synchronisations- und Offline-Abnahme dokumentieren.

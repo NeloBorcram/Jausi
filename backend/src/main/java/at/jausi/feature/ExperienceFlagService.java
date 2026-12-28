@@ -212,6 +212,10 @@ class ExperienceFlagService {
                         && audienceAllows(ExperienceFlagBoundary.SHOPPING_GUEST, actor)) {
                     result.put(ExperienceFlagBoundary.SHOPPING_GUEST, true);
                 }
+                if (boundary.enabled(ExperienceFlagBoundary.HOUSEHOLD)
+                        && audienceAllows(ExperienceFlagBoundary.HOUSEHOLD, actor)) {
+                    result.put(ExperienceFlagBoundary.HOUSEHOLD, true);
+                }
             }
             return current.id() == actor ? Map.copyOf(result) : Map.copyOf(hiddenPaths());
         } catch (RuntimeException unavailable) {
@@ -243,6 +247,12 @@ class ExperienceFlagService {
         return owner > 0
                 && audienceMatches(ExperienceFlagBoundary.SHOPPING, owner)
                 && audienceMatches(ExperienceFlagBoundary.SHOPPING_GUEST, owner);
+    }
+
+    boolean delegatedHouseholdAllowed(long owner) {
+        return owner > 0
+                && audienceMatches(ExperienceFlagBoundary.SHOPPING, owner)
+                && audienceMatches(ExperienceFlagBoundary.HOUSEHOLD, owner);
     }
 
     private boolean audienceMatches(String key, long actor) {

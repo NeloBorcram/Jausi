@@ -79,6 +79,7 @@
     "comingWith": "Folgt mit {issues}."
   },
   "pages": {
+    "joinShopping": { "title": "Einladung zur Einkaufsliste" },
     "admin": {
       "navigation": "Verwaltungsbereiche",
       "title": "Verwaltung",
@@ -791,6 +792,29 @@
   },
   "shopping": {
     "members": {
+      "titleFor": "„{name}“ mit einem Haushaltsmitglied teilen",
+      "inviterName": "Dein Name auf der Einladung (optional)",
+      "inviterNameHint": "Für alle sichtbar, die diesen privaten Link erhalten. Gib keine E-Mail-Adresse ein.",
+      "link": "Einladungslink",
+      "shareLink": "Sende diesen privaten Einmal-Link. Der Empfänger meldet sich an oder erstellt ein Konto und bestätigt den Beitritt. Der Link läuft nach 24 Stunden ab.",
+      "copyLink": "Einladungslink kopieren",
+      "sendLink": "Einladungslink teilen",
+      "linkCopied": "Einladungslink kopiert.",
+      "manualLinkCopy": "Markiere und kopiere den Link manuell.",
+      "invitationTitle": "Einladung zur Einkaufsliste",
+      "namedInvitation": "{name} möchte, dass du der geteilten Liste „{list}“ beitrittst.",
+      "anonymousInvitation": "Ein Jausi-Nutzer möchte, dass du der geteilten Liste „{list}“ beitrittst.",
+      "previewHint": "Nach dem Beitritt kannst du diese Liste bearbeiten. Deine Konto-E-Mail ist für den Eigentümer sichtbar. Andere Listen und Vorräte bleiben privat.",
+      "authRequired": "Melde dich an oder erstelle ein Konto, um der geteilten Liste beizutreten.",
+      "signIn": "Anmelden",
+      "createAccount": "Konto erstellen",
+      "addSharedList": "Geteilte Liste hinzufügen",
+      "joinError": "Beitritt fehlgeschlagen. Prüfe deine Verbindung oder bitte um eine neue Einladung.",
+      "invitationUnavailable": "Diese Einladung ist nicht verfügbar, abgelaufen, verwendet oder widerrufen. Bitte um einen neuen Link.",
+      "backToLists": "Zurück zu den Einkaufslisten",
+      "noPersonalLists": "Keine aktiven persönlichen Listen",
+      "privateLists": "Persönliche Listen",
+      "sharedLists": "Geteilte Listen",
       "title": "Mit einem Haushaltsmitglied teilen",
       "hint": "Lade eine andere angemeldete Jausi-Person ein, diese Liste zu bearbeiten. Deine übrigen Listen und dein Vorrat bleiben privat.",
       "manage": "Mitglieder verwalten",

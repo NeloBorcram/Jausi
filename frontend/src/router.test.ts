@@ -30,7 +30,7 @@ describe("router", () => {
     expect(router.currentRoute.value.name).toBe("pantry");
   });
 
-  it("makes only login, register, legal and guest shopping pages public", () => {
+  it("makes only login, register, legal and shopping invitation or guest pages public", () => {
     const publicRoutes = router
       .getRoutes()
       .filter((route) => route.meta.public)
@@ -38,6 +38,7 @@ describe("router", () => {
       .sort();
     expect(publicRoutes).toEqual([
       "imprint",
+      "join-shopping",
       "login",
       "privacy",
       "register",
@@ -47,7 +48,7 @@ describe("router", () => {
 
   it("gives every page a title key", () => {
     const pages = router.getRoutes().filter((route) => !route.redirect);
-    expect(pages).toHaveLength(17);
+    expect(pages).toHaveLength(18);
     expect(pages.map((route) => route.name)).toContain("not-found");
     for (const route of pages) {
       expect(route.meta.titleKey, String(route.name)).toMatch(/^pages\./);

@@ -9,6 +9,7 @@ import org.springframework.stereotype.Component;
 public class ExperienceFlagBoundary {
     static final String SHOPPING = "shopping-list";
     static final String SHOPPING_GUEST = "shopping-guest";
+    static final String HOUSEHOLD = "household";
     static final List<String> KEYS =
             List.of(
                     PreferenceWizardPolicy.FEATURE,
@@ -17,13 +18,15 @@ public class ExperienceFlagBoundary {
                     "starter-pantry-matching",
                     "pantry-quick-start",
                     SHOPPING,
-                    SHOPPING_GUEST);
+                    SHOPPING_GUEST,
+                    HOUSEHOLD);
     static final List<String> PATH_KEYS =
             KEYS.stream()
                     .filter(key ->
                             !PreferenceWizardPolicy.FEATURE.equals(key)
                                     && !SHOPPING.equals(key)
-                                    && !SHOPPING_GUEST.equals(key))
+                                    && !SHOPPING_GUEST.equals(key)
+                                    && !HOUSEHOLD.equals(key))
                     .toList();
     private static final String PREFIX = "jausi.features.controls.";
     private final Environment configuration;
@@ -40,7 +43,7 @@ public class ExperienceFlagBoundary {
 
     /** The untouched shopping beta is preselected only for the exact hosted staging issuer. */
     boolean usesAllByDefault(String key) {
-        return (!SHOPPING.equals(key) && !SHOPPING_GUEST.equals(key))
+        return (!SHOPPING.equals(key) && !SHOPPING_GUEST.equals(key) && !HOUSEHOLD.equals(key))
                 || exact(
                         "spring.security.oauth2.client.provider.keycloak.issuer-uri",
                         "https://auth-staging.jausi.at/realms/jausi");

@@ -79,6 +79,7 @@
     "comingWith": "Coming with {issues}."
   },
   "pages": {
+    "joinShopping": { "title": "Shopping list invitation" },
     "admin": {
       "navigation": "Administration sections",
       "title": "Administration",
@@ -791,6 +792,29 @@
   },
   "shopping": {
     "members": {
+      "titleFor": "Share “{name}” with a household member",
+      "inviterName": "Your name on the invitation (optional)",
+      "inviterNameHint": "Visible to anyone who receives this private link. Do not enter an email address.",
+      "link": "Invitation link",
+      "shareLink": "Send this private, one-time link. The recipient signs in or creates an account, then confirms joining. It expires in 24 hours.",
+      "copyLink": "Copy invitation link",
+      "sendLink": "Share invitation link",
+      "linkCopied": "Invitation link copied.",
+      "manualLinkCopy": "Select the link and copy it manually.",
+      "invitationTitle": "Shopping list invitation",
+      "namedInvitation": "{name} wants you to join the shared list “{list}”.",
+      "anonymousInvitation": "A Jausi user wants you to join the shared list “{list}”.",
+      "previewHint": "Joining lets you edit this list. Your account email is visible to the list owner. Other lists and pantries stay private.",
+      "authRequired": "To join the shared list, please sign in or create an account.",
+      "signIn": "Sign in",
+      "createAccount": "Create an account",
+      "addSharedList": "Add shared list",
+      "joinError": "Could not join this list. Check your connection or request another invitation.",
+      "invitationUnavailable": "This invitation is unavailable, expired, used or cancelled. Ask the owner for a new link.",
+      "backToLists": "Back to shopping lists",
+      "noPersonalLists": "No active personal lists",
+      "privateLists": "Personal lists",
+      "sharedLists": "Shared lists",
       "title": "Share with a household member",
       "hint": "Invite another signed-in Jausi user to edit this list. Your other lists and pantry stay private.",
       "manage": "Manage members",

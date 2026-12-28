@@ -36,12 +36,15 @@ interface ShoppingListRepository extends JpaRepository<ShoppingListRow, Long> {
         String getAccessRole();
 
         boolean getArchived();
+
+        boolean getShared();
     }
 
     @Query(
             value =
                     """
                     select l.id, l.name, l.archived, count(i.id) as "itemCount",
+                           exists (select 1 from shopping_list_member m where m.list_id = l.id) as "shared",
                            count(i.id) filter (where i.checked) as "checkedCount",
                            case when l.account_id = :accountId then 'OWNER' else 'EDITOR' end as "accessRole"
                     from shopping_list l left join shopping_item i on i.list_id = l.id
@@ -54,4 +57,9 @@ interface ShoppingListRepository extends JpaRepository<ShoppingListRow, Long> {
                     """,
             nativeQuery = true)
     List<Summary> summaries(@Param("accountId") long accountId);
+
+    @Query(
+            value = "select exists(select 1 from shopping_list_member where list_id = :listId)",
+            nativeQuery = true)
+    boolean hasMembers(@Param("listId") long listId);
 }

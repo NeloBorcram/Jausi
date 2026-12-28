@@ -287,7 +287,12 @@ async function submit(): Promise<void> {
     </button>
   </p>
   <p v-else class="auth-switch">
-    <RouterLink :to="{ name: 'register' }">
+    <RouterLink
+      :to="{
+        name: 'register',
+        query: route.query.returnTo ? { returnTo: route.query.returnTo } : {},
+      }"
+    >
       {{ t("pages.login.noAccount") }}
     </RouterLink>
   </p>

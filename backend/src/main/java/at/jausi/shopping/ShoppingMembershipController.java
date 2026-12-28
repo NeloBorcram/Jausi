@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
@@ -37,8 +38,10 @@ class ShoppingMembershipController {
     }
 
     @PostMapping("/shopping-lists/{listId}/members/invitation")
-    ResponseEntity<Invitation> issue(@PathVariable long listId) {
-        return privateResponse(membership.issue(actor(), listId));
+    ResponseEntity<Invitation> issue(
+            @PathVariable long listId, @RequestBody(required = false) InviteInput input) {
+        return privateResponse(
+                membership.issue(actor(), listId, input == null ? null : input.inviterName()));
     }
 
     @DeleteMapping("/shopping-lists/{listId}/members/invitation")
@@ -57,9 +60,19 @@ class ShoppingMembershipController {
         membership.leave(actor(), listId);
     }
 
+    @GetMapping("/shopping-invitations/preview")
+    ResponseEntity<Preview> preview(
+            @RequestHeader(value = "X-Jausi-Invitation-Code", required = false) String code) {
+        return privateResponse(membership.preview(code));
+    }
+
     @PostMapping("/shopping-invitations/accept")
     ResponseEntity<Accepted> accept(@RequestBody AcceptInput input) {
-        return privateResponse(membership.accept(actor(), input == null ? null : input.code()));
+        return privateResponse(
+                membership.accept(
+                        actor(),
+                        input == null ? null : input.code(),
+                        input != null && Boolean.TRUE.equals(input.viaLink())));
     }
 
     private long actor() {
@@ -79,7 +92,11 @@ class ShoppingMembershipController {
 
     record Invitation(String code, Instant expiresAt) {}
 
-    record AcceptInput(String code) {}
+    record InviteInput(String inviterName) {}
+
+    record Preview(String listName, String inviterName) {}
+
+    record AcceptInput(String code, Boolean viaLink) {}
 
     record Accepted(long listId) {}
 }
