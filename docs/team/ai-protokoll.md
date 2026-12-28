@@ -244,4 +244,6 @@ Jeder AI-Einsatz im Projekt mit Datum, Werkzeug, Aufgabe und menschlicher Entsch
 
 | 28.12.2026 | ChatGPT | Geschützte VPS-Wartung | AI erarbeitete ADR-0040 und implementierte drei getrennte Wartungsaktionen mit simulierten Grenztests. Manuel beauftragte einen Review-PR bei weiterhin deaktiviertem Betrieb; Netcup-Powercycle und Live-Abnahme bleiben gesonderte Schritte. |
 
+| 28.12.2026 | ChatGPT | Externe Rezeptintegration (#631) | AI implementierte JSON-Import und -Export, beschränkte REST-/MCP-Zugriffe, Redaktion und Oberfläche mit gesondertem Testdurchgang; 1765 Frontend- und 29 gezielte Backend-Tests mit lokalem PostgreSQL liefen erfolgreich; nach grüner Erst-CI synchronisierte AI beide PRs mit main und korrigierte die ADR-Nummer auf 0041. Manuel genehmigte Commit, Push und Draft-PR, nicht aber Merge oder Auslieferung; Teamfreigabe, erneute CI und externe Client-Abnahme bleiben offen. |
+
 Neue Einträge: eine Zeile pro Aufgabe oder Sitzung, höchstens zwei Sätze (AI-Beitrag, menschliche Entscheidung). Nicht übernommene Vorschläge halten wir mit Begründung fest. Personenbezogene Daten und Zugangsdaten gehören nicht in AI-Eingaben.
