@@ -62,7 +62,6 @@ async function removeMember(id: number): Promise<void> {
     class="member-panel surface"
     :aria-label="t('shopping.members.title')"
   >
-    <h2>{{ t("shopping.members.titleFor", { name: listName }) }}</h2>
     <p>{{ t("shopping.members.hint") }}</p>
     <button
       v-if="!memberState"
@@ -238,14 +237,9 @@ async function removeMember(id: number): Promise<void> {
   min-width: 0;
   gap: var(--space-2);
 }
-.member-panel h2,
 .member-panel h3,
 .member-panel p {
   margin: 0;
-}
-.member-panel h2 {
-  font-size: 1.125rem;
-  overflow-wrap: anywhere;
 }
 .member-panel label {
   display: grid;

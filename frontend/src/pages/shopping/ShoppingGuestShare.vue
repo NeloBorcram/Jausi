@@ -8,6 +8,7 @@ const props = defineProps<{
   listId: number;
   enabled: boolean;
   disabled: boolean;
+  show: boolean;
 }>();
 const emit = defineEmits<{ active: [value: boolean] }>();
 const { t, locale } = useI18n();
@@ -55,8 +56,7 @@ function date(value: string): string {
 </script>
 
 <template>
-  <section v-if="enabled || active" class="guest-share surface">
-    <h2>{{ t("shopping.guest.share") }}</h2>
+  <section v-if="show && (enabled || active)" class="guest-share surface">
     <p>{{ t("shopping.guest.shareHint") }}</p>
     <p v-if="active && expiresAt">
       {{ t("shopping.guest.expiry", { date: date(expiresAt) }) }}
@@ -125,13 +125,9 @@ function date(value: string): string {
   display: grid;
   gap: var(--space-2);
 }
-.guest-share h2,
 .guest-share p {
   margin: 0;
   overflow-wrap: anywhere;
-}
-.guest-share h2 {
-  font-size: 1.125rem;
 }
 .guest-share p {
   color: var(--text-muted);

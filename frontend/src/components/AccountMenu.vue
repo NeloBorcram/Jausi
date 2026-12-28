@@ -18,6 +18,7 @@ defineProps<{
   email: string | null;
   avatar?: string | null;
   adminConsole?: boolean;
+  household?: boolean;
 }>();
 
 const { t, locale } = useI18n();
@@ -152,6 +153,16 @@ onUnmounted(() => {
           <AppIcon name="user" :size="18" />
         </span>
         <span>{{ t("nav.account") }}</span>
+      </RouterLink>
+      <RouterLink
+        v-if="household === true"
+        :to="{ name: 'household' }"
+        @click="close(false)"
+      >
+        <span class="menu-tile menu-tile-green">
+          <AppIcon name="users" :size="18" />
+        </span>
+        <span>{{ t("household.title") }}</span>
       </RouterLink>
       <RouterLink
         v-if="adminConsole === true"

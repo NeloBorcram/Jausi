@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, useId, watch } from "vue";
 import { useI18n } from "vue-i18n";
-import { request } from "../../api/client";
 import { captureSessionScope } from "../../account/sessionScope";
 import { sessionRevision, useSession } from "../../account/useSession";
 import {
@@ -41,9 +40,6 @@ const quantity = ref("");
 const category = ref<ShoppingCategory>("OTHER");
 const ingredient = ref<Ingredient | null>(null);
 const choosing = ref(false);
-const clearing = ref(false);
-const confirmClear = ref(false);
-const historyMessage = ref("");
 const canSubmit = computed(() => !props.disabled && name.value.trim() !== "");
 
 function closeSuggestions() {
@@ -91,9 +87,6 @@ watch(
     ingredient.value = null;
     choosing.value = false;
     focused.value = false;
-    clearing.value = false;
-    confirmClear.value = false;
-    historyMessage.value = "";
   },
   { flush: "sync" },
 );
@@ -174,19 +167,8 @@ async function submit(): Promise<void> {
   category.value = "OTHER";
   ingredient.value = null;
   choosing.value = false;
-}
-async function clearHistory() {
-  const owns = captureSessionScope();
-  clearing.value = true;
-  historyMessage.value = "";
-  closeSuggestions();
-  const result = await request("delete", "/shopping-history").catch(() => null);
-  if (!owns()) return;
-  clearing.value = false;
-  confirmClear.value = false;
-  historyMessage.value = t(
-    result?.ok ? "shopping.historyCleared" : "shopping.historyClearFailed",
-  );
+  await nextTick();
+  if (owns()) nameInput.value?.focus({ preventScroll: true });
 }
 </script>
 
@@ -274,38 +256,6 @@ async function clearHistory() {
             </select></label
           >
         </div>
-      </details>
-      <details>
-        <summary>{{ t("shopping.clearHistory") }}</summary>
-        <p v-if="confirmClear">{{ t("shopping.clearHistoryConfirm") }}</p>
-        <button
-          v-if="!confirmClear"
-          type="button"
-          class="btn-secondary"
-          :disabled="disabled || clearing"
-          @click="confirmClear = true"
-        >
-          {{ t("shopping.clearHistory") }}
-        </button>
-        <template v-else>
-          <button
-            type="button"
-            class="btn-secondary"
-            :disabled="disabled || clearing"
-            @click="clearHistory"
-          >
-            {{ t("shopping.clearHistory") }}
-          </button>
-          <button
-            type="button"
-            class="btn-secondary"
-            :disabled="clearing"
-            @click="confirmClear = false"
-          >
-            {{ t("shopping.cancel") }}
-          </button>
-        </template>
-        <p v-if="historyMessage" role="status">{{ historyMessage }}</p>
       </details>
     </form>
     <!-- Catalog search is independent of the free-text form, so Enter selects
@@ -420,5 +370,10 @@ async function clearHistory() {
 .catalog-choice {
   margin-top: var(--space-1);
   min-height: 44px;
+}
+@media (max-width: 400px) {
+  .manual-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 </style>
