@@ -199,7 +199,7 @@ public class HouseholdService {
         List<Long> ids =
                 jdbc.queryForList(
                         "select household_id from household_invitation where token_hash = ? and"
-                            + " expires_at > now()",
+                                + " expires_at > now()",
                         Long.class,
                         hash);
         if (ids.isEmpty()) throw unavailable();
@@ -209,7 +209,7 @@ public class HouseholdService {
         if (!Boolean.TRUE.equals(
                 jdbc.queryForObject(
                         "select exists(select 1 from household_invitation where household_id = ?"
-                            + " and token_hash = ? and expires_at > now())",
+                                + " and token_hash = ? and expires_at > now())",
                         Boolean.class,
                         row.id(),
                         hash))) throw unavailable();
@@ -231,7 +231,7 @@ public class HouseholdService {
                 jdbc
                         .query(
                                 "select ingredient_id, used_up from household_pantry_item where"
-                                    + " household_id = ?",
+                                        + " household_id = ?",
                                 (rs, n) ->
                                         Map.entry(
                                                 rs.getLong("ingredient_id"),
@@ -349,7 +349,7 @@ public class HouseholdService {
                         ? jdbc
                                 .query(
                                         "select expires_at from household_invitation where"
-                                            + " household_id = ? and expires_at > now()",
+                                                + " household_id = ? and expires_at > now()",
                                         (rs, n) -> rs.getTimestamp("expires_at").toInstant(),
                                         row.id())
                                 .stream()
@@ -379,7 +379,7 @@ public class HouseholdService {
         return Boolean.TRUE.equals(
                 jdbc.queryForObject(
                         "select exists(select 1 from household_member where household_id = ? and"
-                            + " account_id = ?)",
+                                + " account_id = ?)",
                         Boolean.class,
                         id,
                         actor));

@@ -575,7 +575,7 @@ test("household owner creates an invitation, member joins, and the shared pantry
     expect(acceptCount).toBe(1);
     await memberPage.goto("/household");
     await expect(
-      memberPage.getByText(SESSION.email, { exact: true }),
+      memberPage.getByRole("main").getByText(SESSION.email, { exact: true }),
     ).toBeVisible();
     await expect(
       memberPage.getByRole("button", { name: "Leave household" }),
