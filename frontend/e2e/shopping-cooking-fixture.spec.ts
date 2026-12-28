@@ -13,12 +13,12 @@ test.use({ serviceWorkers: "block" });
 // The mobile composer is opt-in. The empty-list state may expose it directly.
 async function openManualComposer(page: Page) {
   const input = page.locator("#shopping-manual-name");
+  const plus = page.getByRole("button", {
+    name: /^(?:Etwas hinzufügen|Eintrag hinzufügen|Artikel hinzufügen|Add an item)$/,
+  });
+  await expect(input.or(plus)).toBeVisible();
   if (!(await input.isVisible())) {
-    await page
-      .getByRole("button", {
-        name: /^(?:Etwas hinzufügen|Eintrag hinzufügen|Artikel hinzufügen|Add an item)$/,
-      })
-      .click();
+    await plus.click();
   }
   await expect(input).toBeEnabled();
   return input;

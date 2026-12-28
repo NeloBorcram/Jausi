@@ -7,13 +7,7 @@ import at.jausi.feature.ShoppingAccess;
 import at.jausi.web.ApiException;
 import at.jausi.web.Input;
 import at.jausi.web.Language;
-
 import com.fasterxml.jackson.annotation.JsonInclude;
-
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -27,6 +21,9 @@ import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /** A household has its own pantry and membership. It grants no access to private account data. */
 @Service

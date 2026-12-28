@@ -531,7 +531,7 @@ test("household owner creates an invitation, member joins, and the shared pantry
   await page.getByLabel("Household name").fill(sharedName);
   await page.getByRole("button", { name: "Create household" }).click();
   await expect(
-    page.getByText(ownerSession.email, { exact: true }),
+    page.getByRole("main").getByText(ownerSession.email, { exact: true }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Create invitation" }).click();
   await expect.poll(() => invited).toBe(true);

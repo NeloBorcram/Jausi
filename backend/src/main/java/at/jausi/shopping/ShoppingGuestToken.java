@@ -1,7 +1,6 @@
 package at.jausi.shopping;
 
 import at.jausi.web.ApiException;
-
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
