@@ -252,6 +252,9 @@
     },
     "household": {
       "title": "Haushalt"
+    },
+    "recipeIntegration": {
+      "title": "Rezeptimport & Integrationen"
     }
   },
   "ingredients": {
@@ -1048,5 +1051,62 @@
     "signIn": "Melde dich an oder erstelle ein Konto, um dem Haushalt beizutreten.",
     "invitationUnavailable": "Diese Einladung ist ungültig, abgelaufen oder wurde bereits verwendet.",
     "usedUpCount": "Aufgebraucht ({count})"
+  },
+  "recipeIntegration": {
+    "title": "Rezeptimport & Integrationen",
+    "importHelp": "JSON von einem externen Assistenten einfügen oder hochladen. Es wird erst nach deiner Bestätigung gespeichert.",
+    "schema": "JSON-Schema herunterladen",
+    "template": "JSON-Vorlage",
+    "file": "JSON-Datei",
+    "json": "Rezept-JSON",
+    "preview": "Vorschau prüfen",
+    "invalidJson": "Die JSON-Datei ist ungültig oder zu groß.",
+    "failed": "Aktion nicht möglich. Bitte erneut versuchen.",
+    "reviewMappings": "Prüfe die zugeordneten Zutaten. Bei fehlenden Zutaten kannst du die JSON-Eingabe korrigieren.",
+    "select": "Zutat auswählen",
+    "steps": "Arbeitsschritte",
+    "reviewed": "Ich habe die Zutaten und Arbeitsschritte geprüft.",
+    "save": "In mein Archiv übernehmen",
+    "export": "JSON exportieren",
+    "unavailable": "Diese Integration ist momentan nicht verfügbar.",
+    "external": "Externer Assistent",
+    "tokenHelp": "Erlaubt nur ausgewählte Aktionen. Der Zugriff endet nach spätestens 15 Minuten oder beim Ende der ausstellenden Anmeldung. Teile den Token nur mit einer vertrauenswürdigen Integration.",
+    "issue": "Zugriff erstellen",
+    "oneTime": "Einmaliger Token – jetzt sicher kopieren",
+    "endpoint": "MCP-Endpunkt",
+    "revoke": "Widerrufen",
+    "editorial": "Beispielrezepte bearbeiten",
+    "editorialHelp": "Entwürfe sind privat für die Redaktion. Beide Sprachen und gültige Zutaten sind erforderlich, bevor veröffentlicht werden kann.",
+    "newDraft": "Neuer Entwurf",
+    "german": "Deutsch (JSON)",
+    "english": "Englisch (JSON)",
+    "saveDraft": "Entwurf speichern",
+    "submitReview": "Zur Prüfung einreichen",
+    "returnDraft": "Zurück zum Entwurf",
+    "publishReview": "Ich habe beide Sprachen, Mengen, Zutaten und Ernährungsangaben redaktionell geprüft.",
+    "publish": "Veröffentlichen",
+    "archive": "Archivieren",
+    "examples": "Redaktionelle Beispielrezepte",
+    "noExamples": "Noch keine veröffentlichten Beispielrezepte.",
+    "copy": "In mein Archiv kopieren",
+    "mapping": {
+      "RESOLVED": "Zugeordnet",
+      "UNRESOLVED": "Nicht zugeordnet",
+      "AMBIGUOUS": "Mehrdeutige Zuordnung",
+      "DUPLICATE": "Zutat doppelt"
+    },
+    "scope": {
+      "ingredients:read": "Zutaten suchen",
+      "recipes:read": "Eigene Rezepte lesen",
+      "recipes:write": "Eigene Rezepte importieren",
+      "catalog:drafts:write": "Beispielrezepte vorschlagen"
+    },
+    "state": {
+      "DRAFT": "Entwurf",
+      "IN_REVIEW": "In Prüfung",
+      "PUBLISHED": "Veröffentlicht",
+      "ARCHIVED": "Archiviert"
+    },
+    "import": "Persönliches Rezept importieren"
   }
 }

@@ -5,7 +5,7 @@ info:
   description: >-
     Contract for the MVP interfaces. Rules, rationale and story references are documented
     in docs/api.md (German). All endpoints except registration and login require a valid
-    session (except public identity options, the public theme policy and the private signed logout callback and the separate capability-scoped shopping guest endpoints); the account is always derived from the session. Responses are language-neutral:
+    session (except public identity options, public theme policy, private signed logout, shopping guest endpoints and the separate scoped recipe integration endpoints); the account is derived from the session or explicitly bound capability. Responses are language-neutral:
     errors carry codes, the web app translates them (ADR-0006). Request bodies may have at most
     262144 bytes (256 KB); a larger body on any path answers 413 (code PAYLOAD_TOO_LARGE).
 servers:
@@ -589,6 +589,16 @@ paths:
                       shopping-list: { type: boolean, description: Optional shopping beta; missing means false. }
                       shopping-guest: { type: boolean, description: Separate sharing beta; missing means false. }
                       household: { type: boolean, description: Enhanced household invitation links; missing means false. }
+                  recipeIntegration:
+                    type: object
+                    additionalProperties: false
+                    description: Optional presentation hints; only explicit server-side activation exposes these paths.
+                    properties:
+                      recipe-import: { type: boolean }
+                      recipe-external: { type: boolean }
+                      recipe-editorial: { type: boolean }
+                      recipe-editor: { type: boolean }
+                      recipe-publisher: { type: boolean }
         '401': { $ref: '#/components/responses/Unauthenticated' }
   /auth/backchannel-logout:
     post:
@@ -2093,6 +2103,352 @@ paths:
         '404': { $ref: '#/components/responses/NotFound' }
         '409': { $ref: '#/components/responses/Conflict' }
 
+
+
+
+  /v1/catalog/drafts:
+    get:
+      summary: List editorial recipe drafts, only for explicitly permitted editors
+      responses:
+        '200':
+          description: Editorial drafts.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/CatalogRecipeDraft' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    post:
+      summary: Propose a separate editorial recipe; never publishes it
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CatalogRecipeInput' }
+      responses:
+        '200':
+          description: Draft created.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CatalogRecipeDraft' }
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /v1/catalog/drafts/{id}:
+    put:
+      summary: Edit an unpublished editorial draft using its current revision
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [revision, recipe]
+              properties:
+                revision: { type: integer, minimum: 0 }
+                recipe: { $ref: '#/components/schemas/CatalogRecipeInput' }
+      responses:
+        '200':
+          description: Updated draft.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CatalogRecipeDraft' }
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /v1/catalog/drafts/{id}/transition:
+    post:
+      summary: Submit, return, publish or archive an editorial recipe
+      description: Publishing is browser-only, requires a separate publisher grant, both language versions and verified ingredient mappings.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [revision, action]
+              properties:
+                revision: { type: integer, minimum: 0 }
+                action: { type: string, enum: [REVIEW, RETURN, PUBLISH, ARCHIVE] }
+      responses:
+        '200':
+          description: Editorial state updated.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CatalogRecipeDraft' }
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /v1/catalog/recipes:
+    get:
+      summary: List published editorial example recipes in the requested language
+      responses:
+        '200':
+          description: Examples only; no drafts or private recipes.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/PublishedCatalogRecipe' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /v1/catalog/recipes/{id}/copy:
+    post:
+      summary: Explicitly copy a published example into the current user's archive
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Independent private copy; repeated requests return the existing copy.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Recipe' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /v1/external/catalog/drafts:
+    post:
+      security: [{ recipeIntegration: [] }]
+      summary: Propose an editorial draft with the catalog drafts write scope; never publishes
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CatalogRecipeInput' }
+      responses:
+        '200':
+          description: Draft created.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CatalogRecipeDraft' }
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /v1/integration-tokens:
+    get:
+      summary: List the current account's unexpired integration grants without their secrets
+      responses:
+        '200':
+          description: Active grants.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/RecipeIntegrationGrant' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    post:
+      summary: Issue a short-lived personal recipe integration token
+      description: Requires explicit browser-session consent and CSRF. Token appears once; it is bound to the issuing session.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [scopes]
+              properties:
+                scopes:
+                  type: array
+                  minItems: 1
+                  maxItems: 4
+                  uniqueItems: true
+                  items: { $ref: '#/components/schemas/RecipeIntegrationScope' }
+      responses:
+        '201':
+          description: Created, with one-time bearer secret.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RecipeIntegrationIssued' }
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /v1/integration-tokens/{id}:
+    delete:
+      summary: Revoke a personal recipe integration grant
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '204': { description: Revoked. }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /v1/external/mcp:
+    post:
+      security: [{ recipeIntegration: [] }]
+      summary: Stateless MCP JSON-RPC endpoint, no browser sessions
+      description: Supports selected recipe tools. Validates origin and modern protocol headers; requires a personal bearer grant and never publishes catalog recipes.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        '200':
+          description: JSON-RPC result or tool error.
+          content:
+            application/json:
+              schema: { type: object }
+        '202': { description: Notification acknowledged. }
+        '400': { description: Invalid JSON-RPC request or protocol headers. }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /v1/external/ingredients:
+    get:
+      security: [{ recipeIntegration: [] }]
+      summary: Search the read-only ingredient catalog with an explicit bearer grant
+      parameters:
+        - name: search
+          in: query
+          schema: { type: string, maxLength: 100 }
+      responses:
+        '200':
+          description: Up to 50 ingredients.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Ingredient' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /v1/external/recipes:
+    get:
+      security: [{ recipeIntegration: [] }]
+      summary: List only the granting user's personal recipes
+      responses:
+        '200':
+          description: Personal recipe archive.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Recipe' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /v1/external/recipe-imports/preview:
+    post:
+      security: [{ recipeIntegration: [] }]
+      summary: Preview portable recipe with recipes write permission
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PortableRecipe' }
+      responses:
+        '200':
+          description: Preview, no write.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RecipeImportPreview' }
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /v1/external/recipe-imports:
+    post:
+      security: [{ recipeIntegration: [] }]
+      summary: Confirm a personal import with an explicit recipes write bearer grant
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RecipeImportConfirmation' }
+      responses:
+        '200':
+          description: Stored personal recipe.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Recipe' }
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /v1/recipe-imports/preview:
+    post:
+      summary: Resolve an explicitly provided portable recipe without saving it
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PortableRecipe' }
+      responses:
+        '200':
+          description: Preview including exact or unresolved ingredient mappings.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RecipeImportPreview' }
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /v1/recipe-imports:
+    post:
+      summary: Explicitly confirm a personal recipe import
+      description: Requires the current browser session and CSRF. Replaying a request ID with the identical document returns the existing recipe.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RecipeImportConfirmation' }
+      responses:
+        '200':
+          description: Stored personal recipe.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Recipe' }
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /v1/recipe-imports/{id}/export:
+    get:
+      summary: Export one private recipe in the portable format
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer, format: int64, minimum: 1 }
+      responses:
+        '200':
+          description: Portable recipe, never another account's data.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PortableRecipe' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
   /recipes:
     get:
       tags: [Recipes]
@@ -2243,6 +2599,10 @@ paths:
 
 components:
   securitySchemes:
+    recipeIntegration:
+      type: http
+      scheme: bearer
+      description: Short-lived explicit capability, not a browser session or OAuth token.
     session:
       type: apiKey
       in: cookie
@@ -2302,6 +2662,115 @@ components:
       schema: { type: integer, minimum: 1, maximum: 9007199254740991 }
 
   schemas:
+
+    CatalogRecipeInput:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        de:
+          anyOf:
+            - { $ref: '#/components/schemas/PortableRecipe' }
+            - { type: 'null' }
+        en:
+          anyOf:
+            - { $ref: '#/components/schemas/PortableRecipe' }
+            - { type: 'null' }
+    CatalogRecipeDraft:
+      type: object
+      required: [id, revision, state, recipe]
+      properties:
+        id: { type: string, format: uuid }
+        revision: { type: integer, minimum: 0 }
+        state: { type: string, enum: [DRAFT, IN_REVIEW, PUBLISHED, ARCHIVED] }
+        recipe: { $ref: '#/components/schemas/CatalogRecipeInput' }
+    PublishedCatalogRecipe:
+      type: object
+      required: [id, recipe]
+      properties:
+        id: { type: string, format: uuid }
+        recipe: { $ref: '#/components/schemas/PortableRecipe' }
+
+    RecipeIntegrationScope:
+      type: string
+      enum: ['ingredients:read', 'recipes:read', 'recipes:write', 'catalog:drafts:write']
+    RecipeIntegrationGrant:
+      type: object
+      required: [id, scopes, expiresAt]
+      properties:
+        id: { type: string, format: uuid }
+        scopes:
+          type: array
+          items: { $ref: '#/components/schemas/RecipeIntegrationScope' }
+        expiresAt: { type: string, format: date-time }
+    RecipeIntegrationIssued:
+      type: object
+      required: [id, scopes, expiresAt, token]
+      properties:
+        id: { type: string, format: uuid }
+        scopes:
+          type: array
+          items: { $ref: '#/components/schemas/RecipeIntegrationScope' }
+        expiresAt: { type: string, format: date-time }
+        token: { type: string }
+
+    PortableRecipe:
+      type: object
+      additionalProperties: false
+      required: [schemaVersion, name, language, ingredients, steps]
+      properties:
+        schemaVersion: { type: string, const: '1.0' }
+        name: { type: string, minLength: 1, maxLength: 100 }
+        language: { type: string, enum: [de, en] }
+        servings: { type: [integer, 'null'], minimum: 1, maximum: 99 }
+        preparationMinutes: { type: [integer, 'null'], minimum: 1, maximum: 1440 }
+        diet:
+          type: array
+          description: Unverified informational claims, never inferred or persisted in private recipes.
+          uniqueItems: true
+          maxItems: 2
+          items: { type: string, enum: [vegan, vegetarian] }
+        ingredients:
+          type: array
+          minItems: 1
+          maxItems: 50
+          items:
+            type: object
+            additionalProperties: false
+            required: [name]
+            properties:
+              name: { type: string, minLength: 1, maxLength: 100 }
+              ingredientId: { type: [integer, 'null'], minimum: 1, maximum: 9007199254740991 }
+              quantity: { type: [string, 'null'], maxLength: 50 }
+        steps:
+          type: array
+          minItems: 1
+          maxItems: 100
+          description: Ordered plain-text steps; combined maximum 10000 characters.
+          items: { type: string, minLength: 1, maxLength: 10000 }
+    RecipeImportConfirmation:
+      type: object
+      additionalProperties: false
+      required: [requestId, recipe]
+      properties:
+        requestId: { type: string, format: uuid }
+        recipe: { $ref: '#/components/schemas/PortableRecipe' }
+    RecipeImportPreview:
+      type: object
+      required: [recipe, ready, mappings]
+      properties:
+        recipe: { $ref: '#/components/schemas/PortableRecipe' }
+        ready: { type: boolean }
+        mappings:
+          type: array
+          items:
+            type: object
+            required: [status, candidates]
+            properties:
+              status: { type: string, enum: [RESOLVED, UNRESOLVED, AMBIGUOUS, DUPLICATE] }
+              candidates:
+                type: array
+                items: { $ref: '#/components/schemas/Ingredient' }
     ThemePolicy:
       type: object
       additionalProperties: false

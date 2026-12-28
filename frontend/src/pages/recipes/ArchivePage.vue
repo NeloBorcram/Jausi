@@ -7,6 +7,7 @@ import AppIcon from "../../components/AppIcon.vue";
 import HeroCard from "../../components/HeroCard.vue";
 import StateCard from "../../components/StateCard.vue";
 import StarterCatalog from "./StarterCatalog.vue";
+import RecipePublishedPanel from "./RecipePublishedPanel.vue";
 import carrotImage from "../../assets/avatars/moehrchen.webp";
 import appleImage from "../../assets/figures/apfi.webp";
 import bananaImage from "../../assets/figures/banani.webp";
@@ -180,6 +181,22 @@ function ingredientCountText(item: Item): string {
     :clear-label="t('recipes.archive.clearSearch')"
     :to="{ name: 'recipe-create' }"
   />
+  <p
+    v-if="
+      !writesBlocked &&
+      (pathVisible('recipe-import') ||
+        pathVisible('recipe-external') ||
+        pathVisible('recipe-editorial') ||
+        pathVisible('recipe-editor'))
+    "
+    class="archive-integration"
+  >
+    <RouterLink
+      class="btn btn-secondary"
+      :to="{ name: 'recipe-integration' }"
+      >{{ t("recipeIntegration.title") }}</RouterLink
+    >
+  </p>
   <p v-if="alertText(failure)" role="alert">{{ alertText(failure) }}</p>
   <p v-if="failure?.kind === 'error' && !loading">
     <button type="button" class="btn-secondary" @click="load">
@@ -193,6 +210,11 @@ function ingredientCountText(item: Item): string {
     :variants-enabled="pathVisible('starter-variants')"
     :pantry-matching-enabled="pathVisible('starter-pantry-matching')"
     :open-for-cooking="cookingJourney"
+  />
+  <RecipePublishedPanel
+    v-if="
+      starterCatalogVisible && pathVisible('recipe-editorial') && !hasRecipes
+    "
   />
   <StateCard
     v-if="failure?.kind === 'offline' && !hasRecipes"
@@ -362,6 +384,11 @@ function ingredientCountText(item: Item): string {
     :variants-enabled="pathVisible('starter-variants')"
     :pantry-matching-enabled="pathVisible('starter-pantry-matching')"
     :open-for-cooking="cookingJourney"
+  />
+  <RecipePublishedPanel
+    v-if="
+      starterCatalogVisible && pathVisible('recipe-editorial') && hasRecipes
+    "
   />
 </template>
 

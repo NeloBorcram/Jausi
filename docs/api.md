@@ -10,8 +10,8 @@
 - **REST mit JSON** über HTTPS, alle Pfade unter `/api`. Felder in camelCase, Texte in UTF-8.
 - **Anmeldung über ein Sitzungscookie** aus dem Anmeldebaustein des Frameworks: `HttpOnly`, `Secure`, `SameSite=Lax`, gültig 30 Minuten nach der letzten Nutzung, auch über das Schließen des Browsers hinaus (US-24 AK 4). Ändernde Anfragen schützt der CSRF-Mechanismus des Frameworks. Jausi setzt **nur technisch notwendige Cookies**: das Sitzungscookie und, falls der CSRF-Mechanismus eines braucht, dessen Cookie. Tracking oder Werbung gibt es nicht (NFR-06).
 - **E-Mail-Adresse:** Registrierung und Anmeldung normalisieren sie gleich ([Datenmodell](datenmodell.md#entitäten)).
-- **Ohne Anmeldung**: Registrierung, Anmeldung, Auth-Optionen, Datenschutzerklärung und Impressum. [Gastlinks und Einladungsvorschau](team/einkaufsplanung.md) nutzen getrennte befristete Schlüssel. Andere Endpunkte benötigen eine Sitzung (`401`).
-- **Nur eigene Daten:** Der Server bestimmt das Konto ausschließlich aus der Sitzung. Kein Pfad und kein Anfragekörper enthält eine `accountId`; jede Abfrage auf Vorratseinträge und Rezepte ist auf das Konto der Sitzung eingeschränkt. Die ID eines fremden Rezepts ergibt `404`, als gäbe es es nicht, damit fremde Daten weder lesbar noch erkennbar sind (FR-16, NFR-06).
+- **Ohne Anmeldung**: Registrierung, Anmeldung, Auth-Optionen, Datenschutzerklärung und Impressum. [Gastlinks und Einladungsvorschau](team/einkaufsplanung.md) nutzen getrennte befristete Schlüssel. Andere Endpunkte benötigen eine Sitzung (`401`); [Rezeptintegration](team/recipe-integration.md) nutzt eng begrenzte Sitzungsschlüssel.
+- **Nur eigene Daten:** Das Konto stammt aus der Sitzung. Kein Pfad und kein Anfragekörper enthält eine `accountId`; jede Abfrage auf Vorratseinträge und Rezepte ist auf das Konto der Sitzung eingeschränkt. Die ID eines fremden Rezepts ergibt `404`, damit fremde Daten weder lesbar noch erkennbar sind (FR-16, NFR-06).
 - **Größe:** Anfragekörper über 256 KB ergeben `413`, auch ohne `Content-Length`.
 - **Sortierung:** Listen kommen alphabetisch nach Name, ohne Beachtung der Groß-/Kleinschreibung.
 

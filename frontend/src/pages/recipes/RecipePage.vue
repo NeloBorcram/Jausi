@@ -39,6 +39,8 @@ import ServingPicker from "./ServingPicker.vue";
 import { projectServings } from "../../recipes/servingProjection";
 import { sessionRevision } from "../../account/useSession";
 import type { Recipe } from "../../recipes/types";
+import { integrationRequest } from "../../api/client";
+import { downloadPortableRecipe } from "../../recipes/portableRecipe";
 import type { CookingRecipe } from "../../recipes/cookingRecipe";
 
 const { t, locale } = useI18n();
@@ -46,6 +48,21 @@ const { visible: pathVisible } = useExperiencePathHints();
 const router = useRouter();
 const route = useRoute();
 const id = Number(route.params.id);
+const exportError = ref("");
+async function exportRecipe() {
+  const revision = sessionRevision.value;
+  exportError.value = "";
+  const result = await integrationRequest(
+    "get",
+    "/v1/recipe-imports/{id}/export",
+    {
+      params: { id },
+    },
+  );
+  if (revision !== sessionRevision.value) return;
+  if (result.ok) downloadPortableRecipe(result.data);
+  else exportError.value = alertText(result) ?? t("recipeIntegration.failed");
+}
 const {
   recipe,
   failure,
@@ -298,6 +315,15 @@ async function remove(): Promise<void> {
         <RouterLink :to="{ name: 'recipe-edit', params: { id: recipe.id } }">{{
           t("recipes.meal.editFullRecipe")
         }}</RouterLink>
+        <button
+          v-if="pathVisible('recipe-import')"
+          type="button"
+          class="btn btn-secondary"
+          @click="exportRecipe"
+        >
+          {{ t("recipeIntegration.export") }}
+        </button>
+        <p v-if="exportError" role="alert">{{ exportError }}</p>
       </div>
       <section
         v-if="

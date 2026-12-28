@@ -13,7 +13,7 @@
 
 > [!NOTE]
 > **Auf einen Blick**
-> - **Was:** Persönlicher Vorrat, Rezeptarchiv und passende Gerichte; Einkaufs- und Koch-Beta mit geteilten Listen und freiwilligem Haushalt.
+> - **Was:** Persönlicher Vorrat, Rezeptarchiv und passende Gerichte; Einkaufs- und Koch-Beta; [optionale Rezeptintegration](docs/team/recipe-integration.md).
 > - **Für wen:** Menschen, die mit dem kochen wollen, was daheim ist, allen voran Studierende.
 > - **Wo:** Smartphone-Browser, mit Konto auf jedem Gerät.
 > - **Stand:** [Checkout-Version](VERSION) · [Abnahme](#projektstand). Die App zeigt ihre Build-Version.
@@ -22,7 +22,7 @@
 
 Jausi beantwortet **„Was kann ich heute mit meinem Vorrat kochen?“** und hilft, Lebensmittel zu nutzen.
 
-**Warum das relevant ist:**
+**Warum:**
 
 - In österreichischen Haushalten werden pro Person und Jahr rund **69 kg Lebensmittel** weggeworfen, davon etwa **37 kg vermeidbar** ([BMLUK, Daten 2024](https://www.bmluk.gv.at/themen/abfall-und-kreislaufwirtschaft/abfallvermeidung/lebensmittel/oesterreich/haushalte.html)).
 - Rund **ein Drittel** wünschte sich Rezepte zur Resteverwertung ([Verbraucherzentrale NRW](https://www.verbraucherzentrale.nrw/pressemitteilungen/neue-umfrage-fortschritte-bei-vermeidung-von-lebensmittelabfaellen-111819)).
