@@ -243,3 +243,387 @@ test("shared-lists section is present only after a list is shared, including whe
   await expect(page.getByText("Shared lists", { exact: true })).toBeVisible();
   await expect(page.getByText("Weekend shop", { exact: true })).toHaveCount(1);
 });
+
+test("mobile shopping puts groceries first, promotes Finish only when done, and keeps quick Add within reach", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.addInitScript(() => localStorage.setItem("jausi.locale", "en"));
+  const item = (id: number, name: string, checked: boolean) => ({
+    id,
+    name,
+    ingredientId: null,
+    category: "PANTRY",
+    quantityText: null,
+    amount: null,
+    unit: null,
+    stockAmount: null,
+    packSize: null,
+    missingAmount: null,
+    packages: null,
+    checked,
+    received: false,
+  });
+  const shopping = {
+    id: 8,
+    name: "Everyday groceries",
+    access: "OWNER",
+    archived: false,
+    shared: false,
+    keepActive: true,
+    items: [item(1, "Bread", false), item(2, "Rice", true)],
+  };
+  await page.route(
+    (url) => url.pathname.startsWith("/api/"),
+    async (route) => {
+      const request = route.request();
+      const path = new globalThis.URL(request.url()).pathname;
+      if (request.method() === "GET") {
+        switch (path) {
+          case "/api/session":
+            return route.fulfill({ json: SESSION });
+          case "/api/auth/options":
+            return route.fulfill({ json: { enabled: false } });
+          case "/api/auth/features":
+            return route.fulfill({
+              json: {
+                developerPreview: false,
+                preferenceWizard: false,
+                experienceFlags: { "shopping-list": true, household: true },
+              },
+            });
+          case "/api/auth/permissions":
+            return route.fulfill({
+              json: { roles: ["USER"], adminConsole: false },
+            });
+          case "/api/shopping-lists":
+            return route.fulfill({
+              json: [
+                {
+                  id: 8,
+                  name: shopping.name,
+                  access: "OWNER",
+                  archived: false,
+                  shared: false,
+                  keepActive: true,
+                  itemCount: shopping.items.length,
+                  checkedCount: shopping.items.filter((row) => row.checked)
+                    .length,
+                },
+                {
+                  id: 9,
+                  name: "Household groceries",
+                  access: "EDITOR",
+                  archived: false,
+                  shared: true,
+                  itemCount: 0,
+                  checkedCount: 0,
+                },
+              ],
+            });
+          case "/api/shopping-lists/8":
+            return route.fulfill({ json: shopping });
+          case "/api/household":
+            return route.fulfill({ json: { household: null } });
+          case "/api/shopping-favorites":
+          case "/api/ingredients":
+          case "/api/pantry":
+          case "/api/recipes":
+          case "/api/shopping-history":
+            return route.fulfill({ json: [] });
+        }
+      }
+      if (
+        request.method() === "PATCH" &&
+        path === "/api/shopping-lists/8/items/1"
+      ) {
+        shopping.items[0]!.checked = request.postDataJSON().checked;
+        return route.fulfill({ json: shopping });
+      }
+      return route.fulfill({ status: 404, json: {} });
+    },
+  );
+
+  await page.goto("/shopping?list=8");
+  await expect(
+    page.getByRole("heading", { name: "Everyday groceries" }),
+  ).toBeVisible();
+  const groceries = page.locator(".compact-aisles");
+  const mark = page.getByRole("checkbox", { name: "Mark Bread as bought" });
+  await expect(mark).toBeVisible();
+  const finish = page.getByRole("button", { name: "Finish shopping" });
+  await expect(finish).toBeVisible();
+  const finishRelativeToList = async () =>
+    (await finish.boundingBox())!.y - (await groceries.boundingBox())!.y;
+  await expect.poll(finishRelativeToList).toBeGreaterThan(0);
+  expect((await mark.boundingBox())!.y).toBeLessThan(420);
+  await expect(page.locator("#shopping-manual-name")).not.toBeVisible();
+  await expect(page.locator(".shopping-lists")).toHaveJSProperty("open", false);
+  // Correcting one row should change the position of Finish, not create a new list.
+  await mark.click();
+  await expect.poll(finishRelativeToList).toBeLessThan(0);
+
+  await openListManagement(page);
+  await expect(page.getByText("Shared lists", { exact: true })).toBeVisible();
+  await expect(
+    page.getByText("Household groceries", { exact: true }),
+  ).toBeVisible();
+
+  const plus = page.getByRole("button", { name: "Add an item", exact: true });
+  await expect(plus).toBeInViewport();
+  await plus.click();
+  await expect(page.locator("#shopping-manual-name")).toBeFocused();
+  await expect(page.locator("#shopping-manual-name")).toBeVisible();
+});
+
+test("household owner creates an invitation, member joins, and the shared pantry becomes primary until membership is removed", async ({
+  page,
+  browser,
+  baseURL,
+}) => {
+  const ownerSession = {
+    accountId: "43",
+    email: "owner@example.invalid",
+    avatar: null,
+  };
+  const sharedName = "Weekend kitchen";
+  const code = "b".repeat(43);
+  const expiry = "2030-01-01T12:00:00Z";
+  const owner = { id: 1, email: ownerSession.email, role: "OWNER" };
+  const recipient = { id: 2, email: SESSION.email, role: "MEMBER" };
+  let created = false;
+  let invited = false;
+  let joined = false;
+  let acceptCount = 0;
+  let removalCount = 0;
+  let flag = true;
+  let householdPantryReads = 0;
+
+  async function setup(target: Page, isOwner: boolean) {
+    await target.addInitScript(() =>
+      localStorage.setItem("jausi.locale", "en"),
+    );
+    const actor = isOwner ? ownerSession : SESSION;
+    let signedIn = isOwner;
+    const state = () => ({
+      household:
+        created && (isOwner || joined)
+          ? {
+              id: 7,
+              name: sharedName,
+              role: isOwner ? "OWNER" : "MEMBER",
+              members: joined ? [owner, recipient] : [owner],
+              invitationExpiresAt: isOwner && invited ? expiry : null,
+              sharedPantryAvailable: joined,
+            }
+          : null,
+    });
+
+    await target.route(
+      (url) => url.pathname.startsWith("/api/"),
+      async (route) => {
+        const request = route.request();
+        const url = new globalThis.URL(request.url());
+        expect(url.search).not.toContain(code);
+        const path = url.pathname;
+        const method = request.method();
+        if (method === "GET") {
+          switch (path) {
+            case "/api/session":
+              return signedIn
+                ? route.fulfill({ json: actor })
+                : route.fulfill({
+                    status: 401,
+                    json: { error: { code: "UNAUTHENTICATED", fields: [] } },
+                  });
+            case "/api/auth/options":
+              return route.fulfill({ json: { enabled: false } });
+            case "/api/auth/features":
+              return route.fulfill({
+                json: {
+                  developerPreview: false,
+                  preferenceWizard: false,
+                  experienceFlags: { "shopping-list": true, household: flag },
+                },
+              });
+            case "/api/auth/permissions":
+              return route.fulfill({
+                json: { roles: ["USER"], adminConsole: false },
+              });
+            case "/api/household":
+              return flag
+                ? route.fulfill({ json: state() })
+                : route.fulfill({ status: 404, json: {} });
+            case "/api/household/invitation/preview":
+              expect(request.headers()["x-jausi-invitation-code"]).toBe(code);
+              return invited
+                ? route.fulfill({ json: { name: sharedName } })
+                : route.fulfill({ status: 404, json: {} });
+            case "/api/pantry":
+              return route.fulfill({
+                json: [{ ingredientId: 1, name: "Personal tomato" }],
+              });
+            case "/api/household/pantry":
+              householdPantryReads++;
+              expect(created && joined && flag).toBe(true);
+              return route.fulfill({
+                json: [{ ingredientId: 108, name: "Shared rice" }],
+              });
+            case "/api/recipes":
+            case "/api/ingredients":
+            case "/api/shopping-lists":
+              return route.fulfill({ json: [] });
+          }
+        }
+        if (method === "POST" && path === "/api/session") {
+          signedIn = true;
+          return route.fulfill({ json: actor });
+        }
+        if (method === "POST" && path === "/api/household") {
+          expect(isOwner).toBe(true);
+          expect(request.postDataJSON()).toEqual({ name: sharedName });
+          created = true;
+          return route.fulfill({ status: 201, json: state() });
+        }
+        if (method === "POST" && path === "/api/household/invitation") {
+          expect(isOwner && created).toBe(true);
+          invited = true;
+          return route.fulfill({ json: { code, expiresAt: expiry } });
+        }
+        if (method === "POST" && path === "/api/household/accept") {
+          expect(isOwner).toBe(false);
+          expect(signedIn).toBe(true);
+          expect(request.postDataJSON()).toEqual({ code });
+          expect(invited).toBe(true);
+          acceptCount++;
+          invited = false;
+          joined = true;
+          return route.fulfill({ json: state() });
+        }
+        if (method === "DELETE" && path === "/api/household/members/2") {
+          expect(isOwner && joined).toBe(true);
+          removalCount++;
+          joined = false;
+          return route.fulfill({ json: state() });
+        }
+        return route.fulfill({ status: 404, json: {} });
+      },
+    );
+  }
+
+  await setup(page, true);
+  await page.goto("/pantry");
+  const shared = page.getByRole("button", {
+    name: "Shared pantry",
+    exact: true,
+  });
+  const personal = page.getByRole("button", {
+    name: "Personal pantry",
+    exact: true,
+  });
+  await expect(
+    page.getByText("Personal tomato", { exact: true }),
+  ).toBeVisible();
+  await expect(shared).toHaveCount(0);
+  expect(householdPantryReads).toBe(0);
+
+  await page.goto("/household");
+  await page.getByLabel("Household name").fill(sharedName);
+  await page.getByRole("button", { name: "Create household" }).click();
+  await expect(
+    page.getByRole("main").getByText(ownerSession.email, { exact: true }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Create invitation" }).click();
+  await expect.poll(() => invited).toBe(true);
+
+  // The receiving browser is an independent session and must explicitly join.
+  const context = await browser.newContext({
+    baseURL,
+    locale: "en-US",
+    viewport: { width: 360, height: 740 },
+    serviceWorkers: "block",
+  });
+  try {
+    const memberPage = await context.newPage();
+    await setup(memberPage, false);
+    await memberPage.goto(`/join-household#${code}`);
+    await expect(
+      memberPage.getByRole("main").getByText(new RegExp(sharedName)).first(),
+    ).toBeVisible();
+    expect(acceptCount).toBe(0);
+    const main = memberPage.getByRole("main");
+    const join = main.getByRole("button", { name: "Join household" });
+    await expect(join).toHaveCount(0);
+    await expect(
+      main.getByRole("button", { name: /create.*account/i }),
+    ).toBeVisible();
+    await main.getByRole("button", { name: /sign in|log in/i }).click();
+    expect(new globalThis.URL(memberPage.url()).search).not.toContain(code);
+    await memberPage
+      .getByLabel("Email address", { exact: true })
+      .fill(SESSION.email);
+    await memberPage
+      .getByLabel("Password", { exact: true })
+      .fill("synthetic-password");
+    await memberPage
+      .getByRole("button", { name: "Sign in", exact: true })
+      .click();
+    await expect(join).toBeEnabled();
+    expect(acceptCount).toBe(0);
+    await join.click();
+    await expect(memberPage).toHaveURL(/\/(?:household|pantry)(?:[?#].*)?$/);
+    expect(acceptCount).toBe(1);
+    await memberPage.goto("/household");
+    await expect(
+      memberPage.getByRole("main").getByText(SESSION.email, { exact: true }),
+    ).toBeVisible();
+    await expect(
+      memberPage.getByRole("button", { name: "Leave household" }),
+    ).toBeVisible();
+    await expect(
+      memberPage.getByRole("button", { name: "Create invitation" }),
+    ).toHaveCount(0);
+  } finally {
+    await context.close();
+  }
+
+  await page.goto("/pantry");
+  await expect(shared).toBeVisible();
+  await expect(page.getByText("Shared rice", { exact: true })).toBeVisible();
+  await expect(page.getByText("Personal tomato", { exact: true })).toHaveCount(
+    0,
+  );
+  await personal.click();
+  await expect(
+    page.getByText("Personal tomato", { exact: true }),
+  ).toBeVisible();
+  await expect(page.getByText("Shared rice", { exact: true })).toHaveCount(0);
+  await shared.click();
+  await expect(page.getByText("Shared rice", { exact: true })).toBeVisible();
+
+  await page.goto("/household");
+  await expect(page.getByText(SESSION.email, { exact: true })).toBeVisible();
+  const remove = page.getByRole("button", {
+    name: /^remove (?:member|access for)/i,
+  });
+  await remove.click();
+  // Authorizing a destructive action requires a second explicit confirmation.
+  expect(removalCount).toBe(0);
+  await page.getByRole("button", { name: "Confirm", exact: true }).click();
+  await expect(page.getByText(SESSION.email, { exact: true })).toHaveCount(0);
+  expect(removalCount).toBe(1);
+  await page.goto("/pantry");
+  await expect(
+    page.getByText("Personal tomato", { exact: true }),
+  ).toBeVisible();
+  await expect(shared).toHaveCount(0);
+
+  flag = false;
+  const reads = householdPantryReads;
+  await page.reload();
+  await expect(
+    page.getByText("Personal tomato", { exact: true }),
+  ).toBeVisible();
+  await expect(shared).toHaveCount(0);
+  expect(householdPantryReads).toBe(reads);
+});

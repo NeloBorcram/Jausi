@@ -79,7 +79,9 @@
     "comingWith": "Folgt mit {issues}."
   },
   "pages": {
-    "joinShopping": { "title": "Einladung zur Einkaufsliste" },
+    "joinShopping": {
+      "title": "Einladung zur Einkaufsliste"
+    },
     "admin": {
       "navigation": "Verwaltungsbereiche",
       "title": "Verwaltung",
@@ -247,6 +249,9 @@
     },
     "cooking": {
       "title": "Kochen"
+    },
+    "household": {
+      "title": "Haushalt"
     }
   },
   "ingredients": {
@@ -796,7 +801,7 @@
       "inviterName": "Dein Name auf der Einladung (optional)",
       "inviterNameHint": "Für alle sichtbar, die diesen privaten Link erhalten. Gib keine E-Mail-Adresse ein.",
       "link": "Einladungslink",
-      "shareLink": "Sende diesen privaten Einmal-Link. Der Empfänger meldet sich an oder erstellt ein Konto und bestätigt den Beitritt. Der Link läuft nach 24 Stunden ab.",
+      "shareLink": "Sende diesen privaten Einmal-Link. Der Empfänger meldet sich an oder erstellt ein Konto und bestätigt den Beitritt. Der Link läuft nach 24 Stunden ab. Der Zugriff bleibt bis zum Widerruf bestehen.",
       "copyLink": "Einladungslink kopieren",
       "sendLink": "Einladungslink teilen",
       "linkCopied": "Einladungslink kopiert.",
@@ -859,7 +864,7 @@
       "network": "Der Server konnte die Liste nicht bestätigen. Aktualisiere sie vor weiteren Änderungen.",
       "conflict": "Die Liste hat sich geändert. Aktualisiere sie und versuche es erneut.",
       "share": "Liste teilen",
-      "shareHint": "Wer den privaten Link hat, kann 72 Stunden Artikel abhaken oder wieder öffnen. Vorrat und Listenbearbeitung sind nicht zugänglich.",
+      "shareHint": "Wer den privaten Link hat, kann Artikel bis zum Ablauf abhaken oder wieder öffnen. Kein Zugriff auf Vorrat oder Listenbearbeitung.",
       "expiry": "Link gültig bis {date}",
       "linkLabel": "Privater Einkaufslink",
       "copy": "Link kopieren",
@@ -869,7 +874,9 @@
       "revoke": "Link widerrufen",
       "ownerError": "Änderung nicht bestätigt. Aktualisiere zuerst den Linkstatus.",
       "disabled": "Die Gastfreigabe ist derzeit ausgeschaltet. Du kannst den Link weiterhin widerrufen.",
-      "nativeShare": "Link teilen"
+      "nativeShare": "Link teilen",
+      "duration": "Linkgültigkeit",
+      "days": "{count} Tage"
     },
     "nav": "Einkauf",
     "intro": "Plane den Einkauf aus Rezepten oder füge beliebige Dinge hinzu.",
@@ -976,7 +983,7 @@
     "finishHint": "Bestätige die gekauften Artikel. Katalogzutaten gehen in deinen Vorrat; andere Artikel bleiben nur auf der Liste.",
     "completed": "Einkauf abgeschlossen und archiviert.",
     "received": "Gekaufte Artikel bestätigt. Offene Artikel bleiben auf der Liste.",
-    "manageLists": "Weitere Listen und Einladungen",
+    "manageLists": "Listen verwalten",
     "archive": "Einkaufsarchiv ({count})",
     "archived": "Abgeschlossene Einkaufsliste",
     "backToActive": "Zurück zum aktiven Einkauf",
@@ -992,6 +999,50 @@
       "collapsed": "Eingeklappt am Ende"
     },
     "liveUpdates": "Änderungen anzeigen, solange die Liste geöffnet ist",
-    "liveUpdated": "Die Einkaufsliste wurde aktualisiert."
+    "liveUpdated": "Die Einkaufsliste wurde aktualisiert.",
+    "quickAdd": "Artikel hinzufügen",
+    "closeComposer": "Artikeleingabe schließen",
+    "generalSettings": "Listeneinstellungen und Einladungen",
+    "keepActive": "Liste nach dem Einkauf aktiv lassen",
+    "keepActiveHint": "Bestätigte Artikel bleiben gekauft und die Liste kann weiterverwendet werden. Entferne bestätigte Artikel, wenn du sie nicht mehr brauchst.",
+    "clearReceived": "Bestätigte Artikel entfernen",
+    "clearReceivedHint": "Nur bestätigte Artikel entfernen? Offene und unbestätigte Artikel bleiben erhalten.",
+    "finishDestination": "Bestätigte Zutaten übernehmen in",
+    "finishSharedHint": "Bestätige gekaufte Katalogzutaten für den gemeinsamen Vorrat. Andere Artikel bleiben auf der Liste."
+  },
+  "household": {
+    "title": "Haushalt",
+    "intro": "Verwalte den Zugriff auf euren gemeinsamen Vorrat. Dein persönlicher Vorrat und Listenfreigaben bleiben getrennt.",
+    "unavailable": "Haushalte benötigen ein freigeschaltetes Konto und eine Online-Verbindung.",
+    "name": "Haushaltsname",
+    "create": "Haushalt erstellen",
+    "join": "Haushalt beitreten",
+    "joinHint": "Beim Beitritt sehen Haushaltsmitglieder deine Konto-E-Mail-Adresse und erhalten Zugriff auf den gemeinsamen Vorrat, nicht auf private Daten.",
+    "error": "Der Haushalt konnte nicht geladen oder die Änderung nicht bestätigt werden. Aktualisiere die Ansicht und versuche es erneut.",
+    "joinError": "Der Beitritt war nicht möglich. Prüfe, ob du bereits Mitglied bist, oder bitte um eine neue Einladung.",
+    "owner": "Eigentümer",
+    "member": "Mitglied",
+    "members": "Mitglieder ({count})",
+    "remove": "Mitglied entfernen",
+    "removeFor": "Mitglied {email} entfernen",
+    "confirm": "Bestätigen",
+    "removeConfirm": "Dieses Mitglied aus dem Haushalt entfernen? Der Zugriff auf den gemeinsamen Vorrat entfällt.",
+    "leave": "Haushalt verlassen",
+    "leaveConfirm": "Haushalt verlassen? Dein Zugriff auf den gemeinsamen Vorrat entfällt. Dein persönlicher Vorrat bleibt unverändert.",
+    "disband": "Haushalt auflösen",
+    "disbandConfirm": "Diesen Haushalt dauerhaft auflösen? Gemeinsamer Vorrat und Mitgliedschaften werden gelöscht. Persönliche Vorräte bleiben unverändert und privat.",
+    "invite": "Haushaltsmitglied einladen",
+    "inviteHint": "Sende eine private Einmaleinladung. Sie ist 24 Stunden gültig. Nach dem Beitritt bleibt die Mitgliedschaft bis zum Widerruf bestehen.",
+    "sharedPantry": "Gemeinsamer Vorrat",
+    "personalPantry": "Persönlicher Vorrat",
+    "pantryScope": "Vorratsauswahl",
+    "sharedPantryHint": "Änderungen sind für Haushaltsmitglieder sichtbar. Rezeptvorschläge nutzen weiterhin deinen persönlichen Vorrat.",
+    "pantryWaiting": "Der gemeinsame Vorrat erscheint, sobald eine zweite Person beitritt.",
+    "emptyPantry": "Der gemeinsame Vorrat ist noch leer.",
+    "invitationTitle": "Haushaltseinladung",
+    "invitationMessage": "Du wurdest eingeladen, „{name}“ beizutreten.",
+    "signIn": "Melde dich an oder erstelle ein Konto, um dem Haushalt beizutreten.",
+    "invitationUnavailable": "Diese Einladung ist ungültig, abgelaufen oder wurde bereits verwendet.",
+    "usedUpCount": "Aufgebraucht ({count})"
   }
 }

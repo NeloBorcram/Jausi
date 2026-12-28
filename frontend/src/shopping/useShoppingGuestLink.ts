@@ -107,12 +107,13 @@ export function useShoppingGuestLink(
           }),
         applyStatus,
       ),
-    issue: () =>
+    issue: (validForHours: 72 | 168 | 720 = 72) =>
       canShare()
         ? run(
             () =>
               request("post", "/shopping-lists/{listId}/guest-link", {
                 params: { listId: listId() },
+                ...(validForHours === 72 ? {} : { body: { validForHours } }),
               }),
             (data) => {
               if (!canShare()) return;

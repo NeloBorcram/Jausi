@@ -30,6 +30,7 @@ class ShoppingGuestSecurityConfiguration {
                         new OrRequestMatcher(
                                 paths.matcher(HttpMethod.GET, "/api/shared-shopping"),
                                 paths.matcher(HttpMethod.GET, "/api/shopping-invitations/preview"),
+                                paths.matcher(HttpMethod.GET, "/api/household/invitation/preview"),
                                 paths.matcher(
                                         HttpMethod.PATCH, "/api/shared-shopping/items/{itemId}")))
                 .authorizeHttpRequests(authorize -> authorize.anyRequest().permitAll())

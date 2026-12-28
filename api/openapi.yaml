@@ -1273,6 +1273,258 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
 
+  /household:
+    get:
+      tags: [Pantry]
+      summary: Read own household or null
+      description: Requires the household feature grant and authenticated account.
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/HouseholdState' }
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+    post:
+      tags: [Pantry]
+      summary: Create one household
+      description: Requires the household feature grant and authenticated account.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/HouseholdName' }
+      responses:
+        '201':
+          description: Success.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/HouseholdState' }
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+    put:
+      tags: [Pantry]
+      summary: Rename household as owner
+      description: Requires the household feature grant and authenticated account.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/HouseholdName' }
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/HouseholdState' }
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+    delete:
+      tags: [Pantry]
+      summary: Dissolve household as owner
+      description: Requires the household feature grant and authenticated account.
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/HouseholdState' }
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /household/invitation:
+    post:
+      tags: [Pantry]
+      summary: Replace 24-hour single-use household invitation
+      description: Requires the household feature grant and authenticated account.
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/HouseholdInvitation' }
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+    delete:
+      tags: [Pantry]
+      summary: Revoke household invitation
+      description: Requires the household feature grant and authenticated account.
+      responses:
+        '204':
+          description: Success.
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /household/invitation/preview:
+    get:
+      tags: [Pantry]
+      security: []
+      parameters:
+        - name: X-Jausi-Invitation-Code
+          in: header
+          required: true
+          schema: { type: string, pattern: '^[A-Za-z0-9_-]{43}$' }
+      summary: Read the name of the invited household without joining
+      description: Requires an unexpired invitation and current owner grant. No account or pantry data.
+      responses:
+        '200':
+          description: Household name only.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/HouseholdName' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /household/accept:
+    post:
+      tags: [Pantry]
+      summary: Explicitly accept household invitation
+      description: Requires the household feature grant and authenticated account.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/HouseholdAccept' }
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/HouseholdState' }
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /household/members/{memberId}:
+    delete:
+      tags: [Pantry]
+      summary: Remove a member as household owner
+      description: Requires the household feature grant and authenticated account.
+      parameters:
+        - name: memberId
+          in: path
+          required: true
+          schema: { type: integer, minimum: 1 }
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/HouseholdState' }
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /household/membership:
+    delete:
+      tags: [Pantry]
+      summary: Leave household as member
+      description: Requires the household feature grant and authenticated account.
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/HouseholdState' }
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /household/pantry:
+    get:
+      tags: [Pantry]
+      summary: Show the shared household pantry
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: >-
+            Pantry items, sorted alphabetically in the requested language. Used-up ingredients are
+            included and carry usedUp; they do not count as present.
+          headers:
+            Content-Language: { $ref: '#/components/headers/ContentLanguage' }
+            Vary: { $ref: '#/components/headers/VaryLanguage' }
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/PantryItem' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /household/pantry/{ingredientId}:
+    parameters:
+      - $ref: '#/components/parameters/IngredientId'
+    put:
+      tags: [Pantry]
+      summary: Add an ingredient to the pantry
+      description: >-
+        Requires household grant and at least two members. Idempotent; adding twice results in one item. A used-up ingredient is present again.
+      responses:
+        '200':
+          description: The ingredient is in the pantry.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PantryItem' }
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [Pantry]
+      summary: Remove an ingredient from the pantry
+      description: No confirmation; also 204 if the ingredient was not in the pantry.
+      responses:
+        '204':
+          description: The ingredient is not (or no longer) in the pantry.
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /household/pantry/{ingredientId}/used-up:
+    parameters:
+      - $ref: '#/components/parameters/IngredientId'
+    put:
+      tags: [Pantry]
+      summary: Mark an ingredient as used up
+      description: >-
+        Idempotent. The ingredient stays in the list with usedUp and counts as missing in recipes.
+        An ingredient that was not in the pantry is added as used up.
+      responses:
+        '200':
+          description: The ingredient is marked as used up.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PantryItem' }
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
   /shopping-lists:
     get:
       tags: [Shopping]
@@ -1357,11 +1609,56 @@ paths:
       description: >-
         Restore only checked catalogue ingredients with outstanding demand to the owner's
         presence-only pantry. Free-text items are never pantry entries. Previously received
-        items are not booked again. Archive the list and revoke its guest link when no
-        unbought demand remains. Atomic and safe to repeat.
+        items are not booked again. Use the explicitly selected household pantry only with
+        the household grant and active membership. Archive non-reusable lists when finished.
+        Reusable lists remain active. Atomic and safe to repeat.
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ShoppingFinishInput' }
       responses:
         '200':
           description: Updated list, possibly archived.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ShoppingList' }
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /shopping-lists/{listId}/retention:
+    parameters:
+      - $ref: '#/components/parameters/ShoppingListId'
+    put:
+      tags: [Shopping]
+      summary: Set whether an owned shopping list stays active after finishing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ShoppingRetentionInput' }
+      responses:
+        '200':
+          description: Updated list.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ShoppingList' }
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /shopping-lists/{listId}/received:
+    parameters:
+      - $ref: '#/components/parameters/ShoppingListId'
+    delete:
+      tags: [Shopping]
+      summary: Remove received rows only from an active owned list
+      responses:
+        '200':
+          description: Updated list.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ShoppingList' }
@@ -1727,14 +2024,20 @@ paths:
         '404': { $ref: '#/components/responses/NotFound' }
     post:
       tags: [Shopping]
-      summary: Create or replace the 72-hour, check-only guest link
+      summary: Create or replace a time-limited, check-only guest link
       description: Requires both shopping and guest audience grants and an owner session. The token is returned once and never stored in plaintext. Every replacement revokes the previous link.
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ShoppingGuestDuration' }
       responses:
         '201':
           description: New capability. Keep it secret; place the token in the shared URL fragment, not in the query.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ShoppingGuestLink' }
+        '400': { $ref: '#/components/responses/Validation' }
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
@@ -2026,6 +2329,64 @@ components:
               policy: { $ref: '#/components/schemas/ThemePolicy' }
               actorAccountId: { type: integer, minimum: 1, format: int64 }
               changedAt: { type: string, format: date-time }
+    HouseholdName:
+      type: object
+      additionalProperties: false
+      required: [name]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 100 }
+    HouseholdAccept:
+      type: object
+      additionalProperties: false
+      required: [code]
+      properties:
+        code: { type: string, pattern: '^[A-Za-z0-9_-]{43}$' }
+    HouseholdInvitation:
+      type: object
+      required: [code, expiresAt]
+      properties:
+        code: { type: string, pattern: '^[A-Za-z0-9_-]{43}$' }
+        expiresAt: { type: string, format: date-time }
+    HouseholdState:
+      type: object
+      required: [household]
+      properties:
+        household:
+          oneOf:
+            - $ref: '#/components/schemas/Household'
+            - type: 'null'
+    Household:
+      type: object
+      required: [id, name, role, members, invitationExpiresAt, sharedPantryAvailable]
+      properties:
+        id: { type: integer, minimum: 1 }
+        name: { type: string }
+        role: { type: string, enum: [OWNER, MEMBER] }
+        members:
+          type: array
+          maxItems: 12
+          items:
+            type: object
+            required: [id, email, role]
+            properties:
+              id: { type: integer, minimum: 1 }
+              email: { type: string }
+              role: { type: string, enum: [OWNER, MEMBER] }
+        invitationExpiresAt: { type: [string, 'null'], format: date-time }
+        sharedPantryAvailable: { type: boolean }
+    ShoppingFinishInput:
+      type: object
+      properties:
+        pantry: { type: string, enum: [PERSONAL, HOUSEHOLD], default: PERSONAL }
+    ShoppingRetentionInput:
+      type: object
+      required: [keepActive]
+      properties:
+        keepActive: { type: boolean }
+    ShoppingGuestDuration:
+      type: object
+      properties:
+        validForHours: { type: integer, enum: [72, 168, 720], default: 72 }
     ShoppingGuestStatus:
       type: object
       additionalProperties: false
@@ -2096,6 +2457,7 @@ components:
       additionalProperties: false
       required: [id, name, itemCount, checkedCount]
       properties:
+        keepActive: { type: boolean, description: Stay active after confirming purchases. }
         id: { type: integer, minimum: 1 }
         name: { type: string }
         archived: { type: boolean, description: 'Completed list, excluded from active shopping.' }
@@ -2108,6 +2470,7 @@ components:
       additionalProperties: false
       required: [id, name, items]
       properties:
+        keepActive: { type: boolean, description: Stay active after confirming purchases. }
         id: { type: integer, minimum: 1 }
         name: { type: string }
         archived: { type: boolean, description: 'Completed list, excluded from active shopping.' }

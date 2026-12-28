@@ -27,7 +27,7 @@ Sie unterscheiden sich in Motivation, Erfahrung und Nutzungssituation.
 - **Zitat:** „Jeden Freitag werf ich angebrochenes Gemüse weg. Das ärgert mich.“
 - **Ziele:** Vorhandenes zuerst aufbrauchen; nichts wegwerfen; gezielt nachkaufen.
 - **Frust:** Zutaten bleiben liegen, weil ihr kein passendes Rezept einfällt.
-- **Sicht auf Jausi:** Resteverwertung. Rezepte mit wenigen fehlenden Zutaten finden und den Einkauf daraus planen.
+- **Sicht auf Jausi:** Resteverwertung. Rezepte mit wenigen fehlenden Zutaten finden und den Einkauf daraus planen. In der Beta kann ihr Partner dieselbe Einkaufsliste und den gemeinsamen Vorrat nutzen.
 - **Wichtigste User Stories:** US-08, US-09, US-10, US-12, US-20, US-27, US-28.
 - **Erkannte Lücke:** Ohne Netz im Supermarkt sieht sie fehlende Zutaten nur mit dem Stand der letzten Verbindung (US-30) und kann nichts abhaken. Die Einkaufsliste ohne Internet (US-28) und die Verbrauchsstatistik (US-27) sind für die Zeit nach dem Kurs vorgemerkt.
 

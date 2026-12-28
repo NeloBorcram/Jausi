@@ -14,11 +14,14 @@ export function invitationLink(origin: string, code: string): string {
 }
 
 /** Only store an explicitly chosen pending invitation for the auth round trip, in this tab. */
-export function rememberPendingInvitation(code: string): boolean {
+export function rememberPendingInvitation(
+  code: string,
+  kind: "shopping" | "household" = "shopping",
+): boolean {
   if (!CODE.test(code)) return false;
   try {
     sessionStorage.setItem(
-      PENDING,
+      kind === "household" ? PENDING + ".household" : PENDING,
       JSON.stringify({ code, until: Date.now() + AUTH_WINDOW }),
     );
     return true;
@@ -27,10 +30,13 @@ export function rememberPendingInvitation(code: string): boolean {
   }
 }
 
-export function takePendingInvitation(): string | null {
+export function takePendingInvitation(
+  kind: "shopping" | "household" = "shopping",
+): string | null {
   try {
-    const raw = sessionStorage.getItem(PENDING);
-    sessionStorage.removeItem(PENDING);
+    const key = kind === "household" ? PENDING + ".household" : PENDING;
+    const raw = sessionStorage.getItem(key);
+    sessionStorage.removeItem(key);
     if (!raw) return null;
     const pending = JSON.parse(raw);
     return typeof pending.code === "string" &&

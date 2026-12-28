@@ -43,11 +43,16 @@ class ShoppingGuestController {
     }
 
     @PostMapping("/api/shopping-lists/{listId}/guest-link")
-    ResponseEntity<GuestLink> issue(@PathVariable long listId) {
+    ResponseEntity<GuestLink> issue(
+            @PathVariable long listId, @RequestBody(required = false) GuestDuration input) {
         access.requireOwnerSharingEnabled();
         return ResponseEntity.status(HttpStatus.CREATED)
                 .cacheControl(CacheControl.noStore())
-                .body(shopping.issueGuestLink(account.id(), listId));
+                .body(
+                        shopping.issueGuestLink(
+                                account.id(),
+                                listId,
+                                input == null ? null : input.validForHours()));
     }
 
     @DeleteMapping("/api/shopping-lists/{listId}/guest-link")
@@ -81,6 +86,8 @@ class ShoppingGuestController {
                 .cacheControl(CacheControl.noStore())
                 .body(shopping.guestCheck(capability, itemId, input.path("checked").asBoolean()));
     }
+
+    record GuestDuration(Integer validForHours) {}
 
     record GuestStatus(Instant expiresAt) {}
 

@@ -31,7 +31,10 @@ vi.mock("../api/client", async (importOriginal) => ({
 }));
 vi.mock("../account/experiencePaths", () => ({
   useExperiencePathHints: () => ({
-    visible: (key: string) => loaded.paths[key] !== false,
+    visible: (key: string) =>
+      key === "household"
+        ? loaded.paths[key] === true
+        : loaded.paths[key] !== false,
   }),
 }));
 vi.mock("../pantry/usePantry", async (importOriginal) => {
@@ -85,6 +88,7 @@ async function render(page: Component, url = "/"): Promise<string> {
     history: createMemoryHistory(),
     routes: [
       { path: "/", component: stub },
+      { path: "/household", name: "household", component: stub },
       { path: "/recipes", name: "archive", component: stub },
       { path: "/recipes/new", name: "recipe-create", component: stub },
       { path: "/recipes/starter/:id", name: "starter-recipe", component: stub },

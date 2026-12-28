@@ -72,7 +72,9 @@ export function displayGroups<T extends Row>(
 export function useShoppingDisplay(view: "account" | "guest") {
   const key = "jausi.shopping.display." + view;
   const order = ref<ShoppingOrder>("category");
-  const placement = ref<BoughtPlacement>("end");
+  const placement = ref<BoughtPlacement>(
+    view === "account" ? "collapsed" : "end",
+  );
   try {
     const saved = JSON.parse(localStorage.getItem(key) ?? "{}");
     if (["added", "alphabetical", "category"].includes(saved?.order))

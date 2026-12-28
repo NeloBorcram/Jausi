@@ -56,7 +56,7 @@ Verbindlich für alle Projektdokumente außer Zitaten. „Nicht verwenden“ gil
 | **Fehlende Zutat** | `missingIngredient` | Zutat eines Rezepts, die nicht im Vorrat steht. | – |
 | **Favorit** | `Favorite` | Vom Nutzer markiertes Rezept (Could). | Lieblingsrezept |
 | **Einkaufsliste** | `ShoppingList` | Zutaten aus dem Katalog, die der Nutzer kaufen will; abgehakte wandern in den Vorrat (Could). | Shoppingliste |
-| **Konto** | `Account`; Sitzung `Session` | Zugang mit E-Mail-Adresse und Passwort. Vorrat, Archiv und Einkaufsliste gehören zu genau einem Konto. | Account, Profil |
+| **Konto** | `Account`; Sitzung `Session` | Zugang mit E-Mail-Adresse und Passwort. Persönliche Daten gehören einem Konto; Freigaben und Haushalte sind [Beta](team/einkaufsplanung.md). | Account, Profil |
 | **Kategorie** | `Category` | Selbst angelegte Gruppe für Zutaten oder Rezepte, etwa „Gemüse“ oder „Frühstück“ (Could). | Tag, Label |
 
 ```mermaid

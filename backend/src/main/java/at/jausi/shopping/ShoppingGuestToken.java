@@ -17,10 +17,17 @@ final class ShoppingGuestToken {
     private ShoppingGuestToken() {}
 
     static Issued issue(Instant now) {
+        return issue(now, null);
+    }
+
+    static Issued issue(Instant now, Integer hours) {
+        int duration = hours == null ? 72 : hours;
+        if (duration != 72 && duration != 168 && duration != 720)
+            throw ApiException.validation("validForHours", "INVALID");
         byte[] bytes = new byte[32];
         RANDOM.nextBytes(bytes);
         String token = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
-        return new Issued(token, hash(token), now.plus(Duration.ofHours(72)));
+        return new Issued(token, hash(token), now.plus(Duration.ofHours(duration)));
     }
 
     static String hashHeader(String token) {

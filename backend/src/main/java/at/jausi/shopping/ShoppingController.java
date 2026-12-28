@@ -58,8 +58,20 @@ class ShoppingController {
     }
 
     @PostMapping("/{listId}/finish")
-    ListDetail finish(@PathVariable long listId) {
-        return shopping.finish(actor(), listId);
+    ListDetail finish(@PathVariable long listId, @RequestBody(required = false) FinishInput input) {
+        return shopping.finish(actor(), listId, input == null ? null : input.pantry());
+    }
+
+    @PutMapping("/{listId}/retention")
+    ListDetail retention(@PathVariable long listId, @RequestBody RetentionInput input) {
+        if (input == null || input.keepActive() == null)
+            throw ApiException.validation("keepActive", "REQUIRED");
+        return shopping.retention(actor(), listId, input.keepActive());
+    }
+
+    @DeleteMapping("/{listId}/received")
+    ListDetail clearReceived(@PathVariable long listId) {
+        return shopping.clearReceived(actor(), listId);
     }
 
     @PostMapping("/{listId}/items")
@@ -100,7 +112,8 @@ class ShoppingController {
             long checkedCount,
             ShoppingListAuthority.Role access,
             boolean archived,
-            boolean shared) {}
+            boolean shared,
+            boolean keepActive) {}
 
     record ListDetail(
             long id,
@@ -108,7 +121,17 @@ class ShoppingController {
             List<ItemDetail> items,
             ShoppingListAuthority.Role access,
             boolean archived,
-            boolean shared) {}
+            boolean shared,
+            boolean keepActive) {}
+
+    enum PantryDestination {
+        PERSONAL,
+        HOUSEHOLD
+    }
+
+    record FinishInput(PantryDestination pantry) {}
+
+    record RetentionInput(Boolean keepActive) {}
 
     record BatchInput(List<ItemInput> items) {}
 

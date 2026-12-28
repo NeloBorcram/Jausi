@@ -52,4 +52,6 @@ Ein ADR hält eine folgenreiche Entscheidung, ihre Alternativen und ihre Begrün
 | [0037](0037-private-beispielrezeptkopien.md) | Private Kopien redaktioneller Beispielrezepte | Vorgeschlagen |
 | [0038](0038-globales-erscheinungsbild.md) | Instanzweiter Designstandard | Vorgeschlagen |
 
+| [0039](0039-haushalt-und-vorrat.md) | Freiwillige Haushalte und getrennte Vorräte | Vorgeschlagen |
+
 Die Entscheidungen dazu stehen in [teamfragen.md](../team/teamfragen.md#entschieden) (T1 bis T9).

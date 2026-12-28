@@ -30,10 +30,33 @@ import ManualShoppingItem from "./ManualShoppingItem.vue";
 import ShoppingRow from "./ShoppingRow.vue";
 import ShoppingGuestShare from "./ShoppingGuestShare.vue";
 import ShoppingMemberPanel from "./ShoppingMemberPanel.vue";
+import ShoppingFinishAction from "./ShoppingFinishAction.vue";
+import { useHousehold } from "../../household/useHousehold";
 
 const { t, locale } = useI18n();
 const route = useRoute();
 const hints = useExperiencePathHints();
+const home = useHousehold(() => hints.visible("household"));
+const sharedPantryAvailable = computed(
+  () => !!home.household.value?.sharedPantryAvailable,
+);
+const destination = ref<"PERSONAL" | "HOUSEHOLD">("PERSONAL");
+watch(sharedPantryAvailable, (available) => {
+  if (!available) destination.value = "PERSONAL";
+});
+const manageOpen = ref(false);
+const composerOpen = ref(false);
+const confirmClearReceived = ref(false);
+async function openComposer() {
+  composerOpen.value = true;
+  await nextTick();
+  document.getElementById("shopping-manual-name")?.focus();
+}
+async function closeComposer() {
+  composerOpen.value = false;
+  await nextTick();
+  document.getElementById("shopping-add-trigger")?.focus();
+}
 const workspace = useShoppingWorkspace(() => hints.visible("shopping-list"));
 const {
   list,
@@ -182,12 +205,18 @@ const canFinish = computed(
     isOwner.value &&
     !list.value?.archived &&
     (checked.value.some((item) => !item.received) ||
-      (!remaining.value.length && !!list.value?.items.length)),
+      (!list.value?.keepActive &&
+        !remaining.value.length &&
+        !!list.value?.items.length)),
 );
 const finishStatus = ref("");
 async function finishShopping() {
   if (!writable.value || !canFinish.value) return;
-  if (await workspace.finishList()) {
+  if (
+    await workspace.finishList(
+      sharedPantryAvailable.value ? destination.value : "PERSONAL",
+    )
+  ) {
     const archived = list.value?.archived;
     finishStatus.value = t(
       archived ? "shopping.completed" : "shopping.received",
@@ -215,15 +244,26 @@ async function refresh(preferRoute = false): Promise<void> {
     preferredShoppingList(lists.value);
   if (target !== undefined) {
     if (!(await workspace.openList(target))) return;
-  } else workspace.closeList();
+  } else {
+    workspace.closeList();
+    manageOpen.value = true;
+  }
   await workspace.loadFavorites();
+}
+
+async function openListed(id: number) {
+  if (await workspace.openList(id)) manageOpen.value = false;
+}
+const hasReceived = computed(() => checked.value.some((item) => item.received));
+async function clearReceived() {
+  if (await workspace.clearReceived()) confirmClearReceived.value = false;
 }
 
 async function selectList(event: Event): Promise<void> {
   const select = event.target as HTMLSelectElement;
   const target = Number(select.value);
   if (!writable.value) return;
-  await workspace.openList(target);
+  if (await workspace.openList(target)) manageOpen.value = false;
 }
 
 watch(
@@ -236,13 +276,19 @@ watch(
     showAllFavorites.value = false;
     favoriteStatus.value = "";
     finishStatus.value = "";
+    composerOpen.value = false;
+    manageOpen.value = false;
+    destination.value = "PERSONAL";
     if (value) void refresh(true);
   },
   { flush: "post" },
 );
 watch(
   () => list.value?.id,
-  () => {
+  (id, previous) => {
+    if (previous != null && id !== previous) composerOpen.value = false;
+    confirmClearReceived.value = false;
+    destination.value = "PERSONAL";
     if (list.value && !list.value.archived) rememberShoppingList(list.value.id);
     rename.value = list.value?.name ?? "";
     liveUpdateMessage.value = "";
@@ -299,8 +345,8 @@ async function create(): Promise<void> {
     release();
   }
   if (created) {
-    await nextTick();
-    document.getElementById("shopping-manual-name")?.focus();
+    manageOpen.value = false;
+    await openComposer();
   }
 }
 
@@ -325,7 +371,8 @@ async function joinList(): Promise<void> {
   const acceptedId = await workspace.acceptInvite(joinCode.value);
   if (acceptedId === null) return;
   joinCode.value = "";
-  if (await workspace.loadLists()) await workspace.openList(acceptedId);
+  if ((await workspace.loadLists()) && (await workspace.openList(acceptedId)))
+    manageOpen.value = false;
 }
 async function leaveCurrent(): Promise<void> {
   if (!writable.value || isOwner.value) return;
@@ -373,7 +420,7 @@ async function reuseFavorite(item: ShoppingFavorite): Promise<void> {
 
 <template>
   <div class="shopping-page">
-    <header class="shopping-title">
+    <header v-if="!list" class="shopping-title">
       <div>
         <h1>{{ t("pages.shopping.title") }}</h1>
         <p>{{ t("shopping.intro") }}</p>
@@ -406,11 +453,14 @@ async function reuseFavorite(item: ShoppingFavorite): Promise<void> {
       <p v-if="finishStatus" role="status" class="shopping-empty">
         {{ finishStatus }}
       </p>
-      <section
+      <details
         v-if="loaded"
         class="shopping-lists surface"
         :aria-label="t('shopping.yourLists')"
+        :open="manageOpen"
+        @toggle="manageOpen = ($event.target as HTMLDetailsElement).open"
       >
+        <summary>{{ t("shopping.manageLists") }}</summary>
         <div class="list-controls">
           <label v-if="privateActiveLists.length" for="shopping-list-select">{{
             t("shopping.members.privateLists")
@@ -460,7 +510,7 @@ async function reuseFavorite(item: ShoppingFavorite): Promise<void> {
                 class="btn-secondary shared-list-button"
                 :aria-pressed="list?.id === entry.id"
                 :disabled="!writable"
-                @click="workspace.openList(entry.id)"
+                @click="openListed(entry.id)"
               >
                 {{ entry.name }}
                 <small v-if="entry.archived">{{
@@ -471,7 +521,7 @@ async function reuseFavorite(item: ShoppingFavorite): Promise<void> {
           </ul>
         </section>
         <details>
-          <summary>{{ t("shopping.manageLists") }}</summary>
+          <summary>{{ t("shopping.generalSettings") }}</summary>
           <ShoppingDisplayOptions
             v-model:order="order"
             v-model:placement="placement"
@@ -504,6 +554,17 @@ async function reuseFavorite(item: ShoppingFavorite): Promise<void> {
             </form>
           </details>
         </details>
+        <div class="shopping-management-links">
+          <RouterLink class="btn-secondary" :to="{ name: 'archive' }">{{
+            t("shopping.fromRecipes")
+          }}</RouterLink>
+          <RouterLink
+            v-if="hints.visible('household')"
+            class="btn-secondary"
+            :to="{ name: 'household' }"
+            >{{ t("household.title") }}</RouterLink
+          >
+        </div>
         <details v-if="archivedLists.length" class="join-list">
           <summary>
             {{ t("shopping.archive", { count: archivedLists.length }) }}
@@ -514,21 +575,21 @@ async function reuseFavorite(item: ShoppingFavorite): Promise<void> {
                 type="button"
                 class="btn-secondary"
                 :disabled="!writable"
-                @click="workspace.openList(entry.id)"
+                @click="openListed(entry.id)"
               >
                 {{ entry.name }}
               </button>
             </li>
           </ul>
         </details>
-      </section>
+      </details>
       <template v-if="list">
         <section
           class="shopping-progress surface"
           :aria-label="t('shopping.progress')"
         >
           <div>
-            <h2>{{ list.name }}</h2>
+            <h1>{{ list.name }}</h1>
             <p v-if="!isOwner">{{ t("shopping.members.editor") }}</p>
             <p>
               {{
@@ -554,18 +615,6 @@ async function reuseFavorite(item: ShoppingFavorite): Promise<void> {
               t('shopping.progressLabel', { bought: checked.length, total })
             "
           />
-          <button
-            v-if="canFinish"
-            type="button"
-            class="finish-shopping"
-            :disabled="!writable"
-            @click="finishShopping"
-          >
-            <AppIcon name="check" :size="18" /> {{ t("shopping.finish") }}
-          </button>
-          <p v-if="canFinish" class="finish-hint">
-            {{ t("shopping.finishHint") }}
-          </p>
           <button
             v-if="list.archived"
             type="button"
@@ -626,6 +675,22 @@ async function reuseFavorite(item: ShoppingFavorite): Promise<void> {
                 {{ t("shopping.deleteList") }}
               </button>
             </div>
+            <label v-if="!list.archived" class="retention-toggle">
+              <input
+                type="checkbox"
+                :checked="!!list.keepActive"
+                :disabled="!writable"
+                @change="
+                  workspace.setRetention(
+                    ($event.target as HTMLInputElement).checked,
+                  )
+                "
+              />
+              {{ t("shopping.keepActive") }}
+            </label>
+            <p v-if="!list.archived" class="finish-hint">
+              {{ t("shopping.keepActiveHint") }}
+            </p>
             <ShoppingMemberPanel
               :key="'member-' + list.id"
               :workspace="workspace"
@@ -670,11 +735,154 @@ async function reuseFavorite(item: ShoppingFavorite): Promise<void> {
           </details>
         </section>
       </template>
-      <ManualShoppingItem
-        v-if="loaded && !list?.archived"
-        :disabled="!canAdd"
-        :add="addItem"
+      <ShoppingFinishAction
+        v-if="canFinish && !remaining.length"
+        v-model="destination"
+        :disabled="!writable"
+        :shared-available="sharedPantryAvailable"
+        @finish="finishShopping"
       />
+      <template v-if="list">
+        <p v-if="!list.items.length" class="shopping-empty">
+          {{ t("shopping.empty") }}
+        </p>
+        <p
+          v-else-if="!remaining.length && !canFinish"
+          class="shopping-empty"
+          role="status"
+        >
+          {{ t("shopping.allDone") }}
+        </p>
+        <div v-if="groups.length" class="shopping-aisle surface compact-aisles">
+          <component
+            :is="group.collapsed ? 'details' : 'section'"
+            v-for="group in groups"
+            :key="group.key"
+            class="compact-aisle"
+          >
+            <component
+              :is="group.collapsed ? 'summary' : 'h2'"
+              v-if="group.category || group.bought"
+            >
+              {{
+                group.bought
+                  ? t("shopping.bought")
+                  : t(categoryKeys[group.category!])
+              }}
+              <span>{{ group.items.length }}</span>
+            </component>
+            <ul>
+              <ShoppingRow
+                v-for="item in group.items"
+                :key="item.id"
+                :item="item"
+                :disabled="!writable || !!list.archived || !!item.received"
+                :favorite="!!workspace.favoriteFor(item)"
+                :favorites-ready="favoritesLoaded"
+                @favorite="workspace.toggleFavorite(item)"
+                @check="workspace.setChecked(item.id, $event)"
+                @edit="workspace.editItem(item.id, $event)"
+                @remove="workspace.deleteItem(item.id)"
+              />
+            </ul>
+          </component>
+        </div>
+        <details
+          v-if="covered.length"
+          class="shopping-aisle covered-aisle surface"
+        >
+          <summary>
+            {{ t("shopping.coveredGroup", { count: covered.length }) }}
+          </summary>
+          <p>{{ t("shopping.coveredHint") }}</p>
+          <ul>
+            <ShoppingRow
+              v-for="item in covered"
+              :key="item.id"
+              :item="item"
+              :disabled="!writable || !!list.archived || !!item.received"
+              :favorite="!!workspace.favoriteFor(item)"
+              :favorites-ready="favoritesLoaded"
+              @favorite="workspace.toggleFavorite(item)"
+              @check="workspace.setChecked(item.id, $event)"
+              @edit="workspace.editItem(item.id, $event)"
+              @remove="workspace.deleteItem(item.id)"
+            />
+          </ul>
+        </details>
+      </template>
+      <ShoppingFinishAction
+        v-if="canFinish && remaining.length"
+        v-model="destination"
+        :disabled="!writable"
+        :shared-available="sharedPantryAvailable"
+        @finish="finishShopping"
+      />
+      <div
+        v-if="isOwner && list?.keepActive && !list.archived && hasReceived"
+        class="received-actions"
+      >
+        <button
+          v-if="!confirmClearReceived"
+          type="button"
+          class="btn-secondary"
+          :disabled="!writable"
+          @click="confirmClearReceived = true"
+        >
+          {{ t("shopping.clearReceived") }}
+        </button>
+        <template v-else>
+          <p>{{ t("shopping.clearReceivedHint") }}</p>
+          <button
+            type="button"
+            class="btn-secondary"
+            @click="confirmClearReceived = false"
+          >
+            {{ t("shopping.cancel") }}
+          </button>
+          <button type="button" :disabled="!writable" @click="clearReceived">
+            {{ t("shopping.clearReceived") }}
+          </button>
+        </template>
+      </div>
+      <template v-if="loaded && !list?.archived">
+        <div
+          v-if="!list || composerOpen || !list.items.length"
+          class="shopping-composer"
+          :class="{
+            'shopping-composer--open':
+              list && list.items.length && composerOpen,
+          }"
+        >
+          <button
+            v-if="list?.items.length && composerOpen"
+            type="button"
+            class="btn-secondary composer-close"
+            :aria-label="t('shopping.closeComposer')"
+            @click="closeComposer"
+          >
+            <AppIcon name="x" :size="20" />
+          </button>
+          <ManualShoppingItem
+            :key="list?.id ?? 'new'"
+            :disabled="!canAdd"
+            :add="addItem"
+          />
+        </div>
+        <button
+          v-if="list?.items.length && !composerOpen"
+          id="shopping-add-trigger"
+          class="floating-add"
+          type="button"
+          :aria-label="t('shopping.quickAdd')"
+          :disabled="!canAdd"
+          @click="openComposer"
+        >
+          <AppIcon name="plus" :size="26" /><span>{{
+            t("shopping.quickAdd")
+          }}</span>
+        </button>
+      </template>
       <section
         v-if="favoritesLoaded && favorites.length && !list?.archived"
         class="shopping-favorites surface"
@@ -737,79 +945,6 @@ async function reuseFavorite(item: ShoppingFavorite): Promise<void> {
         </template>
         <p v-if="favoriteStatus" role="status">{{ favoriteStatus }}</p>
       </section>
-
-      <template v-if="list">
-        <p v-if="!list.items.length" class="shopping-empty">
-          {{ t("shopping.empty") }}
-        </p>
-        <p v-else-if="!remaining.length" class="shopping-empty" role="status">
-          {{ t("shopping.allDone") }}
-        </p>
-        <div v-if="groups.length" class="shopping-aisle surface compact-aisles">
-          <component
-            :is="group.collapsed ? 'details' : 'section'"
-            v-for="group in groups"
-            :key="group.key"
-            class="compact-aisle"
-          >
-            <component
-              :is="group.collapsed ? 'summary' : 'h2'"
-              v-if="group.category || group.bought"
-            >
-              {{
-                group.bought
-                  ? t("shopping.bought")
-                  : t(categoryKeys[group.category!])
-              }}
-              <span>{{ group.items.length }}</span>
-            </component>
-            <ul>
-              <ShoppingRow
-                v-for="item in group.items"
-                :key="item.id"
-                :item="item"
-                :disabled="!writable || !!list.archived || !!item.received"
-                :favorite="!!workspace.favoriteFor(item)"
-                :favorites-ready="favoritesLoaded"
-                @favorite="workspace.toggleFavorite(item)"
-                @check="workspace.setChecked(item.id, $event)"
-                @edit="workspace.editItem(item.id, $event)"
-                @remove="workspace.deleteItem(item.id)"
-              />
-            </ul>
-          </component>
-        </div>
-        <details
-          v-if="covered.length"
-          class="shopping-aisle covered-aisle surface"
-        >
-          <summary>
-            {{ t("shopping.coveredGroup", { count: covered.length }) }}
-          </summary>
-          <p>{{ t("shopping.coveredHint") }}</p>
-          <ul>
-            <ShoppingRow
-              v-for="item in covered"
-              :key="item.id"
-              :item="item"
-              :disabled="!writable || !!list.archived || !!item.received"
-              :favorite="!!workspace.favoriteFor(item)"
-              :favorites-ready="favoritesLoaded"
-              @favorite="workspace.toggleFavorite(item)"
-              @check="workspace.setChecked(item.id, $event)"
-              @edit="workspace.editItem(item.id, $event)"
-              @remove="workspace.deleteItem(item.id)"
-            />
-          </ul>
-        </details>
-      </template>
-      <section
-        v-if="favoritesLoaded && !favorites.length && !list?.archived"
-        class="shopping-favorites surface"
-      >
-        <h2>{{ t("shopping.favorites.title") }}</h2>
-        <p>{{ t("shopping.favorites.empty") }}</p>
-      </section>
     </template>
   </div>
 </template>
@@ -817,8 +952,9 @@ async function reuseFavorite(item: ShoppingFavorite): Promise<void> {
 <style scoped>
 .shopping-page {
   display: grid;
-  gap: var(--space-3);
+  gap: var(--space-2);
   width: min(100%, 46rem);
+  padding-bottom: 4.5rem;
   margin-inline: auto;
 }
 .shopping-title {
@@ -830,7 +966,7 @@ async function reuseFavorite(item: ShoppingFavorite): Promise<void> {
 }
 .shopping-title h1,
 .shopping-title p,
-.shopping-progress h2,
+.shopping-progress h1,
 .shopping-progress p {
   margin: 0;
   overflow-wrap: anywhere;
@@ -842,10 +978,16 @@ async function reuseFavorite(item: ShoppingFavorite): Promise<void> {
   min-height: 44px;
   margin: 0;
 }
+.shopping-page > .surface,
+.shopping-page .shopping-progress,
+.shopping-page .shopping-aisle,
+.shopping-page .shopping-favorites {
+  margin: 0;
+}
 .shopping-lists,
 .shopping-progress,
 .shopping-aisle {
-  padding: var(--space-3);
+  padding: var(--space-2);
   border-radius: 12px;
 }
 .shared-list-section h2 {
@@ -868,8 +1010,28 @@ async function reuseFavorite(item: ShoppingFavorite): Promise<void> {
   margin-top: var(--space-2);
 }
 .shopping-lists {
-  display: grid;
+  margin: 0;
+  display: block;
   gap: var(--space-2);
+}
+.shopping-lists[open] > :not(summary) {
+  margin-top: var(--space-2);
+}
+.shopping-management-links,
+.retention-toggle,
+.received-actions {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  flex-wrap: wrap;
+}
+.retention-toggle input {
+  min-height: 24px;
+  width: 24px;
+}
+.received-actions p {
+  flex: 1 0 100%;
+  margin: 0;
 }
 .list-controls {
   display: grid;
@@ -932,10 +1094,14 @@ async function reuseFavorite(item: ShoppingFavorite): Promise<void> {
   gap: var(--space-2);
   align-items: start;
 }
+.shopping-progress h1 {
+  font-size: 1.4rem;
+}
 .shopping-progress progress {
   grid-column: 1/-1;
   width: 100%;
   accent-color: var(--violet);
+  height: 6px;
 }
 .list-options {
   grid-column: 1/-1;
@@ -1111,7 +1277,8 @@ async function reuseFavorite(item: ShoppingFavorite): Promise<void> {
   font-size: 0.9rem;
 }
 .shopping-empty {
-  padding: var(--space-3);
+  margin: 0;
+  padding: var(--space-2);
   text-align: center;
   color: var(--text-muted);
 }
@@ -1122,6 +1289,61 @@ async function reuseFavorite(item: ShoppingFavorite): Promise<void> {
 }
 .shopping-alert p {
   margin: 0 0 var(--space-2);
+}
+/* The list stays the main surface. The quick composer is an explicitly opened dock. */
+.shopping-composer {
+  min-width: 0;
+}
+.shopping-composer :deep(.manual-item) {
+  margin: 0;
+}
+.shopping-composer--open {
+  position: fixed;
+  z-index: 20;
+  right: var(--space-3);
+  bottom: calc(var(--bottom-nav) + var(--space-2));
+  width: min(calc(100% - 2 * var(--space-3)), 32rem);
+  max-height: min(60dvh, 30rem);
+  overflow: auto;
+  padding: var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+.composer-close {
+  margin: 0 0 var(--space-1) auto;
+  display: flex;
+  min-width: 44px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+}
+.floating-add {
+  position: fixed;
+  z-index: 19;
+  bottom: calc(var(--bottom-nav) + var(--space-3));
+  right: var(--space-3);
+  border-radius: 999px;
+  min-height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  box-shadow: var(--shadow-card);
+  margin: 0;
+}
+@media (max-width: 600px) {
+  .floating-add {
+    width: 56px;
+    padding: 0;
+  }
+  .floating-add span {
+    display: none;
+  }
+  .shopping-page {
+    padding-bottom: 4.5rem;
+  }
 }
 @media (max-width: 360px) {
   .new-list-form,

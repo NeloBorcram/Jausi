@@ -117,6 +117,7 @@ export function useShoppingWorkspace(enabled: () => boolean) {
       checkedCount: data.items.filter((item) => item.checked).length,
       ...(data.archived !== undefined ? { archived: data.archived } : {}),
       ...(data.shared !== undefined ? { shared: data.shared } : {}),
+      ...(data.keepActive !== undefined ? { keepActive: data.keepActive } : {}),
       ...(data.access ? { access: data.access } : {}),
     };
     lists.value = [
@@ -170,12 +171,42 @@ export function useShoppingWorkspace(enabled: () => boolean) {
     list.value = null;
   }
 
-  function finishList(): Promise<boolean> {
+  function finishList(
+    pantry: "PERSONAL" | "HOUSEHOLD" = "PERSONAL",
+  ): Promise<boolean> {
     if (!isOwner.value || !list.value || list.value.archived)
       return Promise.resolve(false);
     return run(
       () =>
         request("post", "/shopping-lists/{listId}/finish", {
+          params: { listId: list.value!.id },
+          ...(pantry === "HOUSEHOLD" ? { body: { pantry } } : {}),
+        }),
+      "write",
+      acceptList,
+    );
+  }
+
+  function setRetention(keepActive: boolean): Promise<boolean> {
+    if (!isOwner.value || !list.value || list.value.archived)
+      return Promise.resolve(false);
+    return run(
+      () =>
+        request("put", "/shopping-lists/{listId}/retention", {
+          params: { listId: list.value!.id },
+          body: { keepActive },
+        }),
+      "write",
+      acceptList,
+    );
+  }
+
+  function clearReceived(): Promise<boolean> {
+    if (!isOwner.value || !list.value || list.value.archived)
+      return Promise.resolve(false);
+    return run(
+      () =>
+        request("delete", "/shopping-lists/{listId}/received", {
           params: { listId: list.value!.id },
         }),
       "write",
@@ -505,6 +536,8 @@ export function useShoppingWorkspace(enabled: () => boolean) {
     createList,
     closeList,
     finishList,
+    setRetention,
+    clearReceived,
     renameList,
     deleteList,
     addItems,

@@ -41,7 +41,7 @@ Kursentscheidung getrennt; [optionale Einkaufs-Beta](team/einkaufsplanung.md).
 | Verbrauchsstatistik | US-27 | Braucht lange gesammelte Daten. |
 | Zutatenkatalog aus externer Quelle | requirements.md | Lizenz und deutsche Bezeichnungen ungeprüft. |
 | Ernährungsmerkmale wie vegan je Zutat | datenmodell.md | Braucht feineren Katalog; falsche Allergenangaben sind gefährlich. |
-| Synchronisierung, gemeinsame Haushalte | – | Rechte und Konflikte bei geteilten Daten. |
+| Gemeinsames Offline-Matching | #318 | Online-Haushalt als [Beta](team/einkaufsplanung.md). |
 
 ## 🎬 Geplanter vollständiger Demo-Anwendungsfall
 
