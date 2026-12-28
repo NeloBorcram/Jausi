@@ -236,4 +236,6 @@ Jeder AI-Einsatz im Projekt mit Datum, Werkzeug, Aufgabe und menschlicher Entsch
 
 | 28.12.2026 | ChatGPT | Geteilte Einkaufslisten und Einladungserlebnis | AI ergänzte getrennte Listenbereiche, sichere Einladungslinks und eine Staging-Zielgruppe mit eigenständigem Testdurchgang; der Frontend-Build und die Unit-Tests waren erfolgreich. Manuel beauftragte das verbesserte Teilen; gemeinsamer Vorrat, Live-Abnahme und Teamfreigabe bleiben getrennt. |
 
+| 28.12.2026 | ChatGPT | Dauerhafte Haushalte und mobiler Einkaufsablauf (#623) | AI koordinierte einen unabhängigen Testdurchgang und implementierte den getrennten gemeinsamen Vorrat, Mitgliederverwaltung, wiederverwendbare Einkaufslisten und die kompakte mobile Ansicht; 1761 lokale Frontend-Tests bestanden, CI- und Geräteabnahme bleiben gesonderte Nachweise. Manuel beauftragte die Beta-Erweiterung hinter dem Haushaltsflag und Review-PRs nach grünen Prüfungen, ohne Merge oder Auslieferung. |
+
 Neue Einträge: eine Zeile pro Aufgabe oder Sitzung, höchstens zwei Sätze (AI-Beitrag, menschliche Entscheidung). Nicht übernommene Vorschläge halten wir mit Begründung fest. Personenbezogene Daten und Zugangsdaten gehören nicht in AI-Eingaben.
