@@ -242,4 +242,6 @@ Jeder AI-Einsatz im Projekt mit Datum, Werkzeug, Aufgabe und menschlicher Entsch
 
 | 28.12.2026 | ChatGPT | Listenfokus und responsive Einkaufsoberfläche | AI leitete aus der Staging-Rückmeldung unabhängige Browser-Akzeptanztests ab und überarbeitete Listenmenü, getrennte Freigaben, Artikeleingabe und Haushaltsnavigation. Manuel beauftragte die Umsetzung und einen Review-PR; Merge, Auslieferung und Geräteabnahme bleiben getrennt. |
 
+| 28.12.2026 | ChatGPT | Geschützte VPS-Wartung | AI erarbeitete ADR-0040 und implementierte drei getrennte Wartungsaktionen mit simulierten Grenztests. Manuel beauftragte einen Review-PR bei weiterhin deaktiviertem Betrieb; Netcup-Powercycle und Live-Abnahme bleiben gesonderte Schritte. |
+
 Neue Einträge: eine Zeile pro Aufgabe oder Sitzung, höchstens zwei Sätze (AI-Beitrag, menschliche Entscheidung). Nicht übernommene Vorschläge halten wir mit Begründung fest. Personenbezogene Daten und Zugangsdaten gehören nicht in AI-Eingaben.

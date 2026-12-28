@@ -1,0 +1,69 @@
+name: Jausi Operations - VPS Maintenance
+run-name: VPS maintenance - ${{ inputs.operation }}
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: Verify both environments, restart Ubuntu, or guide an SCP power cycle
+        type: choice
+        required: true
+        default: verify-vps
+        options:
+          - verify-vps
+          - restart-vps
+          - powercycle-vps
+      confirm_downtime:
+        description: I approve interruption of both staging and production (required for restart/powercycle)
+        type: boolean
+        default: false
+permissions: {}
+concurrency:
+  group: jausi-netcup-release
+  cancel-in-progress: false
+jobs:
+  authorize:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Require owner, main and explicit downtime decision
+        env:
+          ACTOR: ${{ github.actor }}
+          TRIGGERING_ACTOR: ${{ github.triggering_actor }}
+          OWNER: ${{ github.repository_owner }}
+          OPERATION: ${{ inputs.operation }}
+          DOWNTIME: ${{ inputs.confirm_downtime }}
+          ATTEMPT: ${{ github.run_attempt }}
+        run: |
+          set -euo pipefail
+          [[ -n "$OWNER" && "$GITHUB_REF" == refs/heads/main && "$ACTOR" == "$OWNER" && "$TRIGGERING_ACTOR" == "$OWNER" ]]
+          case "$OPERATION" in
+            verify-vps) ;;
+            restart-vps|powercycle-vps) [[ "$DOWNTIME" == true && "$ATTEMPT" == 1 ]] ;;
+            *) exit 1 ;;
+          esac
+  maintenance:
+    needs: authorize
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    environment: netcup-maintenance
+    permissions:
+      contents: read
+    steps:
+      - name: Require explicit owner-controlled activation
+        env:
+          ENABLED: ${{ secrets.NETCUP_OPERATIONS_ENABLED }}
+          MAINTENANCE: ${{ secrets.NETCUP_MAINTENANCE_ENABLED }}
+        run: |
+          set -euo pipefail
+          [[ "${ENABLED:-}" == true && "${MAINTENANCE:-}" == true ]] || { echo '::error::VPS maintenance is disabled'; exit 1; }
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Back up, perform or guide maintenance, verify recovery
+        env:
+          OPERATION: ${{ inputs.operation }}
+          HOST: ${{ vars.NETCUP_VPS_HOST }}
+          KNOWN_HOSTS: ${{ vars.NETCUP_SSH_KNOWN_HOSTS }}
+          SSH_KEY: ${{ secrets.NETCUP_MAINTENANCE_SSH_KEY }}
+        run: python3 -I infra/netcup/maintenance-runner.py
