@@ -5,6 +5,7 @@ test.use({ serviceWorkers: "block" });
 const EMAIL = "legacy@example.org";
 const PASSWORD = "synthetic-test-password";
 const FAILED = "Die Übernahme konnte nicht gestartet werden.";
+const ACCOUNT = { accountId: "42", email: EMAIL, avatar: null };
 
 /** No request writes to the deployed repository or real accounts. */
 async function mockIdentity(
@@ -23,7 +24,7 @@ async function mockIdentity(
     const path = new URL(request.url()).pathname;
     if (path === "/api/session" && request.method() === "GET") {
       return signedIn
-        ? route.fulfill({ json: { email: EMAIL, avatar: null } })
+        ? route.fulfill({ json: ACCOUNT })
         : route.fulfill({
             status: 401,
             json: { error: { code: "UNAUTHENTICATED", fields: [] } },
@@ -36,7 +37,7 @@ async function mockIdentity(
         password: PASSWORD,
       });
       signedIn = true;
-      return route.fulfill({ json: { email: EMAIL, avatar: null } });
+      return route.fulfill({ json: ACCOUNT });
     }
     if (path === "/api/auth/options" && request.method() === "GET") {
       return route.fulfill({
@@ -61,6 +62,35 @@ async function mockIdentity(
       return route.fulfill({
         json: { adminConsole: false, roles: ["USER"] },
       });
+    }
+    // The account page loads independent, read-only preference panels. Return
+    // their real response shapes: aborting a normal read simulates an outage
+    // and legitimately disables the migration retry along with all writes.
+    if (request.method() === "GET") {
+      if (path === "/api/theme-policy") {
+        return route.fulfill({
+          json: { theme: null, mode: "DEFAULT", revision: 0 },
+        });
+      }
+      if (path === "/api/auth/features") {
+        return route.fulfill({ json: { developerPreview: false } });
+      }
+      if (path === "/api/account/preferences") {
+        return route.fulfill({
+          json: {
+            enabled: false,
+            diet: null,
+            preferredCookingMinutes: null,
+            preferredServings: null,
+          },
+        });
+      }
+      if (path === "/api/account/feature-preferences") {
+        return route.fulfill({ json: { tier: null, features: [] } });
+      }
+      if (path === "/api/account/starter-copy-preference") {
+        return route.fulfill({ json: { mode: "ASK" } });
+      }
     }
     if (
       ["/api/recipes", "/api/pantry"].includes(path) &&
