@@ -240,4 +240,6 @@ Jeder AI-Einsatz im Projekt mit Datum, Werkzeug, Aufgabe und menschlicher Entsch
 
 | 28.12.2026 | ChatGPT | Release-Gate: Browser-Regressionen | AI untersuchte 16 fehlgeschlagene E2E-Fälle anhand der CI-Berichte und koordinierte getrennte Fehlerkorrekturen sowie die Aktualisierung veralteter Testverträge ohne Abschwächung der Akzeptanzkriterien. Manuel beauftragte die vollständige erneute Prüfung, Staging und die Produktions-Promotion nur bei grünen Gates. |
 
+| 28.12.2026 | ChatGPT | Listenfokus und responsive Einkaufsoberfläche | AI leitete aus der Staging-Rückmeldung unabhängige Browser-Akzeptanztests ab und überarbeitete Listenmenü, getrennte Freigaben, Artikeleingabe und Haushaltsnavigation. Manuel beauftragte die Umsetzung und einen Review-PR; Merge, Auslieferung und Geräteabnahme bleiben getrennt. |
+
 Neue Einträge: eine Zeile pro Aufgabe oder Sitzung, höchstens zwei Sätze (AI-Beitrag, menschliche Entscheidung). Nicht übernommene Vorschläge halten wir mit Begründung fest. Personenbezogene Daten und Zugangsdaten gehören nicht in AI-Eingaben.
