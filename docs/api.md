@@ -21,7 +21,7 @@ Sitzungsübersicht ohne Sitzungskennungen (#332). Kochvorlieben: [ADR-0019](adr/
 
 ## Endpunkte und Datenformate
 
-[OpenAPI 3.1](../api/openapi.yaml) definiert alle Endpunkte und Formate. Gültige Rezepte nach den [fachlichen Regeln](requirements.md#fachliche-regeln). `GET /api/recipes` liefert alle Rezepte des Kontos vollständig, damit die Web-App mit zwei Anfragen (Vorrat, Rezepte) Archiv, Matching und lokale Kopie füllt ([ADR-0005](adr/0005-offline-lesen-und-matching-im-client.md)).
+[OpenAPI 3.1](../api/openapi.yaml) definiert Endpunkte und Formate. [Swagger UI](team/swagger.md). Gültige Rezepte nach [fachlichen Regeln](requirements.md#fachliche-regeln). `GET /api/recipes` liefert alle Rezepte des Kontos vollständig, damit die Web-App mit zwei Anfragen (Vorrat, Rezepte) Archiv, Matching und lokale Kopie füllt ([ADR-0005](adr/0005-offline-lesen-und-matching-im-client.md)).
 
 Einkaufshistorie: `GET/DELETE /api/shopping-history`. Gemeinsamer Haushalt und Vorrat: `/api/household` und `/api/household/pantry`; Zugriffe und Einladungen siehe [ADR-0039](adr/0039-haushalt-und-vorrat.md).
 
