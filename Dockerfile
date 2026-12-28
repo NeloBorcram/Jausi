@@ -15,6 +15,7 @@ COPY VERSION /build/VERSION
 COPY backend/mvnw backend/pom.xml ./
 COPY backend/.mvn .mvn
 RUN --mount=type=cache,target=/root/.m2 bash mvnw -B -q dependency:go-offline
+COPY api/openapi.yaml /build/api/openapi.yaml
 COPY backend/src src
 COPY --from=frontend /build/frontend/dist target/classes/static
 RUN --mount=type=cache,target=/root/.m2 \

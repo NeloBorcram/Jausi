@@ -10,6 +10,7 @@ describe("local development isolation", () => {
         SPRING_APPLICATION_JSON: "{}",
         SPRING_DATASOURCE_URL: "jdbc:postgresql://remote/db",
         JAUSI_IDENTITY_ENABLED: "true",
+        JAUSI_SWAGGER_ENABLED: "false",
         OIDC_CLIENT_SECRET: "remote",
         SERVER_ADDRESS: "0.0.0.0",
         JAVA_TOOL_OPTIONS: "-Dspring.profiles.active=identity",
@@ -26,6 +27,7 @@ describe("local development isolation", () => {
       SERVER_ADDRESS: "127.0.0.1",
       SERVER_PORT: "58080",
       JAUSI_IDENTITY_ENABLED: "false",
+      JAUSI_SWAGGER_ENABLED: "true",
     });
     for (const key of [
       "SPRING_APPLICATION_JSON",
