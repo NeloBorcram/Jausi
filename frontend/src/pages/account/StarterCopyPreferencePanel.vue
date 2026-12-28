@@ -133,6 +133,7 @@ onScopeDispose(() => {
 }
 .starter-copy-preference form {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-2);
 }
 .starter-copy-preference select {
@@ -148,6 +149,10 @@ onScopeDispose(() => {
 }
 .starter-copy-preference button {
   min-height: 44px;
+  min-width: 0;
+  max-width: 100%;
   justify-self: start;
+  hyphens: auto;
+  overflow-wrap: anywhere;
 }
 </style>
