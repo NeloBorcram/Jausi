@@ -375,6 +375,13 @@ function ingredientCountText(item: Item): string {
 .archive-filters {
   margin: 12px 0 6px;
 }
+/* Keep both filter labels and two-digit counts on one row at 320px. */
+@media (max-width: 339.98px) {
+  .archive-filters .filter-pills__pill {
+    gap: 5px;
+    padding-inline: 9px 6px;
+  }
+}
 .archive-check-hidden {
   visibility: hidden;
 }

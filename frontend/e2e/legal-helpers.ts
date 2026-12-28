@@ -24,18 +24,22 @@ export const sections = (page: Page): Locator =>
 
 export const GLANCE = {
   de: [
-    "Wir speichern nur dein Konto, deinen Vorrat und deine Rezepte.",
+    "Wir speichern deine Kontodaten und die Inhalte, die du in Jausi nutzt.",
     "Kein Verkauf deiner Daten, kein Tracking.",
     "Du kannst dein Konto jederzeit selbst löschen.",
   ],
   en: [
-    "We only store your account, your pantry and your recipes.",
+    "We store your account data and the content you use in Jausi.",
     "No selling of your data, no tracking.",
     "You can delete your account yourself at any time.",
   ],
 } as const;
 export const GLANCE_TITLE = { de: "Auf einen Blick", en: "At a glance" };
-export const STAND = { de: "Stand 23.12.2026", en: "As of 23.12.2026" };
+// Each document has its own editorial revision date, identical in both languages.
+export const STAND = {
+  privacy: { de: "Stand 27.12.2026", en: "As of 27.12.2026" },
+  imprint: { de: "Stand 23.12.2026", en: "As of 23.12.2026" },
+} as const;
 
 /** Markdown of the real legal text, read from the sources. */
 export function legalMarkdown(kind: string, lang: "de" | "en"): string {

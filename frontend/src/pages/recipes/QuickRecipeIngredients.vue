@@ -164,6 +164,7 @@ onBeforeUnmount(() => {
 <style scoped>
 .quick-recipe {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-2);
   margin-block: var(--space-3);
   min-width: 0;
@@ -188,7 +189,7 @@ onBeforeUnmount(() => {
 .quick-recipe__items {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-1);
+  gap: var(--space-2);
   margin-top: 4px;
 }
 .quick-recipe__choice {
@@ -199,8 +200,13 @@ onBeforeUnmount(() => {
   margin: 0;
   padding: 6px 12px;
   border-radius: 999px;
-  overflow-wrap: anywhere;
   max-width: 100%;
+  min-width: 0;
+}
+.quick-recipe__choice span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  hyphens: auto;
 }
 .quick-recipe__choice-icon {
   flex: 0 0 16px;
@@ -216,5 +222,9 @@ onBeforeUnmount(() => {
   justify-self: start;
   margin: 0;
   min-height: 44px;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  hyphens: auto;
 }
 </style>

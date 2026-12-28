@@ -200,7 +200,9 @@ async function removeAndFocus(ingredientId: number): Promise<void> {
       @input="placeSuggestions"
       @select="form.addIngredient"
     />
+    <!-- A draft whose session needs recovery must not use another account's pantry. -->
     <QuickRecipeIngredients
+      v-if="form.sessionProblem.value === null"
       :selected-ids="selectedIds"
       :disabled="writesBlocked || form.saving.value"
       :max-reached="MAX_INGREDIENTS <= selectedIds.length"

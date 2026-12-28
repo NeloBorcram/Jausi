@@ -816,6 +816,7 @@ async function save(clear = false): Promise<void> {
 }
 .profile-card {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-2);
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -827,6 +828,7 @@ async function save(clear = false): Promise<void> {
 }
 .profile-card fieldset {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-2);
   border: 0;
   min-width: 0;
@@ -860,6 +862,10 @@ async function save(clear = false): Promise<void> {
   min-height: 44px;
   margin: 0;
   white-space: normal;
+}
+.profile-card button {
+  hyphens: auto;
+  overflow-wrap: anywhere;
 }
 .profile-card .profile-time-range {
   border: 1px solid var(--border);

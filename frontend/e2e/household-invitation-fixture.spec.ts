@@ -353,10 +353,19 @@ test("mobile shopping puts groceries first, promotes Finish only when done, and 
   await expect(mark).toBeVisible();
   const finish = page.getByRole("button", { name: "Finish shopping" });
   await expect(finish).toBeVisible();
-  const finishRelativeToList = async () =>
-    (await finish.boundingBox())!.y - (await groceries.boundingBox())!.y;
+  const finishRelativeToList = async () => {
+    const [finishBox, groceriesBox] = await Promise.all([
+      finish.boundingBox(),
+      groceries.boundingBox(),
+    ]);
+    // During a re-render either element can be temporarily detached. Zero passes neither
+    // direction assertion; polling must observe the actual nonzero relative position.
+    return finishBox && groceriesBox ? finishBox.y - groceriesBox.y : 0;
+  };
   await expect.poll(finishRelativeToList).toBeGreaterThan(0);
-  expect((await mark.boundingBox())!.y).toBeLessThan(420);
+  await expect
+    .poll(async () => (await mark.boundingBox())?.y ?? Infinity)
+    .toBeLessThan(420);
   await expect(page.locator("#shopping-manual-name")).not.toBeVisible();
   await expect(page.locator(".shopping-lists")).toHaveJSProperty("open", false);
   // Correcting one row should change the position of Finish, not create a new list.
