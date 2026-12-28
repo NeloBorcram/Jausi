@@ -102,6 +102,7 @@ const back = computed(() => {
     return { to: { name: "archive" }, name: t("recipes.detail.backLabel") };
   if (
     route.name === "account-avatar" ||
+    route.name === "household" ||
     route.name === "privacy" ||
     route.name === "imprint"
   )
@@ -256,6 +257,7 @@ onUnmounted(() => {
         :avatar="session.avatar.value"
         :email="session.email.value"
         :admin-console="adminAllowed"
+        :household="shoppingHints.visible('household')"
       />
     </div>
   </header>

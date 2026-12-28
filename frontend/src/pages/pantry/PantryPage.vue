@@ -270,14 +270,6 @@ async function undoAndFocus({ kind, item }: UndoOffer): Promise<void> {
     >
       {{ t("household.personalPantry") }}
     </button>
-    <RouterLink class="btn-secondary" :to="{ name: 'household' }">{{
-      t("household.title")
-    }}</RouterLink>
-  </div>
-  <div v-else-if="pathVisible('household')" class="household-entry">
-    <RouterLink class="btn-secondary" :to="{ name: 'household' }">{{
-      t("household.title")
-    }}</RouterLink>
   </div>
   <SharedPantryPanel
     v-if="sharedAvailable && pantryScope === 'shared' && household"
@@ -551,15 +543,9 @@ async function undoAndFocus({ kind, item }: UndoOffer): Promise<void> {
   gap: var(--space-2);
   margin-bottom: var(--space-3);
 }
-.pantry-scope > *,
-.household-entry > * {
+.pantry-scope > * {
   min-height: 44px;
   margin: 0;
-}
-.household-entry {
-  margin-bottom: var(--space-2);
-  display: flex;
-  justify-content: flex-end;
 }
 .pantry-state {
   margin-top: 14px;

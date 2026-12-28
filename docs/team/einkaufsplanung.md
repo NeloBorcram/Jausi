@@ -28,7 +28,7 @@ Mengen, Einheiten und Packungsgröße bleiben optional. Nur bestätigter Einkauf
 
 ## Einkaufsabschluss und Anzeige (v0.7)
 
-Aktive Liste zuerst, getrennte persönliche/geteilte Listen im Menü, gekaufte Artikel eingeklappt, ortsfester Plus-Knopf. Einkaufsabschluss unter offenen Artikeln, bei vollständigem Abhaken oben. Geteilte Listen bleiben sichtbar. Wiederverwendbare Listen bleiben aktiv; bestätigte Artikel sind entfernbar. Vorratsbuchung persönlich oder gemeinsam.
+Aktive Liste zuerst; Listentitel öffnet die Listenauswahl, das Drei-Punkte-Menü die Listen-, Freigabe- und Anzeigeoptionen. Persönliche und geteilte Listen bleiben getrennt. Gekaufte Artikel sind eingeklappt; die ortsfeste Artikeleingabe bleibt über der Navigation erreichbar. Haushaltsverwaltung steht im Konto-Menü. Einkaufsabschluss unter offenen Artikeln, bei vollständigem Abhaken oben. Geteilte Listen bleiben sichtbar. Wiederverwendbare Listen bleiben aktiv; bestätigte Artikel sind entfernbar. Vorratsbuchung persönlich oder gemeinsam.
 
 ## Lieferumfang und bestehende Planung
 

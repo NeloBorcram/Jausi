@@ -23,10 +23,19 @@ export type IconName =
   | "fork"
   | "check"
   | "globe"
-  | "x";
+  | "x"
+  | "ellipsis"
+  | "users";
 
 const ICONS: Record<IconName, string[]> = {
   x: ["M6 6l12 12", "M18 6L6 18"],
+  ellipsis: ["M5 12h.01", "M12 12h.01", "M19 12h.01"],
+  users: [
+    "M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z",
+    "M3 21v-2a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v2",
+    "M16 4a4 4 0 0 1 0 7",
+    "M18 14a5 5 0 0 1 3 5v2",
+  ],
   "shopping-cart": [
     "M3 4h3l3 11h10l2-8H7",
     "M11 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2",

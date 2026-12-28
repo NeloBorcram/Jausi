@@ -25,10 +25,12 @@ async function openManualComposer(page: Page) {
 }
 
 async function openListManagement(page: Page) {
-  const menu = page.locator(".shopping-lists > summary");
-  if (!(await menu.evaluate((summary) => summary.closest("details")?.open))) {
-    await menu.click();
-  }
+  await page
+    .getByRole("button", { name: /^(?:List options|Listenoptionen)$/ })
+    .click();
+  await page
+    .getByRole("button", { name: /^(?:Manage lists|Listen verwalten)$/ })
+    .click();
 }
 
 test("phone-sized shopping and cooking: package display, manual non-food item, check and reopen, guided starter recipe", async ({

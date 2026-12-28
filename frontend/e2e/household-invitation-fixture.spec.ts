@@ -159,15 +159,25 @@ async function expectInvitation(page: Page) {
   await expect(page.getByText(/Sam.*Weekend shop/i)).toBeVisible();
 }
 
+const listOptions = (page: Page) =>
+  page.getByRole("button", { name: "List options", exact: true });
+
 async function openListManagement(page: Page) {
-  const manage = page.getByText(/other lists and invitations|manage lists/i, {
+  await listOptions(page).click();
+  const dialog = page.getByRole("dialog", {
+    name: "List options",
     exact: true,
   });
-  if (
-    (await manage.isVisible()) &&
-    !(await manage.evaluate((element) => element.closest("details")?.open))
-  )
-    await manage.click();
+  await expect(dialog).toBeVisible();
+  await dialog
+    .getByRole("button", { name: "Manage lists", exact: true })
+    .click();
+}
+
+async function closeListOptions(page: Page) {
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(listOptions(page)).toBeFocused();
 }
 
 test("signed-in recipient confirms a named invitation once and opens the joined list", async ({
@@ -367,7 +377,8 @@ test("mobile shopping puts groceries first, promotes Finish only when done, and 
     .poll(async () => (await mark.boundingBox())?.y ?? Infinity)
     .toBeLessThan(420);
   await expect(page.locator("#shopping-manual-name")).not.toBeVisible();
-  await expect(page.locator(".shopping-lists")).toHaveJSProperty("open", false);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(listOptions(page)).toBeVisible();
   // Correcting one row should change the position of Finish, not create a new list.
   await mark.click();
   await expect.poll(finishRelativeToList).toBeLessThan(0);
@@ -377,6 +388,7 @@ test("mobile shopping puts groceries first, promotes Finish only when done, and 
   await expect(
     page.getByText("Household groceries", { exact: true }),
   ).toBeVisible();
+  await closeListOptions(page);
 
   const plus = page.getByRole("button", { name: "Add an item", exact: true });
   await expect(plus).toBeInViewport();
@@ -536,7 +548,25 @@ test("household owner creates an invitation, member joins, and the shared pantry
   await expect(shared).toHaveCount(0);
   expect(householdPantryReads).toBe(0);
 
-  await page.goto("/household");
+  await expect(
+    page
+      .getByRole("main")
+      .getByRole("link", { name: "Household", exact: true }),
+  ).toHaveCount(0);
+  await page.getByRole("button", { name: "Account menu", exact: true }).click();
+  const accountMenu = page.getByRole("region", {
+    name: "Account menu",
+    exact: true,
+  });
+  await expect(
+    accountMenu.getByRole("link", { name: "Account", exact: true }),
+  ).toBeVisible();
+  const accountLinks = accountMenu.getByRole("link");
+  await expect(accountLinks.nth(1)).toHaveText("Household");
+  await accountMenu
+    .getByRole("link", { name: "Household", exact: true })
+    .click();
+  await expect(page).toHaveURL(/\/household$/);
   await page.getByLabel("Household name").fill(sharedName);
   await page.getByRole("button", { name: "Create household" }).click();
   await expect(
@@ -635,4 +665,331 @@ test("household owner creates an invitation, member joins, and the shared pantry
   ).toBeVisible();
   await expect(shared).toHaveCount(0);
   expect(householdPantryReads).toBe(reads);
+  await page.getByRole("button", { name: "Account menu", exact: true }).click();
+  await expect(
+    accountMenu.getByRole("link", { name: "Household", exact: true }),
+  ).toHaveCount(0);
 });
+
+// Both feature states deserve the same compact, reachable shopping workspace.
+for (const household of [false, true]) {
+  test(`list options, sharing and quick add remain reachable with household ${household ? "on" : "off"}`, async ({
+    page,
+  }) => {
+    const item = (id: number) => ({
+      id,
+      name: `Grocery ${id}`,
+      ingredientId: null,
+      category: "PANTRY",
+      quantityText: null,
+      amount: null,
+      unit: null,
+      stockAmount: null,
+      packSize: null,
+      missingAmount: null,
+      packages: null,
+      checked: false,
+      received: false,
+    });
+    const shopping = {
+      id: 8,
+      name: "Everyday groceries",
+      access: "OWNER",
+      archived: false,
+      shared: false,
+      keepActive: false,
+      items: Array.from({ length: 32 }, (_, index) => item(index + 1)),
+    };
+    const expiresAt = "2030-01-01T12:00:00Z";
+    const guestToken = "g".repeat(43);
+    let memberActive = false;
+    let guestActive = false;
+    let retentionUpdates = 0;
+    let memberInvitationCount = 0;
+    let guestInvitationCount = 0;
+    await page.addInitScript(() => localStorage.setItem("jausi.locale", "en"));
+    await page.route(
+      (url) => url.pathname.startsWith("/api/"),
+      async (route) => {
+        const request = route.request();
+        const path = new globalThis.URL(request.url()).pathname;
+        const method = request.method();
+        if (method === "GET") {
+          switch (path) {
+            case "/api/session":
+              return route.fulfill({ json: SESSION });
+            case "/api/auth/options":
+              return route.fulfill({ json: { enabled: false } });
+            case "/api/auth/features":
+              return route.fulfill({
+                json: {
+                  developerPreview: false,
+                  preferenceWizard: false,
+                  experienceFlags: {
+                    "shopping-list": true,
+                    "shopping-guest": true,
+                    household,
+                  },
+                },
+              });
+            case "/api/auth/permissions":
+              return route.fulfill({
+                json: { roles: ["USER"], adminConsole: false },
+              });
+            case "/api/shopping-lists":
+              return route.fulfill({
+                json: [
+                  {
+                    id: shopping.id,
+                    name: shopping.name,
+                    access: shopping.access,
+                    archived: shopping.archived,
+                    shared: shopping.shared,
+                    keepActive: shopping.keepActive,
+                    itemCount: shopping.items.length,
+                    checkedCount: 0,
+                  },
+                ],
+              });
+            case "/api/shopping-lists/8":
+              return route.fulfill({ json: shopping });
+            case "/api/shopping-lists/8/members":
+              return route.fulfill({
+                json: {
+                  members: [],
+                  invitationExpiresAt: memberActive ? expiresAt : null,
+                },
+              });
+            case "/api/shopping-lists/8/guest-link":
+              return route.fulfill({
+                json: { expiresAt: guestActive ? expiresAt : null },
+              });
+            case "/api/household":
+              expect(household).toBe(true);
+              return route.fulfill({ json: { household: null } });
+            case "/api/pantry":
+            case "/api/shopping-favorites":
+            case "/api/recipes":
+            case "/api/ingredients":
+            case "/api/shopping-history":
+              return route.fulfill({ json: [] });
+          }
+        }
+        if (method === "PUT" && path === "/api/shopping-lists/8/retention") {
+          expect(request.postDataJSON()).toEqual({ keepActive: true });
+          shopping.keepActive = true;
+          retentionUpdates++;
+          return route.fulfill({ json: shopping });
+        }
+        if (
+          method === "POST" &&
+          path === "/api/shopping-lists/8/members/invitation"
+        ) {
+          memberActive = true;
+          memberInvitationCount++;
+          return route.fulfill({ json: { code: CODE, expiresAt } });
+        }
+        if (method === "POST" && path === "/api/shopping-lists/8/guest-link") {
+          expect(request.postDataJSON()).toEqual({ validForHours: 720 });
+          guestActive = true;
+          guestInvitationCount++;
+          return route.fulfill({ json: { token: guestToken, expiresAt } });
+        }
+        return route.fulfill({ status: 404, json: {} });
+      },
+    );
+
+    const heading = page.getByRole("heading", {
+      name: shopping.name,
+      exact: true,
+    });
+    const groceries = page.locator(".compact-aisles");
+    const first = page.getByRole("checkbox", {
+      name: "Mark Grocery 1 as bought",
+      exact: true,
+    });
+    const last = page.getByRole("checkbox", {
+      name: "Mark Grocery 32 as bought",
+      exact: true,
+    });
+    const plus = page.getByRole("button", { name: "Add an item", exact: true });
+    const nameInput = page.locator("#shopping-manual-name");
+
+    async function expectDock(width: number) {
+      await expect(plus).toBeInViewport();
+      await expect(plus).toBeEnabled();
+      // The control must actually be on screen and hit-testable, not simply rendered.
+      expect(
+        await plus.evaluate((element) => {
+          const rect = element.getBoundingClientRect();
+          const hit = document.elementFromPoint(
+            rect.x + rect.width / 2,
+            rect.y + rect.height / 2,
+          );
+          return (
+            (hit === element || element.contains(hit)) &&
+            rect.bottom <= window.innerHeight &&
+            rect.top >= 0
+          );
+        }),
+      ).toBe(true);
+      const [addBox, listBox] = await Promise.all([
+        plus.boundingBox(),
+        groceries.boundingBox(),
+      ]);
+      expect(addBox).not.toBeNull();
+      expect(listBox).not.toBeNull();
+      expect(addBox!.x).toBeGreaterThanOrEqual(listBox!.x - 2);
+      expect(addBox!.x + addBox!.width).toBeLessThanOrEqual(
+        listBox!.x + listBox!.width + 2,
+      );
+      expect(addBox!.height).toBeGreaterThanOrEqual(44);
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+      ).toBeLessThanOrEqual(width);
+      const nav = page.locator(".main-nav--bar");
+      await expect(nav).toBeVisible();
+      const navBox = await nav.boundingBox();
+      expect(navBox).not.toBeNull();
+      // The same navigation element is fixed at the bottom on phones and sits
+      // in the top header from 1024 px; the dock must clear it in either layout.
+      if (width < 1024) {
+        expect(addBox!.y + addBox!.height).toBeLessThanOrEqual(navBox!.y);
+      } else {
+        expect(addBox!.y).toBeGreaterThanOrEqual(navBox!.y + navBox!.height);
+      }
+    }
+
+    for (const width of [320, 360, 1280]) {
+      await page.setViewportSize({ width, height: 740 });
+      await page.goto("/shopping?list=8");
+      await expect(heading).toBeVisible();
+      await expect(first).toBeInViewport();
+      await expect
+        .poll(async () => (await first.boundingBox())?.y ?? Infinity)
+        .toBeLessThan(420);
+      await expect(page.getByRole("dialog")).toHaveCount(0);
+      await expect(
+        page.getByRole("button", { name: "Manage lists", exact: true }),
+      ).toHaveCount(0);
+      await expect(
+        page.getByText("Share this list", { exact: true }),
+      ).not.toBeVisible();
+      await expect(
+        page.getByText("Members with editing access", { exact: true }),
+      ).not.toBeVisible();
+      await expect(nameInput).not.toBeVisible();
+      const before = await groceries.boundingBox();
+      await listOptions(page).click();
+      const menu = page.getByRole("dialog", {
+        name: "List options",
+        exact: true,
+      });
+      await expect(menu).toBeVisible();
+      const menuBox = await menu.boundingBox();
+      expect(menuBox).not.toBeNull();
+      expect(menuBox!.x).toBeGreaterThanOrEqual(0);
+      expect(menuBox!.x + menuBox!.width).toBeLessThanOrEqual(width);
+      expect(menuBox!.y).toBeGreaterThanOrEqual(0);
+      expect(menuBox!.y + menuBox!.height).toBeLessThanOrEqual(740);
+      await expect(
+        menu.getByRole("button", { name: "Manage lists", exact: true }),
+      ).toBeVisible();
+      await expect(
+        menu.getByRole("button", { name: "Refresh", exact: true }),
+      ).toBeVisible();
+      const whileOpen = await groceries.boundingBox();
+      expect(whileOpen?.y).toBe(before?.y);
+      await closeListOptions(page);
+      await expectDock(width);
+      await last.scrollIntoViewIfNeeded();
+      await expectDock(width);
+      await plus.click();
+      await expect(nameInput).toBeFocused();
+      await expect(nameInput).toBeInViewport();
+      await page
+        .getByRole("button", { name: "Close add item", exact: true })
+        .click();
+      await expect(plus).toBeFocused();
+      await expectDock(width);
+    }
+
+    await page.goto("/shopping?list=8");
+    await expect(heading).toBeVisible();
+    await listOptions(page).click();
+    await page
+      .getByRole("button", {
+        name: "Share with a household member",
+        exact: true,
+      })
+      .click();
+    // Membership and guest capabilities are intentionally separate views.
+    await expect(
+      page.getByText("Private shopping link", { exact: true }),
+    ).not.toBeVisible();
+    await page
+      .getByRole("button", { name: "Create invitation", exact: true })
+      .click();
+    await expect(page.locator("#shopping-member-code")).toHaveValue(
+      household ? new RegExp(`/join-shopping#${CODE}$`) : CODE,
+    );
+    expect(memberInvitationCount).toBe(1);
+    await closeListOptions(page);
+
+    await listOptions(page).click();
+    await page
+      .getByRole("button", { name: "Share this list", exact: true })
+      .click();
+    await expect(
+      page.getByText("Members with editing access", { exact: true }),
+    ).not.toBeVisible();
+    await page.getByLabel("Link validity").selectOption("720");
+    await page
+      .getByRole("button", { name: "Create private link", exact: true })
+      .click();
+    await expect(page.getByLabel("Private shopping link")).toHaveValue(
+      new RegExp(`/shared-shopping#${guestToken}$`),
+    );
+    await expect(
+      page.getByRole("button", { name: "Revoke link", exact: true }),
+    ).toBeVisible();
+    expect(guestInvitationCount).toBe(1);
+    await closeListOptions(page);
+
+    await listOptions(page).click();
+    await page.getByRole("button", { name: "Edit list", exact: true }).click();
+    const retention = page.getByRole("checkbox", {
+      name: "Keep this list active after shopping",
+      exact: true,
+    });
+    await expect(retention).toBeVisible();
+    await retention.check();
+    await expect(retention).toBeChecked();
+    await expect.poll(() => retentionUpdates).toBe(1);
+    await closeListOptions(page);
+
+    await page
+      .getByRole("button", { name: "Account menu", exact: true })
+      .click();
+    const accountMenu = page.getByRole("region", {
+      name: "Account menu",
+      exact: true,
+    });
+    await expect(
+      accountMenu.getByRole("link", { name: "Household", exact: true }),
+    ).toHaveCount(household ? 1 : 0);
+    if (household)
+      await expect(accountMenu.getByRole("link").nth(1)).toHaveText(
+        "Household",
+      );
+    await accountMenu
+      .getByRole("link", { name: "Account", exact: true })
+      .click();
+    await expect(page).toHaveURL(/\/account$/);
+    await expect(
+      page
+        .getByRole("main")
+        .getByRole("link", { name: "Household", exact: true }),
+    ).toHaveCount(0);
+  });
+}
