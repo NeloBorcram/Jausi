@@ -32,7 +32,7 @@ vi.mock("../api/client", async (importOriginal) => ({
 vi.mock("../account/experiencePaths", () => ({
   useExperiencePathHints: () => ({
     visible: (key: string) =>
-      key === "household"
+      key === "household" || key.startsWith("recipe-")
         ? loaded.paths[key] === true
         : loaded.paths[key] !== false,
   }),
@@ -91,6 +91,11 @@ async function render(page: Component, url = "/"): Promise<string> {
       { path: "/household", name: "household", component: stub },
       { path: "/recipes", name: "archive", component: stub },
       { path: "/recipes/new", name: "recipe-create", component: stub },
+      {
+        path: "/recipes/integration",
+        name: "recipe-integration",
+        component: stub,
+      },
       { path: "/recipes/starter/:id", name: "starter-recipe", component: stub },
       { path: "/recipes/:id/edit", name: "recipe-edit", component: stub },
       { path: "/recipes/:id", name: "recipe", component: stub },

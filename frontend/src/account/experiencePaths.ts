@@ -16,6 +16,11 @@ const PATHS = [
   "shopping-list",
   "shopping-guest",
   "household",
+  "recipe-import",
+  "recipe-external",
+  "recipe-editorial",
+  "recipe-editor",
+  "recipe-publisher",
 ] as const;
 export type ExperiencePath = (typeof PATHS)[number];
 export type ExperiencePathHints = Partial<Record<ExperiencePath, boolean>>;
@@ -31,14 +36,19 @@ export function parseExperiencePathHints(
 ): ExperiencePathHints | null {
   if (!object(value) || typeof value.developerPreview !== "boolean")
     return null;
-  if (!Object.hasOwn(value, "experienceFlags")) return {};
-  const flags = value.experienceFlags;
-  if (!object(flags)) return null;
+  const flags = Object.hasOwn(value, "experienceFlags")
+    ? value.experienceFlags
+    : {};
+  const integration = Object.hasOwn(value, "recipeIntegration")
+    ? value.recipeIntegration
+    : {};
+  if (!object(flags) || !object(integration)) return null;
   const hints: ExperiencePathHints = {};
   for (const key of PATHS) {
-    if (!Object.hasOwn(flags, key)) continue;
-    if (typeof flags[key] !== "boolean") return null;
-    hints[key] = flags[key];
+    const source = key.startsWith("recipe-") ? integration : flags;
+    if (!Object.hasOwn(source, key)) continue;
+    if (typeof source[key] !== "boolean") return null;
+    hints[key] = source[key];
   }
   return hints;
 }
@@ -71,7 +81,8 @@ export function createExperiencePathHints(
   function visible(key: ExperiencePath): boolean {
     return key === "shopping-list" ||
       key === "shopping-guest" ||
-      key === "household"
+      key === "household" ||
+      key.startsWith("recipe-")
       ? confirmed.value[key] === true
       : confirmed.value[key] !== false;
   }

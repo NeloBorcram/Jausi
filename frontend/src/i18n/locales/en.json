@@ -252,6 +252,9 @@
     },
     "household": {
       "title": "Household"
+    },
+    "recipeIntegration": {
+      "title": "Recipe import & integrations"
     }
   },
   "ingredients": {
@@ -1048,5 +1051,62 @@
     "signIn": "To join the household, please sign in or create an account.",
     "invitationUnavailable": "This invitation is invalid, expired or already used.",
     "usedUpCount": "Used up ({count})"
+  },
+  "recipeIntegration": {
+    "title": "Recipe import & integrations",
+    "importHelp": "Paste or upload JSON from an external assistant. Nothing is saved until you confirm.",
+    "schema": "Download JSON schema",
+    "template": "JSON template",
+    "file": "JSON file",
+    "json": "Recipe JSON",
+    "preview": "Review preview",
+    "invalidJson": "The JSON file is invalid or too large.",
+    "failed": "Action unavailable. Please try again.",
+    "reviewMappings": "Review the matched ingredients. Correct the JSON input for any missing ingredients.",
+    "select": "Select ingredient",
+    "steps": "Preparation steps",
+    "reviewed": "I have reviewed the ingredients and steps.",
+    "save": "Save to my archive",
+    "export": "Export JSON",
+    "unavailable": "This integration is currently unavailable.",
+    "external": "External assistant",
+    "tokenHelp": "Allows only selected actions. Access ends after 15 minutes at most or when the issuing login ends. Share the token only with a trusted integration.",
+    "issue": "Create access",
+    "oneTime": "One-time token – copy it securely now",
+    "endpoint": "MCP endpoint",
+    "revoke": "Revoke",
+    "editorial": "Manage example recipes",
+    "editorialHelp": "Drafts are private to the editorial team. Both languages and valid ingredients are required before publication.",
+    "newDraft": "New draft",
+    "german": "German (JSON)",
+    "english": "English (JSON)",
+    "saveDraft": "Save draft",
+    "submitReview": "Submit for review",
+    "returnDraft": "Return to draft",
+    "publishReview": "I have reviewed both languages, quantities, ingredients and dietary claims.",
+    "publish": "Publish",
+    "archive": "Archive",
+    "examples": "Editorial example recipes",
+    "noExamples": "No published examples yet.",
+    "copy": "Copy into my archive",
+    "mapping": {
+      "RESOLVED": "Matched",
+      "UNRESOLVED": "Unmatched",
+      "AMBIGUOUS": "Ambiguous mapping",
+      "DUPLICATE": "Duplicate ingredient"
+    },
+    "scope": {
+      "ingredients:read": "Search ingredients",
+      "recipes:read": "Read my recipes",
+      "recipes:write": "Import my recipes",
+      "catalog:drafts:write": "Propose example recipes"
+    },
+    "state": {
+      "DRAFT": "Draft",
+      "IN_REVIEW": "In review",
+      "PUBLISHED": "Published",
+      "ARCHIVED": "Archived"
+    },
+    "import": "Import a personal recipe"
   }
 }

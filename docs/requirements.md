@@ -8,8 +8,8 @@ Die Must-Stories bilden den MVP. Spätere Scope-Änderungen sind eingearbeitet, 
 ## Kontext
 
 - **Produkt:** Jausi verbindet Lebensmittelvorrat und persönliches Rezeptarchiv. Problem und Zahlen stehen im [README](../README.md).
-- **Zielgruppe:** Menschen, die mit vorhandenen Zutaten kochen wollen, vor allem Studierende. Personas Lena (primär), Andrea und Jonas in [personas.md](personas.md); „Nutzer“ meint alle.
-- **Nutzung:** meist auf dem Smartphone, in der Küche und beim Einkaufen. Im MVP ist Jausi eine Web-App im Browser. Mit Konto sind die Daten auf jedem Gerät verfügbar. Ohne Verbindung sind Vorrat und Rezepte lesbar, Änderungen brauchen eine Verbindung. Eine eigene App folgt erst nach dem MVP.
+- **Zielgruppe:** Menschen, die Vorhandenes kochen wollen, vor allem Studierende. Personas Lena (primär), Andrea und Jonas in [personas.md](personas.md); „Nutzer“ meint alle.
+- **Nutzung:** meist auf dem Smartphone, in der Küche und beim Einkaufen. Im MVP ist Jausi eine Web-App im Browser. Mit Konto sind Daten geräteübergreifend verfügbar. Ohne Verbindung sind Vorrat und Rezepte lesbar, Änderungen brauchen eine Verbindung. Eine eigene App folgt erst nach dem MVP.
 - **Rahmen:** Semesterprojekt von vier Personen mit kleinem MVP. Architekturstil: Web-App mit Server und Konten, lesbar ohne Verbindung ([ADR-0002](adr/0002-architekturstil-client-server.md), [ADR-0005](adr/0005-offline-lesen-und-matching-im-client.md)).
 
 ## Wichtigste Anwendungsfälle
@@ -19,7 +19,7 @@ Jede User Story gehört zu mindestens einem Anwendungsfall.
 | ID | Anwendungsfall | Persona | Auslöser | Ergebnis | User Stories | Im MVP |
 | --- | --- | --- | --- | --- | --- | --- |
 | AF-1 | Vorrat pflegen | alle | nach Einkauf oder Kochen | Vorrat stimmt mit den Zutaten daheim überein. | US-01–03, US-13–15, US-17, US-18, US-21, US-33 | Teilweise |
-| AF-2 | Rezepte sammeln | Jonas | neues Gericht gekocht oder entdeckt | Rezept ist im Archiv und auffindbar. | US-04–07, US-11, US-13, US-17–19, US-22, US-32 | Teilweise |
+| AF-2 | [Rezepte sammeln](adr/0041-externe-rezeptintegration.md) | Jonas | neues Gericht gekocht oder entdeckt | Rezept ist im Archiv und auffindbar. | US-04–07, US-11, US-13, US-17–19, US-22, US-32 | Teilweise |
 | AF-3 | Was kann ich kochen? | Lena | Hunger, Blick in den Kühlschrank | Ein Rezept ist gewählt, dessen Zutaten alle da sind. | US-08, US-09 | Ja (Hauptanwendungsfall) |
 | AF-4 | Einkauf planen | Andrea | vor dem Wocheneinkauf | Sie weiß, was sie für welche Rezepte nachkaufen muss. | US-09, US-10, US-12, US-20, US-28 | Teilweise |
 | AF-5 | Nach Rezept kochen | alle | am Herd, Smartphone in der Hand | Gericht ist zubereitet, ohne langes Suchen im Rezept. | US-05, US-16, US-30 | Teilweise |

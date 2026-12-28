@@ -55,5 +55,6 @@ Ein ADR hält eine folgenreiche Entscheidung, ihre Alternativen und ihre Begrün
 | [0039](0039-haushalt-und-vorrat.md) | Freiwillige Haushalte und getrennte Vorräte | Vorgeschlagen |
 
 | [0040](0040-vps-wartung.md) | Geschützte VPS-Wartung | Vorgeschlagen |
+| [0041](0041-externe-rezeptintegration.md) | Externe Rezeptintegration | Vorgeschlagen |
 
 Die Entscheidungen dazu stehen in [teamfragen.md](../team/teamfragen.md#entschieden) (T1 bis T9).

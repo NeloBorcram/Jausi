@@ -200,6 +200,7 @@ def check_terms(req):
 
 # Wortbudgets laut Schreibregeln in AGENTS.md; Codeblöcke zählen nicht.
 WORD_BUDGETS = {
+    "docs/team/recipe-integration.md": 700,
     "README.md": 900,  # Getrennte Schnellstarts für Entwicklung, private Docker-Instanz und VPS
     "docs/requirements.md": 6200,  # Akzeptanzkriterien aller Stories bleiben vollständig
     "docs/mvp.md": 780,
