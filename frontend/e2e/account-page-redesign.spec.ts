@@ -209,15 +209,38 @@ test("tab order through the rows; the danger zone opens on demand; focus returns
   page,
 }) => {
   await open(page);
-  // The personal security panel is a separate group, between settings and legal.
-  const names = [
-    ...ROWS.de.slice(0, 2).map(([title]) => title),
-    "Jausi-Sitzungen anzeigen",
-    ...ROWS.de.slice(2).map(([title]) => title),
+  // The packaged app enables cooking and starter-copy preferences by default.
+  // Wait for their asynchronous reads before traversing the actual DOM tab
+  // order; the untouched starter-copy save button must not be a tab stop.
+  const cooking = row(page, "Kochvorlieben bearbeiten");
+  const starterCopy = main(page).getByRole("combobox", {
+    name: "Beispielrezepte automatisch übernehmen",
+    exact: true,
+  });
+  await expect(cooking).toBeEnabled();
+  await expect(starterCopy).toBeEnabled();
+  await expect(starterCopy).toHaveValue("ASK");
+  await expect(
+    main(page).getByRole("button", {
+      name: "Einstellung speichern",
+      exact: true,
+    }),
+  ).toBeDisabled();
+
+  // Settings, preferences, personal security, then legal and danger zone.
+  const stops = [
+    ...ROWS.de.slice(0, 2).map(([title]) => [title, row(page, title)] as const),
+    ["Kochvorlieben bearbeiten", cooking] as const,
+    ["Beispielrezepte automatisch übernehmen", starterCopy] as const,
+    [
+      "Jausi-Sitzungen anzeigen",
+      row(page, "Jausi-Sitzungen anzeigen"),
+    ] as const,
+    ...ROWS.de.slice(2).map(([title]) => [title, row(page, title)] as const),
   ];
-  await row(page, names[0]!).focus();
-  for (const name of names) {
-    await expect(row(page, name), name).toBeFocused();
+  await stops[0]![1].focus();
+  for (const [name, control] of stops) {
+    await expect(control, name).toBeFocused();
     await page.keyboard.press("Tab");
   }
   const trigger = dangerTrigger(page);

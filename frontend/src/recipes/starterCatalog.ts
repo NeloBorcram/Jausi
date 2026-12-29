@@ -1,5 +1,5 @@
-import de from "../i18n/starter-catalog/de.json";
-import en from "../i18n/starter-catalog/en.json";
+import de from "../i18n/starter-catalog/de.json" with { type: "json" };
+import en from "../i18n/starter-catalog/en.json" with { type: "json" };
 import { missingIngredientIds } from "../matching/matching";
 
 type Diet = "vegetarian" | "vegan";

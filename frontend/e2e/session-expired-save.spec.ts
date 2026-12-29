@@ -196,6 +196,10 @@ async function signInWithOtherAccountAndSave(
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(page).toHaveURL(formUrl);
   await expectInput(page, name);
+  // Keep the draft independent of the newly authenticated account's pantry.
+  await expect(
+    page.getByRole("group", { name: "Schnellauswahl", exact: true }),
+  ).toHaveCount(0);
 
   const stored = await tab.request.get("/api/recipes");
   expect(stored.status()).toBe(200);

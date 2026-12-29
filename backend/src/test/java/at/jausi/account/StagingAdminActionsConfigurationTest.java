@@ -139,7 +139,7 @@ class StagingAdminActionsConfigurationTest {
                         new RolePermissionsController(roles, true, true, true, runtime(env))
                                 .permissions()
                                 .adminRoles())
-                .isFalse();
+                .isTrue();
         for (String gate :
                 new String[] {
                     "jausi.admin.roles.enabled",

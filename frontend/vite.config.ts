@@ -53,6 +53,7 @@ export default defineConfig(({ mode, command }) => ({
         navigateFallback: "/index.html",
         navigateFallbackDenylist: [
           /^\/api\//,
+          /^\/swagger(?:\/|$)/,
           /^\/oauth2\//,
           /^\/login\/oauth2\//,
         ],
@@ -83,6 +84,7 @@ export default defineConfig(({ mode, command }) => ({
   server: {
     proxy: {
       "/api": isMock(mode, command) ? mockProxy : localApi,
+      "/swagger": localApi,
       "/actuator": isMock(mode, command) ? mockProxy.target : localApi,
       "/oauth2": isMock(mode, command) ? mockProxy.target : localApi,
       "/login/oauth2": isMock(mode, command) ? mockProxy.target : localApi,

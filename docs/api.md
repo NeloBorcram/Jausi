@@ -10,8 +10,8 @@
 - **REST mit JSON** über HTTPS, alle Pfade unter `/api`. Felder in camelCase, Texte in UTF-8.
 - **Anmeldung über ein Sitzungscookie** aus dem Anmeldebaustein des Frameworks: `HttpOnly`, `Secure`, `SameSite=Lax`, gültig 30 Minuten nach der letzten Nutzung, auch über das Schließen des Browsers hinaus (US-24 AK 4). Ändernde Anfragen schützt der CSRF-Mechanismus des Frameworks. Jausi setzt **nur technisch notwendige Cookies**: das Sitzungscookie und, falls der CSRF-Mechanismus eines braucht, dessen Cookie. Tracking oder Werbung gibt es nicht (NFR-06).
 - **E-Mail-Adresse:** Registrierung und Anmeldung normalisieren sie gleich ([Datenmodell](datenmodell.md#entitäten)).
-- **Ohne Anmeldung** erreichbar sind Registrierung, Anmeldung und die Auth-Optionen, dazu die Seiten Datenschutzerklärung und Impressum (US-31), die die Web-App ausliefert. Die getrennte [Gastfreigabe](team/einkaufsplanung.md) nutzt nur einen befristeten Gastschlüssel für eine Liste. Andere Endpunkte antworten ohne gültige Sitzung mit `401`.
-- **Nur eigene Daten:** Der Server bestimmt das Konto ausschließlich aus der Sitzung. Kein Pfad und kein Anfragekörper enthält eine `accountId`; jede Abfrage auf Vorratseinträge und Rezepte ist auf das Konto der Sitzung eingeschränkt. Die ID eines fremden Rezepts ergibt `404`, als gäbe es es nicht, damit fremde Daten weder lesbar noch erkennbar sind (FR-16, NFR-06).
+- **Ohne Anmeldung**: Registrierung, Anmeldung, Auth-Optionen, Datenschutzerklärung und Impressum. [Gastlinks und Einladungsvorschau](team/einkaufsplanung.md) nutzen getrennte befristete Schlüssel. Andere Endpunkte benötigen eine Sitzung (`401`); [Rezeptintegration](team/recipe-integration.md) nutzt eng begrenzte Sitzungsschlüssel.
+- **Nur eigene Daten:** Das Konto stammt aus der Sitzung. Kein Pfad und kein Anfragekörper enthält eine `accountId`; jede Abfrage auf Vorratseinträge und Rezepte ist auf das Konto der Sitzung eingeschränkt. Die ID eines fremden Rezepts ergibt `404`, damit fremde Daten weder lesbar noch erkennbar sind (FR-16, NFR-06).
 - **Größe:** Anfragekörper über 256 KB ergeben `413`, auch ohne `Content-Length`.
 - **Sortierung:** Listen kommen alphabetisch nach Name, ohne Beachtung der Groß-/Kleinschreibung.
 
@@ -21,7 +21,9 @@ Sitzungsübersicht ohne Sitzungskennungen (#332). Kochvorlieben: [ADR-0019](adr/
 
 ## Endpunkte und Datenformate
 
-[OpenAPI 3.1](../api/openapi.yaml) definiert alle Endpunkte und Formate. Gültige Rezepte nach den [fachlichen Regeln](requirements.md#fachliche-regeln). `GET /api/recipes` liefert alle Rezepte des Kontos vollständig, damit die Web-App mit zwei Anfragen (Vorrat, Rezepte) Archiv, Matching und lokale Kopie füllt ([ADR-0005](adr/0005-offline-lesen-und-matching-im-client.md)).
+[OpenAPI 3.1](../api/openapi.yaml) definiert Endpunkte und Formate. [Swagger UI](team/swagger.md). Gültige Rezepte nach [fachlichen Regeln](requirements.md#fachliche-regeln). `GET /api/recipes` liefert alle Rezepte des Kontos vollständig, damit die Web-App mit zwei Anfragen (Vorrat, Rezepte) Archiv, Matching und lokale Kopie füllt ([ADR-0005](adr/0005-offline-lesen-und-matching-im-client.md)).
+
+Einkaufshistorie: `GET/DELETE /api/shopping-history`. Gemeinsamer Haushalt und Vorrat: `/api/household` und `/api/household/pantry`; Zugriffe und Einladungen siehe [ADR-0039](adr/0039-haushalt-und-vorrat.md).
 
 ## Matching
 
@@ -36,7 +38,7 @@ Fehlend ist jede Zutat des Rezepts, die nicht im Vorrat steht oder aufgebraucht 
 
 ## Fehler
 
-Format und Codes stehen in der Spezifikation. Die API liefert nur Codes (`code`, je Feld `field` und `reason`), keine Texte für Nutzer; die Web-App übersetzt sie ([ADR-0006](adr/0006-sprache-im-code-und-mehrsprachigkeit.md)). Bewusste Entscheidungen dazu:
+Die API liefert nur Codes (`code`, je Feld `field` und `reason`), keine Texte für Nutzer; die Web-App übersetzt sie ([ADR-0006](adr/0006-sprache-im-code-und-mehrsprachigkeit.md)). Bewusste Entscheidungen dazu:
 
 - **Fremde Daten ergeben `404`, nicht `403`**, damit sie weder lesbar noch erkennbar sind; `403` bedeutet fehlende Berechtigung oder fehlgeschlagene CSRF-Prüfung.
 - **`INVALID_CHARACTERS`** meldet Steuerzeichen; Zeilenumbrüche nur in den Zubereitungsschritten erlaubt.

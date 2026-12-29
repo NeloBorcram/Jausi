@@ -18,7 +18,8 @@ Alle Fragen, die das Team gemeinsam entscheiden muss, stehen nur hier; die ander
 
 | T30 | Erweiterung außerhalb des Kurs-MVP für Einkaufsplanung, Kochmodus und später Haushalte und Gastfreigaben ([ADR-0033](../adr/0033-einkaufsplanung-beta.md)) freigeben? | Manuel und Team | Vor Produktivfreigabe |
 | T31 | Freiwillige transaktionale Beta-Willkommensmail und Relay-Nutzung ([ADR-0034](../adr/0034-beta-willkommensmail.md)) freigeben? | Manuel und Team | Vor Beta-Produktivfreigabe |
-| T32 | Optionale gemessene Vorräte und explizite Erhaltsbuchung ([ADR-0035](../adr/0035-vorratsmengen-und-erhaltsbuchung.md)): Mengenmodell, Korrektur, Aufbewahrung und N−1-Schutz freigeben? | Manuel und Team | Vor Implementierung der Vorratsbuchung |
+
+| T32 | Optionale gemessene Vorräte und explizite Erhaltsbuchung ([ADR-0042](../adr/0042-vorratsmengen-und-erhaltsbuchung.md)): Mengenmodell, Korrektur, Aufbewahrung und N−1-Schutz freigeben? | Manuel und Team | Vor Implementierung der Vorratsbuchung |
 
 Neue Fragen mit der nächsten freien Nummer eintragen.
 

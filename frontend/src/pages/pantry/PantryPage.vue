@@ -18,6 +18,8 @@ import HeroCard from "../../components/HeroCard.vue";
 import StateCard from "../../components/StateCard.vue";
 import StarterCatalog from "../recipes/StarterCatalog.vue";
 import QuickPantryPicker from "./QuickPantryPicker.vue";
+import SharedPantryPanel from "./SharedPantryPanel.vue";
+import { useHousehold } from "../../household/useHousehold";
 import PreferenceWizardInvitation from "./PreferenceWizardInvitation.vue";
 import carrotImage from "../../assets/moehrchen-tasche.webp";
 import breziImage from "../../assets/figures/brezi.webp";
@@ -42,6 +44,26 @@ import {
 
 const { t, locale } = useI18n();
 const { visible: pathVisible } = useExperiencePathHints();
+const home = useHousehold(() => pathVisible("household"));
+const { household } = home;
+const sharedAvailable = computed(
+  () => !!household.value?.sharedPantryAvailable && !writesBlocked.value,
+);
+const pantryScope = ref<"shared" | "personal">("personal");
+watch(
+  sharedAvailable,
+  (enabled) => {
+    pantryScope.value = enabled ? "shared" : "personal";
+  },
+  { flush: "sync" },
+);
+watch(
+  sessionRevision,
+  () => {
+    pantryScope.value = "personal";
+  },
+  { flush: "sync" },
+);
 const {
   items,
   loaded,
@@ -226,260 +248,305 @@ async function undoAndFocus({ kind, item }: UndoOffer): Promise<void> {
 </script>
 
 <template>
-  <HeroCard tone="green" variant="list">
-    <template #title>{{ t("pages.pantry.title") }}</template>
-    <template #subtitle>{{ t("pantry.subtitle") }}</template>
-    <template v-if="items.length" #chip>{{
-      t("pantry.count", present.length)
-    }}</template>
-    <template #medallion>
-      <img :src="brocImage" alt="" width="62" height="62" />
-    </template>
-  </HeroCard>
-  <!-- Hidden, not removed, while offline: it keeps what was typed. -->
-  <ActionBar
-    v-show="!writesBlocked"
-    class="pantry-bar"
-    variant="pantry"
-    model-value=""
-    :placeholder="t('pantry.add')"
-    :action-label="
-      addField?.hasText || !canQuickWrite()
-        ? t('pantry.addButton')
-        : t('quickPantry.open')
-    "
-    :action-popup="!addField?.hasText && canQuickWrite() ? 'dialog' : undefined"
-    :quiet="!addField?.hasText"
-    @action="plusAction"
+  <div
+    v-if="sharedAvailable"
+    class="pantry-scope"
+    role="group"
+    :aria-label="t('household.pantryScope')"
   >
-    <template #field>
-      <IngredientInput
-        ref="addField"
-        class="pantry-add"
-        :placeholder="t('pantry.add')"
-        :refusal="alreadyThere"
-        :save="save"
-        messages-outside
-      />
-    </template>
-  </ActionBar>
-  <PreferenceWizardInvitation @close="focusPantryInput" />
-  <QuickPantryPicker
-    v-if="quickOpen"
-    :pantry="items"
-    :blocked="!canSaveQuick()"
-    :can-write="canSaveQuick"
-    :save="save"
-    @close="closeQuick"
-  />
-  <!-- Below the pill, not inside it. Permanent live region: only its text changes. -->
-  <div v-show="!writesBlocked" class="pantry-messages">
-    <AppIcon v-if="addField?.status.done" name="check" :size="20" />
-    <p role="status" class="ingredient-hint">{{ addField?.status.text }}</p>
-    <p v-if="searchAlert" role="alert">{{ searchAlert }}</p>
+    <button
+      type="button"
+      :class="pantryScope === 'shared' ? 'btn-primary' : 'btn-secondary'"
+      :aria-pressed="pantryScope === 'shared'"
+      @click="pantryScope = 'shared'"
+    >
+      {{ t("household.sharedPantry") }}
+    </button>
+    <button
+      type="button"
+      :class="pantryScope === 'personal' ? 'btn-primary' : 'btn-secondary'"
+      :aria-pressed="pantryScope === 'personal'"
+      @click="pantryScope = 'personal'"
+    >
+      {{ t("household.personalPantry") }}
+    </button>
   </div>
-  <OfflineHint v-if="writesBlocked">
-    {{ t("offline.writeBlocked") }}
-  </OfflineHint>
-  <StateCard
-    v-if="failure?.kind === 'offline' && !loaded"
-    :figure="pearImage"
-    :title="t('offline.nothingStored')"
-  >
-    <template v-if="!loading" #actions>
-      <button type="button" class="btn-secondary" @click="retry">
-        {{ t("status.retry") }}
-      </button>
-    </template>
-  </StateCard>
-  <p v-if="loading" role="status">{{ t("status.loading") }}</p>
-  <WriteAlert v-if="unsentText('add')">{{ unsentText("add") }}</WriteAlert>
-  <p v-if="alertText(failure)" role="alert">{{ alertText(failure) }}</p>
-  <p v-if="failure && failure.kind !== 'offline' && !loaded && !loading">
-    <button type="button" @click="retry">{{ t("status.retry") }}</button>
-  </p>
-  <StateCard
-    v-if="isEmpty"
-    :figure="cheeseImage"
-    :title="t('pantry.empty')"
-    :text="
-      writesBlocked
-        ? t('pantry.emptyJoke')
-        : `${t('pantry.emptyJoke')} ${t('pantry.emptyAdd')}`
-    "
-  >
-    <template
-      v-if="!writesBlocked && pathVisible('pantry-quick-start')"
-      #actions
+  <SharedPantryPanel
+    v-if="sharedAvailable && pantryScope === 'shared' && household"
+    :key="household.id"
+    :household-id="household.id"
+    @unavailable="home.refresh"
+  />
+  <template v-else>
+    <HeroCard tone="green" variant="list">
+      <template #title>{{ t("pages.pantry.title") }}</template>
+      <template #subtitle>{{ t("pantry.subtitle") }}</template>
+      <template v-if="items.length" #chip>{{
+        t("pantry.count", present.length)
+      }}</template>
+      <template #medallion>
+        <img :src="brocImage" alt="" width="62" height="62" />
+      </template>
+    </HeroCard>
+    <!-- Hidden, not removed, while offline: it keeps what was typed. -->
+    <ActionBar
+      v-show="!writesBlocked"
+      class="pantry-bar"
+      variant="pantry"
+      model-value=""
+      :placeholder="t('pantry.add')"
+      :action-label="
+        addField?.hasText || !canQuickWrite()
+          ? t('pantry.addButton')
+          : t('quickPantry.open')
+      "
+      :action-popup="
+        !addField?.hasText && canQuickWrite() ? 'dialog' : undefined
+      "
+      :quiet="!addField?.hasText"
+      @action="plusAction"
     >
-      <button
-        type="button"
-        class="btn-primary"
-        aria-haspopup="dialog"
-        :disabled="!canQuickWrite()"
-        @click="openQuick"
-      >
-        {{ t("pantry.emptyAction") }}
-      </button>
-    </template>
-  </StateCard>
-  <template v-else-if="items.length">
-    <div
-      v-if="loaded && present.length"
-      ref="recipeAction"
-      class="pantry-recipe-action"
-    >
-      <RouterLink
-        class="btn-secondary"
-        :to="{
-          name: 'archive',
-          query:
-            !writesBlocked &&
-            pathVisible('starter-catalog') &&
-            pathVisible('starter-pantry-matching')
-              ? { cook: '1' }
-              : {},
-        }"
-      >
-        <AppIcon name="book" :size="18" />
-        {{ t("pantry.cookAction") }}
-      </RouterLink>
-    </div>
-    <div
-      class="filter-pills pantry-filters"
-      role="group"
-      :aria-label="t('pantry.filterLabel')"
-    >
-      <button
-        v-for="option in filters"
-        :key="option.key"
-        type="button"
-        class="filter-pills__pill"
-        :aria-pressed="filter === option.key"
-        @click="filter = option.key"
-      >
-        {{ t(option.label) }}
-        <span class="filter-pills__count">{{
-          countText(option.items.length)
-        }}</span>
-      </button>
-    </div>
-    <StateCard
-      v-if="!filtered.length && filter === 'usedUp'"
-      class="pantry-state"
-      info
-      :figure="carrotImage"
-      :title="t('pantry.noneUsedUpTitle')"
-      :text="t('pantry.noneUsedUpText')"
+      <template #field>
+        <IngredientInput
+          ref="addField"
+          class="pantry-add"
+          :placeholder="t('pantry.add')"
+          :refusal="alreadyThere"
+          :save="save"
+          messages-outside
+        />
+      </template>
+    </ActionBar>
+    <PreferenceWizardInvitation @close="focusPantryInput" />
+    <QuickPantryPicker
+      v-if="quickOpen"
+      :pantry="items"
+      :blocked="!canSaveQuick()"
+      :can-write="canSaveQuick"
+      :save="save"
+      @close="closeQuick"
     />
+    <!-- Below the pill, not inside it. Permanent live region: only its text changes. -->
+    <div v-show="!writesBlocked" class="pantry-messages">
+      <AppIcon v-if="addField?.status.done" name="check" :size="20" />
+      <p role="status" class="ingredient-hint">{{ addField?.status.text }}</p>
+      <p v-if="searchAlert" role="alert">{{ searchAlert }}</p>
+    </div>
+    <OfflineHint v-if="writesBlocked">
+      {{ t("offline.writeBlocked") }}
+    </OfflineHint>
     <StateCard
-      v-else-if="!filtered.length"
-      class="pantry-state"
-      info
-      :figure="breziImage"
-      :title="t('pantry.nonePresentTitle')"
-      :text="t('pantry.nonePresentText')"
+      v-if="failure?.kind === 'offline' && !loaded"
+      :figure="pearImage"
+      :title="t('offline.nothingStored')"
     >
-      <template #actions>
-        <button type="button" class="btn-primary" @click="filter = 'usedUp'">
-          {{ t("pantry.showUsedUp") }}
+      <template v-if="!loading" #actions>
+        <button type="button" class="btn-secondary" @click="retry">
+          {{ t("status.retry") }}
         </button>
       </template>
     </StateCard>
-    <div v-else ref="list" role="group" :aria-label="t('pantry.list')">
-      <template v-for="group in groups" :key="group.letter">
-        <h2 :id="`${headingId}-${group.letter}`" class="pantry-letter">
-          {{ group.letter }}
-        </h2>
-        <ul
-          :aria-labelledby="`${headingId}-${group.letter}`"
-          class="pantry-rows"
-        >
-          <li
-            v-for="item in group.items"
-            :key="item.ingredientId"
-            class="surface pantry-row"
-            :class="{ 'pantry-row--used-up': item.usedUp }"
-          >
-            <!-- Offline the row looks the same but cannot be ticked. -->
-            <component
-              :is="writesBlocked ? 'span' : 'button'"
-              v-bind="
-                writesBlocked
-                  ? {}
-                  : {
-                      type: 'button',
-                      role: 'checkbox',
-                      'aria-checked': !item.usedUp,
-                      'aria-label': item.name,
-                      'data-ingredient-id': item.ingredientId,
-                    }
-              "
-              class="pantry-tick"
-              @click="writesBlocked || toggle(item)"
-            >
-              <span class="pantry-tick__mark">
-                <AppIcon
-                  v-if="!item.usedUp"
-                  name="check"
-                  :size="18"
-                  :stroke-width="2.6"
-                />
-              </span>
-              <span class="pantry-tick__text">
-                <span>{{ item.name }}</span>
-                <small v-if="item.usedUp">{{ t("pantry.usedUpState") }}</small>
-              </span>
-            </component>
-            <button
-              v-if="item.usedUp && !writesBlocked"
-              type="button"
-              class="pantry-remove"
-              :data-remove-id="item.ingredientId"
-              :aria-label="t('pantry.remove', { name: item.name })"
-              @click="changeAndFocus(remove, item.ingredientId)"
-            >
-              <TrashIcon />
-            </button>
-            <WriteAlert v-if="rowFailure(item.ingredientId)">
-              {{ rowFailure(item.ingredientId) }}
-            </WriteAlert>
-          </li>
-        </ul>
-      </template>
-    </div>
-  </template>
-  <!-- Stays at the bottom of the screen: the undo bar and the message of a failed undo. -->
-  <div class="undo-dock">
-    <WriteAlert v-if="unsentText('restore')" class="undo-failed">
-      {{ unsentText("restore") }}
-    </WriteAlert>
-    <!-- Permanent live region: only its text changes, so screen readers announce the change. -->
-    <div
-      v-if="!writesBlocked"
-      role="status"
-      :class="undoOffer ? 'undo-bar' : 'undo-idle visually-hidden'"
+    <p v-if="loading" role="status">{{ t("status.loading") }}</p>
+    <WriteAlert v-if="unsentText('add')">{{ unsentText("add") }}</WriteAlert>
+    <p v-if="alertText(failure)" role="alert">{{ alertText(failure) }}</p>
+    <p v-if="failure && failure.kind !== 'offline' && !loaded && !loading">
+      <button type="button" @click="retry">{{ t("status.retry") }}</button>
+    </p>
+    <StateCard
+      v-if="isEmpty"
+      :figure="cheeseImage"
+      :title="t('pantry.empty')"
+      :text="
+        writesBlocked
+          ? t('pantry.emptyJoke')
+          : `${t('pantry.emptyJoke')} ${t('pantry.emptyAdd')}`
+      "
     >
-      <template v-if="undoOffer">
-        <span>{{
-          t(`pantry.${undoOffer.kind}`, { name: undoOffer.item.name })
-        }}</span>
-        <button type="button" @click="undoAndFocus(undoOffer)">
-          {{ t("pantry.undo") }}
+      <template
+        v-if="!writesBlocked && pathVisible('pantry-quick-start')"
+        #actions
+      >
+        <button
+          type="button"
+          class="btn-primary"
+          aria-haspopup="dialog"
+          :disabled="!canQuickWrite()"
+          @click="openQuick"
+        >
+          {{ t("pantry.emptyAction") }}
         </button>
       </template>
+    </StateCard>
+    <template v-else-if="items.length">
+      <div
+        v-if="loaded && present.length"
+        ref="recipeAction"
+        class="pantry-recipe-action"
+      >
+        <RouterLink
+          class="btn-secondary"
+          :to="{
+            name: 'archive',
+            query:
+              !writesBlocked &&
+              pathVisible('starter-catalog') &&
+              pathVisible('starter-pantry-matching')
+                ? { cook: '1' }
+                : {},
+          }"
+        >
+          <AppIcon name="book" :size="18" />
+          {{ t("pantry.cookAction") }}
+        </RouterLink>
+      </div>
+      <div
+        class="filter-pills pantry-filters"
+        role="group"
+        :aria-label="t('pantry.filterLabel')"
+      >
+        <button
+          v-for="option in filters"
+          :key="option.key"
+          type="button"
+          class="filter-pills__pill"
+          :aria-pressed="filter === option.key"
+          @click="filter = option.key"
+        >
+          {{ t(option.label) }}
+          <span class="filter-pills__count">{{
+            countText(option.items.length)
+          }}</span>
+        </button>
+      </div>
+      <StateCard
+        v-if="!filtered.length && filter === 'usedUp'"
+        class="pantry-state"
+        info
+        :figure="carrotImage"
+        :title="t('pantry.noneUsedUpTitle')"
+        :text="t('pantry.noneUsedUpText')"
+      />
+      <StateCard
+        v-else-if="!filtered.length"
+        class="pantry-state"
+        info
+        :figure="breziImage"
+        :title="t('pantry.nonePresentTitle')"
+        :text="t('pantry.nonePresentText')"
+      >
+        <template #actions>
+          <button type="button" class="btn-primary" @click="filter = 'usedUp'">
+            {{ t("pantry.showUsedUp") }}
+          </button>
+        </template>
+      </StateCard>
+      <div v-else ref="list" role="group" :aria-label="t('pantry.list')">
+        <template v-for="group in groups" :key="group.letter">
+          <h2 :id="`${headingId}-${group.letter}`" class="pantry-letter">
+            {{ group.letter }}
+          </h2>
+          <ul
+            :aria-labelledby="`${headingId}-${group.letter}`"
+            class="pantry-rows"
+          >
+            <li
+              v-for="item in group.items"
+              :key="item.ingredientId"
+              class="surface pantry-row"
+              :class="{ 'pantry-row--used-up': item.usedUp }"
+            >
+              <!-- Offline the row looks the same but cannot be ticked. -->
+              <component
+                :is="writesBlocked ? 'span' : 'button'"
+                v-bind="
+                  writesBlocked
+                    ? {}
+                    : {
+                        type: 'button',
+                        role: 'checkbox',
+                        'aria-checked': !item.usedUp,
+                        'aria-label': item.name,
+                        'data-ingredient-id': item.ingredientId,
+                      }
+                "
+                class="pantry-tick"
+                @click="writesBlocked || toggle(item)"
+              >
+                <span class="pantry-tick__mark">
+                  <AppIcon
+                    v-if="!item.usedUp"
+                    name="check"
+                    :size="18"
+                    :stroke-width="2.6"
+                  />
+                </span>
+                <span class="pantry-tick__text">
+                  <span>{{ item.name }}</span>
+                  <small v-if="item.usedUp">{{
+                    t("pantry.usedUpState")
+                  }}</small>
+                </span>
+              </component>
+              <button
+                v-if="item.usedUp && !writesBlocked"
+                type="button"
+                class="pantry-remove"
+                :data-remove-id="item.ingredientId"
+                :aria-label="t('pantry.remove', { name: item.name })"
+                @click="changeAndFocus(remove, item.ingredientId)"
+              >
+                <TrashIcon />
+              </button>
+              <WriteAlert v-if="rowFailure(item.ingredientId)">
+                {{ rowFailure(item.ingredientId) }}
+              </WriteAlert>
+            </li>
+          </ul>
+        </template>
+      </div>
+    </template>
+    <!-- Stays at the bottom of the screen: the undo bar and the message of a failed undo. -->
+    <div class="undo-dock">
+      <WriteAlert v-if="unsentText('restore')" class="undo-failed">
+        {{ unsentText("restore") }}
+      </WriteAlert>
+      <!-- Permanent live region: only its text changes, so screen readers announce the change. -->
+      <div
+        v-if="!writesBlocked"
+        role="status"
+        :class="undoOffer ? 'undo-bar' : 'undo-idle visually-hidden'"
+      >
+        <template v-if="undoOffer">
+          <span>{{
+            t(`pantry.${undoOffer.kind}`, { name: undoOffer.item.name })
+          }}</span>
+          <button type="button" @click="undoAndFocus(undoOffer)">
+            {{ t("pantry.undo") }}
+          </button>
+        </template>
+      </div>
     </div>
-  </div>
-  <StarterCatalog
-    v-if="
-      isEmpty && !writesBlocked && !loading && pathVisible('starter-catalog')
-    "
-    :variants-enabled="pathVisible('starter-variants')"
-    :pantry-matching-enabled="pathVisible('starter-pantry-matching')"
-  />
+    <StarterCatalog
+      v-if="
+        isEmpty && !writesBlocked && !loading && pathVisible('starter-catalog')
+      "
+      :variants-enabled="pathVisible('starter-variants')"
+      :pantry-matching-enabled="pathVisible('starter-pantry-matching')"
+    />
+  </template>
 </template>
 
 <style scoped>
+.pantry-scope {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+.pantry-scope > * {
+  min-height: 44px;
+  margin: 0;
+}
 .pantry-state {
   margin-top: 14px;
 }

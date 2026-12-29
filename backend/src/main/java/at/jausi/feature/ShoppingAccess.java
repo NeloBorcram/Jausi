@@ -29,6 +29,19 @@ public class ShoppingAccess {
         }
     }
 
+    public void requireHouseholdEnabled() {
+        requireEnabled();
+        if (!flags.enabled(ExperienceFlagBoundary.HOUSEHOLD, current.id())) {
+            throw ApiException.notFound("Household invitations are unavailable.");
+        }
+    }
+
+    public void requireHouseholdOwner(long ownerId) {
+        if (!flags.delegatedHouseholdAllowed(ownerId)) {
+            throw ApiException.notFound("Household invitation not found.");
+        }
+    }
+
     public void requireEnabled() {
         if (!flags.enabled(ExperienceFlagBoundary.SHOPPING, current.id())) {
             throw ApiException.notFound("Shopping lists are unavailable.");

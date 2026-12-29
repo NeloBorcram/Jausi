@@ -44,6 +44,19 @@ Ein ADR hält eine folgenreiche Entscheidung, ihre Alternativen und ihre Begrün
 
 | [0033](0033-einkaufsplanung-beta.md) | Einkaufsplanung als freiwillige Beta | Vorgeschlagen (T30) |
 | [0034](0034-beta-willkommensmail.md) | Optionale Beta-Willkommensmail | Vorgeschlagen (T31) |
-| [0035](0035-vorratsmengen-und-erhaltsbuchung.md) | Bestätigte Erhaltsbuchung und optionale Vorratsmengen | Vorgeschlagen (T32) |
+
+| [0035](0035-delegierte-moderatorenverwaltung.md) | Delegierte Moderatorenverwaltung | Vorgeschlagen |
+
+| [0036](0036-keycloak-fgap-backport.md) | Befristeter Keycloak-FGAP-Backport | Vorgeschlagen |
+
+| [0037](0037-private-beispielrezeptkopien.md) | Private Kopien redaktioneller Beispielrezepte | Vorgeschlagen |
+| [0038](0038-globales-erscheinungsbild.md) | Instanzweiter Designstandard | Vorgeschlagen |
+
+| [0039](0039-haushalt-und-vorrat.md) | Freiwillige Haushalte und getrennte Vorräte | Vorgeschlagen |
+
+| [0040](0040-vps-wartung.md) | Geschützte VPS-Wartung | Vorgeschlagen |
+| [0041](0041-externe-rezeptintegration.md) | Externe Rezeptintegration | Vorgeschlagen |
+
+| [0042](0042-vorratsmengen-und-erhaltsbuchung.md) | Bestätigte Erhaltsbuchung und optionale Vorratsmengen | Vorgeschlagen (T32) |
 
 Die Entscheidungen dazu stehen in [teamfragen.md](../team/teamfragen.md#entschieden) (T1 bis T9).

@@ -88,6 +88,9 @@ const quantityField = (card: Locator, name: string) =>
   card.getByLabel(`Menge für ${name}`);
 const unitField = (card: Locator, name: string) =>
   card.getByLabel(`Einheit für ${name}`);
+// The detailed ingredient row, not the identically named quick-selection button.
+const ingredientName = (card: Locator, name: string) =>
+  card.getByRole("listitem").getByText(name, { exact: true });
 const text = (card: Locator) =>
   card.getByRole("textbox", { name: "Zubereitung", exact: true });
 
@@ -470,7 +473,7 @@ test("all sections open at 320 and 360 px with long names and input: no overlap,
       const [amount, unit, label, remove] = [
         await box(quantityField(card, name)),
         await box(unitField(card, name)),
-        await box(card.getByText(name, { exact: true })),
+        await box(ingredientName(card, name)),
         await box(card.getByRole("button", { name: `${name} entfernen` })),
       ];
       expect(unit.x, `${what}: amount left of unit`).toBeGreaterThanOrEqual(
@@ -513,7 +516,7 @@ test("320 px at 200 % text: names never letter by letter, nothing overlaps, no s
   await editPreparation(page).click();
   const card = ingredients(page);
   for (const name of ["Paprikapulver", "Ei"]) {
-    const label = await box(card.getByText(name, { exact: true }));
+    const label = await box(ingredientName(card, name));
     const amount = await box(quantityField(card, name));
     const unit = await box(unitField(card, name));
     const remove = await box(

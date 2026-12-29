@@ -13,16 +13,16 @@
 
 > [!NOTE]
 > **Auf einen Blick**
-> - **Was:** Persönlicher Vorrat, Rezeptarchiv und passende Gerichte; freiwillige Einkaufs- und Koch-Beta.
+> - **Was:** Persönlicher Vorrat, Rezeptarchiv und passende Gerichte; Einkaufs- und Koch-Beta; [optionale Rezeptintegration](docs/team/recipe-integration.md).
 > - **Für wen:** Menschen, die mit dem kochen wollen, was daheim ist, allen voran Studierende.
-> - **Wo:** im Smartphone-Browser, mit Konto auf jedem Gerät; eine eigene App kommt später.
+> - **Wo:** Smartphone-Browser, mit Konto auf jedem Gerät.
 > - **Stand:** [Checkout-Version](VERSION) · [Abnahme](#projektstand). Die App zeigt ihre Build-Version.
 
 ## Problem
 
 Jausi beantwortet **„Was kann ich heute mit meinem Vorrat kochen?“** und hilft, Lebensmittel zu nutzen.
 
-**Warum das relevant ist:**
+**Warum:**
 
 - In österreichischen Haushalten werden pro Person und Jahr rund **69 kg Lebensmittel** weggeworfen, davon etwa **37 kg vermeidbar** ([BMLUK, Daten 2024](https://www.bmluk.gv.at/themen/abfall-und-kreislaufwirtschaft/abfallvermeidung/lebensmittel/oesterreich/haushalte.html)).
 - Rund **ein Drittel** wünschte sich Rezepte zur Resteverwertung ([Verbraucherzentrale NRW](https://www.verbraucherzentrale.nrw/pressemitteilungen/neue-umfrage-fortschritte-bei-vermeidung-von-lebensmittelabfaellen-111819)).
@@ -54,7 +54,7 @@ flowchart LR
     M --> F["🛒 Fehlende Zutaten<br/>je Rezept"]
 ```
 
-Das Matching prüft Vorhandensein, nicht Mengen. Je nach Freigabe: Schnellwahl, Kochvorlieben, Beispielrezepte und redaktionelle vegetarische oder vegane Varianten.
+Matching prüft Vorhandensein, nicht Mengen. Optional: Schnellwahl, Kochzeitbereich, Beispielrezepte (private Kopien) und vegetarische oder vegane Varianten. Eigene Rezepte zuerst.
 
 ## Funktionsumfang (MVP)
 
@@ -147,7 +147,7 @@ Ohne Backend: `npm run dev:mock`, für die Admin-Oberfläche `npm run dev:mock -
 
 ## Projektstand
 
-Phasen und Abgaben: [kursvorgaben.md](docs/team/kursvorgaben.md). Teamentscheidungen: [teamfragen.md](docs/team/teamfragen.md).
+[Kursvorgaben](docs/team/kursvorgaben.md) · [Teamfragen](docs/team/teamfragen.md).
 
-- [Staging](docs/team/staging-release.md) · [Produktionsbereitschaft](docs/team/production-readiness.md) · [Statusbericht und Abnahme](docs/team/projektstatus.md).
+- [Staging](docs/team/staging-release.md) · [Produktionsbereitschaft](docs/team/production-readiness.md) · [Statusbericht und Abnahme](docs/team/projektstatus.md) · [Systemmodell und UML](docs/team/systemmodell.md).
 - Weiterentwicklung: [Identität und Zugriff](https://github.com/NeloBorcram/Jausi/issues/320), [Administration](https://github.com/NeloBorcram/Jausi/issues/368), [Beispielkatalog](https://github.com/NeloBorcram/Jausi/issues/547) · [Private Installation](https://github.com/NeloBorcram/Jausi/issues/579) · [Einkauf und Kochen](https://github.com/NeloBorcram/Jausi/issues/591).

@@ -10,6 +10,7 @@ import type { usePantry } from "../pantry/usePantry";
 import { apiError, EIERREIS, ok, TOMATENREIS } from "../recipes/testData";
 import PantryPage from "./pantry/PantryPage.vue";
 import ArchivePage from "./recipes/ArchivePage.vue";
+import StarterRecipePage from "./recipes/StarterRecipePage.vue";
 
 // Pantry and recipe archive as rendered HTML, from loaded data to what is on the screen.
 // The server-side render runs no onMounted, so the state is loaded before the page is rendered
@@ -30,7 +31,10 @@ vi.mock("../api/client", async (importOriginal) => ({
 }));
 vi.mock("../account/experiencePaths", () => ({
   useExperiencePathHints: () => ({
-    visible: (key: string) => loaded.paths[key] !== false,
+    visible: (key: string) =>
+      key === "household" || key.startsWith("recipe-")
+        ? loaded.paths[key] === true
+        : loaded.paths[key] !== false,
   }),
 }));
 vi.mock("../pantry/usePantry", async (importOriginal) => {
@@ -84,8 +88,16 @@ async function render(page: Component, url = "/"): Promise<string> {
     history: createMemoryHistory(),
     routes: [
       { path: "/", component: stub },
+      { path: "/household", name: "household", component: stub },
       { path: "/recipes", name: "archive", component: stub },
       { path: "/recipes/new", name: "recipe-create", component: stub },
+      {
+        path: "/recipes/integration",
+        name: "recipe-integration",
+        component: stub,
+      },
+      { path: "/recipes/starter/:id", name: "starter-recipe", component: stub },
+      { path: "/recipes/:id/edit", name: "recipe-edit", component: stub },
       { path: "/recipes/:id", name: "recipe", component: stub },
     ],
   });
@@ -273,6 +285,20 @@ describe("archive page", () => {
     );
   });
 
+  it("puts the example catalogue before the empty archive and after an existing personal archive", async () => {
+    const empty = await archivePage({ "/recipes": ok([]), "/pantry": ok([]) });
+    expect(empty.indexOf('class="starter-catalog surface"')).toBeLessThan(
+      empty.indexOf("Noch keine Rezepte"),
+    );
+    const populated = await archivePage({
+      "/recipes": ok(recipes),
+      "/pantry": ok([]),
+    });
+    expect(populated.indexOf('href="/recipes/8"')).toBeLessThan(
+      populated.indexOf('class="starter-catalog surface"'),
+    );
+  });
+
   it("hides a managed starter catalogue while retaining the personal recipe entry", async () => {
     loaded.paths = { "starter-catalog": false };
     const html = await archivePage({ "/recipes": ok([]), "/pantry": ok([]) });
@@ -324,7 +350,7 @@ describe("archive page", () => {
     const catalog = html.match(
       /<details[^>]*class="starter-catalog surface"[^>]*>/,
     )?.[0];
-    expect(catalog).not.toMatch(/\sopen(?:[\s=>])/);
+    expect(catalog).toMatch(/\sopen(?:[\s=>])/);
     expect(html).not.toContain('value="pantry"');
   });
 
@@ -410,5 +436,25 @@ describe("archive page", () => {
     expect(text(html)).toContain(
       "Offline: Neue Rezepte anlegen ist gerade nicht möglich.",
     );
+  });
+});
+
+describe("starter recipe meal view", () => {
+  it("shows a recipe and its preparation, with copy editing secondary and no create form", async () => {
+    loaded.paths = { "shopping-list": false };
+    const html = await render(StarterRecipePage, "/recipes/starter/apple-oats");
+    expect(elements(html, "h1").map(text)).toEqual(["Apfel-Zimt-Porridge"]);
+    expect(elements(html, "h2").map(text)).toEqual(["Zutaten", "Zubereitung"]);
+    expect(text(html)).toContain("Haferflocken");
+    expect(text(html)).toContain("In meine Rezepte übernehmen");
+    expect(text(html)).toContain("Kopie bearbeiten");
+    expect(html).not.toContain("<form");
+    expect(text(html)).not.toContain("Jetzt kochen");
+  });
+  it("keeps a disabled catalogue hidden even on a direct recipe URL", async () => {
+    loaded.paths = { "starter-catalog": false };
+    const html = await render(StarterRecipePage, "/recipes/starter/apple-oats");
+    expect(text(html)).toContain("Rezept nicht gefunden");
+    expect(text(html)).not.toContain("Kopie bearbeiten");
   });
 });

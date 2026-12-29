@@ -6,6 +6,7 @@ import { defineComponent, h } from "vue";
 export type IconName =
   | "basket"
   | "shopping-cart"
+  | "share"
   | "book"
   | "user"
   | "smile"
@@ -22,15 +23,25 @@ export type IconName =
   | "fork"
   | "check"
   | "globe"
-  | "x";
+  | "x"
+  | "ellipsis"
+  | "users";
 
 const ICONS: Record<IconName, string[]> = {
   x: ["M6 6l12 12", "M18 6L6 18"],
+  ellipsis: ["M5 12h.01", "M12 12h.01", "M19 12h.01"],
+  users: [
+    "M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z",
+    "M3 21v-2a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v2",
+    "M16 4a4 4 0 0 1 0 7",
+    "M18 14a5 5 0 0 1 3 5v2",
+  ],
   "shopping-cart": [
     "M3 4h3l3 11h10l2-8H7",
     "M11 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2",
     "M18 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2",
   ],
+  share: ["M12 15V3m-5 5 5-5 5 5M5 12v8h14v-8"],
   basket: ["M3 9h18l-2 11H5z", "M8 9l3-5", "M16 9l-3-5"],
   book: [
     "M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z",

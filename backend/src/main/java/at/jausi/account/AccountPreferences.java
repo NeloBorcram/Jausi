@@ -5,6 +5,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.util.List;
+import java.util.Objects;
 
 @Entity
 @Table(name = "account_preferences")
@@ -18,6 +19,12 @@ class AccountPreferences {
 
     @Column(name = "preferred_cooking_minutes")
     private Integer preferredCookingMinutes;
+
+    @Column(name = "preferred_cooking_minutes_min")
+    private Integer preferredCookingMinutesMin;
+
+    @Column(name = "preferred_cooking_minutes_max")
+    private Integer preferredCookingMinutesMax;
 
     @Column(name = "preferred_servings")
     private Integer preferredServings;
@@ -52,6 +59,8 @@ class AccountPreferences {
         this.accountId = accountId;
         this.diet = values.diet();
         this.preferredCookingMinutes = values.preferredCookingMinutes();
+        this.preferredCookingMinutesMin = values.preferredCookingMinutesMin();
+        this.preferredCookingMinutesMax = values.preferredCookingMinutesMax();
         this.preferredServings = values.preferredServings();
         this.cookingSkill = values.cookingSkill();
         this.preferredEffort = values.preferredEffort();
@@ -64,10 +73,18 @@ class AccountPreferences {
     }
 
     AccountPreferencesController.Preferences toResponse() {
+        // With an older app rolled back against the additive migration, a legacy time
+        // change may leave the unknown range columns untouched. Respect the latest exact value.
+        boolean hasCurrentRange =
+                preferredCookingMinutesMax != null
+                        && preferredCookingMinutesMin != null
+                        && Objects.equals(preferredCookingMinutes, preferredCookingMinutesMax);
         return new AccountPreferencesController.Preferences(
                 true,
                 diet,
                 preferredCookingMinutes,
+                hasCurrentRange ? preferredCookingMinutesMin : preferredCookingMinutes,
+                hasCurrentRange ? preferredCookingMinutesMax : preferredCookingMinutes,
                 preferredServings,
                 cookingSkill,
                 preferredEffort,

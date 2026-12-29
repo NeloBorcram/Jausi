@@ -73,4 +73,4 @@ Das Einzelbild von Beeri stammt vom 22.12.2026, eingebracht durch Roger: dunkle 
 
 ## Optionale Erscheinungsbilder
 
-Im Konto lässt sich ein Design für den aktuellen Browser auswählen: Original (Voreinstellung), Elegant, Hell, Dunkel und hoher Kontrast. Die Auswahl ändert keine Berechtigungen oder Kontodaten. Die alternativen Designs benötigen eine Prüfung auf echten Geräten.
+Im Konto lässt sich ein Design für den aktuellen Browser auswählen: Original, Elegant, Hell, Dunkel, hoher Kontrast oder System. Ohne individuelle Wahl gilt der App-Standard. Owner und Admin können pro Instanz ein Standarddesign oder ein vorübergehend erzwungenes Design festlegen. Individuelle Einstellungen bleiben beim Erzwingen erhalten. Details: [ADR-0038](adr/0038-globales-erscheinungsbild.md). Die Designs benötigen eine Prüfung auf echten Geräten.

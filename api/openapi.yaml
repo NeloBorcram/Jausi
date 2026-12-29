@@ -1,11 +1,11 @@
 openapi: 3.1.0
 info:
   title: Jausi API
-  version: 0.8.0
+  version: 0.9.0
   description: >-
     Contract for the MVP interfaces. Rules, rationale and story references are documented
     in docs/api.md (German). All endpoints except registration and login require a valid
-    session (except public identity options and the private signed logout callback and the separate capability-scoped shopping guest endpoints); the account is always derived from the session. Responses are language-neutral:
+    session (except public identity options, public theme policy, private signed logout, shopping guest endpoints and the separate scoped recipe integration endpoints); the account is derived from the session or explicitly bound capability. Responses are language-neutral:
     errors carry codes, the web app translates them (ADR-0006). Request bodies may have at most
     262144 bytes (256 KB); a larger body on any path answers 413 (code PAYLOAD_TOO_LARGE).
 servers:
@@ -23,7 +23,7 @@ paths:
   /admin/users/{targetId}/roles:
     post:
       summary: Grant or revoke a Jausi client role on a different linked account
-      description: Requires separate activation, live OWNER and local MFA unless the OWNER exemption is enabled. Self changes and USER changes are forbidden. Unknown results must not be replayed.
+      description: Requires separate activation and fresh MFA unless the OWNER exemption applies. OWNER manages elevated roles; ADMIN may grant or revoke MODERATOR only on USER or pure MODERATOR accounts. Self changes and USER changes are forbidden. Unknown results must not be replayed.
       parameters:
         - name: targetId
           in: path
@@ -194,6 +194,7 @@ paths:
         an authenticated session with authoritative current OWNER or ADMIN role, and separate directory and audit activation.
         Returns bounded minimal account metadata only; no passwords, identity subjects,
         tokens, recipes or pantry contents. No partial results on identity-source failure.
+        ADMIN searches reveal only USER and pure MODERATOR accounts.
         Results must not be cached. A successful search is audited before returning metadata.
       parameters:
         - name: q
@@ -242,6 +243,47 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
+  /theme-policy:
+    get:
+      summary: Read the instance-wide appearance policy
+      description: Public, no-store response containing no account information.
+      security: []
+      responses:
+        '200':
+          description: The current public policy
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ThemePolicy' }
+  /admin/theme-policy:
+    get:
+      summary: Read appearance policy and recent changes
+      description: Requires enabled administration and verified OWNER or ADMIN.
+      responses:
+        '200':
+          description: No-store policy and bounded administrative audit
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ThemePolicyAdminView' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    put:
+      summary: Set the instance-wide appearance policy
+      description: Requires verified OWNER or ADMIN. The expected revision prevents overwriting a concurrent change. The server audits successful changes without changing personal preferences.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ThemePolicy' }
+      responses:
+        '200':
+          description: Updated policy and recent changes
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ThemePolicyAdminView' }
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
   /admin/experience-flags:
     get:
       tags: [Account]
@@ -274,7 +316,7 @@ paths:
         - name: key
           in: path
           required: true
-          schema: { type: string, enum: [preference-wizard, starter-catalog, starter-variants, starter-pantry-matching, pantry-quick-start, shopping-list, shopping-guest] }
+          schema: { type: string, enum: [preference-wizard, starter-catalog, starter-variants, starter-pantry-matching, pantry-quick-start, shopping-list, shopping-guest, household] }
       requestBody:
         required: true
         content:
@@ -496,7 +538,7 @@ paths:
                     description: Whether audited account search is available to this session. Missing means false.
                   adminRoles:
                     type: boolean
-                    description: Whether separately approved role controls are available to the effective OWNER.
+                    description: Whether separately approved role controls are available to the effective OWNER or ADMIN. ADMIN may manage only MODERATOR.
                   adminOperations:
                     type: boolean
                     description: Whether the operation diagnostic is available to the effective OWNER.
@@ -546,6 +588,17 @@ paths:
                       pantry-quick-start: { type: boolean }
                       shopping-list: { type: boolean, description: Optional shopping beta; missing means false. }
                       shopping-guest: { type: boolean, description: Separate sharing beta; missing means false. }
+                      household: { type: boolean, description: Enhanced household invitation links; missing means false. }
+                  recipeIntegration:
+                    type: object
+                    additionalProperties: false
+                    description: Optional presentation hints; only explicit server-side activation exposes these paths.
+                    properties:
+                      recipe-import: { type: boolean }
+                      recipe-external: { type: boolean }
+                      recipe-editorial: { type: boolean }
+                      recipe-editor: { type: boolean }
+                      recipe-publisher: { type: boolean }
         '401': { $ref: '#/components/responses/Unauthenticated' }
   /auth/backchannel-logout:
     post:
@@ -847,6 +900,44 @@ paths:
         '400': { $ref: '#/components/responses/Validation' }
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '403': { $ref: '#/components/responses/Forbidden' }
+        '413': { $ref: '#/components/responses/PayloadTooLarge' }
+
+  /account/starter-copy-preference:
+    get:
+      tags: [Account]
+      summary: Read the current account's example-recipe copy preference
+      responses:
+        '200':
+          description: The saved mode; ASK if not chosen yet.
+          headers:
+            Cache-Control:
+              schema: { type: string, enum: [no-store] }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StarterCopyPreference' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      tags: [Account]
+      summary: Set the example-recipe copy preference for the current account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/StarterCopyPreference' }
+      responses:
+        '200':
+          description: The saved mode.
+          headers:
+            Cache-Control:
+              schema: { type: string, enum: [no-store] }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StarterCopyPreference' }
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
         '413': { $ref: '#/components/responses/PayloadTooLarge' }
 
   /account/avatar:
@@ -1192,6 +1283,258 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
 
+  /household:
+    get:
+      tags: [Pantry]
+      summary: Read own household or null
+      description: Requires the household feature grant and authenticated account.
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/HouseholdState' }
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+    post:
+      tags: [Pantry]
+      summary: Create one household
+      description: Requires the household feature grant and authenticated account.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/HouseholdName' }
+      responses:
+        '201':
+          description: Success.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/HouseholdState' }
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+    put:
+      tags: [Pantry]
+      summary: Rename household as owner
+      description: Requires the household feature grant and authenticated account.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/HouseholdName' }
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/HouseholdState' }
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+    delete:
+      tags: [Pantry]
+      summary: Dissolve household as owner
+      description: Requires the household feature grant and authenticated account.
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/HouseholdState' }
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /household/invitation:
+    post:
+      tags: [Pantry]
+      summary: Replace 24-hour single-use household invitation
+      description: Requires the household feature grant and authenticated account.
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/HouseholdInvitation' }
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+    delete:
+      tags: [Pantry]
+      summary: Revoke household invitation
+      description: Requires the household feature grant and authenticated account.
+      responses:
+        '204':
+          description: Success.
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /household/invitation/preview:
+    get:
+      tags: [Pantry]
+      security: []
+      parameters:
+        - name: X-Jausi-Invitation-Code
+          in: header
+          required: true
+          schema: { type: string, pattern: '^[A-Za-z0-9_-]{43}$' }
+      summary: Read the name of the invited household without joining
+      description: Requires an unexpired invitation and current owner grant. No account or pantry data.
+      responses:
+        '200':
+          description: Household name only.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/HouseholdName' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /household/accept:
+    post:
+      tags: [Pantry]
+      summary: Explicitly accept household invitation
+      description: Requires the household feature grant and authenticated account.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/HouseholdAccept' }
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/HouseholdState' }
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /household/members/{memberId}:
+    delete:
+      tags: [Pantry]
+      summary: Remove a member as household owner
+      description: Requires the household feature grant and authenticated account.
+      parameters:
+        - name: memberId
+          in: path
+          required: true
+          schema: { type: integer, minimum: 1 }
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/HouseholdState' }
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /household/membership:
+    delete:
+      tags: [Pantry]
+      summary: Leave household as member
+      description: Requires the household feature grant and authenticated account.
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/HouseholdState' }
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /household/pantry:
+    get:
+      tags: [Pantry]
+      summary: Show the shared household pantry
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: >-
+            Pantry items, sorted alphabetically in the requested language. Used-up ingredients are
+            included and carry usedUp; they do not count as present.
+          headers:
+            Content-Language: { $ref: '#/components/headers/ContentLanguage' }
+            Vary: { $ref: '#/components/headers/VaryLanguage' }
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/PantryItem' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /household/pantry/{ingredientId}:
+    parameters:
+      - $ref: '#/components/parameters/IngredientId'
+    put:
+      tags: [Pantry]
+      summary: Add an ingredient to the pantry
+      description: >-
+        Requires household grant and at least two members. Idempotent; adding twice results in one item. A used-up ingredient is present again.
+      responses:
+        '200':
+          description: The ingredient is in the pantry.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PantryItem' }
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [Pantry]
+      summary: Remove an ingredient from the pantry
+      description: No confirmation; also 204 if the ingredient was not in the pantry.
+      responses:
+        '204':
+          description: The ingredient is not (or no longer) in the pantry.
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /household/pantry/{ingredientId}/used-up:
+    parameters:
+      - $ref: '#/components/parameters/IngredientId'
+    put:
+      tags: [Pantry]
+      summary: Mark an ingredient as used up
+      description: >-
+        Idempotent. The ingredient stays in the list with usedUp and counts as missing in recipes.
+        An ingredient that was not in the pantry is added as used up.
+      responses:
+        '200':
+          description: The ingredient is marked as used up.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PantryItem' }
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
   /shopping-lists:
     get:
       tags: [Shopping]
@@ -1199,7 +1542,7 @@ paths:
       description: Requires enabled shopping-list audience and current session. Newest list first.
       responses:
         '200':
-          description: The account's own and accepted shared lists and counts, up to 40.
+          description: The account's own and accepted shared lists and counts, up to 120 (20 active own lists; 100 total own lists).
           content:
             application/json:
               schema:
@@ -1267,6 +1610,72 @@ paths:
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
+  /shopping-lists/{listId}/finish:
+    parameters:
+      - $ref: '#/components/parameters/ShoppingListId'
+    post:
+      tags: [Shopping]
+      summary: Confirm received checked items (owner only)
+      description: >-
+        Restore only checked catalogue ingredients with outstanding demand to the owner's
+        presence-only pantry. Free-text items are never pantry entries. Previously received
+        items are not booked again. Use the explicitly selected household pantry only with
+        the household grant and active membership. Archive non-reusable lists when finished.
+        Reusable lists remain active. Atomic and safe to repeat.
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ShoppingFinishInput' }
+      responses:
+        '200':
+          description: Updated list, possibly archived.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ShoppingList' }
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /shopping-lists/{listId}/retention:
+    parameters:
+      - $ref: '#/components/parameters/ShoppingListId'
+    put:
+      tags: [Shopping]
+      summary: Set whether an owned shopping list stays active after finishing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ShoppingRetentionInput' }
+      responses:
+        '200':
+          description: Updated list.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ShoppingList' }
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /shopping-lists/{listId}/received:
+    parameters:
+      - $ref: '#/components/parameters/ShoppingListId'
+    delete:
+      tags: [Shopping]
+      summary: Remove received rows only from an active owned list
+      responses:
+        '200':
+          description: Updated list.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ShoppingList' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
   /shopping-lists/{listId}/items:
     parameters:
       - $ref: '#/components/parameters/ShoppingListId'
@@ -1388,6 +1797,16 @@ paths:
       description: >-
         Owner only. One invitation per list, expires after 24 hours. Return the secret
         once; store only its hash. The recipient must sign in and explicitly accept.
+        An optional sender display name is supplied deliberately, not derived from account email.
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                inviterName: { type: string, minLength: 1, maxLength: 80 }
       responses:
         '200':
           description: The newly issued invitation.
@@ -1441,6 +1860,34 @@ paths:
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
+  /shopping-invitations/preview:
+    get:
+      tags: [Shopping]
+      summary: Preview one unexpired household invitation without an account
+      description: >-
+        Read-only, no-store preview of a single unconsumed invitation. The secret is
+        supplied in a header, never a URL parameter. No items, identifiers or account email
+        are returned. The household feature must be available to the inviting owner.
+      security: []
+      parameters:
+        - name: X-Jausi-Invitation-Code
+          in: header
+          required: true
+          schema: { type: string, pattern: '^[A-Za-z0-9_-]{43}$' }
+      responses:
+        '200':
+          description: The named invitation only.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [listName, inviterName]
+                properties:
+                  listName: { type: string }
+                  inviterName: { type: [string, 'null'] }
+        '404': { $ref: '#/components/responses/NotFound' }
+
   /shopping-invitations/accept:
     post:
       tags: [Shopping]
@@ -1459,6 +1906,7 @@ paths:
               required: [code]
               properties:
                 code: { type: string, pattern: '^[A-Za-z0-9_-]{43}$' }
+                viaLink: { type: boolean, default: false, description: Require enhanced household access for both accounts. }
       responses:
         '200':
           description: The accepted list ID.
@@ -1474,6 +1922,38 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
         '409': { $ref: '#/components/responses/Conflict' }
+
+  /shopping-history:
+    get:
+      tags: [Shopping]
+      summary: Search the current account's past shopping items
+      description: Matching historical names and catalog ingredients, prefix matches first, then ranked by use count and recency. Private, no-store. No old quantities or list metadata.
+      parameters:
+        - name: search
+          in: query
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 100 }
+      responses:
+        '200':
+          description: Up to twelve matching historical items.
+          content:
+            application/json:
+              schema:
+                type: array
+                maxItems: 12
+                items: { $ref: '#/components/schemas/ShoppingHistoryItem' }
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [Shopping]
+      summary: Clear the current account's quick-add history
+      description: Deletes only the private vocabulary; shopping lists and favorites remain unchanged.
+      responses:
+        '204': { description: History cleared. }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
 
   /shopping-favorites:
     get:
@@ -1554,14 +2034,20 @@ paths:
         '404': { $ref: '#/components/responses/NotFound' }
     post:
       tags: [Shopping]
-      summary: Create or replace the 72-hour, check-only guest link
+      summary: Create or replace a time-limited, check-only guest link
       description: Requires both shopping and guest audience grants and an owner session. The token is returned once and never stored in plaintext. Every replacement revokes the previous link.
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ShoppingGuestDuration' }
       responses:
         '201':
           description: New capability. Keep it secret; place the token in the shared URL fragment, not in the query.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ShoppingGuestLink' }
+        '400': { $ref: '#/components/responses/Validation' }
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
@@ -1617,6 +2103,352 @@ paths:
         '404': { $ref: '#/components/responses/NotFound' }
         '409': { $ref: '#/components/responses/Conflict' }
 
+
+
+
+  /v1/catalog/drafts:
+    get:
+      summary: List editorial recipe drafts, only for explicitly permitted editors
+      responses:
+        '200':
+          description: Editorial drafts.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/CatalogRecipeDraft' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    post:
+      summary: Propose a separate editorial recipe; never publishes it
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CatalogRecipeInput' }
+      responses:
+        '200':
+          description: Draft created.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CatalogRecipeDraft' }
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /v1/catalog/drafts/{id}:
+    put:
+      summary: Edit an unpublished editorial draft using its current revision
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [revision, recipe]
+              properties:
+                revision: { type: integer, minimum: 0 }
+                recipe: { $ref: '#/components/schemas/CatalogRecipeInput' }
+      responses:
+        '200':
+          description: Updated draft.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CatalogRecipeDraft' }
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /v1/catalog/drafts/{id}/transition:
+    post:
+      summary: Submit, return, publish or archive an editorial recipe
+      description: Publishing is browser-only, requires a separate publisher grant, both language versions and verified ingredient mappings.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [revision, action]
+              properties:
+                revision: { type: integer, minimum: 0 }
+                action: { type: string, enum: [REVIEW, RETURN, PUBLISH, ARCHIVE] }
+      responses:
+        '200':
+          description: Editorial state updated.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CatalogRecipeDraft' }
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /v1/catalog/recipes:
+    get:
+      summary: List published editorial example recipes in the requested language
+      responses:
+        '200':
+          description: Examples only; no drafts or private recipes.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/PublishedCatalogRecipe' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /v1/catalog/recipes/{id}/copy:
+    post:
+      summary: Explicitly copy a published example into the current user's archive
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Independent private copy; repeated requests return the existing copy.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Recipe' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /v1/external/catalog/drafts:
+    post:
+      security: [{ recipeIntegration: [] }]
+      summary: Propose an editorial draft with the catalog drafts write scope; never publishes
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CatalogRecipeInput' }
+      responses:
+        '200':
+          description: Draft created.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CatalogRecipeDraft' }
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /v1/integration-tokens:
+    get:
+      summary: List the current account's unexpired integration grants without their secrets
+      responses:
+        '200':
+          description: Active grants.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/RecipeIntegrationGrant' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    post:
+      summary: Issue a short-lived personal recipe integration token
+      description: Requires explicit browser-session consent and CSRF. Token appears once; it is bound to the issuing session.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [scopes]
+              properties:
+                scopes:
+                  type: array
+                  minItems: 1
+                  maxItems: 4
+                  uniqueItems: true
+                  items: { $ref: '#/components/schemas/RecipeIntegrationScope' }
+      responses:
+        '201':
+          description: Created, with one-time bearer secret.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RecipeIntegrationIssued' }
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /v1/integration-tokens/{id}:
+    delete:
+      summary: Revoke a personal recipe integration grant
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '204': { description: Revoked. }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /v1/external/mcp:
+    post:
+      security: [{ recipeIntegration: [] }]
+      summary: Stateless MCP JSON-RPC endpoint, no browser sessions
+      description: Supports selected recipe tools. Validates origin and modern protocol headers; requires a personal bearer grant and never publishes catalog recipes.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        '200':
+          description: JSON-RPC result or tool error.
+          content:
+            application/json:
+              schema: { type: object }
+        '202': { description: Notification acknowledged. }
+        '400': { description: Invalid JSON-RPC request or protocol headers. }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /v1/external/ingredients:
+    get:
+      security: [{ recipeIntegration: [] }]
+      summary: Search the read-only ingredient catalog with an explicit bearer grant
+      parameters:
+        - name: search
+          in: query
+          schema: { type: string, maxLength: 100 }
+      responses:
+        '200':
+          description: Up to 50 ingredients.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Ingredient' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /v1/external/recipes:
+    get:
+      security: [{ recipeIntegration: [] }]
+      summary: List only the granting user's personal recipes
+      responses:
+        '200':
+          description: Personal recipe archive.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Recipe' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /v1/external/recipe-imports/preview:
+    post:
+      security: [{ recipeIntegration: [] }]
+      summary: Preview portable recipe with recipes write permission
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PortableRecipe' }
+      responses:
+        '200':
+          description: Preview, no write.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RecipeImportPreview' }
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /v1/external/recipe-imports:
+    post:
+      security: [{ recipeIntegration: [] }]
+      summary: Confirm a personal import with an explicit recipes write bearer grant
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RecipeImportConfirmation' }
+      responses:
+        '200':
+          description: Stored personal recipe.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Recipe' }
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /v1/recipe-imports/preview:
+    post:
+      summary: Resolve an explicitly provided portable recipe without saving it
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PortableRecipe' }
+      responses:
+        '200':
+          description: Preview including exact or unresolved ingredient mappings.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RecipeImportPreview' }
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /v1/recipe-imports:
+    post:
+      summary: Explicitly confirm a personal recipe import
+      description: Requires the current browser session and CSRF. Replaying a request ID with the identical document returns the existing recipe.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RecipeImportConfirmation' }
+      responses:
+        '200':
+          description: Stored personal recipe.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Recipe' }
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /v1/recipe-imports/{id}/export:
+    get:
+      summary: Export one private recipe in the portable format
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer, format: int64, minimum: 1 }
+      responses:
+        '200':
+          description: Portable recipe, never another account's data.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PortableRecipe' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
   /recipes:
     get:
       tags: [Recipes]
@@ -1658,6 +2490,57 @@ paths:
         '400': { $ref: '#/components/responses/Validation' }
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '413': { $ref: '#/components/responses/PayloadTooLarge' }
+
+  /recipes/starter/{starterKey}:
+    get:
+      tags: [Recipes]
+      summary: Retrieve the current account's personal copy of an example recipe
+      parameters:
+        - name: starterKey
+          in: path
+          required: true
+          schema: { type: string, pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$', maxLength: 80 }
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: The independently editable personal copy.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Recipe' }
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      tags: [Recipes]
+      summary: Save a private example-recipe copy idempotently
+      description: >-
+        Associates a client catalogue key with a private recipe in the current account.
+        The input is the selected catalogue variant at its original servings, not a projected meal.
+        Subsequent requests with the same key return the existing recipe without changing it.
+        Deleting the recipe removes the link. Ordinary recipe creation can still create an independent duplicate.
+      parameters:
+        - name: starterKey
+          in: path
+          required: true
+          schema: { type: string, pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$', maxLength: 80 }
+        - $ref: '#/components/parameters/AcceptLanguage'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RecipeInput' }
+      responses:
+        '200':
+          description: Created or existing personal recipe.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Recipe' }
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
         '409': { $ref: '#/components/responses/Conflict' }
         '413': { $ref: '#/components/responses/PayloadTooLarge' }
 
@@ -1716,6 +2599,10 @@ paths:
 
 components:
   securitySchemes:
+    recipeIntegration:
+      type: http
+      scheme: bearer
+      description: Short-lived explicit capability, not a browser session or OAuth token.
     session:
       type: apiKey
       in: cookie
@@ -1775,6 +2662,200 @@ components:
       schema: { type: integer, minimum: 1, maximum: 9007199254740991 }
 
   schemas:
+
+    CatalogRecipeInput:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        de:
+          anyOf:
+            - { $ref: '#/components/schemas/PortableRecipe' }
+            - { type: 'null' }
+        en:
+          anyOf:
+            - { $ref: '#/components/schemas/PortableRecipe' }
+            - { type: 'null' }
+    CatalogRecipeDraft:
+      type: object
+      required: [id, revision, state, recipe]
+      properties:
+        id: { type: string, format: uuid }
+        revision: { type: integer, minimum: 0 }
+        state: { type: string, enum: [DRAFT, IN_REVIEW, PUBLISHED, ARCHIVED] }
+        recipe: { $ref: '#/components/schemas/CatalogRecipeInput' }
+    PublishedCatalogRecipe:
+      type: object
+      required: [id, recipe]
+      properties:
+        id: { type: string, format: uuid }
+        recipe: { $ref: '#/components/schemas/PortableRecipe' }
+
+    RecipeIntegrationScope:
+      type: string
+      enum: ['ingredients:read', 'recipes:read', 'recipes:write', 'catalog:drafts:write']
+    RecipeIntegrationGrant:
+      type: object
+      required: [id, scopes, expiresAt]
+      properties:
+        id: { type: string, format: uuid }
+        scopes:
+          type: array
+          items: { $ref: '#/components/schemas/RecipeIntegrationScope' }
+        expiresAt: { type: string, format: date-time }
+    RecipeIntegrationIssued:
+      type: object
+      required: [id, scopes, expiresAt, token]
+      properties:
+        id: { type: string, format: uuid }
+        scopes:
+          type: array
+          items: { $ref: '#/components/schemas/RecipeIntegrationScope' }
+        expiresAt: { type: string, format: date-time }
+        token: { type: string }
+
+    PortableRecipe:
+      type: object
+      additionalProperties: false
+      required: [schemaVersion, name, language, ingredients, steps]
+      properties:
+        schemaVersion: { type: string, const: '1.0' }
+        name: { type: string, minLength: 1, maxLength: 100 }
+        language: { type: string, enum: [de, en] }
+        servings: { type: [integer, 'null'], minimum: 1, maximum: 99 }
+        preparationMinutes: { type: [integer, 'null'], minimum: 1, maximum: 1440 }
+        diet:
+          type: array
+          description: Unverified informational claims, never inferred or persisted in private recipes.
+          uniqueItems: true
+          maxItems: 2
+          items: { type: string, enum: [vegan, vegetarian] }
+        ingredients:
+          type: array
+          minItems: 1
+          maxItems: 50
+          items:
+            type: object
+            additionalProperties: false
+            required: [name]
+            properties:
+              name: { type: string, minLength: 1, maxLength: 100 }
+              ingredientId: { type: [integer, 'null'], minimum: 1, maximum: 9007199254740991 }
+              quantity: { type: [string, 'null'], maxLength: 50 }
+        steps:
+          type: array
+          minItems: 1
+          maxItems: 100
+          description: Ordered plain-text steps; combined maximum 10000 characters.
+          items: { type: string, minLength: 1, maxLength: 10000 }
+    RecipeImportConfirmation:
+      type: object
+      additionalProperties: false
+      required: [requestId, recipe]
+      properties:
+        requestId: { type: string, format: uuid }
+        recipe: { $ref: '#/components/schemas/PortableRecipe' }
+    RecipeImportPreview:
+      type: object
+      required: [recipe, ready, mappings]
+      properties:
+        recipe: { $ref: '#/components/schemas/PortableRecipe' }
+        ready: { type: boolean }
+        mappings:
+          type: array
+          items:
+            type: object
+            required: [status, candidates]
+            properties:
+              status: { type: string, enum: [RESOLVED, UNRESOLVED, AMBIGUOUS, DUPLICATE] }
+              candidates:
+                type: array
+                items: { $ref: '#/components/schemas/Ingredient' }
+    ThemePolicy:
+      type: object
+      additionalProperties: false
+      required: [theme, mode, revision]
+      properties:
+        theme:
+          type: [string, 'null']
+          enum: [classic, elegant, light, dark, contrast, system, null]
+          description: Null uses the installation's unchanged built-in default and is permitted only with DEFAULT.
+        mode: { type: string, enum: [DEFAULT, ENFORCED] }
+        revision: { type: integer, minimum: 0, maximum: 9007199254740991 }
+    ThemePolicyAdminView:
+      type: object
+      additionalProperties: false
+      required: [policy, recentChanges]
+      properties:
+        policy: { $ref: '#/components/schemas/ThemePolicy' }
+        recentChanges:
+          type: array
+          maxItems: 10
+          items:
+            type: object
+            required: [policy, actorAccountId, changedAt]
+            properties:
+              policy: { $ref: '#/components/schemas/ThemePolicy' }
+              actorAccountId: { type: integer, minimum: 1, format: int64 }
+              changedAt: { type: string, format: date-time }
+    HouseholdName:
+      type: object
+      additionalProperties: false
+      required: [name]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 100 }
+    HouseholdAccept:
+      type: object
+      additionalProperties: false
+      required: [code]
+      properties:
+        code: { type: string, pattern: '^[A-Za-z0-9_-]{43}$' }
+    HouseholdInvitation:
+      type: object
+      required: [code, expiresAt]
+      properties:
+        code: { type: string, pattern: '^[A-Za-z0-9_-]{43}$' }
+        expiresAt: { type: string, format: date-time }
+    HouseholdState:
+      type: object
+      required: [household]
+      properties:
+        household:
+          oneOf:
+            - $ref: '#/components/schemas/Household'
+            - type: 'null'
+    Household:
+      type: object
+      required: [id, name, role, members, invitationExpiresAt, sharedPantryAvailable]
+      properties:
+        id: { type: integer, minimum: 1 }
+        name: { type: string }
+        role: { type: string, enum: [OWNER, MEMBER] }
+        members:
+          type: array
+          maxItems: 12
+          items:
+            type: object
+            required: [id, email, role]
+            properties:
+              id: { type: integer, minimum: 1 }
+              email: { type: string }
+              role: { type: string, enum: [OWNER, MEMBER] }
+        invitationExpiresAt: { type: [string, 'null'], format: date-time }
+        sharedPantryAvailable: { type: boolean }
+    ShoppingFinishInput:
+      type: object
+      properties:
+        pantry: { type: string, enum: [PERSONAL, HOUSEHOLD], default: PERSONAL }
+    ShoppingRetentionInput:
+      type: object
+      required: [keepActive]
+      properties:
+        keepActive: { type: boolean }
+    ShoppingGuestDuration:
+      type: object
+      properties:
+        validForHours: { type: integer, enum: [72, 168, 720], default: 72 }
     ShoppingGuestStatus:
       type: object
       additionalProperties: false
@@ -1812,6 +2893,7 @@ components:
         missingAmount: { type: [number, 'null'] }
         packages: { type: [integer, 'null'] }
         checked: { type: boolean }
+        received: { type: boolean, description: Confirmed by the list owner; no further item edits. }
     ShoppingListAccess:
       type: string
       enum: [OWNER, EDITOR]
@@ -1844,8 +2926,11 @@ components:
       additionalProperties: false
       required: [id, name, itemCount, checkedCount]
       properties:
+        keepActive: { type: boolean, description: Stay active after confirming purchases. }
         id: { type: integer, minimum: 1 }
         name: { type: string }
+        archived: { type: boolean, description: 'Completed list, excluded from active shopping.' }
+        shared: { type: boolean, description: At least one authenticated editor belongs to the list. }
         itemCount: { type: integer, minimum: 0 }
         checkedCount: { type: integer, minimum: 0 }
         access: { $ref: '#/components/schemas/ShoppingListAccess' }
@@ -1854,8 +2939,11 @@ components:
       additionalProperties: false
       required: [id, name, items]
       properties:
+        keepActive: { type: boolean, description: Stay active after confirming purchases. }
         id: { type: integer, minimum: 1 }
         name: { type: string }
+        archived: { type: boolean, description: 'Completed list, excluded from active shopping.' }
+        shared: { type: boolean, description: At least one authenticated editor belongs to the list. }
         access: { $ref: '#/components/schemas/ShoppingListAccess' }
         items:
           type: array
@@ -1911,6 +2999,17 @@ components:
         missingAmount: { type: [number, 'null'], description: Total demand less known stock (zero minimum); unknown stock receives no credit. }
         packages: { type: [integer, 'null'], description: Rounded-up missingAmount divided by packSize when both are known. }
         checked: { type: boolean }
+        received: { type: boolean, description: Confirmed by the list owner; no further item edits. }
+
+    ShoppingHistoryItem:
+      type: object
+      additionalProperties: false
+      required: [ingredientId, name, category, uses]
+      properties:
+        ingredientId: { type: [integer, 'null'] }
+        name: { type: string }
+        category: { $ref: '#/components/schemas/ShoppingCategory' }
+        uses: { type: integer, minimum: 1, maximum: 2147483647 }
 
     ShoppingFavorite:
       type: object
@@ -1931,7 +3030,7 @@ components:
       additionalProperties: false
       required: [key, audience, revision, enabledAt]
       properties:
-        key: { type: string, enum: [preference-wizard, starter-catalog, starter-variants, starter-pantry-matching, pantry-quick-start, shopping-list, shopping-guest] }
+        key: { type: string, enum: [preference-wizard, starter-catalog, starter-variants, starter-pantry-matching, pantry-quick-start, shopping-list, shopping-guest, household] }
         audience: { type: string, enum: [NONE, NEW, ALL, BETA, SELECTED] }
         revision: { type: integer, minimum: 0, maximum: 9007199254740991 }
         enabledAt: { type: [string, 'null'], format: date-time }
@@ -2070,6 +3169,17 @@ components:
           type: [integer, 'null']
           minimum: 1
           maximum: 240
+          description: Legacy exact preference. When both new range bounds are supplied, equals the upper bound (or null when clearing).
+        preferredCookingMinutesMin:
+          type: [integer, 'null']
+          minimum: 1
+          maximum: 240
+          description: Optional pair with preferredCookingMinutesMax; both null clear the preference. Minimum must not exceed maximum. When omitted, retain an existing range if the legacy value is unchanged.
+        preferredCookingMinutesMax:
+          type: [integer, 'null']
+          minimum: 1
+          maximum: 240
+          description: Optional pair with preferredCookingMinutesMin; must equal preferredCookingMinutes. Both null clear.
         preferredServings:
           type: [integer, 'null']
           minimum: 1
@@ -2123,6 +3233,17 @@ components:
           type: [integer, 'null']
           minimum: 1
           maximum: 240
+          description: Legacy exact preference or the upper bound of a stored range.
+        preferredCookingMinutesMin:
+          type: [integer, 'null']
+          minimum: 1
+          maximum: 240
+          description: Lower bound, or the legacy exact value when no separate range was stored. Null when unset. Absent on older servers.
+        preferredCookingMinutesMax:
+          type: [integer, 'null']
+          minimum: 1
+          maximum: 240
+          description: Upper bound, or the legacy exact value when no separate range was stored. Null when unset. Absent on older servers.
         preferredServings:
           type: [integer, 'null']
           minimum: 1
@@ -2202,6 +3323,16 @@ components:
       properties:
         ingredientId: { type: integer }
         quantity: { type: [string, 'null'], maxLength: 50 }
+    StarterCopyPreference:
+      type: object
+      additionalProperties: false
+      required: [mode]
+      properties:
+        mode:
+          type: string
+          enum: [ASK, ALWAYS, NEVER]
+          description: Ask before cooking or shopping, automatically save, or continue without saving.
+
     RecipeInput:
       type: object
       required: [name, ingredients, instructions]

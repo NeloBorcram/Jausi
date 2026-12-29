@@ -57,6 +57,23 @@ class ShoppingController {
         shopping.delete(actor(), listId);
     }
 
+    @PostMapping("/{listId}/finish")
+    ListDetail finish(@PathVariable long listId, @RequestBody(required = false) FinishInput input) {
+        return shopping.finish(actor(), listId, input == null ? null : input.pantry());
+    }
+
+    @PutMapping("/{listId}/retention")
+    ListDetail retention(@PathVariable long listId, @RequestBody RetentionInput input) {
+        if (input == null || input.keepActive() == null)
+            throw ApiException.validation("keepActive", "REQUIRED");
+        return shopping.retention(actor(), listId, input.keepActive());
+    }
+
+    @DeleteMapping("/{listId}/received")
+    ListDetail clearReceived(@PathVariable long listId) {
+        return shopping.clearReceived(actor(), listId);
+    }
+
     @PostMapping("/{listId}/items")
     ListDetail add(@PathVariable long listId, @RequestBody BatchInput input) {
         return shopping.add(actor(), listId, input);
@@ -93,10 +110,28 @@ class ShoppingController {
             String name,
             long itemCount,
             long checkedCount,
-            ShoppingListAuthority.Role access) {}
+            ShoppingListAuthority.Role access,
+            boolean archived,
+            boolean shared,
+            boolean keepActive) {}
 
     record ListDetail(
-            long id, String name, List<ItemDetail> items, ShoppingListAuthority.Role access) {}
+            long id,
+            String name,
+            List<ItemDetail> items,
+            ShoppingListAuthority.Role access,
+            boolean archived,
+            boolean shared,
+            boolean keepActive) {}
+
+    enum PantryDestination {
+        PERSONAL,
+        HOUSEHOLD
+    }
+
+    record FinishInput(PantryDestination pantry) {}
+
+    record RetentionInput(Boolean keepActive) {}
 
     record BatchInput(List<ItemInput> items) {}
 
@@ -133,5 +168,6 @@ class ShoppingController {
             BigDecimal packSize,
             BigDecimal missingAmount,
             Long packages,
-            boolean checked) {}
+            boolean checked,
+            boolean received) {}
 }

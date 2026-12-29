@@ -46,7 +46,8 @@ function parseGuestList(raw: unknown): GuestList | null {
   for (const row of raw.items) {
     if (
       !record(row) ||
-      Object.keys(row).length !== 9 ||
+      Object.keys(row).length !== (row.received === undefined ? 9 : 10) ||
+      (row.received !== undefined && typeof row.received !== "boolean") ||
       typeof row.id !== "number" ||
       !Number.isSafeInteger(row.id) ||
       row.id <= 0 ||

@@ -63,6 +63,40 @@ class ShoppingJourneyTest {
     }
 
     @Test
+    void finishReceivesOnlyCheckedCatalogItemsAndArchivesOnlyWhenDone() {
+        TwoAccounts accounts = TwoAccounts.register(port);
+        ApiClient owner = accounts.owner().client();
+        String path = create(owner, "Shopping receipt");
+        long ingredient = flour(owner);
+        JsonNode food =
+                add(owner, path, Map.of("ingredientId", ingredient, "category", "PANTRY")).get(0);
+        JsonNode other =
+                add(owner, path, Map.of("name", "Detergent", "category", "HOUSEHOLD")).get(1);
+        String foodPath = path + "/items/" + food.path("id").asLong();
+        String otherPath = path + "/items/" + other.path("id").asLong();
+        success(owner.send("PATCH", foodPath, Map.of("checked", true), true), 200);
+        assertThat(accounts.other().client().post(path + "/finish", Map.of()).status())
+                .isEqualTo(404);
+        JsonNode partial = success(owner.post(path + "/finish", Map.of()), 200);
+        assertThat(partial.path("archived").asBoolean()).isFalse();
+        assertThat(partial.path("items").get(0).path("received").asBoolean()).isTrue();
+        assertThat(partial.path("items").get(1).path("received").asBoolean()).isFalse();
+        JsonNode pantry = success(owner.get("/api/pantry"), 200);
+        assertThat(pantry.size()).isEqualTo(1);
+        assertThat(pantry.get(0).path("ingredientId").asLong()).isEqualTo(ingredient);
+        success(owner.post(path + "/finish", Map.of()), 200);
+        assertThat(success(owner.get("/api/pantry"), 200).size()).isEqualTo(1);
+        assertThat(owner.send("PATCH", foodPath, Map.of("checked", false), true).status())
+                .isEqualTo(409);
+        success(owner.send("PATCH", otherPath, Map.of("checked", true), true), 200);
+        JsonNode complete = success(owner.post(path + "/finish", Map.of()), 200);
+        assertThat(complete.path("archived").asBoolean()).isTrue();
+        var extra = Map.of("items", List.of(Map.of("name", "Extra", "category", "OTHER")));
+        assertThat(owner.post(path + "/items", extra).status()).isEqualTo(409);
+        assertThat(success(owner.get(LISTS), 200).get(0).path("archived").asBoolean()).isTrue();
+    }
+
+    @Test
     void twoRecipeDemandsUseOnePackAndSubtractStockOnlyOnce() {
         TestAccount account = TestAccount.register(port);
         ApiClient client = account.client();

@@ -287,7 +287,12 @@ async function submit(): Promise<void> {
     </button>
   </p>
   <p v-else class="auth-switch">
-    <RouterLink :to="{ name: 'register' }">
+    <RouterLink
+      :to="{
+        name: 'register',
+        query: route.query.returnTo ? { returnTo: route.query.returnTo } : {},
+      }"
+    >
       {{ t("pages.login.noAccount") }}
     </RouterLink>
   </p>
@@ -299,7 +304,9 @@ async function submit(): Promise<void> {
   text-align: center;
 }
 .jausi-login-identity-primary {
-  display: flex;
+  display: inline-flex;
+  margin-inline: 0;
+  max-width: 100%;
   align-items: center;
   justify-content: center;
   min-height: 48px;

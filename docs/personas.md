@@ -27,7 +27,7 @@ Sie unterscheiden sich in Motivation, Erfahrung und Nutzungssituation.
 - **Zitat:** „Jeden Freitag werf ich angebrochenes Gemüse weg. Das ärgert mich.“
 - **Ziele:** Vorhandenes zuerst aufbrauchen; nichts wegwerfen; gezielt nachkaufen.
 - **Frust:** Zutaten bleiben liegen, weil ihr kein passendes Rezept einfällt.
-- **Sicht auf Jausi:** Resteverwertung. Rezepte mit wenigen fehlenden Zutaten finden und den Einkauf daraus planen.
+- **Sicht auf Jausi:** Resteverwertung. Rezepte mit wenigen fehlenden Zutaten finden und den Einkauf daraus planen. In der Beta kann ihr Partner dieselbe Einkaufsliste und den gemeinsamen Vorrat nutzen.
 - **Wichtigste User Stories:** US-08, US-09, US-10, US-12, US-20, US-27, US-28.
 - **Erkannte Lücke:** Ohne Netz im Supermarkt sieht sie fehlende Zutaten nur mit dem Stand der letzten Verbindung (US-30) und kann nichts abhaken. Die Einkaufsliste ohne Internet (US-28) und die Verbrauchsstatistik (US-27) sind für die Zeit nach dem Kurs vorgemerkt.
 
@@ -39,4 +39,4 @@ Sie unterscheiden sich in Motivation, Erfahrung und Nutzungssituation.
 - **Frust:** Rezepte aus dem Internet passen nie zu dem, was er daheim hat.
 - **Sicht auf Jausi:** Einstieg. Rezepte einfach anlegen und wiederfinden.
 - **Wichtigste User Stories:** US-04, US-05, US-13, US-17.
-- **Erkannte Lücken:** Mit einem leeren Rezeptarchiv bietet Jausi am Anfang wenig Nutzen. Enthält der feste Zutatenkatalog eine Zutat seiner Rezepte nicht, kann er sie im MVP nur in der Zubereitung erwähnen; eigene Zutaten (US-17) kommen erst nach dem MVP. Beispielrezepte wären eine mögliche spätere Erweiterung; sie sind nicht Teil des MVP und noch nicht als Anforderung erfasst.
+- **Erkannte Lücken:** Mit einem leeren Rezeptarchiv bietet Jausi am Anfang wenig Nutzen. Enthält der feste Zutatenkatalog eine Zutat seiner Rezepte nicht, kann er sie im MVP nur in der Zubereitung erwähnen; eigene Zutaten (US-17) kommen erst nach dem MVP. Beispielrezepte und ein optionaler Rezeptimport helfen Jonas nach dem MVP beim Aufbau seines Archivs. Externe Vorschläge prüft er vor der Übernahme.

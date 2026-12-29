@@ -1,6 +1,6 @@
 {
   "title": "Client-Rollen",
-  "hint": "Änderungen verlangen eine frische Owner-Prüfung. Neue Rollen erfordern erneute Anmeldung. Eigene Rollen sind hier nicht änderbar.",
+  "hint": "Owner verwalten alle erhöhten Rollen. Administratoren verwalten nur Moderatoren. Rollenänderungen erfordern eine frische Prüfung, neue Rollen eine erneute Anmeldung. Eigene Rollen sind hier nicht änderbar.",
   "grant": "{role} vergeben",
   "revoke": "{role} entziehen",
   "confirmation": "Die ausgewählte Rollenänderung für dieses Konto anwenden?",

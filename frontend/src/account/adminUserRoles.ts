@@ -50,7 +50,7 @@ export function createAdminUserRoles(
   let generation = 0;
   let desired: { role: string; granted: boolean } | null = null;
   let prepared: Target | null = null;
-  const allowed = computed(() => {
+  const availableRoles = computed<readonly string[]>(() => {
     if (
       session.state.value !== "signedIn" ||
       !session.email.value ||
@@ -58,7 +58,7 @@ export function createAdminUserRoles(
       !permissions.value ||
       typeof permissions.value !== "object"
     )
-      return false;
+      return [];
     const grant = permissions.value as Record<string, unknown>;
     const row = readTarget(target.value);
     if (
@@ -71,9 +71,17 @@ export function createAdminUserRoles(
       !grant.roles.includes("USER") ||
       !grant.roles.every((role) => typeof role === "string" && ROLES.has(role))
     )
-      return false;
-    return grant.roles.includes("OWNER");
+      return [];
+    if (grant.roles.includes("OWNER"))
+      return ["ADMIN", "MODERATOR", "DEV", "OWNER"];
+    if (
+      grant.roles.includes("ADMIN") &&
+      row.roles.every((role) => role === "USER" || role === "MODERATOR")
+    )
+      return ["MODERATOR"];
+    return [];
   });
+  const allowed = computed(() => availableRoles.value.length > 0);
 
   function invalidate(): void {
     generation++;
@@ -93,7 +101,7 @@ export function createAdminUserRoles(
     const row = readTarget(target.value);
     if (
       !row ||
-      !["OWNER", "ADMIN", "MODERATOR", "DEV"].includes(role) ||
+      !availableRoles.value.includes(role) ||
       typeof granted !== "boolean" ||
       row.roles.includes(role) === granted ||
       (granted && !row.enabled)
@@ -150,6 +158,7 @@ export function createAdminUserRoles(
   }
   return {
     allowed,
+    availableRoles,
     selection: readonly(selection),
     status: readonly(status),
     prepare,

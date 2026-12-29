@@ -41,9 +41,9 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Only /api/** needs a session, except registration and login. Everything else is static content or
- * a route of the web app. API errors use the contract's JSON format. The optional identity profile
- * adds browser redirects for OIDC only.
+ * API requests need a session except explicitly public endpoints. Swagger has a separate access
+ * policy in its controller; ordinary static content and web app routes remain public. API errors
+ * use the contract's JSON format. The optional identity profile adds browser redirects for OIDC.
  */
 @Configuration
 class SecurityConfiguration {
@@ -87,10 +87,16 @@ class SecurityConfiguration {
         }
         return http.authorizeHttpRequests(authorize ->
                         authorize
-                                .requestMatchers(HttpMethod.GET, "/api/auth/options")
+                                .requestMatchers(
+                                        HttpMethod.GET, "/api/auth/options", "/api/theme-policy")
                                 .permitAll()
                                 .requestMatchers(HttpMethod.POST, "/api/account", "/api/session")
                                 .permitAll()
+                                // Swagger serves a strict allowlist through its own access policy.
+                                // Prevent Spring Boot's generic WebJar handler bypassing that
+                                // policy.
+                                .requestMatchers("/webjars", "/webjars/**")
+                                .denyAll()
                                 .requestMatchers("/api/**")
                                 .authenticated()
                                 .anyRequest()
@@ -121,8 +127,9 @@ class SecurityConfiguration {
                 .headers(headers ->
                         headers.contentSecurityPolicy(csp ->
                                 csp.policyDirectives(
-                                        "default-src 'self'; img-src 'self' data:; style-src 'self'; "
-                                                + "script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'")))
+                                        "default-src 'self'; img-src 'self' data:; style-src"
+                                                + " 'self'; script-src 'self'; connect-src 'self';"
+                                                + " frame-ancestors 'none'; base-uri 'self'")))
                 .build();
     }
 

@@ -20,6 +20,7 @@ import AdminUserRolePanel from "./AdminUserRolePanel.vue";
 import AdminOperationsPanel from "./AdminOperationsPanel.vue";
 import AdminUserExperienceAccessPanel from "./AdminUserExperienceAccessPanel.vue";
 import AdminExperienceFlagsPanel from "./AdminExperienceFlagsPanel.vue";
+import AdminThemePolicyPanel from "./AdminThemePolicyPanel.vue";
 
 const { t, locale } = useI18n();
 const { allowed, permissions } = useAdminAccess();
@@ -93,12 +94,13 @@ const ownRoles = computed(() => {
   const verified = new Set((grant as { roles: string[] }).roles);
   return userRoles.filter((role) => verified.has(role));
 });
-const ownerCapabilities = computed(() => {
-  if (!ownRoles.value.includes("OWNER")) return [];
+const managementCapabilities = computed(() => {
+  const isOwner = ownRoles.value.includes("OWNER");
+  if (!isOwner && !ownRoles.value.includes("ADMIN")) return [];
   const grant = permissions.value as Record<string, unknown>;
-  return (["adminOperations", "adminActions", "adminRoles"] as const).map(
-    (key) => ({ key, enabled: grant[key] === true }),
-  );
+  return (["adminOperations", "adminActions", "adminRoles"] as const)
+    .filter((key) => isOwner || key !== "adminOperations")
+    .map((key) => ({ key, enabled: grant[key] === true }));
 });
 const owner = computed(() => ownRoles.value.includes("OWNER"));
 const experienceVisible = computed(
@@ -112,7 +114,7 @@ const operationsEnabled = computed(
 );
 const rolesEnabled = computed(
   () =>
-    owner.value &&
+    experienceVisible.value &&
     (permissions.value as { adminRoles?: boolean } | null)?.adminRoles === true,
 );
 const actionsEnabled = computed(
@@ -321,8 +323,8 @@ function eventTime(value: string): string {
           <li v-if="usersAllowed">{{ t("pages.admin.access.users") }}</li>
           <li v-if="auditAllowed">{{ t("pages.admin.access.audit") }}</li>
         </ul>
-        <ul v-if="ownerCapabilities.length" class="admin-access-list">
-          <li v-for="item in ownerCapabilities" :key="item.key">
+        <ul v-if="managementCapabilities.length" class="admin-access-list">
+          <li v-for="item in managementCapabilities" :key="item.key">
             {{
               t("pages.admin.access.capability", {
                 label: t(`pages.admin.access.${item.key}`),
@@ -362,7 +364,9 @@ function eventTime(value: string): string {
             {{ t("pages.admin.access.disabledHint") }}
           </p>
           <p
-            v-else-if="ownRoles.includes('ADMIN') && !actionsEnabled"
+            v-else-if="
+              ownRoles.includes('ADMIN') && (!actionsEnabled || !rolesEnabled)
+            "
             class="capability-notice"
           >
             {{ t("pages.admin.access.delegatedHint") }}
@@ -738,6 +742,7 @@ function eventTime(value: string): string {
         id="admin-features"
         tabindex="-1"
       >
+        <AdminThemePolicyPanel v-if="activeSection === 'admin-features'" />
         <AdminExperienceFlagsPanel
           :key="globalFeatureRevision"
           @changed="userFeatureRevision++"

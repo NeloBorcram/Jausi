@@ -66,6 +66,11 @@ public final class CurrentRoles {
         return actualRoles(current.get(), true);
     }
 
+    /** The caller must separately verify the issuing stored session's normal-view marker. */
+    Set<AppRole> integrationRoles(Account account) {
+        return actualRoles(account, false);
+    }
+
     private Set<AppRole> actualRoles(Account account, boolean allowDelegated) {
         Set<AppRole> basic = Set.of(AppRole.USER);
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();

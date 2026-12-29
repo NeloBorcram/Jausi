@@ -13,6 +13,8 @@ import tarfile
 LIMIT = 32 * 1024 * 1024
 REVISION = re.compile(r"[0-9a-f]{40}")
 HASH = re.compile(r"[0-9a-f]{64}")
+BACKPORT_ASSETS = {"infra/identity/fgap-backport/Dockerfile",
+                   "infra/identity/fgap-backport/FGAPEvaluation.java"}
 EXTRA_ASSETS = {"infra/netcup/staging.caddy", "infra/netcup/Caddyfile", "infra/netcup/compose.staging-proxy.yml"}
 EXTENSIONS = {".py", ".sh", ".yml", ".json", ".caddy", ".css", ".ftl", ".properties", ".png"}
 
@@ -21,7 +23,7 @@ def allowed(name):
     path = PurePosixPath(name)
     return (not path.is_absolute() and path.as_posix() == name
             and all(part not in {".", ".."} and not part.startswith(".") for part in path.parts)
-            and (name in EXTRA_ASSETS or (name.startswith("infra/identity/")
+            and (name in EXTRA_ASSETS or name in BACKPORT_ASSETS or (name.startswith("infra/identity/")
                  and (path.suffix in EXTENSIONS or path.name == "Caddyfile"))))
 
 

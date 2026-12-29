@@ -17,27 +17,34 @@ const { t: roleText } = useI18n({ useScope: "local", messages: { de, en } });
 const enabled = computed(
   () => isDirectoryUser(target.value) && target.value.enabled,
 );
-const roles = ["ADMIN", "MODERATOR", "DEV", "OWNER"] as const;
 const { t: appText } = useI18n({ useScope: "global" });
 const cancelButton = useTemplateRef<HTMLButtonElement>("cancelButton");
 function roleName(role: string) {
   return appText(`pages.admin.users.roleNames.${role}`);
 }
-const { allowed, selection, status, prepare, cancel, confirm, invalidate } =
-  createAdminUserRoles(
-    useSession(),
-    useAdminAccess().permissions,
-    target,
-    async (targetId, role, granted) => {
-      const response = await request("post", "/admin/users/{targetId}/roles", {
-        params: { targetId },
-        body: { role: role as (typeof roles)[number], granted },
-      });
-      return response.ok ? response.data : null;
-    },
-    sessionRevision,
-    writesBlocked,
-  );
+const {
+  allowed,
+  availableRoles,
+  selection,
+  status,
+  prepare,
+  cancel,
+  confirm,
+  invalidate,
+} = createAdminUserRoles(
+  useSession(),
+  useAdminAccess().permissions,
+  target,
+  async (targetId, role, granted) => {
+    const response = await request("post", "/admin/users/{targetId}/roles", {
+      params: { targetId },
+      body: { role: role as "ADMIN" | "MODERATOR" | "DEV" | "OWNER", granted },
+    });
+    return response.ok ? response.data : null;
+  },
+  sessionRevision,
+  writesBlocked,
+);
 function hasRole(role: string): boolean {
   return (
     !!target.value &&
@@ -66,7 +73,7 @@ onUnmounted(invalidate);
     <h4 :id="id + '-roles'">{{ roleText("title") }}</h4>
     <p>{{ roleText("hint") }}</p>
     <template v-if="status === 'idle'">
-      <div v-for="role in roles" :key="role" class="role-row">
+      <div v-for="role in availableRoles" :key="role" class="role-row">
         <div>
           <strong>{{ roleName(role) }}</strong>
           <p>{{ roleText(hasRole(role) ? "assigned" : "notAssigned") }}</p>

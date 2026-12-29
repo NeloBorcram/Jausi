@@ -200,6 +200,8 @@ def check_terms(req):
 
 # Wortbudgets laut Schreibregeln in AGENTS.md; Codeblöcke zählen nicht.
 WORD_BUDGETS = {
+    "docs/team/recipe-integration.md": 700,
+    "docs/team/swagger.md": 350,
     "README.md": 900,  # Getrennte Schnellstarts für Entwicklung, private Docker-Instanz und VPS
     "docs/requirements.md": 6200,  # Akzeptanzkriterien aller Stories bleiben vollständig
     "docs/mvp.md": 780,
@@ -224,7 +226,8 @@ WORD_BUDGETS = {
     "docs/team/selbsthosting.md": 400,  # eigenständige Anleitung für private Betreiber
     "docs/team/einkaufsplanung.md": 700,  # optionaler Produktumfang: getrennt vom Kurs-MVP
     "docs/team/stock-receipts.md": 1100,  # separater technischer Vertragsentwurf für Mengen und Erhaltsbuchung
-    "docs/team/projektstatus.md": 650,  # wiederholbarer Meilensteinbericht mit belegter Ausgangsbasis
+    "docs/team/systemmodell.md": 1050,  # Zielbild und Ist-Modelle der vier Produktpfade, Mermaid-Quellen
+    "docs/team/projektstatus.md": 850,  # wiederholbarer Meilensteinbericht mit belegter Ausgangsbasis
     "docs/team/agent-workflow.md": 650,  # Navigation und bedarfsweiser Kontext, keine zweite Architektur  # Vorlage mit leerer Protokolltabelle
 }
 ADR_BUDGET = 1000

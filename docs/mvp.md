@@ -1,13 +1,13 @@
 # MVP-Scope
 
-> **Kurzfassung:** Vorrat und eigene Rezepte erfassen; Jausi zeigt passende Rezepte und fehlende Zutaten. Mengen, eigene Zutaten und AI bleiben draußen. Die Demo ist die spätere Abnahme.
+> **Kurzfassung:** Vorrat und eigene Rezepte erfassen; Jausi zeigt passende Rezepte und fehlende Zutaten. Mengen, eigene Zutaten und AI bleiben draußen. Demo zur Abnahme.
 
 ## ✅ Im MVP enthalten
 
 - Konto mit E-Mail und Passwort: anlegen, an- und abmelden, löschen.
 - Anmeldesperre.
 - Datenschutzerklärung und Impressum, ohne Anmeldung erreichbar.
-- Fester Zutatenkatalog mit Vorschlägen beim Tippen, auch über Synonyme („auch Hackfleisch“).
+- Fester Zutatenkatalog mit Tippvorschlägen, auch Synonyme („auch Hackfleisch“).
 - Avatar für das Konto: eine Figur wählen, sonst die Initiale.
 - Vorrat: Zutaten aus dem Katalog hinzufügen und entfernen.
 - Rezepte: anlegen, anzeigen, bearbeiten, nach Bestätigung löschen.
@@ -24,7 +24,7 @@ Der MVP umfasst aus [requirements.md](requirements.md) die User Stories US-01 bi
 - **Eigene Zutaten** anlegen, umbenennen, löschen.
 - **Konten:** Passwort zurücksetzen.
 - **Komfort:** Abfrage bei ungespeicherten Rezepten, Notiz im Vorrat.
-- **Automatik:** AI-Rezepte, Importe, Barcode- und Bilderkennung.
+- **Automatik:** AI-Rezepte, [Importe](adr/0041-externe-rezeptintegration.md), Barcode- und Bilderkennung.
 - **Sonstiges:** Ablaufdaten, Benachrichtigungen, Ernährungsfilter.
 - **Weitere Stories:** Suche, Favoriten, Einkaufsliste, Kategorien.
 - **Should-NFRs** messen, wenn Zeit bleibt.
@@ -41,7 +41,7 @@ Kursentscheidung getrennt; [optionale Einkaufs-Beta](team/einkaufsplanung.md).
 | Verbrauchsstatistik | US-27 | Braucht lange gesammelte Daten. |
 | Zutatenkatalog aus externer Quelle | requirements.md | Lizenz und deutsche Bezeichnungen ungeprüft. |
 | Ernährungsmerkmale wie vegan je Zutat | datenmodell.md | Braucht feineren Katalog; falsche Allergenangaben sind gefährlich. |
-| Synchronisierung, gemeinsame Haushalte | – | Rechte und Konflikte bei geteilten Daten. |
+| Gemeinsames Offline-Matching | #318 | Online-Haushalt als [Beta](team/einkaufsplanung.md). |
 
 ## 🎬 Geplanter vollständiger Demo-Anwendungsfall
 

@@ -423,17 +423,17 @@ test("'ist schon im Vorrat' goes after a removal; typing a used-up ingredient ti
 // WCAG 2.4.11 (focus not obscured): a button focused with Tab must never lie entirely behind the
 // fixed bottom navigation or the sticky undo bar.
 
-/** True if no sampled point of the focused element is on top, i.e. it is entirely hidden. */
+/** True if no sampled point hits the focused element or any of its visible descendants. */
 async function focusedIsHidden(page: Page): Promise<boolean> {
   return page.evaluate(() => {
     const element = document.activeElement!;
     const { left, top, width, height } = element.getBoundingClientRect();
     const steps = [0.05, 0.25, 0.5, 0.75, 0.95];
     return !steps.some((x) =>
-      steps.some(
-        (y) =>
-          document.elementFromPoint(left + width * x, top + height * y) ===
-          element,
+      steps.some((y) =>
+        element.contains(
+          document.elementFromPoint(left + width * x, top + height * y),
+        ),
       ),
     );
   });

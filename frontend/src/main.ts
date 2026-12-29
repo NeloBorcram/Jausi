@@ -1,5 +1,6 @@
 import { createApp, watch } from "vue";
 import App from "./App.vue";
+import { takePendingInvitation } from "./shopping/householdInvitation";
 import { loginRedirect } from "./account/returnTo";
 import { clearSession, useSession } from "./account/useSession";
 import { onUnauthenticated } from "./api/client";
@@ -17,9 +18,21 @@ import { registerUpdatePrompt } from "./pwa/updatePrompt";
 import { registerSW } from "virtual:pwa-register";
 import "./style.css";
 import "./theme/themes.css";
-import { initializeTheme } from "./theme/preferences";
+import { initializeTheme, refreshThemePolicy } from "./theme/preferences";
 
-initializeTheme();
+const cachedTheme = initializeTheme();
+const firstTheme = refreshThemePolicy(true);
+// Apply cached policy before rendering; a new visitor waits only briefly for the current default.
+const themeReady = cachedTheme
+  ? Promise.resolve()
+  : Promise.race([
+      firstTheme,
+      new Promise<void>((resolve) => setTimeout(resolve, 600)),
+    ]);
+window.addEventListener("online", () => void refreshThemePolicy(true));
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") void refreshThemePolicy();
+});
 
 const router = createAppRouter(undefined, () => initialSession);
 const session = useSession();
@@ -73,6 +86,24 @@ watch(
 );
 // Restores the signed-in state after a reload (US-24 AK 4).
 const initialSession = session.load();
+// An OIDC round trip returns to the app root. Resume the explicitly chosen invitation
+// in this tab only, without ever putting the secret in a request URL.
+void initialSession.then(async (outcome) => {
+  if (!outcome.ok || session.state.value !== "signedIn") return;
+  await router.isReady().catch(() => undefined);
+  if (router.currentRoute.value.name !== "pantry") return;
+  const code = takePendingInvitation();
+  if (code) {
+    await router.replace({ name: "join-shopping", hash: "#" + code });
+  } else {
+    const householdCode = takePendingInvitation("household");
+    if (householdCode)
+      await router.replace({
+        name: "join-household",
+        hash: "#" + householdCode,
+      });
+  }
+});
 void initialSession.then(async (outcome) => {
   // A reload offline after signing out offline: the device is signed out, so no protected
   // page stays (#173).
@@ -100,4 +131,5 @@ const app = createApp(App).use(i18n).use(router);
 void router
   .isReady()
   .catch(() => undefined)
+  .then(() => themeReady)
   .then(() => app.mount("#app"));

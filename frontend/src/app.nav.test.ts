@@ -38,14 +38,17 @@ async function current(path: string, href: string): Promise<string | null> {
 }
 
 describe("main navigation: current area", () => {
-  it.each(["/recipes", "/recipes/new", "/recipes/7", "/recipes/7/edit"])(
-    "marks the recipes item on %s",
-    async (path) => {
-      // "page" or "true": both tell assistive technology that the item is current.
-      expect(await current(path, "/recipes")).toBeOneOf(["page", "true"]);
-      expect(await current(path, "/pantry")).toBeNull();
-    },
-  );
+  it.each([
+    "/recipes",
+    "/recipes/new",
+    "/recipes/7",
+    "/recipes/7/edit",
+    "/recipes/starter/apple-oats",
+  ])("marks the recipes item on %s", async (path) => {
+    // "page" or "true": both tell assistive technology that the item is current.
+    expect(await current(path, "/recipes")).toBeOneOf(["page", "true"]);
+    expect(await current(path, "/pantry")).toBeNull();
+  });
 
   it.each(["/pantry", "/account", "/privacy", "/recipes/abc"])(
     "does not mark the recipes item on %s",

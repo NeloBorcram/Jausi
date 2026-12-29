@@ -6,11 +6,11 @@ einbezogen: []
 informiert: []
 ---
 
-# ADR-0035: Bestätigte Erhaltsbuchung und optionale Vorratsmengen
+# ADR-0042: Bestätigte Erhaltsbuchung und optionale Vorratsmengen
 
 ## Kontext und Fragestellung
 
-Nach dem Einkauf soll der Nutzer tatsächlichen Erhalt bestätigen können (US-20, FR-13, #84, #176). Momentan speichert `pantry_item` ausschließlich Katalog-ID und `used_up`; Mengen in Einkaufslisten sind Bedarf, eine optionale Schätzung des vorhandenen Bestands und Packungsgröße, **keine gemessene Vorratsmenge oder Kaufbestätigung**. Der Kurs-MVP bleibt unverändert. [ADR-0033](0033-einkaufsplanung-beta.md) stellt Vorratsbuchungen unter eine Teamentscheidung.
+Nach dem Einkauf soll der Nutzer tatsächlichen Erhalt bestätigen können (US-20, FR-13, #84, #176). Auch nach der Haushaltsbeta speichert `pantry_item` ausschließlich Katalog-ID und `used_up`; Mengen in Einkaufslisten sind Bedarf, eine optionale Schätzung des vorhandenen Bestands und Packungsgröße, **keine gemessene Vorratsmenge oder Kaufbestätigung**. Der Kurs-MVP bleibt unverändert. [ADR-0033](0033-einkaufsplanung-beta.md) stellt Vorratsbuchungen unter eine Teamentscheidung.
 
 ## Entscheidungskriterien
 
@@ -40,7 +40,7 @@ Technischer Entwurf und Abnahme: [Erhaltsbuchung](../team/stock-receipts.md). Ei
 - Bestätigte Messung ist ein letzter dokumentierter Stand, keine Garantie über ungebuchte Verbräuche.
 - Datenbankmigration und N−1-Rollback nach [ADR-0011](0011-kompatibilitaet-und-schema-versionierung.md) prüfen; Altclients können keinen unbekannten Vorrat als exakt ausgeben.
 - Journal und Vorschau sind kontogebunden; Aufbewahrung, Kontolöschung und Korrektur werden vor Aktivierung geklärt. Keine Daten oder Buchungsrechte für öffentliche Gastlinks.
-- Haushalt mit gemeinsamem Vorrat, Verbrauch beim Kochen und Offline-Schreibwarteschlange werden nicht vorweggenommen.
+- Der bestehende gemeinsame Haushaltsvorrat bleibt unverändert; gemessene Haushaltsmengen, Verbrauch beim Kochen und Offline-Schreibwarteschlange werden nicht vorweggenommen.
 
 ## Bestätigung
 
@@ -48,4 +48,4 @@ Geplante Prüfungen: bekannte/unklare Ausgangsmengen, Packung statt Bedarf, inko
 
 ## Erneute Prüfung und Referenzen
 
-[ADR-0033](0033-einkaufsplanung-beta.md), [Datenmodell](../datenmodell.md), [Anforderungen](../requirements.md). Neubewertung vor gemeinsamem Vorrat, Verbrauchsbuchung, oder Mengen-Matching.
+[ADR-0033](0033-einkaufsplanung-beta.md), [Datenmodell](../datenmodell.md), [Anforderungen](../requirements.md). Neubewertung vor gemessenen Haushaltsmengen, Verbrauchsbuchung oder Mengen-Matching.

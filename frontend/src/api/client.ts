@@ -10,9 +10,14 @@ import type { components, paths } from "./schema";
 type Method = "get" | "post" | "put" | "patch" | "delete";
 type Path = keyof paths;
 type Operation<P extends Path, M extends Method> = NonNullable<paths[P][M]>;
-type PathWith<M extends Method> = {
-  [P in Path]: paths[P][M] extends undefined ? never : P;
-}[Path];
+type IntegrationPath = Exclude<
+  Extract<Path, `/v1/${string}`>,
+  `/v1/external/${string}`
+>;
+type BrowserPath = Exclude<Path, `/v1/${string}`>;
+type PathWith<M extends Method, Allowed extends Path = BrowserPath> = {
+  [P in Allowed]: paths[P][M] extends undefined ? never : P;
+}[Allowed];
 
 type Success<R> = R extends { 200: infer A }
   ? A
@@ -188,14 +193,37 @@ async function readError(response: Response): Promise<ApiError> {
   return { code: FALLBACK_CODES[response.status] ?? "UNKNOWN", fields: [] };
 }
 
+// Keep the legacy browser API and optional integration surface separate. This bounds
+// the generic path union for callers and test doubles; both use the same transport.
 export async function request<P extends PathWith<M>, M extends Method>(
   method: M,
   path: P,
-  // `{}` is intentional: the conditional type tests whether all options are optional.
   // eslint-disable-next-line @typescript-eslint/no-empty-object-type
   ...[options]: {} extends RequestOptions<P, M>
     ? [options?: RequestOptions<P, M>]
     : [options: RequestOptions<P, M>]
+): Promise<ApiResult<ResponseData<P, M>>> {
+  return transport(method, path, options);
+}
+
+export async function integrationRequest<
+  P extends PathWith<M, IntegrationPath>,
+  M extends Method,
+>(
+  method: M,
+  path: P,
+  // eslint-disable-next-line @typescript-eslint/no-empty-object-type
+  ...[options]: {} extends RequestOptions<P, M>
+    ? [options?: RequestOptions<P, M>]
+    : [options: RequestOptions<P, M>]
+): Promise<ApiResult<ResponseData<P, M>>> {
+  return transport(method, path, options);
+}
+
+async function transport<P extends Path, M extends Method>(
+  method: M,
+  path: P,
+  options?: RequestOptions<P, M>,
 ): Promise<ApiResult<ResponseData<P, M>>> {
   // Erase the already-validated generic options before reading them, avoiding
   // a combinatorial union of every operation's request options.
@@ -227,6 +255,11 @@ export async function request<P extends PathWith<M>, M extends Method>(
     "/admin/experience-beta/{targetId}/welcome",
     "/admin/operations",
     "/admin/operations/deletions/{operationId}/retry",
+    "/v1/integration-tokens",
+    "/v1/integration-tokens/{id}",
+    "/v1/catalog/drafts",
+    "/v1/catalog/drafts/{id}",
+    "/v1/catalog/drafts/{id}/transition",
   ]).has(path);
   const privilegedSnapshot =
     controlMutation ||
@@ -245,7 +278,9 @@ export async function request<P extends PathWith<M>, M extends Method>(
     return fetch(buildUrl(path, params, query), {
       method: method.toUpperCase(),
       credentials: "same-origin",
-      ...(privilegedSnapshot ? { cache: "no-store" as const } : {}),
+      ...(privilegedSnapshot || path.startsWith("/v1/")
+        ? { cache: "no-store" as const }
+        : {}),
       headers,
       body: body === undefined ? undefined : JSON.stringify(body),
       signal: AbortSignal.timeout(15000),

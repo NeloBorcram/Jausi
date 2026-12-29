@@ -68,6 +68,7 @@ const labels: Record<ExperienceFlagKey, string> = {
   "pantry-quick-start": "pantryQuickStart",
   "shopping-list": "shoppingList",
   "shopping-guest": "shoppingGuest",
+  household: "household",
 };
 const betaNotification = ref(true);
 watch(

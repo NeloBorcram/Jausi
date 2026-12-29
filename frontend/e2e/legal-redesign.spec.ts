@@ -51,7 +51,7 @@ for (const { path, kind } of PAGES) {
       await expect(h1).toHaveText(H1[path][lang]);
       await expect(page.locator(".legal-stand")).toHaveCount(1);
       await expect(page.locator(".legal-page .legal-stand")).toHaveText(
-        STAND[lang],
+        STAND[kind][lang],
       );
 
       const { headings, texts } = legalParts(legalMarkdown(kind, lang));

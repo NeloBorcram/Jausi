@@ -9,6 +9,7 @@ import {
   offlineBadge,
   pantryTick,
   reconnected,
+  xsrf,
 } from "./helpers";
 
 // UX findings 1, 7, 14, 15: session state, expired-session hint, loading and retry, one offline
@@ -16,7 +17,6 @@ import {
 // unknown addresses, back-button-error-states.spec.ts for recipes.
 
 const SERVER_ERROR = { error: { code: "UNKNOWN", fields: [] } };
-const UNAUTHENTICATED = { error: { code: "UNAUTHENTICATED", fields: [] } };
 
 function nav(page: Page): Locator {
   return page.getByRole("navigation", { name: "Hauptnavigation" });
@@ -115,21 +115,33 @@ test.describe("finding 7: expired session", () => {
   }) => {
     const email = uniqueEmail();
     await register(page, email);
-    const expire = (route: import("@playwright/test").Route) =>
-      route.fulfill({ status: 401, json: UNAUTHENTICATED });
-    await page.route(/\/api\/recipes(\?.*)?$/, expire);
-    await page.route("**/api/session", (route) =>
-      route.request().method() === "GET" ? expire(route) : route.continue(),
+    // Let initial background reads finish in a fresh document. A mocked 401
+    // on one of those reads would sign out the old page before navigation.
+    await page.goto("/pantry");
+    await page.waitForLoadState("networkidle");
+    await expectKnownSignedInNav(page);
+    // End the actual server session without informing this app tab, like a timeout.
+    const ended = await page.request.delete("/api/session", {
+      headers: await xsrf(page),
+    });
+    expect(ended.status()).toBe(204);
+    expect((await page.request.get("/api/session")).status()).toBe(401);
+    const answer = page.waitForResponse(
+      (response) =>
+        new URL(response.url()).pathname === "/api/session" &&
+        response.request().method() === "GET",
     );
 
     await page.goto("/recipes");
+    expect((await answer).status()).toBe(401);
     await expect(page).toHaveURL(/\/login/);
     await expect(
       page.getByText("Du wurdest abgemeldet, bitte melde dich neu an"),
     ).toBeVisible();
+    const url = new URL(page.url());
+    expect(url.searchParams.get("expired")).toBe("1");
+    expect(url.searchParams.get("returnTo")).toBe("/recipes");
 
-    await page.unroute(/\/api\/recipes(\?.*)?$/);
-    await page.unroute("**/api/session");
     await page.getByLabel("E-Mail-Adresse").fill(email);
     await page.getByLabel("Passwort", { exact: true }).fill(PASSWORD);
     await page.getByRole("button", { name: "Anmelden" }).click();

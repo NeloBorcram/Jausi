@@ -26,6 +26,23 @@ class SecurityRulesTest {
     @Autowired JdbcTemplate jdbc;
 
     @Test
+    void swaggerIsNotPublicOrAnSpaFallbackByDefault() {
+        var client = new ApiClient(port);
+        for (String path :
+                new String[] {
+                    "/swagger",
+                    "/swagger/",
+                    "/swagger/openapi.yaml",
+                    "/swagger/swagger-ui-bundle.js",
+                    "/swagger/unknown/path"
+                }) {
+            assertThat(client.get(path).status()).as(path).isEqualTo(404);
+        }
+        assertThat(client.get("/webjars/swagger-ui/5.36.0/swagger-ui-bundle.js").status())
+                .isEqualTo(401);
+    }
+
+    @Test
     void apiWithoutSessionAnswersUnauthenticatedWithErrorBody() {
         ApiResponse response = new ApiClient(port).get("/api/pantry");
 

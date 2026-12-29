@@ -4,12 +4,14 @@ param(
     [Parameter(Mandatory)][string]$Revision,
     [Parameter(Mandatory)][string]$Server,
     [switch]$ConfigureOnly,
+    [switch]$StagingOnly,
     [string]$StagingRevision,
     [string]$ProductionRevision
 )
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 if ($Revision -cnotmatch '^[0-9a-f]{40}$') { throw 'Supply the full reviewed main SHA.' }
+if ($StagingOnly -and -not $ConfigureOnly) { throw "StagingOnly requires ConfigureOnly." }
 if ($ConfigureOnly) {
     if ($StagingRevision -cnotmatch '^[0-9a-f]{40}$' -or $ProductionRevision -cnotmatch '^[0-9a-f]{40}$') {
         throw 'ConfigureOnly requires both exact installed staging and production revisions.'
@@ -74,7 +76,11 @@ tar --extract --file archive.tar --no-same-owner --no-same-permissions
 /usr/bin/python3 -I infra/netcup/setup-v0-host.py __ACTION__ __ARGS__ < /dev/tty
 '@
     $arguments = if ($Action -ceq 'configure-roles') {
-        if ($ConfigureOnly) { "--staging-revision $StagingRevision --production-revision $ProductionRevision" }
+        if ($ConfigureOnly) {
+            $selection = "--staging-revision $StagingRevision --production-revision $ProductionRevision"
+            if ($StagingOnly) { $selection += " --staging-only" }
+            $selection
+        }
         else { "--revision $Revision" }
     } else { '' }
     $source = $source.Replace('__REMOTE__', $remote).Replace('__CHECKSUM__', $checksum)
@@ -111,9 +117,11 @@ try {
     if ($ConfigureOnly) {
         Write-Host 'Configure only: verify both installed releases and configure administration; no deployment or release-helper update.'
         $summary += "JAUSI configure-only | staging $StagingRevision | production $ProductionRevision"
-        Write-Host 'Enter sudo and each Keycloak administrator password only at the terminal prompts.'
+        if ($StagingOnly) { Write-Host 'Staging only; production stays unchanged.' }
+        Write-Host 'Enter sudo and the selected Keycloak administrator password(s) only at the terminal prompts.'
         Invoke-RootArchive 'configure-roles'
-        $summary += 'JAUSI admin write setup succeeded in both environments. Sign in again to verify role management.'
+        if ($StagingOnly) { $summary += 'JAUSI staging write setup succeeded. Sign in again to verify role management.' }
+        else { $summary += 'JAUSI admin write setup succeeded in both environments. Sign in again to verify role management.' }
         Write-Host 'Setup complete. Verified application revisions were not changed.'
         return
     }

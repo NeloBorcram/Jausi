@@ -1,6 +1,6 @@
 # Erhaltsbuchung – technischer Umsetzungsvorschlag
 
-**Kurzfassung:** Nächster Baustein der Einkaufsbeta, außerhalb des Kurs-MVP. Voraussetzung: [ADR-0035](../adr/0035-vorratsmengen-und-erhaltsbuchung.md) und [T32](teamfragen.md#offen). Die aktuelle Einkaufsliste besitzt Mengen, der Vorrat jedoch nur vorhanden/aufgebraucht. Keine Berechnung aus Bedarf, Packungszahl oder früherem Listenvorrat.
+**Kurzfassung:** Nächster Baustein der Einkaufsbeta, außerhalb des Kurs-MVP. Voraussetzung: [ADR-0042](../adr/0042-vorratsmengen-und-erhaltsbuchung.md) und [T32](teamfragen.md#offen). Die aktuelle Einkaufsliste besitzt Mengen, der Vorrat jedoch nur vorhanden/aufgebraucht. Keine Berechnung aus Bedarf, Packungszahl oder früherem Listenvorrat.
 
 ## Nutzerfluss
 
@@ -61,6 +61,6 @@ Bestätigen ohne buchbare Position ist nicht möglich. Für veraltete Vorschau, 
 | P0 – Voraussetzung | Optionale Mengenmessung, N−1-Migration und dokumentiertes Undo-/Offline-Leseverhalten; Tests für vorhandene Null-Mengen, manuelles Aufbrauchen/Löschen, Korrektur und Rollback. |
 | P0 – API | Server-Vorschau und atomare Receipt-Buchung mit Ledger, Eingabeprüfung, Revisionskonflikten und gesichertem Besitzerzugriff. Erst unabhängige Integrations-/Race-Tests, dann Implementierung. |
 | P1 – UX | Mobile Einzel-/Mehrfachbestätigung, tatsächliche Menge, unbekannte/übersprungene Zeilen, eindeutige Gebucht-Markierung, serverbestätigter Status nach Antwortverlust. Staging-Abnahme mit zwei Sitzungen, iPhone/Android. |
-| P2 – separat | Korrekturjournal und freiwilliger Verbrauch beim Kochen; gemeinsamer Haushalt/Vorrat und Offline-Konflikte als eigene Scope-Entscheidungen. |
+| P2 – separat | Korrekturjournal und freiwilliger Verbrauch beim Kochen; gemessener Haushaltsvorrat und Offline-Konflikte als eigene Scope-Entscheidungen. |
 
 **Verbindliche Regressionen:** Wiederholte bzw. parallele Receipt-Requests verändern jede Quellposition einmal, veraltete Vorschau schreibt nichts, Editor/Gast/Fremdkonto können weder Vorschau noch Buchung lesen/ausführen, Kontolöschung entfernt private Receipts, Rollback auf N−1 ermöglicht weiterhin Präsenzaktionen ohne unzutreffende Menge. Keine Aktivierung vor diesen Nachweisen.

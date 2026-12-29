@@ -30,9 +30,17 @@ Manuel wünscht die Umkehrung des bisherigen Vorratsflusses: Rezept wählen, Bed
 
 Empfehlung: persistente Listen im Monolithen, zunächst als abschaltbare, private Beta. Neue Daten getrennt vom vorhandenen Vorrat speichern. Manuel beauftragte das Staging zur Erprobung. Die erste Beta setzt auf private Listen. Im gehosteten Staging ist die unberührte Zielgruppe verfügbar; andernorts bleibt sie aus. Explizite Zielgruppen gelten weiter. Teamfreigabe und Produktionsaktivierung bleiben separat.
 
-Bedarf gleicher Zutat und kompatibler Einheit summieren, bekannten Vorrat nur einmal abziehen, Packungen erst danach aufrunden. Unbekannte Mengen nicht raten. Abhaken bedeutet gekauft; erst bestätigter Erhalt darf später Vorrat ändern.
+Bedarf gleicher Zutat und kompatibler Einheit summieren, bekannten Vorrat nur einmal abziehen, Packungen erst danach aufrunden. Unbekannte Mengen nicht raten. Abhaken bedeutet gekauft; erst bestätigter Erhalt darf Vorrat ändern.
 
 Private Einkaufsfavoriten erweitern dieselbe Beta: je Konto maximal 100 wiederverwendbare Artikelvorlagen (Katalog-ID bzw. normalisierter Freitext und Kategorie). Menge und Packungsgröße bleiben erhalten; ein früherer Vorrat und Abhakstatus werden nicht gespeichert. Kein Zugriff für andere Konten.
+
+Die mobile Erprobung v0.6 ergänzt eine private, löschbare Historie von maximal 1.000 verschiedenen Artikeln pro Konto. Nur erfolgreiche Hinzufügungen zählen; Vorschläge sind unabhängig vom Listenlebenszyklus, Präfix und Häufigkeit priorisiert. Keine Übernahme von Mengen, Kaufstatus oder anderen Mitgliedsdaten.
+
+### Staging-Erweiterung v0.7
+
+Manuel beauftragte Einkaufsabschluss und Archiv als Beta-Erweiterung, weiterhin außerhalb des Kurs-MVP. Nur der Listeneigentümer bestätigt gekaufte Artikel. In derselben Transaktion werden noch nicht bestätigte Katalogzutaten mit tatsächlichem Einkaufsbedarf im persönlichen Vorrat als vorhanden gesetzt; Freitext wird nicht übernommen, Mengen werden nicht automatisch verbucht. Bestätigte Artikel sind nicht mehr veränderbar, Wiederholung ist idempotent. Bei ausschließlich gekauften oder gedeckten Artikeln wird die Liste archiviert und der Gastlink widerrufen. Mitglieder behalten Lesezugriff; neue Einladungen und Artikeländerungen sind gesperrt. Maximal 20 aktive bzw. 100 eigene Listen insgesamt; archivierte Listen können gelöscht werden.
+
+Sortierreihenfolge und Anzeige abgehakter Artikel sind lokale Anzeigepräferenzen (Gast und Konto getrennt), kein Teil der Listenfreigabe. Teilen verwendet das native Teilen-Menü, sofern verfügbar, sonst die Kopierfunktion.
 
 ## Folgen
 

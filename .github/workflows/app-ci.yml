@@ -50,6 +50,7 @@ jobs:
       frontend: ${{ steps.filter.outputs.frontend }}
       backend: ${{ steps.filter.outputs.backend }}
       infra: ${{ steps.filter.outputs.infra }}
+      identity: ${{ steps.filter.outputs.identity }}
       workflows: ${{ steps.filter.outputs.workflows }}
       api: ${{ steps.filter.outputs.api }}
       catalog: ${{ steps.filter.outputs.catalog }}
@@ -191,6 +192,21 @@ jobs:
           else
             git show --format= --check HEAD
           fi
+
+  identity-integration:
+    name: Real Keycloak permission matrix
+    needs: changes
+    if: needs.changes.outputs.identity == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Build temporary exact-version Keycloak backport
+        run: docker build --network none -t jausi-keycloak-fgap-ci:26.8.4 infra/identity/fgap-backport
+      - name: Reproduce denial, test backport and rollback with real PostgreSQL and Keycloak
+        run: python3 scripts/check_keycloak_writer_integration.py
 
   frontend:
     name: Frontend
@@ -529,7 +545,7 @@ jobs:
     # A skipped check is only acceptable if path filtering deliberately made it optional.
     # Run even if a prerequisite failed or was cancelled; never let a skipped job pass the gate.
     if: ${{ always() }}
-    needs: [changes, repository-checks, frontend, backend, build, e2e, compatibility, keyboard-focus]
+    needs: [changes, repository-checks, identity-integration, frontend, backend, build, e2e, compatibility, keyboard-focus]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -537,6 +553,8 @@ jobs:
         env:
           CHANGES_RESULT: ${{ needs.changes.result }}
           REPOSITORY_RESULT: ${{ needs.repository-checks.result }}
+          IDENTITY_EXPECTED: ${{ needs.changes.outputs.identity }}
+          IDENTITY_RESULT: ${{ needs.identity-integration.result }}
           FRONTEND_EXPECTED: ${{ needs.changes.outputs.frontend }}
           FRONTEND_RESULT: ${{ needs.frontend.result }}
           BACKEND_EXPECTED: ${{ github.event_name != 'workflow_dispatch' && needs.changes.outputs.backend == 'true' }}
@@ -573,6 +591,7 @@ jobs:
           }
           check 'Change detection' true "$CHANGES_RESULT"
           check 'Repository checks' true "$REPOSITORY_RESULT"
+          check 'Real Keycloak permission matrix' "$IDENTITY_EXPECTED" "$IDENTITY_RESULT"
           check 'Frontend' "$FRONTEND_EXPECTED" "$FRONTEND_RESULT"
           check 'Backend' "$BACKEND_EXPECTED" "$BACKEND_RESULT"
           check 'Deployable artifact' "$BUILD_EXPECTED" "$BUILD_RESULT"
@@ -702,7 +721,7 @@ jobs:
     name: Release overview
     # Reporting is not a permission or quality gate and never deploys.
     if: ${{ always() }}
-    needs: [changes, repository-checks, frontend, backend, build, e2e, compatibility, keyboard-focus, quality-gate, staging, staging-acceptance, staging-protected-acceptance]
+    needs: [changes, repository-checks, identity-integration, frontend, backend, build, e2e, compatibility, keyboard-focus, quality-gate, staging, staging-acceptance, staging-protected-acceptance]
     runs-on: ubuntu-24.04
     timeout-minutes: 3
     permissions:
