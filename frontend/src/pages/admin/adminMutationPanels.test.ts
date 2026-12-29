@@ -19,6 +19,7 @@ import {
 import { i18n } from "../../i18n";
 import type { ExperienceFlagKey } from "../../account/experienceFlags";
 import AdminOperationsPanel from "./AdminOperationsPanel.vue";
+import AdminMonitoringPanel from "./AdminMonitoringPanel.vue";
 import AdminUserRolePanel from "./AdminUserRolePanel.vue";
 import AdminUserStatusPanel from "./AdminUserStatusPanel.vue";
 import AdminUserExperienceAccessPanel from "./AdminUserExperienceAccessPanel.vue";
@@ -524,5 +525,75 @@ describe("individual feature and beta email panel", () => {
     expect(panel.text()).not.toContain("Feature access");
     await panel.bindings.refresh();
     expect(api).toHaveBeenCalledTimes(4);
+  });
+});
+
+type MonitoringBindings = {
+  refresh: () => Promise<void>;
+};
+
+const runtime = {
+  uptimeSeconds: 180,
+  heapUsedBytes: 1024 ** 3,
+  heapMaxBytes: 2 * 1024 ** 3,
+};
+
+describe("private system monitoring panel", () => {
+  it("loads the current private snapshot and renders host data without assuming health", async () => {
+    api.mockResolvedValueOnce(
+      ok({
+        ...runtime,
+        host: {
+          checkedAt: TIME,
+          cpuPercent: 12.5,
+          memoryUsedBytes: 2 * 1024 ** 3,
+          memoryTotalBytes: 4 * 1024 ** 3,
+          diskUsedBytes: 10 * 1024 ** 3,
+          diskTotalBytes: 20 * 1024 ** 3,
+          services: [{ id: "PROD_APP", state: "RUNNING" }],
+          backups: [
+            { id: "PROD_APP", lastVerifiedAt: TIME },
+            { id: "STAGE_APP" },
+          ],
+        },
+      }),
+    );
+    const panel = mount<MonitoringBindings>(AdminMonitoringPanel);
+    await settle();
+    expect(api).toHaveBeenCalledExactlyOnceWith("get", "/admin/monitoring");
+    expect(panel.text()).toContain("3 min");
+    expect(panel.text()).toContain("1 / 2 GiB");
+    expect(panel.text()).toContain("12.5%");
+    expect(panel.text()).toContain("Running (health not verified)");
+    expect(panel.text()).toContain("Unknown");
+  });
+
+  it("shows unknown host data and clears obsolete data after failed reads", async () => {
+    api.mockResolvedValueOnce(ok(runtime));
+    const panel = mount<MonitoringBindings>(AdminMonitoringPanel);
+    await settle();
+    expect(panel.text()).toContain("Host collector is not connected");
+    api.mockResolvedValueOnce(denied);
+    await panel.bindings.refresh();
+    expect(panel.text()).not.toContain("1 / 2 GiB");
+    expect(panel.text()).toContain("System status is unavailable.");
+    api.mockRejectedValueOnce(new Error("network"));
+    await panel.bindings.refresh();
+    expect(panel.text()).toContain("System status is unavailable.");
+  });
+
+  it("discards late data after permission or connectivity loss", async () => {
+    const delayed = pending<never>();
+    api.mockReturnValueOnce(delayed.promise);
+    const panel = mount<MonitoringBindings>(AdminMonitoringPanel);
+    expect(panel.text()).toContain("Loading system status");
+    access.permissions.value = null;
+    delayed.resolve(ok(runtime));
+    await settle();
+    expect(panel.text()).not.toContain("1 / 2 GiB");
+    api.mockClear();
+    isOffline.value = true;
+    await panel.bindings.refresh();
+    expect(api).not.toHaveBeenCalled();
   });
 });
