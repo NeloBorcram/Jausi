@@ -6,9 +6,8 @@
   "loading": "Systemstatus wird geladen…",
   "unavailable": "Systemstatus ist nicht verfügbar.",
   "uptime": "Laufzeit des App-Prozesses",
-  "minutes": "Min.",
   "heap": "App-Heap",
-  "checked": "Host-Messung:",
+  "checked": "Host-Messung: {value}",
   "cpu": "Host-CPU",
   "memory": "Host-Arbeitsspeicher",
   "disk": "Root-Dateisystem",
@@ -33,5 +32,8 @@
     "RUNNING": "Läuft (Health nicht geprüft)",
     "STOPPED": "Gestoppt",
     "UNKNOWN": "Unbekannt"
-  }
+  },
+  "duration": "{value} Min.",
+  "size": "{used} / {total} GiB",
+  "percent": "{value}%"
 }

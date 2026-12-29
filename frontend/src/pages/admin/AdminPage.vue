@@ -128,12 +128,14 @@ type Section =
   | "users-title"
   | "audit-title"
   | "admin-features"
-  | "admin-operations";
+  | "admin-operations"
+  | "admin-monitoring";
 const sections = computed(() => [
   ...(ownRoles.value.length ? ["admin-access-title" as const] : []),
   ...(usersAllowed.value ? ["users-title" as const] : []),
   ...(experienceVisible.value ? ["admin-features" as const] : []),
   ...(auditAllowed.value ? ["audit-title" as const] : []),
+  ...(experienceVisible.value ? ["admin-monitoring" as const] : []),
   ...(owner.value ? ["admin-operations" as const] : []),
 ]);
 const selection = ref<Section | null>(null);
@@ -290,6 +292,17 @@ function eventTime(value: string): string {
         {{ t("pages.admin.audit.title") }}
       </a>
       <a
+        v-if="experienceVisible"
+        href="#admin-monitoring"
+        :aria-current="
+          activeSection === 'admin-monitoring' ? 'page' : undefined
+        "
+        @click.prevent="focusSection('admin-monitoring')"
+      >
+        <AppIcon name="shield" :size="20" />
+        {{ t("pages.admin.monitoringTitle") }}
+      </a>
+      <a
         v-if="owner"
         href="#admin-operations"
         :aria-current="
@@ -345,7 +358,6 @@ function eventTime(value: string): string {
           {{ t("pages.admin.access.disabledHint") }}
         </p>
         <p>{{ t("pages.admin.access.hint") }}</p>
-        <AdminMonitoringPanel v-if="experienceVisible" />
         <BuildVersion />
       </section>
       <section
@@ -750,6 +762,9 @@ function eventTime(value: string): string {
           @changed="userFeatureRevision++"
         />
       </div>
+      <AdminMonitoringPanel
+        v-if="experienceVisible && activeSection === 'admin-monitoring'"
+      />
       <section
         v-if="owner"
         v-show="activeSection === 'admin-operations'"

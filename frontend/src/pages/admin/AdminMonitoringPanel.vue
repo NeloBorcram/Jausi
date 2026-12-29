@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onUnmounted, ref, watch } from "vue";
+import { computed, onMounted, onUnmounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useAdminAccess } from "../../account/useAdminAccess";
 import { sessionRevision } from "../../account/useSession";
@@ -7,12 +7,13 @@ import { isOffline, request, type ResponseData } from "../../api/client";
 import de from "../../i18n/admin-monitoring/de.json";
 import en from "../../i18n/admin-monitoring/en.json";
 
-const { t, locale } = useI18n({
+const { t: monitoringText, locale } = useI18n({
   useScope: "local",
   messages: { de, en },
 });
 const { permissions } = useAdminAccess();
 const snapshot = ref<ResponseData<"/admin/monitoring", "get"> | null>(null);
+const host = computed(() => snapshot.value?.host ?? null);
 const status = ref<"idle" | "loading" | "ready" | "unavailable">("idle");
 let generation = 0;
 function invalidate() {
@@ -22,8 +23,10 @@ function invalidate() {
 }
 watch([permissions, sessionRevision, isOffline], invalidate, { flush: "sync" });
 onUnmounted(invalidate);
+onMounted(refresh);
 
 async function refresh() {
+  if (isOffline.value) return;
   const operation = ++generation;
   snapshot.value = null;
   status.value = "loading";
@@ -46,6 +49,9 @@ function bytes(value: number) {
     maximumFractionDigits: 2,
   }).format(value / 1024 ** 3);
 }
+function size(used: number, total: number) {
+  return monitoringText("size", { used: bytes(used), total: bytes(total) });
+}
 function date(value: string) {
   return new Intl.DateTimeFormat(locale.value, {
     dateStyle: "medium",
@@ -55,9 +61,9 @@ function date(value: string) {
 </script>
 
 <template>
-  <section class="monitoring" aria-labelledby="admin-monitoring-title">
-    <h3 id="admin-monitoring-title">{{ t("title") }}</h3>
-    <p>{{ t("hint") }}</p>
+  <section class="admin-card monitoring" aria-labelledby="admin-monitoring">
+    <h2 id="admin-monitoring" tabindex="-1">{{ monitoringText("title") }}</h2>
+    <p>{{ monitoringText("hint") }}</p>
     <div class="monitoring-actions">
       <button
         type="button"
@@ -65,75 +71,74 @@ function date(value: string) {
         :disabled="status === 'loading' || isOffline"
         @click="refresh"
       >
-        {{ t("refresh") }}
+        {{ monitoringText("refresh") }}
       </button>
       <a
         href="https://jausi.at/status/"
         target="_blank"
         rel="noopener noreferrer"
       >
-        {{ t("publicStatus") }}
+        {{ monitoringText("publicStatus") }}
       </a>
     </div>
     <p v-if="status === 'loading' || status === 'unavailable'" role="status">
-      {{ t(status) }}
+      {{ monitoringText(status) }}
     </p>
     <template v-if="snapshot">
       <dl class="monitoring-grid">
         <div>
-          <dt>{{ t("uptime") }}</dt>
+          <dt>{{ monitoringText("uptime") }}</dt>
           <dd>
-            {{ Math.floor(snapshot.uptimeSeconds / 60) }} {{ t("minutes") }}
+            {{
+              monitoringText("duration", {
+                value: Math.floor(snapshot.uptimeSeconds / 60),
+              })
+            }}
           </dd>
         </div>
         <div>
-          <dt>{{ t("heap") }}</dt>
-          <dd>
-            {{ bytes(snapshot.heapUsedBytes) }} /
-            {{ bytes(snapshot.heapMaxBytes) }} GiB
-          </dd>
+          <dt>{{ monitoringText("heap") }}</dt>
+          <dd>{{ size(snapshot.heapUsedBytes, snapshot.heapMaxBytes) }}</dd>
         </div>
       </dl>
-      <template v-if="snapshot.host">
-        <p>{{ t("checked") }} {{ date(snapshot.host.checkedAt) }}</p>
+      <template v-if="host">
+        <p>{{ monitoringText("checked", { value: date(host.checkedAt) }) }}</p>
         <dl class="monitoring-grid">
           <div>
-            <dt>{{ t("cpu") }}</dt>
-            <dd>{{ snapshot.host.cpuPercent }}%</dd>
+            <dt>{{ monitoringText("cpu") }}</dt>
+            <dd>{{ monitoringText("percent", { value: host.cpuPercent }) }}</dd>
           </div>
           <div>
-            <dt>{{ t("memory") }}</dt>
-            <dd>
-              {{ bytes(snapshot.host.memoryUsedBytes) }} /
-              {{ bytes(snapshot.host.memoryTotalBytes) }} GiB
-            </dd>
+            <dt>{{ monitoringText("memory") }}</dt>
+            <dd>{{ size(host.memoryUsedBytes, host.memoryTotalBytes) }}</dd>
           </div>
           <div>
-            <dt>{{ t("disk") }}</dt>
-            <dd>
-              {{ bytes(snapshot.host.diskUsedBytes) }} /
-              {{ bytes(snapshot.host.diskTotalBytes) }} GiB
-            </dd>
+            <dt>{{ monitoringText("disk") }}</dt>
+            <dd>{{ size(host.diskUsedBytes, host.diskTotalBytes) }}</dd>
           </div>
         </dl>
-        <h4>{{ t("services") }}</h4>
+        <h3>{{ monitoringText("services") }}</h3>
         <ul class="monitoring-list">
-          <li v-for="service in snapshot.host.services" :key="service.id">
-            {{ t("service." + service.id) }}:
-            {{ t("state." + service.state) }}
+          <li v-for="service in host.services" :key="service.id">
+            <span>{{ monitoringText("service." + service.id) }}</span>
+            <span>{{ monitoringText("state." + service.state) }}</span>
           </li>
         </ul>
-        <h4>{{ t("backups") }}</h4>
+        <h3>{{ monitoringText("backups") }}</h3>
         <ul class="monitoring-list">
-          <li v-for="backup in snapshot.host.backups" :key="backup.id">
-            {{ t("service." + backup.id) }}:
-            {{
-              backup.lastVerifiedAt ? date(backup.lastVerifiedAt) : t("unknown")
-            }}
+          <li v-for="backup in host.backups" :key="backup.id">
+            <span>{{ monitoringText("service." + backup.id) }}</span>
+            <span>
+              {{
+                backup.lastVerifiedAt
+                  ? date(backup.lastVerifiedAt)
+                  : monitoringText("unknown")
+              }}
+            </span>
           </li>
         </ul>
       </template>
-      <p v-else role="status">{{ t("hostUnavailable") }}</p>
+      <p v-else role="status">{{ monitoringText("hostUnavailable") }}</p>
     </template>
   </section>
 </template>
@@ -145,7 +150,7 @@ function date(value: string) {
   border-top: 1px solid var(--border);
   padding-top: var(--space-3);
 }
-.monitoring :is(h3, h4, p, dl, ul, dd) {
+.monitoring :is(h2, h3, p, dl, ul, dd) {
   margin: 0;
 }
 .monitoring-actions,
@@ -165,6 +170,14 @@ function date(value: string) {
   font-weight: 600;
 }
 .monitoring-list {
-  padding-inline-start: var(--space-4);
+  padding-inline-start: 0;
+  list-style: none;
+}
+.monitoring-list li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-block: var(--space-1);
 }
 </style>

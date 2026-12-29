@@ -6,9 +6,8 @@
   "loading": "Loading system status…",
   "unavailable": "System status is unavailable.",
   "uptime": "Application process uptime",
-  "minutes": "min",
   "heap": "Application heap",
-  "checked": "Host snapshot:",
+  "checked": "Host snapshot: {value}",
   "cpu": "Host CPU",
   "memory": "Host memory",
   "disk": "Root filesystem",
@@ -33,5 +32,8 @@
     "RUNNING": "Running (health not verified)",
     "STOPPED": "Stopped",
     "UNKNOWN": "Unknown"
-  }
+  },
+  "duration": "{value} min",
+  "size": "{used} / {total} GiB",
+  "percent": "{value}%"
 }

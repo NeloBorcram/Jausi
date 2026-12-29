@@ -88,6 +88,7 @@
       "noActions": "No administrative actions are available for this account yet.",
       "browse": "Browse accounts",
       "features": "Features",
+      "monitoringTitle": "System status",
       "access": {
         "capability": "{label} · {status}",
         "adminOperations": "Operations",
