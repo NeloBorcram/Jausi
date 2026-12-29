@@ -39,9 +39,10 @@ class AdminMonitoringControllerTest {
     void rejectsUnprivilegedRolesAndDisabledMonitoring() {
         for (var role : Set.of(AppRole.USER, AppRole.DEV, AppRole.MODERATOR)) {
             when(roles.roles()).thenReturn(Set.of(role));
-            assertThat(assertThrows(ApiException.class, () -> controller(true).status())
-                            .toResponse()
-                            .getStatusCode())
+            assertThat(
+                            assertThrows(ApiException.class, () -> controller(true).status())
+                                    .toResponse()
+                                    .getStatusCode())
                     .isEqualTo(HttpStatus.FORBIDDEN);
         }
         when(roles.roles()).thenReturn(Set.of(AppRole.OWNER));

@@ -67,7 +67,11 @@ function date(value: string) {
       >
         {{ t("refresh") }}
       </button>
-      <a href="https://jausi.at/status/" target="_blank" rel="noopener noreferrer">
+      <a
+        href="https://jausi.at/status/"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
         {{ t("publicStatus") }}
       </a>
     </div>
