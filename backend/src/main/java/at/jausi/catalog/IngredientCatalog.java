@@ -157,6 +157,22 @@ public class IngredientCatalog {
         }
     }
 
+    /** Exact canonical name or exact synonym only; never choose between multiple matches. */
+    @Transactional(readOnly = true)
+    public List<Ingredient> exact(String text, Language language) {
+        if (text == null || text.isBlank() || Input.hasControlOrLineBreak(text)) return List.of();
+        String needle = text.strip().toLowerCase(Locale.ROOT);
+        Map<Long, List<String>> terms = synonymsByIngredient(language);
+        return ingredients.findAll().stream()
+                .filter(ingredient ->
+                        ingredient.getName(language).toLowerCase(Locale.ROOT).equals(needle)
+                                || terms.getOrDefault(ingredient.getId(), List.of()).stream()
+                                        .anyMatch(term ->
+                                                term.toLowerCase(Locale.ROOT).equals(needle)))
+                .sorted(Comparator.comparing(Ingredient::getId))
+                .toList();
+    }
+
     /** Catalog ingredients for the given ids; unknown ids are left out. */
     @Transactional(readOnly = true)
     public List<Ingredient> findAll(Collection<Long> ids) {

@@ -15,7 +15,7 @@ export interface paths {
     put?: never;
     /**
      * Grant or revoke a Jausi client role on a different linked account
-     * @description Requires separate activation, live OWNER and local MFA unless the OWNER exemption is enabled. Self changes and USER changes are forbidden. Unknown results must not be replayed.
+     * @description Requires separate activation and fresh MFA unless the OWNER exemption applies. OWNER manages elevated roles; ADMIN may grant or revoke MODERATOR only on USER or pure MODERATOR accounts. Self changes and USER changes are forbidden. Unknown results must not be replayed.
      */
     post: {
       parameters: {
@@ -290,7 +290,7 @@ export interface paths {
     };
     /**
      * Search linked application accounts for support
-     * @description Disabled by default. Requires fresh local OTP unless exempted for OWNER, an authenticated session with authoritative current OWNER or ADMIN role, and separate directory and audit activation. Returns bounded minimal account metadata only; no passwords, identity subjects, tokens, recipes or pantry contents. No partial results on identity-source failure. Results must not be cached. A successful search is audited before returning metadata.
+     * @description Disabled by default. Requires fresh local OTP unless exempted for OWNER, an authenticated session with authoritative current OWNER or ADMIN role, and separate directory and audit activation. Returns bounded minimal account metadata only; no passwords, identity subjects, tokens, recipes or pantry contents. No partial results on identity-source failure. ADMIN searches reveal only USER and pure MODERATOR accounts. Results must not be cached. A successful search is audited before returning metadata.
      */
     get: {
       parameters: {
@@ -344,6 +344,117 @@ export interface paths {
       };
     };
     put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/theme-policy": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Read the instance-wide appearance policy
+     * @description Public, no-store response containing no account information.
+     */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The current public policy */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["ThemePolicy"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/theme-policy": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Read appearance policy and recent changes
+     * @description Requires enabled administration and verified OWNER or ADMIN.
+     */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description No-store policy and bounded administrative audit */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["ThemePolicyAdminView"];
+          };
+        };
+        401: components["responses"]["Unauthenticated"];
+        403: components["responses"]["Forbidden"];
+      };
+    };
+    /**
+     * Set the instance-wide appearance policy
+     * @description Requires verified OWNER or ADMIN. The expected revision prevents overwriting a concurrent change. The server audits successful changes without changing personal preferences.
+     */
+    put: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["ThemePolicy"];
+        };
+      };
+      responses: {
+        /** @description Updated policy and recent changes */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["ThemePolicyAdminView"];
+          };
+        };
+        400: components["responses"]["Validation"];
+        401: components["responses"]["Unauthenticated"];
+        403: components["responses"]["Forbidden"];
+        409: components["responses"]["Conflict"];
+      };
+    };
     post?: never;
     delete?: never;
     options?: never;
@@ -430,7 +541,8 @@ export interface paths {
             | "starter-pantry-matching"
             | "pantry-quick-start"
             | "shopping-list"
-            | "shopping-guest";
+            | "shopping-guest"
+            | "household";
         };
         cookie?: never;
       };
@@ -785,7 +897,7 @@ export interface paths {
               adminConsole?: boolean;
               /** @description Whether audited account search is available to this session. Missing means false. */
               adminUsers?: boolean;
-              /** @description Whether separately approved role controls are available to the effective OWNER. */
+              /** @description Whether separately approved role controls are available to the effective OWNER or ADMIN. ADMIN may manage only MODERATOR. */
               adminRoles?: boolean;
               /** @description Whether the operation diagnostic is available to the effective OWNER. */
               adminOperations?: boolean;
@@ -850,6 +962,16 @@ export interface paths {
                 "shopping-list"?: boolean;
                 /** @description Separate sharing beta; missing means false. */
                 "shopping-guest"?: boolean;
+                /** @description Enhanced household invitation links; missing means false. */
+                household?: boolean;
+              };
+              /** @description Optional presentation hints; only explicit server-side activation exposes these paths. */
+              recipeIntegration?: {
+                "recipe-import"?: boolean;
+                "recipe-external"?: boolean;
+                "recipe-editorial"?: boolean;
+                "recipe-editor"?: boolean;
+                "recipe-publisher"?: boolean;
               };
             };
           };
@@ -1401,6 +1523,75 @@ export interface paths {
         400: components["responses"]["Validation"];
         401: components["responses"]["Unauthenticated"];
         403: components["responses"]["Forbidden"];
+        413: components["responses"]["PayloadTooLarge"];
+      };
+    };
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/account/starter-copy-preference": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Read the current account's example-recipe copy preference */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The saved mode; ASK if not chosen yet. */
+        200: {
+          headers: {
+            "Cache-Control"?: "no-store";
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["StarterCopyPreference"];
+          };
+        };
+        401: components["responses"]["Unauthenticated"];
+        404: components["responses"]["NotFound"];
+      };
+    };
+    /** Set the example-recipe copy preference for the current account */
+    put: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["StarterCopyPreference"];
+        };
+      };
+      responses: {
+        /** @description The saved mode. */
+        200: {
+          headers: {
+            "Cache-Control"?: "no-store";
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["StarterCopyPreference"];
+          };
+        };
+        400: components["responses"]["Validation"];
+        401: components["responses"]["Unauthenticated"];
+        403: components["responses"]["Forbidden"];
+        404: components["responses"]["NotFound"];
         413: components["responses"]["PayloadTooLarge"];
       };
     };
@@ -2018,6 +2209,559 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/household": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Read own household or null
+     * @description Requires the household feature grant and authenticated account.
+     */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Success. */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["HouseholdState"];
+          };
+        };
+        400: components["responses"]["Validation"];
+        401: components["responses"]["Unauthenticated"];
+        403: components["responses"]["Forbidden"];
+        404: components["responses"]["NotFound"];
+        409: components["responses"]["Conflict"];
+      };
+    };
+    /**
+     * Rename household as owner
+     * @description Requires the household feature grant and authenticated account.
+     */
+    put: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["HouseholdName"];
+        };
+      };
+      responses: {
+        /** @description Success. */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["HouseholdState"];
+          };
+        };
+        400: components["responses"]["Validation"];
+        401: components["responses"]["Unauthenticated"];
+        403: components["responses"]["Forbidden"];
+        404: components["responses"]["NotFound"];
+        409: components["responses"]["Conflict"];
+      };
+    };
+    /**
+     * Create one household
+     * @description Requires the household feature grant and authenticated account.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["HouseholdName"];
+        };
+      };
+      responses: {
+        /** @description Success. */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["HouseholdState"];
+          };
+        };
+        400: components["responses"]["Validation"];
+        401: components["responses"]["Unauthenticated"];
+        403: components["responses"]["Forbidden"];
+        404: components["responses"]["NotFound"];
+        409: components["responses"]["Conflict"];
+      };
+    };
+    /**
+     * Dissolve household as owner
+     * @description Requires the household feature grant and authenticated account.
+     */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Success. */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["HouseholdState"];
+          };
+        };
+        400: components["responses"]["Validation"];
+        401: components["responses"]["Unauthenticated"];
+        403: components["responses"]["Forbidden"];
+        404: components["responses"]["NotFound"];
+        409: components["responses"]["Conflict"];
+      };
+    };
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/household/invitation": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Replace 24-hour single-use household invitation
+     * @description Requires the household feature grant and authenticated account.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Success. */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["HouseholdInvitation"];
+          };
+        };
+        400: components["responses"]["Validation"];
+        401: components["responses"]["Unauthenticated"];
+        403: components["responses"]["Forbidden"];
+        404: components["responses"]["NotFound"];
+        409: components["responses"]["Conflict"];
+      };
+    };
+    /**
+     * Revoke household invitation
+     * @description Requires the household feature grant and authenticated account.
+     */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Success. */
+        204: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        400: components["responses"]["Validation"];
+        401: components["responses"]["Unauthenticated"];
+        403: components["responses"]["Forbidden"];
+        404: components["responses"]["NotFound"];
+        409: components["responses"]["Conflict"];
+      };
+    };
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/household/invitation/preview": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Read the name of the invited household without joining
+     * @description Requires an unexpired invitation and current owner grant. No account or pantry data.
+     */
+    get: {
+      parameters: {
+        query?: never;
+        header: {
+          "X-Jausi-Invitation-Code": string;
+        };
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Household name only. */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["HouseholdName"];
+          };
+        };
+        404: components["responses"]["NotFound"];
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/household/accept": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Explicitly accept household invitation
+     * @description Requires the household feature grant and authenticated account.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["HouseholdAccept"];
+        };
+      };
+      responses: {
+        /** @description Success. */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["HouseholdState"];
+          };
+        };
+        400: components["responses"]["Validation"];
+        401: components["responses"]["Unauthenticated"];
+        403: components["responses"]["Forbidden"];
+        404: components["responses"]["NotFound"];
+        409: components["responses"]["Conflict"];
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/household/members/{memberId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /**
+     * Remove a member as household owner
+     * @description Requires the household feature grant and authenticated account.
+     */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          memberId: number;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Success. */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["HouseholdState"];
+          };
+        };
+        400: components["responses"]["Validation"];
+        401: components["responses"]["Unauthenticated"];
+        403: components["responses"]["Forbidden"];
+        404: components["responses"]["NotFound"];
+        409: components["responses"]["Conflict"];
+      };
+    };
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/household/membership": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /**
+     * Leave household as member
+     * @description Requires the household feature grant and authenticated account.
+     */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Success. */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["HouseholdState"];
+          };
+        };
+        400: components["responses"]["Validation"];
+        401: components["responses"]["Unauthenticated"];
+        403: components["responses"]["Forbidden"];
+        404: components["responses"]["NotFound"];
+        409: components["responses"]["Conflict"];
+      };
+    };
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/household/pantry": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Show the shared household pantry */
+    get: {
+      parameters: {
+        query?: never;
+        header?: {
+          /**
+           * @description Language of the catalog names (ADR-0006). The first supported entry wins, quality values are ignored. Supported are de and en, also with region (en-GB); missing or unsupported means de. Recipe names and instructions stay as entered.
+           * @example en
+           */
+          "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+        };
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Pantry items, sorted alphabetically in the requested language. Used-up ingredients are included and carry usedUp; they do not count as present. */
+        200: {
+          headers: {
+            "Content-Language": components["headers"]["ContentLanguage"];
+            Vary: components["headers"]["VaryLanguage"];
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["PantryItem"][];
+          };
+        };
+        401: components["responses"]["Unauthenticated"];
+        404: components["responses"]["NotFound"];
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/household/pantry/{ingredientId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        ingredientId: components["parameters"]["IngredientId"];
+      };
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Add an ingredient to the pantry
+     * @description Requires household grant and at least two members. Idempotent; adding twice results in one item. A used-up ingredient is present again.
+     */
+    put: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          ingredientId: components["parameters"]["IngredientId"];
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The ingredient is in the pantry. */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["PantryItem"];
+          };
+        };
+        400: components["responses"]["Validation"];
+        401: components["responses"]["Unauthenticated"];
+        403: components["responses"]["Forbidden"];
+        404: components["responses"]["NotFound"];
+      };
+    };
+    post?: never;
+    /**
+     * Remove an ingredient from the pantry
+     * @description No confirmation; also 204 if the ingredient was not in the pantry.
+     */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          ingredientId: components["parameters"]["IngredientId"];
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The ingredient is not (or no longer) in the pantry. */
+        204: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        400: components["responses"]["Validation"];
+        401: components["responses"]["Unauthenticated"];
+        403: components["responses"]["Forbidden"];
+        404: components["responses"]["NotFound"];
+      };
+    };
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/household/pantry/{ingredientId}/used-up": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        ingredientId: components["parameters"]["IngredientId"];
+      };
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Mark an ingredient as used up
+     * @description Idempotent. The ingredient stays in the list with usedUp and counts as missing in recipes. An ingredient that was not in the pantry is added as used up.
+     */
+    put: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          ingredientId: components["parameters"]["IngredientId"];
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The ingredient is marked as used up. */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["PantryItem"];
+          };
+        };
+        400: components["responses"]["Validation"];
+        401: components["responses"]["Unauthenticated"];
+        403: components["responses"]["Forbidden"];
+        404: components["responses"]["NotFound"];
+      };
+    };
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/shopping-lists": {
     parameters: {
       query?: never;
@@ -2038,7 +2782,7 @@ export interface paths {
       };
       requestBody?: never;
       responses: {
-        /** @description The account's own and accepted shared lists and counts, up to 40. */
+        /** @description The account's own and accepted shared lists and counts, up to 120 (20 active own lists; 100 total own lists). */
         200: {
           headers: {
             [name: string]: unknown;
@@ -2176,6 +2920,151 @@ export interface paths {
         401: components["responses"]["Unauthenticated"];
         403: components["responses"]["Forbidden"];
         404: components["responses"]["NotFound"];
+      };
+    };
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/shopping-lists/{listId}/finish": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        listId: components["parameters"]["ShoppingListId"];
+      };
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Confirm received checked items (owner only)
+     * @description Restore only checked catalogue ingredients with outstanding demand to the owner's presence-only pantry. Free-text items are never pantry entries. Previously received items are not booked again. Use the explicitly selected household pantry only with the household grant and active membership. Archive non-reusable lists when finished. Reusable lists remain active. Atomic and safe to repeat.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          listId: components["parameters"]["ShoppingListId"];
+        };
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": components["schemas"]["ShoppingFinishInput"];
+        };
+      };
+      responses: {
+        /** @description Updated list, possibly archived. */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["ShoppingList"];
+          };
+        };
+        400: components["responses"]["Validation"];
+        401: components["responses"]["Unauthenticated"];
+        403: components["responses"]["Forbidden"];
+        404: components["responses"]["NotFound"];
+        409: components["responses"]["Conflict"];
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/shopping-lists/{listId}/retention": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        listId: components["parameters"]["ShoppingListId"];
+      };
+      cookie?: never;
+    };
+    get?: never;
+    /** Set whether an owned shopping list stays active after finishing */
+    put: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          listId: components["parameters"]["ShoppingListId"];
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["ShoppingRetentionInput"];
+        };
+      };
+      responses: {
+        /** @description Updated list. */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["ShoppingList"];
+          };
+        };
+        400: components["responses"]["Validation"];
+        401: components["responses"]["Unauthenticated"];
+        403: components["responses"]["Forbidden"];
+        404: components["responses"]["NotFound"];
+        409: components["responses"]["Conflict"];
+      };
+    };
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/shopping-lists/{listId}/received": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        listId: components["parameters"]["ShoppingListId"];
+      };
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Remove received rows only from an active owned list */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          listId: components["parameters"]["ShoppingListId"];
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Updated list. */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["ShoppingList"];
+          };
+        };
+        401: components["responses"]["Unauthenticated"];
+        403: components["responses"]["Forbidden"];
+        404: components["responses"]["NotFound"];
+        409: components["responses"]["Conflict"];
       };
     };
     options?: never;
@@ -2401,7 +3290,7 @@ export interface paths {
     put?: never;
     /**
      * Issue or replace a single-use shopping list invitation
-     * @description Owner only. One invitation per list, expires after 24 hours. Return the secret once; store only its hash. The recipient must sign in and explicitly accept.
+     * @description Owner only. One invitation per list, expires after 24 hours. Return the secret once; store only its hash. The recipient must sign in and explicitly accept. An optional sender display name is supplied deliberately, not derived from account email.
      */
     post: {
       parameters: {
@@ -2412,7 +3301,13 @@ export interface paths {
         };
         cookie?: never;
       };
-      requestBody?: never;
+      requestBody?: {
+        content: {
+          "application/json": {
+            inviterName?: string;
+          };
+        };
+      };
       responses: {
         /** @description The newly issued invitation. */
         200: {
@@ -2537,6 +3432,51 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/shopping-invitations/preview": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Preview one unexpired household invitation without an account
+     * @description Read-only, no-store preview of a single unconsumed invitation. The secret is supplied in a header, never a URL parameter. No items, identifiers or account email are returned. The household feature must be available to the inviting owner.
+     */
+    get: {
+      parameters: {
+        query?: never;
+        header: {
+          "X-Jausi-Invitation-Code": string;
+        };
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The named invitation only. */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              listName: string;
+              inviterName: string | null;
+            };
+          };
+        };
+        404: components["responses"]["NotFound"];
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/shopping-invitations/accept": {
     parameters: {
       query?: never;
@@ -2561,6 +3501,11 @@ export interface paths {
         content: {
           "application/json": {
             code: string;
+            /**
+             * @description Require enhanced household access for both accounts.
+             * @default false
+             */
+            viaLink?: boolean;
           };
         };
       };
@@ -2584,6 +3529,74 @@ export interface paths {
       };
     };
     delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/shopping-history": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Search the current account's past shopping items
+     * @description Matching historical names and catalog ingredients, prefix matches first, then ranked by use count and recency. Private, no-store. No old quantities or list metadata.
+     */
+    get: {
+      parameters: {
+        query: {
+          search: string;
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Up to twelve matching historical items. */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["ShoppingHistoryItem"][];
+          };
+        };
+        400: components["responses"]["Validation"];
+        401: components["responses"]["Unauthenticated"];
+        404: components["responses"]["NotFound"];
+      };
+    };
+    put?: never;
+    post?: never;
+    /**
+     * Clear the current account's quick-add history
+     * @description Deletes only the private vocabulary; shopping lists and favorites remain unchanged.
+     */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description History cleared. */
+        204: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        401: components["responses"]["Unauthenticated"];
+        403: components["responses"]["Forbidden"];
+        404: components["responses"]["NotFound"];
+      };
+    };
     options?: never;
     head?: never;
     patch?: never;
@@ -2758,7 +3771,7 @@ export interface paths {
     };
     put?: never;
     /**
-     * Create or replace the 72-hour, check-only guest link
+     * Create or replace a time-limited, check-only guest link
      * @description Requires both shopping and guest audience grants and an owner session. The token is returned once and never stored in plaintext. Every replacement revokes the previous link.
      */
     post: {
@@ -2770,7 +3783,11 @@ export interface paths {
         };
         cookie?: never;
       };
-      requestBody?: never;
+      requestBody?: {
+        content: {
+          "application/json": components["schemas"]["ShoppingGuestDuration"];
+        };
+      };
       responses: {
         /** @description New capability. Keep it secret; place the token in the shared URL fragment, not in the query. */
         201: {
@@ -2781,6 +3798,7 @@ export interface paths {
             "application/json": components["schemas"]["ShoppingGuestLink"];
           };
         };
+        400: components["responses"]["Validation"];
         401: components["responses"]["Unauthenticated"];
         403: components["responses"]["Forbidden"];
         404: components["responses"]["NotFound"];
@@ -2907,6 +3925,768 @@ export interface paths {
     };
     trace?: never;
   };
+  "/v1/catalog/drafts": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List editorial recipe drafts, only for explicitly permitted editors */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Editorial drafts. */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["CatalogRecipeDraft"][];
+          };
+        };
+        401: components["responses"]["Unauthenticated"];
+        403: components["responses"]["Forbidden"];
+        404: components["responses"]["NotFound"];
+      };
+    };
+    put?: never;
+    /** Propose a separate editorial recipe; never publishes it */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["CatalogRecipeInput"];
+        };
+      };
+      responses: {
+        /** @description Draft created. */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["CatalogRecipeDraft"];
+          };
+        };
+        400: components["responses"]["Validation"];
+        401: components["responses"]["Unauthenticated"];
+        403: components["responses"]["Forbidden"];
+        404: components["responses"]["NotFound"];
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/catalog/drafts/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Edit an unpublished editorial draft using its current revision */
+    put: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": {
+            revision: number;
+            recipe: components["schemas"]["CatalogRecipeInput"];
+          };
+        };
+      };
+      responses: {
+        /** @description Updated draft. */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["CatalogRecipeDraft"];
+          };
+        };
+        400: components["responses"]["Validation"];
+        401: components["responses"]["Unauthenticated"];
+        403: components["responses"]["Forbidden"];
+        404: components["responses"]["NotFound"];
+        409: components["responses"]["Conflict"];
+      };
+    };
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/catalog/drafts/{id}/transition": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Submit, return, publish or archive an editorial recipe
+     * @description Publishing is browser-only, requires a separate publisher grant, both language versions and verified ingredient mappings.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": {
+            revision: number;
+            /** @enum {string} */
+            action: "REVIEW" | "RETURN" | "PUBLISH" | "ARCHIVE";
+          };
+        };
+      };
+      responses: {
+        /** @description Editorial state updated. */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["CatalogRecipeDraft"];
+          };
+        };
+        400: components["responses"]["Validation"];
+        401: components["responses"]["Unauthenticated"];
+        403: components["responses"]["Forbidden"];
+        404: components["responses"]["NotFound"];
+        409: components["responses"]["Conflict"];
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/catalog/recipes": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List published editorial example recipes in the requested language */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Examples only; no drafts or private recipes. */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["PublishedCatalogRecipe"][];
+          };
+        };
+        401: components["responses"]["Unauthenticated"];
+        404: components["responses"]["NotFound"];
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/catalog/recipes/{id}/copy": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Explicitly copy a published example into the current user's archive */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Independent private copy; repeated requests return the existing copy. */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Recipe"];
+          };
+        };
+        401: components["responses"]["Unauthenticated"];
+        404: components["responses"]["NotFound"];
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/external/catalog/drafts": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Propose an editorial draft with the catalog drafts write scope; never publishes */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["CatalogRecipeInput"];
+        };
+      };
+      responses: {
+        /** @description Draft created. */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["CatalogRecipeDraft"];
+          };
+        };
+        400: components["responses"]["Validation"];
+        401: components["responses"]["Unauthenticated"];
+        403: components["responses"]["Forbidden"];
+        404: components["responses"]["NotFound"];
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/integration-tokens": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List the current account's unexpired integration grants without their secrets */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Active grants. */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["RecipeIntegrationGrant"][];
+          };
+        };
+        401: components["responses"]["Unauthenticated"];
+        404: components["responses"]["NotFound"];
+      };
+    };
+    put?: never;
+    /**
+     * Issue a short-lived personal recipe integration token
+     * @description Requires explicit browser-session consent and CSRF. Token appears once; it is bound to the issuing session.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": {
+            scopes: components["schemas"]["RecipeIntegrationScope"][];
+          };
+        };
+      };
+      responses: {
+        /** @description Created, with one-time bearer secret. */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["RecipeIntegrationIssued"];
+          };
+        };
+        400: components["responses"]["Validation"];
+        401: components["responses"]["Unauthenticated"];
+        403: components["responses"]["Forbidden"];
+        404: components["responses"]["NotFound"];
+        409: components["responses"]["Conflict"];
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/integration-tokens/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Revoke a personal recipe integration grant */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Revoked. */
+        204: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        401: components["responses"]["Unauthenticated"];
+        404: components["responses"]["NotFound"];
+      };
+    };
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/external/mcp": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Stateless MCP JSON-RPC endpoint, no browser sessions
+     * @description Supports selected recipe tools. Validates origin and modern protocol headers; requires a personal bearer grant and never publishes catalog recipes.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": Record<string, never>;
+        };
+      };
+      responses: {
+        /** @description JSON-RPC result or tool error. */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": Record<string, never>;
+          };
+        };
+        /** @description Notification acknowledged. */
+        202: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        /** @description Invalid JSON-RPC request or protocol headers. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        401: components["responses"]["Unauthenticated"];
+        403: components["responses"]["Forbidden"];
+        404: components["responses"]["NotFound"];
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/external/ingredients": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Search the read-only ingredient catalog with an explicit bearer grant */
+    get: {
+      parameters: {
+        query?: {
+          search?: string;
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Up to 50 ingredients. */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Ingredient"][];
+          };
+        };
+        401: components["responses"]["Unauthenticated"];
+        403: components["responses"]["Forbidden"];
+        404: components["responses"]["NotFound"];
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/external/recipes": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List only the granting user's personal recipes */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Personal recipe archive. */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Recipe"][];
+          };
+        };
+        401: components["responses"]["Unauthenticated"];
+        403: components["responses"]["Forbidden"];
+        404: components["responses"]["NotFound"];
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/external/recipe-imports/preview": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Preview portable recipe with recipes write permission */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["PortableRecipe"];
+        };
+      };
+      responses: {
+        /** @description Preview, no write. */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["RecipeImportPreview"];
+          };
+        };
+        400: components["responses"]["Validation"];
+        401: components["responses"]["Unauthenticated"];
+        403: components["responses"]["Forbidden"];
+        404: components["responses"]["NotFound"];
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/external/recipe-imports": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Confirm a personal import with an explicit recipes write bearer grant */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["RecipeImportConfirmation"];
+        };
+      };
+      responses: {
+        /** @description Stored personal recipe. */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Recipe"];
+          };
+        };
+        400: components["responses"]["Validation"];
+        401: components["responses"]["Unauthenticated"];
+        403: components["responses"]["Forbidden"];
+        404: components["responses"]["NotFound"];
+        409: components["responses"]["Conflict"];
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/recipe-imports/preview": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Resolve an explicitly provided portable recipe without saving it */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["PortableRecipe"];
+        };
+      };
+      responses: {
+        /** @description Preview including exact or unresolved ingredient mappings. */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["RecipeImportPreview"];
+          };
+        };
+        400: components["responses"]["Validation"];
+        401: components["responses"]["Unauthenticated"];
+        404: components["responses"]["NotFound"];
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/recipe-imports": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Explicitly confirm a personal recipe import
+     * @description Requires the current browser session and CSRF. Replaying a request ID with the identical document returns the existing recipe.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["RecipeImportConfirmation"];
+        };
+      };
+      responses: {
+        /** @description Stored personal recipe. */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Recipe"];
+          };
+        };
+        400: components["responses"]["Validation"];
+        401: components["responses"]["Unauthenticated"];
+        404: components["responses"]["NotFound"];
+        409: components["responses"]["Conflict"];
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/recipe-imports/{id}/export": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Export one private recipe in the portable format */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: number;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Portable recipe, never another account's data. */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["PortableRecipe"];
+          };
+        };
+        401: components["responses"]["Unauthenticated"];
+        404: components["responses"]["NotFound"];
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/recipes": {
     parameters: {
       query?: never;
@@ -2990,6 +4770,94 @@ export interface paths {
         413: components["responses"]["PayloadTooLarge"];
       };
     };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/recipes/starter/{starterKey}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Retrieve the current account's personal copy of an example recipe */
+    get: {
+      parameters: {
+        query?: never;
+        header?: {
+          /**
+           * @description Language of the catalog names (ADR-0006). The first supported entry wins, quality values are ignored. Supported are de and en, also with region (en-GB); missing or unsupported means de. Recipe names and instructions stay as entered.
+           * @example en
+           */
+          "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+        };
+        path: {
+          starterKey: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The independently editable personal copy. */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Recipe"];
+          };
+        };
+        400: components["responses"]["Validation"];
+        401: components["responses"]["Unauthenticated"];
+        404: components["responses"]["NotFound"];
+      };
+    };
+    /**
+     * Save a private example-recipe copy idempotently
+     * @description Associates a client catalogue key with a private recipe in the current account. The input is the selected catalogue variant at its original servings, not a projected meal. Subsequent requests with the same key return the existing recipe without changing it. Deleting the recipe removes the link. Ordinary recipe creation can still create an independent duplicate.
+     */
+    put: {
+      parameters: {
+        query?: never;
+        header?: {
+          /**
+           * @description Language of the catalog names (ADR-0006). The first supported entry wins, quality values are ignored. Supported are de and en, also with region (en-GB); missing or unsupported means de. Recipe names and instructions stay as entered.
+           * @example en
+           */
+          "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+        };
+        path: {
+          starterKey: string;
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["RecipeInput"];
+        };
+      };
+      responses: {
+        /** @description Created or existing personal recipe. */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Recipe"];
+          };
+        };
+        400: components["responses"]["Validation"];
+        401: components["responses"]["Unauthenticated"];
+        403: components["responses"]["Forbidden"];
+        404: components["responses"]["NotFound"];
+        409: components["responses"]["Conflict"];
+        413: components["responses"]["PayloadTooLarge"];
+      };
+    };
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -3113,6 +4981,143 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
+    CatalogRecipeInput: {
+      de?: components["schemas"]["PortableRecipe"] | null;
+      en?: components["schemas"]["PortableRecipe"] | null;
+    };
+    CatalogRecipeDraft: {
+      /** Format: uuid */
+      id: string;
+      revision: number;
+      /** @enum {string} */
+      state: "DRAFT" | "IN_REVIEW" | "PUBLISHED" | "ARCHIVED";
+      recipe: components["schemas"]["CatalogRecipeInput"];
+    };
+    PublishedCatalogRecipe: {
+      /** Format: uuid */
+      id: string;
+      recipe: components["schemas"]["PortableRecipe"];
+    };
+    /** @enum {string} */
+    RecipeIntegrationScope:
+      | "ingredients:read"
+      | "recipes:read"
+      | "recipes:write"
+      | "catalog:drafts:write";
+    RecipeIntegrationGrant: {
+      /** Format: uuid */
+      id: string;
+      scopes: components["schemas"]["RecipeIntegrationScope"][];
+      /** Format: date-time */
+      expiresAt: string;
+    };
+    RecipeIntegrationIssued: {
+      /** Format: uuid */
+      id: string;
+      scopes: components["schemas"]["RecipeIntegrationScope"][];
+      /** Format: date-time */
+      expiresAt: string;
+      token: string;
+    };
+    PortableRecipe: {
+      /** @constant */
+      schemaVersion: "1.0";
+      name: string;
+      /** @enum {string} */
+      language: "de" | "en";
+      servings?: number | null;
+      preparationMinutes?: number | null;
+      /** @description Unverified informational claims, never inferred or persisted in private recipes. */
+      diet?: ("vegan" | "vegetarian")[];
+      ingredients: {
+        name: string;
+        ingredientId?: number | null;
+        quantity?: string | null;
+      }[];
+      /** @description Ordered plain-text steps; combined maximum 10000 characters. */
+      steps: string[];
+    };
+    RecipeImportConfirmation: {
+      /** Format: uuid */
+      requestId: string;
+      recipe: components["schemas"]["PortableRecipe"];
+    };
+    RecipeImportPreview: {
+      recipe: components["schemas"]["PortableRecipe"];
+      ready: boolean;
+      mappings: {
+        /** @enum {string} */
+        status: "RESOLVED" | "UNRESOLVED" | "AMBIGUOUS" | "DUPLICATE";
+        candidates: components["schemas"]["Ingredient"][];
+      }[];
+    };
+    ThemePolicy: {
+      /**
+       * @description Null uses the installation's unchanged built-in default and is permitted only with DEFAULT.
+       * @enum {string|null}
+       */
+      theme:
+        "classic" | "elegant" | "light" | "dark" | "contrast" | "system" | null;
+      /** @enum {string} */
+      mode: "DEFAULT" | "ENFORCED";
+      revision: number;
+    };
+    ThemePolicyAdminView: {
+      policy: components["schemas"]["ThemePolicy"];
+      recentChanges: {
+        policy: components["schemas"]["ThemePolicy"];
+        /** Format: int64 */
+        actorAccountId: number;
+        /** Format: date-time */
+        changedAt: string;
+      }[];
+    };
+    HouseholdName: {
+      name: string;
+    };
+    HouseholdAccept: {
+      code: string;
+    };
+    HouseholdInvitation: {
+      code: string;
+      /** Format: date-time */
+      expiresAt: string;
+    };
+    HouseholdState: {
+      household: components["schemas"]["Household"] | null;
+    };
+    Household: {
+      id: number;
+      name: string;
+      /** @enum {string} */
+      role: "OWNER" | "MEMBER";
+      members: {
+        id: number;
+        email: string;
+        /** @enum {string} */
+        role: "OWNER" | "MEMBER";
+      }[];
+      /** Format: date-time */
+      invitationExpiresAt: string | null;
+      sharedPantryAvailable: boolean;
+    };
+    ShoppingFinishInput: {
+      /**
+       * @default PERSONAL
+       * @enum {string}
+       */
+      pantry: "PERSONAL" | "HOUSEHOLD";
+    };
+    ShoppingRetentionInput: {
+      keepActive: boolean;
+    };
+    ShoppingGuestDuration: {
+      /**
+       * @default 72
+       * @enum {integer}
+       */
+      validForHours: 72 | 168 | 720;
+    };
     ShoppingGuestStatus: {
       /** Format: date-time */
       expiresAt: string | null;
@@ -3138,6 +5143,8 @@ export interface components {
       missingAmount: number | null;
       packages: number | null;
       checked: boolean;
+      /** @description Confirmed by the list owner; no further item edits. */
+      received?: boolean;
     };
     /**
      * @description OWNER manages sharing and list metadata; EDITOR manages items.
@@ -3156,15 +5163,27 @@ export interface components {
       name: string;
     };
     ShoppingListSummary: {
+      /** @description Stay active after confirming purchases. */
+      keepActive?: boolean;
       id: number;
       name: string;
+      /** @description Completed list, excluded from active shopping. */
+      archived?: boolean;
+      /** @description At least one authenticated editor belongs to the list. */
+      shared?: boolean;
       itemCount: number;
       checkedCount: number;
       access?: components["schemas"]["ShoppingListAccess"];
     };
     ShoppingList: {
+      /** @description Stay active after confirming purchases. */
+      keepActive?: boolean;
       id: number;
       name: string;
+      /** @description Completed list, excluded from active shopping. */
+      archived?: boolean;
+      /** @description At least one authenticated editor belongs to the list. */
+      shared?: boolean;
       access?: components["schemas"]["ShoppingListAccess"];
       items: components["schemas"]["ShoppingItem"][];
     };
@@ -3220,6 +5239,14 @@ export interface components {
       /** @description Rounded-up missingAmount divided by packSize when both are known. */
       packages: number | null;
       checked: boolean;
+      /** @description Confirmed by the list owner; no further item edits. */
+      received?: boolean;
+    };
+    ShoppingHistoryItem: {
+      ingredientId: number | null;
+      name: string;
+      category: components["schemas"]["ShoppingCategory"];
+      uses: number;
     };
     ShoppingFavorite: {
       id: number;
@@ -3242,7 +5269,8 @@ export interface components {
         | "starter-pantry-matching"
         | "pantry-quick-start"
         | "shopping-list"
-        | "shopping-guest";
+        | "shopping-guest"
+        | "household";
       /** @enum {string} */
       audience: "NONE" | "NEW" | "ALL" | "BETA" | "SELECTED";
       revision: number;
@@ -3343,7 +5371,12 @@ export interface components {
     AccountPreferenceInput: {
       /** @enum {string|null} */
       diet: "FLEXIBLE" | "VEGETARIAN" | "VEGAN" | null;
+      /** @description Legacy exact preference. When both new range bounds are supplied, equals the upper bound (or null when clearing). */
       preferredCookingMinutes: number | null;
+      /** @description Optional pair with preferredCookingMinutesMax; both null clear the preference. Minimum must not exceed maximum. When omitted, retain an existing range if the legacy value is unchanged. */
+      preferredCookingMinutesMin?: number | null;
+      /** @description Optional pair with preferredCookingMinutesMin; must equal preferredCookingMinutes. Both null clear. */
+      preferredCookingMinutesMax?: number | null;
       preferredServings: number | null;
       /** @enum {string|null} */
       cookingSkill?: "BEGINNER" | "INTERMEDIATE" | "EXPERIENCED" | null;
@@ -3384,7 +5417,12 @@ export interface components {
       enabled: boolean;
       /** @enum {string|null} */
       diet: "FLEXIBLE" | "VEGETARIAN" | "VEGAN" | null;
+      /** @description Legacy exact preference or the upper bound of a stored range. */
       preferredCookingMinutes: number | null;
+      /** @description Lower bound, or the legacy exact value when no separate range was stored. Null when unset. Absent on older servers. */
+      preferredCookingMinutesMin?: number | null;
+      /** @description Upper bound, or the legacy exact value when no separate range was stored. Null when unset. Absent on older servers. */
+      preferredCookingMinutesMax?: number | null;
       preferredServings: number | null;
       /** @enum {string|null} */
       cookingSkill?: "BEGINNER" | "INTERMEDIATE" | "EXPERIENCED" | null;
@@ -3458,6 +5496,13 @@ export interface components {
     RecipeIngredientInput: {
       ingredientId: number;
       quantity?: string | null;
+    };
+    StarterCopyPreference: {
+      /**
+       * @description Ask before cooking or shopping, automatically save, or continue without saving.
+       * @enum {string}
+       */
+      mode: "ASK" | "ALWAYS" | "NEVER";
     };
     /**
      * @description Valid according to the domain rules in docs/requirements.md.

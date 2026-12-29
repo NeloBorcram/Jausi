@@ -3,6 +3,7 @@ import BuildVersion from "../../components/BuildVersion.vue";
 import LinkedAccountDeletionPanel from "./LinkedAccountDeletionPanel.vue";
 import PersonalSecurityPanel from "./PersonalSecurityPanel.vue";
 import AccountPreferencesPanel from "./AccountPreferencesPanel.vue";
+import StarterCopyPreferencePanel from "./StarterCopyPreferencePanel.vue";
 import ThemePreferences from "../../theme/ThemePreferences.vue";
 import AccountFeaturePreferencesPanel from "./AccountFeaturePreferencesPanel.vue";
 import OfflineHint from "../../offline/OfflineHint.vue";
@@ -275,6 +276,7 @@ async function confirmDeletion(): Promise<void> {
     </section>
 
     <AccountPreferencesPanel />
+    <StarterCopyPreferencePanel />
 
     <section
       v-if="options?.canMigrate"

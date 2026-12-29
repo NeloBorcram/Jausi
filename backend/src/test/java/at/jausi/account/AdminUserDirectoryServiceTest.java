@@ -105,6 +105,18 @@ class AdminUserDirectoryServiceTest {
     }
 
     @Test
+    void adminCanFindModeratorWithoutSeeingOwnerOrDev() {
+        when(roles.roles()).thenReturn(Set.of(AppRole.USER, AppRole.ADMIN));
+        when(identity.directoryUser("user-subject", EMAIL_TWO))
+                .thenReturn(
+                        new KeycloakSessionClient.DirectoryUser(
+                                true, Set.of(AppRole.USER, AppRole.MODERATOR)));
+        assertThat(directory.search("example.invalid", 25).users())
+                .extracting(AdminUserDirectory.User::email)
+                .containsExactly(EMAIL_TWO);
+    }
+
+    @Test
     void unavailableTargetCannotReturnPartialResults() {
         when(roles.roles()).thenReturn(Set.of(AppRole.USER, AppRole.OWNER));
         when(identity.directoryUser("user-subject", EMAIL_TWO))

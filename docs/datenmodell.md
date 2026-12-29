@@ -1,9 +1,9 @@
 # Datenmodell
 
 > [!NOTE]
-> Mit AI erarbeitet; Stand in [kursvorgaben.md](team/kursvorgaben.md#phase-2--architecture--design). Grundlage: [Begriffe](requirements.md#begriffe) und [Architektur](architecture.md). Typen technologieneutral; Schnittstellen in [api.md](api.md).
+> Mit AI erarbeitet; Stand in [kursvorgaben.md](team/kursvorgaben.md#phase-2--architecture--design). Grundlage: [Begriffe](requirements.md#begriffe) und [Architektur](architecture.md). Schnittstellen in [api.md](api.md).
 
-Kern: MVP aus [mvp.md](mvp.md). Bezeichner sind englisch wie im Code ([ADR-0006](adr/0006-sprache-im-code-und-mehrsprachigkeit.md)); Tabellen heißen in der Datenbank `account`, `ingredient`, `pantry_item`, `recipe` und `recipe_ingredient`. Vorrat und Rezeptarchiv sind keine eigenen Tabellen: Der Vorrat eines Kontos ist die Menge seiner Vorratseinträge, das Rezeptarchiv die Menge seiner Rezepte.
+Kern: [MVP](mvp.md); [Haushalts-Beta](adr/0039-haushalt-und-vorrat.md). Bezeichner sind englisch wie im Code ([ADR-0006](adr/0006-sprache-im-code-und-mehrsprachigkeit.md)); Tabellen heißen in der Datenbank `account`, `ingredient`, `pantry_item`, `recipe` und `recipe_ingredient`. Vorrat und Rezeptarchiv sind keine Tabellen: Der Vorrat eines Kontos ist die Menge seiner Vorratseinträge, das Rezeptarchiv die Menge seiner Rezepte.
 
 ```mermaid
 erDiagram

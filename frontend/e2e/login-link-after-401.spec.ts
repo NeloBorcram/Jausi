@@ -1,5 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
-import { addIngredient, pantryTick, register, uniqueEmail } from "./helpers";
+import {
+  addIngredient,
+  pantryTick,
+  register,
+  uniqueEmail,
+  xsrf,
+} from "./helpers";
 
 // A tab that stays open while the app is replaced on the server (restart, new build) still
 // runs the old script. Its login page file (a lazily loaded chunk) is gone, so the move to the
@@ -81,10 +87,25 @@ test("archive: moving to the pantry answered with 401 leads to the login page", 
   await expect(
     page.getByRole("heading", { name: "Rezeptarchiv" }),
   ).toBeVisible();
+  // Let the archive's initial background reads finish before expiring the session.
+  // They may refresh the session cookie even after a client-side cookie removal.
+  await page.waitForLoadState("networkidle");
   await loginChunkGone(page);
-  await expireSession(page);
+  // End the session on the server without informing the open application tab,
+  // as happens with a timeout. A late refresh cannot reinstate the old session.
+  const ended = await page.request.delete("/api/session", {
+    headers: await xsrf(page),
+  });
+  expect(ended.status()).toBe(204);
+  expect((await page.request.get("/api/session")).status()).toBe(401);
   // The pantry loads its list on opening: that request answers 401.
+  const answer = page.waitForResponse(
+    (response) =>
+      new URL(response.url()).pathname === "/api/pantry" &&
+      response.request().method() === "GET",
+  );
   await page.getByRole("link", { name: "Vorrat" }).first().click();
+  expect((await answer).status()).toBe(401);
   await expectEndsOnLoginPage(page, "/pantry");
 });
 

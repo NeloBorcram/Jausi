@@ -72,7 +72,7 @@ describe("device appearance preference", () => {
       initializeTheme();
       expect(selectedTheme.value).toBe(theme);
     }
-    setTheme("classic");
+    setTheme("default");
     expect(dataset).toEqual({});
     expect(values.has(themeStorageKey)).toBe(false);
     expect(values.get("jausi.locale")).toBe("en");

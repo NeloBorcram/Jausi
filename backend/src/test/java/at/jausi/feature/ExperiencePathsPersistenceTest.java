@@ -36,7 +36,8 @@ class ExperiencePathsPersistenceTest {
                         "starter-pantry-matching",
                         "pantry-quick-start",
                         "shopping-list",
-                        "shopping-guest");
+                        "shopping-guest",
+                        "household");
         for (String key : ExperienceFlagBoundary.PATH_KEYS) {
             assertThat(store.read(key))
                     .isEqualTo(

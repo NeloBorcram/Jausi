@@ -21,17 +21,40 @@ test("starter recipes are optional, editable and copied into the current account
   await discovery.press("Enter");
   await expect(choose).toBeVisible();
   await choose.click();
+  await expect(
+    page.getByRole("heading", { name: "Apfel-Zimt-Porridge", level: 1 }),
+  ).toBeVisible();
+  await expect(page.getByLabel("Name", { exact: true })).toHaveCount(0);
+  await page
+    .getByRole("button", { name: "In meine Rezepte übernehmen" })
+    .click();
+  const openCopy = page.getByRole("link", { name: "Mein Rezept öffnen" });
+  await expect(openCopy).toBeVisible();
+  await expect(page.getByLabel("Name", { exact: true })).toHaveCount(0);
+  await openCopy.click();
+  await expect(
+    page.getByRole("heading", { name: "Apfel-Zimt-Porridge", level: 1 }),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "Ganzes Rezept bearbeiten" }).click();
   await expect(page.getByLabel("Name", { exact: true })).toHaveValue(
     "Apfel-Zimt-Porridge",
   );
   await expect(page.getByText("Haferflocken", { exact: true })).toBeVisible();
   await page.getByRole("link", { name: "Abbrechen" }).click();
-  await expect(page.getByText("Noch keine Rezepte")).toBeVisible();
-
-  await discovery.click();
-  await choose.click();
+  await expect(
+    page.getByRole("heading", { name: "Apfel-Zimt-Porridge", level: 1 }),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "Ganzes Rezept bearbeiten" }).click();
   await page.getByLabel("Name", { exact: true }).fill("Mein Frühstück");
   await page.getByRole("button", { name: "Speichern" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Mein Frühstück", level: 1 }),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "Ganzes Rezept bearbeiten" }).click();
+  await expect(page.getByLabel("Name", { exact: true })).toHaveValue(
+    "Mein Frühstück",
+  );
+  await page.getByRole("link", { name: "Abbrechen" }).click();
   await expect(
     page.getByRole("heading", { name: "Mein Frühstück", level: 1 }),
   ).toBeVisible();
@@ -40,6 +63,14 @@ test("starter recipes are optional, editable and copied into the current account
     page.getByRole("link", { name: "Mein Frühstück" }),
   ).toBeVisible();
   await expect(discovery).toBeVisible();
+  await page.goto("/recipes/starter/apple-oats");
+  await expect(openCopy).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Mein Frühstück", level: 1 }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "In meine Rezepte übernehmen" }),
+  ).toHaveCount(0);
 
   const independent = await browser.newContext();
   try {
@@ -50,6 +81,13 @@ test("starter recipes are optional, editable and copied into the current account
     await expect(
       other.getByRole("link", { name: "Mein Frühstück" }),
     ).toHaveCount(0);
+    await other.goto("/recipes/starter/apple-oats");
+    await expect(
+      other.getByRole("heading", { name: "Apfel-Zimt-Porridge", level: 1 }),
+    ).toBeVisible();
+    await expect(
+      other.getByRole("button", { name: "In meine Rezepte übernehmen" }),
+    ).toBeVisible();
   } finally {
     await independent.close();
   }
@@ -161,8 +199,8 @@ test("a larger catalogue reveals bounded batches and a chosen plant-based varian
   ).toBeLessThanOrEqual(320);
 
   let creates = 0;
-  await page.route("**/api/recipes", (route) => {
-    if (route.request().method() === "POST") creates++;
+  await page.route("**/api/recipes/starter/spinach-tofu-scramble", (route) => {
+    if (route.request().method() === "PUT") creates++;
     return route.continue();
   });
   const original = cards.filter({
@@ -171,6 +209,12 @@ test("a larger catalogue reveals bounded batches and a chosen plant-based varian
   await original
     .getByRole("link", { name: "Vegan: Spinat-Tofu-Pfanne", exact: true })
     .click();
+  await expect(
+    page.getByRole("heading", { name: "Spinat-Tofu-Pfanne", level: 1 }),
+  ).toBeVisible();
+  await expect(page.getByLabel("Name", { exact: true })).toHaveCount(0);
+  expect(creates).toBe(0);
+  await page.getByRole("button", { name: "Kopie bearbeiten" }).click();
   await expect(page.getByLabel("Name", { exact: true })).toHaveValue(
     "Spinat-Tofu-Pfanne",
   );
@@ -182,10 +226,23 @@ test("a larger catalogue reveals bounded batches and a chosen plant-based varian
   await expect(
     selectedIngredients.getByText("Ei", { exact: true }),
   ).toHaveCount(0);
-  expect(creates).toBe(0);
+  expect(creates).toBe(1);
   await page.getByRole("button", { name: "Speichern" }).click();
   await expect(
     page.getByRole("heading", { name: "Spinat-Tofu-Pfanne", level: 1 }),
   ).toBeVisible();
   expect(creates).toBe(1);
+  await page.goto("/recipes/starter/spinach-tofu-scramble");
+  await expect(
+    page.getByRole("link", { name: "Mein Rezept öffnen" }),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "Mein Rezept bearbeiten" }).click();
+  await expect(page.getByLabel("Name", { exact: true })).toHaveValue(
+    "Spinat-Tofu-Pfanne",
+  );
+  expect(creates).toBe(1);
+  await page.goto("/recipes");
+  await expect(
+    page.getByRole("link", { name: "Spinat-Tofu-Pfanne", exact: true }),
+  ).toHaveCount(1);
 });

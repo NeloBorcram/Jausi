@@ -15,7 +15,7 @@ Jausi shows you which recipes you can cook with your pantry. For this, we proces
 - **Pantry and recipes**: the ingredients in your pantry, including used-up ones until you remove them, and your recipes with ingredients, quantities, preparation, servings and time.
 - **Avatar**: the figure you pick from our selection.
 - **Optional preferences**: cooking preferences and the features enabled for your account.
-- **Shopping beta**: your lists, food and other items, optional quantities, categories, checkmarks, and private item favourites. The list owner can invite another signed-in account; membership information and invitation expiry are stored.
+- **Shopping beta**: your lists, food and other items, optional quantities, categories, checkmarks, and private item favourites. The list owner can invite another signed-in account; membership information and invitation expiry are stored. Private suggestions from previously added items (up to 1,000 distinct names) remain available after list deletion. You can clear them in the shopping view; they are not shared and are removed with the account.
 
 We do not ask for further details such as name, address or location. Please do not enter sensitive details in your recipes, for example about your health.
 
@@ -39,7 +39,7 @@ Jausi runs on a rented server of the German provider netcup. It is located in Nu
 
 ## Sharing
 
-Your data is stored on the server of our hosting provider netcup. We have a data processing agreement with netcup. We do not sell your data or send it to any AI service. The identity, shopping-list sharing and email features described here have the indicated limited disclosures. Your private pantry, recipes and favourites are not shared by the shopping beta. If you invite another account to a list, it can read and edit that list; the owner can see the invited member’s email address and revoke access. If you create a guest link, anyone with that link can see the shopping items still needed and check or reopen them until the link expires (72 hours) or is revoked. Invitation codes and guest links are stored as hashes, not as the original secret. Do not put sensitive details in shared lists.
+Your data is stored on the server of our hosting provider netcup. We have a data processing agreement with netcup. We do not sell your data or send it to any AI service. The identity, shopping-list sharing and email features described here have the indicated limited disclosures. Your private pantry, recipes and favourites are not shared by the shopping beta. If you invite another account to a list, it can read and edit that list; the owner can see the invited member’s email address and revoke access. If you create a guest link, anyone with that link can see the shopping items still needed and check or reopen them until the link expires (72 hours) or is revoked. Invitation codes and guest links are stored as hashes, not as the original secret. An optional sender name and the list name are visible to recipients of a valid invitation link. The link lasts 24 hours; joining requires an account and confirmation. The name is stored with the invitation until it is replaced, revoked, used or the list is deleted. Do not put sensitive details in shared lists.
 
 ## How long do we store it?
 

@@ -5,6 +5,7 @@ Run on the reviewed release under a private administrator SSH session. Each real
 is isolated; existing app configuration is retained on failed health validation.
 """
 import argparse
+from contextlib import nullcontext
 import base64
 import fcntl
 import http.client
@@ -13,6 +14,8 @@ import json
 import os
 import re
 import secrets
+import smtplib
+import ssl
 import stat
 import subprocess
 import sys
@@ -24,6 +27,7 @@ from pathlib import Path
 import admin_support_proxy as proxy
 import backup
 import owner_console as ops
+import staging_fgap_backport
 
 SUPPORT = "jausi-admin-support"
 ROLES = "jausi-admin-roles"
@@ -136,6 +140,58 @@ def optional_beta_mail_settings(identity_dir, previous):
         return {}
     ops.report("Beta mail: relay configured for application; delivery not tested")
     return settings
+
+
+def existing_beta_mail_settings(previous):
+    """Validate existing explicit settings by the same strict relay policy."""
+    if previous.get("JAUSI_BETA_MAIL_ENABLED") != "true":
+        return {}
+    mapping = {"SMTP_HOST": "HOST", "SMTP_PORT": "PORT", "SMTP_FROM": "FROM",
+               "SMTP_USER": "USERNAME", "SMTP_PASSWORD": "PASSWORD"}
+    lines = []
+    for key, suffix in mapping.items():
+        value = previous.get("JAUSI_BETA_MAIL_" + suffix)
+        if not isinstance(value, str) or any(c in value for c in "\r\n"):
+            return {}
+        lines.append(key + "=" + value)
+    return beta_mail_settings(("\n".join(lines) + "\n").encode())
+
+
+def verify_beta_relay(settings):
+    """Verify authentication and sender envelope; never submit a recipient or message."""
+    if existing_beta_mail_settings(settings) != settings or not settings:
+        raise ValueError("Invalid relay configuration")
+    with smtplib.SMTP("smtp-relay.brevo.com", 2525, timeout=10) as relay:
+        relay.ehlo()
+        relay.starttls(context=ssl.create_default_context())
+        relay.ehlo()
+        relay.login(settings["JAUSI_BETA_MAIL_USERNAME"], settings["JAUSI_BETA_MAIL_PASSWORD"])
+        code, _ = relay.mail("noreply@jausi.at")
+        if code != 250:
+            raise ValueError("Relay did not accept sender")
+        code, _ = relay.rset()
+        if code != 250:
+            raise ValueError("Relay transaction reset failed")
+
+
+def configure_beta_mail(identity_dir, previous):
+    """Mail setup is independent from Keycloak writer provisioning and sends no email."""
+    settings = optional_beta_mail_settings(identity_dir, previous)
+    effective = settings or existing_beta_mail_settings(previous)
+    if not effective:
+        ops.report("Beta mail: no enabled valid relay; configuration unchanged")
+        return False
+    try:
+        verify_beta_relay(effective)
+    except (OSError, ValueError, smtplib.SMTPException):
+        # Do not log provider replies or credentials; never enable a failing relay.
+        ops.report("Beta mail: TLS, authentication or sender probe failed; configuration unchanged")
+        return False
+    ops.report("Beta mail: VPS SMTP TLS, authentication and sender accepted; no message sent")
+    if settings:
+        ops.activate(settings, previous, patch_settings)
+    ops.report("Beta mail: app relay configured; verify delivery with an opted-in beta account")
+    return True
 
 
 def patch_settings(raw, settings):
@@ -517,6 +573,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("target", choices=tuple(proxy.TARGETS))
     parser.add_argument("--revision", required=True)
+    parser.add_argument("--mail-only", action="store_true",
+                        help="Configure and probe mail without changing identity permissions")
     args = parser.parse_args()
     ops.require(os.geteuid() == 0 and sys.stdin.isatty() and re.fullmatch("[a-f0-9]{40}", args.revision))
     ops.select(args.target)
@@ -535,50 +593,59 @@ def main():
         previous = ops.app_env()
         phase = "app health"
         ops.require(ops.healthy())
+        identity_dir, container = backup.ENVIRONMENTS[args.target]
+        phase = "independent beta mail setup"
+        mail_ready = configure_beta_mail(identity_dir, previous)
+        if args.mail_only:
+            ops.require(mail_ready)
+            return
+        if mail_ready:
+            previous = ops.app_env()
         kc, env = ops.inspect(ops.KC, f"jausi-{args.target}-identity", args.target + "-keycloak")
         ops.require(env["KC_HOSTNAME"] == "https://" + ops.HOST)
         ip = private_ip(ops.KC, ops.EDGE)
         phase = "identity backup"
-        identity_dir, container = backup.ENVIRONMENTS[args.target]
         backup.backup(identity_dir, container, datetime.now(timezone.utc))
         ops.report(args.target + " identity backup verified")
-        try:
-            phase = "private administrator login"
-            ops.login()
-            phase = "isolated clients and role definitions"
-            app = ops.client("jausi")
-            ops.require(previous.get("JAUSI_IDENTITY_APPLICATION_CLIENT_UUID", app) == app)
-            definitions = role_definitions(app)
-            phase = "verified owner and reader"
-            owner_settings = ensure_owner_readiness(previous, app, ip)
-            reader_secret = owner_settings["JAUSI_IDENTITY_SESSION_CLIENT_SECRET"]
-            phase = "isolated writer clients"
-            support_user, support_secret = ensure_client(SUPPORT, app)
-            role_user, role_secret = ensure_client(ROLES, app)
-            ops.require(len({support_secret, role_secret, previous["OIDC_CLIENT_SECRET"],
-                             reader_secret}) == 4)
-            phase = "fine-grained permission configuration"
-            provision_policies(app, support_user, role_user, definitions)
-            phase = "private credential verification"
-            role_token = token(ip, ROLES, role_secret)
-            support_token = token(ip, SUPPORT, support_secret)
-            phase = "private support interface setup"
-            gateway_secret, gateway_ip = setup_gateway(args.target, identity_dir, support_secret)
-            ops.require(len({gateway_secret, role_secret, support_secret, previous["OIDC_CLIENT_SECRET"],
-                             reader_secret}) == 5)
-            phase = "temporary account permission probes"
-            verify_writers(ip, app, definitions, role_token, support_token, gateway_secret, gateway_ip)
-            ops.report(args.target + " role and support permissions verified")
-        finally:
-            ops.run("docker", "exec", ops.KC, "rm", "-f", ops.CONFIG)
-        phase = "activate approved app configuration"
-        # Owner setup retains its existing stricter patch validation: no silent overwrite
-        # of an operator's prior subject or reader mapping.
-        ops.patch(ops.private(ops.ROOT / "app.env"), owner_settings)
-        mail_settings = optional_beta_mail_settings(identity_dir, previous)
-        ops.activate({**owner_settings, **settings_for(args.target, gateway_secret, role_secret), **mail_settings},
-                     previous, patch_settings)
-        ops.report(args.target + " role and support management configured, app healthy")
+        phase = "staging Keycloak backport"
+        with staging_fgap_backport.activated() if args.target == "staging" else nullcontext():
+            ip = private_ip(ops.KC, ops.EDGE)
+            try:
+                phase = "private administrator login"
+                ops.login()
+                phase = "isolated clients and role definitions"
+                app = ops.client("jausi")
+                ops.require(previous.get("JAUSI_IDENTITY_APPLICATION_CLIENT_UUID", app) == app)
+                definitions = role_definitions(app)
+                phase = "verified owner and reader"
+                owner_settings = ensure_owner_readiness(previous, app, ip)
+                reader_secret = owner_settings["JAUSI_IDENTITY_SESSION_CLIENT_SECRET"]
+                phase = "isolated writer clients"
+                support_user, support_secret = ensure_client(SUPPORT, app)
+                role_user, role_secret = ensure_client(ROLES, app)
+                ops.require(len({support_secret, role_secret, previous["OIDC_CLIENT_SECRET"],
+                                 reader_secret}) == 4)
+                phase = "fine-grained permission configuration"
+                provision_policies(app, support_user, role_user, definitions)
+                phase = "private credential verification"
+                role_token = token(ip, ROLES, role_secret)
+                support_token = token(ip, SUPPORT, support_secret)
+                phase = "private support interface setup"
+                gateway_secret, gateway_ip = setup_gateway(args.target, identity_dir, support_secret)
+                ops.require(len({gateway_secret, role_secret, support_secret, previous["OIDC_CLIENT_SECRET"],
+                                 reader_secret}) == 5)
+                phase = "temporary account permission probes"
+                verify_writers(ip, app, definitions, role_token, support_token, gateway_secret, gateway_ip)
+                ops.report(args.target + " role and support permissions verified")
+            finally:
+                ops.run("docker", "exec", ops.KC, "rm", "-f", ops.CONFIG)
+            phase = "activate approved app configuration"
+            # Owner setup retains its existing stricter patch validation: no silent overwrite
+            # of an operator's prior subject or reader mapping.
+            ops.patch(ops.private(ops.ROOT / "app.env"), owner_settings)
+            ops.activate({**owner_settings, **settings_for(args.target, gateway_secret, role_secret)},
+                         previous, patch_settings)
+            ops.report(args.target + " role and support management configured, app healthy")
 
 
 if __name__ == "__main__":

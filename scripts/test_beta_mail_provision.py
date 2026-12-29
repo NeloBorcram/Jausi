@@ -61,6 +61,55 @@ class BetaMailProvisionTest(unittest.TestCase):
             report.assert_called_once_with(
                 "Beta mail: skipped; private noreply relay configuration unavailable or invalid")
 
+    def test_mail_probe_authenticates_with_tls_without_sending_data(self):
+        settings = setup.beta_mail_settings(CONFIG)
+        with patch.object(setup.smtplib, "SMTP") as smtp:
+            relay = smtp.return_value.__enter__.return_value
+            relay.mail.return_value = (250, b"fixture")
+            relay.rset.return_value = (250, b"fixture")
+            setup.verify_beta_relay(settings)
+            smtp.assert_called_once_with("smtp-relay.brevo.com", 2525, timeout=10)
+            relay.starttls.assert_called_once()
+            relay.login.assert_called_once_with(settings["JAUSI_BETA_MAIL_USERNAME"],
+                                               settings["JAUSI_BETA_MAIL_PASSWORD"])
+            relay.mail.assert_called_once_with("noreply@jausi.at")
+            relay.sendmail.assert_not_called()
+            relay.rcpt.assert_not_called()
+            relay.data.assert_not_called()
+
+    def test_failed_probe_does_not_activate_or_leak_provider_reply(self):
+        settings = setup.beta_mail_settings(CONFIG)
+        with patch.object(setup.smtplib, "SMTP") as smtp, \
+                patch.object(setup.ops, "activate") as activate, \
+                patch.object(setup, "optional_beta_mail_settings", return_value=settings), \
+                patch.object(setup.ops, "report") as report:
+            relay = smtp.return_value.__enter__.return_value
+            relay.mail.return_value = (550, b"private provider response")
+            self.assertFalse(setup.configure_beta_mail(Path("/fixture"), {}))
+            activate.assert_not_called()
+            self.assertNotIn("private provider response", repr(report.call_args_list))
+
+    def test_new_relay_is_activated_only_after_successful_probe(self):
+        settings = setup.beta_mail_settings(CONFIG)
+        calls = []
+        with patch.object(setup, "optional_beta_mail_settings", return_value=settings), \
+                patch.object(setup, "verify_beta_relay", side_effect=lambda _: calls.append("probe")), \
+                patch.object(setup.ops, "activate", side_effect=lambda *_: calls.append("activate")) as activate, \
+                patch.object(setup.ops, "report"):
+            self.assertTrue(setup.configure_beta_mail(Path("/fixture"), {}))
+            self.assertEqual(calls, ["probe", "activate"])
+            activate.assert_called_once_with(settings, {}, setup.patch_settings)
+
+    def test_explicit_disabled_relay_is_neither_probed_nor_activated(self):
+        with patch.object(setup, "optional_beta_mail_settings", return_value={}), \
+                patch.object(setup, "verify_beta_relay") as verify, \
+                patch.object(setup.ops, "activate") as activate, \
+                patch.object(setup.ops, "report"):
+            self.assertFalse(setup.configure_beta_mail(Path("/fixture"),
+                             {"JAUSI_BETA_MAIL_ENABLED": "false"}))
+            verify.assert_not_called()
+            activate.assert_not_called()
+
     def test_existing_app_specific_configuration_is_not_overwritten(self):
         with patch.object(setup.ops, "private") as private, patch.object(setup.ops, "report") as report:
             self.assertEqual(setup.optional_beta_mail_settings(Path("/fixture"),

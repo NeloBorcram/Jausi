@@ -4,6 +4,7 @@ import { useI18n } from "vue-i18n";
 import de from "../i18n/theme/de.json";
 import en from "../i18n/theme/en.json";
 import ThemeSelect from "./ThemeSelect.vue";
+import { themeEnforced } from "./preferences";
 
 const { t: themeText } = useI18n({ useScope: "local", messages: { de, en } });
 const selectId = useId();
@@ -15,7 +16,9 @@ const selectId = useId();
     :aria-labelledby="selectId + '-heading'"
   >
     <h2 :id="selectId + '-heading'">{{ themeText("title") }}</h2>
-    <p :id="selectId + '-description'">{{ themeText("description") }}</p>
+    <p :id="selectId + '-description'">
+      {{ themeText(themeEnforced ? "enforcedDescription" : "description") }}
+    </p>
     <label :for="selectId">{{ themeText("label") }}</label>
     <ThemeSelect :id="selectId" :aria-describedby="selectId + '-description'" />
   </section>

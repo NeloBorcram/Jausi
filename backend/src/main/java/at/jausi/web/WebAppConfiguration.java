@@ -37,6 +37,10 @@ class WebAppConfiguration implements WebMvcConfigurer {
         private static boolean isServerPath(String path) {
             return path.equals("api")
                     || path.startsWith("api/")
+                    || path.equals("swagger")
+                    || path.startsWith("swagger/")
+                    || path.equals("webjars")
+                    || path.startsWith("webjars/")
                     || path.startsWith("oauth2/")
                     || path.startsWith("login/oauth2/");
         }

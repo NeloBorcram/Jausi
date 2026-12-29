@@ -25,8 +25,13 @@ class ChangeClassificationTests(unittest.TestCase):
     def test_server_setup_only_runs_infrastructure_checks(self):
         self.assertEqual(self.enabled("infra/netcup/release.sh"), {"infra"})
 
+    def test_identity_change_selects_real_keycloak_without_browser_checks(self):
+        for path in ("infra/identity/admin_write_setup.py", "infra/identity/fgap-backport/Dockerfile",
+                     "scripts/check_keycloak_writer_integration.py"):
+            self.assertEqual(self.enabled(path), {"infra", "identity"})
+
     def test_unclassified_shared_paths_fail_conservatively(self):
-        self.assertEqual(self.enabled(".github/workflows/app-ci.yml"), {"frontend", "backend", "infra", "api", "catalog", "workflows"})
+        self.assertEqual(self.enabled(".github/workflows/app-ci.yml"), {"frontend", "backend", "infra", "api", "catalog", "workflows", "identity"})
         self.assertEqual(self.enabled("new-folder/unknown.txt"), {"frontend", "backend", "infra", "api", "catalog"})
 
     def test_combined_changes_union_the_required_checks(self):

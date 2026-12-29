@@ -45,12 +45,15 @@ interface ShoppingMembershipRepository extends Repository<ShoppingListRow, Long>
         String getHash();
 
         long getExpirySecond();
+
+        String getInviterName();
     }
 
     @Query(
             value =
                     """
-                    select token_hash as "hash", cast(extract(epoch from expires_at) as bigint) as "expirySecond"
+                    select token_hash as "hash", inviter_name as "inviterName",
+                           cast(extract(epoch from expires_at) as bigint) as "expirySecond"
                     from shopping_list_invitation where list_id = :listId
                     """,
             nativeQuery = true)
@@ -60,15 +63,17 @@ interface ShoppingMembershipRepository extends Repository<ShoppingListRow, Long>
     @Query(
             value =
                     """
-                    insert into shopping_list_invitation(list_id, token_hash, expires_at)
-                    values (:listId, :hash, to_timestamp(:expirySecond))
-                    on conflict (list_id) do update set token_hash = excluded.token_hash, expires_at = excluded.expires_at
+                    insert into shopping_list_invitation(list_id, token_hash, expires_at, inviter_name)
+                    values (:listId, :hash, to_timestamp(:expirySecond), :inviterName)
+                    on conflict (list_id) do update set token_hash = excluded.token_hash,
+                        expires_at = excluded.expires_at, inviter_name = excluded.inviter_name
                     """,
             nativeQuery = true)
     int saveInvite(
             @Param("listId") long listId,
             @Param("hash") String hash,
-            @Param("expirySecond") long expirySecond);
+            @Param("expirySecond") long expirySecond,
+            @Param("inviterName") String inviterName);
 
     @Modifying
     @Query(

@@ -115,6 +115,9 @@ export function useShoppingWorkspace(enabled: () => boolean) {
       name: data.name,
       itemCount: data.items.length,
       checkedCount: data.items.filter((item) => item.checked).length,
+      ...(data.archived !== undefined ? { archived: data.archived } : {}),
+      ...(data.shared !== undefined ? { shared: data.shared } : {}),
+      ...(data.keepActive !== undefined ? { keepActive: data.keepActive } : {}),
       ...(data.access ? { access: data.access } : {}),
     };
     lists.value = [
@@ -164,6 +167,53 @@ export function useShoppingWorkspace(enabled: () => boolean) {
     );
   }
 
+  function closeList(): void {
+    list.value = null;
+  }
+
+  function finishList(
+    pantry: "PERSONAL" | "HOUSEHOLD" = "PERSONAL",
+  ): Promise<boolean> {
+    if (!isOwner.value || !list.value || list.value.archived)
+      return Promise.resolve(false);
+    return run(
+      () =>
+        request("post", "/shopping-lists/{listId}/finish", {
+          params: { listId: list.value!.id },
+          ...(pantry === "HOUSEHOLD" ? { body: { pantry } } : {}),
+        }),
+      "write",
+      acceptList,
+    );
+  }
+
+  function setRetention(keepActive: boolean): Promise<boolean> {
+    if (!isOwner.value || !list.value || list.value.archived)
+      return Promise.resolve(false);
+    return run(
+      () =>
+        request("put", "/shopping-lists/{listId}/retention", {
+          params: { listId: list.value!.id },
+          body: { keepActive },
+        }),
+      "write",
+      acceptList,
+    );
+  }
+
+  function clearReceived(): Promise<boolean> {
+    if (!isOwner.value || !list.value || list.value.archived)
+      return Promise.resolve(false);
+    return run(
+      () =>
+        request("delete", "/shopping-lists/{listId}/received", {
+          params: { listId: list.value!.id },
+        }),
+      "write",
+      acceptList,
+    );
+  }
+
   function renameList(name: string): Promise<boolean> {
     if (!isOwner.value) return Promise.resolve(false);
     return run(
@@ -197,7 +247,10 @@ export function useShoppingWorkspace(enabled: () => boolean) {
     listId: number,
     items: ShoppingItemInput[],
   ): Promise<boolean> {
-    if (!items.length || !lists.value.some((entry) => entry.id === listId))
+    if (
+      !items.length ||
+      !lists.value.some((entry) => entry.id === listId && !entry.archived)
+    )
       return Promise.resolve(false);
     return run(
       () =>
@@ -343,11 +396,20 @@ export function useShoppingWorkspace(enabled: () => boolean) {
           inviteCode.value = null;
         }
         memberState.value = state;
+        reflectMembers(listId, state);
       },
     );
   }
 
-  function issueInvite(): Promise<boolean> {
+  function reflectMembers(listId: number, state: ShoppingMemberState): void {
+    const shared = state.members.length > 0;
+    if (list.value?.id === listId) list.value = { ...list.value, shared };
+    lists.value = lists.value.map((entry) =>
+      entry.id === listId ? { ...entry, shared } : entry,
+    );
+  }
+
+  function issueInvite(inviterName?: string): Promise<boolean> {
     if (!list.value || !isOwner.value || !memberState.value)
       return Promise.resolve(false);
     const listId = list.value.id;
@@ -356,6 +418,7 @@ export function useShoppingWorkspace(enabled: () => boolean) {
       () =>
         request("post", "/shopping-lists/{listId}/members/invitation", {
           params: { listId },
+          ...(inviterName ? { body: { inviterName } } : {}),
         }),
       "write",
       (data) => {
@@ -381,7 +444,10 @@ export function useShoppingWorkspace(enabled: () => boolean) {
         }),
       "write",
       (state) => {
-        if (list.value?.id === listId) memberState.value = state;
+        if (list.value?.id === listId) {
+          memberState.value = state;
+          reflectMembers(listId, state);
+        }
       },
     );
   }
@@ -401,7 +467,10 @@ export function useShoppingWorkspace(enabled: () => boolean) {
         }),
       "write",
       (state) => {
-        if (list.value?.id === listId) memberState.value = state;
+        if (list.value?.id === listId) {
+          memberState.value = state;
+          reflectMembers(listId, state);
+        }
       },
     );
   }
@@ -465,6 +534,10 @@ export function useShoppingWorkspace(enabled: () => boolean) {
     loadLists,
     openList,
     createList,
+    closeList,
+    finishList,
+    setRetention,
+    clearReceived,
     renameList,
     deleteList,
     addItems,

@@ -49,13 +49,14 @@ class FullExperienceModeTest {
             environment.setProperty("jausi.features.controls.environment", deployment);
             assertThat(boundary.adminTargetingEnabled()).isTrue();
             assertThat(service.readAdmin())
-                    .hasSize(7)
+                    .hasSize(8)
                     .allSatisfy(setting -> {
                         assertThat(setting.audience())
                                 .isEqualTo(
                                         (ExperienceFlagBoundary.SHOPPING.equals(setting.key())
                                                         || ExperienceFlagBoundary.SHOPPING_GUEST
-                                                                .equals(setting.key()))
+                                                                .equals(setting.key())
+                                                        || "household".equals(setting.key()))
                                                 ? ExperienceAudience.NONE
                                                 : ExperienceAudience.ALL);
                         assertThat(setting.revision()).isZero();
@@ -112,6 +113,26 @@ class FullExperienceModeTest {
                 .thenReturn(new ExperienceFlagStore.Setting(key, ExperienceAudience.NONE, 0, null));
         environment.setProperty("jausi.experience.full", "false");
         assertThat(service.enabled(key, ACTOR)).isFalse();
+    }
+
+    @Test
+    void householdStartsDisabledInProductionAndEnabledOnlyInHostedStaging() {
+        String household = "household";
+        assertThat(service.enabled(household, ACTOR)).isFalse();
+        assertThat(service.exposure(ACTOR)).doesNotContainKey(household);
+
+        environment.setProperty("jausi.features.controls.environment", "STAGING");
+        environment.setProperty(
+                "spring.security.oauth2.client.provider.keycloak.issuer-uri",
+                "https://auth-staging.jausi.at/realms/jausi");
+        assertThat(service.enabled(household, ACTOR)).isTrue();
+        assertThat(service.exposure(ACTOR)).containsEntry(household, true);
+        when(store.read(household))
+                .thenReturn(
+                        new ExperienceFlagStore.Setting(
+                                household, ExperienceAudience.NONE, 1, null));
+        assertThat(service.enabled(household, ACTOR)).isFalse();
+        assertThat(service.exposure(ACTOR)).doesNotContainEntry(household, true);
     }
 
     @Test

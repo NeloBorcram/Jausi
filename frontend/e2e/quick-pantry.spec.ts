@@ -73,14 +73,41 @@ test("partial quick add stops on failure and keeps the remaining selection for r
     await route.continue();
   });
   const confirm = picker.getByRole("button", { name: "Auswahl hinzufügen" });
+  const saved = picker.getByRole("checkbox", { name: "Tomate", exact: true });
+  const position = await saved.evaluate((element) => {
+    const rect = element.getBoundingClientRect();
+    const group = element
+      .closest(".quick-pantry__items")!
+      .getBoundingClientRect();
+    return {
+      x: rect.x - group.x,
+      y: rect.y - group.y,
+      width: rect.width,
+      height: rect.height,
+    };
+  });
   await confirm.click();
   await expect(picker.getByRole("alert")).toContainText(
     "Speicherung unterbrochen",
   );
   expect(attempted).toEqual(["1", "108"]);
-  await expect(
-    picker.getByRole("checkbox", { name: "Tomate", exact: true }),
-  ).toHaveCount(0);
+  // Successful entries remain checked and locked in the same grid cell.
+  await expect(saved).toBeChecked();
+  await expect(saved).toBeDisabled();
+  expect(
+    await saved.evaluate((element) => {
+      const rect = element.getBoundingClientRect();
+      const group = element
+        .closest(".quick-pantry__items")!
+        .getBoundingClientRect();
+      return {
+        x: rect.x - group.x,
+        y: rect.y - group.y,
+        width: rect.width,
+        height: rect.height,
+      };
+    }),
+  ).toEqual(position);
   await expect(
     picker.getByRole("checkbox", { name: "Reis", exact: true }),
   ).toBeChecked();

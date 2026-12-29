@@ -1,13 +1,5 @@
 <script setup lang="ts">
-import {
-  computed,
-  nextTick,
-  onMounted,
-  onBeforeUnmount,
-  ref,
-  useId,
-  watch,
-} from "vue";
+import { computed, onMounted, onBeforeUnmount, ref, useId, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { captureSessionScope } from "../../account/sessionScope";
 import { sessionRevision, useSession } from "../../account/useSession";
@@ -17,8 +9,15 @@ import type { Ingredient } from "../../components/useIngredientSuggestions";
 import type { PantryItem } from "../../pantry/usePantry";
 import { quickRecipeOptions } from "../../recipes/quickRecipeOptions";
 
-const props = defineProps<{ selectedIds: number[]; disabled?: boolean }>();
-const emit = defineEmits<{ select: [ingredient: Ingredient] }>();
+const props = defineProps<{
+  selectedIds: number[];
+  disabled?: boolean;
+  maxReached?: boolean;
+}>();
+const emit = defineEmits<{
+  select: [ingredient: Ingredient];
+  remove: [id: number];
+}>();
 const { t, locale } = useI18n({ useScope: "global" });
 const { state } = useSession();
 const uid = useId();
@@ -29,9 +28,7 @@ const loading = ref(false);
 const failed = ref(false);
 const loaded = ref(false);
 const more = ref(false);
-const options = computed(() =>
-  quickRecipeOptions(catalog.value, pantry.value, props.selectedIds),
-);
+const options = computed(() => quickRecipeOptions(catalog.value, pantry.value));
 const groups = computed(() =>
   [
     { key: "pantry", ingredients: options.value.pantry },
@@ -70,32 +67,13 @@ async function load(): Promise<void> {
   loaded.value = true;
 }
 
-async function select(item: Ingredient) {
-  if (
-    props.disabled ||
-    state.value !== "signedIn" ||
-    props.selectedIds.includes(item.id)
-  )
-    return;
-  const controls = Array.from(
-    root.value?.querySelectorAll<HTMLButtonElement>(".quick-recipe__choice") ??
-      [],
-  );
-  const index = controls.indexOf(document.activeElement as HTMLButtonElement);
-  emit("select", item);
-  if (index < 0) return;
-  // Preserve keyboard focus while selected suggestions leave the picker.
-  await nextTick();
-  const remaining = root.value?.querySelectorAll<HTMLButtonElement>(
-    ".quick-recipe__choice:not(:disabled)",
-  );
-  const next =
-    remaining?.[Math.min(index, (remaining?.length ?? 0) - 1)] ??
-    root.value?.querySelector<HTMLButtonElement>(
-      ".quick-recipe__more:not(:disabled)",
-    );
-  if (next) next.focus();
-  else root.value?.focus();
+function toggle(item: Ingredient) {
+  if (props.disabled || state.value !== "signedIn") return;
+  if (props.selectedIds.includes(item.id)) {
+    emit("remove", item.id);
+  } else if (!props.maxReached) {
+    emit("select", item);
+  }
 }
 
 onMounted(load);
@@ -150,11 +128,19 @@ onBeforeUnmount(() => {
             :key="ingredient.id"
             type="button"
             class="btn-secondary quick-recipe__choice"
-            :aria-label="t('quickIngredients.add', { name: ingredient.name })"
-            :disabled="disabled"
-            @click="select(ingredient)"
+            :aria-label="ingredient.name"
+            :aria-pressed="selectedIds.includes(ingredient.id)"
+            :disabled="
+              disabled || (maxReached && !selectedIds.includes(ingredient.id))
+            "
+            @click="toggle(ingredient)"
           >
-            <AppIcon name="plus" :size="16" /> {{ ingredient.name }}
+            <AppIcon
+              :name="selectedIds.includes(ingredient.id) ? 'check' : 'plus'"
+              :size="16"
+              class="quick-recipe__choice-icon"
+            />
+            <span>{{ ingredient.name }}</span>
           </button>
         </div>
       </div>
@@ -178,6 +164,7 @@ onBeforeUnmount(() => {
 <style scoped>
 .quick-recipe {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-2);
   margin-block: var(--space-3);
   min-width: 0;
@@ -202,7 +189,7 @@ onBeforeUnmount(() => {
 .quick-recipe__items {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-1);
+  gap: var(--space-2);
   margin-top: 4px;
 }
 .quick-recipe__choice {
@@ -213,12 +200,31 @@ onBeforeUnmount(() => {
   margin: 0;
   padding: 6px 12px;
   border-radius: 999px;
-  overflow-wrap: anywhere;
   max-width: 100%;
+  min-width: 0;
+}
+.quick-recipe__choice span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+.quick-recipe__choice-icon {
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+}
+.quick-recipe__choice[aria-pressed="true"] {
+  background: var(--violet);
+  color: #fff;
+  border-color: var(--violet);
 }
 .quick-recipe__more {
   justify-self: start;
   margin: 0;
   min-height: 44px;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  hyphens: auto;
 }
 </style>

@@ -1,15 +1,39 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
+import { invitationLink } from "../../shopping/householdInvitation";
 import type { useShoppingWorkspace } from "../../shopping/useShoppingWorkspace";
 
 const props = defineProps<{
   workspace: ReturnType<typeof useShoppingWorkspace>;
   disabled: boolean;
+  household: boolean;
+  archived: boolean;
+  listName: string;
 }>();
 const { t } = useI18n();
 const { memberState, inviteCode } = props.workspace;
 const removeId = ref<number | null>(null);
+const inviterName = ref("");
+const validName = computed(
+  () =>
+    !inviterName.value.includes("@") && inviterName.value.trim().length <= 80,
+);
+const shareValue = computed(() =>
+  inviteCode.value && props.household
+    ? invitationLink(window.location.origin, inviteCode.value)
+    : inviteCode.value,
+);
+const canShare = typeof navigator.share === "function";
+async function shareLink(): Promise<void> {
+  if (!shareValue.value) return;
+  try {
+    await navigator.share({ title: props.listName, url: shareValue.value });
+  } catch (error) {
+    if (!(error instanceof DOMException && error.name === "AbortError"))
+      await copyCode();
+  }
+}
 const membershipLimitReached = computed(
   () => (memberState.value?.members.length ?? 0) >= 10,
 );
@@ -18,13 +42,13 @@ watch(inviteCode, () => {
   clipboardStatus.value = null;
 });
 async function copyCode(): Promise<void> {
-  const code = inviteCode.value;
+  const code = shareValue.value;
   if (!code || props.disabled) return;
   try {
     await navigator.clipboard.writeText(code);
-    if (inviteCode.value === code) clipboardStatus.value = "copied";
+    if (shareValue.value === code) clipboardStatus.value = "copied";
   } catch {
-    if (inviteCode.value === code) clipboardStatus.value = "select";
+    if (shareValue.value === code) clipboardStatus.value = "select";
   }
 }
 async function removeMember(id: number): Promise<void> {
@@ -38,7 +62,6 @@ async function removeMember(id: number): Promise<void> {
     class="member-panel surface"
     :aria-label="t('shopping.members.title')"
   >
-    <h2>{{ t("shopping.members.title") }}</h2>
     <p>{{ t("shopping.members.hint") }}</p>
     <button
       v-if="!memberState"
@@ -50,11 +73,28 @@ async function removeMember(id: number): Promise<void> {
       {{ t("shopping.members.manage") }}
     </button>
     <template v-else>
+      <label v-if="household && !archived">
+        {{ t("shopping.members.inviterName") }}
+        <input
+          v-model="inviterName"
+          maxlength="80"
+          autocomplete="off"
+          :disabled="disabled"
+        />
+        <small>{{ t("shopping.members.inviterNameHint") }}</small>
+      </label>
       <div class="member-actions">
         <button
+          v-if="!archived"
           type="button"
-          :disabled="disabled || membershipLimitReached"
-          @click="workspace.issueInvite()"
+          :disabled="
+            disabled || membershipLimitReached || (household && !validName)
+          "
+          @click="
+            workspace.issueInvite(
+              household ? inviterName.trim() || undefined : undefined,
+            )
+          "
         >
           {{
             t(
@@ -84,7 +124,7 @@ async function removeMember(id: number): Promise<void> {
       </div>
       <div v-if="inviteCode" class="invite-code">
         <label for="shopping-member-code">{{
-          t("shopping.members.code")
+          t(household ? "shopping.members.link" : "shopping.members.code")
         }}</label>
         <input
           id="shopping-member-code"
@@ -92,22 +132,56 @@ async function removeMember(id: number): Promise<void> {
           readonly
           autocomplete="off"
           spellcheck="false"
-          :value="inviteCode"
+          :value="shareValue"
         />
-        <p>{{ t("shopping.members.shareCode") }}</p>
+        <p>
+          {{
+            t(
+              household
+                ? "shopping.members.shareLink"
+                : "shopping.members.shareCode",
+            )
+          }}
+        </p>
+        <button
+          v-if="household && canShare"
+          type="button"
+          :disabled="disabled"
+          @click="shareLink"
+        >
+          {{ t("shopping.members.sendLink") }}
+        </button>
         <button
           type="button"
           class="btn-secondary"
           :disabled="disabled"
           @click="copyCode"
         >
-          {{ t("shopping.members.copyCode") }}
+          {{
+            t(
+              household
+                ? "shopping.members.copyLink"
+                : "shopping.members.copyCode",
+            )
+          }}
         </button>
         <p v-if="clipboardStatus === 'copied'" role="status">
-          {{ t("shopping.members.copied") }}
+          {{
+            t(
+              household
+                ? "shopping.members.linkCopied"
+                : "shopping.members.copied",
+            )
+          }}
         </p>
         <p v-else-if="clipboardStatus === 'select'" role="status">
-          {{ t("shopping.members.manualCopy") }}
+          {{
+            t(
+              household
+                ? "shopping.members.manualLinkCopy"
+                : "shopping.members.manualCopy",
+            )
+          }}
         </p>
       </div>
       <p v-else-if="memberState.invitationExpiresAt">
@@ -163,13 +237,21 @@ async function removeMember(id: number): Promise<void> {
   min-width: 0;
   gap: var(--space-2);
 }
-.member-panel h2,
 .member-panel h3,
 .member-panel p {
   margin: 0;
 }
-.member-panel h2 {
-  font-size: 1.125rem;
+.member-panel label {
+  display: grid;
+  gap: var(--space-1);
+}
+.member-panel label input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+}
+.member-panel label small {
+  color: var(--text-muted);
 }
 .member-panel h3 {
   font-size: 1rem;

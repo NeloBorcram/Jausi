@@ -1,5 +1,14 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, useId, watch } from "vue";
+import { computed, nextTick, onUnmounted, ref, useId, watch } from "vue";
+import { sessionRevision, useSession } from "../../account/useSession";
+import { captureSessionScope } from "../../account/sessionScope";
+import { writesBlocked } from "../../offline/offlineStatus";
+import { request } from "../../api/client";
+import {
+  preferCookingTime,
+  preferredTime,
+  type CookingTimeRange,
+} from "../../recipes/preferredCookingTime";
 import { useI18n } from "vue-i18n";
 import {
   selectMatchedStarterRecipes,
@@ -8,12 +17,7 @@ import {
 
 import type { guidedRecipeControls } from "../../recipes/starterGuide";
 import StarterGuide from "./StarterGuide.vue";
-import CookingMode from "./CookingMode.vue";
-import { starterForCooking } from "../../recipes/cookingRecipe";
-import StarterVariantComparison from "./StarterVariantComparison.vue";
-import { useExperiencePathHints } from "../../account/experiencePaths";
-import RecipeShoppingAction from "../shopping/RecipeShoppingAction.vue";
-import type { RecipeLine } from "../../shopping/types";
+import RecipeThumbnail from "./RecipeThumbnail.vue";
 
 // Undefined preserves the starter view on the empty pantry page. Null means the
 // archive does not know the current live pantry and must not claim any match.
@@ -23,16 +27,17 @@ const props = withDefaults(
     variantsEnabled?: boolean;
     pantryMatchingEnabled?: boolean;
     openForCooking?: boolean;
+    initiallyOpen?: boolean;
   }>(),
   {
     pantryIds: undefined,
     variantsEnabled: true,
     pantryMatchingEnabled: true,
     openForCooking: false,
+    initiallyOpen: false,
   },
 );
-const { locale } = useI18n();
-const { visible: pathVisible } = useExperiencePathHints();
+const { t, locale } = useI18n();
 const messages = computed(() => starterCatalogMessages(locale.value));
 const query = ref("");
 const searchInput = ref<HTMLInputElement | null>(null);
@@ -47,8 +52,54 @@ const sort = ref(
 );
 const controlsId = useId();
 const catalog = ref<HTMLDetailsElement | null>(null);
-const recipes = computed(() =>
-  selectMatchedStarterRecipes(
+const session = useSession();
+const catalogOpen = ref(false);
+const preferredRange = ref<CookingTimeRange | null>(null);
+let preferenceGeneration = 0;
+async function loadPreferredRange(): Promise<void> {
+  const run = ++preferenceGeneration;
+  preferredRange.value = null;
+  if (
+    !catalogOpen.value ||
+    session.state.value !== "signedIn" ||
+    !session.email.value ||
+    writesBlocked.value
+  )
+    return;
+  const current = captureSessionScope();
+  const result = await request("get", "/account/preferences");
+  if (run !== preferenceGeneration || !current() || !result.ok) return;
+  if (!result.data.enabled) return;
+  const confirmation = await request("get", "/session");
+  if (
+    run !== preferenceGeneration ||
+    !current() ||
+    !confirmation.ok ||
+    confirmation.data.email !== session.email.value ||
+    (session.accountId.value !== null &&
+      confirmation.data.accountId !== session.accountId.value) ||
+    writesBlocked.value
+  )
+    return;
+  preferredRange.value = preferredTime(result.data);
+}
+watch(
+  [
+    catalogOpen,
+    session.state,
+    session.accountId,
+    session.email,
+    sessionRevision,
+    writesBlocked,
+  ],
+  () => void loadPreferredRange(),
+  { flush: "sync" },
+);
+onUnmounted(() => {
+  preferenceGeneration++;
+});
+const recipes = computed(() => {
+  const result = selectMatchedStarterRecipes(
     locale.value,
     {
       query: query.value,
@@ -60,18 +111,11 @@ const recipes = computed(() =>
     props.pantryMatchingEnabled && sort.value === "pantry"
       ? (props.pantryIds ?? null)
       : null,
-  ),
-);
-function missingForShopping(ingredients: RecipeLine[]): Set<number> | null {
-  const ids = props.pantryIds;
-  return props.pantryMatchingEnabled && ids != null
-    ? new Set(
-        ingredients
-          .filter(({ ingredientId }) => !ids.has(ingredientId))
-          .map(({ ingredientId }) => ingredientId),
-      )
-    : null;
-}
+  );
+  return sort.value === "curated"
+    ? preferCookingTime(result, preferredRange.value)
+    : result;
+});
 const PAGE_SIZE = 12;
 const shownCount = ref(PAGE_SIZE);
 const cards = ref<HTMLElement | null>(null);
@@ -155,10 +199,11 @@ function reset(): void {
     :id="`${controlsId}-panel`"
     ref="catalog"
     class="starter-catalog surface"
-    :open="openForCooking"
+    :open="openForCooking || initiallyOpen"
+    @toggle="catalogOpen = ($event.target as HTMLDetailsElement).open"
   >
     <summary>{{ messages.heading }}</summary>
-    <p>{{ messages.intro }}</p>
+    <p>{{ t("recipes.starterCopy.catalogueIntro") }}</p>
     <StarterGuide @apply="applyGuide" />
     <div class="starter-catalog__controls">
       <label class="starter-catalog__search" :for="`${controlsId}-query`">
@@ -234,9 +279,10 @@ function reset(): void {
         :key="recipe.id"
         class="starter-catalog__card"
       >
+        <RecipeThumbnail :recipe-id="recipe.id" />
         <RouterLink
           class="starter-catalog__link"
-          :to="{ name: 'recipe-create', query: { starter: recipe.id } }"
+          :to="{ name: 'starter-recipe', params: { id: recipe.id } }"
         >
           {{ recipe.name }}
         </RouterLink>
@@ -248,11 +294,6 @@ function reset(): void {
           {{ recipe.minutes }} {{ messages.minutes }} {{ " · " }}
           {{ recipe.servings }}
           {{ messages.servings }}
-        </p>
-        <p class="starter-catalog__ingredients">
-          {{
-            recipe.ingredients.map((ingredient) => ingredient.name).join(", ")
-          }}
         </p>
         <div
           v-if="recipe.missingCount !== null"
@@ -270,19 +311,6 @@ function reset(): void {
             {{ recipe.missingIngredients.map(({ name }) => name).join(", ") }}
           </p>
         </div>
-        <RecipeShoppingAction
-          v-if="pathVisible('shopping-list')"
-          compact
-          :enabled="true"
-          :ingredients="recipe.ingredients"
-          :missing-ids="missingForShopping(recipe.ingredients)"
-        />
-        <CookingMode
-          v-if="pathVisible('shopping-list')"
-          compact
-          :recipe="starterForCooking(recipe)"
-          :missing-ids="missingForShopping(recipe.ingredients)"
-        />
         <div
           v-if="variantsEnabled && recipe.variants.length"
           class="starter-catalog__variants"
@@ -290,15 +318,10 @@ function reset(): void {
           <span>{{ messages.variantLabel }}</span>
           <div v-for="variant in recipe.variants" :key="variant.id">
             <RouterLink
-              :to="{ name: 'recipe-create', query: { starter: variant.id } }"
+              :to="{ name: 'starter-recipe', params: { id: variant.id } }"
             >
               {{ `${messages[variant.diet]}: ${variant.name}` }}
             </RouterLink>
-            <StarterVariantComparison
-              :source-id="recipe.id"
-              :variant-id="variant.id"
-              :pantry-ids="pantryMatchingEnabled ? pantryIds : undefined"
-            />
           </div>
         </div>
       </article>
@@ -412,6 +435,7 @@ function reset(): void {
   }
 }
 .starter-catalog__card {
+  position: relative;
   border: 1px solid currentColor;
   border-radius: 12px;
   padding: var(--space-3);
@@ -426,6 +450,11 @@ function reset(): void {
   align-items: center;
   min-height: 44px;
   font-weight: 700;
+}
+.starter-catalog__link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
 }
 .starter-catalog__meta {
   font-weight: 600;
@@ -443,6 +472,8 @@ function reset(): void {
   padding-top: var(--space-2);
 }
 .starter-catalog__variants a {
+  position: relative;
+  z-index: 1;
   align-content: center;
   min-height: 44px;
   font-weight: 600;

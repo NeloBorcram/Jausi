@@ -35,6 +35,7 @@ export function localAppEnv(source, dbPort, appPort, password) {
     SERVER_ADDRESS: "127.0.0.1",
     SERVER_PORT: appPort,
     JAUSI_IDENTITY_ENABLED: "false",
+    JAUSI_SWAGGER_ENABLED: "true",
   };
 }
 

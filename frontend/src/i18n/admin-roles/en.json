@@ -1,6 +1,6 @@
 {
   "title": "Client roles",
-  "hint": "Changes require fresh OWNER verification. New roles require a new sign-in. Own roles cannot be changed here.",
+  "hint": "Owners can manage all elevated roles. Administrators can manage moderators only. Role changes require fresh verification; new roles require a new sign-in. Own roles cannot be changed here.",
   "grant": "Grant {role}",
   "revoke": "Revoke {role}",
   "confirmation": "Apply the selected role change to this account?",

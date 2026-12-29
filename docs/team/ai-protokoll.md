@@ -222,6 +222,32 @@ Jeder AI-Einsatz im Projekt mit Datum, Werkzeug, Aufgabe und menschlicher Entsch
 
 | 27.12.2026 | ChatGPT | Einkaufs- und Koch-Beta v0.5 | AI erweiterte die Navigation, Favoriten, Listenfreigaben, E-Mail-Status und zugehörige Tests in getrennten Arbeitsdurchgängen; Manuel beauftragte die Weiterentwicklung und Staging-Erprobung ohne Zwischenabfragen. Produktionsfreigabe, vollständige Haushalte, Live-Zustellung und Geräteabnahme bleiben separat. |
 
+| 27.12.2026 | ChatGPT | Mobile UX v0.6 | AI integrierte die vier mobilen Abläufe, ortsfeste Auswahl, private Artikelhistorie, kleine Rezeptbilder und Tests in parallelen Arbeitsdurchgängen. Manuel genehmigte die Umsetzung zur Staging-Erprobung; Produktions- und Teamfreigabe bleiben getrennt. |
+
+| 27.12.2026 | ChatGPT | Rückmeldung zur mobilen Bedienung | AI zentrierte den Anmeldeknopf und bereitete eine Lese- und Planungsansicht für Beispielrezepte mit getrenntem Bearbeitungsweg vor. Manuel meldete die Alltagshürden im Staging; die Auslieferung bleibt ausstehend. |
+
+| 27.12.2026 | ChatGPT | Einkaufsablauf v0.7 | AI setzte Rezeptnavigation, Anzeigepräferenzen, native Freigabe und expliziten Einkaufsabschluss für die Staging-Erprobung um; Manuel beauftragte diese Beta, ohne Produktionsfreigabe. Geräteabnahme, Push und Mengenbuchung bleiben getrennt. |
+
+| 27.12.2026 | ChatGPT | Rollen, Beta-Mail und Systemmodell | AI ergänzte begrenzte Moderatorenverwaltung, unabhängige Tests, einen separaten Relay-Prüfpfad und aktualisierte Architekturmodelle. Manuel beauftragte die Staging-Abnahme und Vorbereitung einer separat genehmigten Produktions-Promotion; Teamfreigabe und tatsächliche Zustellung bleiben nachzuweisen. |
+
+| 27.12.2026 | ChatGPT | Keycloak-Berechtigungstest | AI bereitete den quellgebundenen FGAP-Backport, eine echte Keycloak- und PostgreSQL-Prüfung sowie einen Staging-Rückweg vor. Manuel beauftragte die Staging-Erprobung; Produktions- und Teamfreigabe bleiben getrennt. |
+
+| 27.12.2026 | ChatGPT | Rezeptübernahme, Zeitbereich und Designstandard | AI erarbeitete die drei getrennten UX-Arbeitsbereiche mit Akzeptanzkriterien und unabhängigen Prüfungen. Manuel beauftragte die Implementierung und Auslieferung im Staging; die Produktion bleibt separat. |
+
+| 28.12.2026 | ChatGPT | Geteilte Einkaufslisten und Einladungserlebnis | AI ergänzte getrennte Listenbereiche, sichere Einladungslinks und eine Staging-Zielgruppe mit eigenständigem Testdurchgang; der Frontend-Build und die Unit-Tests waren erfolgreich. Manuel beauftragte das verbesserte Teilen; gemeinsamer Vorrat, Live-Abnahme und Teamfreigabe bleiben getrennt. |
+
+| 28.12.2026 | ChatGPT | Dauerhafte Haushalte und mobiler Einkaufsablauf (#623) | AI koordinierte einen unabhängigen Testdurchgang und implementierte den getrennten gemeinsamen Vorrat, Mitgliederverwaltung, wiederverwendbare Einkaufslisten und die kompakte mobile Ansicht; 1761 lokale Frontend-Tests bestanden, CI- und Geräteabnahme bleiben gesonderte Nachweise. Manuel beauftragte die Beta-Erweiterung hinter dem Haushaltsflag und Review-PRs nach grünen Prüfungen, ohne Merge oder Auslieferung. |
+
+| 28.12.2026 | ChatGPT | Release-Gate: Browser-Regressionen | AI untersuchte 16 fehlgeschlagene E2E-Fälle anhand der CI-Berichte und koordinierte getrennte Fehlerkorrekturen sowie die Aktualisierung veralteter Testverträge ohne Abschwächung der Akzeptanzkriterien. Manuel beauftragte die vollständige erneute Prüfung, Staging und die Produktions-Promotion nur bei grünen Gates. |
+
+| 28.12.2026 | ChatGPT | Listenfokus und responsive Einkaufsoberfläche | AI leitete aus der Staging-Rückmeldung unabhängige Browser-Akzeptanztests ab und überarbeitete Listenmenü, getrennte Freigaben, Artikeleingabe und Haushaltsnavigation. Manuel beauftragte die Umsetzung und einen Review-PR; Merge, Auslieferung und Geräteabnahme bleiben getrennt. |
+
+| 28.12.2026 | ChatGPT | Geschützte VPS-Wartung | AI erarbeitete ADR-0040 und implementierte drei getrennte Wartungsaktionen mit simulierten Grenztests. Manuel beauftragte einen Review-PR bei weiterhin deaktiviertem Betrieb; Netcup-Powercycle und Live-Abnahme bleiben gesonderte Schritte. |
+
+| 28.12.2026 | ChatGPT | Externe Rezeptintegration (#631) | AI implementierte JSON-Import und -Export, beschränkte REST-/MCP-Zugriffe, Redaktion und Oberfläche mit gesondertem Testdurchgang; 1765 Frontend- und 29 gezielte Backend-Tests mit lokalem PostgreSQL liefen erfolgreich; nach grüner Erst-CI synchronisierte AI beide PRs mit main und korrigierte die ADR-Nummer auf 0041. Manuel genehmigte Commit, Push und Draft-PR, nicht aber Merge oder Auslieferung; Teamfreigabe, erneute CI und externe Client-Abnahme bleiben offen. |
+
+| 29.12.2026 | ChatGPT | Geschützte Swagger UI | AI implementierte `/swagger` aus dem bestehenden OpenAPI-Vertrag mit serverseitiger Rollenprüfung, Tests und Staging-Automatik; Dokumentation und JS-Grenztest waren grün, Maven lokal durch Paketauflösung blockiert. Manuel beauftragte Merge nach grüner CI und Staging-Auslieferung, nicht Produktion; Bearer-Test über den geschützten Proxy bleibt eingeschränkt. |
+
 | 27.12.2026 | ChatGPT | v0.5.0-Testbelege und vergleichbarer Reifebericht | AI prüfte die v0.5.0-CI-Protokolle, ergänzte einen datierten Evaluationsnachtrag und erstellte anhand der gespeicherten Vorlage einen neuen Statusvergleich mit der unveränderten Baseline. Manuel beauftragte einen Review-PR bei erhaltenem Teamwortlaut und einen Bericht mit Differenzgrafiken; kein Merge oder Deployment. |
 
 Neue Einträge: eine Zeile pro Aufgabe oder Sitzung, höchstens zwei Sätze (AI-Beitrag, menschliche Entscheidung). Nicht übernommene Vorschläge halten wir mit Begründung fest. Personenbezogene Daten und Zugangsdaten gehören nicht in AI-Eingaben.

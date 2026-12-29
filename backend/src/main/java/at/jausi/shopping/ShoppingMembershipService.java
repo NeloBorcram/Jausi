@@ -1,6 +1,7 @@
 package at.jausi.shopping;
 
 import at.jausi.account.AccountWriteLock;
+import at.jausi.feature.ShoppingAccess;
 import at.jausi.web.ApiException;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -14,6 +15,7 @@ import java.util.HexFormat;
 import java.util.List;
 import java.util.regex.Pattern;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 /** Explicit authenticated editor invitations, with no email lookup or guest authority. */
@@ -28,14 +30,17 @@ class ShoppingMembershipService {
     private final AccountWriteLock accountLock;
     private final ShoppingListRepository lists;
     private final ShoppingMembershipStore store;
+    private final ShoppingAccess access;
 
     ShoppingMembershipService(
             AccountWriteLock accountLock,
             ShoppingListRepository lists,
-            ShoppingMembershipStore store) {
+            ShoppingMembershipStore store,
+            ShoppingAccess access) {
         this.accountLock = accountLock;
         this.lists = lists;
         this.store = store;
+        this.access = access;
     }
 
     @Transactional
@@ -45,14 +50,26 @@ class ShoppingMembershipService {
     }
 
     @Transactional
-    ShoppingMembershipController.Invitation issue(long actor, long listId) {
-        ownerLocked(actor, listId);
+    ShoppingMembershipController.Invitation issue(long actor, long listId, String inviterName) {
+        if (inviterName != null) {
+            access.requireHouseholdEnabled();
+            inviterName = inviterName.strip();
+            if (inviterName.isEmpty()
+                    || inviterName.length() > 80
+                    || inviterName.contains("@")
+                    || inviterName.chars().anyMatch(Character::isISOControl)) {
+                throw ApiException.validation("other", "INVALID");
+            }
+        }
+        if (ownerLocked(actor, listId).archived()) {
+            throw ApiException.conflict("Shopping list archived.");
+        }
         if (store.members(listId).size() >= MAX_MEMBERS) throw limit();
         byte[] bytes = new byte[32];
         RANDOM.nextBytes(bytes);
         String code = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
         Instant expires = Instant.now().truncatedTo(ChronoUnit.SECONDS).plus(LIFETIME);
-        store.saveInvite(listId, hash(code), expires);
+        store.saveInvite(listId, hash(code), expires, inviterName);
         return new ShoppingMembershipController.Invitation(code, expires);
     }
 
@@ -77,8 +94,21 @@ class ShoppingMembershipService {
         if (!store.leave(listId, actor)) throw notFound();
     }
 
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+    ShoppingMembershipController.Preview preview(String code) {
+        if (code == null || !CODE.matcher(code).matches()) throw notFound();
+        String hash = hash(code);
+        long listId = store.invitedList(hash).orElseThrow(ShoppingMembershipService::notFound);
+        ShoppingListRow list =
+                lists.findById(listId).orElseThrow(ShoppingMembershipService::notFound);
+        if (list.archived()) throw notFound();
+        var invitation = validInvitation(listId, hash);
+        access.requireHouseholdOwner(list.accountId());
+        return new ShoppingMembershipController.Preview(list.name(), invitation.inviterName());
+    }
+
     @Transactional
-    ShoppingMembershipController.Accepted accept(long actor, String code) {
+    ShoppingMembershipController.Accepted accept(long actor, String code, boolean viaLink) {
         if (code == null || !CODE.matcher(code).matches()) {
             throw ApiException.validation("code", "INVALID");
         }
@@ -88,10 +118,13 @@ class ShoppingMembershipService {
         long listId = store.invitedList(hash).orElseThrow(ShoppingMembershipService::notFound);
         ShoppingListRow list =
                 lists.findForUpdateById(listId).orElseThrow(ShoppingMembershipService::notFound);
+        if (list.archived()) throw notFound();
         // Re-read after the lock: issue/revoke/other acceptance may have won the race.
-        store.invitation(listId)
-                .filter(row -> row.hash().equals(hash) && row.expiresAt().isAfter(Instant.now()))
-                .orElseThrow(ShoppingMembershipService::notFound);
+        var invitation = validInvitation(listId, hash);
+        if (viaLink || invitation.inviterName() != null) {
+            access.requireHouseholdEnabled();
+            access.requireHouseholdOwner(list.accountId());
+        }
         if (list.accountId() == actor || store.isMember(listId, actor)) {
             throw ApiException.conflict("Account already has access to this shopping list.");
         }
@@ -100,6 +133,12 @@ class ShoppingMembershipService {
         store.addMember(listId, actor);
         store.revokeInvite(listId);
         return new ShoppingMembershipController.Accepted(listId);
+    }
+
+    private ShoppingMembershipStore.Invitation validInvitation(long listId, String hash) {
+        return store.invitation(listId)
+                .filter(row -> row.hash().equals(hash) && row.expiresAt().isAfter(Instant.now()))
+                .orElseThrow(ShoppingMembershipService::notFound);
     }
 
     private ShoppingMembershipController.MemberState state(long listId) {
@@ -112,8 +151,8 @@ class ShoppingMembershipService {
         return new ShoppingMembershipController.MemberState(members, expiry);
     }
 
-    private void ownerLocked(long actor, long listId) {
-        lists.findForUpdateByIdAndAccountId(listId, actor)
+    private ShoppingListRow ownerLocked(long actor, long listId) {
+        return lists.findForUpdateByIdAndAccountId(listId, actor)
                 .orElseThrow(ShoppingMembershipService::notFound);
     }
 

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, useTemplateRef } from "vue";
-import { RouterLink, useRouter } from "vue-router";
+import { RouterLink, useRoute, useRouter } from "vue-router";
+import { afterLoginTarget } from "../../account/returnTo";
 import { useI18n } from "vue-i18n";
 import mascotUrl from "../../assets/moehrchen-tasche.webp";
 import { identityLoginUrl, useIdentity } from "../../account/useIdentity";
@@ -12,6 +13,7 @@ import { useFailedUntilReconnect } from "../../offline/offlineStatus";
 
 const { t } = useI18n();
 const router = useRouter();
+const route = useRoute();
 const session = useSession();
 const { options } = useIdentity();
 
@@ -49,7 +51,7 @@ async function submit(): Promise<void> {
   busy.value = false;
   passwordField.value?.hide();
   if (outcome.ok) {
-    await router.push({ name: "pantry" });
+    await router.push(afterLoginTarget(route.query));
   } else if (outcome.kind === "offline") {
     unsent.value = true;
   } else if (Object.keys(outcome.fields).length > 0) {
@@ -150,7 +152,12 @@ async function submit(): Promise<void> {
     </WriteAlert>
   </form>
   <p class="auth-switch">
-    <RouterLink :to="{ name: 'login' }">
+    <RouterLink
+      :to="{
+        name: 'login',
+        query: route.query.returnTo ? { returnTo: route.query.returnTo } : {},
+      }"
+    >
       {{ t("pages.register.hasAccount") }}
     </RouterLink>
   </p>

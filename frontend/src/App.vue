@@ -32,7 +32,12 @@ const router = useRouter();
 const guestShoppingPage = computed(() => route.name === "shared-shopping");
 // The recipe sub pages are not nested under the archive route, so the router does not
 // mark their navigation item by itself (#103).
-const RECIPE_SUB_PAGES = ["recipe-create", "recipe", "recipe-edit"];
+const RECIPE_SUB_PAGES = [
+  "recipe-create",
+  "recipe",
+  "recipe-edit",
+  "starter-recipe",
+];
 const cookingRecipe = computed(
   () =>
     route.name === "recipe" &&
@@ -79,10 +84,25 @@ const back = computed(() => {
     };
   if (cookingRecipe.value)
     return { to: { name: "cooking" }, name: t("cooking.back") };
+  if (route.name === "starter-recipe")
+    return {
+      to: { name: "archive", query: { discover: "1" } },
+      name: t("recipes.detail.backLabel"),
+    };
+  if (
+    route.name === "recipe-create" &&
+    typeof route.query.starter === "string" &&
+    route.query.variant !== "copy"
+  )
+    return {
+      to: { name: "starter-recipe", params: { id: route.query.starter } },
+      name: t("recipes.detail.backRecipeLabel"),
+    };
   if (route.name === "recipe" || route.name === "recipe-create")
     return { to: { name: "archive" }, name: t("recipes.detail.backLabel") };
   if (
     route.name === "account-avatar" ||
+    route.name === "household" ||
     route.name === "privacy" ||
     route.name === "imprint"
   )
@@ -208,18 +228,18 @@ onUnmounted(() => {
         </RouterLink>
         <RouterLink
           v-if="shoppingHints.visible('shopping-list')"
+          :to="{ name: 'shopping' }"
+        >
+          <AppIcon name="shopping-cart" />
+          <span>{{ t("shopping.nav") }}</span>
+        </RouterLink>
+        <RouterLink
+          v-if="shoppingHints.visible('shopping-list')"
           :to="{ name: 'cooking' }"
           v-bind="cookingSubPage"
         >
           <AppIcon name="fork" />
           <span>{{ t("cooking.nav") }}</span>
-        </RouterLink>
-        <RouterLink
-          v-if="shoppingHints.visible('shopping-list')"
-          :to="{ name: 'shopping' }"
-        >
-          <AppIcon name="shopping-cart" />
-          <span>{{ t("shopping.nav") }}</span>
         </RouterLink>
       </template>
       <RouterLink v-else :to="{ name: 'login' }">{{
@@ -237,6 +257,7 @@ onUnmounted(() => {
         :avatar="session.avatar.value"
         :email="session.email.value"
         :admin-console="adminAllowed"
+        :household="shoppingHints.visible('household')"
       />
     </div>
   </header>

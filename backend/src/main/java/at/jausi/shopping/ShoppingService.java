@@ -4,6 +4,8 @@ import at.jausi.account.AccountWriteLock;
 import at.jausi.catalog.Ingredient;
 import at.jausi.catalog.IngredientCatalog;
 import at.jausi.feature.ShoppingAccess;
+import at.jausi.household.HouseholdService;
+import at.jausi.pantry.PantryReceipt;
 import at.jausi.shopping.ShoppingController.BatchInput;
 import at.jausi.shopping.ShoppingController.CheckInput;
 import at.jausi.shopping.ShoppingController.ItemDetail;
@@ -12,6 +14,7 @@ import at.jausi.shopping.ShoppingController.ItemInput;
 import at.jausi.shopping.ShoppingController.ListDetail;
 import at.jausi.shopping.ShoppingController.ListInput;
 import at.jausi.shopping.ShoppingController.ListSummary;
+import at.jausi.shopping.ShoppingController.PantryDestination;
 import at.jausi.shopping.ShoppingGuestController.GuestItem;
 import at.jausi.shopping.ShoppingGuestController.GuestLink;
 import at.jausi.shopping.ShoppingGuestController.GuestList;
@@ -43,6 +46,9 @@ class ShoppingService {
     private final IngredientCatalog catalog;
     private final ShoppingAccess access;
     private final ShoppingListAuthority authority;
+    private final ShoppingHistory history;
+    private final PantryReceipt pantry;
+    private final HouseholdService household;
 
     ShoppingService(
             AccountWriteLock accountLock,
@@ -50,13 +56,19 @@ class ShoppingService {
             ShoppingItemRepository items,
             IngredientCatalog catalog,
             ShoppingAccess access,
-            ShoppingListAuthority authority) {
+            ShoppingListAuthority authority,
+            ShoppingHistory history,
+            PantryReceipt pantry,
+            HouseholdService household) {
         this.accountLock = accountLock;
         this.lists = lists;
         this.items = items;
         this.catalog = catalog;
         this.access = access;
         this.authority = authority;
+        this.history = history;
+        this.pantry = pantry;
+        this.household = household;
     }
 
     @Transactional(readOnly = true)
@@ -68,7 +80,10 @@ class ShoppingService {
                                 row.getName(),
                                 row.getItemCount(),
                                 row.getCheckedCount(),
-                                ShoppingListAuthority.Role.valueOf(row.getAccessRole())))
+                                ShoppingListAuthority.Role.valueOf(row.getAccessRole()),
+                                row.getArchived(),
+                                row.getShared(),
+                                row.getKeepActive()))
                 .toList();
     }
 
@@ -77,11 +92,19 @@ class ShoppingService {
         String name = requiredText(input == null ? null : input.name(), "name");
         // Account lock also serializes concurrent creations competing for the quota.
         if (!accountLock.acquire(actor)) throw notFound();
-        if (lists.countByAccountId(actor) >= MAX_LISTS) {
+        if (lists.countByAccountIdAndArchivedFalse(actor) >= MAX_LISTS
+                || lists.countByAccountId(actor) >= 100) {
             throw ApiException.conflict("Shopping list limit reached.");
         }
         ShoppingListRow list = lists.save(new ShoppingListRow(actor, name));
-        return new ListDetail(list.id(), list.name(), List.of(), ShoppingListAuthority.Role.OWNER);
+        return new ListDetail(
+                list.id(),
+                list.name(),
+                List.of(),
+                ShoppingListAuthority.Role.OWNER,
+                false,
+                false,
+                false);
     }
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
@@ -104,7 +127,65 @@ class ShoppingService {
     }
 
     @Transactional
+    ListDetail finish(long actor, long listId, PantryDestination destination) {
+        if (!accountLock.acquire(actor)) throw notFound();
+        ShoppingListRow list = locked(actor, listId);
+        List<ShoppingItemRow> rows = items.findByListIdOrderById(listId);
+        if (list.archived() && destination == PantryDestination.HOUSEHOLD)
+            household.restore(actor, List.of());
+        if (!list.archived()) {
+            List<ShoppingItemRow> received =
+                    rows.stream().filter(row -> row.checked() && !row.received()).toList();
+            List<Long> ingredients =
+                    received.stream()
+                            .filter(ShoppingService::guestVisible)
+                            .map(ShoppingItemRow::ingredientId)
+                            .filter(Objects::nonNull)
+                            .distinct()
+                            .toList();
+            if (destination == PantryDestination.HOUSEHOLD) {
+                household.restore(actor, ingredients);
+            } else {
+                pantry.restore(actor, ingredients);
+            }
+            received.forEach(ShoppingItemRow::receive);
+            if (!list.keepActive()
+                    && !rows.isEmpty()
+                    && rows.stream().allMatch(row -> row.checked() || !guestVisible(row))) {
+                list.archive();
+            }
+        }
+        return detail(list, rows, ShoppingListAuthority.Role.OWNER);
+    }
+
+    @Transactional
+    ListDetail retention(long actor, long listId, boolean keepActive) {
+        ShoppingListRow list = locked(actor, listId);
+        if (list.archived()) throw ApiException.conflict("Shopping list archived.");
+        list.keepActive(keepActive);
+        return detail(
+                list, items.findByListIdOrderById(list.id()), ShoppingListAuthority.Role.OWNER);
+    }
+
+    @Transactional
+    ListDetail clearReceived(long actor, long listId) {
+        ShoppingListRow list = locked(actor, listId);
+        if (list.archived()) throw ApiException.conflict("Shopping list archived.");
+        List<ShoppingItemRow> rows = new ArrayList<>(items.findByListIdOrderById(listId));
+        List<ShoppingItemRow> received = rows.stream().filter(ShoppingItemRow::received).toList();
+        items.deleteAll(received);
+        rows.removeAll(received);
+        return detail(list, rows, ShoppingListAuthority.Role.OWNER);
+    }
+
+    private static void requireNotReceived(ShoppingItemRow row) {
+        if (row.received()) throw ApiException.conflict("Shopping item already received.");
+    }
+
+    @Transactional
     ListDetail add(long actor, long listId, BatchInput input) {
+        // Account before list, consistent with favorite writes; serialize private history.
+        if (!accountLock.acquire(actor)) throw notFound();
         ShoppingListAuthority.Accessible access = authority.writable(actor, listId);
         ShoppingListRow list = access.list();
         if (input == null
@@ -169,7 +250,10 @@ class ShoppingService {
                                         addition.category(),
                                         addition.quantity())));
             }
+            history.record(
+                    actor, addition.ingredientId(), addition.customName(), addition.category());
         }
+        history.trim(actor);
         return detail(list, rows, access.role());
     }
 
@@ -179,6 +263,7 @@ class ShoppingService {
         ShoppingListRow list = access.list();
         List<ShoppingItemRow> rows = items.findByListIdOrderById(list.id());
         ShoppingItemRow row = item(rows, itemId);
+        requireNotReceived(row);
         if (input == null || input.checked() == null)
             throw ApiException.validation("checked", "REQUIRED");
         ShoppingCategory category = requiredCategory(input.category());
@@ -200,6 +285,7 @@ class ShoppingService {
         ShoppingListRow list = access.list();
         List<ShoppingItemRow> rows = items.findByListIdOrderById(list.id());
         ShoppingItemRow row = item(rows, itemId);
+        requireNotReceived(row);
         if (input == null || input.checked() == null)
             throw ApiException.validation("checked", "REQUIRED");
         if (!input.checked()) requireNoOpenDuplicate(rows, row, row.category(), row.quantity());
@@ -213,6 +299,7 @@ class ShoppingService {
         ShoppingListRow list = access.list();
         List<ShoppingItemRow> rows = new ArrayList<>(items.findByListIdOrderById(list.id()));
         ShoppingItemRow row = item(rows, itemId);
+        requireNotReceived(row);
         items.delete(row);
         rows.remove(row);
         return detail(list, rows, access.role());
@@ -226,10 +313,11 @@ class ShoppingService {
     }
 
     @Transactional
-    GuestLink issueGuestLink(long actor, long listId) {
+    GuestLink issueGuestLink(long actor, long listId, Integer validForHours) {
         ShoppingListRow list = locked(actor, listId);
+        if (list.archived()) throw ApiException.conflict("Shopping list archived.");
         access.requireOwnerSharingEnabled();
-        ShoppingGuestToken.Issued issued = ShoppingGuestToken.issue(Instant.now());
+        ShoppingGuestToken.Issued issued = ShoppingGuestToken.issue(Instant.now(), validForHours);
         list.grantGuest(issued.hash(), issued.expiresAt());
         return new GuestLink(issued.secret(), issued.expiresAt());
     }
@@ -250,6 +338,7 @@ class ShoppingService {
         ShoppingListRow list = guestLocked(capability);
         List<ShoppingItemRow> rows = items.findByListIdOrderById(list.id());
         ShoppingItemRow row = item(rows, itemId);
+        requireNotReceived(row);
         if (!guestVisible(row)) throw notFound();
         if (!checked) requireNoOpenDuplicate(rows, row, row.category(), row.quantity());
         row.setChecked(checked);
@@ -287,7 +376,8 @@ class ShoppingService {
                                         item.packSize(),
                                         item.missingAmount(),
                                         item.packages(),
-                                        item.checked()))
+                                        item.checked(),
+                                        item.received()))
                         .toList());
     }
 
@@ -347,10 +437,14 @@ class ShoppingService {
                                     quantity.packSize(),
                                     quantity.missingAmount(),
                                     quantity.packages(),
-                                    row.checked());
+                                    row.checked(),
+                                    row.received());
                         })
                         .toList(),
-                role);
+                role,
+                list.archived(),
+                lists.hasMembers(list.id()),
+                list.keepActive());
     }
 
     private Map<Long, Ingredient> ingredients(List<Long> ids) {

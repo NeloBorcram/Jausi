@@ -182,7 +182,10 @@ test.describe("layout", () => {
 
       for (const name of ["Tomate", LONG]) {
         const what = `${width}px ${name}`;
-        const label = section(page, 1).getByText(name, { exact: true });
+        // A quick-selection button may share the name, so measure the row label.
+        const label = section(page, 1)
+          .getByRole("listitem")
+          .getByText(name, { exact: true });
         const [q, u, d, l] = [
           (await page
             .getByRole("textbox", { name: `Menge für ${name}`, exact: true })
@@ -344,42 +347,63 @@ test.describe("behaviour", () => {
 });
 
 test.describe("keyboard and screen reader", () => {
-  test("tab order: name → servings → time → search → amount → unit → remove → preparation → save → cancel", async ({
+  test("tab order: name → servings → time → search → quick choices → amount → unit → remove → preparation → save → cancel", async ({
     page,
   }) => {
     await openNew(page);
     await addIngredient(page, "Tomate");
+    const quick = page.getByRole("group", {
+      name: "Schnellauswahl",
+      exact: true,
+    });
+    const common = quick.getByRole("group", {
+      name: "Häufige Zutaten",
+      exact: true,
+    });
+    const choices = [
+      "Butter",
+      "Ei",
+      "Erdäpfel",
+      "Gouda",
+      "Karotte",
+      "Lauch",
+      "Mehl",
+      "Milch",
+      "Nudeln",
+      "Reis",
+      "Tomate",
+      "Zwiebel",
+    ];
+    await expect(common.getByRole("button")).toHaveCount(choices.length);
+    await expect(
+      common.getByRole("button", { name: "Tomate", exact: true }),
+    ).toHaveAttribute("aria-pressed", "true");
+    // The quick-selection buttons are now in the ingredient section between search
+    // and the detailed rows. Check every tab stop, not just the original subsequence.
+    // The unit remains one tab stop (its pills use the arrow keys).
+    const order = [
+      page.locator("#recipe-servings"),
+      page.locator("#recipe-minutes"),
+      search(page),
+      ...choices.map((name) =>
+        common.getByRole("button", { name, exact: true }),
+      ),
+      quick.getByRole("button", {
+        name: "Weitere Zutaten stöbern",
+        exact: true,
+      }),
+      page.getByRole("textbox", { name: "Menge für Tomate", exact: true }),
+      page.getByRole("combobox", { name: "Einheit für Tomate", exact: true }),
+      page.getByRole("button", { name: "Tomate entfernen", exact: true }),
+      instructions(page),
+      saveButton(page),
+      cancel(page),
+    ];
     await nameField(page).focus();
-    const seen: string[] = [];
-    for (let i = 0; i < 9; i++) {
+    for (const target of order) {
       await page.keyboard.press("Tab");
-      seen.push(
-        await page.evaluate(() => {
-          const el = document.activeElement as HTMLElement;
-          return (
-            el.getAttribute("aria-label") || el.id || el.textContent!.trim()
-          );
-        }),
-      );
+      await expect(target).toBeFocused();
     }
-    const quantityId = await page
-      .getByRole("textbox", { name: "Menge für Tomate" })
-      .getAttribute("id");
-    const unitId = await page
-      .getByRole("combobox", { name: "Einheit für Tomate" })
-      .getAttribute("id");
-    const searchId = await search(page).getAttribute("id");
-    // Redesign: servings and time (optional) sit in the head card after the name.
-    expect(seen.slice(0, 2)).toEqual(["recipe-servings", "recipe-minutes"]);
-    // The unit is one tab stop (combobox: the pills are chosen with the arrow keys).
-    expect(seen.slice(2, 6)).toEqual([
-      searchId,
-      quantityId,
-      unitId,
-      "Tomate entfernen",
-    ]);
-    expect(seen[6]).toBe("recipe-instructions");
-    expect(seen.slice(7)).toEqual(["Speichern", "Abbrechen"]);
     // "Abbrechen" is a link that looks like a button: its focus is visible as well.
     const outline = await cancel(page).evaluate((el) => {
       const style = getComputedStyle(el);

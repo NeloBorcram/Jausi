@@ -25,7 +25,12 @@ import {
 } from "../../recipes/variantDraftHandoff";
 import AppIcon from "../../components/AppIcon.vue";
 
-const props = defineProps<{ recipe: Recipe; disabled: boolean }>();
+const props = defineProps<{
+  recipe: Recipe;
+  disabled: boolean;
+  allowPreview?: boolean;
+}>();
+const emit = defineEmits<{ preview: [ingredients: Recipe["ingredients"]] }>();
 const { t, locale } = useI18n();
 const router = useRouter();
 const account = useSession();
@@ -143,6 +148,26 @@ function quantityNeedsEdit(source: number): boolean {
       ?.options.find((option) => option.id === target)?.keepQuantity === false
   );
 }
+function applyForMeal(): void {
+  if (
+    !available.value ||
+    !loaded.value ||
+    !props.allowPreview ||
+    !count.value ||
+    !draft.value.ok
+  )
+    return;
+  // Only the chosen ingredients travel to the temporary plan. Neither recipe is saved.
+  emit(
+    "preview",
+    draft.value.draft.ingredients.map((line) => ({
+      ...line,
+      quantity: line.quantity || null,
+    })),
+  );
+  open.value = false;
+}
+
 async function continueToCopy(): Promise<void> {
   if (!available.value || !loaded.value || continuing.value || !draft.value.ok)
     return;
@@ -173,7 +198,8 @@ async function continueToCopy(): Promise<void> {
       :aria-controls="uid + '-substitutions'"
       @click="toggle"
     >
-      <AppIcon name="basket" /> {{ t("recipes.substitutions.open") }}
+      <AppIcon name="basket" />
+      <span>{{ t("recipes.substitutions.open") }}</span>
     </button>
     <div v-if="open" :id="uid + '-substitutions'" class="substitutions-body">
       <h2>{{ t("recipes.substitutions.title") }}</h2>
@@ -205,10 +231,9 @@ async function continueToCopy(): Promise<void> {
             {{ t("recipes.substitutions.useSuggested") }}
           </button>
           <button
-            v-if="count"
             type="button"
             class="btn-secondary"
-            :disabled="continuing"
+            :disabled="continuing || !count"
             @click="choices = {}"
           >
             {{ t("recipes.substitutions.clear") }}
@@ -261,8 +286,19 @@ async function continueToCopy(): Promise<void> {
         <p v-if="count" role="status">
           {{ t("recipes.substitutions.selected", { count }) }}
         </p>
+        <template v-if="allowPreview">
+          <p>{{ t("recipes.meal.alternativeReview") }}</p>
+          <button
+            type="button"
+            :disabled="!draft.ok || continuing || !count"
+            @click="applyForMeal"
+          >
+            {{ t("recipes.meal.useAlternatives") }}
+          </button>
+        </template>
         <button
           type="button"
+          class="btn-secondary"
           :disabled="!draft.ok || continuing"
           @click="continueToCopy"
         >
@@ -276,6 +312,7 @@ async function continueToCopy(): Promise<void> {
 <style scoped>
 .recipe-substitutions {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   padding: var(--space-2);
   gap: var(--space-2);
 }
@@ -284,9 +321,20 @@ async function continueToCopy(): Promise<void> {
   display: inline-flex;
   gap: 8px;
   align-items: center;
+  min-width: 0;
+  max-width: 100%;
+}
+.substitutions-open :deep(svg) {
+  flex: none;
+}
+.substitutions-open span {
+  min-width: 0;
+  hyphens: auto;
+  overflow-wrap: anywhere;
 }
 .substitutions-body {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-2);
   padding: var(--space-1);
 }

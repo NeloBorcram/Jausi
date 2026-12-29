@@ -19,13 +19,24 @@ const emptyPreferences = {
   preferredCategories: null,
 };
 
-async function mockAccount(page: Page, id: string, exposed = true) {
+async function mockAccount(
+  page: Page,
+  id: string,
+  exposed = true,
+  rangeEnabled = false,
+) {
   let session = {
     accountId: id,
     email: `wizard-${id}@example.org`,
     avatar: null,
   };
-  let preferences: Record<string, unknown> = { ...emptyPreferences };
+  const initial = {
+    ...emptyPreferences,
+    ...(rangeEnabled
+      ? { preferredCookingMinutesMin: null, preferredCookingMinutesMax: null }
+      : {}),
+  };
+  let preferences: Record<string, unknown> = { ...initial };
   const writes: unknown[] = [];
   let preferenceReads = 0;
   await page.route("**/api/**", async (route) => {
@@ -69,7 +80,7 @@ async function mockAccount(page: Page, id: string, exposed = true) {
         email: `wizard-${nextId}@example.org`,
         avatar: null,
       };
-      preferences = { ...emptyPreferences };
+      preferences = { ...initial };
     },
   };
 }
@@ -175,4 +186,46 @@ test("a false server exposure hint does not request or show profile setup", asyn
   await expect(wizard(page)).toHaveCount(0);
   expect(account.preferenceReads()).toBe(0);
   expect(account.writes).toEqual([]);
+});
+
+test("mobile cooking time slider is optional and saves an accessible bounded range", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  const account = await mockAccount(page, "42", true, true);
+  await page.goto("/pantry");
+  await start(page).click();
+  const minimum = wizard(page).getByRole("slider", { name: /Kürzeste Dauer/ });
+  const maximum = wizard(page).getByRole("slider", { name: /Längste Dauer/ });
+  await expect(minimum).toBeDisabled();
+  await expect(maximum).toBeDisabled();
+  await expect(
+    wizard(page).getByText("Keine Zeitpräferenz", { exact: true }),
+  ).toBeVisible();
+  await wizard(page).getByLabel("Bevorzugte Zeitspanne festlegen").check();
+  await expect(minimum).toHaveValue("15");
+  await expect(maximum).toHaveValue("45");
+  await minimum.press("ArrowRight");
+  await expect(minimum).toHaveValue("16");
+  await maximum.press("ArrowRight");
+  await expect(maximum).toHaveValue("46");
+  await expect(
+    wizard(page).getByText("16–46 Min.", { exact: true }),
+  ).toBeVisible();
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(320);
+  await wizard(page).getByRole("button", { name: "Speichern" }).click();
+  await expect(
+    page.getByText("Kochvorlieben gespeichert.", { exact: true }),
+  ).toBeVisible();
+  expect(account.writes).toEqual([
+    {
+      diet: null,
+      preferredCookingMinutes: 46,
+      preferredCookingMinutesMin: 16,
+      preferredCookingMinutesMax: 46,
+      preferredServings: null,
+    },
+  ]);
 });

@@ -57,6 +57,18 @@ export const routes: RouteRecordRaw[] = [
     meta: { titleKey: "pages.pantry.title" },
   },
   {
+    path: "/household",
+    name: "household",
+    component: () => import("./pages/household/HouseholdPage.vue"),
+    meta: { titleKey: "pages.household.title" },
+  },
+  {
+    path: "/join-household",
+    name: "join-household",
+    component: () => import("./pages/household/JoinHouseholdPage.vue"),
+    meta: { titleKey: "pages.household.title", public: true },
+  },
+  {
     path: "/shopping",
     name: "shopping",
     component: () => import("./pages/shopping/ShoppingPage.vue"),
@@ -65,8 +77,14 @@ export const routes: RouteRecordRaw[] = [
   {
     path: "/cooking",
     name: "cooking",
-    component: () => import("./pages/recipes/ArchivePage.vue"),
+    component: () => import("./pages/recipes/CookingPage.vue"),
     meta: { titleKey: "pages.cooking.title" },
+  },
+  {
+    path: "/join-shopping",
+    name: "join-shopping",
+    component: () => import("./pages/shopping/JoinShoppingPage.vue"),
+    meta: { titleKey: "pages.joinShopping.title", public: true },
   },
   {
     path: "/shared-shopping",
@@ -79,6 +97,18 @@ export const routes: RouteRecordRaw[] = [
     name: "archive",
     component: () => import("./pages/recipes/ArchivePage.vue"),
     meta: { titleKey: "pages.archive.title" },
+  },
+  {
+    path: "/recipes/starter/:id",
+    name: "starter-recipe",
+    component: () => import("./pages/recipes/StarterRecipePage.vue"),
+    meta: { titleKey: "pages.recipe.title" },
+  },
+  {
+    path: "/recipes/integration",
+    name: "recipe-integration",
+    component: () => import("./pages/recipes/RecipeIntegrationPage.vue"),
+    meta: { titleKey: "pages.recipeIntegration.title" },
   },
   {
     path: "/recipes/new",

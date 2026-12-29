@@ -27,6 +27,29 @@ class ShoppingListRow {
     @Column(name = "guest_expires_at")
     private Instant guestExpiresAt;
 
+    @Column(nullable = false)
+    private boolean archived;
+
+    @Column(name = "keep_active", nullable = false)
+    private boolean keepActive;
+
+    boolean keepActive() {
+        return keepActive;
+    }
+
+    void keepActive(boolean value) {
+        keepActive = value;
+    }
+
+    boolean archived() {
+        return archived;
+    }
+
+    void archive() {
+        archived = true;
+        revokeGuest();
+    }
+
     protected ShoppingListRow() {}
 
     ShoppingListRow(long accountId, String name) {

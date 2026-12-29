@@ -29,6 +29,24 @@ const stored = ref<Preferences | null>(null);
 const extended = computed(
   () => stored.value !== null && "cookingSkill" in stored.value,
 );
+const rangeSupported = computed(
+  () =>
+    stored.value !== null &&
+    "preferredCookingMinutesMin" in stored.value &&
+    "preferredCookingMinutesMax" in stored.value,
+);
+const timeRangeEnabled = ref(false);
+const timeMinimum = ref(15);
+const timeMaximum = ref(45);
+const timeRangeSummary = computed(() => {
+  if (!timeRangeEnabled.value) return t("profile.timeNoPreference");
+  if (timeMinimum.value === timeMaximum.value)
+    return t("profile.timeValue", { minutes: timeMinimum.value });
+  return t("profile.timeRangeValue", {
+    min: timeMinimum.value,
+    max: timeMaximum.value,
+  });
+});
 const open = ref(false);
 const showMore = ref(false);
 const busy = ref(false);
@@ -50,6 +68,15 @@ let generation = 0;
 function resetFields(): void {
   diet.value = stored.value?.diet ?? null;
   minutes.value = String(stored.value?.preferredCookingMinutes ?? "");
+  timeRangeEnabled.value = stored.value?.preferredCookingMinutes != null;
+  timeMinimum.value =
+    stored.value?.preferredCookingMinutesMin ??
+    stored.value?.preferredCookingMinutes ??
+    15;
+  timeMaximum.value =
+    stored.value?.preferredCookingMinutesMax ??
+    stored.value?.preferredCookingMinutes ??
+    45;
   servings.value = String(stored.value?.preferredServings ?? "");
   householdSize.value = String(stored.value?.householdSize ?? "");
   cookingSkill.value = stored.value?.cookingSkill ?? null;
@@ -94,6 +121,24 @@ function validNumber(value: unknown, maximum: number): boolean {
   );
 }
 
+function validRange(value: Preferences): boolean {
+  const minimum = value.preferredCookingMinutesMin;
+  const maximum = value.preferredCookingMinutesMax;
+  if (minimum === undefined || maximum === undefined)
+    return minimum === undefined && maximum === undefined;
+  return (
+    validNumber(minimum, 240) &&
+    validNumber(maximum, 240) &&
+    ((minimum === null &&
+      maximum === null &&
+      value.preferredCookingMinutes === null) ||
+      (minimum !== null &&
+        maximum !== null &&
+        minimum <= maximum &&
+        maximum === value.preferredCookingMinutes))
+  );
+}
+
 function validCodes(value: unknown, allowed: string[]): boolean {
   return (
     value == null ||
@@ -109,6 +154,7 @@ function valid(value: Preferences): boolean {
     typeof value?.enabled === "boolean" &&
     [null, "FLEXIBLE", "VEGETARIAN", "VEGAN"].includes(value.diet) &&
     validNumber(value.preferredCookingMinutes, 240) &&
+    validRange(value) &&
     validNumber(value.preferredServings, 12) &&
     (value.householdSize === undefined ||
       validNumber(value.householdSize, 20)) &&
@@ -218,6 +264,19 @@ function optionalNumber(text: string): number | null {
   return text === "" ? null : Number(text);
 }
 
+function updateTimeBound(event: Event, bound: "minimum" | "maximum"): void {
+  const input = event.target as HTMLInputElement;
+  const value = Number(input.value);
+  if (!Number.isInteger(value) || value < 1 || value > 240) return;
+  if (bound === "minimum") {
+    timeMinimum.value = Math.min(value, timeMaximum.value);
+    input.value = String(timeMinimum.value);
+  } else {
+    timeMaximum.value = Math.max(value, timeMinimum.value);
+    input.value = String(timeMaximum.value);
+  }
+}
+
 /** Native form validation must be able to focus an invalid advanced field. */
 function showInvalidPreference(event: Event): void {
   if (event.currentTarget instanceof HTMLDetailsElement)
@@ -233,6 +292,21 @@ async function save(clear = false): Promise<void> {
         preferredCookingMinutes: optionalNumber(minutes.value),
         preferredServings: optionalNumber(servings.value),
       };
+  if (rangeSupported.value) {
+    const hasRange = !clear && timeRangeEnabled.value;
+    body.preferredCookingMinutes = hasRange ? timeMaximum.value : null;
+    body.preferredCookingMinutesMin = hasRange ? timeMinimum.value : null;
+    body.preferredCookingMinutesMax = hasRange ? timeMaximum.value : null;
+    if (
+      hasRange &&
+      (!validNumber(timeMinimum.value, 240) ||
+        !validNumber(timeMaximum.value, 240) ||
+        timeMinimum.value > timeMaximum.value)
+    ) {
+      message.value = "failed";
+      return;
+    }
+  }
   if (extended.value) {
     const optional: Partial<Input> = {
       householdSize: clear ? null : optionalNumber(householdSize.value),
@@ -336,16 +410,74 @@ async function save(clear = false): Promise<void> {
             <option value="VEGETARIAN">{{ t("profile.vegetarian") }}</option>
             <option value="VEGAN">{{ t("profile.vegan") }}</option>
           </select>
-          <label for="profile-minutes">{{ t("profile.minutes") }}</label>
-          <input
-            id="profile-minutes"
-            v-model="minutes"
-            type="number"
-            min="1"
-            max="240"
-            step="1"
-            inputmode="numeric"
-          />
+          <fieldset v-if="rangeSupported" class="profile-time-range">
+            <legend>{{ t("profile.timeRange") }}</legend>
+            <div class="profile-choice">
+              <input
+                id="profile-time-enabled"
+                v-model="timeRangeEnabled"
+                type="checkbox"
+              />
+              <label for="profile-time-enabled">{{
+                t("profile.chooseTimeRange")
+              }}</label>
+            </div>
+            <output class="profile-time-summary" aria-live="polite">
+              {{ timeRangeSummary }}
+            </output>
+            <div class="profile-time-controls">
+              <label for="profile-time-min">
+                {{ t("profile.timeMinimum") }}
+                <span>{{
+                  t("profile.timeValue", { minutes: timeMinimum })
+                }}</span>
+              </label>
+              <input
+                id="profile-time-min"
+                type="range"
+                min="1"
+                max="240"
+                step="1"
+                :value="timeMinimum"
+                :disabled="!timeRangeEnabled"
+                :aria-valuetext="
+                  t('profile.timeValue', { minutes: timeMinimum })
+                "
+                @input="updateTimeBound($event, 'minimum')"
+              />
+              <label for="profile-time-max">
+                {{ t("profile.timeMaximum") }}
+                <span>{{
+                  t("profile.timeValue", { minutes: timeMaximum })
+                }}</span>
+              </label>
+              <input
+                id="profile-time-max"
+                type="range"
+                min="1"
+                max="240"
+                step="1"
+                :value="timeMaximum"
+                :disabled="!timeRangeEnabled"
+                :aria-valuetext="
+                  t('profile.timeValue', { minutes: timeMaximum })
+                "
+                @input="updateTimeBound($event, 'maximum')"
+              />
+            </div>
+          </fieldset>
+          <template v-else>
+            <label for="profile-minutes">{{ t("profile.minutes") }}</label>
+            <input
+              id="profile-minutes"
+              v-model="minutes"
+              type="number"
+              min="1"
+              max="240"
+              step="1"
+              inputmode="numeric"
+            />
+          </template>
           <label for="profile-servings">{{ t("profile.servings") }}</label>
           <input
             id="profile-servings"
@@ -684,6 +816,7 @@ async function save(clear = false): Promise<void> {
 }
 .profile-card {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-2);
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -695,6 +828,7 @@ async function save(clear = false): Promise<void> {
 }
 .profile-card fieldset {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-2);
   border: 0;
   min-width: 0;
@@ -728,6 +862,40 @@ async function save(clear = false): Promise<void> {
   min-height: 44px;
   margin: 0;
   white-space: normal;
+}
+.profile-card button {
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+.profile-card .profile-time-range {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--space-2);
+}
+.profile-time-range legend {
+  margin-bottom: 0;
+  padding-inline: var(--space-1);
+}
+.profile-time-summary {
+  font-weight: 700;
+}
+.profile-time-controls {
+  display: grid;
+  gap: var(--space-1);
+}
+.profile-time-controls label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+.profile-card .profile-time-controls input[type="range"] {
+  min-height: 44px;
+  padding: 0;
+  cursor: pointer;
+}
+.profile-card .profile-time-controls input:disabled {
+  cursor: default;
 }
 .profile-choice {
   display: flex;
