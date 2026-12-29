@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#4a3270">
+  <meta name="description" content="Independent availability measurements for Jausi production.">
+  <title>Jausi · Service status</title>
+  <link rel="icon" href="../icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="status.css">
+  <script src="status.js" defer></script>
+</head>
+<body>
+  <header><a href="../" class="brand"><img src="../icon.svg" alt="" width="42" height="42">Jausi</a><a href="https://app.jausi.at/">Open app</a></header>
+  <main>
+    <h1>Service status</h1>
+    <p class="muted">Independent external checks of the production application.</p>
+    <section class="summary" aria-live="polite">
+      <span class="dot" id="dot"></span>
+      <div><h2 id="state">Waiting for observations</h2><p id="freshness">No current measurement yet.</p></div>
+    </section>
+    <div class="metrics">
+      <section><h2>30-day availability</h2><p class="value" id="availability">—</p><p id="count" class="muted">No samples</p></section>
+      <section><h2>Deployed version</h2><p class="value" id="version">—</p><p class="muted">Reported by the deployed artifact</p></section>
+      <section><h2>Response time</h2><p class="value" id="latency">—</p><p class="muted">Latest successful health check</p></section>
+    </div>
+    <section class="history"><h2>Availability history</h2><div id="days" class="days" aria-label="Daily sampled availability"></div><p class="muted">30 days · green: all observed checks passed · amber: mixed · red: all failed · grey: no samples.</p></section>
+    <section><h2>Recent incidents</h2><ul id="incidents"><li>No recorded incidents yet.</li></ul></section>
+    <p class="muted">Checks are scheduled every 15 minutes. A gap or stale reading is not proof of availability. The percentage is based on observed samples, not a time-weighted service-level agreement.</p>
+    <footer><a href="https://raw.githubusercontent.com/NeloBorcram/Jausi/status-data/status.json">JSON API</a><a href="https://raw.githubusercontent.com/NeloBorcram/Jausi/status-data/status.atom">Atom incident feed</a><a href="https://github.com/NeloBorcram/Jausi/actions/workflows/public-status.yml">Monitor runs</a></footer>
+  </main>
+</body>
+</html>
