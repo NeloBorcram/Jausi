@@ -39,7 +39,7 @@ Aktive Liste zuerst; Listentitel öffnet die Listenauswahl, das Drei-Punkte-Men�
 | P1 (Beta) | Gemeinsame Einkaufslisten für angemeldete Konten mit einmaliger Einladung, Bearbeitung und Widerruf | #318 |
 | P1 (Beta) | Dauerhafte Haushalte mit Mitgliederverwaltung und gemeinsamem Vorrat, online | #318 |
 | P1 (Beta) | Gastlinks mit Widerruf, 3/7/30 Tagen Gültigkeit und Abhaken; Live-Ansicht. Hinzufügen und Kopieren als eigene Liste später | Erweiterung von #318 |
-| P1 (Beta / geplant) | Erhalt bestätigen und Katalogzutaten als vorhanden markieren (Beta); Mengen- oder Kochverbrauchsbuchung bleibt geplant | US-20, FR-13, #84, #176 |
+| P1 (Beta / geplant) | Erhalt bestätigen (Präsenz); [gemessene Mengen](stock-receipts.md) und Kochverbrauch geplant | US-20, FR-13, #84, #176 |
 | P1 (Beta) | Persönliche Favoriten für häufige Einkaufsartikel (Lebensmittel und Zusatzartikel), schnelle Wiederverwendung | #86 |
 | P1 (Beta) | Lokale Sortierung | #86 |
 | P2 (geplant) | Opt-in Benachrichtigungen, danach Offline-Schreiben mit sichtbaren Konflikten | US-28, FR-19 |
