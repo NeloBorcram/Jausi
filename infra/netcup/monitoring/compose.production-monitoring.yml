@@ -1,0 +1,5 @@
+# Optional by explicit host provisioning only. Mount the directory (not the replaced file).
+services:
+  app:
+    volumes:
+      - /var/lib/jausi-monitor:/run/jausi-monitor:ro

@@ -88,6 +88,7 @@
       "noActions": "Für dieses Konto sind noch keine Verwaltungsaktionen verfügbar.",
       "browse": "Konten durchsuchen",
       "features": "Funktionen",
+      "monitoringTitle": "Systemstatus",
       "access": {
         "capability": "{label} · {status}",
         "adminOperations": "Betrieb",

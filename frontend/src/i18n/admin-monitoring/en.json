@@ -1,0 +1,39 @@
+{
+  "title": "System status",
+  "hint": "Read-only monitoring. Missing or stale host measurements are not interpreted as healthy.",
+  "refresh": "Refresh system status",
+  "publicStatus": "Public availability and history",
+  "loading": "Loading system status…",
+  "unavailable": "System status is unavailable.",
+  "uptime": "Application process uptime",
+  "heap": "Application heap",
+  "checked": "Host snapshot: {value}",
+  "cpu": "Host CPU",
+  "memory": "Host memory",
+  "disk": "Root filesystem",
+  "services": "Services",
+  "backups": "Last completed checked archive (not restore-tested)",
+  "unknown": "Unknown",
+  "hostUnavailable": "Host collector is not connected or its snapshot is stale.",
+  "service": {
+    "PROD_APP": "Production app",
+    "PROD_DB": "Production database",
+    "STAGE_APP": "Staging app",
+    "STAGE_DB": "Staging database",
+    "CADDY": "Caddy reverse proxy",
+    "PROD_IDENTITY": "Production Keycloak",
+    "PROD_ID_DB": "Production Keycloak database",
+    "STAGE_IDENTITY": "Staging Keycloak",
+    "STAGE_ID_DB": "Staging Keycloak database"
+  },
+  "state": {
+    "HEALTHY": "Health check passed",
+    "UNHEALTHY": "Unhealthy",
+    "RUNNING": "Running (health not verified)",
+    "STOPPED": "Stopped",
+    "UNKNOWN": "Unknown"
+  },
+  "duration": "{value} min",
+  "size": "{used} / {total} GiB",
+  "percent": "{value}%"
+}

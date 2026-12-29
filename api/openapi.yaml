@@ -20,6 +20,54 @@ tags:
   - name: Shopping
 
 paths:
+  /admin/monitoring:
+    get:
+      summary: Read private system monitoring snapshot
+      description: Requires an effective OWNER or ADMIN role. Host data is omitted when unavailable or stale. No operational action is possible.
+      responses:
+        '200':
+          description: Private read-only metrics.
+          headers:
+            Cache-Control:
+              schema: { type: string, example: no-store }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [uptimeSeconds, heapUsedBytes, heapMaxBytes]
+                properties:
+                  uptimeSeconds: { type: integer, format: int64 }
+                  heapUsedBytes: { type: integer, format: int64 }
+                  heapMaxBytes: { type: integer, format: int64 }
+                  host:
+                    type: object
+                    required: [checkedAt, cpuPercent, memoryUsedBytes, memoryTotalBytes, diskUsedBytes, diskTotalBytes, services, backups]
+                    properties:
+                      checkedAt: { type: string }
+                      cpuPercent: { type: number }
+                      memoryUsedBytes: { type: integer, format: int64 }
+                      memoryTotalBytes: { type: integer, format: int64 }
+                      diskUsedBytes: { type: integer, format: int64 }
+                      diskTotalBytes: { type: integer, format: int64 }
+                      services:
+                        type: array
+                        items:
+                          type: object
+                          required: [id, state]
+                          properties:
+                            id: { type: string }
+                            state: { type: string }
+                      backups:
+                        type: array
+                        items:
+                          type: object
+                          required: [id]
+                          properties:
+                            id: { type: string }
+                            lastVerifiedAt: { type: string }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
   /admin/users/{targetId}/roles:
     post:
       summary: Grant or revoke a Jausi client role on a different linked account

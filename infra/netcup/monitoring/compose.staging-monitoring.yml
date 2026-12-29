@@ -1,0 +1,5 @@
+# Optional by explicit host provisioning only.
+services:
+  staging-app:
+    volumes:
+      - /var/lib/jausi-monitor:/run/jausi-monitor:ro

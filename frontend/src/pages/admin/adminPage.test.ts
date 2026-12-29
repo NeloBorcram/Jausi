@@ -134,6 +134,18 @@ async function directoryWith(data: ResponseData<"/admin/users", "get"> | null) {
 }
 
 describe("administration page", () => {
+  it("offers monitoring only to effective owners and admins without eager requests", async () => {
+    await permissions(OWNER);
+    expect(await render()).toContain('href="#admin-monitoring"');
+    expect(request).not.toHaveBeenCalled();
+    await permissions({ ...OWNER, roles: ["USER", "ADMIN"] });
+    expect(await render()).toContain('href="#admin-monitoring"');
+    expect(request).not.toHaveBeenCalled();
+    await permissions(MODERATOR);
+    expect(await render()).not.toContain('href="#admin-monitoring"');
+    expect(request).not.toHaveBeenCalled();
+  });
+
   it("uses the user directory as the owner's only initial visible workspace", async () => {
     await permissions(OWNER);
     const html = await render();

@@ -4,6 +4,75 @@
  */
 
 export interface paths {
+  "/admin/monitoring": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Read private system monitoring snapshot
+     * @description Requires an effective OWNER or ADMIN role. Host data is omitted when unavailable or stale. No operational action is possible.
+     */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Private read-only metrics. */
+        200: {
+          headers: {
+            "Cache-Control"?: string;
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              /** Format: int64 */
+              uptimeSeconds: number;
+              /** Format: int64 */
+              heapUsedBytes: number;
+              /** Format: int64 */
+              heapMaxBytes: number;
+              host?: {
+                checkedAt: string;
+                cpuPercent: number;
+                /** Format: int64 */
+                memoryUsedBytes: number;
+                /** Format: int64 */
+                memoryTotalBytes: number;
+                /** Format: int64 */
+                diskUsedBytes: number;
+                /** Format: int64 */
+                diskTotalBytes: number;
+                services: {
+                  id: string;
+                  state: string;
+                }[];
+                backups: {
+                  id: string;
+                  lastVerifiedAt?: string;
+                }[];
+              };
+            };
+          };
+        };
+        401: components["responses"]["Unauthenticated"];
+        403: components["responses"]["Forbidden"];
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/admin/users/{targetId}/roles": {
     parameters: {
       query?: never;

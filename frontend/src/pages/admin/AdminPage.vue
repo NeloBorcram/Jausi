@@ -18,6 +18,7 @@ import BuildVersion from "../../components/BuildVersion.vue";
 import AdminUserStatusPanel from "./AdminUserStatusPanel.vue";
 import AdminUserRolePanel from "./AdminUserRolePanel.vue";
 import AdminOperationsPanel from "./AdminOperationsPanel.vue";
+import AdminMonitoringPanel from "./AdminMonitoringPanel.vue";
 import AdminUserExperienceAccessPanel from "./AdminUserExperienceAccessPanel.vue";
 import AdminExperienceFlagsPanel from "./AdminExperienceFlagsPanel.vue";
 import AdminThemePolicyPanel from "./AdminThemePolicyPanel.vue";
@@ -127,12 +128,14 @@ type Section =
   | "users-title"
   | "audit-title"
   | "admin-features"
-  | "admin-operations";
+  | "admin-operations"
+  | "admin-monitoring";
 const sections = computed(() => [
   ...(ownRoles.value.length ? ["admin-access-title" as const] : []),
   ...(usersAllowed.value ? ["users-title" as const] : []),
   ...(experienceVisible.value ? ["admin-features" as const] : []),
   ...(auditAllowed.value ? ["audit-title" as const] : []),
+  ...(experienceVisible.value ? ["admin-monitoring" as const] : []),
   ...(owner.value ? ["admin-operations" as const] : []),
 ]);
 const selection = ref<Section | null>(null);
@@ -287,6 +290,17 @@ function eventTime(value: string): string {
       >
         <AppIcon name="file-text" :size="20" />
         {{ t("pages.admin.audit.title") }}
+      </a>
+      <a
+        v-if="experienceVisible"
+        href="#admin-monitoring"
+        :aria-current="
+          activeSection === 'admin-monitoring' ? 'page' : undefined
+        "
+        @click.prevent="focusSection('admin-monitoring')"
+      >
+        <AppIcon name="shield" :size="20" />
+        {{ t("pages.admin.monitoringTitle") }}
       </a>
       <a
         v-if="owner"
@@ -748,6 +762,9 @@ function eventTime(value: string): string {
           @changed="userFeatureRevision++"
         />
       </div>
+      <AdminMonitoringPanel
+        v-if="experienceVisible && activeSection === 'admin-monitoring'"
+      />
       <section
         v-if="owner"
         v-show="activeSection === 'admin-operations'"
