@@ -16,7 +16,7 @@
     "test:e2e": "playwright test",
     "test:e2e:smoke": "node scripts/run-browser-suite.mjs smoke",
     "test:e2e:fixtures": "node scripts/run-browser-suite.mjs fixtures",
-    "format:check": "prettier src/pages/admin/AdminMonitoringPanel.vue && prettier --check src scripts e2e e2e-suites.json playwright.config.ts index.html vite.config.ts tsconfig.json tsconfig.e2e.json package.json",
+    "format:check": "prettier --check src scripts e2e e2e-suites.json playwright.config.ts index.html vite.config.ts tsconfig.json tsconfig.e2e.json package.json",
     "lint": "eslint .",
     "typecheck:e2e": "tsc -p tsconfig.e2e.json"
   },

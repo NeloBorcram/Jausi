@@ -128,9 +128,7 @@ function date(value: string) {
           <li v-for="backup in snapshot.host.backups" :key="backup.id">
             {{ t("service." + backup.id) }}:
             {{
-              backup.lastVerifiedAt
-                ? date(backup.lastVerifiedAt)
-                : t("unknown")
+              backup.lastVerifiedAt ? date(backup.lastVerifiedAt) : t("unknown")
             }}
           </li>
         </ul>
