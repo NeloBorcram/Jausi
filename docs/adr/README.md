@@ -59,4 +59,6 @@ Ein ADR hält eine folgenreiche Entscheidung, ihre Alternativen und ihre Begrün
 
 | [0042](0042-vorratsmengen-und-erhaltsbuchung.md) | Bestätigte Erhaltsbuchung und optionale Vorratsmengen | Vorgeschlagen (T32) |
 
+| [0043](0043-betriebsmonitoring.md) | Read-only Betriebsmonitoring und externe Verfügbarkeit | Vorgeschlagen |
+
 Die Entscheidungen dazu stehen in [teamfragen.md](../team/teamfragen.md#entschieden) (T1 bis T9).
