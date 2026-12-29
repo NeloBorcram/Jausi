@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "checkedAt": null,
+  "state": "UNKNOWN",
+  "version": null,
+  "latencyMs": null,
+  "intervalMinutes": 15,
+  "windowDays": 30,
+  "availabilityPercent": null,
+  "sampleCount": 0,
+  "confirmedState": null,
+  "samples": [],
+  "incidents": []
+}
