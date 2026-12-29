@@ -248,4 +248,6 @@ Jeder AI-Einsatz im Projekt mit Datum, Werkzeug, Aufgabe und menschlicher Entsch
 
 | 29.12.2026 | ChatGPT | Geschützte Swagger UI | AI implementierte `/swagger` aus dem bestehenden OpenAPI-Vertrag mit serverseitiger Rollenprüfung, Tests und Staging-Automatik; Dokumentation und JS-Grenztest waren grün, Maven lokal durch Paketauflösung blockiert. Manuel beauftragte Merge nach grüner CI und Staging-Auslieferung, nicht Produktion; Bearer-Test über den geschützten Proxy bleibt eingeschränkt. |
 
+| 27.12.2026 | ChatGPT | v0.5.0-Testbelege und vergleichbarer Reifebericht | AI prüfte die v0.5.0-CI-Protokolle, ergänzte einen datierten Evaluationsnachtrag und erstellte anhand der gespeicherten Vorlage einen neuen Statusvergleich mit der unveränderten Baseline. Manuel beauftragte einen Review-PR bei erhaltenem Teamwortlaut und einen Bericht mit Differenzgrafiken; kein Merge oder Deployment. |
+
 Neue Einträge: eine Zeile pro Aufgabe oder Sitzung, höchstens zwei Sätze (AI-Beitrag, menschliche Entscheidung). Nicht übernommene Vorschläge halten wir mit Begründung fest. Personenbezogene Daten und Zugangsdaten gehören nicht in AI-Eingaben.
