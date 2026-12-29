@@ -250,4 +250,6 @@ Jeder AI-Einsatz im Projekt mit Datum, Werkzeug, Aufgabe und menschlicher Entsch
 
 | 27.12.2026 | ChatGPT | v0.5.0-Testbelege und vergleichbarer Reifebericht | AI prüfte die v0.5.0-CI-Protokolle, ergänzte einen datierten Evaluationsnachtrag und erstellte anhand der gespeicherten Vorlage einen neuen Statusvergleich mit der unveränderten Baseline. Manuel beauftragte einen Review-PR bei erhaltenem Teamwortlaut und einen Bericht mit Differenzgrafiken; kein Merge oder Deployment. |
 
+| 29.12.2026 | ChatGPT | Unabhängiges Betriebsmonitoring (#636) | AI löste zwei offene PR-Konflikte, veröffentlichte Statusseite und unabhängige Messung, prüfte die erste echte Verfügbarkeitsmessung und bereitete privaten Admin-Status, Host-Collector und optionale Android-Alarme vor; acht lokale Python-Tests bestanden. Manuel beauftragte Merge und Auslieferung ohne Zwischenabfragen; fachliche Produktionsfreigabe, Host-Installation, Teamentscheidung und Empfänger-Konfiguration bleiben getrennt. |
+
 Neue Einträge: eine Zeile pro Aufgabe oder Sitzung, höchstens zwei Sätze (AI-Beitrag, menschliche Entscheidung). Nicht übernommene Vorschläge halten wir mit Begründung fest. Personenbezogene Daten und Zugangsdaten gehören nicht in AI-Eingaben.
