@@ -21,6 +21,8 @@ Alle Fragen, die das Team gemeinsam entscheiden muss, stehen nur hier; die ander
 
 | T32 | Optionale gemessene Vorräte und explizite Erhaltsbuchung ([ADR-0042](../adr/0042-vorratsmengen-und-erhaltsbuchung.md)): Mengenmodell, Korrektur, Aufbewahrung und N−1-Schutz freigeben? | Manuel und Team | Vor Implementierung der Vorratsbuchung |
 
+| T33 | Zusätzliche Host-Monitoring-Dienste und Alarme ([ADR-0043](../adr/0043-betriebsmonitoring.md)) freigeben? | Manuel und Team | Vor Installation zusätzlicher Host-Dienste |
+
 Neue Fragen mit der nächsten freien Nummer eintragen.
 
 ## Entschieden

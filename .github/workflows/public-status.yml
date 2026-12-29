@@ -1,0 +1,48 @@
+name: Public availability monitor
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: jausi-public-status
+  cancel-in-progress: false
+jobs:
+  sample:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Validate monitor
+        run: python3 -m unittest discover -s scripts -p test_public_status.py
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: status-data
+          path: status-data
+          sparse-checkout: |
+            status.json
+            status.atom
+          sparse-checkout-cone-mode: false
+      - name: Collect public observations
+        run: python3 scripts/public_status.py --directory status-data
+      - name: Publish only public status and feed
+        run: |
+          set -euo pipefail
+          git -C status-data config user.name 'github-actions[bot]'
+          git -C status-data config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git -C status-data add -- status.json status.atom
+          if ! git -C status-data diff --cached --quiet; then
+            git -C status-data commit -m 'chore: update public availability sample'
+            git -C status-data push origin HEAD:refs/heads/status-data
+          fi
+      - name: Notify on confirmed transitions (optional)
+        env:
+          NTFY_URL: ${{ secrets.JAUSI_STATUS_NTFY_URL }}
+          NTFY_TOKEN: ${{ secrets.JAUSI_STATUS_NTFY_TOKEN }}
+        run: python3 scripts/public_status.py --directory status-data --notify-event status-data/.event.json

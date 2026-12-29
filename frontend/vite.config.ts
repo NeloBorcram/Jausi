@@ -29,6 +29,17 @@ const isMock = (mode: string, command: string) =>
 export default defineConfig(({ mode, command }) => ({
   plugins: [
     vue(),
+    {
+      name: "jausi-public-release-metadata",
+      apply: "build",
+      generateBundle() {
+        this.emitFile({
+          type: "asset",
+          fileName: "status-version.json",
+          source: JSON.stringify({ version: release.version }) + "\n",
+        });
+      },
+    },
     ...(command === "serve" && mode === "mock-admin"
       ? [adminMockPlugin()]
       : []),
