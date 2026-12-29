@@ -18,6 +18,7 @@ import BuildVersion from "../../components/BuildVersion.vue";
 import AdminUserStatusPanel from "./AdminUserStatusPanel.vue";
 import AdminUserRolePanel from "./AdminUserRolePanel.vue";
 import AdminOperationsPanel from "./AdminOperationsPanel.vue";
+import AdminMonitoringPanel from "./AdminMonitoringPanel.vue";
 import AdminUserExperienceAccessPanel from "./AdminUserExperienceAccessPanel.vue";
 import AdminExperienceFlagsPanel from "./AdminExperienceFlagsPanel.vue";
 import AdminThemePolicyPanel from "./AdminThemePolicyPanel.vue";
@@ -344,6 +345,7 @@ function eventTime(value: string): string {
           {{ t("pages.admin.access.disabledHint") }}
         </p>
         <p>{{ t("pages.admin.access.hint") }}</p>
+        <AdminMonitoringPanel v-if="experienceVisible" />
         <BuildVersion />
       </section>
       <section

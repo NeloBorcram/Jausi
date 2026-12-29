@@ -1,0 +1,37 @@
+{
+  "title": "Systemstatus",
+  "hint": "Nur lesende Überwachung. Fehlende oder veraltete Host-Messwerte gelten nicht als gesund.",
+  "refresh": "Systemstatus aktualisieren",
+  "publicStatus": "Öffentliche Verfügbarkeit und Historie",
+  "loading": "Systemstatus wird geladen…",
+  "unavailable": "Systemstatus ist nicht verfügbar.",
+  "uptime": "Laufzeit des App-Prozesses",
+  "minutes": "Min.",
+  "heap": "App-Heap",
+  "checked": "Host-Messung:",
+  "cpu": "Host-CPU",
+  "memory": "Host-Arbeitsspeicher",
+  "disk": "Root-Dateisystem",
+  "services": "Dienste",
+  "backups": "Letzte abgeschlossene geprüfte Sicherung (keine Wiederherstellungsprüfung)",
+  "unknown": "Unbekannt",
+  "hostUnavailable": "Host-Collector ist nicht verbunden oder seine Messung ist veraltet.",
+  "service": {
+    "PROD_APP": "Produktions-App",
+    "PROD_DB": "Produktionsdatenbank",
+    "STAGE_APP": "Staging-App",
+    "STAGE_DB": "Staging-Datenbank",
+    "CADDY": "Caddy-Reverse-Proxy",
+    "PROD_IDENTITY": "Produktions-Keycloak",
+    "PROD_ID_DB": "Produktions-Keycloak-Datenbank",
+    "STAGE_IDENTITY": "Staging-Keycloak",
+    "STAGE_ID_DB": "Staging-Keycloak-Datenbank"
+  },
+  "state": {
+    "HEALTHY": "Healthcheck bestanden",
+    "UNHEALTHY": "Nicht gesund",
+    "RUNNING": "Läuft (Health nicht geprüft)",
+    "STOPPED": "Gestoppt",
+    "UNKNOWN": "Unbekannt"
+  }
+}

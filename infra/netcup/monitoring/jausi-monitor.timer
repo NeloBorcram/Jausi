@@ -1,0 +1,11 @@
+[Unit]
+Description=Refresh Jausi host status every minute
+
+[Timer]
+OnBootSec=30s
+OnUnitActiveSec=60s
+AccuracySec=5s
+Unit=jausi-monitor.service
+
+[Install]
+WantedBy=timers.target
