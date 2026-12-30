@@ -255,7 +255,16 @@
       "title": "Haushalt"
     },
     "recipeIntegration": {
+      "connections": "Verbundene Anwendungen",
+      "connectionsHelp": "Persönliche OAuth-Verbindungen bleiben nach der Browser-Abmeldung gültig. Du kannst sie jederzeit trennen.",
+      "connectionsEmpty": "Keine verbundenen Anwendungen.",
+      "connectionLastUsed": "Zuletzt verwendet: {date}",
+      "connectionExpiration": "Gültig bis: {date}",
+      "disconnect": "Verbindung trennen",
       "title": "Rezeptimport & Integrationen"
+    },
+    "recipeOAuthConsent": {
+      "title": "Rezeptzugriff erlauben"
     }
   },
   "ingredients": {
@@ -1054,6 +1063,12 @@
     "usedUpCount": "Aufgebraucht ({count})"
   },
   "recipeIntegration": {
+    "connections": "Verbundene Anwendungen",
+    "connectionsHelp": "Persönliche OAuth-Verbindungen bleiben nach der Browser-Abmeldung gültig. Du kannst sie jederzeit trennen.",
+    "connectionsEmpty": "Keine verbundenen Anwendungen.",
+    "connectionLastUsed": "Zuletzt verwendet: {date}",
+    "connectionExpiration": "Gültig bis: {date}",
+    "disconnect": "Verbindung trennen",
     "title": "Rezeptimport & Integrationen",
     "importHelp": "JSON von einem externen Assistenten einfügen oder hochladen. Es wird erst nach deiner Bestätigung gespeichert.",
     "schema": "JSON-Schema herunterladen",
@@ -1097,6 +1112,7 @@
       "DUPLICATE": "Zutat doppelt"
     },
     "scope": {
+      "offline_access": "Auch nach der Browser-Abmeldung zugreifen (bis zu 30 Tage; jederzeit widerrufbar)",
       "ingredients:read": "Zutaten suchen",
       "recipes:read": "Eigene Rezepte lesen",
       "recipes:write": "Eigene Rezepte importieren",
@@ -1108,7 +1124,20 @@
       "PUBLISHED": "Veröffentlicht",
       "ARCHIVED": "Archiviert"
     },
-    "import": "Persönliches Rezept importieren"
+    "import": "Persönliches Rezept importieren",
+    "oauthConsent": {
+      "title": "Rezeptzugriff erlauben?",
+      "client": "Verbindungsanfrage von",
+      "permissions": "Angefragte Berechtigungen",
+      "help": "Erlaube den Zugriff nur, wenn du diese Verbindung bewusst gestartet hast. Die Freigabe endet nach spätestens 15 Minuten oder mit deiner Anmeldung. Du kannst sie in den Integrationen widerrufen.",
+      "offlineHelp": "Diese persönliche Verbindung bleibt auch nach der Abmeldung gültig, längstens 30 Tage oder sieben Tage ohne Nutzung. Du kannst sie jederzeit unter Verbundene Anwendungen trennen.",
+      "approve": "Zugriff erlauben",
+      "deny": "Ablehnen",
+      "loading": "Verbindungsanfrage wird geladen …",
+      "unavailable": "Die Anfrage ist nicht verfügbar, abgelaufen oder gehört nicht zu dieser Anmeldung. Starte die Verbindung im Assistenten erneut.",
+      "offline": "Offline – die Anfrage kann nicht freigegeben werden. Starte die Verbindung erneut, wenn du online bist.",
+      "failed": "Die Anfrage konnte nicht abgeschlossen werden. Starte die Verbindung im Assistenten erneut."
+    }
   },
   "adaptiveCooking": {
     "compact": "Kompakt",

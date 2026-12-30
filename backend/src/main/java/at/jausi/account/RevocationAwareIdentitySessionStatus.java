@@ -25,6 +25,18 @@ final class RevocationAwareIdentitySessionStatus implements IdentitySessionStatu
     }
 
     @Override
+    public boolean isAccountEnabled(Account account) {
+        try {
+            return account != null
+                    && account.isLinked()
+                    && issuer.equals(account.getOidcIssuer())
+                    && delegate.isAccountEnabled(account);
+        } catch (RuntimeException unavailableOrInvalid) {
+            return false;
+        }
+    }
+
+    @Override
     public boolean isActive(LinkedOidcUser user) {
         try {
             var binding = KeycloakIdentitySessionStatus.binding(user, issuer, clientId);

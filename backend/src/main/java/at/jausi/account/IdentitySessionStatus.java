@@ -6,4 +6,11 @@ package at.jausi.account;
  */
 interface IdentitySessionStatus {
     boolean isActive(LinkedOidcUser user);
+
+    /**
+     * Offline grants require an authoritative current user lookup, not an expired browser session.
+     */
+    default boolean isAccountEnabled(Account account) {
+        return false;
+    }
 }

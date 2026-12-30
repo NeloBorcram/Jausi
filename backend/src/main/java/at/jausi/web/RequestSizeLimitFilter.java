@@ -35,7 +35,9 @@ public final class RequestSizeLimitFilter extends OncePerRequestFilter {
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
         // The servlet path is decoded and normalized, unlike the request URI.
-        return !request.getServletPath().startsWith("/api/");
+        return !request.getServletPath().startsWith("/api/")
+                && !"/oauth/token".equals(request.getServletPath())
+                && !"/oauth/revoke".equals(request.getServletPath());
     }
 
     @Override

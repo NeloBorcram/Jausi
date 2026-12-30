@@ -1,0 +1,32 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "jausi": {
+      "type": "streamable-http",
+      "url": "https://app.jausi.at/api/v1/external/mcp",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "oauth",
+            "authorizationUrl": "https://app.jausi.at/oauth/authorize",
+            "tokenUrl": "https://app.jausi.at/oauth/token",
+            "client": {
+              "mode": "provided",
+              "clientId": "jausi-chatgpt",
+              "tokenEndpointAuthMethod": "none"
+            },
+            "baseScopes": [
+              "ingredients:read",
+              "recipes:read",
+              "recipes:write",
+              "offline_access"
+            ],
+            "resource": "https://app.jausi.at/api/v1/external/mcp",
+            "authorizationServerBase": "https://app.jausi.at",
+            "oidcEnabled": false
+          }
+        }
+      }
+    }
+  }
+}

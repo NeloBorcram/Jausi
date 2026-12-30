@@ -45,6 +45,8 @@ public class RecipeIntegrationAccess {
     private final boolean catalogEnabled;
     private final String editors;
     private final boolean strictIdentity;
+    private final RecipeOAuthSettings oauth;
+    private final RecipeOAuthConnections connections;
 
     RecipeIntegrationAccess(
             RecipeIntegrationGrantRepository grants,
@@ -61,7 +63,9 @@ public class RecipeIntegrationAccess {
             @Value("${jausi.recipe-integration.editor-accounts:}") String editors,
             @Value(
                             "${jausi.identity.strict-session-validation:${JAUSI_IDENTITY_STRICT_SESSION_VALIDATION:false}}")
-                    boolean strictIdentity) {
+                    boolean strictIdentity,
+            RecipeOAuthSettings oauth,
+            RecipeOAuthConnections connections) {
         this.grants = grants;
         this.current = current;
         this.roles = roles;
@@ -74,6 +78,8 @@ public class RecipeIntegrationAccess {
         this.catalogEnabled = catalogEnabled;
         this.editors = editors;
         this.strictIdentity = strictIdentity;
+        this.oauth = oauth;
+        this.connections = connections;
     }
 
     public record Summary(UUID id, List<String> scopes, Instant expiresAt) {}
@@ -89,6 +95,10 @@ public class RecipeIntegrationAccess {
 
     public boolean eligible(long owner) {
         return enabled && (allowAll || listed(allowed, owner));
+    }
+
+    public boolean oauthEnabled() {
+        return oauth.enabled();
     }
 
     public boolean catalogEnabled() {
@@ -112,15 +122,76 @@ public class RecipeIntegrationAccess {
     @Transactional
     Issued issue(String sessionId, List<String> scopes) {
         Account account = current.get();
-        long owner = account.getId();
-        if (!eligible(owner) || (account.isLinked() && !strictIdentity)) throw unavailable();
+        validateScopes(account, scopes);
+        if (scopes.contains(PROPOSE) && !canEditCatalog(account.getId())) throw forbidden();
+        return createGrant(account.getId(), sessionId, scopes, "jr_");
+    }
+
+    void validateOAuthConsent(List<String> scopes) {
+        if (!oauth.enabled()) throw unavailable();
+        Account owner = current.get();
+        validateOAuthScopes(owner, scopes);
+        if (scopes.contains(PROPOSE) && !canEditCatalog(owner.getId())) throw forbidden();
+    }
+
+    @Transactional
+    RecipeOAuthConnections.Tokens issueOAuth(long owner, String sessionId, List<String> scopes) {
+        if (!oauth.enabled()) throw unavailable();
+        Session issued = sessions.findById(sessionId);
+        if (issued == null || issued.isExpired()) throw unauthenticated();
+        Object saved =
+                issued.getAttribute(
+                        HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY);
+        if (!(saved instanceof SecurityContext context)) throw unauthenticated();
+        SecurityContext prior = SecurityContextHolder.getContext();
+        try {
+            SecurityContextHolder.setContext(context);
+            Account account = current.get();
+            if (account.getId() != owner || !PersonalSessionBinding.matches(account, issued))
+                throw unauthenticated();
+            validateOAuthScopes(account, scopes);
+            if (scopes.contains(PROPOSE)
+                    && (new NormalView().enabled(issued)
+                            || !catalogEnabled
+                            || !listed(editors, owner)
+                            || !editorialRole(roles.integrationRoles(account)))) throw forbidden();
+            if (scopes.contains(RecipeOAuthSettings.OFFLINE))
+                return connections.create(account, scopes, this::eligible);
+            Issued grant = createGrant(owner, sessionId, scopes, "jo_");
+            return new RecipeOAuthConnections.Tokens(grant.token(), null, grant.scopes());
+        } finally {
+            SecurityContextHolder.setContext(prior);
+        }
+    }
+
+    private void validateOAuthScopes(Account account, List<String> scopes) {
+        if (scopes.contains(RecipeOAuthSettings.OFFLINE)
+                && (!oauth.refreshEnabled() || scopes.contains(PROPOSE))) throw forbidden();
+        validateScopes(
+                account,
+                scopes.stream().filter(s -> !RecipeOAuthSettings.OFFLINE.equals(s)).toList());
+    }
+
+    RecipeOAuthConnections.Tokens refreshOffline(String token, String scope) {
+        return connections.rotate(token, scope, this::eligible);
+    }
+
+    public String cookingUrl(long id) {
+        return oauth.enabled() ? oauth.issuer() + "/recipes/" + id + "?cook=1" : null;
+    }
+
+    private void validateScopes(Account account, List<String> scopes) {
+        if (!eligible(account.getId()) || (account.isLinked() && !strictIdentity))
+            throw unavailable();
         if (scopes == null
                 || scopes.isEmpty()
                 || scopes.size() > SCOPES.size()
                 || scopes.stream().anyMatch(scope -> scope == null || !SCOPES.contains(scope))
                 || scopes.stream().distinct().count() != scopes.size())
             throw ApiException.validation("other", "INVALID");
-        if (scopes.contains(PROPOSE) && !canEditCatalog(owner)) throw forbidden();
+    }
+
+    private Issued createGrant(long owner, String sessionId, List<String> scopes, String prefix) {
         if (sessionId == null || sessionId.isBlank()) throw unauthenticated();
         if (!lock.acquire(owner)) throw unauthenticated();
         Instant now = clock.instant();
@@ -129,7 +200,7 @@ public class RecipeIntegrationAccess {
             throw ApiException.conflict("Too many active integration grants.");
         byte[] bytes = new byte[32];
         RANDOM.nextBytes(bytes);
-        String token = "jr_" + Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
+        String token = prefix + Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
         UUID id = UUID.randomUUID();
         Instant expiration = now.plus(15, ChronoUnit.MINUTES);
         List<String> requested = scopes.stream().sorted().toList();
@@ -162,9 +233,26 @@ public class RecipeIntegrationAccess {
 
     @Transactional(readOnly = true)
     public Authorization authenticate(String header) {
+        return authenticate(header, false);
+    }
+
+    @Transactional(readOnly = true)
+    public Authorization authenticateMcp(String header) {
+        return authenticate(header, true);
+    }
+
+    private Authorization authenticate(String header, boolean mcp) {
         if (!enabled) throw unavailable();
-        if (header == null || !header.matches("Bearer jr_[A-Za-z0-9_-]{43}"))
+        if (header == null
+                || (!header.matches("Bearer jr_[A-Za-z0-9_-]{43}")
+                        && !(mcp
+                                && oauth.enabled()
+                                && header.matches("Bearer jo_[A-Za-z0-9_-]{43}"))))
             throw unauthenticated();
+        if (mcp && header.startsWith("Bearer jo_") && oauth.refreshEnabled()) {
+            var offline = connections.authenticate(header.substring(7), this::eligible);
+            if (offline.isPresent()) return offline.get();
+        }
         RecipeIntegrationGrant grant =
                 grants.findByTokenHash(digest(header.substring(7)))
                         .filter(row -> row.expiresAt().isAfter(clock.instant()))

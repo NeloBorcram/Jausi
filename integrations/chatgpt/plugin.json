@@ -1,0 +1,20 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "jausi",
+  "version": "0.1.0",
+  "description": "Save personal recipes with resolved ingredients and ordered cooking steps in Jausi.",
+  "author": {"name": "Jausi"},
+  "homepage": "https://jausi.at",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Jausi",
+        "shortDescription": "Save recipes and start cooking",
+        "longDescription": "Find ingredients in the Jausi catalogue, preview a recipe, save it to your personal recipe collection after confirmation, and open the cooking view. Connect your Jausi account and revoke access at any time.",
+        "websiteURL": "https://jausi.at",
+        "privacyPolicyURL": "https://app.jausi.at/privacy",
+        "capabilities": ["Read", "Write"]
+      }
+    }
+  }
+}

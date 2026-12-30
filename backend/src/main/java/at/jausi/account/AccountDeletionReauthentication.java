@@ -93,6 +93,7 @@ public final class AccountDeletionReauthentication {
     }
 
     public static String successPath(HttpSession session) {
-        return session != null && session.getAttribute(KEY) instanceof Intent ? "/account" : "/";
+        if (session != null && session.getAttribute(KEY) instanceof Intent) return "/account";
+        return RecipeOAuthAccess.hasPending(session) ? "/recipes/oauth-consent" : "/";
     }
 }

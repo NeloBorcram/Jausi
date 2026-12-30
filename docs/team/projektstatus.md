@@ -57,7 +57,7 @@ Für jeden Folgebericht dieselben Zeilen verwenden. Datum, getestete Branch-/Bui
 | --- | --- | --- |
 | Frontend-/Backend-Tests, Zeilenabdeckung | [Tests](../testing.md#messwerte) | offen |
 | Vollständiger Browser-Release | 314 Tests, ältere Revision | offen |
-| Katalog | 265 Zutaten, 40 Beispiele | offen |
+| Katalog | 266 Zutaten, 40 Beispiele | offen |
 | Erstes Gericht ohne Anleitung | nicht erhoben | offen |
 | Zehn Zutaten erfassen | nicht erhoben | offen |
 | Offline auf Android und iPhone | nicht erhoben | offen |

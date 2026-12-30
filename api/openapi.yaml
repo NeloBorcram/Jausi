@@ -5,7 +5,7 @@ info:
   description: >-
     Contract for the MVP interfaces. Rules, rationale and story references are documented
     in docs/api.md (German). All endpoints except registration and login require a valid
-    session (except public identity options, public theme policy, private signed logout, shopping guest endpoints and the separate scoped recipe integration endpoints); the account is derived from the session or explicitly bound capability. Responses are language-neutral:
+    session (except public identity options, public theme policy, private signed logout, shopping guest endpoints, scoped recipe integration endpoints and OAuth discovery and code exchange); the account is derived from the session or explicitly bound capability. Responses are language-neutral:
     errors carry codes, the web app translates them (ADR-0006). Request bodies may have at most
     262144 bytes (256 KB); a larger body on any path answers 413 (code PAYLOAD_TOO_LARGE).
 servers:
@@ -2337,6 +2337,254 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
 
+  /oauth/authorize:
+    servers: [{ url: / }]
+    get:
+      security: []
+      summary: Start a recipe OAuth authorization code request
+      description: Requires an allowed client and an authenticated browser session for consent. Uses S256 PKCE, a fixed HTTPS redirect URI, and the canonical MCP resource. No authorization occurs until the user explicitly consents.
+      parameters:
+        - name: response_type
+          in: query
+          required: true
+          schema: { type: string, enum: [code] }
+        - name: client_id
+          in: query
+          required: true
+          schema: { type: string }
+        - name: redirect_uri
+          in: query
+          required: true
+          schema: { type: string, format: uri }
+        - name: scope
+          in: query
+          required: true
+          description: Requested space-separated recipe scopes.
+          schema: { type: string }
+        - name: state
+          in: query
+          required: true
+          schema: { type: string }
+        - name: code_challenge
+          in: query
+          required: true
+          schema: { type: string, minLength: 43, maxLength: 43 }
+        - name: code_challenge_method
+          in: query
+          required: true
+          schema: { type: string, enum: [S256] }
+        - name: resource
+          in: query
+          required: true
+          schema: { type: string, format: uri }
+      responses:
+        '302':
+          description: Authentication redirect.
+          headers:
+            Location:
+              schema: { type: string }
+        '303':
+          description: Redirect to authenticated consent page.
+          headers:
+            Location:
+              schema: { type: string }
+        '400':
+          description: Invalid OAuth request; never redirect to an unvalidated URI.
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /.well-known/oauth-authorization-server:
+    servers: [{ url: / }]
+    get:
+      security: []
+      summary: Discover recipe OAuth authorization server metadata (RFC 8414)
+      responses:
+        '200':
+          description: Canonical authorization server metadata.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RecipeOAuthAuthorizationServer' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /.well-known/oauth-protected-resource:
+    servers: [{ url: / }]
+    get:
+      security: []
+      summary: Discover recipe MCP protected resource metadata (RFC 9728)
+      responses:
+        '200':
+          description: Canonical MCP resource metadata.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RecipeOAuthResource' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /.well-known/oauth-protected-resource/api/v1/external/mcp:
+    servers: [{ url: / }]
+    get:
+      security: []
+      summary: Discover path-specific recipe MCP protected resource metadata (RFC 9728)
+      responses:
+        '200':
+          description: Canonical MCP resource metadata.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RecipeOAuthResource' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /v1/recipe-oauth/consent:
+    get:
+      summary: Load the current browser session's pending recipe OAuth request
+      description: Never returns a grant, authorization code, state, or PKCE verifier.
+      responses:
+        '200':
+          description: Pending request; no storage or reuse outside the issuing browser session.
+          headers:
+            Cache-Control:
+              schema: { type: string, example: no-store }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RecipeOAuthConsent' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    post:
+      summary: Explicitly approve or deny the current browser session's pending OAuth request
+      description: Requires CSRF and a current authenticated browser session. The response contains only the previously validated callback URI with OAuth response parameters. Never retry automatically.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [requestId, approved]
+              properties:
+                requestId: { type: string }
+                approved: { type: boolean }
+      responses:
+        '200':
+          description: Validated HTTPS callback including code or access_denied, state and issuer.
+          headers:
+            Cache-Control:
+              schema: { type: string, example: no-store }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [redirectUri]
+                properties:
+                  redirectUri: { type: string, format: uri }
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /oauth/token:
+    servers: [{ url: / }]
+    post:
+      security: []
+      summary: Exchange an authorization code or rotate an explicitly consented offline grant
+      description: Public client, exact resource, S256 for code exchange. No ambient browser authentication. Refresh requires explicit offline_access and separate enablement.
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [grant_type, client_id, resource]
+              properties:
+                grant_type: { type: string, enum: [authorization_code, refresh_token] }
+                client_id: { type: string }
+                redirect_uri: { type: string, format: uri }
+                code: { type: string }
+                code_verifier: { type: string, minLength: 43, maxLength: 128 }
+                resource: { type: string, format: uri }
+                refresh_token: { type: string }
+                scope: { type: string }
+      responses:
+        '200':
+          description: Short-lived MCP access token; optional rotating refresh token for offline access only.
+          headers:
+            Cache-Control:
+              schema: { type: string, example: no-store }
+            Pragma:
+              schema: { type: string, example: no-cache }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [access_token, token_type, expires_in, scope]
+                properties:
+                  access_token: { type: string }
+                  refresh_token: { type: string }
+                  token_type: { type: string, enum: [Bearer] }
+                  expires_in: { type: integer, const: 900 }
+                  scope: { type: string }
+        '400':
+          description: OAuth protocol error, no token issued.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RecipeOAuthError' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /oauth/revoke:
+    servers: [{ url: / }]
+    post:
+      security: []
+      summary: Revoke a personal offline connection through a token
+      description: Exact client and resource binding. Unknown tokens return success; no browser cookies or token disclosure.
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [token, client_id, resource]
+              properties:
+                token: { type: string }
+                client_id: { type: string }
+                resource: { type: string, format: uri }
+                token_type_hint: { type: string, enum: [access_token, refresh_token] }
+      responses:
+        '200': { description: Revoked or already invalid. }
+        '400':
+          description: Invalid OAuth request.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RecipeOAuthError' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /v1/recipe-oauth/connections:
+    get:
+      summary: List the current account's offline connections, without secrets
+      responses:
+        '200':
+          description: Current unrevoked connections.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/RecipeOAuthConnection' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /v1/recipe-oauth/connections/{id}:
+    delete:
+      summary: Revoke an offline connection belonging to the current account
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '204': { description: Revoked. }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
   /v1/integration-tokens:
     get:
       summary: List the current account's unexpired integration grants without their secrets
@@ -2393,9 +2641,9 @@ paths:
         '404': { $ref: '#/components/responses/NotFound' }
   /v1/external/mcp:
     post:
-      security: [{ recipeIntegration: [] }]
+      security: [{ recipeIntegration: [] }, { recipeOAuth: [] }]
       summary: Stateless MCP JSON-RPC endpoint, no browser sessions
-      description: Supports selected recipe tools. Validates origin and modern protocol headers; requires a personal bearer grant and never publishes catalog recipes.
+      description: Supports selected recipe tools. Validates origin and modern protocol headers; requires a manual personal bearer grant or an OAuth access token bound to this resource. Both enforce tool-specific scopes and never publish catalog recipes. OAuth is disabled by default. Successful personal recipe creation may include a configured absolute cookUrl in structuredContent.data.
       requestBody:
         required: true
         content:
@@ -2409,7 +2657,14 @@ paths:
               schema: { type: object }
         '202': { description: Notification acknowledged. }
         '400': { description: Invalid JSON-RPC request or protocol headers. }
-        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '401':
+          description: Missing, expired, or invalid bearer. When OAuth is enabled, the challenge points to protected resource metadata.
+          headers:
+            WWW-Authenticate:
+              schema: { type: string }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
   /v1/external/ingredients:
@@ -2693,6 +2948,19 @@ components:
       type: http
       scheme: bearer
       description: Short-lived explicit capability, not a browser session or OAuth token.
+    recipeOAuth:
+      type: oauth2
+      description: Scoped OAuth 2.1 public-client authorization code grant for the MCP resource only. PKCE S256 is required; optional offline grant supports rotation.
+      flows:
+        authorizationCode:
+          authorizationUrl: /oauth/authorize
+          tokenUrl: /oauth/token
+          scopes:
+            'offline_access': Optional durable personal connection; never a tool permission
+            'ingredients:read': Search ingredient catalog
+            'recipes:read': Read personal recipes
+            'recipes:write': Import personal recipes
+            'catalog:drafts:write': Propose an editorial draft if separately authorized
     session:
       type: apiKey
       in: cookie
@@ -2780,6 +3048,79 @@ components:
       properties:
         id: { type: string, format: uuid }
         recipe: { $ref: '#/components/schemas/PortableRecipeAny' }
+
+    RecipeOAuthConsent:
+      type: object
+      required: [requestId, clientId, scopes]
+      properties:
+        requestId: { type: string }
+        clientId: { type: string }
+        scopes:
+          type: array
+          minItems: 1
+          maxItems: 4
+          uniqueItems: true
+          items: { $ref: '#/components/schemas/RecipeOAuthScope' }
+    RecipeOAuthAuthorizationServer:
+      type: object
+      required: [issuer, authorization_endpoint, token_endpoint, response_types_supported, grant_types_supported, code_challenge_methods_supported, token_endpoint_auth_methods_supported]
+      properties:
+        issuer: { type: string, format: uri }
+        authorization_endpoint: { type: string, format: uri }
+        token_endpoint: { type: string, format: uri }
+        revocation_endpoint: { type: string, format: uri }
+        response_types_supported:
+          type: array
+          items: { type: string, enum: [code] }
+        grant_types_supported:
+          type: array
+          items: { type: string, enum: [authorization_code, refresh_token] }
+        code_challenge_methods_supported:
+          type: array
+          items: { type: string, enum: [S256] }
+        token_endpoint_auth_methods_supported:
+          type: array
+          items: { type: string, enum: [none] }
+        scopes_supported:
+          type: array
+          items: { $ref: '#/components/schemas/RecipeOAuthScope' }
+        authorization_response_iss_parameter_supported: { type: boolean }
+    RecipeOAuthResource:
+      type: object
+      required: [resource, authorization_servers]
+      properties:
+        resource: { type: string, format: uri }
+        authorization_servers:
+          type: array
+          minItems: 1
+          items: { type: string, format: uri }
+        scopes_supported:
+          type: array
+          items: { $ref: '#/components/schemas/RecipeIntegrationScope' }
+        bearer_methods_supported:
+          type: array
+          items: { type: string, enum: [header] }
+    RecipeOAuthError:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string }
+        error_description: { type: string }
+
+    RecipeOAuthScope:
+      type: string
+      enum: ['ingredients:read', 'recipes:read', 'recipes:write', 'catalog:drafts:write', 'offline_access']
+    RecipeOAuthConnection:
+      type: object
+      required: [id, clientId, scopes, expiresAt, lastUsedAt]
+      properties:
+        id: { type: string, format: uuid }
+        clientId: { type: string }
+        scopes:
+          type: array
+          items: { $ref: '#/components/schemas/RecipeOAuthScope' }
+        expiresAt: { type: string, format: date-time }
+        lastUsedAt: { type: string, format: date-time }
 
     RecipeIntegrationScope:
       type: string

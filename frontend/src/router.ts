@@ -111,6 +111,12 @@ export const routes: RouteRecordRaw[] = [
     meta: { titleKey: "pages.recipeIntegration.title" },
   },
   {
+    path: "/recipes/oauth-consent",
+    name: "recipe-oauth-consent",
+    component: () => import("./pages/recipes/RecipeOAuthConsentPage.vue"),
+    meta: { titleKey: "pages.recipeOAuthConsent.title" },
+  },
+  {
     path: "/recipes/new",
     name: "recipe-create",
     component: () => import("./pages/recipes/RecipeCreatePage.vue"),

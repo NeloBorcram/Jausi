@@ -77,7 +77,7 @@ class RecipeMcpController {
             @RequestHeader(value = "Origin", required = false) String origin) {
         if (origin != null)
             return ResponseEntity.status(403).cacheControl(CacheControl.noStore()).build();
-        access.authenticate(bearer);
+        authenticate(bearer);
         return ResponseEntity.status(405)
                 .header("Allow", "POST")
                 .cacheControl(CacheControl.noStore())
@@ -95,7 +95,7 @@ class RecipeMcpController {
         // This is a server-to-server interface. Browser origins are not accepted.
         if (origin != null)
             return ResponseEntity.status(403).cacheControl(CacheControl.noStore()).build();
-        Authorization grant = access.authenticate(bearer);
+        Authorization grant = authenticate(bearer);
         if (!request.isObject()
                 || !"2.0".equals(request.path("jsonrpc").asString())
                 || !request.path("method").isTextual())
@@ -199,6 +199,12 @@ class RecipeMcpController {
         }
     }
 
+    private Authorization authenticate(String bearer) {
+        return bearer != null && bearer.startsWith("Bearer jo_")
+                ? access.authenticateMcp(bearer)
+                : access.authenticate(bearer);
+    }
+
     private Object execute(String name, JsonNode args, Authorization grant) {
         return switch (name) {
             case "search_ingredients" -> {
@@ -243,8 +249,14 @@ class RecipeMcpController {
                 RecipeImportFormat.fields(args, "recipe");
                 yield imports.preview(args.get("recipe"));
             }
-            case "create_personal_recipe" ->
-                    imports.confirm(grant.require(RecipeIntegrationAccess.WRITE), args);
+            case "create_personal_recipe" -> {
+                var saved = imports.confirm(grant.require(RecipeIntegrationAccess.WRITE), args);
+                String cookUrl = access.cookingUrl(saved.id());
+                if (cookUrl == null) yield saved;
+                ObjectNode response = json.valueToTree(saved);
+                response.put("cookUrl", cookUrl);
+                yield response;
+            }
             case "propose_catalog_recipe" ->
                     editorial.create(grant.require(RecipeIntegrationAccess.PROPOSE), args, true);
             default -> throw ApiException.notFound("Unknown or unavailable tool.");
@@ -257,6 +269,7 @@ class RecipeMcpController {
             tools.add(
                     tool(
                             "search_ingredients",
+                            RecipeIntegrationAccess.INGREDIENTS,
                             "Find catalog ingredient IDs; suggestions are not automatic"
                                     + " substitutions.",
                             Map.of("search", Map.of("type", "string", "maxLength", 100)),
@@ -266,6 +279,7 @@ class RecipeMcpController {
             tools.add(
                     tool(
                             "search_recipes",
+                            RecipeIntegrationAccess.READ,
                             "Find recipes in the granting user's personal archive.",
                             Map.of("search", Map.of("type", "string", "maxLength", 100)),
                             List.of(),
@@ -273,6 +287,7 @@ class RecipeMcpController {
             tools.add(
                     tool(
                             "get_recipe",
+                            RecipeIntegrationAccess.READ,
                             "Read one personal recipe in the portable format.",
                             Map.of("id", Map.of("type", "integer", "minimum", 1)),
                             List.of("id"),
@@ -282,6 +297,7 @@ class RecipeMcpController {
             tools.add(
                     tool(
                             "validate_recipe",
+                            RecipeIntegrationAccess.WRITE,
                             "Validate portable recipe 1.0 or 1.1, including optional step help and"
                                     + " explicit vegetarian/vegan variants; review all ingredient"
                                     + " mappings; never saves.",
@@ -291,8 +307,9 @@ class RecipeMcpController {
             tools.add(
                     tool(
                             "create_personal_recipe",
-                            "Save an explicitly approved recipe, including optional 1.1 step help"
-                                    + " and variants. Reuse the same UUID on retries.",
+                            RecipeIntegrationAccess.WRITE,
+                            "Save an explicitly approved personal recipe, including optional 1.1"
+                                    + " step help and variants. Reuse the same UUID on retries.",
                             Map.of(
                                     "requestId",
                                     Map.of("type", "string", "format", "uuid"),
@@ -305,6 +322,7 @@ class RecipeMcpController {
             tools.add(
                     tool(
                             "propose_catalog_recipe",
+                            RecipeIntegrationAccess.PROPOSE,
                             "Create an editorial draft in German and/or English; never publishes.",
                             Map.of("de", portable, "en", portable),
                             List.of(),
@@ -312,29 +330,48 @@ class RecipeMcpController {
         return List.copyOf(tools);
     }
 
-    private static Map<String, Object> tool(
+    private Map<String, Object> tool(
             String name,
+            String scope,
             String description,
             Map<String, ?> properties,
             List<String> required,
             boolean readOnly) {
-        return Map.of(
-                "name",
-                name,
-                "description",
-                description,
-                "inputSchema",
-                Map.of(
-                        "type",
-                        "object",
-                        "properties",
-                        properties,
-                        "required",
-                        required,
-                        "additionalProperties",
-                        false),
-                "annotations",
-                Map.of("readOnlyHint", readOnly, "destructiveHint", false, "openWorldHint", false));
+        Map<String, Object> descriptor =
+                new java.util.LinkedHashMap<>(
+                        Map.of(
+                                "name",
+                                name,
+                                "description",
+                                description,
+                                "inputSchema",
+                                Map.of(
+                                        "type",
+                                        "object",
+                                        "properties",
+                                        properties,
+                                        "required",
+                                        required,
+                                        "additionalProperties",
+                                        false),
+                                "annotations",
+                                Map.of(
+                                        "readOnlyHint",
+                                        readOnly,
+                                        "destructiveHint",
+                                        false,
+                                        "openWorldHint",
+                                        false)));
+        // See https://developers.openai.com/plugins/build/auth. Only advertise OAuth
+        // for its separately enabled resource; authorization still happens server side.
+        if (access.oauthEnabled()) {
+            descriptor.put(
+                    "_meta",
+                    Map.of(
+                            "securitySchemes",
+                            List.of(Map.of("type", "oauth2", "scopes", List.of(scope)))));
+        }
+        return Map.copyOf(descriptor);
     }
 
     private ResponseEntity<ObjectNode> result(JsonNode id, Map<String, ?> value, boolean modern) {

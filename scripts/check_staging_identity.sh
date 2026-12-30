@@ -24,6 +24,14 @@ docker run --rm \
     -v "$PWD/infra/netcup/Caddyfile:/etc/caddy/Caddyfile:ro" \
     -v "$tmp/staging.caddy:/etc/caddy/staging/staging.caddy:ro" \
     caddy:2-alpine caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+# Verify the separate proposed OAuth edge template without installing it. The original
+# staging template above and the production proxy checks below remain unchanged.
+cat infra/netcup/staging-oauth.caddy infra/identity/auth-staging.caddy > "$tmp/staging-oauth.caddy"
+docker run --rm \
+    -e STAGING_HTTP_USER=ci-test -e "STAGING_HTTP_PASSWORD_HASH=$hash" \
+    -v "$PWD/infra/netcup/Caddyfile:/etc/caddy/Caddyfile:ro" \
+    -v "$tmp/staging-oauth.caddy:/etc/caddy/staging/staging.caddy:ro" \
+    caddy:2-alpine caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
 python3 -m unittest scripts/test_identity_google.py scripts/test_google_readiness.py
 python3 -m unittest scripts/test_staging_mail_readiness.py
 python3 -m py_compile infra/identity/check-staging-mail-readiness.py

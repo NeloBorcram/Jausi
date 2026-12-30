@@ -28,6 +28,21 @@ final class KeycloakIdentitySessionStatus implements IdentitySessionStatus {
         }
     }
 
+    @Override
+    public boolean isAccountEnabled(Account account) {
+        try {
+            return account != null
+                    && account.isLinked()
+                    && !issuer.isBlank()
+                    && issuer.equals(account.getOidcIssuer())
+                    && account.getOidcSubject() != null
+                    && validIdentifier(account.getOidcSubject())
+                    && client.userEnabled(account.getOidcSubject());
+        } catch (RuntimeException unavailableOrInvalid) {
+            return false;
+        }
+    }
+
     record Binding(String subject, String sid) {}
 
     static Binding binding(LinkedOidcUser user, String issuer, String clientId) {
