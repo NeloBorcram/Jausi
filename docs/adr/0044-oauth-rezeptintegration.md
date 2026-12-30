@@ -32,7 +32,7 @@ Begrenzte Delegation für einen konfigurierten öffentlichen OAuth-Client mit ex
 
 ## Folgen
 
-- Persönliche Offline-Grants nutzen einen 30-Tage-Höchstzeitraum, sieben Tage Inaktivität und rotierende Refresh-Tokens. Access-Tokens gelten weiter 15 Minuten. Hashes und verbrauchte Refresh-Tokens werden transaktional gehalten; Wiederverwendung widerruft die gesamte Familie.
+- Persönliche Offline-Grants nutzen einen 30-Tage-Höchstzeitraum, sieben Tage Inaktivität und rotierende Refresh-Tokens. Access-Tokens gelten weiter 15 Minuten. Hashes und verbrauchte Refresh-Tokens werden transaktional über Spring-Data-JPA-Repositories im Account-Modul gehalten; Wiederverwendung widerruft die gesamte Familie. Die bestehende kontobezogene Schreibsperre serialisiert konkurrierende Rotationen; vor der Sperre wird nur eine skalare Zuordnung gelesen, kein zwischengespeichertes Token-Objekt.
 - Der ausdrückliche Offline-Zugriff überlebt die Browser-Abmeldung. Kontolöschung, geänderte Identitätsbindung, gesperrtes Konto, ausstehende restriktive Verwaltungsaktionen und entzogene Freigaben sperren den Zugriff. Bei verknüpften Konten wird der IdP-Status live geprüft.
 - Redaktionelle Scopes bleiben ausschließlich an die bestehende privilegierte Sitzung gebunden. Nutzer können persönliche Verbindungen und manuelle Grants widerrufen.
 - Nur exakt benötigte Maschinenpfade dürfen nach separatem Infrastrukturreview ohne HTTP Basic erreichbar sein. Anmelde-, Einwilligungs- und sonstige API-Pfade bleiben geschützt.

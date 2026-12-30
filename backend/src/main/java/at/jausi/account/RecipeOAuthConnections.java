@@ -5,12 +5,8 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
-import java.sql.ResultSet;
-import java.sql.SQLException;
 import java.time.Clock;
 import java.time.Instant;
-import java.time.OffsetDateTime;
-import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
 import java.util.Base64;
 import java.util.HexFormat;
@@ -19,7 +15,6 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.function.LongPredicate;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -33,7 +28,8 @@ class RecipeOAuthConnections {
     private static final SecureRandom RANDOM = new SecureRandom();
     private static final int MAX_FAMILIES = 5;
     private static final int MAX_ROTATIONS = 4096;
-    private final JdbcTemplate db;
+    private final RecipeOAuthConnectionRepository families;
+    private final RecipeOAuthRefreshTokenRepository refreshTokens;
     private final Clock clock;
     private final AccountRepository accounts;
     private final AccountWriteLock lock;
@@ -45,7 +41,8 @@ class RecipeOAuthConnections {
     private final boolean strictIdentity;
 
     RecipeOAuthConnections(
-            JdbcTemplate db,
+            RecipeOAuthConnectionRepository families,
+            RecipeOAuthRefreshTokenRepository refreshTokens,
             Clock clock,
             AccountRepository accounts,
             AccountWriteLock lock,
@@ -57,7 +54,8 @@ class RecipeOAuthConnections {
             @Value(
                             "${jausi.identity.strict-session-validation:${JAUSI_IDENTITY_STRICT_SESSION_VALIDATION:false}}")
                     boolean strictIdentity) {
-        this.db = db;
+        this.families = families;
+        this.refreshTokens = refreshTokens;
         this.clock = clock;
         this.accounts = accounts;
         this.lock = lock;
@@ -79,26 +77,6 @@ class RecipeOAuthConnections {
     record Summary(
             UUID id, String clientId, List<String> scopes, Instant expiresAt, Instant lastUsedAt) {}
 
-    private record Family(
-            UUID id,
-            long owner,
-            String client,
-            String resource,
-            String binding,
-            List<String> scopes,
-            Instant accessExpiry,
-            Instant idleExpiry,
-            Instant expires,
-            Instant lastUsed,
-            Instant revoked) {
-        @Override
-        public String toString() {
-            return "Family[redacted]";
-        }
-    }
-
-    private record Refresh(UUID family, long owner, Instant used) {}
-
     @Transactional
     Tokens create(Account account, List<String> scopes, LongPredicate eligible) {
         long owner = account.getId();
@@ -108,56 +86,30 @@ class RecipeOAuthConnections {
                 || !eligible.test(owner)
                 || !active(account)) throw invalidGrant();
         Instant now = clock.instant();
-        // Expired/revoked families and all their token hashes are no longer relevant after the
-        // absolute lifetime. Bound retained replay history and per-account storage.
-        db.update(
-                "delete from recipe_oauth_connection where account_id = ? and expires_at <= ?",
-                owner,
-                time(now));
-        Integer count =
-                db.queryForObject(
-                        "select count(*) from recipe_oauth_connection where account_id = ? and"
-                                + " revoked_at is null and idle_expires_at > ? and expires_at > ?",
-                        Integer.class,
-                        owner,
-                        time(now),
-                        time(now));
-        if (count == null || count >= MAX_FAMILIES)
+        // A new explicit consent permits pruning inactive families and their cascading hash
+        // history. Quotas and mutations share the existing account write lock.
+        families.pruneInactive(owner, now);
+        if (families.active(owner, now).size() >= MAX_FAMILIES)
             throw ApiException.conflict("Too many active OAuth connections.");
-        // Remove inactive/revoked rows only after a new consent so a disabled family cannot revive.
-        db.update(
-                "delete from recipe_oauth_connection where account_id = ? and (revoked_at is not"
-                        + " null or idle_expires_at <= ?)",
-                owner,
-                time(now));
         UUID id = UUID.randomUUID();
         String access = secret("jo_");
         String refresh = secret("jf_");
         Instant expires = now.plus(30, ChronoUnit.DAYS);
         Instant idle = now.plus(7, ChronoUnit.DAYS);
-        db.update(
-                """
-                insert into recipe_oauth_connection
-                (id,account_id,client_id,resource,credential_binding,scopes,access_hash,
-                access_expires_at,idle_expires_at,expires_at,created_at,last_used_at)
-                values (?,?,?,?,?,?,?,?,?,?,?,?)
-                """,
-                id,
-                owner,
-                settings.clientId(),
-                settings.resource(),
-                binding(account),
-                String.join(",", scopes),
-                hash(access),
-                time(now.plus(15, ChronoUnit.MINUTES)),
-                time(idle),
-                time(expires),
-                time(now),
-                time(now));
-        db.update(
-                "insert into recipe_oauth_refresh_token(token_hash,connection_id) values (?,?)",
-                hash(refresh),
-                id);
+        families.saveAndFlush(
+                new RecipeOAuthConnection(
+                        id,
+                        owner,
+                        settings.clientId(),
+                        settings.resource(),
+                        binding(account),
+                        scopes,
+                        hash(access),
+                        now.plus(15, ChronoUnit.MINUTES),
+                        idle,
+                        expires,
+                        now));
+        refreshTokens.saveAndFlush(new RecipeOAuthRefreshToken(hash(refresh), id));
         return new Tokens(access, refresh, scopes);
     }
 
@@ -166,58 +118,43 @@ class RecipeOAuthConnections {
         if (!settings.refreshEnabled() || token == null || !token.matches("jf_[A-Za-z0-9_-]{43}"))
             throw invalidGrant();
         String tokenHash = hash(token);
-        Refresh candidate = refresh(tokenHash).orElseThrow(RecipeOAuthConnections::invalidGrant);
-        if (!lock.acquire(candidate.owner())) throw invalidGrant();
-        // Reload after taking the account lock; a competitor may have consumed this token.
-        Refresh currentToken = refresh(tokenHash).orElseThrow(RecipeOAuthConnections::invalidGrant);
-        Family family =
-                family(currentToken.family()).orElseThrow(RecipeOAuthConnections::invalidGrant);
+        // Read only a scalar projection before locking. Loading a managed entity here would
+        // allow a stale first-level-cache snapshot to miss a concurrent consumption.
+        var candidate =
+                families.refreshCandidate(tokenHash)
+                        .orElseThrow(RecipeOAuthConnections::invalidGrant);
+        if (!lock.acquire(candidate.getOwner())) throw invalidGrant();
+        var currentToken =
+                refreshTokens.findById(tokenHash).orElseThrow(RecipeOAuthConnections::invalidGrant);
+        var family =
+                families.findById(currentToken.family())
+                        .orElseThrow(RecipeOAuthConnections::invalidGrant);
         Instant now = clock.instant();
         if (!matchesConfig(family)) throw invalidGrant();
         if (currentToken.used() != null) {
-            revoke(family.id(), now);
+            family.revoke(now);
             throw invalidGrant();
         }
         if (requestedScope != null && !sameScopes(requestedScope, family.scopes()))
             throw new RecipeOAuthAccess.OAuthFailure("invalid_scope");
         if (!usable(family, now, eligible)) {
-            revoke(family.id(), now);
+            family.revoke(now);
             throw invalidGrant();
         }
-        Integer count =
-                db.queryForObject(
-                        "select count(*) from recipe_oauth_refresh_token where connection_id = ?",
-                        Integer.class,
-                        family.id());
-        if (count == null || count >= MAX_ROTATIONS) {
-            revoke(family.id(), now);
+        if (refreshTokens.countByConnectionId(family.id()) >= MAX_ROTATIONS) {
+            family.revoke(now);
             throw invalidGrant();
         }
         String access = secret("jo_");
         String refresh = secret("jf_");
         Instant idle = now.plus(7, ChronoUnit.DAYS);
         if (idle.isAfter(family.expires())) idle = family.expires();
-        // The unique partial index enforces one current refresh credential per family.
-        if (db.update(
-                        "update recipe_oauth_refresh_token set used_at = ? where token_hash = ? and"
-                                + " used_at is null",
-                        time(now),
-                        tokenHash)
-                != 1) throw new IllegalStateException("Refresh serialization failed.");
-        db.update(
-                "insert into recipe_oauth_refresh_token(token_hash,connection_id) values (?,?)",
-                hash(refresh),
-                family.id());
-        db.update(
-                """
-                update recipe_oauth_connection set access_hash = ?, access_expires_at = ?,
-                idle_expires_at = ?, last_used_at = ? where id = ?
-                """,
-                hash(access),
-                time(now.plus(15, ChronoUnit.MINUTES)),
-                time(idle),
-                time(now),
-                family.id());
+        // Flush the consumed hash before insertion: the database allows one unused hash
+        // per family, and Hibernate otherwise orders inserts before updates.
+        currentToken.consume(now);
+        refreshTokens.flush();
+        refreshTokens.saveAndFlush(new RecipeOAuthRefreshToken(hash(refresh), family.id()));
+        family.rotate(hash(access), now.plus(15, ChronoUnit.MINUTES), idle, now);
         return new Tokens(access, refresh, family.scopes());
     }
 
@@ -225,16 +162,9 @@ class RecipeOAuthConnections {
     Optional<RecipeIntegrationAccess.Authorization> authenticate(
             String token, LongPredicate eligible) {
         if (!settings.refreshEnabled()) return Optional.empty();
-        Optional<Family> found =
-                db
-                        .query(
-                                "select * from recipe_oauth_connection where access_hash = ?",
-                                RecipeOAuthConnections::mapFamily,
-                                hash(token))
-                        .stream()
-                        .findFirst();
+        var found = families.findByAccessHash(hash(token));
         if (found.isEmpty()) return Optional.empty();
-        Family family = found.get();
+        var family = found.get();
         Instant now = clock.instant();
         if (!family.accessExpiry().isAfter(now) || !usable(family, now, eligible))
             throw unauthenticated();
@@ -251,17 +181,7 @@ class RecipeOAuthConnections {
         long owner = current.id();
         Instant now = clock.instant();
         List<Summary> result =
-                db
-                        .query(
-                                """
-                                select * from recipe_oauth_connection where account_id = ? and revoked_at is null
-                                    and expires_at > ? and idle_expires_at > ? order by created_at desc
-                                """,
-                                RecipeOAuthConnections::mapFamily,
-                                owner,
-                                time(now),
-                                time(now))
-                        .stream()
+                families.active(owner, now).stream()
                         .map(f ->
                                 new Summary(
                                         f.id(),
@@ -281,77 +201,31 @@ class RecipeOAuthConnections {
     void disconnect(UUID id) {
         long owner = current.id();
         if (!lock.acquire(owner)) throw unauthenticated();
-        if (db.update(
-                        "update recipe_oauth_connection set revoked_at = coalesce(revoked_at, ?)"
-                                + " where id = ? and account_id = ?",
-                        time(clock.instant()),
-                        id,
-                        owner)
-                != 1) throw ApiException.notFound("Connection unavailable.");
+        var family =
+                families.findByIdAndAccountId(id, owner)
+                        .orElseThrow(() -> ApiException.notFound("Connection unavailable."));
+        family.revoke(clock.instant());
     }
 
     @Transactional
     void revokeToken(String token) {
         if (token == null || !token.matches("j[of]_[A-Za-z0-9_-]{43}")) return;
         String tokenHash = hash(token);
-        Optional<Family> candidate =
+        var candidate =
                 token.startsWith("jf_")
-                        ? refresh(tokenHash).flatMap(r -> family(r.family()))
-                        : db
-                                .query(
-                                        "select * from recipe_oauth_connection where access_hash ="
-                                                + " ?",
-                                        RecipeOAuthConnections::mapFamily,
-                                        tokenHash)
-                                .stream()
-                                .findFirst();
-        if (candidate.isEmpty() || !lock.acquire(candidate.get().owner())) return;
-        Family found = family(candidate.get().id()).orElse(null);
-        if (found != null && matchesConfig(found)) revoke(found.id(), clock.instant());
+                        ? families.refreshCandidate(tokenHash)
+                        : families.accessCandidate(tokenHash);
+        if (candidate.isEmpty() || !lock.acquire(candidate.get().getOwner())) return;
+        var found = families.findById(candidate.get().getId()).orElse(null);
+        if (found != null && matchesConfig(found)) found.revoke(clock.instant());
     }
 
-    private Optional<Refresh> refresh(String hash) {
-        return db
-                .query(
-                        """
-                        select t.connection_id, c.account_id, t.used_at
-                        from recipe_oauth_refresh_token t join recipe_oauth_connection c on t.connection_id = c.id
-                        where t.token_hash = ?
-                        """,
-                        (rs, row) ->
-                                new Refresh(
-                                        rs.getObject("connection_id", UUID.class),
-                                        rs.getLong("account_id"),
-                                        instant(rs, "used_at")),
-                        hash)
-                .stream()
-                .findFirst();
-    }
-
-    private Optional<Family> family(UUID id) {
-        return db
-                .query(
-                        "select * from recipe_oauth_connection where id = ?",
-                        RecipeOAuthConnections::mapFamily,
-                        id)
-                .stream()
-                .findFirst();
-    }
-
-    private void revoke(UUID id, Instant now) {
-        db.update(
-                "update recipe_oauth_connection set revoked_at = coalesce(revoked_at, ?) where id ="
-                        + " ?",
-                time(now),
-                id);
-    }
-
-    private boolean matchesConfig(Family family) {
+    private boolean matchesConfig(RecipeOAuthConnection family) {
         return settings.clientId().equals(family.client())
                 && settings.resource().equals(family.resource());
     }
 
-    private boolean usable(Family family, Instant now, LongPredicate eligible) {
+    private boolean usable(RecipeOAuthConnection family, Instant now, LongPredicate eligible) {
         if (family.revoked() != null
                 || !family.idleExpiry().isAfter(now)
                 || !family.expires().isAfter(now)
@@ -393,30 +267,6 @@ class RecipeOAuthConnections {
     private static boolean sameScopes(String requested, List<String> scopes) {
         List<String> list = List.of(requested.split(" ", -1));
         return list.size() == scopes.size() && list.containsAll(scopes);
-    }
-
-    private static Family mapFamily(ResultSet rs, int row) throws SQLException {
-        return new Family(
-                rs.getObject("id", UUID.class),
-                rs.getLong("account_id"),
-                rs.getString("client_id"),
-                rs.getString("resource"),
-                rs.getString("credential_binding"),
-                List.of(rs.getString("scopes").split(",")),
-                instant(rs, "access_expires_at"),
-                instant(rs, "idle_expires_at"),
-                instant(rs, "expires_at"),
-                instant(rs, "last_used_at"),
-                instant(rs, "revoked_at"));
-    }
-
-    private static Instant instant(ResultSet rs, String column) throws SQLException {
-        OffsetDateTime result = rs.getObject(column, OffsetDateTime.class);
-        return result == null ? null : result.toInstant();
-    }
-
-    private static OffsetDateTime time(Instant instant) {
-        return instant.atOffset(ZoneOffset.UTC);
     }
 
     private static String binding(Account account) {
