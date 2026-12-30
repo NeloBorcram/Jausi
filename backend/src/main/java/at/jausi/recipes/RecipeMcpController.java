@@ -1,7 +1,7 @@
 package at.jausi.recipes;
 
-import at.jausi.account.RecipeIntegrationAccess.Authorization;
 import at.jausi.account.RecipeIntegrationAccess;
+import at.jausi.account.RecipeIntegrationAccess.Authorization;
 import at.jausi.catalog.IngredientCatalog;
 import at.jausi.web.ApiException;
 import at.jausi.web.Language;
