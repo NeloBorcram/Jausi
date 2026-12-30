@@ -5,7 +5,11 @@ import at.jausi.account.RecipeIntegrationAccess.Authorization;
 import at.jausi.catalog.IngredientCatalog;
 import at.jausi.web.ApiException;
 import at.jausi.web.Language;
-
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
@@ -14,16 +18,9 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RestController;
-
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ObjectNode;
-
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
 
 /**
  * Minimal stateless JSON-response MCP transport. No subscriptions, streaming, arbitrary URL
@@ -312,7 +309,7 @@ class RecipeMcpController {
                             "create_personal_recipe",
                             RecipeIntegrationAccess.WRITE,
                             "Save an explicitly approved personal recipe, including optional 1.1"
-                                + " step help and variants. Reuse the same UUID on retries.",
+                                    + " step help and variants. Reuse the same UUID on retries.",
                             Map.of(
                                     "requestId",
                                     Map.of("type", "string", "format", "uuid"),
