@@ -26,6 +26,10 @@ Mengen, Einheiten und Packungsgröße bleiben optional. Nur bestätigter Einkauf
 - **Kochen:** Mahlzeit starten, Schritte fokussieren, mit optionalem Timer pausieren und im selben Tab fortsetzen.
 - **Verwaltung:** unter Features Zielgruppen wählen; im Konto den Status der Beta-Mail ansehen. Relay-Annahme ist keine bestätigte Zustellung.
 
+## Adaptive Kochansicht
+
+Staging-Erprobung nach [ADR-0045](../adr/0045-adaptives-kochen.md): optionale Schritthilfen, explizite Rezeptvarianten und drei Bedienvarianten. Der Kurs-MVP bleibt unverändert.
+
 ## Einkaufsabschluss und Anzeige (v0.7)
 
 Aktive Liste zuerst; Listentitel öffnet die Listenauswahl, das Drei-Punkte-Menü die Listen-, Freigabe- und Anzeigeoptionen. Persönliche und geteilte Listen bleiben getrennt. Gekaufte Artikel sind eingeklappt; die ortsfeste Artikeleingabe bleibt über der Navigation erreichbar. Haushaltsverwaltung steht im Konto-Menü. Einkaufsabschluss unter offenen Artikeln, bei vollständigem Abhaken oben. Geteilte Listen bleiben sichtbar. Wiederverwendbare Listen bleiben aktiv; bestätigte Artikel sind entfernbar. Vorratsbuchung persönlich oder gemeinsam.

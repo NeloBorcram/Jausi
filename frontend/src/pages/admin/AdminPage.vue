@@ -21,6 +21,7 @@ import AdminOperationsPanel from "./AdminOperationsPanel.vue";
 import AdminMonitoringPanel from "./AdminMonitoringPanel.vue";
 import AdminUserExperienceAccessPanel from "./AdminUserExperienceAccessPanel.vue";
 import AdminExperienceFlagsPanel from "./AdminExperienceFlagsPanel.vue";
+import AdminCookingLayoutPanel from "./AdminCookingLayoutPanel.vue";
 import AdminThemePolicyPanel from "./AdminThemePolicyPanel.vue";
 
 const { t, locale } = useI18n();
@@ -757,6 +758,7 @@ function eventTime(value: string): string {
         tabindex="-1"
       >
         <AdminThemePolicyPanel v-if="activeSection === 'admin-features'" />
+        <AdminCookingLayoutPanel v-if="activeSection === 'admin-features'" />
         <AdminExperienceFlagsPanel
           :key="globalFeatureRevision"
           @changed="userFeatureRevision++"

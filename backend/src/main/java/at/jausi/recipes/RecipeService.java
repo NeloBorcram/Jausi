@@ -13,6 +13,7 @@ import at.jausi.web.Input;
 import at.jausi.web.Language;
 import java.text.Collator;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
@@ -25,6 +26,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 
 /** Recipe use cases of one account: validation, persistence and the response with catalog names. */
 @Service
@@ -42,12 +44,17 @@ class RecipeService {
     private final RecipeRepository recipes;
     private final IngredientCatalog catalog;
     private final AccountWriteLock accountLock;
+    private final JsonMapper json;
 
     RecipeService(
-            RecipeRepository recipes, IngredientCatalog catalog, AccountWriteLock accountLock) {
+            RecipeRepository recipes,
+            IngredientCatalog catalog,
+            AccountWriteLock accountLock,
+            JsonMapper json) {
         this.recipes = recipes;
         this.catalog = catalog;
         this.accountLock = accountLock;
+        this.json = json;
     }
 
     @Transactional(readOnly = true)
@@ -55,8 +62,7 @@ class RecipeService {
         List<Recipe> archive = recipes.findByAccountId(accountId);
         Set<Long> ids =
                 archive.stream()
-                        .flatMap(recipe -> recipe.getIngredients().stream())
-                        .map(RecipeIngredient::getIngredientId)
+                        .flatMap(recipe -> idsOf(recipe).stream())
                         .collect(Collectors.toSet());
         Map<Long, String> names = namesOf(ids);
         return archive.stream()
@@ -79,6 +85,7 @@ class RecipeService {
         recipe.setServings(number(input.servings()));
         recipe.setPreparationMinutes(number(input.preparationMinutes()));
         fillIngredients(recipe, input);
+        applyCooking(recipe, input, true);
         return save(recipe);
     }
 
@@ -117,6 +124,7 @@ class RecipeService {
         recipe.setServings(number(input.servings()));
         recipe.setPreparationMinutes(number(input.preparationMinutes()));
         fillIngredients(recipe, input);
+        applyCooking(recipe, input, true);
         return save(recipe);
     }
 
@@ -129,6 +137,7 @@ class RecipeService {
                         .orElseThrow(RecipeService::notFound);
         validate(input);
         checkNameFree(accountId, input.name(), id);
+        applyCooking(recipe, input, false);
         recipe.setName(input.name());
         recipe.setInstructions(input.instructions().strip());
         recipe.setServings(number(input.servings()));
@@ -280,10 +289,16 @@ class RecipeService {
         }
     }
 
-    private static Set<Long> idsOf(Recipe recipe) {
-        return recipe.getIngredients().stream()
-                .map(RecipeIngredient::getIngredientId)
-                .collect(Collectors.toSet());
+    private Set<Long> idsOf(Recipe recipe) {
+        Set<Long> ids =
+                recipe.getIngredients().stream()
+                        .map(RecipeIngredient::getIngredientId)
+                        .collect(Collectors.toSet());
+        var data = decodeCooking(recipe);
+        if (data != null && data.variants() != null)
+            data.variants()
+                    .forEach(v -> v.ingredients().forEach(line -> ids.add(line.ingredientId())));
+        return ids;
     }
 
     private Map<Long, String> namesOf(Set<Long> ids) {
@@ -297,7 +312,86 @@ class RecipeService {
                                 Ingredient::getId, ingredient -> ingredient.getName(language)));
     }
 
-    private static RecipeResponse toResponse(Recipe recipe, Map<Long, String> names) {
+    private RecipeImportFormat.Cooking decodeCooking(Recipe recipe) {
+        if (recipe.getCookingJson() == null) return null;
+        JsonNode envelope = json.readTree(recipe.getCookingJson());
+        boolean current =
+                RecipeImportService.hash(recipe.getInstructions().strip())
+                        .equals(envelope.path("instructionsHash").asString());
+        var data =
+                RecipeImportFormat.parseCooking(
+                        envelope.get("cooking"),
+                        current ? stepCount(recipe.getInstructions()) : 100);
+        if (data == null || current) return data;
+        var retained = new RecipeImportFormat.Cooking(null, data.variants());
+        return retained.empty() ? null : retained;
+    }
+
+    private static int stepCount(String text) {
+        return (int) Arrays.stream(text.split("\\R")).filter(x -> !x.isBlank()).count();
+    }
+
+    private void applyCooking(Recipe recipe, RecipeInput input, boolean creating) {
+        RecipeImportFormat.Cooking data;
+        if (input.cooking() == null) {
+            if (creating) return;
+            data = decodeCooking(recipe);
+            if (data == null || recipe.getInstructions().equals(input.instructions().strip()))
+                return;
+            data = new RecipeImportFormat.Cooking(null, data.variants());
+        } else {
+            data =
+                    RecipeImportFormat.parseCooking(
+                            input.cooking(), stepCount(input.instructions()));
+        }
+        if (data != null && data.variants() != null) {
+            var variants = new ArrayList<RecipeImportFormat.Variant>();
+            for (var variant : data.variants()) {
+                var lines =
+                        variant.ingredients().stream()
+                                .map(line ->
+                                        new IngredientInput(line.ingredientId(), line.quantity()))
+                                .toList();
+                String problem = ingredientProblem(lines);
+                if (problem != null) throw ApiException.validation("ingredients", problem);
+                Map<Long, String> names =
+                        namesOf(
+                                lines.stream()
+                                        .map(IngredientInput::ingredientId)
+                                        .collect(Collectors.toSet()));
+                variants.add(
+                        new RecipeImportFormat.Variant(
+                                variant.kind(),
+                                variant.ingredients().stream()
+                                        .map(line ->
+                                                new RecipeImportFormat.Line(
+                                                        names.get(line.ingredientId()),
+                                                        line.ingredientId(),
+                                                        line.quantity()))
+                                        .toList(),
+                                variant.steps(),
+                                variant.stepDetails(),
+                                variant.servings(),
+                                variant.preparationMinutes()));
+            }
+            data = new RecipeImportFormat.Cooking(data.stepDetails(), List.copyOf(variants));
+        }
+        String encoded = null;
+        if (data != null && !data.empty()) {
+            var envelope =
+                    json.createObjectNode()
+                            .put(
+                                    "instructionsHash",
+                                    RecipeImportService.hash(input.instructions().strip()));
+            envelope.set("cooking", json.valueToTree(data));
+            encoded = json.writeValueAsString(envelope);
+        }
+        if (encoded != null && encoded.length() > 90000)
+            throw ApiException.validation("instructions", "TOO_LONG");
+        recipe.setCookingJson(encoded);
+    }
+
+    private RecipeResponse toResponse(Recipe recipe, Map<Long, String> names) {
         List<IngredientResponse> lines =
                 recipe.getIngredients().stream()
                         .map(line ->
@@ -309,12 +403,36 @@ class RecipeService {
                                 Comparator.comparing(
                                         IngredientResponse::name, Language.current().collator()))
                         .toList();
+        var data = decodeCooking(recipe);
+        if (data != null && data.variants() != null) {
+            var localized =
+                    data.variants().stream()
+                            .map(v ->
+                                    new RecipeImportFormat.Variant(
+                                            v.kind(),
+                                            v.ingredients().stream()
+                                                    .map(line ->
+                                                            new RecipeImportFormat.Line(
+                                                                    names.getOrDefault(
+                                                                            line.ingredientId(),
+                                                                            line.name()),
+                                                                    line.ingredientId(),
+                                                                    line.quantity()))
+                                                    .toList(),
+                                            v.steps(),
+                                            v.stepDetails(),
+                                            v.servings(),
+                                            v.preparationMinutes()))
+                            .toList();
+            data = new RecipeImportFormat.Cooking(data.stepDetails(), localized);
+        }
         return new RecipeResponse(
                 recipe.getId(),
                 recipe.getName(),
                 lines,
                 recipe.getInstructions(),
                 recipe.getServings(),
-                recipe.getPreparationMinutes());
+                recipe.getPreparationMinutes(),
+                data);
     }
 }

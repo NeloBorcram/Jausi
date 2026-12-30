@@ -44,6 +44,8 @@ erDiagram
 
 ## Entitäten
 
+Optionale Schritthilfen und vollständige Rezeptvarianten bleiben vom Freitext getrennt ([ADR-0045](adr/0045-adaptives-kochen.md)).
+
 **Konto** (`Account`) · FR-16, US-23, US-24, US-26, NFR-06
 
 | Attribut | Typ | Schlüssel und Regeln |

@@ -2,6 +2,8 @@
 
 [ADR-0041](../adr/0041-externe-rezeptintegration.md) und [OpenAPI](../../api/openapi.yaml) beschreiben den deaktivierten Produktpfad. Das [JSON-Schema](../../frontend/public/schemas/recipe/v1.json) wird auch unter `/schemas/recipe/v1.json` angeboten. Nutzer prüfen die Vorschau, korrigieren unklare Zutaten und bestätigen den privaten Import. Ein UUID-Anfrageschlüssel verhindert doppelte Übernahmen.
 
+Die optionale [JSON-Version 1.1](../../frontend/public/schemas/recipe/v1.1.json) erhält alle alten Pflichtfelder. Ergänzt werden Schritthilfen und vollständig verfasste Varianten; alle Zutaten benötigen eine eindeutige Zuordnung. Siehe [ADR-0045](../adr/0045-adaptives-kochen.md).
+
 Aktivierung nur nach Freigabe, ohne Codeänderung. Variablen gelten für die App-Instanz; keine Werte sind automatisch aktiviert:
 
 | Einstellung | Standard |

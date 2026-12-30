@@ -10,6 +10,7 @@ import at.jausi.recipes.RecipeImportFormat.Document;
 import at.jausi.recipes.RecipeImportFormat.Line;
 import at.jausi.web.ApiException;
 import at.jausi.web.Language;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -31,7 +32,19 @@ class RecipeImportService {
 
     record Mapping(String status, List<Candidate> candidates) {}
 
-    record Preview(Document recipe, boolean ready, List<Mapping> mappings) {}
+    record VariantMappings(String kind, List<Mapping> mappings) {}
+
+    record Preview(
+            Document recipe,
+            boolean ready,
+            List<Mapping> mappings,
+            @JsonInclude(JsonInclude.Include.NON_NULL) List<VariantMappings> variantMappings) {}
+
+    private record Resolved(List<Line> lines, List<Mapping> mappings) {
+        boolean ready() {
+            return mappings.stream().allMatch(m -> m.status().equals("RESOLVED"));
+        }
+    }
 
     private final IngredientCatalog catalog;
     private final RecipeService recipes;
@@ -59,10 +72,38 @@ class RecipeImportService {
 
     Preview resolve(Document input) {
         Language language = input.catalogLanguage();
+        Resolved base = resolveLines(input.ingredients(), language);
+        List<RecipeImportFormat.Variant> variants = null;
+        List<VariantMappings> mappings = null;
+        boolean ready = base.ready();
+        if (input.variants() != null) {
+            variants = new ArrayList<>();
+            mappings = new ArrayList<>();
+            for (var variant : input.variants()) {
+                Resolved resolved = resolveLines(variant.ingredients(), language);
+                variants.add(
+                        new RecipeImportFormat.Variant(
+                                variant.kind(),
+                                resolved.lines(),
+                                variant.steps(),
+                                variant.stepDetails(),
+                                variant.servings(),
+                                variant.preparationMinutes()));
+                mappings.add(new VariantMappings(variant.kind(), resolved.mappings()));
+                ready &= resolved.ready();
+            }
+            variants = List.copyOf(variants);
+            mappings = List.copyOf(mappings);
+        }
+        return new Preview(
+                input.withResolved(base.lines(), variants), ready, base.mappings(), mappings);
+    }
+
+    private Resolved resolveLines(List<Line> ingredients, Language language) {
         Set<Long> chosen = new HashSet<>();
         List<Line> lines = new ArrayList<>();
         List<Mapping> mappings = new ArrayList<>();
-        for (Line line : input.ingredients()) {
+        for (Line line : ingredients) {
             List<Ingredient> exact =
                     line.ingredientId() == null
                             ? catalog.exact(line.name(), language)
@@ -88,10 +129,7 @@ class RecipeImportService {
                                     .map(i -> new Candidate(i.getId(), i.getName(language)))
                                     .toList()));
         }
-        return new Preview(
-                input.withIngredients(lines),
-                mappings.stream().allMatch(m -> m.status().equals("RESOLVED")),
-                List.copyOf(mappings));
+        return new Resolved(List.copyOf(lines), List.copyOf(mappings));
     }
 
     @Transactional
@@ -132,7 +170,8 @@ class RecipeImportService {
                 document.servings() == null ? null : json.valueToTree(document.servings()),
                 document.preparationMinutes() == null
                         ? null
-                        : json.valueToTree(document.preparationMinutes()));
+                        : json.valueToTree(document.preparationMinutes()),
+                document.cooking() == null ? null : json.valueToTree(document.cooking()));
     }
 
     @Transactional(readOnly = true)
@@ -144,8 +183,9 @@ class RecipeImportService {
                         .filter(step -> !step.isBlank())
                         .toList();
         if (steps.isEmpty() || steps.size() > 100) steps = List.of(recipe.instructions());
+        var cooking = recipe.cooking();
         return new Document(
-                "1.0",
+                cooking == null ? "1.0" : "1.1",
                 recipe.name(),
                 Language.current().tag(),
                 recipe.servings(),
@@ -154,7 +194,9 @@ class RecipeImportService {
                 recipe.ingredients().stream()
                         .map(i -> new Line(i.name(), i.ingredientId(), i.quantity()))
                         .toList(),
-                steps);
+                steps,
+                cooking == null ? null : cooking.stepDetails(),
+                cooking == null ? null : cooking.variants());
     }
 
     static String hash(String payload) {
