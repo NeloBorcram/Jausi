@@ -1,11 +1,10 @@
 package at.jausi.account;
 
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Component;
-
 import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
 
 /** Explicit pre-registered, public PKCE client; never infer issuer from request headers. */
 @Component

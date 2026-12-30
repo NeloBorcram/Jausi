@@ -4287,6 +4287,337 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/oauth/authorize": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Start a recipe OAuth authorization code request
+     * @description Requires an allowed client and an authenticated browser session for consent. Uses S256 PKCE, a fixed HTTPS redirect URI, and the canonical MCP resource. No authorization occurs until the user explicitly consents.
+     */
+    get: {
+      parameters: {
+        query: {
+          response_type: "code";
+          client_id: string;
+          redirect_uri: string;
+          /** @description Requested space-separated recipe scopes. */
+          scope: string;
+          state: string;
+          code_challenge: string;
+          code_challenge_method: "S256";
+          resource: string;
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Authentication redirect. */
+        302: {
+          headers: {
+            Location?: string;
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        /** @description Redirect to authenticated consent page. */
+        303: {
+          headers: {
+            Location?: string;
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        /** @description Invalid OAuth request; never redirect to an unvalidated URI. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        401: components["responses"]["Unauthenticated"];
+        403: components["responses"]["Forbidden"];
+        404: components["responses"]["NotFound"];
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/.well-known/oauth-authorization-server": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Discover recipe OAuth authorization server metadata (RFC 8414) */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Canonical authorization server metadata. */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["RecipeOAuthAuthorizationServer"];
+          };
+        };
+        404: components["responses"]["NotFound"];
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/.well-known/oauth-protected-resource": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Discover recipe MCP protected resource metadata (RFC 9728) */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Canonical MCP resource metadata. */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["RecipeOAuthResource"];
+          };
+        };
+        404: components["responses"]["NotFound"];
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/.well-known/oauth-protected-resource/api/v1/external/mcp": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Discover path-specific recipe MCP protected resource metadata (RFC 9728) */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Canonical MCP resource metadata. */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["RecipeOAuthResource"];
+          };
+        };
+        404: components["responses"]["NotFound"];
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/recipe-oauth/consent": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Load the current browser session's pending recipe OAuth request
+     * @description Never returns a grant, authorization code, state, or PKCE verifier.
+     */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Pending request; no storage or reuse outside the issuing browser session. */
+        200: {
+          headers: {
+            "Cache-Control"?: string;
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["RecipeOAuthConsent"];
+          };
+        };
+        401: components["responses"]["Unauthenticated"];
+        403: components["responses"]["Forbidden"];
+        404: components["responses"]["NotFound"];
+      };
+    };
+    put?: never;
+    /**
+     * Explicitly approve or deny the current browser session's pending OAuth request
+     * @description Requires CSRF and a current authenticated browser session. The response contains only the previously validated callback URI with OAuth response parameters. Never retry automatically.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": {
+            requestId: string;
+            approved: boolean;
+          };
+        };
+      };
+      responses: {
+        /** @description Validated HTTPS callback including code or access_denied, state and issuer. */
+        200: {
+          headers: {
+            "Cache-Control"?: string;
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              /** Format: uri */
+              redirectUri: string;
+            };
+          };
+        };
+        400: components["responses"]["Validation"];
+        401: components["responses"]["Unauthenticated"];
+        403: components["responses"]["Forbidden"];
+        404: components["responses"]["NotFound"];
+        409: components["responses"]["Conflict"];
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/oauth/token": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Exchange a one-use authorization code for a scoped MCP bearer token
+     * @description Public-client authorization-code flow with mandatory S256 verifier and exact resource and callback binding. No refresh tokens. Does not use browser session authentication.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/x-www-form-urlencoded": {
+            /** @enum {string} */
+            grant_type: "authorization_code";
+            client_id: string;
+            /** Format: uri */
+            redirect_uri: string;
+            code: string;
+            code_verifier: string;
+            /** Format: uri */
+            resource: string;
+          };
+        };
+      };
+      responses: {
+        /** @description Short-lived bearer access token, valid only for the MCP resource and issuing account session. */
+        200: {
+          headers: {
+            "Cache-Control"?: string;
+            Pragma?: string;
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": {
+              access_token: string;
+              /** @enum {string} */
+              token_type: "Bearer";
+              /** @constant */
+              expires_in: 900;
+              scope: string;
+            };
+          };
+        };
+        /** @description OAuth protocol error, no token issued. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["RecipeOAuthError"];
+          };
+        };
+        404: components["responses"]["NotFound"];
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/v1/integration-tokens": {
     parameters: {
       query?: never;
@@ -4408,7 +4739,7 @@ export interface paths {
     put?: never;
     /**
      * Stateless MCP JSON-RPC endpoint, no browser sessions
-     * @description Supports selected recipe tools. Validates origin and modern protocol headers; requires a personal bearer grant and never publishes catalog recipes.
+     * @description Supports selected recipe tools. Validates origin and modern protocol headers; requires a manual personal bearer grant or an OAuth access token bound to this resource. Both enforce tool-specific scopes and never publish catalog recipes. OAuth is disabled by default.
      */
     post: {
       parameters: {
@@ -4446,7 +4777,16 @@ export interface paths {
           };
           content?: never;
         };
-        401: components["responses"]["Unauthenticated"];
+        /** @description Missing, expired, or invalid bearer. When OAuth is enabled, the challenge points to protected resource metadata. */
+        401: {
+          headers: {
+            "WWW-Authenticate"?: string;
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
         403: components["responses"]["Forbidden"];
         404: components["responses"]["NotFound"];
       };
@@ -5066,6 +5406,36 @@ export interface components {
       /** Format: uuid */
       id: string;
       recipe: components["schemas"]["PortableRecipe"];
+    };
+    RecipeOAuthConsent: {
+      requestId: string;
+      clientId: string;
+      scopes: components["schemas"]["RecipeIntegrationScope"][];
+    };
+    RecipeOAuthAuthorizationServer: {
+      /** Format: uri */
+      issuer: string;
+      /** Format: uri */
+      authorization_endpoint: string;
+      /** Format: uri */
+      token_endpoint: string;
+      response_types_supported: "code"[];
+      grant_types_supported: "authorization_code"[];
+      code_challenge_methods_supported: "S256"[];
+      token_endpoint_auth_methods_supported: "none"[];
+      scopes_supported?: components["schemas"]["RecipeIntegrationScope"][];
+      authorization_response_iss_parameter_supported?: boolean;
+    };
+    RecipeOAuthResource: {
+      /** Format: uri */
+      resource: string;
+      authorization_servers: string[];
+      scopes_supported?: components["schemas"]["RecipeIntegrationScope"][];
+      bearer_methods_supported?: "header"[];
+    };
+    RecipeOAuthError: {
+      error: string;
+      error_description?: string;
     };
     /** @enum {string} */
     RecipeIntegrationScope:

@@ -1,12 +1,7 @@
 package at.jausi.account;
 
 import at.jausi.web.ApiException;
-
 import jakarta.servlet.http.HttpSession;
-
-import org.springframework.security.core.AuthenticationException;
-import org.springframework.stereotype.Service;
-
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -20,6 +15,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import org.springframework.security.core.AuthenticationException;
+import org.springframework.stereotype.Service;
 
 /** Short-lived single-instance authorization transactions; no raw code or verifier is persisted. */
 @Service

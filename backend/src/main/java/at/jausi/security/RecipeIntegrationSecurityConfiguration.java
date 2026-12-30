@@ -3,7 +3,6 @@ package at.jausi.security;
 import at.jausi.account.RecipeOAuthSettings;
 import at.jausi.web.ApiError;
 import at.jausi.web.RequestSizeLimitFilter;
-
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
@@ -17,7 +16,6 @@ import org.springframework.security.web.context.NullSecurityContextRepository;
 import org.springframework.security.web.csrf.CsrfFilter;
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 import org.springframework.security.web.util.matcher.OrRequestMatcher;
-
 import tools.jackson.databind.json.JsonMapper;
 
 /**

@@ -5,13 +5,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 import at.jausi.support.ApiClient;
 import at.jausi.support.ApiTest;
 import at.jausi.support.TestAccount;
-
+import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.test.context.TestPropertySource;
-
-import java.util.List;
-import java.util.Map;
 
 @ApiTest
 @TestPropertySource(
