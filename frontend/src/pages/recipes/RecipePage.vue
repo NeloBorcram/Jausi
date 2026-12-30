@@ -41,6 +41,11 @@ import { sessionRevision } from "../../account/useSession";
 import type { Recipe } from "../../recipes/types";
 import { integrationRequest } from "../../api/client";
 import { downloadPortableRecipe } from "../../recipes/portableRecipe";
+import {
+  selectCookingVariant,
+  type VariantKind,
+} from "../../recipes/adaptiveCooking";
+import AdaptiveRecipeEditor from "./AdaptiveRecipeEditor.vue";
 import type { CookingRecipe } from "../../recipes/cookingRecipe";
 
 const { t, locale } = useI18n();
@@ -128,6 +133,12 @@ const missingIds = computed(() =>
 );
 // A meal plan is a reversible, page-local projection. Saved ingredients and
 // original instructions are never modified by changing servings or alternatives.
+const selectedVariant = ref<VariantKind>("original");
+const variantRecipe = computed(() =>
+  recipe.value
+    ? selectCookingVariant(recipe.value, selectedVariant.value)
+    : null,
+);
 const servings = ref<number | null>(null);
 const alternativeIngredients = ref<Recipe["ingredients"] | null>(null);
 const mealEnabled = computed(() => pathVisible("shopping-list"));
@@ -135,13 +146,18 @@ const alternativesEnabled = computed(() => pathVisible("starter-variants"));
 watch(
   [recipe, sessionRevision, mealEnabled, alternativesEnabled],
   () => {
+    selectedVariant.value = "original";
     servings.value = recipe.value?.servings ?? null;
     alternativeIngredients.value = null;
   },
   { immediate: true, flush: "sync" },
 );
+watch(selectedVariant, () => {
+  servings.value = variantRecipe.value?.servings ?? null;
+  alternativeIngredients.value = null;
+});
 const meal = computed(() => {
-  const saved = recipe.value;
+  const saved = variantRecipe.value;
   if (!saved) return null;
   const base = {
     ...saved,
@@ -155,9 +171,9 @@ const meal = computed(() => {
 });
 const scaled = computed(() =>
   Boolean(
-    recipe.value?.servings &&
+    variantRecipe.value?.servings &&
     meal.value &&
-    meal.value.recipe.servings !== recipe.value.servings,
+    meal.value.recipe.servings !== variantRecipe.value.servings,
   ),
 );
 const mealRecipe = computed<CookingRecipe | null>(() => {
@@ -173,14 +189,22 @@ const mealRecipe = computed<CookingRecipe | null>(() => {
   ].join(" ");
   return {
     ...meal.value.recipe,
+    ...(selectedVariant.value !== "original"
+      ? { variantKind: selectedVariant.value }
+      : {}),
     ...(review ? { preparationReview: review } : {}),
   };
 });
 const mealMissingIds = computed(() =>
-  alternativeIngredients.value !== null ? null : missingIds.value,
+  alternativeIngredients.value !== null || selectedVariant.value !== "original"
+    ? null
+    : missingIds.value,
 );
 const mealHasStatus = computed(
-  () => hasStatus.value && alternativeIngredients.value === null,
+  () =>
+    hasStatus.value &&
+    alternativeIngredients.value === null &&
+    selectedVariant.value === "original",
 );
 const missingOnly = ref(false);
 const canFilterMissing = computed(
@@ -200,19 +224,23 @@ const visibleIngredients = computed(() =>
     missingOnly.value,
   ),
 );
-const steps = computed(() => splitSteps(recipe.value?.instructions ?? ""));
+const steps = computed(() =>
+  splitSteps(variantRecipe.value?.instructions ?? ""),
+);
 
 // Every area edits in place (#241); each one saves on its own and keeps the others as they are.
-type Section = "head" | "ingredients" | "preparation";
+type Section = "head" | "ingredients" | "preparation" | "adaptive";
 const editing = reactive<Record<Section, boolean>>({
   head: false,
   ingredients: false,
   preparation: false,
+  adaptive: false,
 });
 const unsaved = reactive<Record<Section, boolean>>({
   head: false,
   ingredients: false,
   preparation: false,
+  adaptive: false,
 });
 watch(
   () => editing.ingredients,
@@ -300,16 +328,23 @@ async function remove(): Promise<void> {
         :all-present="allPresent"
         :missing-count="missingCount"
         :editing="editing.head"
-        :can-edit="!writesBlocked"
+        :can-edit="!writesBlocked && !unsaved.adaptive"
         :saving="sections.saving.value"
         :save="sections.save"
-        @edit="editing.head = true"
+        @edit="
+          selectedVariant = 'original';
+          editing.head = true;
+        "
         @saved="announce('head')"
         @close="close('head')"
         @dirty="unsaved.head = $event"
       />
       <div
-        v-if="!writesBlocked && !Object.values(editing).some(Boolean)"
+        v-if="
+          !writesBlocked &&
+          !unsaved.adaptive &&
+          !Object.values(editing).some(Boolean)
+        "
         class="recipe-full-edit"
       >
         <RouterLink :to="{ name: 'recipe-edit', params: { id: recipe.id } }">{{
@@ -332,10 +367,36 @@ async function remove(): Promise<void> {
         class="card surface meal-planning-card"
         :aria-label="t('recipes.meal.plan')"
       >
+        <template v-if="recipe.cooking?.variants?.length">
+          <label for="meal-variant">{{ t("adaptiveCooking.variant") }}</label>
+          <select
+            id="meal-variant"
+            v-model="selectedVariant"
+            data-testid="recipe-variant"
+          >
+            <option value="original">
+              {{ t("adaptiveCooking.original") }}
+            </option>
+            <option
+              v-for="variant in recipe.cooking.variants"
+              :key="variant.kind"
+              :value="variant.kind"
+            >
+              {{
+                variant.kind === "vegan"
+                  ? t("adaptiveCooking.vegan")
+                  : t("adaptiveCooking.vegetarian")
+              }}
+            </option>
+          </select>
+          <p v-if="selectedVariant !== 'original'">
+            {{ t("adaptiveCooking.unverified") }}
+          </p>
+        </template>
         <ServingPicker
-          v-if="recipe.servings && servings !== null"
+          v-if="variantRecipe?.servings && servings !== null"
           v-model="servings"
-          :original="recipe.servings"
+          :original="variantRecipe!.servings!"
         />
         <p v-if="scaled">{{ t("recipes.meal.scaledReview") }}</p>
         <p v-if="scaled && meal?.needsReview" role="status">
@@ -355,7 +416,7 @@ async function remove(): Promise<void> {
           </button>
         </div>
         <RecipeSubstitutions
-          v-if="alternativesEnabled"
+          v-if="alternativesEnabled && selectedVariant === 'original'"
           :recipe="recipe"
           :disabled="writesBlocked || offlineSince !== null"
           allow-preview
@@ -369,7 +430,9 @@ async function remove(): Promise<void> {
         <CookingMode
           :recipe="mealRecipe"
           :missing-ids="mealMissingIds"
-          :auto-start="route.query.cook === '1'"
+          :auto-start="
+            route.query.cook === '1' && !recipe.cooking?.variants?.length
+          "
           launch-in-hub
         />
       </section>
@@ -377,6 +440,20 @@ async function remove(): Promise<void> {
         v-else-if="alternativesEnabled && !Object.values(editing).some(Boolean)"
         :recipe="recipe"
         :disabled="writesBlocked || offlineSince !== null"
+      />
+      <AdaptiveRecipeEditor
+        v-if="
+          (mealEnabled || unsaved.adaptive) &&
+          !editing.head &&
+          !editing.ingredients &&
+          !editing.preparation
+        "
+        :recipe="recipe"
+        :saving="
+          sections.saving.value || writesBlocked || offlineSince !== null
+        "
+        :save="sections.save"
+        @dirty="unsaved.adaptive = $event"
       />
       <section
         class="card surface"
@@ -402,7 +479,11 @@ async function remove(): Promise<void> {
             class="ghost-edit"
             :aria-label="t('recipes.detail.editIngredients')"
             :title="t('recipes.detail.editIngredients')"
-            @click="editing.ingredients = true"
+            @click="
+              selectedVariant = 'original';
+              editing.ingredients = true;
+            "
+            :disabled="unsaved.adaptive"
           >
             <AppIcon name="pencil" :size="22" />
           </button>
@@ -492,7 +573,11 @@ async function remove(): Promise<void> {
             class="ghost-edit"
             :aria-label="t('recipes.detail.editPreparation')"
             :title="t('recipes.detail.editPreparation')"
-            @click="editing.preparation = true"
+            @click="
+              selectedVariant = 'original';
+              editing.preparation = true;
+            "
+            :disabled="unsaved.adaptive"
           >
             <AppIcon name="pencil" :size="22" />
           </button>

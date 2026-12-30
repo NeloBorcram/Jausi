@@ -420,6 +420,112 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/cooking-layout": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Read the current protected staging cooking layout */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Current presentation setting, no-store. */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["CookingLayout"];
+          };
+        };
+        401: components["responses"]["Unauthenticated"];
+        404: components["responses"]["NotFound"];
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/cooking-layout": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Read the staging cooking layout as OWNER or ADMIN */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Current layout. */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["CookingLayout"];
+          };
+        };
+        401: components["responses"]["Unauthenticated"];
+        403: components["responses"]["Forbidden"];
+        404: components["responses"]["NotFound"];
+      };
+    };
+    /** Change the staging cooking layout using the expected revision */
+    put: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["CookingLayout"];
+        };
+      };
+      responses: {
+        /** @description Updated layout. */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["CookingLayout"];
+          };
+        };
+        400: components["responses"]["Validation"];
+        401: components["responses"]["Unauthenticated"];
+        403: components["responses"]["Forbidden"];
+        404: components["responses"]["NotFound"];
+        409: components["responses"]["Conflict"];
+      };
+    };
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/theme-policy": {
     parameters: {
       query?: never;
@@ -5033,7 +5139,7 @@ export interface paths {
       };
       requestBody: {
         content: {
-          "application/json": components["schemas"]["PortableRecipe"];
+          "application/json": components["schemas"]["PortableRecipeAny"];
         };
       };
       responses: {
@@ -5122,7 +5228,7 @@ export interface paths {
       };
       requestBody: {
         content: {
-          "application/json": components["schemas"]["PortableRecipe"];
+          "application/json": components["schemas"]["PortableRecipeAny"];
         };
       };
       responses: {
@@ -5218,7 +5324,7 @@ export interface paths {
             [name: string]: unknown;
           };
           content: {
-            "application/json": components["schemas"]["PortableRecipe"];
+            "application/json": components["schemas"]["PortableRecipeAny"];
           };
         };
         401: components["responses"]["Unauthenticated"];
@@ -5528,8 +5634,8 @@ export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
     CatalogRecipeInput: {
-      de?: components["schemas"]["PortableRecipe"] | null;
-      en?: components["schemas"]["PortableRecipe"] | null;
+      de?: components["schemas"]["PortableRecipeAny"] | null;
+      en?: components["schemas"]["PortableRecipeAny"] | null;
     };
     CatalogRecipeDraft: {
       /** Format: uuid */
@@ -5542,7 +5648,7 @@ export interface components {
     PublishedCatalogRecipe: {
       /** Format: uuid */
       id: string;
-      recipe: components["schemas"]["PortableRecipe"];
+      recipe: components["schemas"]["PortableRecipeAny"];
     };
     RecipeOAuthConsent: {
       requestId: string;
@@ -5632,18 +5738,121 @@ export interface components {
       /** @description Ordered plain-text steps; combined maximum 10000 characters. */
       steps: string[];
     };
+    PortableRecipeV11: {
+      /** @constant */
+      schemaVersion: "1.1";
+      name: string;
+      /** @enum {string} */
+      language: "de" | "en";
+      servings?: number | null;
+      preparationMinutes?: number | null;
+      /** @description Unverified informational claims, never inferred or persisted in private recipes. */
+      diet?: ("vegan" | "vegetarian")[];
+      ingredients: {
+        name: string;
+        ingredientId?: number | null;
+        quantity?: string | null;
+      }[];
+      /** @description Ordered plain-text steps; combined maximum 10000 characters. */
+      steps: string[];
+      stepDetails?: {
+        stepIndex: number;
+        details?: string;
+        beginner?: string;
+        readyWhen?: string;
+        commonMistakes?: string;
+        durationMinutes?: number;
+        /** @enum {string} */
+        heat?: "low" | "medium" | "medium-high" | "high";
+      }[];
+      variants?: {
+        /** @enum {string} */
+        kind: "vegetarian" | "vegan";
+        ingredients: {
+          name: string;
+          ingredientId?: number | null;
+          quantity?: string | null;
+        }[];
+        /** @description Ordered plain-text steps; combined maximum 10000 characters. */
+        steps: string[];
+        servings?: number | null;
+        preparationMinutes?: number | null;
+        stepDetails?: {
+          stepIndex: number;
+          details?: string;
+          beginner?: string;
+          readyWhen?: string;
+          commonMistakes?: string;
+          durationMinutes?: number;
+          /** @enum {string} */
+          heat?: "low" | "medium" | "medium-high" | "high";
+        }[];
+      }[];
+    };
+    RecipeCooking: {
+      stepDetails?: {
+        stepIndex: number;
+        details?: string;
+        beginner?: string;
+        readyWhen?: string;
+        commonMistakes?: string;
+        durationMinutes?: number;
+        /** @enum {string} */
+        heat?: "low" | "medium" | "medium-high" | "high";
+      }[];
+      variants?: {
+        /** @enum {string} */
+        kind: "vegetarian" | "vegan";
+        ingredients: {
+          name: string;
+          ingredientId: number;
+          quantity?: string | null;
+        }[];
+        /** @description Ordered plain-text steps; combined maximum 10000 characters. */
+        steps: string[];
+        servings?: number | null;
+        preparationMinutes?: number | null;
+        stepDetails?: {
+          stepIndex: number;
+          details?: string;
+          beginner?: string;
+          readyWhen?: string;
+          commonMistakes?: string;
+          durationMinutes?: number;
+          /** @enum {string} */
+          heat?: "low" | "medium" | "medium-high" | "high";
+        }[];
+      }[];
+    };
+    PortableRecipeAny:
+      | components["schemas"]["PortableRecipe"]
+      | components["schemas"]["PortableRecipeV11"];
+    CookingLayout: {
+      /** @enum {string} */
+      layout: "ACCORDION" | "TABS" | "GUIDED";
+      revision: number;
+    };
     RecipeImportConfirmation: {
       /** Format: uuid */
       requestId: string;
-      recipe: components["schemas"]["PortableRecipe"];
+      recipe: components["schemas"]["PortableRecipeAny"];
     };
     RecipeImportPreview: {
-      recipe: components["schemas"]["PortableRecipe"];
+      recipe: components["schemas"]["PortableRecipeAny"];
       ready: boolean;
       mappings: {
         /** @enum {string} */
         status: "RESOLVED" | "UNRESOLVED" | "AMBIGUOUS" | "DUPLICATE";
         candidates: components["schemas"]["Ingredient"][];
+      }[];
+      variantMappings?: {
+        /** @enum {string} */
+        kind: "vegetarian" | "vegan";
+        mappings: {
+          /** @enum {string} */
+          status: "RESOLVED" | "UNRESOLVED" | "AMBIGUOUS" | "DUPLICATE";
+          candidates: components["schemas"]["Ingredient"][];
+        }[];
       }[];
     };
     ThemePolicy: {
@@ -6123,6 +6332,8 @@ export interface components {
       servings?: number | null;
       /** @description Preparation time in minutes (at most 24 hours). Same rules as servings, field preparationMinutes. */
       preparationMinutes?: number | null;
+      /** @description Optional structured step help and variants. Omission on PUT preserves variants and unchanged step help; explicit null clears both. */
+      cooking?: components["schemas"]["RecipeCooking"] | null;
     };
     Recipe: {
       id: number;
@@ -6133,6 +6344,7 @@ export interface components {
       servings: number | null;
       /** @description Preparation time in minutes; null if not set */
       preparationMinutes: number | null;
+      cooking?: components["schemas"]["RecipeCooking"] | null;
     };
     /**
      * @description Language-neutral error. The web app shows a translated message for `code` and, per field, for `reason` (NFR-04, ADR-0006). `message` is an English hint for developers only and is never shown to users. Unexpected server errors answer 500 in this format with code INTERNAL and no details.

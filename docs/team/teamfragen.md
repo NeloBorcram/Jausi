@@ -26,6 +26,8 @@ Alle Fragen, die das Team gemeinsam entscheiden muss, stehen nur hier; die ander
 
 Neue Fragen mit der nächsten freien Nummer eintragen.
 
+| T35 | Adaptive Kochansicht und Rezeptvarianten ([ADR-0045](../adr/0045-adaptives-kochen.md)) außerhalb des Kurs-MVP freigeben? | Manuel und Team | Vor Produktivfreigabe |
+
 ## Entschieden
 
 | # | Entscheidung | Von, Datum |

@@ -1,6 +1,7 @@
 package at.jausi.recipes;
 
 import at.jausi.account.CurrentAccount;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -57,7 +58,17 @@ class RecipeController {
             List<IngredientInput> ingredients,
             String instructions,
             JsonNode servings,
-            JsonNode preparationMinutes) {}
+            JsonNode preparationMinutes,
+            JsonNode cooking) {
+        RecipeInput(
+                String name,
+                List<IngredientInput> ingredients,
+                String instructions,
+                JsonNode servings,
+                JsonNode preparationMinutes) {
+            this(name, ingredients, instructions, servings, preparationMinutes, null);
+        }
+    }
 
     record IngredientInput(Long ingredientId, String quantity) {}
 
@@ -67,7 +78,18 @@ class RecipeController {
             List<IngredientResponse> ingredients,
             String instructions,
             Integer servings,
-            Integer preparationMinutes) {}
+            Integer preparationMinutes,
+            @JsonInclude(JsonInclude.Include.NON_NULL) RecipeImportFormat.Cooking cooking) {
+        RecipeResponse(
+                long id,
+                String name,
+                List<IngredientResponse> ingredients,
+                String instructions,
+                Integer servings,
+                Integer preparationMinutes) {
+            this(id, name, ingredients, instructions, servings, preparationMinutes, null);
+        }
+    }
 
     record IngredientResponse(long ingredientId, String name, String quantity) {}
 }

@@ -10,6 +10,8 @@ import {
   type RecipePreview,
   parsePortableRecipe,
   portableTemplate,
+  adaptiveTemplate,
+  withVariantMapping,
   withMapping,
   downloadPortableRecipe,
 } from "../../recipes/portableRecipe";
@@ -103,6 +105,34 @@ async function map(index: number, event: Event) {
   await resolve();
 }
 
+function variantMapping(kind: "vegan" | "vegetarian", index: number) {
+  return preview.value?.variantMappings?.find((v) => v.kind === kind)?.mappings[
+    index
+  ];
+}
+function variantMappingLabel(kind: "vegan" | "vegetarian", index: number) {
+  const status = variantMapping(kind, index)?.status;
+  return status ? t(`recipeIntegration.mapping.${status}`) : "";
+}
+async function mapVariant(
+  kind: "vegan" | "vegetarian",
+  index: number,
+  event: Event,
+) {
+  if (!preview.value) return;
+  const selected = (event.target as HTMLSelectElement).value;
+  raw.value = JSON.stringify(
+    withVariantMapping(
+      preview.value.recipe,
+      kind,
+      index,
+      selected ? Number(selected) : null,
+    ),
+    null,
+    2,
+  );
+  await resolve();
+}
 async function save() {
   if (
     !reviewed.value ||
@@ -138,6 +168,16 @@ async function save() {
       <a href="/schemas/recipe/v1.json" download>{{
         t("recipeIntegration.schema")
       }}</a>
+      <a href="/schemas/recipe/v1.1.json" download>{{
+        t("adaptiveCooking.schema")
+      }}</a>
+      <button
+        class="btn-secondary"
+        type="button"
+        @click="downloadPortableRecipe(adaptiveTemplate(locale))"
+      >
+        {{ t("adaptiveCooking.template") }}
+      </button>
       <button
         class="btn-secondary"
         type="button"
@@ -211,6 +251,77 @@ async function save() {
           {{ step }}
         </li>
       </ol>
+      <template v-if="preview.recipe.schemaVersion === '1.1'">
+        <details
+          v-for="help in preview.recipe.stepDetails ?? []"
+          :key="help.stepIndex"
+        >
+          <summary>
+            {{ t("cooking.stepNumber", { step: help.stepIndex + 1 }) }}
+            {{ t("adaptiveCooking.details") }}
+          </summary>
+          <p v-if="help.details">{{ help.details }}</p>
+          <p v-if="help.beginner">{{ help.beginner }}</p>
+          <p v-if="help.readyWhen">{{ help.readyWhen }}</p>
+          <p v-if="help.commonMistakes">{{ help.commonMistakes }}</p>
+        </details>
+        <section
+          v-for="variant in preview.recipe.variants ?? []"
+          :key="variant.kind"
+        >
+          <h3>
+            {{
+              variant.kind === "vegan"
+                ? t("adaptiveCooking.vegan")
+                : t("adaptiveCooking.vegetarian")
+            }}
+          </h3>
+          <p>{{ t("adaptiveCooking.unverified") }}</p>
+          <ul class="integration-list">
+            <li v-for="(line, index) in variant.ingredients" :key="index">
+              <strong>{{ line.name }} {{ line.quantity }}</strong>
+              <span>{{ variantMappingLabel(variant.kind, index) }}</span>
+              <select
+                v-if="
+                  variantMapping(variant.kind, index)?.status !== 'RESOLVED'
+                "
+                :aria-label="line.name"
+                :value="line.ingredientId ?? ''"
+                :disabled="busy"
+                @change="mapVariant(variant.kind, index, $event)"
+              >
+                <option value="">{{ t("recipeIntegration.select") }}</option>
+                <option
+                  v-for="candidate in variantMapping(variant.kind, index)
+                    ?.candidates ?? []"
+                  :key="candidate.id"
+                  :value="candidate.id"
+                >
+                  {{ candidate.name }}
+                </option>
+              </select>
+            </li>
+          </ul>
+          <ol>
+            <li v-for="(step, index) in variant.steps" :key="index">
+              {{ step }}
+            </li>
+          </ol>
+          <details
+            v-for="help in variant.stepDetails ?? []"
+            :key="help.stepIndex"
+          >
+            <summary>
+              {{ t("cooking.stepNumber", { step: help.stepIndex + 1 }) }}
+              {{ t("adaptiveCooking.details") }}
+            </summary>
+            <p>{{ help.details }}</p>
+            <p>{{ help.beginner }}</p>
+            <p>{{ help.readyWhen }}</p>
+            <p>{{ help.commonMistakes }}</p>
+          </details>
+        </section>
+      </template>
       <label v-if="preview.ready" class="integration-check">
         <input
           v-model="reviewed"

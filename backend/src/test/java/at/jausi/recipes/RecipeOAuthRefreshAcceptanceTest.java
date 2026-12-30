@@ -6,6 +6,15 @@ import at.jausi.support.ApiClient;
 import at.jausi.support.ApiResponse;
 import at.jausi.support.ApiTest;
 import at.jausi.support.TestAccount;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.TestPropertySource;
+
+import tools.jackson.databind.JsonNode;
+
 import java.net.URI;
 import java.net.URLDecoder;
 import java.net.URLEncoder;
@@ -26,12 +35,6 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.Executors;
 import java.util.stream.Collectors;
-import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.web.server.LocalServerPort;
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.TestPropertySource;
-import tools.jackson.databind.JsonNode;
 
 @ApiTest
 @TestPropertySource(
@@ -123,6 +126,57 @@ class RecipeOAuthRefreshAcceptanceTest {
         // The account still works; an independent fresh consent creates a new family.
         var newFamily = issue(account.loginOnNewDevice(port), "recipes:read offline_access");
         assertThat(toolList(bearer(newFamily)).status()).isEqualTo(200);
+    }
+
+    @Test
+    void refreshedConnectionImportsAdaptiveRecipeAndReturnsCookingLink() throws Exception {
+        var account = TestAccount.register(port);
+        var first = issue(account.client(), SCOPES);
+        assertThat(account.client().delete("/api/session").status()).isEqualTo(204);
+        var second = refresh(first);
+        assertRotated(first, second, SCOPES);
+        var external = bearer(second);
+        assertThat(toolList(external).json().toString())
+                .contains("1.0", "1.1", "stepDetails", "variants");
+        var preview =
+                adaptiveTool(
+                        external,
+                        "validate_recipe",
+                        Map.of("recipe", AdaptiveCookingRecipeApiTest.portable()));
+        assertThat(preview.path("ready").asBoolean()).isTrue();
+        assertThat(preview.path("variantMappings")).hasSize(2);
+        var request = AdaptiveCookingRecipeApiTest.confirmation(preview.path("recipe"));
+        var saved = adaptiveTool(external, "create_personal_recipe", request);
+        AdaptiveCookingRecipeApiTest.assertAdaptive(saved);
+        long id = saved.path("id").asLong();
+        assertThat(id).isPositive();
+        assertThat(saved.path("cookUrl").asString())
+                .isEqualTo(ISSUER + "/recipes/" + id + "?cook=1");
+        assertThat(adaptiveTool(external, "create_personal_recipe", request)).isEqualTo(saved);
+        var exported = adaptiveTool(external, "get_recipe", Map.of("id", id));
+        assertThat(exported.path("schemaVersion").asString()).isEqualTo("1.1");
+        assertThat(exported.path("variants")).hasSize(2);
+        var browser = account.loginOnNewDevice(port);
+        AdaptiveCookingRecipeApiTest.assertAdaptive(browser.get("/api/recipes/" + id).json());
+        assertThat(browser.delete("/api/recipes/" + id).status()).isEqualTo(204);
+    }
+
+    private static JsonNode adaptiveTool(ApiClient external, String name, Object arguments) {
+        var response =
+                external.post(
+                        MCP,
+                        Map.of(
+                                "jsonrpc",
+                                "2.0",
+                                "id",
+                                1,
+                                "method",
+                                "tools/call",
+                                "params",
+                                Map.of("name", name, "arguments", arguments)));
+        assertThat(response.status()).isEqualTo(200);
+        assertThat(response.json().path("result").path("isError").asBoolean()).isFalse();
+        return response.json().path("result").path("structuredContent").path("data");
     }
 
     @Test
@@ -300,7 +354,7 @@ class RecipeOAuthRefreshAcceptanceTest {
         assertThat(
                         jdbc.queryForObject(
                                 "SELECT count(*) FROM recipe_oauth_refresh_token WHERE"
-                                        + " connection_id = ? AND token_hash = ? AND used_at IS NULL",
+                                    + " connection_id = ? AND token_hash = ? AND used_at IS NULL",
                                 Long.class,
                                 id,
                                 firstRefreshHash))
@@ -340,7 +394,7 @@ class RecipeOAuthRefreshAcceptanceTest {
         assertThat(
                         jdbc.queryForObject(
                                 "SELECT count(*) FROM recipe_oauth_refresh_token WHERE"
-                                        + " connection_id = ? AND token_hash = ? AND used_at IS NULL",
+                                    + " connection_id = ? AND token_hash = ? AND used_at IS NULL",
                                 Long.class,
                                 id,
                                 digest(refreshToken(next))))

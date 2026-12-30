@@ -230,7 +230,7 @@ class GeneratorTest(unittest.TestCase):
             inserts = sql.split("insert into ingredient (id, name, name_en) values\n", 1)[1].split(";", 1)[0]
             self.assertEqual({int(x) for x in re.findall(r"\((\d+),", inserts)}, set(range(228, 266)))
             self.assertNotRegex(sql.lower(), r"\b(update|delete|alter|drop)\s")
-            target = "V202612302101__ingredient_soy_strips.sql"
+            target = "V202612302311__ingredient_soy_strips.sql"
             self.assertEqual((run.migrations / target).read_bytes(), (MIGRATIONS / target).read_bytes())
             sql = (run.migrations / target).read_text(encoding="utf-8")
             inserts = sql.split("insert into ingredient (id, name, name_en) values\n", 1)[1].split(";", 1)[0]

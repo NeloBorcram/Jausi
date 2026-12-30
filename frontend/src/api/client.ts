@@ -254,6 +254,8 @@ async function transport<P extends Path, M extends Method>(
     "/admin/users/{targetId}/status",
     "/admin/users/{targetId}/roles",
     "/admin/experience-flags/{key}",
+    "/admin/cooking-layout",
+    "/cooking-layout",
     "/admin/experience-beta",
     "/admin/experience-beta/{targetId}/welcome",
     "/admin/operations",

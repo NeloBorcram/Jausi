@@ -5,11 +5,7 @@ import at.jausi.account.RecipeIntegrationAccess.Authorization;
 import at.jausi.catalog.IngredientCatalog;
 import at.jausi.web.ApiException;
 import at.jausi.web.Language;
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
+
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
@@ -18,9 +14,16 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RestController;
+
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ObjectNode;
+
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 
 /**
  * Minimal stateless JSON-response MCP transport. No subscriptions, streaming, arbitrary URL
@@ -59,7 +62,13 @@ class RecipeMcpController {
         this.json = json;
         try (var stream =
                 new ClassPathResource("recipes/portable-recipe-v1.json").getInputStream()) {
-            portable = json.readTree(stream);
+            JsonNode legacy = json.readTree(stream);
+            try (var extended =
+                    new ClassPathResource("recipes/portable-recipe-v1.1.json").getInputStream()) {
+                ObjectNode union = json.createObjectNode();
+                union.putArray("oneOf").add(legacy).add(json.readTree(extended));
+                portable = union;
+            }
         } catch (IOException e) {
             throw new IllegalStateException("Portable recipe schema missing.", e);
         }
@@ -292,7 +301,9 @@ class RecipeMcpController {
                     tool(
                             "validate_recipe",
                             RecipeIntegrationAccess.WRITE,
-                            "Validate the recipe and review ingredient mappings; never saves.",
+                            "Validate portable recipe 1.0 or 1.1, including optional step help and"
+                                    + " explicit vegetarian/vegan variants; review all ingredient"
+                                    + " mappings; never saves.",
                             Map.of("recipe", portable),
                             List.of("recipe"),
                             true));
@@ -300,8 +311,8 @@ class RecipeMcpController {
                     tool(
                             "create_personal_recipe",
                             RecipeIntegrationAccess.WRITE,
-                            "Save an explicitly approved personal recipe. Reuse the same UUID on"
-                                    + " retries.",
+                            "Save an explicitly approved personal recipe, including optional 1.1"
+                                + " step help and variants. Reuse the same UUID on retries.",
                             Map.of(
                                     "requestId",
                                     Map.of("type", "string", "format", "uuid"),

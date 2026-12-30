@@ -31,7 +31,7 @@ Der MVP umfasst aus [requirements.md](requirements.md) die User Stories US-01 bi
 
 ## 🗂️ Für später vorgemerkt
 
-Kursentscheidung getrennt; [optionale Einkaufs-Beta](team/einkaufsplanung.md).
+Kurs-MVP getrennt; [Kochansicht](adr/0045-adaptives-kochen.md).
 
 | Funktion | Bezug | Warum später |
 | --- | --- | --- |

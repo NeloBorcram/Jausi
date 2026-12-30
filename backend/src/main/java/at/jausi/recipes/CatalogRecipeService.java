@@ -7,6 +7,8 @@ import at.jausi.web.Language;
 import java.time.Clock;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import org.springframework.http.HttpStatus;
@@ -157,16 +159,44 @@ class CatalogRecipeService {
         if (!deIds.equals(enIds)
                 || !java.util.Objects.equals(de.servings(), en.servings())
                 || !java.util.Objects.equals(de.preparationMinutes(), en.preparationMinutes())
-                || !new HashSet<>(de.diet()).equals(new HashSet<>(en.diet())))
+                || !new HashSet<>(de.diet()).equals(new HashSet<>(en.diet()))
+                || !variantIdentity(german.recipe()).equals(variantIdentity(english.recipe())))
             throw RecipeImportFormat.invalid("other");
         // Require all ingredient IDs to resolve before review or publication.
         if (draft.state().equals("DRAFT")) {
             // Complete drafts must have been explicitly mapped. No state transition silently
             // changes them.
             if (de.ingredients().stream().anyMatch(line -> line.ingredientId() == null)
-                    || en.ingredients().stream().anyMatch(line -> line.ingredientId() == null))
+                    || en.ingredients().stream().anyMatch(line -> line.ingredientId() == null)
+                    || missingVariantIds(de)
+                    || missingVariantIds(en))
                 throw ApiException.validation("ingredients", "NOT_IN_CATALOG");
         }
+    }
+
+    private record VariantIdentity(
+            Set<Long> ingredientIds, Integer servings, Integer preparationMinutes) {}
+
+    private static Map<String, VariantIdentity> variantIdentity(Document document) {
+        if (document.variants() == null) return Map.of();
+        return document.variants().stream()
+                .collect(
+                        Collectors.toMap(
+                                RecipeImportFormat.Variant::kind,
+                                variant ->
+                                        new VariantIdentity(
+                                                variant.ingredients().stream()
+                                                        .map(RecipeImportFormat.Line::ingredientId)
+                                                        .collect(Collectors.toSet()),
+                                                variant.servings(),
+                                                variant.preparationMinutes())));
+    }
+
+    private static boolean missingVariantIds(Document document) {
+        return document.variants() != null
+                && document.variants().stream()
+                        .flatMap(v -> v.ingredients().stream())
+                        .anyMatch(line -> line.ingredientId() == null);
     }
 
     private Draft response(CatalogRecipeDraft draft) {

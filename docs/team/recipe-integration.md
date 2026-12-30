@@ -2,6 +2,8 @@
 
 [ADR-0041](../adr/0041-externe-rezeptintegration.md), [ADR-0044](../adr/0044-oauth-rezeptintegration.md) und [OpenAPI](../../api/openapi.yaml) beschreiben den optionalen Produktpfad. Die [JSON-Vorlage](../../frontend/public/schemas/recipe/v1.json) bleibt unter `/schemas/recipe/v1.json` verfügbar. UUID-Anfrageschlüssel verhindern doppelte Importe.
 
+Die optionale [JSON-Version 1.1](../../frontend/public/schemas/recipe/v1.1.json) erhält alle alten Pflichtfelder. Ergänzt werden Schritthilfen und vollständig verfasste Varianten; alle Zutaten benötigen eine eindeutige Zuordnung. Siehe [ADR-0045](../adr/0045-adaptives-kochen.md).
+
 | Einstellung (Präfix `JAUSI_RECIPE_INTEGRATION_`) | Standard |
 | --- | --- |
 | `EXTERNAL_ENABLED`, `ALLOW_ALL_USERS`, `CATALOG_ENABLED` | false |

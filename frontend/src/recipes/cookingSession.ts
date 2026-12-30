@@ -47,11 +47,16 @@ function snapshot(recipe: CookingRecipe): CookingRecipe {
   return {
     ...recipe,
     ingredients: recipe.ingredients.map((line) => ({ ...line })),
+    ...(recipe.cooking
+      ? { cooking: JSON.parse(JSON.stringify(recipe.cooking)) }
+      : {}),
   };
 }
 function fingerprint(recipe: CookingRecipe): string {
   return JSON.stringify([
     recipe.id,
+    recipe.variantKind,
+    recipe.cooking,
     recipe.servings,
     recipe.instructions,
     recipe.ingredients.map(({ ingredientId, quantity }) => [

@@ -18,7 +18,7 @@ TARGET_EN = MIGRATIONS / "V202612111200__ingredient_name_en.sql"
 TARGET_SYNONYMS = MIGRATIONS / "V202612111300__ingredient_synonyms.sql"
 TARGET_CHRISTMAS = MIGRATIONS / "V202612211200__ingredient_christmas.sql"
 TARGET_EVERYDAY = MIGRATIONS / "V202612260900__ingredient_everyday.sql"
-TARGET_SOY = MIGRATIONS / "V202612302101__ingredient_soy_strips.sql"
+TARGET_SOY = MIGRATIONS / "V202612302311__ingredient_soy_strips.sql"
 # Closed cohorts preserve the bytes of applied migrations. Future additions need a new cohort
 # and a new migration, not an extension of an existing cohort.
 BASE_MAX_ID = 218
