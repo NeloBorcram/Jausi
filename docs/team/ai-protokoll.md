@@ -256,4 +256,6 @@ Jeder AI-Einsatz im Projekt mit Datum, Werkzeug, Aufgabe und menschlicher Entsch
 
 | 30.12.2026 | ChatGPT | OAuth-Erweiterung und ChatGPT-Anbindung (#641) | AI ergänzte getrennte, widerrufbare Offline-Verbindungen, Kochlink, Paketentwürfe und unabhängige Akzeptanztests; Java-Signaturprüfung und API-Typgenerierung liefen, Live-Abnahme und aktuelle CI bleiben offen. Manuel meldete die Teamfreigabe und beauftragte Merge sowie Staging- und Production-Auslieferung nach den bestehenden Gates; die progressive Kochansicht mit drei optionalen Detailstufen wurde als spätere Erweiterung diskutiert. |
 
+| 30.12.2026 | ChatGPT/Codex | Adaptive Kochansicht (#643) | AI erweiterte die Rezeptverträge, den Import und die Kochansicht um optionale Schritthilfen, explizite Varianten und eine Staging-Verwaltung; unabhängige Tests, Schema-Roundtrip und Java-Signaturprüfung wurden durchgeführt, vollständige CI und Live-Abnahme bleiben zu prüfen. Manuel beauftragte die Implementierung, Merge und Staging-Auslieferung außerhalb des Kurs-MVP; Produktionsfreigabe bleibt getrennt. |
+
 Neue Einträge: eine Zeile pro Aufgabe oder Sitzung, höchstens zwei Sätze (AI-Beitrag, menschliche Entscheidung). Nicht übernommene Vorschläge halten wir mit Begründung fest. Personenbezogene Daten und Zugangsdaten gehören nicht in AI-Eingaben.
