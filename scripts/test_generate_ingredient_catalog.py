@@ -198,11 +198,11 @@ class GeneratorTest(unittest.TestCase):
                     run.close()
 
     def test_everyday_ingredients_preserve_history_and_generate_only_new_rows(self) -> None:
-        immutable = {'V2__ingredient_catalog.sql': 'a2c8f20acaaa9eef21e5b38ac272b0b83bbf73397cca3b1f6c651e15db7fb1b0', 'V202612111200__ingredient_name_en.sql': 'a3b27e7159a786648daed03d91ec03a538b5f001cbdab183ab4a2a001e9d1a19', 'V202612111300__ingredient_synonyms.sql': 'f5dbb38e5b9a8388699587860024119da791bd2162ddd5b3e99447c90e173522', 'V202612211200__ingredient_christmas.sql': 'bf3ba8fdc83a552a93a665b58c116101b31d3e6f3ae690b52e42fb9737715e78'}
+        immutable = {'V2__ingredient_catalog.sql': 'a2c8f20acaaa9eef21e5b38ac272b0b83bbf73397cca3b1f6c651e15db7fb1b0', 'V202612111200__ingredient_name_en.sql': 'a3b27e7159a786648daed03d91ec03a538b5f001cbdab183ab4a2a001e9d1a19', 'V202612111300__ingredient_synonyms.sql': 'f5dbb38e5b9a8388699587860024119da791bd2162ddd5b3e99447c90e173522', 'V202612211200__ingredient_christmas.sql': 'bf3ba8fdc83a552a93a665b58c116101b31d3e6f3ae690b52e42fb9737715e78', 'V202612260900__ingredient_everyday.sql': '81b795e652dc05e121b8b3008f83f31ff61dddb8d8a3cebd656af9760b1f8546'}
         rows = read_seed()
         by_id = {int(row["id"]): row for row in rows}
         self.assertEqual(len(by_id), len(rows))
-        self.assertEqual(set(by_id), set(range(1, 266)))
+        self.assertEqual(set(by_id), set(range(1, 267)))
         self.assertEqual(by_id[228]["name"], "Haferdrink")
         self.assertIn("Hafermilch", terms(by_id[228]["synonyms"]))
         self.assertIn("Oat milk", terms(by_id[228]["synonyms_en"]))
@@ -212,6 +212,8 @@ class GeneratorTest(unittest.TestCase):
         self.assertEqual(by_id[238]["name"], "Sojafaschiertes")
         self.assertIn("Sojahack", terms(by_id[238]["synonyms"]))
         self.assertIn("Soy mince", terms(by_id[238]["synonyms_en"]))
+        self.assertEqual(by_id[266]["name"], "Sojageschnetzeltes")
+        self.assertEqual(by_id[266]["name_en"], "Soy strips")
         for name_column in ("name", "name_en"):
             names = [row[name_column].casefold() for row in rows]
             self.assertTrue(all(names))
@@ -227,6 +229,13 @@ class GeneratorTest(unittest.TestCase):
             sql = (run.migrations / target).read_text(encoding="utf-8")
             inserts = sql.split("insert into ingredient (id, name, name_en) values\n", 1)[1].split(";", 1)[0]
             self.assertEqual({int(x) for x in re.findall(r"\((\d+),", inserts)}, set(range(228, 266)))
+            self.assertNotRegex(sql.lower(), r"\b(update|delete|alter|drop)\s")
+            target = "V202612302101__ingredient_soy_strips.sql"
+            self.assertEqual((run.migrations / target).read_bytes(), (MIGRATIONS / target).read_bytes())
+            sql = (run.migrations / target).read_text(encoding="utf-8")
+            inserts = sql.split("insert into ingredient (id, name, name_en) values\n", 1)[1].split(";", 1)[0]
+            self.assertEqual({int(x) for x in re.findall(r"\((\d+),", inserts)}, {266})
+            self.assertIn("(266, 'Sojageschnetzeltes', 'Soy strips')", inserts)
             self.assertNotRegex(sql.lower(), r"\b(update|delete|alter|drop)\s")
         finally:
             run.close()

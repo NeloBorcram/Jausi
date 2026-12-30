@@ -1,13 +1,6 @@
 package at.jausi.account;
 
 import at.jausi.web.ApiException;
-
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -25,6 +18,11 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.LongPredicate;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Persistent, explicitly opted-in personal grants. All rotations and revocations serialize per
@@ -119,7 +117,7 @@ class RecipeOAuthConnections {
         Integer count =
                 db.queryForObject(
                         "select count(*) from recipe_oauth_connection where account_id = ? and"
-                            + " revoked_at is null and idle_expires_at > ? and expires_at > ?",
+                                + " revoked_at is null and idle_expires_at > ? and expires_at > ?",
                         Integer.class,
                         owner,
                         time(now),
@@ -129,7 +127,7 @@ class RecipeOAuthConnections {
         // Remove inactive/revoked rows only after a new consent so a disabled family cannot revive.
         db.update(
                 "delete from recipe_oauth_connection where account_id = ? and (revoked_at is not"
-                    + " null or idle_expires_at <= ?)",
+                        + " null or idle_expires_at <= ?)",
                 owner,
                 time(now));
         UUID id = UUID.randomUUID();
@@ -202,7 +200,7 @@ class RecipeOAuthConnections {
         // The unique partial index enforces one current refresh credential per family.
         if (db.update(
                         "update recipe_oauth_refresh_token set used_at = ? where token_hash = ? and"
-                            + " used_at is null",
+                                + " used_at is null",
                         time(now),
                         tokenHash)
                 != 1) throw new IllegalStateException("Refresh serialization failed.");
@@ -285,7 +283,7 @@ class RecipeOAuthConnections {
         if (!lock.acquire(owner)) throw unauthenticated();
         if (db.update(
                         "update recipe_oauth_connection set revoked_at = coalesce(revoked_at, ?)"
-                            + " where id = ? and account_id = ?",
+                                + " where id = ? and account_id = ?",
                         time(clock.instant()),
                         id,
                         owner)
@@ -302,7 +300,7 @@ class RecipeOAuthConnections {
                         : db
                                 .query(
                                         "select * from recipe_oauth_connection where access_hash ="
-                                            + " ?",
+                                                + " ?",
                                         RecipeOAuthConnections::mapFamily,
                                         tokenHash)
                                 .stream()
@@ -343,7 +341,7 @@ class RecipeOAuthConnections {
     private void revoke(UUID id, Instant now) {
         db.update(
                 "update recipe_oauth_connection set revoked_at = coalesce(revoked_at, ?) where id ="
-                    + " ?",
+                        + " ?",
                 time(now),
                 id);
     }

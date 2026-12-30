@@ -115,14 +115,16 @@ onBeforeUnmount(() => {
             .map((s) => t(`recipeIntegration.scope.${s}`))
             .join(", ")
         }}</span>
-        <span
-          >{{ t("recipeIntegration.connectionLastUsed") }}:
-          {{ new Date(connection.lastUsedAt).toLocaleString() }}</span
-        >
-        <span
-          >{{ t("recipeIntegration.connectionExpiration") }}:
-          {{ new Date(connection.expiresAt).toLocaleString() }}</span
-        >
+        <span>{{
+          t("recipeIntegration.connectionLastUsed", {
+            date: new Date(connection.lastUsedAt).toLocaleString(),
+          })
+        }}</span>
+        <span>{{
+          t("recipeIntegration.connectionExpiration", {
+            date: new Date(connection.expiresAt).toLocaleString(),
+          })
+        }}</span>
         <button
           class="btn-secondary"
           type="button"
