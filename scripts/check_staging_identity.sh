@@ -77,4 +77,3 @@ docker run --rm \
     -v "$tmp/staging.caddy:/etc/caddy/staging/staging.caddy:ro" \
     -v "$tmp/auth-production.caddy:/etc/caddy/staging/auth-production.caddy:ro" \
     caddy:2-alpine caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
-

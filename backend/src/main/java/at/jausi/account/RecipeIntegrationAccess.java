@@ -94,6 +94,10 @@ public class RecipeIntegrationAccess {
         return enabled && (allowAll || listed(allowed, owner));
     }
 
+    public boolean oauthEnabled() {
+        return oauth.enabled();
+    }
+
     public boolean catalogEnabled() {
         return catalogEnabled;
     }

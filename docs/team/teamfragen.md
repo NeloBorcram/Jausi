@@ -53,4 +53,3 @@ Neue Fragen mit der nächsten freien Nummer eintragen.
 | T23a | Rollenmatrix und private Verwaltungs-Dienstclients nach [ADR-0017](../adr/0017-private-verwaltungsaktionen.md) für Staging-Implementierung freigegeben. Keine Aktivierung oder Produktionsfreigabe. | Manuel (Teamentscheidung bestätigt), 24.12.2026 |
 | T25 | Nichtmedizinische Profilvorlieben ([ADR-0019](../adr/0019-freiwillige-profilvorlieben.md)) nur für geschütztes Staging freigegeben. Keine Gesundheitsdaten oder Produktivaktivierung. | Manuel (Teamentscheidung bestätigt), 24.12.2026 |
 | T29 | Freigabestufen und persönliche Schalter nach [ADR-0023](../adr/0023-funktionsfreigabe.md) für die geschützte Staging-Umsetzung freigegeben. Keine Privilegienänderung oder Produktivaktivierung. | Manuel (Teamentscheidung bestätigt), 24.12.2026 |
-

@@ -257,6 +257,7 @@ class RecipeMcpController {
             tools.add(
                     tool(
                             "search_ingredients",
+                            RecipeIntegrationAccess.INGREDIENTS,
                             "Find catalog ingredient IDs; suggestions are not automatic"
                                     + " substitutions.",
                             Map.of("search", Map.of("type", "string", "maxLength", 100)),
@@ -266,6 +267,7 @@ class RecipeMcpController {
             tools.add(
                     tool(
                             "search_recipes",
+                            RecipeIntegrationAccess.READ,
                             "Find recipes in the granting user's personal archive.",
                             Map.of("search", Map.of("type", "string", "maxLength", 100)),
                             List.of(),
@@ -273,6 +275,7 @@ class RecipeMcpController {
             tools.add(
                     tool(
                             "get_recipe",
+                            RecipeIntegrationAccess.READ,
                             "Read one personal recipe in the portable format.",
                             Map.of("id", Map.of("type", "integer", "minimum", 1)),
                             List.of("id"),
@@ -282,6 +285,7 @@ class RecipeMcpController {
             tools.add(
                     tool(
                             "validate_recipe",
+                            RecipeIntegrationAccess.WRITE,
                             "Validate the recipe and review ingredient mappings; never saves.",
                             Map.of("recipe", portable),
                             List.of("recipe"),
@@ -289,6 +293,7 @@ class RecipeMcpController {
             tools.add(
                     tool(
                             "create_personal_recipe",
+                            RecipeIntegrationAccess.WRITE,
                             "Save an explicitly approved personal recipe. Reuse the same UUID on"
                                     + " retries.",
                             Map.of(
@@ -303,6 +308,7 @@ class RecipeMcpController {
             tools.add(
                     tool(
                             "propose_catalog_recipe",
+                            RecipeIntegrationAccess.PROPOSE,
                             "Create an editorial draft in German and/or English; never publishes.",
                             Map.of("de", portable, "en", portable),
                             List.of(),
@@ -310,29 +316,48 @@ class RecipeMcpController {
         return List.copyOf(tools);
     }
 
-    private static Map<String, Object> tool(
+    private Map<String, Object> tool(
             String name,
+            String scope,
             String description,
             Map<String, ?> properties,
             List<String> required,
             boolean readOnly) {
-        return Map.of(
-                "name",
-                name,
-                "description",
-                description,
-                "inputSchema",
-                Map.of(
-                        "type",
-                        "object",
-                        "properties",
-                        properties,
-                        "required",
-                        required,
-                        "additionalProperties",
-                        false),
-                "annotations",
-                Map.of("readOnlyHint", readOnly, "destructiveHint", false, "openWorldHint", false));
+        Map<String, Object> descriptor =
+                new java.util.LinkedHashMap<>(
+                        Map.of(
+                                "name",
+                                name,
+                                "description",
+                                description,
+                                "inputSchema",
+                                Map.of(
+                                        "type",
+                                        "object",
+                                        "properties",
+                                        properties,
+                                        "required",
+                                        required,
+                                        "additionalProperties",
+                                        false),
+                                "annotations",
+                                Map.of(
+                                        "readOnlyHint",
+                                        readOnly,
+                                        "destructiveHint",
+                                        false,
+                                        "openWorldHint",
+                                        false)));
+        // See https://developers.openai.com/plugins/build/auth. Only advertise OAuth
+        // for its separately enabled resource; authorization still happens server side.
+        if (access.oauthEnabled()) {
+            descriptor.put(
+                    "_meta",
+                    Map.of(
+                            "securitySchemes",
+                            List.of(Map.of("type", "oauth2", "scopes", List.of(scope)))));
+        }
+        return Map.copyOf(descriptor);
     }
 
     private ResponseEntity<ObjectNode> result(JsonNode id, Map<String, ?> value, boolean modern) {

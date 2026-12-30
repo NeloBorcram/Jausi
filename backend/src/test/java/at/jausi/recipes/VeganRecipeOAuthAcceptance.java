@@ -59,6 +59,26 @@ final class VeganRecipeOAuthAcceptance {
         assertThat(tools.json().toString())
                 .contains("search_ingredients", "validate_recipe", "create_personal_recipe")
                 .doesNotContain("propose_catalog_recipe", "publish", "admin");
+        var expectedScopes =
+                Map.of(
+                        "search_ingredients", "ingredients:read",
+                        "search_recipes", "recipes:read",
+                        "get_recipe", "recipes:read",
+                        "validate_recipe", "recipes:write",
+                        "create_personal_recipe", "recipes:write");
+        var listedTools = tools.json().path("result").path("tools");
+        assertThat(listedTools).hasSize(expectedScopes.size());
+        for (JsonNode tool : listedTools) {
+            var name = tool.path("name").asString();
+            assertThat(expectedScopes).containsKey(name);
+            var security = tool.path("_meta").path("securitySchemes");
+            assertThat(security).hasSize(1);
+            assertThat(security.get(0).path("type").asString()).isEqualTo("oauth2");
+            assertThat(security.get(0).path("scopes")).hasSize(1);
+            assertThat(security.get(0).path("scopes").get(0).asString())
+                    .isEqualTo(expectedScopes.get(name));
+        }
+        assertThat(listedTools.toString()).doesNotContain("catalog:drafts:write");
 
         // Explicit validation resolves names against exact seeded catalog entries.
         JsonNode recipe = JSON.readTree(VEGAN_RECIPE);
@@ -124,10 +144,17 @@ final class VeganRecipeOAuthAcceptance {
             var forbidden = call(external, 8, "propose_catalog_recipe", Map.of("de", recipe));
             assertThat(forbidden.status()).isEqualTo(200);
             assertThat(forbidden.json().path("result").path("isError").asBoolean()).isTrue();
-            assertThat(ownerExport.json().path("ingredients").get(0).path("name").asString())
-                    .isEqualTo("Sojageschnetzeltes");
-            assertThat(ownerExport.json().path("ingredients").get(0).path("quantity").asString())
-                    .isEqualTo("160 g");
+            // The archive sorts ingredients alphabetically, independently of ordered steps.
+            int soyStrips = 0;
+            for (JsonNode line : ownerExport.json().path("ingredients")) {
+                String name = line.path("name").asString();
+                assertThat(name).doesNotContainIgnoringCase("tofu");
+                if ("Sojageschnetzeltes".equals(name)) {
+                    soyStrips++;
+                    assertThat(line.path("quantity").asString()).isEqualTo("160 g");
+                }
+            }
+            assertThat(soyStrips).isEqualTo(1);
         } finally {
             if (needsFixture) {
                 for (JsonNode saved : browser.get("/api/recipes").json()) {

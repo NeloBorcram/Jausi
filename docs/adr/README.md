@@ -64,4 +64,3 @@ Ein ADR hält eine folgenreiche Entscheidung, ihre Alternativen und ihre Begrün
 | [0044](0044-oauth-rezeptintegration.md) | OAuth-Delegation für externe Rezeptwerkzeuge | Vorgeschlagen (T34) |
 
 Die Entscheidungen dazu stehen in [teamfragen.md](../team/teamfragen.md#entschieden) (T1 bis T9).
-
