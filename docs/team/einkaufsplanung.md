@@ -63,4 +63,3 @@ Listenmitgliedschaft ist kein Verwaltungsrecht. Private Einmalkodes (24 Stunden)
 Gastlinks erlauben Lesen und Abhaken für 3 (Standard), 7 oder 30 Tage. Mitgliedschaften bleiben bis zum Widerruf gültig. Links verwenden Fragmente und gespeicherte Hashes. Kontosperre allein widerruft keine Gastlinks. Sichtbare Listen aktualisieren sich alle acht Sekunden.
 
 Vor Freigabe auf iPhone und Android testen; Login-, Synchronisations- und Offline-Abnahme dokumentieren.
-

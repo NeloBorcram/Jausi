@@ -382,7 +382,11 @@ async function remove(): Promise<void> {
               :key="variant.kind"
               :value="variant.kind"
             >
-              {{ t("adaptiveCooking." + variant.kind) }}
+              {{
+                variant.kind === "vegan"
+                  ? t("adaptiveCooking.vegan")
+                  : t("adaptiveCooking.vegetarian")
+              }}
             </option>
           </select>
           <p v-if="selectedVariant !== 'original'">

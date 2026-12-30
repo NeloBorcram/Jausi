@@ -105,6 +105,15 @@ async function map(index: number, event: Event) {
   await resolve();
 }
 
+function variantMapping(kind: "vegan" | "vegetarian", index: number) {
+  return preview.value?.variantMappings?.find((v) => v.kind === kind)?.mappings[
+    index
+  ];
+}
+function variantMappingLabel(kind: "vegan" | "vegetarian", index: number) {
+  const status = variantMapping(kind, index)?.status;
+  return status ? t(`recipeIntegration.mapping.${status}`) : "";
+}
 async function mapVariant(
   kind: "vegan" | "vegetarian",
   index: number,
@@ -260,23 +269,21 @@ async function save() {
           v-for="variant in preview.recipe.variants ?? []"
           :key="variant.kind"
         >
-          <h3>{{ t("adaptiveCooking." + variant.kind) }}</h3>
+          <h3>
+            {{
+              variant.kind === "vegan"
+                ? t("adaptiveCooking.vegan")
+                : t("adaptiveCooking.vegetarian")
+            }}
+          </h3>
           <p>{{ t("adaptiveCooking.unverified") }}</p>
           <ul class="integration-list">
             <li v-for="(line, index) in variant.ingredients" :key="index">
               <strong>{{ line.name }} {{ line.quantity }}</strong>
-              <span>{{
-                t(
-                  "recipeIntegration.mapping." +
-                    preview.variantMappings?.find(
-                      (v) => v.kind === variant.kind,
-                    )?.mappings[index]?.status,
-                )
-              }}</span>
+              <span>{{ variantMappingLabel(variant.kind, index) }}</span>
               <select
                 v-if="
-                  preview.variantMappings?.find((v) => v.kind === variant.kind)
-                    ?.mappings[index]?.status !== 'RESOLVED'
+                  variantMapping(variant.kind, index)?.status !== 'RESOLVED'
                 "
                 :aria-label="line.name"
                 :value="line.ingredientId ?? ''"
@@ -285,9 +292,8 @@ async function save() {
               >
                 <option value="">{{ t("recipeIntegration.select") }}</option>
                 <option
-                  v-for="candidate in preview.variantMappings?.find(
-                    (v) => v.kind === variant.kind,
-                  )?.mappings[index]?.candidates ?? []"
+                  v-for="candidate in variantMapping(variant.kind, index)
+                    ?.candidates ?? []"
                   :key="candidate.id"
                   :value="candidate.id"
                 >

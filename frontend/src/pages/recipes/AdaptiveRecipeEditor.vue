@@ -86,6 +86,31 @@ function setHeat(event: Event) {
   if (value) detail().heat = value;
   else if (selected.value) delete selected.value.heat;
 }
+function variantLabel(value: Variant["kind"]) {
+  return value === "vegan"
+    ? t("adaptiveCooking.vegan")
+    : t("adaptiveCooking.vegetarian");
+}
+const fieldLabels = computed(() => ({
+  details: t("adaptiveCooking.details"),
+  beginner: t("adaptiveCooking.beginner"),
+  readyWhen: t("adaptiveCooking.readyWhen"),
+  commonMistakes: t("adaptiveCooking.commonMistakes"),
+}));
+const heatLabels = computed(() => ({
+  low: t("adaptiveCooking.heatValues.low"),
+  medium: t("adaptiveCooking.heatValues.medium"),
+  "medium-high": t("adaptiveCooking.heatValues.medium-high"),
+  high: t("adaptiveCooking.heatValues.high"),
+}));
+function hasVariant(value: Variant["kind"]) {
+  return !!draft.value.variants?.some((v) => v.kind === value);
+}
+function refuseIngredient(item: Ingredient) {
+  return variant.value?.ingredients.some((i) => i.ingredientId === item.id)
+    ? t("adaptiveCooking.alreadyAdded")
+    : undefined;
+}
 function addVariant(value: Variant["kind"]) {
   if (draft.value.variants?.some((v) => v.kind === value)) {
     kind.value = value;
@@ -166,7 +191,7 @@ async function saveChanges() {
           :key="item.kind"
           :value="item.kind"
         >
-          {{ t("adaptiveCooking." + item.kind) }}
+          {{ variantLabel(item.kind) }}
         </option>
       </select>
       <div class="adaptive-editor__actions">
@@ -175,12 +200,12 @@ async function saveChanges() {
           :key="choice"
           type="button"
           class="btn-secondary"
-          :disabled="saving || !!draft.variants?.some((v) => v.kind === choice)"
+          :disabled="saving || hasVariant(choice)"
           @click="addVariant(choice)"
         >
           {{
             t("adaptiveCooking.addVariant", {
-              name: t("adaptiveCooking." + choice),
+              name: variantLabel(choice),
             })
           }}
         </button>
@@ -207,15 +232,7 @@ async function saveChanges() {
             {{ t("adaptiveCooking.remove") }}
           </button>
         </div>
-        <IngredientInput
-          :refusal="
-            (item: Ingredient) =>
-              variant?.ingredients.some((i) => i.ingredientId === item.id)
-                ? t('adaptiveCooking.alreadyAdded')
-                : undefined
-          "
-          @select="addIngredient"
-        />
+        <IngredientInput :refusal="refuseIngredient" @select="addIngredient" />
         <label for="adaptive-servings">{{
           t("adaptiveCooking.servings")
         }}</label>
@@ -255,7 +272,7 @@ async function saveChanges() {
         }}</label>
         <select id="adaptive-step-index" v-model.number="index">
           <option v-for="(step, at) in steps" :key="at" :value="at">
-            {{ at + 1 }}. {{ step }}
+            {{ `${at + 1}. ${step}` }}
           </option>
         </select>
         <label
@@ -267,7 +284,7 @@ async function saveChanges() {
           ] as const"
           :key="field"
         >
-          {{ t("adaptiveCooking." + field) }}
+          {{ fieldLabels[field] }}
           <textarea
             :value="selected?.[field] ?? ''"
             rows="2"
@@ -290,11 +307,11 @@ async function saveChanges() {
           <select :value="selected?.heat ?? ''" @change="setHeat">
             <option value="">{{ t("adaptiveCooking.unset") }}</option>
             <option
-              v-for="heat in ['low', 'medium', 'medium-high', 'high']"
+              v-for="heat in ['low', 'medium', 'medium-high', 'high'] as const"
               :key="heat"
               :value="heat"
             >
-              {{ t("adaptiveCooking.heatValues." + heat) }}
+              {{ heatLabels[heat] }}
             </option>
           </select>
         </label>

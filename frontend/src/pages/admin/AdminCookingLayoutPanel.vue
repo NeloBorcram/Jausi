@@ -11,7 +11,17 @@ const { allowed } = useAdminAccess();
 type Policy = components["schemas"]["CookingLayout"];
 const policy = ref<Policy | null>(null);
 const selection = ref<Policy["layout"]>("ACCORDION");
-const status = ref("");
+const status = ref<"" | "saved" | "failed">("");
+const labels = computed(() => ({
+  ACCORDION: t("adaptiveCooking.layouts.ACCORDION"),
+  TABS: t("adaptiveCooking.layouts.TABS"),
+  GUIDED: t("adaptiveCooking.layouts.GUIDED"),
+}));
+const descriptions = computed(() => ({
+  ACCORDION: t("adaptiveCooking.layoutDescriptions.ACCORDION"),
+  TABS: t("adaptiveCooking.layoutDescriptions.TABS"),
+  GUIDED: t("adaptiveCooking.layoutDescriptions.GUIDED"),
+}));
 const busy = ref(false);
 let generation = 0;
 const canSave = computed(
@@ -72,10 +82,10 @@ onUnmounted(() => generation++);
         :key="value"
         :value="value"
       >
-        {{ t("adaptiveCooking.layouts." + value) }}
+        {{ labels[value] }}
       </option>
     </select>
-    <p>{{ t("adaptiveCooking.layoutDescriptions." + selection) }}</p>
+    <p>{{ descriptions[selection] }}</p>
     <button
       class="btn-primary"
       type="button"
@@ -88,7 +98,11 @@ onUnmounted(() => generation++);
       {{ t("adaptiveCooking.reload") }}
     </button>
     <p v-if="status" :role="status === 'failed' ? 'alert' : 'status'">
-      {{ t("adaptiveCooking." + status) }}
+      {{
+        status === "saved"
+          ? t("adaptiveCooking.saved")
+          : t("adaptiveCooking.failed")
+      }}
     </p>
   </section>
 </template>

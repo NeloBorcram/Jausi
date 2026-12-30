@@ -1,9 +1,9 @@
-import { onMounted, onScopeDispose, ref, watch } from "vue";
+import { onMounted, onScopeDispose, ref, watch, type Ref } from "vue";
 import { request } from "../api/client";
 import { sessionRevision, useSession } from "../account/useSession";
 import { writesBlocked } from "../offline/offlineStatus";
 import type { CookingLayout } from "./adaptiveCooking";
-export function useCookingLayout() {
+export function useCookingLayout(enabled: Readonly<Ref<boolean>>) {
   const layout = ref<CookingLayout>("ACCORDION");
   const available = ref(false);
   const { state } = useSession();
@@ -13,10 +13,17 @@ export function useCookingLayout() {
     const run = ++generation;
     available.value = false;
     layout.value = "ACCORDION";
-    if (disposed || state.value !== "signedIn" || writesBlocked.value) return;
+    if (
+      disposed ||
+      !enabled.value ||
+      state.value !== "signedIn" ||
+      writesBlocked.value
+    )
+      return;
     const result = await request("get", "/cooking-layout");
     if (
       disposed ||
+      !enabled.value ||
       run !== generation ||
       state.value !== "signedIn" ||
       writesBlocked.value
@@ -31,7 +38,7 @@ export function useCookingLayout() {
     }
   }
   onMounted(() => void load());
-  watch([sessionRevision, state, writesBlocked], () => void load(), {
+  watch([enabled, sessionRevision, state, writesBlocked], () => void load(), {
     flush: "sync",
   });
   onScopeDispose(() => {

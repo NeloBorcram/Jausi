@@ -981,4 +981,3 @@ Stories nutzen Akzeptanzkriterien (AK): Gegeben / Wenn / Dann. Texte dürfen sin
 - **Architektur:** Entscheidungen zu Stil, Technologien, Hosting und Releases in der [ADR-Übersicht](adr/README.md).
 
 Befunde der AI-Prüfungen zu diesem Dokument: [ai-usage.md](ai-usage.md#befunde-der-ai-prüfungen).
-

@@ -115,4 +115,3 @@ Should- und Could-Stories außerhalb des MVP, hier nicht im Detail modelliert; s
 - **Favorit** (US-11, Could): ein Ja/Nein-Attribut am Rezept.
 - **Kategorie** (US-21, US-22, Could): eigene Entität je Konto; Rezept bekommt einen optionalen Verweis darauf, Zutaten eine Zuordnung Konto × Zutat, weil der Katalog für alle Konten gleich ist.
 - **Eigene Zutaten** (US-17, US-18, Should): Zutat bekommt einen optionalen Verweis auf das anlegende Konto; leer bedeutet Katalog für alle. Die Eindeutigkeit gilt dann je Konto zusammen mit dem Katalog.
-

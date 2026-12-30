@@ -5,6 +5,12 @@ import type { CookingLayout, StepDetail } from "../../recipes/adaptiveCooking";
 const props = defineProps<{ detail: StepDetail; layout: CookingLayout }>();
 const { t } = useI18n();
 const level = ref(1);
+const heatLabels = computed(() => ({
+  low: t("adaptiveCooking.heatValues.low"),
+  medium: t("adaptiveCooking.heatValues.medium"),
+  "medium-high": t("adaptiveCooking.heatValues.medium-high"),
+  high: t("adaptiveCooking.heatValues.high"),
+}));
 const hasDetails = computed(() =>
   Boolean(
     props.detail.details || props.detail.durationMinutes || props.detail.heat,
@@ -22,6 +28,11 @@ const levels = computed(() => [
   ...(hasDetails.value ? [2] : []),
   ...(hasBeginner.value ? [3] : []),
 ]);
+const hasHelp = computed(() => levels.value.length > 1);
+const expandedDetails = computed(() => level.value >= 2);
+function toggleDetails() {
+  level.value = expandedDetails.value ? 1 : 2;
+}
 watch(
   () => props.detail.stepIndex,
   () => {
@@ -35,18 +46,14 @@ function move(delta: number) {
 }
 </script>
 <template>
-  <div
-    v-if="levels.length > 1"
-    class="adaptive-help"
-    :data-cooking-level="level"
-  >
+  <div v-if="hasHelp" class="adaptive-help" :data-cooking-level="level">
     <template v-if="layout === 'ACCORDION'">
       <button
         v-if="hasDetails"
         type="button"
         class="btn-secondary"
-        :aria-expanded="level >= 2"
-        @click="level = level >= 2 ? 1 : 2"
+        :aria-expanded="expandedDetails"
+        @click="toggleDetails"
       >
         {{ t("adaptiveCooking.details") }}
       </button>
@@ -117,7 +124,7 @@ function move(delta: number) {
         }}
       </button>
     </div>
-    <section v-if="level >= 2 && hasDetails" class="adaptive-detail">
+    <section v-if="expandedDetails && hasDetails" class="adaptive-detail">
       <h4>{{ t("adaptiveCooking.details") }}</h4>
       <p v-if="detail.details">{{ detail.details }}</p>
       <p v-if="detail.durationMinutes">
@@ -126,7 +133,7 @@ function move(delta: number) {
       <p v-if="detail.heat">
         {{
           t("adaptiveCooking.heat", {
-            heat: t("adaptiveCooking.heatValues." + detail.heat),
+            heat: heatLabels[detail.heat],
           })
         }}
       </p>

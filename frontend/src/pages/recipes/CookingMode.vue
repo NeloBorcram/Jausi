@@ -38,12 +38,14 @@ const { t } = useI18n({ useScope: "global" });
 const router = useRouter();
 const uid = useId();
 const cooking = useCookingSession();
-const { layout } = useCookingLayout();
 const matches = computed(() => cooking.sameRecipe(props.recipe));
 const meal = computed(() =>
   props.hub || matches.value ? cooking.meal.value : null,
 );
 const displayedRecipe = computed(() => meal.value?.recipe ?? props.recipe);
+const { layout } = useCookingLayout(
+  computed(() => Boolean(displayedRecipe.value.cooking?.stepDetails?.length)),
+);
 const displayedMissing = computed(() =>
   meal.value ? new Set(meal.value.missingIds ?? []) : props.missingIds,
 );
