@@ -19,6 +19,9 @@ import {
   useCookingSession,
 } from "../../recipes/cookingSession";
 import { splitSteps } from "../../recipes/steps";
+import AdaptiveStepHelp from "./AdaptiveStepHelp.vue";
+import { detailAt } from "../../recipes/adaptiveCooking";
+import { useCookingLayout } from "../../recipes/useCookingLayout";
 import type { CookingRecipe } from "../../recipes/cookingRecipe";
 
 const props = defineProps<{
@@ -40,6 +43,9 @@ const meal = computed(() =>
   props.hub || matches.value ? cooking.meal.value : null,
 );
 const displayedRecipe = computed(() => meal.value?.recipe ?? props.recipe);
+const { layout } = useCookingLayout(
+  computed(() => Boolean(displayedRecipe.value.cooking?.stepDetails?.length)),
+);
 const displayedMissing = computed(() =>
   meal.value ? new Set(meal.value.missingIds ?? []) : props.missingIds,
 );
@@ -51,6 +57,9 @@ const section = ref<"overview" | "ingredients" | "steps">("steps");
 const tabs = ["overview", "ingredients", "steps"] as const;
 const steps = computed(() => splitSteps(displayedRecipe.value.instructions));
 const active = computed(() => meal.value?.active ?? 0);
+const currentDetail = computed(() =>
+  detailAt(displayedRecipe.value, active.value),
+);
 const completed = computed(() => meal.value?.completed ?? []);
 const done = computed(() => new Set(completed.value));
 const allDone = computed(
@@ -80,9 +89,12 @@ const validMinutes = computed(
 );
 let interval: ReturnType<typeof setInterval> | undefined;
 watch(
-  [active, steps],
+  [active, steps, currentDetail],
   () => {
-    minutes.value = suggestedMinutes(steps.value[active.value] ?? "") ?? 5;
+    minutes.value =
+      currentDetail.value?.durationMinutes ??
+      suggestedMinutes(steps.value[active.value] ?? "") ??
+      5;
   },
   { immediate: true },
 );
@@ -209,6 +221,7 @@ onMounted(() => {
 <template>
   <section
     class="surface cooking-mode"
+    :data-cooking-layout="layout"
     :class="{
       'cooking-mode--compact': compact,
       'cooking-mode--closed': !open,
@@ -434,6 +447,11 @@ onMounted(() => {
               {{ t("cooking.step", { step: active + 1, total: steps.length }) }}
             </h3>
             <p class="cooking-mode__instruction">{{ steps[active] }}</p>
+            <AdaptiveStepHelp
+              v-if="currentDetail"
+              :detail="currentDetail"
+              :layout="layout"
+            />
             <details
               v-if="context.ingredients.length"
               :open="context.matched || undefined"

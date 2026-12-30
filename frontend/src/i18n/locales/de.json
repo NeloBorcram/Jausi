@@ -1109,5 +1109,61 @@
       "ARCHIVED": "Archiviert"
     },
     "import": "Persönliches Rezept importieren"
+  },
+  "adaptiveCooking": {
+    "compact": "Kompakt",
+    "details": "Details",
+    "beginner": "Anfängerhilfe",
+    "levels": "Detailstufen",
+    "readyWhen": "Fertig, wenn:",
+    "commonMistakes": "Typische Fehler:",
+    "duration": "Dauer: {minutes} Min.",
+    "heat": "Herdstufe: {heat}",
+    "heatValues": {
+      "low": "Niedrig",
+      "medium": "Mittel",
+      "medium-high": "Mittelhoch",
+      "high": "Hoch"
+    },
+    "less": "Weniger Hilfe",
+    "more": "Mehr Hilfe",
+    "original": "Original",
+    "vegetarian": "Vegetarisch",
+    "vegan": "Vegan",
+    "variant": "Rezeptvariante",
+    "unverified": "Selbst verfasste Variante – Zutaten und Ernährungsangaben bitte prüfen.",
+    "editor": "Kochdetails und Rezeptvarianten bearbeiten",
+    "editorHelp": "Optionale Hilfen je Schritt hinzufügen oder eine vollständige Variante verfassen. Original und Varianten bleiben getrennt.",
+    "addVariant": "{name} hinzufügen",
+    "remove": "Entfernen",
+    "removeVariant": "Variante entfernen",
+    "alreadyAdded": "Zutat bereits vorhanden.",
+    "servings": "Portionen",
+    "preparationMinutes": "Zubereitung (Minuten)",
+    "steps": "Arbeitsschritte",
+    "stepEditWarning": "Beim Ändern der Arbeitsschritte werden die Hilfen dieser Variante zurückgesetzt.",
+    "timerMinutes": "Timer-Vorschlag in Minuten",
+    "heatLabel": "Herdstufe",
+    "unset": "Nicht angegeben",
+    "save": "Speichern",
+    "cancel": "Abbrechen",
+    "schema": "Schema 1.1 herunterladen",
+    "template": "Erweiterte JSON-Vorlage",
+    "adminTitle": "Kochansicht – UX-Erprobung",
+    "adminHelp": "Die unveränderte Kochsession nutzt die gewählte Darstellung auf Staging.",
+    "layout": "Darstellung",
+    "layouts": {
+      "ACCORDION": "Aufklappbare Hilfe",
+      "TABS": "Detail-Tabs",
+      "GUIDED": "Geführte Lernansicht"
+    },
+    "layoutDescriptions": {
+      "ACCORDION": "Kompakter Schritt mit aufklappbaren Hilfen.",
+      "TABS": "Direkte Auswahl der Detailstufe.",
+      "GUIDED": "Schrittweise mehr oder weniger Unterstützung."
+    },
+    "reload": "Neu laden",
+    "saved": "Kochansicht gespeichert.",
+    "failed": "Die Einstellung konnte nicht gespeichert werden. Bitte neu laden."
   }
 }

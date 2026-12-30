@@ -59,7 +59,13 @@ class RecipeMcpController {
         this.json = json;
         try (var stream =
                 new ClassPathResource("recipes/portable-recipe-v1.json").getInputStream()) {
-            portable = json.readTree(stream);
+            JsonNode legacy = json.readTree(stream);
+            try (var extended =
+                    new ClassPathResource("recipes/portable-recipe-v1.1.json").getInputStream()) {
+                ObjectNode union = json.createObjectNode();
+                union.putArray("oneOf").add(legacy).add(json.readTree(extended));
+                portable = union;
+            }
         } catch (IOException e) {
             throw new IllegalStateException("Portable recipe schema missing.", e);
         }
@@ -251,7 +257,8 @@ class RecipeMcpController {
             tools.add(
                     tool(
                             "search_ingredients",
-                            "Find catalog ingredient IDs; suggestions are not automatic substitutions.",
+                            "Find catalog ingredient IDs; suggestions are not automatic"
+                                    + " substitutions.",
                             Map.of("search", Map.of("type", "string", "maxLength", 100)),
                             List.of("search"),
                             true));
@@ -275,14 +282,17 @@ class RecipeMcpController {
             tools.add(
                     tool(
                             "validate_recipe",
-                            "Validate the recipe and review ingredient mappings; never saves.",
+                            "Validate portable recipe 1.0 or 1.1, including optional step help and"
+                                    + " explicit vegetarian/vegan variants; review all ingredient"
+                                    + " mappings; never saves.",
                             Map.of("recipe", portable),
                             List.of("recipe"),
                             true));
             tools.add(
                     tool(
                             "create_personal_recipe",
-                            "Save an explicitly approved personal recipe. Reuse the same UUID on retries.",
+                            "Save an explicitly approved recipe, including optional 1.1 step help"
+                                    + " and variants. Reuse the same UUID on retries.",
                             Map.of(
                                     "requestId",
                                     Map.of("type", "string", "format", "uuid"),

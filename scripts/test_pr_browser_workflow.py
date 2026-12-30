@@ -109,7 +109,8 @@ class PrBrowserWorkflowTest(unittest.TestCase):
         self.assertEqual(set(suites["fixtures"]), {
             "admin-status-focus.spec.ts", "admin-account-experience.spec.ts",
             "preference-wizard.spec.ts", "catalogue-contract-smoke.spec.ts",
-            "shopping-cooking-fixture.spec.ts", "household-invitation-fixture.spec.ts",
+            "shopping-cooking-fixture.spec.ts",
+            "adaptive-cooking-fixture.spec.ts", "household-invitation-fixture.spec.ts",
         })
         for files in suites.values():
             self.assertEqual(len(set(files)), len(files))

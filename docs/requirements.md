@@ -22,7 +22,7 @@ Jede User Story gehört zu mindestens einem Anwendungsfall.
 | AF-2 | [Rezepte sammeln](adr/0041-externe-rezeptintegration.md) | Jonas | neues Gericht gekocht oder entdeckt | Rezept ist im Archiv und auffindbar. | US-04–07, US-11, US-13, US-17–19, US-22, US-32 | Teilweise |
 | AF-3 | Was kann ich kochen? | Lena | Hunger, Blick in den Kühlschrank | Ein Rezept ist gewählt, dessen Zutaten alle da sind. | US-08, US-09 | Ja (Hauptanwendungsfall) |
 | AF-4 | Einkauf planen | Andrea | vor dem Wocheneinkauf | Sie weiß, was sie für welche Rezepte nachkaufen muss. | US-09, US-10, US-12, US-20, US-28 | Teilweise |
-| AF-5 | Nach Rezept kochen | alle | am Herd, Smartphone in der Hand | Gericht ist zubereitet, ohne langes Suchen im Rezept. | US-05, US-16, US-30 | Teilweise |
+| AF-5 | [Nach Rezept kochen](adr/0045-adaptives-kochen.md) | alle | am Herd, Smartphone in der Hand | Gericht ohne Suchen zubereitet. | US-05, US-16, US-30 | Teilweise |
 | AF-6 | Konto nutzen | alle | erster Start, neues Gerät, keine Verbindung | Die Person kommt an ihre Daten und kann sie mitnehmen. | US-23–26, US-29–31 | Teilweise |
 | AF-7 | Verbrauch nachvollziehen | Andrea | Rückblick auf die letzten Wochen | Sie weiß, was sie oft kauft und verbraucht. | US-27 | Nein |
 

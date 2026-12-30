@@ -1109,5 +1109,61 @@
       "ARCHIVED": "Archived"
     },
     "import": "Import a personal recipe"
+  },
+  "adaptiveCooking": {
+    "compact": "Compact",
+    "details": "Details",
+    "beginner": "Beginner help",
+    "levels": "Detail levels",
+    "readyWhen": "Ready when:",
+    "commonMistakes": "Common mistakes:",
+    "duration": "Duration: {minutes} min",
+    "heat": "Heat: {heat}",
+    "heatValues": {
+      "low": "Low",
+      "medium": "Medium",
+      "medium-high": "Medium high",
+      "high": "High"
+    },
+    "less": "Less help",
+    "more": "More help",
+    "original": "Original",
+    "vegetarian": "Vegetarian",
+    "vegan": "Vegan",
+    "variant": "Recipe variant",
+    "unverified": "Authored variant – review ingredients and dietary claims.",
+    "editor": "Edit cooking details and recipe variants",
+    "editorHelp": "Add optional guidance to each step or author a complete variant. Original and variants stay separate.",
+    "addVariant": "Add {name}",
+    "remove": "Remove",
+    "removeVariant": "Remove variant",
+    "alreadyAdded": "Ingredient already added.",
+    "servings": "Servings",
+    "preparationMinutes": "Preparation (minutes)",
+    "steps": "Cooking steps",
+    "stepEditWarning": "Changing the steps resets the guidance for this variant.",
+    "timerMinutes": "Suggested timer in minutes",
+    "heatLabel": "Heat",
+    "unset": "Not specified",
+    "save": "Save",
+    "cancel": "Cancel",
+    "schema": "Download schema 1.1",
+    "template": "Extended JSON template",
+    "adminTitle": "Cooking view – UX experiment",
+    "adminHelp": "The same cooking session uses the selected layout on staging.",
+    "layout": "Layout",
+    "layouts": {
+      "ACCORDION": "Expandable help",
+      "TABS": "Detail tabs",
+      "GUIDED": "Guided learning"
+    },
+    "layoutDescriptions": {
+      "ACCORDION": "Compact instruction with expandable guidance.",
+      "TABS": "Select the detail level directly.",
+      "GUIDED": "Step through increasing or decreasing guidance."
+    },
+    "reload": "Reload",
+    "saved": "Cooking layout saved.",
+    "failed": "The setting could not be saved. Please reload."
   }
 }
