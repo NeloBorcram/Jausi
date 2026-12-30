@@ -5,6 +5,7 @@ import { useExperiencePathHints } from "../../account/experiencePaths";
 import { writesBlocked } from "../../offline/offlineStatus";
 import RecipeImportPanel from "./RecipeImportPanel.vue";
 import RecipeTokenPanel from "./RecipeTokenPanel.vue";
+import RecipeConnectionPanel from "./RecipeConnectionPanel.vue";
 import RecipeEditorialPanel from "./RecipeEditorialPanel.vue";
 import RecipePublishedPanel from "./RecipePublishedPanel.vue";
 const { t } = useI18n();
@@ -26,7 +27,8 @@ const enabled = computed(
     <p v-if="!enabled || writesBlocked" role="status">
       {{ t("recipeIntegration.unavailable") }}
     </p>
-    <template v-else>
+    <RecipeConnectionPanel v-if="!writesBlocked" />
+    <template v-if="enabled && !writesBlocked">
       <RecipeImportPanel v-if="visible('recipe-import')" />
       <RecipeTokenPanel
         v-if="visible('recipe-external')"

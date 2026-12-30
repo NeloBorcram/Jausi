@@ -5,11 +5,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 import at.jausi.support.ApiClient;
 import at.jausi.support.ApiResponse;
 import at.jausi.support.TestAccount;
-import java.util.Map;
-import java.util.UUID;
-import org.springframework.jdbc.core.JdbcTemplate;
+
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
+
+import java.util.Map;
+import java.util.UUID;
 
 /**
  * Independent acceptance fixture for the external OAuth recipe workflow. Uses only synthetic recipe
@@ -21,7 +22,7 @@ final class VeganRecipeOAuthAcceptance {
 
     private VeganRecipeOAuthAcceptance() {}
 
-    static void run(int port, ApiClient browser, ApiClient external, JdbcTemplate jdbc) {
+    static void run(int port, ApiClient browser, ApiClient external) {
         // Learn available tools after authorization: no publication or account administration.
         var initialized =
                 external.post(
@@ -86,34 +87,51 @@ final class VeganRecipeOAuthAcceptance {
                 successfulTool(
                         external, 3, "search_ingredients", Map.of("search", "Hafer-Kochcreme"));
         assertThat(ingredient.toString()).contains("Hafer-Kochcreme");
-        var preview = successfulTool(external, 4, "validate_recipe", Map.of("recipe", recipe));
-        // A ready-made soy product is not present in the current production catalog.
-        // Confirm no automatic substitution; then seed this precise ingredient in the
-        // isolated test database only to exercise the exact requested recipe.
-        boolean needsFixture = !preview.path("ready").asBoolean();
-        long seedId = 900001L;
-        if (needsFixture) {
-            assertThat(preview.path("mappings").get(0).path("status").asString())
-                    .isEqualTo("UNRESOLVED");
-            assertThat(
-                            preview.path("recipe")
-                                    .path("ingredients")
-                                    .get(0)
-                                    .path("ingredientId")
-                                    .isNull())
-                    .isTrue();
-            jdbc.update(
-                    "INSERT INTO ingredient (id, name, name_en) VALUES (?, ?, ?)",
-                    seedId,
-                    "Sojageschnetzeltes",
-                    "Soy strips");
-        }
-        try {
-            preview = successfulTool(external, 9, "validate_recipe", Map.of("recipe", recipe));
-            assertThat(preview.path("ready").asBoolean()).isTrue();
-            assertThat(preview.path("recipe").path("ingredients")).hasSize(14);
-            assertThat(browser.get("/api/recipes").json()).isEmpty();
+        var soy =
+                successfulTool(
+                        external, 4, "search_ingredients", Map.of("search", "Sojageschnetzeltes"));
+        assertThat(soy.get(0).path("id").asLong()).isEqualTo(266);
+        assertThat(soy.get(0).path("name").asString()).isEqualTo("Sojageschnetzeltes");
 
+        // A separate synthetic unknown ingredient still prevents the model from saving.
+        // Never treat catalog suggestions as automatic substitutions.
+        JsonNode missing =
+                JSON.readTree(
+                        VEGAN_RECIPE.replace(
+                                "Sojageschnetzeltes", "Synthetische NichtkatalogzutatXYZ"));
+        var unresolved = successfulTool(external, 9, "validate_recipe", Map.of("recipe", missing));
+        assertThat(unresolved.path("ready").asBoolean()).isFalse();
+        assertThat(unresolved.path("mappings").get(0).path("status").asString())
+                .isEqualTo("UNRESOLVED");
+        assertThat(
+                        unresolved
+                                .path("recipe")
+                                .path("ingredients")
+                                .get(0)
+                                .path("ingredientId")
+                                .isNull())
+                .isTrue();
+        var rejected =
+                call(
+                        external,
+                        10,
+                        "create_personal_recipe",
+                        Map.of(
+                                "requestId",
+                                UUID.randomUUID().toString(),
+                                "recipe",
+                                unresolved.path("recipe")));
+        assertThat(rejected.status()).isEqualTo(200);
+        assertThat(rejected.json().path("result").path("isError").asBoolean()).isTrue();
+        assertThat(browser.get("/api/recipes").json()).isEmpty();
+
+        var preview = successfulTool(external, 11, "validate_recipe", Map.of("recipe", recipe));
+        assertThat(preview.path("ready").asBoolean()).isTrue();
+        assertThat(preview.path("recipe").path("ingredients")).hasSize(14);
+        assertThat(preview.path("recipe").path("ingredients").get(0).path("ingredientId").asLong())
+                .isEqualTo(266);
+        assertThat(browser.get("/api/recipes").json()).isEmpty();
+        try {
             // Same confirmed request UUID is safe to retry; scope is limited to this account.
             var args =
                     Map.of(
@@ -122,6 +140,8 @@ final class VeganRecipeOAuthAcceptance {
             var recipeSaved = successfulTool(external, 5, "create_personal_recipe", args);
             long recipeId = recipeSaved.path("id").asLong();
             assertThat(recipeId).isPositive();
+            assertThat(recipeSaved.path("cookUrl").asString())
+                    .isEqualTo("https://oauth.example.invalid/recipes/" + recipeId + "?cook=1");
             assertThat(successfulTool(external, 6, "create_personal_recipe", args))
                     .isEqualTo(recipeSaved);
             assertThat(browser.get("/api/recipes").json()).hasSize(1);
@@ -152,16 +172,14 @@ final class VeganRecipeOAuthAcceptance {
                 if ("Sojageschnetzeltes".equals(name)) {
                     soyStrips++;
                     assertThat(line.path("quantity").asString()).isEqualTo("160 g");
+                    assertThat(line.path("ingredientId").asLong()).isEqualTo(266);
                 }
             }
             assertThat(soyStrips).isEqualTo(1);
         } finally {
-            if (needsFixture) {
-                for (JsonNode saved : browser.get("/api/recipes").json()) {
-                    assertThat(browser.delete("/api/recipes/" + saved.path("id").asLong()).status())
-                            .isEqualTo(204);
-                }
-                jdbc.update("DELETE FROM ingredient WHERE id = ?", seedId);
+            for (JsonNode saved : browser.get("/api/recipes").json()) {
+                assertThat(browser.delete("/api/recipes/" + saved.path("id").asLong()).status())
+                        .isEqualTo(204);
             }
         }
     }

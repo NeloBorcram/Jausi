@@ -261,6 +261,8 @@ async function transport<P extends Path, M extends Method>(
     "/v1/recipe-oauth/consent",
     "/v1/integration-tokens",
     "/v1/integration-tokens/{id}",
+    "/v1/recipe-oauth/connections",
+    "/v1/recipe-oauth/connections/{id}",
     "/v1/catalog/drafts",
     "/v1/catalog/drafts/{id}",
     "/v1/catalog/drafts/{id}/transition",

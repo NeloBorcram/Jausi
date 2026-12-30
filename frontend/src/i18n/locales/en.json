@@ -255,6 +255,12 @@
       "title": "Household"
     },
     "recipeIntegration": {
+      "connections": "Connected applications",
+      "connectionsHelp": "Personal OAuth connections can remain active after browser sign-out. You can disconnect them at any time.",
+      "connectionsEmpty": "No connected applications.",
+      "connectionLastUsed": "Last used",
+      "connectionExpiration": "Valid until",
+      "disconnect": "Disconnect",
       "title": "Recipe import & integrations"
     },
     "recipeOAuthConsent": {
@@ -1057,6 +1063,12 @@
     "usedUpCount": "Used up ({count})"
   },
   "recipeIntegration": {
+    "connections": "Connected applications",
+    "connectionsHelp": "Personal OAuth connections can remain active after browser sign-out. You can disconnect them at any time.",
+    "connectionsEmpty": "No connected applications.",
+    "connectionLastUsed": "Last used",
+    "connectionExpiration": "Valid until",
+    "disconnect": "Disconnect",
     "title": "Recipe import & integrations",
     "importHelp": "Paste or upload JSON from an external assistant. Nothing is saved until you confirm.",
     "schema": "Download JSON schema",
@@ -1100,6 +1112,7 @@
       "DUPLICATE": "Duplicate ingredient"
     },
     "scope": {
+      "offline_access": "Access after browser sign-out (up to 30 days; revocable at any time)",
       "ingredients:read": "Search ingredients",
       "recipes:read": "Read my recipes",
       "recipes:write": "Import my recipes",
@@ -1113,6 +1126,7 @@
     },
     "import": "Import a personal recipe",
     "oauthConsent": {
+      "offlineHelp": "This personal connection remains valid after sign-out, for up to 30 days or seven days without renewal. Disconnect it at any time under Connected applications.",
       "title": "Authorize recipe access?",
       "client": "Connection requested by",
       "permissions": "Requested permissions",

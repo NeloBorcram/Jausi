@@ -4556,8 +4556,8 @@ export interface paths {
     get?: never;
     put?: never;
     /**
-     * Exchange a one-use authorization code for a scoped MCP bearer token
-     * @description Public-client authorization-code flow with mandatory S256 verifier and exact resource and callback binding. No refresh tokens. Does not use browser session authentication.
+     * Exchange an authorization code or rotate an explicitly consented offline grant
+     * @description Public client, exact resource, S256 for code exchange. No ambient browser authentication. Refresh requires explicit offline_access and separate enablement.
      */
     post: {
       parameters: {
@@ -4570,19 +4570,21 @@ export interface paths {
         content: {
           "application/x-www-form-urlencoded": {
             /** @enum {string} */
-            grant_type: "authorization_code";
+            grant_type: "authorization_code" | "refresh_token";
             client_id: string;
             /** Format: uri */
-            redirect_uri: string;
-            code: string;
-            code_verifier: string;
+            redirect_uri?: string;
+            code?: string;
+            code_verifier?: string;
             /** Format: uri */
             resource: string;
+            refresh_token?: string;
+            scope?: string;
           };
         };
       };
       responses: {
-        /** @description Short-lived bearer access token, valid only for the MCP resource and issuing account session. */
+        /** @description Short-lived MCP access token; optional rotating refresh token for offline access only. */
         200: {
           headers: {
             "Cache-Control"?: string;
@@ -4592,6 +4594,7 @@ export interface paths {
           content: {
             "application/json": {
               access_token: string;
+              refresh_token?: string;
               /** @enum {string} */
               token_type: "Bearer";
               /** @constant */
@@ -4613,6 +4616,140 @@ export interface paths {
       };
     };
     delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/oauth/revoke": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Revoke a personal offline connection through a token
+     * @description Exact client and resource binding. Unknown tokens return success; no browser cookies or token disclosure.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/x-www-form-urlencoded": {
+            token: string;
+            client_id: string;
+            /** Format: uri */
+            resource: string;
+            /** @enum {string} */
+            token_type_hint?: "access_token" | "refresh_token";
+          };
+        };
+      };
+      responses: {
+        /** @description Revoked or already invalid. */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        /** @description Invalid OAuth request. */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["RecipeOAuthError"];
+          };
+        };
+        404: components["responses"]["NotFound"];
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/recipe-oauth/connections": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List the current account's offline connections, without secrets */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Current unrevoked connections. */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["RecipeOAuthConnection"][];
+          };
+        };
+        401: components["responses"]["Unauthenticated"];
+        404: components["responses"]["NotFound"];
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/recipe-oauth/connections/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Revoke an offline connection belonging to the current account */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Revoked. */
+        204: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        401: components["responses"]["Unauthenticated"];
+        404: components["responses"]["NotFound"];
+      };
+    };
     options?: never;
     head?: never;
     patch?: never;
@@ -4739,7 +4876,7 @@ export interface paths {
     put?: never;
     /**
      * Stateless MCP JSON-RPC endpoint, no browser sessions
-     * @description Supports selected recipe tools. Validates origin and modern protocol headers; requires a manual personal bearer grant or an OAuth access token bound to this resource. Both enforce tool-specific scopes and never publish catalog recipes. OAuth is disabled by default.
+     * @description Supports selected recipe tools. Validates origin and modern protocol headers; requires a manual personal bearer grant or an OAuth access token bound to this resource. Both enforce tool-specific scopes and never publish catalog recipes. OAuth is disabled by default. Successful personal recipe creation may include a configured absolute cookUrl in structuredContent.data.
      */
     post: {
       parameters: {
@@ -5410,7 +5547,7 @@ export interface components {
     RecipeOAuthConsent: {
       requestId: string;
       clientId: string;
-      scopes: components["schemas"]["RecipeIntegrationScope"][];
+      scopes: components["schemas"]["RecipeOAuthScope"][];
     };
     RecipeOAuthAuthorizationServer: {
       /** Format: uri */
@@ -5419,11 +5556,13 @@ export interface components {
       authorization_endpoint: string;
       /** Format: uri */
       token_endpoint: string;
+      /** Format: uri */
+      revocation_endpoint?: string;
       response_types_supported: "code"[];
-      grant_types_supported: "authorization_code"[];
+      grant_types_supported: ("authorization_code" | "refresh_token")[];
       code_challenge_methods_supported: "S256"[];
       token_endpoint_auth_methods_supported: "none"[];
-      scopes_supported?: components["schemas"]["RecipeIntegrationScope"][];
+      scopes_supported?: components["schemas"]["RecipeOAuthScope"][];
       authorization_response_iss_parameter_supported?: boolean;
     };
     RecipeOAuthResource: {
@@ -5436,6 +5575,23 @@ export interface components {
     RecipeOAuthError: {
       error: string;
       error_description?: string;
+    };
+    /** @enum {string} */
+    RecipeOAuthScope:
+      | "ingredients:read"
+      | "recipes:read"
+      | "recipes:write"
+      | "catalog:drafts:write"
+      | "offline_access";
+    RecipeOAuthConnection: {
+      /** Format: uuid */
+      id: string;
+      clientId: string;
+      scopes: components["schemas"]["RecipeOAuthScope"][];
+      /** Format: date-time */
+      expiresAt: string;
+      /** Format: date-time */
+      lastUsedAt: string;
     };
     /** @enum {string} */
     RecipeIntegrationScope:

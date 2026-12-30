@@ -1,7 +1,12 @@
 package at.jausi.account;
 
 import at.jausi.web.ApiException;
+
 import jakarta.servlet.http.HttpSession;
+
+import org.springframework.security.core.AuthenticationException;
+import org.springframework.stereotype.Service;
+
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -15,8 +20,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import org.springframework.security.core.AuthenticationException;
-import org.springframework.stereotype.Service;
 
 /** Short-lived single-instance authorization transactions; no raw code or verifier is persisted. */
 @Service
@@ -109,6 +112,9 @@ public class RecipeOAuthAccess {
                 || input.containsKey("request_uri")) throw invalid();
         List<String> scopes = List.of(input.get("scope").split(" ", -1));
         if (!settings.scopes().containsAll(scopes) || scopes.size() != new HashSet<>(scopes).size())
+            throw invalid();
+        if (scopes.contains(RecipeOAuthSettings.OFFLINE)
+                && (scopes.size() < 2 || scopes.contains(RecipeIntegrationAccess.PROPOSE)))
             throw invalid();
         return scopes.stream().sorted().toList();
     }
@@ -225,17 +231,23 @@ public class RecipeOAuthAccess {
         return codes.remove(digest(code));
     }
 
-    RecipeIntegrationAccess.Issued exchange(Map<String, String> input) {
+    RecipeOAuthConnections.Tokens exchange(Map<String, String> input) {
         requireEnabled();
-        if (!"authorization_code".equals(input.get("grant_type")))
-            throw new OAuthFailure("unsupported_grant_type");
         if (!settings.clientId().equals(input.get("client_id")))
             throw new OAuthFailure("invalid_client");
         if (!settings.resource().equals(input.get("resource")))
             throw new OAuthFailure("invalid_target");
+        if (input.containsKey("client_secret")) throw new OAuthFailure("invalid_client");
+        if ("refresh_token".equals(input.get("grant_type"))) {
+            if (!settings.refreshEnabled()) throw new OAuthFailure("unsupported_grant_type");
+            if (!List.of("grant_type", "client_id", "resource", "refresh_token", "scope")
+                    .containsAll(input.keySet())) throw new OAuthFailure("invalid_request");
+            return access.refreshOffline(input.get("refresh_token"), input.get("scope"));
+        }
+        if (!"authorization_code".equals(input.get("grant_type")))
+            throw new OAuthFailure("unsupported_grant_type");
         if (!settings.redirectUri().equals(input.get("redirect_uri")))
             throw new OAuthFailure("invalid_grant");
-        if (input.containsKey("client_secret")) throw new OAuthFailure("invalid_client");
         Code grant = consume(input);
         try {
             return access.issueOAuth(grant.owner(), grant.sessionId(), grant.scopes());

@@ -13,6 +13,7 @@ const allowedScopes = new Set([
   "recipes:read",
   "recipes:write",
   "catalog:drafts:write",
+  "offline_access",
 ]);
 
 const { t } = useI18n();
@@ -182,7 +183,15 @@ async function decide(approved: boolean): Promise<void> {
           {{ t(`recipeIntegration.scope.${scope}`) }}
         </li>
       </ul>
-      <p>{{ t("recipeIntegration.oauthConsent.help") }}</p>
+      <p>
+        {{
+          t(
+            pending.scopes.includes("offline_access")
+              ? "recipeIntegration.oauthConsent.offlineHelp"
+              : "recipeIntegration.oauthConsent.help",
+          )
+        }}
+      </p>
       <div class="oauth-consent-actions">
         <button
           class="btn-secondary"

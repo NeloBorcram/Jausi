@@ -11,6 +11,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import at.jausi.TestcontainersConfiguration;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -28,7 +29,7 @@ import org.springframework.test.web.servlet.ResultActions;
 @Import(TestcontainersConfiguration.class)
 class IngredientSuggestionTest {
     /** Catalog size from data/seed/ingredients.csv (V2 migration). */
-    private static final int CATALOG_SIZE = 265;
+    private static final int CATALOG_SIZE = 266;
 
     /** "Eis" is not in the catalog; AK 3 adds it as a test row and removes it again. */
     private static final long EIS_ID = 900_101L;
@@ -123,6 +124,22 @@ class IngredientSuggestionTest {
                 .andExpect(jsonPath("$", hasSize(1)))
                 .andExpect(jsonPath("$[0].id").value(188))
                 .andExpect(jsonPath("$[0].name").value("Paprikapulver"));
+    }
+
+    @Test
+    void canonicalSoyStripsHaveStableBilingualNames() throws Exception {
+        search("Sojageschnetzeltes")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value(266))
+                .andExpect(jsonPath("$[0].name").value("Sojageschnetzeltes"));
+        mvc.perform(
+                        get("/api/ingredients")
+                                .with(user("lena@example.org"))
+                                .param("search", "Soy strips")
+                                .header("Accept-Language", "en"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value(266))
+                .andExpect(jsonPath("$[0].name").value("Soy strips"));
     }
 
     @Test

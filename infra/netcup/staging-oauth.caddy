@@ -9,7 +9,7 @@ app-staging.jausi.at {
     }
     @oauthToken {
         method POST
-        path /oauth/token
+        path /oauth/token /oauth/revoke
     }
     @recipeMcp {
         method GET POST

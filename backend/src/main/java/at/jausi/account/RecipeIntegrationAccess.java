@@ -1,6 +1,18 @@
 package at.jausi.account;
 
 import at.jausi.web.ApiException;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
+import org.springframework.session.FindByIndexNameSessionRepository;
+import org.springframework.session.Session;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -13,16 +25,6 @@ import java.util.HexFormat;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpStatus;
-import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
-import org.springframework.security.core.context.SecurityContext;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
-import org.springframework.session.FindByIndexNameSessionRepository;
-import org.springframework.session.Session;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class RecipeIntegrationAccess {
@@ -46,6 +48,7 @@ public class RecipeIntegrationAccess {
     private final String editors;
     private final boolean strictIdentity;
     private final RecipeOAuthSettings oauth;
+    private final RecipeOAuthConnections connections;
 
     RecipeIntegrationAccess(
             RecipeIntegrationGrantRepository grants,
@@ -63,7 +66,8 @@ public class RecipeIntegrationAccess {
             @Value(
                             "${jausi.identity.strict-session-validation:${JAUSI_IDENTITY_STRICT_SESSION_VALIDATION:false}}")
                     boolean strictIdentity,
-            RecipeOAuthSettings oauth) {
+            RecipeOAuthSettings oauth,
+            RecipeOAuthConnections connections) {
         this.grants = grants;
         this.current = current;
         this.roles = roles;
@@ -77,6 +81,7 @@ public class RecipeIntegrationAccess {
         this.editors = editors;
         this.strictIdentity = strictIdentity;
         this.oauth = oauth;
+        this.connections = connections;
     }
 
     public record Summary(UUID id, List<String> scopes, Instant expiresAt) {}
@@ -127,12 +132,12 @@ public class RecipeIntegrationAccess {
     void validateOAuthConsent(List<String> scopes) {
         if (!oauth.enabled()) throw unavailable();
         Account owner = current.get();
-        validateScopes(owner, scopes);
+        validateOAuthScopes(owner, scopes);
         if (scopes.contains(PROPOSE) && !canEditCatalog(owner.getId())) throw forbidden();
     }
 
     @Transactional
-    Issued issueOAuth(long owner, String sessionId, List<String> scopes) {
+    RecipeOAuthConnections.Tokens issueOAuth(long owner, String sessionId, List<String> scopes) {
         if (!oauth.enabled()) throw unavailable();
         Session issued = sessions.findById(sessionId);
         if (issued == null || issued.isExpired()) throw unauthenticated();
@@ -146,16 +151,35 @@ public class RecipeIntegrationAccess {
             Account account = current.get();
             if (account.getId() != owner || !PersonalSessionBinding.matches(account, issued))
                 throw unauthenticated();
-            validateScopes(account, scopes);
+            validateOAuthScopes(account, scopes);
             if (scopes.contains(PROPOSE)
                     && (new NormalView().enabled(issued)
                             || !catalogEnabled
                             || !listed(editors, owner)
                             || !editorialRole(roles.integrationRoles(account)))) throw forbidden();
-            return createGrant(owner, sessionId, scopes, "jo_");
+            if (scopes.contains(RecipeOAuthSettings.OFFLINE))
+                return connections.create(account, scopes, this::eligible);
+            Issued grant = createGrant(owner, sessionId, scopes, "jo_");
+            return new RecipeOAuthConnections.Tokens(grant.token(), null, grant.scopes());
         } finally {
             SecurityContextHolder.setContext(prior);
         }
+    }
+
+    private void validateOAuthScopes(Account account, List<String> scopes) {
+        if (scopes.contains(RecipeOAuthSettings.OFFLINE)
+                && (!oauth.refreshEnabled() || scopes.contains(PROPOSE))) throw forbidden();
+        validateScopes(
+                account,
+                scopes.stream().filter(s -> !RecipeOAuthSettings.OFFLINE.equals(s)).toList());
+    }
+
+    RecipeOAuthConnections.Tokens refreshOffline(String token, String scope) {
+        return connections.rotate(token, scope, this::eligible);
+    }
+
+    public String cookingUrl(long id) {
+        return oauth.enabled() ? oauth.issuer() + "/recipes/" + id + "?cook=1" : null;
     }
 
     private void validateScopes(Account account, List<String> scopes) {
@@ -227,6 +251,10 @@ public class RecipeIntegrationAccess {
                                 && oauth.enabled()
                                 && header.matches("Bearer jo_[A-Za-z0-9_-]{43}"))))
             throw unauthenticated();
+        if (mcp && header.startsWith("Bearer jo_") && oauth.refreshEnabled()) {
+            var offline = connections.authenticate(header.substring(7), this::eligible);
+            if (offline.isPresent()) return offline.get();
+        }
         RecipeIntegrationGrant grant =
                 grants.findByTokenHash(digest(header.substring(7)))
                         .filter(row -> row.expiresAt().isAfter(clock.instant()))

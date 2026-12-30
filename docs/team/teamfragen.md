@@ -23,7 +23,6 @@ Alle Fragen, die das Team gemeinsam entscheiden muss, stehen nur hier; die ander
 
 | T33 | Zusätzliche Host-Monitoring-Dienste und Alarme ([ADR-0043](../adr/0043-betriebsmonitoring.md)) freigeben? | Manuel und Team | Vor Installation zusätzlicher Host-Dienste |
 
-| T34 | OAuth-Delegation ([ADR-0044](../adr/0044-oauth-rezeptintegration.md)) und eng begrenzte Staging-Proxygrenzen für externe Rezeptwerkzeuge freigeben? | Manuel und Team | Vor Aktivierung und Live-Abnahme |
 
 Neue Fragen mit der nächsten freien Nummer eintragen.
 
@@ -53,3 +52,4 @@ Neue Fragen mit der nächsten freien Nummer eintragen.
 | T23a | Rollenmatrix und private Verwaltungs-Dienstclients nach [ADR-0017](../adr/0017-private-verwaltungsaktionen.md) für Staging-Implementierung freigegeben. Keine Aktivierung oder Produktionsfreigabe. | Manuel (Teamentscheidung bestätigt), 24.12.2026 |
 | T25 | Nichtmedizinische Profilvorlieben ([ADR-0019](../adr/0019-freiwillige-profilvorlieben.md)) nur für geschütztes Staging freigegeben. Keine Gesundheitsdaten oder Produktivaktivierung. | Manuel (Teamentscheidung bestätigt), 24.12.2026 |
 | T29 | Freigabestufen und persönliche Schalter nach [ADR-0023](../adr/0023-funktionsfreigabe.md) für die geschützte Staging-Umsetzung freigegeben. Keine Privilegienänderung oder Produktivaktivierung. | Manuel (Teamentscheidung bestätigt), 24.12.2026 |
+| T34 | Erweiterte OAuth-Delegation nach [ADR-0044](../adr/0044-oauth-rezeptintegration.md), rotierende persönliche Refresh-Tokens, Katalogentwürfe und kontrollierte Produktionsaktivierung freigegeben. Staging-Abnahme und separate Betriebsfreigaben bleiben Pflicht. | Manuel (Teamentscheidung bestätigt), 30.12.2026 |

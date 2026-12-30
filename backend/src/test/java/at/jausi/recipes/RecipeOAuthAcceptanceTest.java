@@ -6,6 +6,13 @@ import at.jausi.support.ApiClient;
 import at.jausi.support.ApiResponse;
 import at.jausi.support.ApiTest;
 import at.jausi.support.TestAccount;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.test.context.TestPropertySource;
+
+import tools.jackson.databind.JsonNode;
+
 import java.net.URI;
 import java.net.URLDecoder;
 import java.net.URLEncoder;
@@ -23,12 +30,6 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.Executors;
 import java.util.stream.Collectors;
-import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.web.server.LocalServerPort;
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.TestPropertySource;
-import tools.jackson.databind.JsonNode;
 
 @ApiTest
 @TestPropertySource(
@@ -54,7 +55,6 @@ class RecipeOAuthAcceptanceTest {
             HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NEVER).build();
 
     @LocalServerPort int port;
-    @Autowired JdbcTemplate jdbc;
 
     @Test
     void discoveryAndChallengeDescribeTheConfiguredResource() {
@@ -83,7 +83,7 @@ class RecipeOAuthAcceptanceTest {
         assertThat(strings(authorization.json().path("token_endpoint_auth_methods_supported")))
                 .contains("none");
         assertThat(authorization.json().toString())
-                .doesNotContain("untrusted.invalid", "refresh_token");
+                .doesNotContain("untrusted.invalid", "refresh_token", "offline_access");
 
         var denied = anonymous.get(MCP);
         assertThat(denied.status()).isEqualTo(401);
@@ -137,6 +137,7 @@ class RecipeOAuthAcceptanceTest {
                         Map.entry("resource", ISSUER + "/api/recipes"),
                         Map.entry("scope", "recipes:write catalog:publish"),
                         Map.entry("scope", "catalog:drafts:write"),
+                        Map.entry("scope", "recipes:read offline_access"),
                         Map.entry("response_type", "token"),
                         Map.entry("code_challenge_method", "plain"),
                         Map.entry("code_challenge", "short"))) {
@@ -224,7 +225,7 @@ class RecipeOAuthAcceptanceTest {
         assertThat(form("/oauth/token", params).status()).isEqualTo(400);
         var external = bearer(issued);
         assertThat(external.get("/api/v1/external/recipes").status()).isIn(401, 403);
-        VeganRecipeOAuthAcceptance.run(port, browser, external, jdbc);
+        VeganRecipeOAuthAcceptance.run(port, browser, external);
         assertThat(browser.delete("/api/session").status()).isEqualTo(204);
         assertThat(
                         external.post(

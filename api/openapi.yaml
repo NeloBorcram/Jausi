@@ -2444,8 +2444,8 @@ paths:
     servers: [{ url: / }]
     post:
       security: []
-      summary: Exchange a one-use authorization code for a scoped MCP bearer token
-      description: Public-client authorization-code flow with mandatory S256 verifier and exact resource and callback binding. No refresh tokens. Does not use browser session authentication.
+      summary: Exchange an authorization code or rotate an explicitly consented offline grant
+      description: Public client, exact resource, S256 for code exchange. No ambient browser authentication. Refresh requires explicit offline_access and separate enablement.
       requestBody:
         required: true
         content:
@@ -2453,17 +2453,19 @@ paths:
             schema:
               type: object
               additionalProperties: false
-              required: [grant_type, client_id, redirect_uri, code, code_verifier, resource]
+              required: [grant_type, client_id, resource]
               properties:
-                grant_type: { type: string, enum: [authorization_code] }
+                grant_type: { type: string, enum: [authorization_code, refresh_token] }
                 client_id: { type: string }
                 redirect_uri: { type: string, format: uri }
                 code: { type: string }
                 code_verifier: { type: string, minLength: 43, maxLength: 128 }
                 resource: { type: string, format: uri }
+                refresh_token: { type: string }
+                scope: { type: string }
       responses:
         '200':
-          description: Short-lived bearer access token, valid only for the MCP resource and issuing account session.
+          description: Short-lived MCP access token; optional rotating refresh token for offline access only.
           headers:
             Cache-Control:
               schema: { type: string, example: no-store }
@@ -2476,6 +2478,7 @@ paths:
                 required: [access_token, token_type, expires_in, scope]
                 properties:
                   access_token: { type: string }
+                  refresh_token: { type: string }
                   token_type: { type: string, enum: [Bearer] }
                   expires_in: { type: integer, const: 900 }
                   scope: { type: string }
@@ -2484,6 +2487,60 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/RecipeOAuthError' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /oauth/revoke:
+    servers: [{ url: / }]
+    post:
+      security: []
+      summary: Revoke a personal offline connection through a token
+      description: Exact client and resource binding. Unknown tokens return success; no browser cookies or token disclosure.
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [token, client_id, resource]
+              properties:
+                token: { type: string }
+                client_id: { type: string }
+                resource: { type: string, format: uri }
+                token_type_hint: { type: string, enum: [access_token, refresh_token] }
+      responses:
+        '200': { description: Revoked or already invalid. }
+        '400':
+          description: Invalid OAuth request.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RecipeOAuthError' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /v1/recipe-oauth/connections:
+    get:
+      summary: List the current account's offline connections, without secrets
+      responses:
+        '200':
+          description: Current unrevoked connections.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/RecipeOAuthConnection' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /v1/recipe-oauth/connections/{id}:
+    delete:
+      summary: Revoke an offline connection belonging to the current account
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '204': { description: Revoked. }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
         '404': { $ref: '#/components/responses/NotFound' }
 
   /v1/integration-tokens:
@@ -2544,7 +2601,7 @@ paths:
     post:
       security: [{ recipeIntegration: [] }, { recipeOAuth: [] }]
       summary: Stateless MCP JSON-RPC endpoint, no browser sessions
-      description: Supports selected recipe tools. Validates origin and modern protocol headers; requires a manual personal bearer grant or an OAuth access token bound to this resource. Both enforce tool-specific scopes and never publish catalog recipes. OAuth is disabled by default.
+      description: Supports selected recipe tools. Validates origin and modern protocol headers; requires a manual personal bearer grant or an OAuth access token bound to this resource. Both enforce tool-specific scopes and never publish catalog recipes. OAuth is disabled by default. Successful personal recipe creation may include a configured absolute cookUrl in structuredContent.data.
       requestBody:
         required: true
         content:
@@ -2851,12 +2908,13 @@ components:
       description: Short-lived explicit capability, not a browser session or OAuth token.
     recipeOAuth:
       type: oauth2
-      description: Scoped OAuth 2.1 public-client authorization code grant for the MCP resource only; no refresh token. PKCE S256 is required.
+      description: Scoped OAuth 2.1 public-client authorization code grant for the MCP resource only. PKCE S256 is required; optional offline grant supports rotation.
       flows:
         authorizationCode:
           authorizationUrl: /oauth/authorize
           tokenUrl: /oauth/token
           scopes:
+            'offline_access': Optional durable personal connection; never a tool permission
             'ingredients:read': Search ingredient catalog
             'recipes:read': Read personal recipes
             'recipes:write': Import personal recipes
@@ -2960,7 +3018,7 @@ components:
           minItems: 1
           maxItems: 4
           uniqueItems: true
-          items: { $ref: '#/components/schemas/RecipeIntegrationScope' }
+          items: { $ref: '#/components/schemas/RecipeOAuthScope' }
     RecipeOAuthAuthorizationServer:
       type: object
       required: [issuer, authorization_endpoint, token_endpoint, response_types_supported, grant_types_supported, code_challenge_methods_supported, token_endpoint_auth_methods_supported]
@@ -2968,12 +3026,13 @@ components:
         issuer: { type: string, format: uri }
         authorization_endpoint: { type: string, format: uri }
         token_endpoint: { type: string, format: uri }
+        revocation_endpoint: { type: string, format: uri }
         response_types_supported:
           type: array
           items: { type: string, enum: [code] }
         grant_types_supported:
           type: array
-          items: { type: string, enum: [authorization_code] }
+          items: { type: string, enum: [authorization_code, refresh_token] }
         code_challenge_methods_supported:
           type: array
           items: { type: string, enum: [S256] }
@@ -2982,7 +3041,7 @@ components:
           items: { type: string, enum: [none] }
         scopes_supported:
           type: array
-          items: { $ref: '#/components/schemas/RecipeIntegrationScope' }
+          items: { $ref: '#/components/schemas/RecipeOAuthScope' }
         authorization_response_iss_parameter_supported: { type: boolean }
     RecipeOAuthResource:
       type: object
@@ -3005,6 +3064,21 @@ components:
       properties:
         error: { type: string }
         error_description: { type: string }
+
+    RecipeOAuthScope:
+      type: string
+      enum: ['ingredients:read', 'recipes:read', 'recipes:write', 'catalog:drafts:write', 'offline_access']
+    RecipeOAuthConnection:
+      type: object
+      required: [id, clientId, scopes, expiresAt, lastUsedAt]
+      properties:
+        id: { type: string, format: uuid }
+        clientId: { type: string }
+        scopes:
+          type: array
+          items: { $ref: '#/components/schemas/RecipeOAuthScope' }
+        expiresAt: { type: string, format: date-time }
+        lastUsedAt: { type: string, format: date-time }
 
     RecipeIntegrationScope:
       type: string

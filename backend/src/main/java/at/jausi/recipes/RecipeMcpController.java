@@ -5,11 +5,7 @@ import at.jausi.account.RecipeIntegrationAccess.Authorization;
 import at.jausi.catalog.IngredientCatalog;
 import at.jausi.web.ApiException;
 import at.jausi.web.Language;
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
+
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
@@ -18,9 +14,16 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RestController;
+
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ObjectNode;
+
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 
 /**
  * Minimal stateless JSON-response MCP transport. No subscriptions, streaming, arbitrary URL
@@ -243,8 +246,14 @@ class RecipeMcpController {
                 RecipeImportFormat.fields(args, "recipe");
                 yield imports.preview(args.get("recipe"));
             }
-            case "create_personal_recipe" ->
-                    imports.confirm(grant.require(RecipeIntegrationAccess.WRITE), args);
+            case "create_personal_recipe" -> {
+                var saved = imports.confirm(grant.require(RecipeIntegrationAccess.WRITE), args);
+                String cookUrl = access.cookingUrl(saved.id());
+                if (cookUrl == null) yield saved;
+                ObjectNode response = json.valueToTree(saved);
+                response.put("cookUrl", cookUrl);
+                yield response;
+            }
             case "propose_catalog_recipe" ->
                     editorial.create(grant.require(RecipeIntegrationAccess.PROPOSE), args, true);
             default -> throw ApiException.notFound("Unknown or unavailable tool.");

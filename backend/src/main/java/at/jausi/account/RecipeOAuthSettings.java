@@ -1,32 +1,38 @@
 package at.jausi.account;
 
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+
 import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Component;
 
 /** Explicit pre-registered, public PKCE client; never infer issuer from request headers. */
 @Component
 public final class RecipeOAuthSettings {
+    public static final String OFFLINE = "offline_access";
     public static final String MCP = "/api/v1/external/mcp";
     public static final String METADATA = "/.well-known/oauth-protected-resource";
     public static final String AUTHORIZATION_SERVER = "/.well-known/oauth-authorization-server";
     private final boolean enabled;
+    private final boolean refreshEnabled;
     private final String issuer;
     private final String clientId;
     private final String redirectUri;
     private final List<String> scopes;
+    private final List<String> resourceScopes;
 
     RecipeOAuthSettings(
             @Value("${jausi.recipe-import.enabled:false}") boolean imports,
             @Value("${jausi.recipe-integration.external-enabled:false}") boolean external,
             @Value("${jausi.recipe-integration.oauth-enabled:false}") boolean oauth,
+            @Value("${jausi.recipe-integration.oauth-refresh-enabled:false}") boolean refresh,
             @Value("${jausi.recipe-integration.oauth-issuer:}") String issuer,
             @Value("${jausi.recipe-integration.oauth-client-id:}") String clientId,
             @Value("${jausi.recipe-integration.oauth-redirect-uri:}") String redirectUri,
             @Value("${jausi.recipe-integration.catalog-enabled:false}") boolean catalog) {
         enabled = imports && external && oauth;
+        refreshEnabled = enabled && refresh;
         this.issuer = issuer;
         this.clientId = clientId;
         this.redirectUri = redirectUri;
@@ -44,6 +50,8 @@ public final class RecipeOAuthSettings {
                                 RecipeIntegrationAccess.READ,
                                 RecipeIntegrationAccess.WRITE));
         if (catalog) available.add(RecipeIntegrationAccess.PROPOSE);
+        resourceScopes = List.copyOf(available);
+        if (refreshEnabled) available.add(OFFLINE);
         scopes = List.copyOf(available);
     }
 
@@ -66,6 +74,14 @@ public final class RecipeOAuthSettings {
 
     public boolean enabled() {
         return enabled;
+    }
+
+    boolean refreshEnabled() {
+        return refreshEnabled;
+    }
+
+    List<String> resourceScopes() {
+        return resourceScopes;
     }
 
     String issuer() {
