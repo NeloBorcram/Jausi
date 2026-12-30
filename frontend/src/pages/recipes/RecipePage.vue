@@ -331,7 +331,10 @@ async function remove(): Promise<void> {
         :can-edit="!writesBlocked && !unsaved.adaptive"
         :saving="sections.saving.value"
         :save="sections.save"
-        @edit="editing.head = true"
+        @edit="
+          selectedVariant = 'original';
+          editing.head = true;
+        "
         @saved="announce('head')"
         @close="close('head')"
         @dirty="unsaved.head = $event"
@@ -472,7 +475,10 @@ async function remove(): Promise<void> {
             class="ghost-edit"
             :aria-label="t('recipes.detail.editIngredients')"
             :title="t('recipes.detail.editIngredients')"
-            @click="editing.ingredients = true"
+            @click="
+              selectedVariant = 'original';
+              editing.ingredients = true;
+            "
             :disabled="unsaved.adaptive"
           >
             <AppIcon name="pencil" :size="22" />
@@ -563,7 +569,10 @@ async function remove(): Promise<void> {
             class="ghost-edit"
             :aria-label="t('recipes.detail.editPreparation')"
             :title="t('recipes.detail.editPreparation')"
-            @click="editing.preparation = true"
+            @click="
+              selectedVariant = 'original';
+              editing.preparation = true;
+            "
             :disabled="unsaved.adaptive"
           >
             <AppIcon name="pencil" :size="22" />

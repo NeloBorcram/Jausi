@@ -5818,7 +5818,7 @@ export interface components {
       servings: number | null;
       /** @description Preparation time in minutes; null if not set */
       preparationMinutes: number | null;
-      cooking?: components["schemas"]["RecipeCooking"];
+      cooking?: components["schemas"]["RecipeCooking"] | null;
     };
     /**
      * @description Language-neutral error. The web app shows a translated message for `code` and, per field, for `reason` (NFR-04, ADR-0006). `message` is an English hint for developers only and is never shown to users. Unexpected server errors answer 500 in this format with code INTERNAL and no details.

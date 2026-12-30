@@ -23,12 +23,8 @@ Mengen, Einheiten und Packungsgröße bleiben optional. Nur bestätigter Einkauf
 
 - **Rezepte:** eigene Rezepte und Beispielrezepte direkt in der Lese- und Planungsansicht öffnen. Erst auf „Kopie bearbeiten“ ein Beispiel übernehmen. Alles oder Fehlendes hinzufügen, Vorrat per ortsfesten Chips prüfen und Portionen oder Alternativen wählen.
 - **Einkaufen:** Liste ohne Namen beginnen; frühere Artikel und Favoriten schnell ergänzen, teilen oder abhaken.
-- **Kochen:** Mahlzeit starten, Schritte fokussieren, mit optionalem Timer pausieren und im selben Tab fortsetzen.
+- **[Kochen](../adr/0045-adaptives-kochen.md):** Mahlzeit starten, Schritthilfen, Varianten, Timer; pausieren und im Tab fortsetzen.
 - **Verwaltung:** unter Features Zielgruppen wählen; im Konto den Status der Beta-Mail ansehen. Relay-Annahme ist keine bestätigte Zustellung.
-
-## Adaptive Kochansicht
-
-Staging-Erprobung nach [ADR-0045](../adr/0045-adaptives-kochen.md): optionale Schritthilfen, explizite Rezeptvarianten und drei Bedienvarianten. Der Kurs-MVP bleibt unverändert.
 
 ## Einkaufsabschluss und Anzeige (v0.7)
 
@@ -67,3 +63,4 @@ Listenmitgliedschaft ist kein Verwaltungsrecht. Private Einmalkodes (24 Stunden)
 Gastlinks erlauben Lesen und Abhaken für 3 (Standard), 7 oder 30 Tage. Mitgliedschaften bleiben bis zum Widerruf gültig. Links verwenden Fragmente und gespeicherte Hashes. Kontosperre allein widerruft keine Gastlinks. Sichtbare Listen aktualisieren sich alle acht Sekunden.
 
 Vor Freigabe auf iPhone und Android testen; Login-, Synchronisations- und Offline-Abnahme dokumentieren.
+

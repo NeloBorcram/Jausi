@@ -21,7 +21,7 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{ dirty: [value: boolean] }>();
 const { t } = useI18n();
-const clone = (content?: CookingContent) =>
+const clone = (content?: CookingContent | null) =>
   JSON.parse(JSON.stringify(content ?? {})) as CookingContent;
 const draft = ref<CookingContent>(clone(props.recipe.cooking));
 const kind = ref<VariantKind>("original");
@@ -66,7 +66,7 @@ function detail(): StepDetail {
     draft.value.stepDetails ??= [];
     draft.value.stepDetails.push(d);
   }
-  return (list.value?.find((item) => item.stepIndex === index.value))!;
+  return list.value?.find((item) => item.stepIndex === index.value) ?? d;
 }
 function setText(
   field: "details" | "beginner" | "readyWhen" | "commonMistakes",
@@ -135,7 +135,7 @@ function cancel() {
   error.value = "";
   emit("dirty", false);
 }
-async function save() {
+async function saveChanges() {
   error.value = "";
   const data = clone(draft.value);
   for (const variant of data.variants ?? []) {
@@ -313,7 +313,7 @@ async function save() {
           type="button"
           class="btn-primary"
           :disabled="!dirty || saving"
-          @click="save"
+          @click="saveChanges"
         >
           {{ t("adaptiveCooking.save") }}
         </button>

@@ -31,7 +31,7 @@ Der MVP umfasst aus [requirements.md](requirements.md) die User Stories US-01 bi
 
 ## 🗂️ Für später vorgemerkt
 
-Kursentscheidung getrennt; [optionale Einkaufs-Beta](team/einkaufsplanung.md) und [adaptive Kochansicht](adr/0045-adaptives-kochen.md).
+Kurs-MVP getrennt; [Kochansicht](adr/0045-adaptives-kochen.md).
 
 | Funktion | Bezug | Warum später |
 | --- | --- | --- |
@@ -86,3 +86,4 @@ Offen: US-31 AK 3. Gerätetest: nicht verlangt, nicht protokolliert ([testing.md
 | Phase 1 am 13.11.2026 bestätigt | requirements.md |
 | Nutzungskontext und Konten geändert | ADR-0002 |
 | Offline-Lesen im MVP (02.12.2026, Vorschlag Manuel) | ADR-0005, T2 |
+

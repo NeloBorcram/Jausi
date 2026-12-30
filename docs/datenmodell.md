@@ -44,8 +44,6 @@ erDiagram
 
 ## Entitäten
 
-Optionale Schritthilfen und vollständige Rezeptvarianten bleiben vom Freitext getrennt ([ADR-0045](adr/0045-adaptives-kochen.md)).
-
 **Konto** (`Account`) · FR-16, US-23, US-24, US-26, NFR-06
 
 | Attribut | Typ | Schlüssel und Regeln |
@@ -90,7 +88,7 @@ Der zusammengesetzte Schlüssel stellt sicher, dass jede Zutat höchstens einmal
 | accountId | ID | Fremdschlüssel auf Konto, Pflicht, Kaskade beim Löschen des Kontos |
 | name | Text | Pflicht, nicht leer; gespeichert wie eingegeben, aber ohne Leerzeichen am Rand (Anzeige) |
 | normalizedName | Text | Pflicht; vom Server aus `name` abgeleitet: ohne Leerzeichen am Rand, in Kleinbuchstaben. **Unique-Schlüssel auf (accountId, normalizedName)**: ein Rezeptname höchstens einmal je Konto, ohne Beachtung der Groß-/Kleinschreibung (US-04 AK 3). Wird bei jeder Namensänderung neu berechnet. |
-| instructions | Text | Zubereitung: Pflicht, nicht leer und nicht nur Leerzeichen (Freitext) |
+| instructions | Text | Pflichtfreitext; [Kochdetails/Varianten](adr/0045-adaptives-kochen.md) getrennt. |
 | servings | Ganzzahl | Optional: Portionen, 1–99 |
 | preparationMinutes | Ganzzahl | Optional: Minuten, 1–1440 |
 
@@ -117,3 +115,4 @@ Should- und Could-Stories außerhalb des MVP, hier nicht im Detail modelliert; s
 - **Favorit** (US-11, Could): ein Ja/Nein-Attribut am Rezept.
 - **Kategorie** (US-21, US-22, Could): eigene Entität je Konto; Rezept bekommt einen optionalen Verweis darauf, Zutaten eine Zuordnung Konto × Zutat, weil der Katalog für alle Konten gleich ist.
 - **Eigene Zutaten** (US-17, US-18, Should): Zutat bekommt einen optionalen Verweis auf das anlegende Konto; leer bedeutet Katalog für alle. Die Eindeutigkeit gilt dann je Konto zusammen mit dem Katalog.
+

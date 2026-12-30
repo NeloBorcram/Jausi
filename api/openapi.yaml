@@ -3868,7 +3868,10 @@ components:
         instructions: { type: string }
         servings: { type: [integer, 'null'], description: Number of portions; null if not set }
         preparationMinutes: { type: [integer, 'null'], description: Preparation time in minutes; null if not set }
-        cooking: { $ref: '#/components/schemas/RecipeCooking' }
+        cooking:
+          oneOf:
+            - $ref: '#/components/schemas/RecipeCooking'
+            - type: 'null'
     Error:
       type: object
       required: [error]

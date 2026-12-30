@@ -45,6 +45,21 @@ class AdaptiveCatalogRecipeApiTest {
         var bilingual = JSON.createObjectNode();
         bilingual.set("de", de);
         bilingual.set("en", en);
+        // A translation cannot silently change the selected variant's portions or timing.
+        for (String field : java.util.List.of("servings", "preparationMinutes")) {
+            var mismatch = bilingual.deepCopy();
+            ((ObjectNode) mismatch.path("en").path("variants").get(1)).put(field, 4);
+            var rejectedDraft = editor.post("/api/v1/catalog/drafts", mismatch);
+            assertThat(rejectedDraft.status()).as(rejectedDraft.toString()).isEqualTo(200);
+            assertThat(
+                            editor.post(
+                                            "/api/v1/catalog/drafts/"
+                                                    + rejectedDraft.json().path("id").asString()
+                                                    + "/transition",
+                                            Map.of("action", "REVIEW", "revision", 0))
+                                    .status())
+                    .isEqualTo(400);
+        }
         var draft = editor.post("/api/v1/catalog/drafts", bilingual);
         assertThat(draft.status()).as(draft.toString()).isEqualTo(200);
         String id = draft.json().path("id").asString();
