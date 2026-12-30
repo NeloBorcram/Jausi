@@ -1,10 +1,12 @@
 import type { components } from "../api/schema";
 
-export type PortableRecipe = components["schemas"]["PortableRecipe"];
+export type PortableRecipe = components["schemas"]["PortableRecipeAny"];
 export type RecipePreview = components["schemas"]["RecipeImportPreview"];
 export type IntegrationScope = components["schemas"]["RecipeIntegrationScope"];
 
-export function portableTemplate(language: string): PortableRecipe {
+export function portableTemplate(
+  language: string,
+): components["schemas"]["PortableRecipe"] {
   const en = language === "en";
   return {
     schemaVersion: "1.0",
@@ -19,6 +21,60 @@ export function portableTemplate(language: string): PortableRecipe {
     steps: en
       ? ["Cook rice.", "Add chopped tomatoes."]
       : ["Reis kochen.", "Geschnittene Tomaten unterheben."],
+  };
+}
+
+export function adaptiveTemplate(
+  language: string,
+): components["schemas"]["PortableRecipeV11"] {
+  const base = portableTemplate(language);
+  const en = language === "en";
+  return {
+    ...base,
+    schemaVersion: "1.1",
+    stepDetails: [
+      {
+        stepIndex: 0,
+        details: en
+          ? "Follow the package instructions."
+          : "Packungsanleitung beachten.",
+        beginner: en
+          ? "Keep the lid on while simmering."
+          : "Beim Köcheln den Deckel auflegen.",
+        durationMinutes: 15,
+        heat: "low",
+      },
+    ],
+    variants: [
+      {
+        kind: "vegan",
+        ingredients: base.ingredients,
+        steps: base.steps,
+        servings: base.servings,
+        preparationMinutes: base.preparationMinutes,
+      },
+    ],
+  };
+}
+export function withVariantMapping(
+  recipe: PortableRecipe,
+  kind: "vegan" | "vegetarian",
+  index: number,
+  ingredientId: number | null,
+): PortableRecipe {
+  if (recipe.schemaVersion !== "1.1") return recipe;
+  return {
+    ...recipe,
+    variants: recipe.variants?.map((variant) =>
+      variant.kind === kind
+        ? {
+            ...variant,
+            ingredients: variant.ingredients.map((line, at) =>
+              at === index ? { ...line, ingredientId } : line,
+            ),
+          }
+        : variant,
+    ),
   };
 }
 

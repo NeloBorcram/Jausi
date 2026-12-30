@@ -88,7 +88,7 @@ Der zusammengesetzte Schlüssel stellt sicher, dass jede Zutat höchstens einmal
 | accountId | ID | Fremdschlüssel auf Konto, Pflicht, Kaskade beim Löschen des Kontos |
 | name | Text | Pflicht, nicht leer; gespeichert wie eingegeben, aber ohne Leerzeichen am Rand (Anzeige) |
 | normalizedName | Text | Pflicht; vom Server aus `name` abgeleitet: ohne Leerzeichen am Rand, in Kleinbuchstaben. **Unique-Schlüssel auf (accountId, normalizedName)**: ein Rezeptname höchstens einmal je Konto, ohne Beachtung der Groß-/Kleinschreibung (US-04 AK 3). Wird bei jeder Namensänderung neu berechnet. |
-| instructions | Text | Zubereitung: Pflicht, nicht leer und nicht nur Leerzeichen (Freitext) |
+| instructions | Text | Pflichtfreitext; [Kochdetails/Varianten](adr/0045-adaptives-kochen.md) getrennt. |
 | servings | Ganzzahl | Optional: Portionen, 1–99 |
 | preparationMinutes | Ganzzahl | Optional: Minuten, 1–1440 |
 

@@ -23,7 +23,7 @@ Mengen, Einheiten und Packungsgröße bleiben optional. Nur bestätigter Einkauf
 
 - **Rezepte:** eigene Rezepte und Beispielrezepte direkt in der Lese- und Planungsansicht öffnen. Erst auf „Kopie bearbeiten“ ein Beispiel übernehmen. Alles oder Fehlendes hinzufügen, Vorrat per ortsfesten Chips prüfen und Portionen oder Alternativen wählen.
 - **Einkaufen:** Liste ohne Namen beginnen; frühere Artikel und Favoriten schnell ergänzen, teilen oder abhaken.
-- **Kochen:** Mahlzeit starten, Schritte fokussieren, mit optionalem Timer pausieren und im selben Tab fortsetzen.
+- **[Kochen](../adr/0045-adaptives-kochen.md):** Mahlzeit starten, Schritthilfen, Varianten, Timer; pausieren und im Tab fortsetzen.
 - **Verwaltung:** unter Features Zielgruppen wählen; im Konto den Status der Beta-Mail ansehen. Relay-Annahme ist keine bestätigte Zustellung.
 
 ## Einkaufsabschluss und Anzeige (v0.7)

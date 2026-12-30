@@ -43,6 +43,17 @@ public class Recipe {
     @JdbcTypeCode(SqlTypes.SMALLINT)
     private Integer servings;
 
+    @Column(name = "cooking_json", columnDefinition = "text")
+    private String cookingJson;
+
+    String getCookingJson() {
+        return cookingJson;
+    }
+
+    void setCookingJson(String value) {
+        cookingJson = value;
+    }
+
     @Column(name = "preparation_minutes")
     private Integer preparationMinutes;
 

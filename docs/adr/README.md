@@ -61,4 +61,6 @@ Ein ADR hält eine folgenreiche Entscheidung, ihre Alternativen und ihre Begrün
 
 | [0043](0043-betriebsmonitoring.md) | Read-only Betriebsmonitoring und externe Verfügbarkeit | Vorgeschlagen |
 
+| [0045](0045-adaptives-kochen.md) | Adaptive Kochansicht und Rezeptvarianten | Vorgeschlagen (T35) |
+
 Die Entscheidungen dazu stehen in [teamfragen.md](../team/teamfragen.md#entschieden) (T1 bis T9).

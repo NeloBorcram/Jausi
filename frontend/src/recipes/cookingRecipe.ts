@@ -4,6 +4,7 @@ import type { Recipe } from "./types";
 /** Shared read-only model: saved recipes and curated starter recipes are equally cookable. */
 export type CookingRecipe = Omit<Recipe, "id"> & {
   id: number | string;
+  variantKind?: "vegetarian" | "vegan";
   summary?: string;
   preparationReview?: string;
 };

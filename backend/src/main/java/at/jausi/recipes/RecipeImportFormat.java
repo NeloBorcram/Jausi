@@ -3,6 +3,7 @@ package at.jausi.recipes;
 import at.jausi.web.ApiException;
 import at.jausi.web.Input;
 import at.jausi.web.Language;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -17,6 +18,32 @@ final class RecipeImportFormat {
 
     record Line(String name, Long ingredientId, String quantity) {}
 
+    record StepDetail(
+            int stepIndex,
+            @JsonInclude(JsonInclude.Include.NON_NULL) String details,
+            @JsonInclude(JsonInclude.Include.NON_NULL) String beginner,
+            @JsonInclude(JsonInclude.Include.NON_NULL) String readyWhen,
+            @JsonInclude(JsonInclude.Include.NON_NULL) String commonMistakes,
+            @JsonInclude(JsonInclude.Include.NON_NULL) Integer durationMinutes,
+            @JsonInclude(JsonInclude.Include.NON_NULL) String heat) {}
+
+    record Variant(
+            String kind,
+            List<Line> ingredients,
+            List<String> steps,
+            @JsonInclude(JsonInclude.Include.NON_NULL) List<StepDetail> stepDetails,
+            Integer servings,
+            Integer preparationMinutes) {}
+
+    record Cooking(
+            @JsonInclude(JsonInclude.Include.NON_NULL) List<StepDetail> stepDetails,
+            @JsonInclude(JsonInclude.Include.NON_NULL) List<Variant> variants) {
+        boolean empty() {
+            return (stepDetails == null || stepDetails.isEmpty())
+                    && (variants == null || variants.isEmpty());
+        }
+    }
+
     record Document(
             String schemaVersion,
             String name,
@@ -25,7 +52,31 @@ final class RecipeImportFormat {
             Integer preparationMinutes,
             List<String> diet,
             List<Line> ingredients,
-            List<String> steps) {
+            List<String> steps,
+            @JsonInclude(JsonInclude.Include.NON_NULL) List<StepDetail> stepDetails,
+            @JsonInclude(JsonInclude.Include.NON_NULL) List<Variant> variants) {
+        Document(
+                String schemaVersion,
+                String name,
+                String language,
+                Integer servings,
+                Integer preparationMinutes,
+                List<String> diet,
+                List<Line> ingredients,
+                List<String> steps) {
+            this(
+                    schemaVersion,
+                    name,
+                    language,
+                    servings,
+                    preparationMinutes,
+                    diet,
+                    ingredients,
+                    steps,
+                    null,
+                    null);
+        }
+
         Language catalogLanguage() {
             return "en".equals(language) ? Language.EN : Language.DE;
         }
@@ -39,23 +90,65 @@ final class RecipeImportFormat {
                     preparationMinutes,
                     diet,
                     List.copyOf(lines),
-                    steps);
+                    steps,
+                    stepDetails,
+                    variants);
+        }
+
+        Document withResolved(List<Line> lines, List<Variant> alternatives) {
+            return new Document(
+                    schemaVersion,
+                    name,
+                    language,
+                    servings,
+                    preparationMinutes,
+                    diet,
+                    List.copyOf(lines),
+                    steps,
+                    stepDetails,
+                    alternatives);
+        }
+
+        Cooking cooking() {
+            Cooking data = new Cooking(stepDetails, variants);
+            return data.empty() ? null : data;
         }
     }
 
     static Document parse(JsonNode value) {
-        fields(
-                value,
-                "schemaVersion",
-                "name",
-                "language",
-                "servings",
-                "preparationMinutes",
-                "diet",
-                "ingredients",
-                "steps");
-        if (!"1.0".equals(text(value.get("schemaVersion"), "schemaVersion", 3, true, true)))
-            throw invalid("schemaVersion");
+        String version =
+                text(
+                        value == null ? null : value.get("schemaVersion"),
+                        "schemaVersion",
+                        3,
+                        true,
+                        true);
+        boolean extended = "1.1".equals(version);
+        if (!extended && !"1.0".equals(version)) throw invalid("schemaVersion");
+        if (extended)
+            fields(
+                    value,
+                    "schemaVersion",
+                    "name",
+                    "language",
+                    "servings",
+                    "preparationMinutes",
+                    "diet",
+                    "ingredients",
+                    "steps",
+                    "stepDetails",
+                    "variants");
+        else
+            fields(
+                    value,
+                    "schemaVersion",
+                    "name",
+                    "language",
+                    "servings",
+                    "preparationMinutes",
+                    "diet",
+                    "ingredients",
+                    "steps");
         String language = text(value.get("language"), "language", 2, true, true);
         if (!Set.of("de", "en").contains(language)) throw invalid("language");
         String name = text(value.get("name"), "name", RecipeService.MAX_NAME, true, true);
@@ -65,8 +158,35 @@ final class RecipeImportFormat {
                         value.get("preparationMinutes"),
                         "preparationMinutes",
                         RecipeService.MAX_MINUTES);
+        List<Line> lines = parseLines(value.get("ingredients"));
+        List<String> steps = parseSteps(value.get("steps"), extended && value.has("stepDetails"));
+        Cooking cooking = extended ? parseCookingFields(value, steps.size()) : null;
+        List<String> diet = new ArrayList<>();
+        JsonNode rawDiet = value.get("diet");
+        if (rawDiet != null) {
+            array(rawDiet, "diet", 0, 2);
+            for (JsonNode item : rawDiet) {
+                String claim = text(item, "diet", 10, true, true);
+                if (!Set.of("vegan", "vegetarian").contains(claim) || diet.contains(claim))
+                    throw invalid("diet");
+                diet.add(claim);
+            }
+        }
+        return new Document(
+                version,
+                name,
+                language,
+                servings,
+                minutes,
+                List.copyOf(diet),
+                List.copyOf(lines),
+                List.copyOf(steps),
+                cooking == null ? null : cooking.stepDetails(),
+                cooking == null ? null : cooking.variants());
+    }
+
+    private static List<Line> parseLines(JsonNode ingredients) {
         List<Line> lines = new ArrayList<>();
-        JsonNode ingredients = value.get("ingredients");
         array(ingredients, "ingredients", 1, RecipeService.MAX_INGREDIENTS);
         for (JsonNode line : ingredients) {
             fields(line, "name", "ingredientId", "quantity");
@@ -89,33 +209,107 @@ final class RecipeImportFormat {
                             true);
             lines.add(new Line(ingredientName, ingredientId, quantity));
         }
+        return List.copyOf(lines);
+    }
+
+    private static List<String> parseSteps(JsonNode raw, boolean singleLine) {
+        array(raw, "instructions", 1, 100);
         List<String> steps = new ArrayList<>();
-        JsonNode rawSteps = value.get("steps");
-        array(rawSteps, "instructions", 1, 100);
-        for (JsonNode step : rawSteps)
-            steps.add(text(step, "instructions", RecipeService.MAX_INSTRUCTIONS, true, false));
+        for (JsonNode step : raw)
+            steps.add(text(step, "instructions", RecipeService.MAX_INSTRUCTIONS, true, singleLine));
         if (String.join("\n", steps).length() > RecipeService.MAX_INSTRUCTIONS)
             throw ApiException.validation("instructions", "TOO_LONG");
-        List<String> diet = new ArrayList<>();
-        JsonNode rawDiet = value.get("diet");
-        if (rawDiet != null) {
-            array(rawDiet, "diet", 0, 2);
-            for (JsonNode item : rawDiet) {
-                String claim = text(item, "diet", 10, true, true);
-                if (!Set.of("vegan", "vegetarian").contains(claim) || diet.contains(claim))
-                    throw invalid("diet");
-                diet.add(claim);
+        return List.copyOf(steps);
+    }
+
+    static Cooking parseCooking(JsonNode value, int steps) {
+        if (value == null || value.isNull()) return null;
+        fields(value, "stepDetails", "variants");
+        return parseCookingFields(value, steps);
+    }
+
+    private static Cooking parseCookingFields(JsonNode value, int steps) {
+        List<StepDetail> details = parseDetails(value.get("stepDetails"), steps);
+        List<Variant> variants = null;
+        JsonNode raw = value.get("variants");
+        if (raw != null && !raw.isNull()) {
+            array(raw, "other", 0, 2);
+            variants = new ArrayList<>();
+            Set<String> kinds = new HashSet<>();
+            for (JsonNode item : raw) {
+                fields(
+                        item,
+                        "kind",
+                        "ingredients",
+                        "steps",
+                        "stepDetails",
+                        "servings",
+                        "preparationMinutes");
+                String kind = text(item.get("kind"), "other", 10, true, true);
+                if (!Set.of("vegan", "vegetarian").contains(kind) || !kinds.add(kind))
+                    throw invalid("other");
+                List<String> instructions = parseSteps(item.get("steps"), true);
+                variants.add(
+                        new Variant(
+                                kind,
+                                parseLines(item.get("ingredients")),
+                                instructions,
+                                parseDetails(item.get("stepDetails"), instructions.size()),
+                                number(
+                                        item.get("servings"),
+                                        "servings",
+                                        RecipeService.MAX_SERVINGS),
+                                number(
+                                        item.get("preparationMinutes"),
+                                        "preparationMinutes",
+                                        RecipeService.MAX_MINUTES)));
             }
+            variants = List.copyOf(variants);
         }
-        return new Document(
-                "1.0",
-                name,
-                language,
-                servings,
-                minutes,
-                List.copyOf(diet),
-                List.copyOf(lines),
-                List.copyOf(steps));
+        Cooking data = new Cooking(details, variants);
+        return data.empty() ? null : data;
+    }
+
+    private static List<StepDetail> parseDetails(JsonNode raw, int steps) {
+        if (raw == null || raw.isNull()) return null;
+        array(raw, "instructions", 0, 100);
+        if (raw.size() > 0 && steps > 100) throw invalid("instructions");
+        Set<Integer> indexes = new HashSet<>();
+        List<StepDetail> result = new ArrayList<>();
+        int length = 0;
+        for (JsonNode item : raw) {
+            fields(
+                    item,
+                    "stepIndex",
+                    "details",
+                    "beginner",
+                    "readyWhen",
+                    "commonMistakes",
+                    "durationMinutes",
+                    "heat");
+            JsonNode index = item.get("stepIndex");
+            if (index == null
+                    || !index.isIntegralNumber()
+                    || !index.canConvertToInt()
+                    || index.intValue() < 0
+                    || index.intValue() >= steps
+                    || !indexes.add(index.intValue())) throw invalid("instructions");
+            String details = text(item.get("details"), "instructions", 2000, false, false);
+            String beginner = text(item.get("beginner"), "instructions", 2000, false, false);
+            String ready = text(item.get("readyWhen"), "instructions", 2000, false, false);
+            String mistakes = text(item.get("commonMistakes"), "instructions", 2000, false, false);
+            String heat = text(item.get("heat"), "instructions", 11, false, true);
+            if (heat != null && !Set.of("low", "medium", "medium-high", "high").contains(heat))
+                throw invalid("instructions");
+            Integer duration = number(item.get("durationMinutes"), "instructions", 180);
+            for (String part : new String[] {details, beginner, ready, mistakes})
+                if (part != null) length += part.length();
+            if (length > 16000) throw ApiException.validation("instructions", "TOO_LONG");
+            result.add(
+                    new StepDetail(
+                            index.intValue(), details, beginner, ready, mistakes, duration, heat));
+        }
+        return List.copyOf(result);
     }
 
     static void fields(JsonNode node, String... allowed) {
