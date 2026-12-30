@@ -351,7 +351,7 @@ class RecipeOAuthRefreshAcceptanceTest {
         assertThat(
                         jdbc.queryForObject(
                                 "SELECT count(*) FROM recipe_oauth_refresh_token WHERE"
-                                    + " connection_id = ? AND token_hash = ? AND used_at IS NULL",
+                                        + " connection_id = ? AND token_hash = ? AND used_at IS NULL",
                                 Long.class,
                                 id,
                                 firstRefreshHash))
@@ -391,7 +391,7 @@ class RecipeOAuthRefreshAcceptanceTest {
         assertThat(
                         jdbc.queryForObject(
                                 "SELECT count(*) FROM recipe_oauth_refresh_token WHERE"
-                                    + " connection_id = ? AND token_hash = ? AND used_at IS NULL",
+                                        + " connection_id = ? AND token_hash = ? AND used_at IS NULL",
                                 Long.class,
                                 id,
                                 digest(refreshToken(next))))
