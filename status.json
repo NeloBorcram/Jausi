@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-29T20:46:55Z",
+  "checkedAt": "2026-12-30T01:32:28Z",
   "state": "UP",
   "version": null,
-  "latencyMs": 804,
+  "latencyMs": 911,
   "intervalMinutes": 15,
   "windowDays": 30,
   "availabilityPercent": 100.0,
-  "sampleCount": 2,
+  "sampleCount": 3,
   "confirmedState": "UP",
   "samples": [
     {
@@ -20,6 +20,12 @@
       "at": "2026-12-29T20:46:55Z",
       "state": "UP",
       "latencyMs": 804,
+      "version": null
+    },
+    {
+      "at": "2026-12-30T01:32:28Z",
+      "state": "UP",
+      "latencyMs": 911,
       "version": null
     }
   ],
