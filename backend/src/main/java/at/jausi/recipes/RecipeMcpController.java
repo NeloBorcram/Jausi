@@ -5,11 +5,7 @@ import at.jausi.account.RecipeIntegrationAccess.Authorization;
 import at.jausi.catalog.IngredientCatalog;
 import at.jausi.web.ApiException;
 import at.jausi.web.Language;
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
+
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
@@ -18,9 +14,16 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RestController;
+
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ObjectNode;
+
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 
 /**
  * Minimal stateless JSON-response MCP transport. No subscriptions, streaming, arbitrary URL
@@ -71,7 +74,7 @@ class RecipeMcpController {
             @RequestHeader(value = "Origin", required = false) String origin) {
         if (origin != null)
             return ResponseEntity.status(403).cacheControl(CacheControl.noStore()).build();
-        access.authenticate(bearer);
+        authenticate(bearer);
         return ResponseEntity.status(405)
                 .header("Allow", "POST")
                 .cacheControl(CacheControl.noStore())
@@ -89,7 +92,7 @@ class RecipeMcpController {
         // This is a server-to-server interface. Browser origins are not accepted.
         if (origin != null)
             return ResponseEntity.status(403).cacheControl(CacheControl.noStore()).build();
-        Authorization grant = access.authenticate(bearer);
+        Authorization grant = authenticate(bearer);
         if (!request.isObject()
                 || !"2.0".equals(request.path("jsonrpc").asString())
                 || !request.path("method").isTextual())
@@ -193,6 +196,12 @@ class RecipeMcpController {
         }
     }
 
+    private Authorization authenticate(String bearer) {
+        return bearer != null && bearer.startsWith("Bearer jo_")
+                ? access.authenticateMcp(bearer)
+                : access.authenticate(bearer);
+    }
+
     private Object execute(String name, JsonNode args, Authorization grant) {
         return switch (name) {
             case "search_ingredients" -> {
@@ -251,7 +260,8 @@ class RecipeMcpController {
             tools.add(
                     tool(
                             "search_ingredients",
-                            "Find catalog ingredient IDs; suggestions are not automatic substitutions.",
+                            "Find catalog ingredient IDs; suggestions are not automatic"
+                                    + " substitutions.",
                             Map.of("search", Map.of("type", "string", "maxLength", 100)),
                             List.of("search"),
                             true));
@@ -282,7 +292,8 @@ class RecipeMcpController {
             tools.add(
                     tool(
                             "create_personal_recipe",
-                            "Save an explicitly approved personal recipe. Reuse the same UUID on retries.",
+                            "Save an explicitly approved personal recipe. Reuse the same UUID on"
+                                    + " retries.",
                             Map.of(
                                     "requestId",
                                     Map.of("type", "string", "format", "uuid"),

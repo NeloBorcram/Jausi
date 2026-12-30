@@ -61,4 +61,7 @@ Ein ADR hält eine folgenreiche Entscheidung, ihre Alternativen und ihre Begrün
 
 | [0043](0043-betriebsmonitoring.md) | Read-only Betriebsmonitoring und externe Verfügbarkeit | Vorgeschlagen |
 
+| [0044](0044-oauth-rezeptintegration.md) | OAuth-Delegation für externe Rezeptwerkzeuge | Vorgeschlagen (T34) |
+
 Die Entscheidungen dazu stehen in [teamfragen.md](../team/teamfragen.md#entschieden) (T1 bis T9).
+

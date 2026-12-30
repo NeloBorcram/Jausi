@@ -1,6 +1,18 @@
 package at.jausi.account;
 
 import at.jausi.web.ApiException;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
+import org.springframework.session.FindByIndexNameSessionRepository;
+import org.springframework.session.Session;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -13,16 +25,6 @@ import java.util.HexFormat;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpStatus;
-import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
-import org.springframework.security.core.context.SecurityContext;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
-import org.springframework.session.FindByIndexNameSessionRepository;
-import org.springframework.session.Session;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class RecipeIntegrationAccess {
@@ -45,6 +47,7 @@ public class RecipeIntegrationAccess {
     private final boolean catalogEnabled;
     private final String editors;
     private final boolean strictIdentity;
+    private final RecipeOAuthSettings oauth;
 
     RecipeIntegrationAccess(
             RecipeIntegrationGrantRepository grants,
@@ -61,7 +64,8 @@ public class RecipeIntegrationAccess {
             @Value("${jausi.recipe-integration.editor-accounts:}") String editors,
             @Value(
                             "${jausi.identity.strict-session-validation:${JAUSI_IDENTITY_STRICT_SESSION_VALIDATION:false}}")
-                    boolean strictIdentity) {
+                    boolean strictIdentity,
+            RecipeOAuthSettings oauth) {
         this.grants = grants;
         this.current = current;
         this.roles = roles;
@@ -74,6 +78,7 @@ public class RecipeIntegrationAccess {
         this.catalogEnabled = catalogEnabled;
         this.editors = editors;
         this.strictIdentity = strictIdentity;
+        this.oauth = oauth;
     }
 
     public record Summary(UUID id, List<String> scopes, Instant expiresAt) {}
@@ -112,15 +117,57 @@ public class RecipeIntegrationAccess {
     @Transactional
     Issued issue(String sessionId, List<String> scopes) {
         Account account = current.get();
-        long owner = account.getId();
-        if (!eligible(owner) || (account.isLinked() && !strictIdentity)) throw unavailable();
+        validateScopes(account, scopes);
+        if (scopes.contains(PROPOSE) && !canEditCatalog(account.getId())) throw forbidden();
+        return createGrant(account.getId(), sessionId, scopes, "jr_");
+    }
+
+    void validateOAuthConsent(List<String> scopes) {
+        if (!oauth.enabled()) throw unavailable();
+        Account owner = current.get();
+        validateScopes(owner, scopes);
+        if (scopes.contains(PROPOSE) && !canEditCatalog(owner.getId())) throw forbidden();
+    }
+
+    @Transactional
+    Issued issueOAuth(long owner, String sessionId, List<String> scopes) {
+        if (!oauth.enabled()) throw unavailable();
+        Session issued = sessions.findById(sessionId);
+        if (issued == null || issued.isExpired()) throw unauthenticated();
+        Object saved =
+                issued.getAttribute(
+                        HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY);
+        if (!(saved instanceof SecurityContext context)) throw unauthenticated();
+        SecurityContext prior = SecurityContextHolder.getContext();
+        try {
+            SecurityContextHolder.setContext(context);
+            Account account = current.get();
+            if (account.getId() != owner || !PersonalSessionBinding.matches(account, issued))
+                throw unauthenticated();
+            validateScopes(account, scopes);
+            if (scopes.contains(PROPOSE)
+                    && (new NormalView().enabled(issued)
+                            || !catalogEnabled
+                            || !listed(editors, owner)
+                            || !editorialRole(roles.integrationRoles(account)))) throw forbidden();
+            return createGrant(owner, sessionId, scopes, "jo_");
+        } finally {
+            SecurityContextHolder.setContext(prior);
+        }
+    }
+
+    private void validateScopes(Account account, List<String> scopes) {
+        if (!eligible(account.getId()) || (account.isLinked() && !strictIdentity))
+            throw unavailable();
         if (scopes == null
                 || scopes.isEmpty()
                 || scopes.size() > SCOPES.size()
                 || scopes.stream().anyMatch(scope -> scope == null || !SCOPES.contains(scope))
                 || scopes.stream().distinct().count() != scopes.size())
             throw ApiException.validation("other", "INVALID");
-        if (scopes.contains(PROPOSE) && !canEditCatalog(owner)) throw forbidden();
+    }
+
+    private Issued createGrant(long owner, String sessionId, List<String> scopes, String prefix) {
         if (sessionId == null || sessionId.isBlank()) throw unauthenticated();
         if (!lock.acquire(owner)) throw unauthenticated();
         Instant now = clock.instant();
@@ -129,7 +176,7 @@ public class RecipeIntegrationAccess {
             throw ApiException.conflict("Too many active integration grants.");
         byte[] bytes = new byte[32];
         RANDOM.nextBytes(bytes);
-        String token = "jr_" + Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
+        String token = prefix + Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
         UUID id = UUID.randomUUID();
         Instant expiration = now.plus(15, ChronoUnit.MINUTES);
         List<String> requested = scopes.stream().sorted().toList();
@@ -162,8 +209,21 @@ public class RecipeIntegrationAccess {
 
     @Transactional(readOnly = true)
     public Authorization authenticate(String header) {
+        return authenticate(header, false);
+    }
+
+    @Transactional(readOnly = true)
+    public Authorization authenticateMcp(String header) {
+        return authenticate(header, true);
+    }
+
+    private Authorization authenticate(String header, boolean mcp) {
         if (!enabled) throw unavailable();
-        if (header == null || !header.matches("Bearer jr_[A-Za-z0-9_-]{43}"))
+        if (header == null
+                || (!header.matches("Bearer jr_[A-Za-z0-9_-]{43}")
+                        && !(mcp
+                                && oauth.enabled()
+                                && header.matches("Bearer jo_[A-Za-z0-9_-]{43}"))))
             throw unauthenticated();
         RecipeIntegrationGrant grant =
                 grants.findByTokenHash(digest(header.substring(7)))

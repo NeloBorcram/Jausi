@@ -1,9 +1,11 @@
 package at.jausi.account;
 
 import jakarta.servlet.http.HttpSession;
+
+import org.springframework.security.oauth2.core.oidc.user.OidcUser;
+
 import java.io.Serializable;
 import java.time.Instant;
-import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 
 /** One-use session-bound intent. OIDC validation is performed by Spring before these checks. */
 public final class AccountDeletionReauthentication {
@@ -93,6 +95,7 @@ public final class AccountDeletionReauthentication {
     }
 
     public static String successPath(HttpSession session) {
-        return session != null && session.getAttribute(KEY) instanceof Intent ? "/account" : "/";
+        if (session != null && session.getAttribute(KEY) instanceof Intent) return "/account";
+        return RecipeOAuthAccess.hasPending(session) ? "/recipes/oauth-consent" : "/";
     }
 }

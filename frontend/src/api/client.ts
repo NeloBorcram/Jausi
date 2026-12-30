@@ -14,7 +14,10 @@ type IntegrationPath = Exclude<
   Extract<Path, `/v1/${string}`>,
   `/v1/external/${string}`
 >;
-type BrowserPath = Exclude<Path, `/v1/${string}`>;
+type BrowserPath = Exclude<
+  Path,
+  `/v1/${string}` | `/oauth/${string}` | `/.well-known/${string}`
+>;
 type PathWith<M extends Method, Allowed extends Path = BrowserPath> = {
   [P in Allowed]: paths[P][M] extends undefined ? never : P;
 }[Allowed];
@@ -255,6 +258,7 @@ async function transport<P extends Path, M extends Method>(
     "/admin/experience-beta/{targetId}/welcome",
     "/admin/operations",
     "/admin/operations/deletions/{operationId}/retry",
+    "/v1/recipe-oauth/consent",
     "/v1/integration-tokens",
     "/v1/integration-tokens/{id}",
     "/v1/catalog/drafts",

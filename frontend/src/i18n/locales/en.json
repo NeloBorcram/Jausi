@@ -256,6 +256,9 @@
     },
     "recipeIntegration": {
       "title": "Recipe import & integrations"
+    },
+    "recipeOAuthConsent": {
+      "title": "Authorize recipe access"
     }
   },
   "ingredients": {
@@ -1108,6 +1111,18 @@
       "PUBLISHED": "Published",
       "ARCHIVED": "Archived"
     },
-    "import": "Import a personal recipe"
+    "import": "Import a personal recipe",
+    "oauthConsent": {
+      "title": "Authorize recipe access?",
+      "client": "Connection requested by",
+      "permissions": "Requested permissions",
+      "help": "Allow access only if you intentionally started this connection. Access expires after at most 15 minutes or at the end of your sign-in session. You can revoke access in your integrations.",
+      "approve": "Allow access",
+      "deny": "Deny",
+      "loading": "Loading the authorization request …",
+      "unavailable": "This request is unavailable, expired, or belongs to a different sign-in session. Start the connection again in the assistant.",
+      "offline": "Offline – the request cannot be approved. Start the connection again when you are online.",
+      "failed": "The request could not be completed. Start the connection again in the assistant."
+    }
   }
 }
