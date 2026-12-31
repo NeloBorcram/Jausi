@@ -1,5 +1,5 @@
 /** Build identity: a malformed or absent CI revision must never be shown as verified. */
-export function releaseMetadata(version, githubSha) {
+export function releaseMetadata(version, githubSha, buildRevision) {
   if (
     typeof version !== "string" ||
     !/^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$/.test(version) ||
@@ -7,8 +7,12 @@ export function releaseMetadata(version, githubSha) {
   ) {
     throw new Error("Invalid canonical Jausi release version");
   }
+  if (buildRevision !== undefined && !/^(0|[1-9][0-9]*)$/.test(buildRevision)) {
+    throw new Error("Invalid build revision");
+  }
   return {
-    version,
+    version:
+      buildRevision === undefined ? version : `${version}.${buildRevision}`,
     revision:
       typeof githubSha === "string" &&
       githubSha.length === 40 &&

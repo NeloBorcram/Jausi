@@ -16,7 +16,7 @@
 > - **Was:** Persönlicher Vorrat, Rezeptarchiv und passende Gerichte; Einkaufs- und Koch-Beta; [optionale Rezeptintegration](docs/team/recipe-integration.md).
 > - **Für wen:** Menschen, die mit dem kochen wollen, was daheim ist, allen voran Studierende.
 > - **Wo:** Smartphone-Browser, mit Konto auf jedem Gerät.
-> - **Stand:** [Checkout-Version](VERSION) · [Abnahme](#projektstand). Die App zeigt ihre Build-Version.
+> - **Stand:** [Checkout-Version](VERSION) · [Abnahme](#projektstand). Die App zeigt ihre Build-Version inklusive automatisch gezählter Git-Revision.
 
 ## Problem
 

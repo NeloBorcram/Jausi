@@ -217,6 +217,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
@@ -242,7 +243,9 @@ jobs:
         run: npm run test:coverage
       - name: Build frontend
         working-directory: frontend
-        run: npm run build
+        run: |
+          export JAUSI_BUILD_REVISION="$(python3 ../scripts/release_artifact.py build-revision "$GITHUB_SHA")"
+          npm run build
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         if: github.event_name == 'workflow_dispatch'
         with:
@@ -289,6 +292,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
+          fetch-depth: 0
           persist-credentials: false
       - name: Calculate Maven dependency cache key
         run: python3 scripts/maven_cache_key.py backend/pom.xml backend/.mvn/wrapper/maven-wrapper.properties > backend/.mvn-ci-dependency-key
@@ -321,14 +325,15 @@ jobs:
           set -euo pipefail
           mkdir -p release
           version=$(python3 scripts/release_artifact.py check-version)
+          build_revision=$(python3 scripts/release_artifact.py build-revision "$GITHUB_SHA")
           artifact=$(python3 scripts/release_artifact.py find-jar backend/target --expected-version "$version")
           cp "$artifact" release/app.jar
           identity_assets_sha256=$(jq -er .sha256 identity-release/identity-assets-manifest.json)
           cd release
           sha256sum app.jar > app.jar.sha256
-          jq -n --arg version "$version" --arg revision "$GITHUB_SHA" --arg sha256 "$(cut -d' ' -f1 app.jar.sha256)" \
+          jq -n --arg version "$version" --argjson build_revision "$build_revision" --arg revision "$GITHUB_SHA" --arg sha256 "$(cut -d' ' -f1 app.jar.sha256)" \
             --arg compatibility_base "$COMPATIBILITY_BASE" --arg run_id "$GITHUB_RUN_ID" --arg identity_assets_sha256 "$identity_assets_sha256" \
-            '{version: $version, revision: $revision, sha256: $sha256, compatibility_base: $compatibility_base, run_id: $run_id, identity_assets_sha256: $identity_assets_sha256}' > release-manifest.json
+            '{version: $version, build_revision: $build_revision, display_version: ($version + "." + ($build_revision | tostring)), revision: $revision, sha256: $sha256, compatibility_base: $compatibility_base, run_id: $run_id, identity_assets_sha256: $identity_assets_sha256}' > release-manifest.json
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: jausi-app
@@ -730,6 +735,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
+          fetch-depth: 0
           persist-credentials: false
       - name: Publish job outcomes and release links
         env:
