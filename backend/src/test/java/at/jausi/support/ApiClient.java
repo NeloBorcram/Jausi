@@ -57,6 +57,12 @@ public final class ApiClient {
         return this;
     }
 
+    /** Seeds an already authenticated synthetic browser session, without a real OIDC login. */
+    public ApiClient cookie(String name, String value) {
+        cookies.put(name, value);
+        return this;
+    }
+
     public Map<String, String> cookies() {
         return Map.copyOf(cookies);
     }
