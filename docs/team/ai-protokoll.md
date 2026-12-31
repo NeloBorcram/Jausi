@@ -256,4 +256,6 @@ Jeder AI-Einsatz im Projekt mit Datum, Werkzeug, Aufgabe und menschlicher Entsch
 
 | 31.12.2026 | ChatGPT | Automatische Build-Revision und persönliche API-Tokens (#652, #653) | AI implementierte deterministische Git-Revisionen, explizite persönliche Scopes und den separaten Staging-Header; Versionsprüfungen, 1007 Backend-Tests und gezielte UI-Tests bestanden. Manuel beauftragte Push und Staging-Auslieferung, nicht Produktion; Live-Tokenprüfung und Teamentscheidung bleiben gesondert. |
 
+| 31.12.2026 | ChatGPT | Rollenbasierte persönliche API-Zugriffstokens (PAT) (#657) | AI erweiterte die persönlichen Scopes um eine installationsweite, revisionsgesicherte Rollenfreigabe, lokalisierte Konto- und Verwaltungsansicht sowie Proxy-Negativprüfungen; 1791 Frontend-Tests bestanden und ein Architekturgrenztest führte zur Anpassung an die Kontoverwaltungsmodul. Manuel beauftragte Merge und Staging-Auslieferung mit anschließender Produktions-Promotion nur nach erfolgreicher authentifizierter Staging-PAT-Prüfung; diese und die Teamentscheidung bleiben gesonderte Nachweise. |
+
 Neue Einträge: eine Zeile pro Aufgabe oder Sitzung, höchstens zwei Sätze (AI-Beitrag, menschliche Entscheidung). Nicht übernommene Vorschläge halten wir mit Begründung fest. Personenbezogene Daten und Zugangsdaten gehören nicht in AI-Eingaben.
