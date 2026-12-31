@@ -252,4 +252,6 @@ Jeder AI-Einsatz im Projekt mit Datum, Werkzeug, Aufgabe und menschlicher Entsch
 
 | 29.12.2026 | ChatGPT | Unabhängiges Betriebsmonitoring (#636) | AI löste zwei offene PR-Konflikte, veröffentlichte Statusseite und unabhängige Messung, prüfte die erste echte Verfügbarkeitsmessung und bereitete privaten Admin-Status, Host-Collector und optionale Android-Alarme vor; acht lokale Python-Tests bestanden. Manuel beauftragte Merge und Auslieferung ohne Zwischenabfragen; fachliche Produktionsfreigabe, Host-Installation, Teamentscheidung und Empfänger-Konfiguration bleiben getrennt. |
 
+| 31.12.2026 | ChatGPT | Aktualisierung und mobile Einkaufsaktionen (#648, #647) | AI reproduzierte drei Fehler in Regressionstests und korrigierte die Online-Navigation, Funktionsabfragen und mobilen Einkaufsaktionen; 227 gezielte Unit-Tests, Build und Typprüfung bestanden, lokale Browserprüfung war blockiert. Manuel beauftragte getrennte PRs, Merge nach grüner CI und Staging-Auslieferung; unabhängige Prüfung und Live-Abnahme bleiben offen. |
+
 Neue Einträge: eine Zeile pro Aufgabe oder Sitzung, höchstens zwei Sätze (AI-Beitrag, menschliche Entscheidung). Nicht übernommene Vorschläge halten wir mit Begründung fest. Personenbezogene Daten und Zugangsdaten gehören nicht in AI-Eingaben.
