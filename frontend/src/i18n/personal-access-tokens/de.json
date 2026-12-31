@@ -1,0 +1,30 @@
+{
+  "title": "Persönliche API-Zugriffstokens (PAT)",
+  "intro": "Erstelle ein Token für dein eigenes Konto. Wähle die erlaubten API-Zugriffe und die Gültigkeitsdauer.",
+  "name": "Tokenname",
+  "duration": "Gültigkeit in Stunden (1–720)",
+  "scopes": "Berechtigungen",
+  "all": "Alle Berechtigungen auswählen",
+  "issue": "Token erstellen",
+  "revoke": "Widerrufen",
+  "secret": "Kopiere das Token jetzt. Es kann nicht erneut angezeigt werden.",
+  "copy": "Token kopieren",
+  "copied": "Kopiert",
+  "dismiss": "Token ausblenden",
+  "expiry": "Gültig bis: {date}",
+  "failed": "Anfrage fehlgeschlagen. Bitte aktualisieren und erneut versuchen.",
+  "refresh": "Aktualisieren",
+  "empty": "Keine aktiven Tokens.",
+  "help": "In der Produktion Bearer-Authentifizierung verwenden; in Staging-Swagger X-Jausi-PAT zusätzlich zur Staging-Basisauthentifizierung.",
+  "policyTitle": "Persönliche API-Zugriffstokens (PAT)",
+  "policyHelp": "Wähle die Rollen, die persönliche Tokens erstellen und verwenden dürfen. USER ist die Basisrolle aller Konten. Änderungen gelten sofort auch für vorhandene Tokens.",
+  "disabled": "Deine aktuelle Rolle darf keine Tokens erstellen. Vorhandene Tokens kannst du weiterhin widerrufen.",
+  "save": "Berechtigungen speichern",
+  "saved": "Berechtigungen gespeichert.",
+  "roles": {
+    "USER": "Benutzer (alle Konten)",
+    "OWNER": "Inhaber",
+    "ADMIN": "Administrator",
+    "MODERATOR": "Moderator"
+  }
+}

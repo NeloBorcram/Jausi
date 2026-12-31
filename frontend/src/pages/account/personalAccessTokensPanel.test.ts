@@ -10,7 +10,7 @@ import {
 import { createI18n } from "vue-i18n";
 import { request } from "../../api/client";
 import { sessionRevision } from "../../account/useSession";
-import AdminPersonalAccessTokensPanel from "./AdminPersonalAccessTokensPanel.vue";
+import PersonalAccessTokensPanel from "./PersonalAccessTokensPanel.vue";
 
 vi.mock("../../api/client", async (original) => ({
   ...(await original<typeof import("../../api/client")>()),
@@ -41,7 +41,7 @@ type Bindings = {
   issue: () => Promise<void>;
   revoke: (id: string) => Promise<void>;
 };
-const panel = AdminPersonalAccessTokensPanel as unknown as {
+const panel = PersonalAccessTokensPanel as unknown as {
   setup: (props: object, context: SetupContext) => Bindings;
 };
 let bindings: Bindings;
@@ -94,7 +94,7 @@ describe("admin personal access tokens", () => {
     await bindings.issue();
     expect(api).toHaveBeenLastCalledWith(
       "post",
-      "/admin/personal-access-tokens",
+      "/account/personal-access-tokens",
       {
         body: {
           name: "Automation",
@@ -109,7 +109,7 @@ describe("admin personal access tokens", () => {
     await bindings.revoke("token-id");
     expect(api).toHaveBeenLastCalledWith(
       "delete",
-      "/admin/personal-access-tokens/{id}",
+      "/account/personal-access-tokens/{id}",
       { params: { id: "token-id" } },
     );
     expect(bindings.secret.value).toBe("");

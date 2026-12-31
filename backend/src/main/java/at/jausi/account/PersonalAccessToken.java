@@ -6,6 +6,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.Instant;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 @Entity
@@ -24,6 +25,9 @@ class PersonalAccessToken {
 
     @Column(nullable = false, length = 512)
     private String scopes;
+
+    @Column(name = "issuing_roles", nullable = false, length = 64)
+    private String issuingRoles;
 
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
@@ -44,11 +48,24 @@ class PersonalAccessToken {
             List<String> scopes,
             Instant createdAt,
             Instant expiresAt) {
+        this(id, accountId, name, hash, scopes, createdAt, expiresAt, Set.of(AppRole.OWNER, AppRole.ADMIN));
+    }
+
+    PersonalAccessToken(
+            UUID id,
+            long accountId,
+            String name,
+            String hash,
+            List<String> scopes,
+            Instant createdAt,
+            Instant expiresAt,
+            Set<AppRole> issuingRoles) {
         this.id = id;
         this.accountId = accountId;
         this.name = name;
         this.tokenHash = hash;
         this.scopes = String.join(",", scopes);
+        this.issuingRoles = PersonalAccessTokenRolePolicy.encode(issuingRoles);
         this.createdAt = createdAt;
         this.expiresAt = expiresAt;
     }
@@ -63,6 +80,10 @@ class PersonalAccessToken {
 
     List<String> scopes() {
         return List.of(scopes.split(","));
+    }
+
+    Set<AppRole> issuingRoles() {
+        return PersonalAccessTokenRolePolicy.decode(issuingRoles);
     }
 
     boolean active(Instant now) {

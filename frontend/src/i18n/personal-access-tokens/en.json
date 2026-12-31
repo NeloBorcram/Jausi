@@ -1,0 +1,30 @@
+{
+  "title": "Personal Access Tokens (PAT)",
+  "intro": "Create a token for your own account. Select the permitted API operations and validity.",
+  "name": "Token name",
+  "duration": "Validity in hours (1–720)",
+  "scopes": "Permissions",
+  "all": "Select all permissions",
+  "issue": "Create token",
+  "revoke": "Revoke",
+  "secret": "Copy this token now. It cannot be shown again.",
+  "copy": "Copy token",
+  "copied": "Copied",
+  "dismiss": "Hide token",
+  "expiry": "Expires: {date}",
+  "failed": "Request failed. Please refresh and try again.",
+  "refresh": "Refresh",
+  "empty": "No active tokens.",
+  "help": "Use Bearer authentication in production, or X-Jausi-PAT in staging Swagger alongside staging Basic authentication.",
+  "policyTitle": "Personal Access Tokens (PAT)",
+  "policyHelp": "Choose the roles that can create and use personal access tokens. USER is the baseline role of every account. Changes apply immediately to existing tokens.",
+  "disabled": "Your current role cannot create tokens. You can still revoke your existing tokens.",
+  "save": "Save permissions",
+  "saved": "Permissions saved.",
+  "roles": {
+    "USER": "User (all accounts)",
+    "OWNER": "Owner",
+    "ADMIN": "Administrator",
+    "MODERATOR": "Moderator"
+  }
+}

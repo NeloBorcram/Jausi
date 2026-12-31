@@ -29,6 +29,7 @@ class PersonalAccessTokenServiceTest {
             mock(PersonalAccessTokenRepository.class);
     private final CurrentAccount current = mock(CurrentAccount.class);
     private final CurrentRoles roles = mock(CurrentRoles.class);
+    private final PersonalAccessTokenRolePolicy policy = mock(PersonalAccessTokenRolePolicy.class);
     private final AccountRepository accounts = mock(AccountRepository.class);
     private final AccountWriteLock lock = mock(AccountWriteLock.class);
     private final LinkedDeletionStore deletions = mock(LinkedDeletionStore.class);
@@ -44,6 +45,8 @@ class PersonalAccessTokenServiceTest {
     @BeforeEach
     void setup() {
         when(current.get()).thenReturn(account);
+        when(roles.roles()).thenReturn(Set.of(AppRole.USER, AppRole.ADMIN));
+        when(policy.allowed()).thenReturn(Set.of(AppRole.OWNER, AppRole.ADMIN, AppRole.MODERATOR));
         when(account.getId()).thenReturn(OWNER);
         when(account.isLinked()).thenReturn(true);
         when(account.getOidcIssuer()).thenReturn(ISSUER);
@@ -60,6 +63,7 @@ class PersonalAccessTokenServiceTest {
                         repository,
                         current,
                         roles,
+                        policy,
                         accounts,
                         lock,
                         deletions,
@@ -82,7 +86,7 @@ class PersonalAccessTokenServiceTest {
         var stored = captor.getValue();
         assertThat(stored.owner()).isEqualTo(OWNER);
         assertThat(stored.scopes()).containsExactly("ingredients:read");
-        verify(roles).requireAny(AppRole.OWNER, AppRole.ADMIN);
+        assertThat(stored.issuingRoles()).containsExactly(AppRole.ADMIN);
         assertThat(service.issue("Another", List.of("ingredients:read"), 1).token())
                 .isNotEqualTo(issued.token());
     }
@@ -139,6 +143,55 @@ class PersonalAccessTokenServiceTest {
         when(repository.findByIdAndAccountId(id, OWNER)).thenReturn(Optional.empty());
         assertThatThrownBy(() -> service.revoke(id)).isInstanceOf(ApiException.class);
         verify(repository).findByIdAndAccountId(id, OWNER);
+    }
+
+    @Test
+    void moderatorCanIssueOnlyWhenPolicyAllowsAndLosesAccessOnRoleLoss() {
+        when(roles.roles()).thenReturn(Set.of(AppRole.USER, AppRole.MODERATOR));
+        when(identity.directoryUser("subject", "test@example.org"))
+                .thenReturn(new KeycloakSessionClient.DirectoryUser(true, Set.of(AppRole.USER, AppRole.MODERATOR)));
+        var issued = service.issue("Moderator", List.of("ingredients:read"), 1);
+        var captor = ArgumentCaptor.forClass(PersonalAccessToken.class);
+        verify(repository).saveAndFlush(captor.capture());
+        var token = captor.getValue();
+        assertThat(token.issuingRoles()).containsExactly(AppRole.MODERATOR);
+        when(repository.findByTokenHash(PersonalAccessTokenService.digest(issued.token())))
+                .thenReturn(Optional.of(token));
+        assertThat(service.authenticate(issued.token()).accountId()).isEqualTo(OWNER);
+        when(policy.allowed()).thenReturn(Set.of(AppRole.USER));
+        assertThatThrownBy(() -> service.authenticate(issued.token()))
+                .isInstanceOf(AuthenticationCredentialsNotFoundException.class);
+        when(policy.allowed()).thenReturn(Set.of(AppRole.MODERATOR, AppRole.USER));
+        when(identity.directoryUser("subject", "test@example.org"))
+                .thenReturn(new KeycloakSessionClient.DirectoryUser(true, Set.of(AppRole.USER)));
+        assertThatThrownBy(() -> service.authenticate(issued.token()))
+                .isInstanceOf(AuthenticationCredentialsNotFoundException.class);
+    }
+
+    @Test
+    void userCanIssueOnlyWhenExplicitlyEnabledButMayAlwaysRevokeOwnToken() {
+        when(roles.roles()).thenReturn(Set.of(AppRole.USER));
+        when(identity.directoryUser("subject", "test@example.org"))
+                .thenReturn(new KeycloakSessionClient.DirectoryUser(true, Set.of(AppRole.USER)));
+        assertThat(service.list().scopes()).isEmpty();
+        assertThatThrownBy(() -> service.issue("User", List.of("ingredients:read"), 1))
+                .isInstanceOf(ApiException.class);
+        var token = grant(NOW.plusSeconds(60));
+        when(repository.findByIdAndAccountId(token.id(), OWNER)).thenReturn(Optional.of(token));
+        service.revoke(token.id());
+        assertThat(token.active(NOW)).isFalse();
+        when(policy.allowed()).thenReturn(Set.of(AppRole.USER));
+        assertThat(service.list().scopes()).contains("ingredients:read");
+        assertThat(service.issue("User", List.of("ingredients:read"), 1).token()).startsWith("jp_");
+    }
+
+    @Test
+    void policyCannotBeManagedByModerator() {
+        when(roles.roles()).thenReturn(Set.of(AppRole.MODERATOR, AppRole.USER));
+        org.mockito.Mockito.doThrow(new ApiException(org.springframework.http.HttpStatus.FORBIDDEN,
+                "FORBIDDEN", "Permission denied.", List.of()))
+                .when(roles).requireAny(AppRole.OWNER, AppRole.ADMIN);
+        assertThatThrownBy(() -> service.adminPolicy()).isInstanceOf(ApiException.class);
     }
 
     private PersonalAccessToken grant(Instant expiry) {

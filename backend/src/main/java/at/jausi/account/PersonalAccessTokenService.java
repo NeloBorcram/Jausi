@@ -10,11 +10,14 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Base64;
 import java.util.HexFormat;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,6 +27,7 @@ public class PersonalAccessTokenService {
     private final PersonalAccessTokenRepository tokens;
     private final CurrentAccount current;
     private final CurrentRoles roles;
+    private final PersonalAccessTokenRolePolicy policy;
     private final AccountRepository accounts;
     private final AccountWriteLock lock;
     private final LinkedDeletionStore deletions;
@@ -37,6 +41,7 @@ public class PersonalAccessTokenService {
             PersonalAccessTokenRepository tokens,
             CurrentAccount current,
             CurrentRoles roles,
+            PersonalAccessTokenRolePolicy policy,
             AccountRepository accounts,
             AccountWriteLock lock,
             LinkedDeletionStore deletions,
@@ -51,6 +56,7 @@ public class PersonalAccessTokenService {
         this.tokens = tokens;
         this.current = current;
         this.roles = roles;
+        this.policy = policy;
         this.accounts = accounts;
         this.lock = lock;
         this.deletions = deletions;
@@ -61,9 +67,8 @@ public class PersonalAccessTokenService {
         this.enabled =
                 strict
                         && ("https://auth-staging.jausi.at/realms/jausi".equals(issuer)
-                                        && ("auto".equals(setting) || "true".equals(setting))
-                                || "https://auth.jausi.at/realms/jausi".equals(issuer)
-                                        && "true".equals(setting));
+                                || "https://auth.jausi.at/realms/jausi".equals(issuer))
+                        && ("auto".equals(setting) || "true".equals(setting));
     }
 
     public record Principal(long accountId) {}
@@ -88,19 +93,57 @@ public class PersonalAccessTokenService {
 
     public record Listing(List<String> scopes, List<Summary> tokens) {}
 
-    private Account administrator() {
+    private Account ownAccount() {
         if (!enabled || identity.getIfAvailable() == null) throw unavailable();
         Account account = current.get();
-        roles.requireAny(AppRole.OWNER, AppRole.ADMIN);
         if (!account.isLinked() || !issuer.equals(account.getOidcIssuer())) throw unavailable();
         return account;
     }
 
+    void requireAdministrator() {
+        ownAccount();
+        roles.requireAny(AppRole.OWNER, AppRole.ADMIN);
+    }
+
+    @Transactional(readOnly = true)
+    PersonalAccessTokenRolePolicy.View adminPolicy() {
+        requireAdministrator();
+        return policy.read();
+    }
+
+    @Transactional
+    PersonalAccessTokenRolePolicy.View changePolicy(List<AppRole> desired, long revision) {
+        requireAdministrator();
+        var result = policy.change(desired, revision);
+        requireAdministrator();
+        return result;
+    }
+
+    private Set<AppRole> liveRoles(Account account) {
+        var client = identity.getIfAvailable();
+        if (client == null) throw unauthenticated();
+        try {
+            var user = client.directoryUser(account.getOidcSubject(), account.getEmail());
+            if (!user.enabled()) throw unauthenticated();
+            return user.roles();
+        } catch (RuntimeException unavailable) {
+            throw unauthenticated();
+        }
+    }
+
+    private Set<AppRole> issuingRoles(Account account) {
+        Set<AppRole> permitted = new HashSet<>(roles.roles());
+        permitted.retainAll(liveRoles(account));
+        permitted.retainAll(policy.allowed());
+        return Set.copyOf(permitted);
+    }
+
     @Transactional(readOnly = true)
     Listing list() {
-        long owner = administrator().getId();
+        Account account = ownAccount();
+        long owner = account.getId();
         return new Listing(
-                PersonalAccessTokenPolicy.scopes(),
+                issuingRoles(account).isEmpty() ? List.of() : PersonalAccessTokenPolicy.scopes(),
                 tokens
                         .findByAccountIdAndRevokedAtIsNullAndExpiresAtAfterOrderByCreatedAtDesc(
                                 owner, clock.instant())
@@ -111,8 +154,11 @@ public class PersonalAccessTokenService {
 
     @Transactional
     Issued issue(String name, List<String> scopes, Integer validityHours) {
-        Account account = administrator();
+        Account account = ownAccount();
         long owner = account.getId();
+        Set<AppRole> eligible = issuingRoles(account);
+        if (eligible.isEmpty())
+            throw new ApiException(HttpStatus.FORBIDDEN, "FORBIDDEN", "PAT issuance not permitted.", List.of());
         if (name == null
                 || name.isBlank()
                 || name.strip().length() > 80
@@ -143,13 +189,13 @@ public class PersonalAccessTokenService {
         Instant expiry = now.plus(validityHours, ChronoUnit.HOURS);
         tokens.saveAndFlush(
                 new PersonalAccessToken(
-                        id, owner, name.strip(), digest(secret), granted, now, expiry));
+                        id, owner, name.strip(), digest(secret), granted, now, expiry, eligible));
         return new Issued(id, name.strip(), granted, now, expiry, secret);
     }
 
     @Transactional
     void revoke(UUID id) {
-        long owner = administrator().getId();
+        long owner = ownAccount().getId();
         if (!lock.acquire(owner)) throw unauthenticated();
         tokens.findByIdAndAccountId(id, owner)
                 .orElseThrow(PersonalAccessTokenService::unavailable)
@@ -174,14 +220,10 @@ public class PersonalAccessTokenService {
                 || deletions.isPending(account.getId())
                 || !Boolean.FALSE.equals(actions.hasPendingAccessChange(account.getId())))
             throw unauthenticated();
-        try {
-            var user = client.directoryUser(account.getOidcSubject(), account.getEmail());
-            if (!user.enabled()
-                    || (!user.roles().contains(AppRole.OWNER)
-                            && !user.roles().contains(AppRole.ADMIN))) throw unauthenticated();
-        } catch (RuntimeException unavailable) {
-            throw unauthenticated();
-        }
+        Set<AppRole> eligible = new HashSet<>(liveRoles(account));
+        eligible.retainAll(policy.allowed());
+        eligible.retainAll(grant.issuingRoles());
+        if (eligible.isEmpty()) throw unauthenticated();
         List<String> scopes = grant.scopes();
         if (!PersonalAccessTokenPolicy.scopes().containsAll(scopes)) throw unauthenticated();
         return new Authorization(account.getId(), scopes);

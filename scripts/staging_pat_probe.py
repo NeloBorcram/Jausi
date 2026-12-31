@@ -15,7 +15,7 @@ def main():
     password = os.environ.get("STAGING_SMOKE_HTTP_PASSWORD", "")
     token = os.environ.get("JAUSI_STAGING_PAT", "")
     if not user or ":" in user or not password or not re.fullmatch(r"jp_[A-Za-z0-9_-]{43}", token):
-        print("Set staging HTTP Basic credentials and a PAT with ingredients:read.")
+        print("Set staging HTTP Basic credentials and a PAT with only ingredients:read.")
         return 2
     basic = "Basic " + base64.b64encode(f"{user}:{password}".encode()).decode("ascii")
 
@@ -33,6 +33,9 @@ def main():
     try:
         cases = [
             ("valid token through Basic proxy", "/api/ingredients", token, 200),
+            ("ungranted recipe scope denied", "/api/recipes", token, 403),
+            ("own token management denied with PAT", "/api/account/personal-access-tokens", token, 403),
+            ("admin role policy denied with PAT", "/api/admin/personal-access-token-policy", token, 403),
             ("admin endpoint denied even with valid token", "/api/admin/personal-access-tokens", token, 403),
             ("invalid token denied", "/api/ingredients", "jp_invalid", 401),
         ]

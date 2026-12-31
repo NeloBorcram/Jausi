@@ -6,54 +6,14 @@ import type { components } from "../../api/schema";
 import { sessionRevision } from "../../account/useSession";
 import { formatDateTime, type Locale } from "../../i18n";
 import { writesBlocked } from "../../offline/offlineStatus";
+import de from "../../i18n/personal-access-tokens/de.json";
+import en from "../../i18n/personal-access-tokens/en.json";
 
 type Scope = components["schemas"]["PersonalAccessTokenScope"];
 type Token = components["schemas"]["PersonalAccessTokenSummary"];
 const { t: patText, locale } = useI18n({
   useScope: "local",
-  messages: {
-    en: {
-      title: "Personal API access tokens",
-      intro:
-        "Create a token for your own account. Select the permitted API operations and validity.",
-      name: "Token name",
-      duration: "Validity in hours (1–720)",
-      scopes: "Permissions",
-      all: "Select all permissions",
-      issue: "Create token",
-      revoke: "Revoke",
-      secret: "Copy this token now. It cannot be shown again.",
-      copy: "Copy token",
-      copied: "Copied",
-      dismiss: "Hide token",
-      expiry: "Expires: {date}",
-      failed: "Request failed. Please refresh and try again.",
-      refresh: "Refresh",
-      empty: "No active tokens.",
-      help: "In staging Swagger, authorize using X-Jausi-PAT. Keep your staging Basic authentication.",
-    },
-    de: {
-      title: "Persönliche API-Zugriffstokens",
-      intro:
-        "Erstelle ein Token für dein eigenes Konto. Wähle die erlaubten API-Zugriffe und die Gültigkeitsdauer.",
-      name: "Tokenname",
-      duration: "Gültigkeit in Stunden (1–720)",
-      scopes: "Berechtigungen",
-      all: "Alle Berechtigungen auswählen",
-      issue: "Token erstellen",
-      revoke: "Widerrufen",
-      secret: "Kopiere das Token jetzt. Es kann nicht erneut angezeigt werden.",
-      copy: "Token kopieren",
-      copied: "Kopiert",
-      dismiss: "Token ausblenden",
-      expiry: "Gültig bis: {date}",
-      failed:
-        "Anfrage fehlgeschlagen. Bitte aktualisieren und erneut versuchen.",
-      refresh: "Aktualisieren",
-      empty: "Keine aktiven Tokens.",
-      help: "In Staging-Swagger mit X-Jausi-PAT autorisieren. Die Staging-Basisauthentifizierung bleibt bestehen.",
-    },
-  },
+  messages: { de, en },
 });
 const scopes = ref<Scope[]>([]);
 const rows = ref<Token[]>([]);
@@ -72,6 +32,7 @@ const all = computed(
 );
 const canIssue = computed(
   () =>
+    scopes.value.length > 0 &&
     !busy.value &&
     !writesBlocked.value &&
     name.value.trim().length > 0 &&
@@ -88,11 +49,12 @@ async function load() {
   const turn = ++generation;
   busy.value = true;
   error.value = false;
-  const result = await request("get", "/admin/personal-access-tokens");
+  const result = await request("get", "/account/personal-access-tokens");
   if (turn !== generation) return;
   busy.value = false;
   if (result.ok) {
-    available.value = true;
+    available.value =
+      result.data.scopes.length > 0 || result.data.tokens.length > 0;
     scopes.value = result.data.scopes;
     rows.value = result.data.tokens;
     selected.value = selected.value.filter((scope) =>
@@ -111,7 +73,7 @@ async function issue() {
   busy.value = true;
   error.value = false;
   clearSecret();
-  const result = await request("post", "/admin/personal-access-tokens", {
+  const result = await request("post", "/account/personal-access-tokens", {
     body: {
       name: name.value.trim(),
       scopes: selected.value,
@@ -135,9 +97,13 @@ async function revoke(id: string) {
   const turn = ++generation;
   busy.value = true;
   clearSecret();
-  const result = await request("delete", "/admin/personal-access-tokens/{id}", {
-    params: { id },
-  });
+  const result = await request(
+    "delete",
+    "/account/personal-access-tokens/{id}",
+    {
+      params: { id },
+    },
+  );
   if (turn !== generation) return;
   busy.value = false;
   if (result.ok) rows.value = rows.value.filter((row) => row.id !== id);
@@ -174,13 +140,14 @@ onUnmounted(() => {
 <template>
   <section
     v-if="available"
-    class="admin-card pat-panel"
+    class="surface pat-panel"
     aria-labelledby="personal-api-title"
   >
     <h2 id="personal-api-title">{{ patText("title") }}</h2>
-    <p>{{ patText("intro") }}</p>
+    <p v-if="scopes.length">{{ patText("intro") }}</p>
+    <p v-else>{{ patText("disabled") }}</p>
     <p>{{ patText("help") }}</p>
-    <form class="pat-form" @submit.prevent="issue">
+    <form v-if="scopes.length" class="pat-form" @submit.prevent="issue">
       <label
         >{{ patText("name") }} <input v-model="name" maxlength="80" required
       /></label>

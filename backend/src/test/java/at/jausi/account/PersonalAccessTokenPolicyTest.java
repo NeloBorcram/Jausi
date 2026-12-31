@@ -28,6 +28,8 @@ class PersonalAccessTokenPolicyTest {
 
     @Test
     void scopesHaveNoWildcardOrAdministrativePermission() {
+        assertThat(PersonalAccessTokenPolicy.required("POST", "/api/account/personal-access-tokens")).isNull();
+        assertThat(PersonalAccessTokenPolicy.required("PUT", "/api/admin/personal-access-token-policy")).isNull();
         assertThat(PersonalAccessTokenPolicy.scopes())
                 .hasSize(9)
                 .doesNotContain("*", "admin:write");

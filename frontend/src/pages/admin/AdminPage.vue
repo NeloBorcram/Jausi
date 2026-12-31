@@ -20,7 +20,7 @@ import AdminUserRolePanel from "./AdminUserRolePanel.vue";
 import AdminOperationsPanel from "./AdminOperationsPanel.vue";
 import AdminMonitoringPanel from "./AdminMonitoringPanel.vue";
 import AdminUserExperienceAccessPanel from "./AdminUserExperienceAccessPanel.vue";
-import AdminPersonalAccessTokensPanel from "./AdminPersonalAccessTokensPanel.vue";
+import AdminPersonalAccessTokenPolicyPanel from "./AdminPersonalAccessTokenPolicyPanel.vue";
 import AdminExperienceFlagsPanel from "./AdminExperienceFlagsPanel.vue";
 import AdminCookingLayoutPanel from "./AdminCookingLayoutPanel.vue";
 import AdminThemePolicyPanel from "./AdminThemePolicyPanel.vue";
@@ -760,7 +760,7 @@ function eventTime(value: string): string {
       >
         <AdminThemePolicyPanel v-if="activeSection === 'admin-features'" />
         <AdminCookingLayoutPanel v-if="activeSection === 'admin-features'" />
-        <AdminPersonalAccessTokensPanel
+        <AdminPersonalAccessTokenPolicyPanel
           v-if="activeSection === 'admin-features'"
         />
         <AdminExperienceFlagsPanel
