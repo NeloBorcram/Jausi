@@ -20,6 +20,63 @@ tags:
   - name: Shopping
 
 paths:
+  /admin/personal-access-tokens:
+    get:
+      summary: List own personal access tokens and available scopes
+      description: Requires an effective OWNER or ADMIN browser session. Secrets are never returned.
+      responses:
+        '200':
+          description: Token settings and own active tokens.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PersonalAccessTokenList' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    post:
+      summary: Create a personal access token for the current administrator
+      description: Requires browser session and CSRF. Secret returned once.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [name, scopes, validityHours]
+              properties:
+                name: { type: string, minLength: 1, maxLength: 80 }
+                scopes:
+                  type: array
+                  minItems: 1
+                  maxItems: 9
+                  uniqueItems: true
+                  items: { $ref: '#/components/schemas/PersonalAccessTokenScope' }
+                validityHours: { type: integer, minimum: 1, maximum: 720 }
+      responses:
+        '201':
+          description: Token created; secret returned once.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PersonalAccessTokenIssued' }
+        '400': { $ref: '#/components/responses/Validation' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /admin/personal-access-tokens/{id}:
+    delete:
+      summary: Revoke own personal access token
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '204': { description: Revoked. }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
   /admin/monitoring:
     get:
       summary: Read private system monitoring snapshot
@@ -1273,6 +1330,8 @@ paths:
 
   /ingredients:
     get:
+      security: [{ session: [] }, { personalAccessToken: [] }, { stagingPersonalAccessToken: [] }]
+      x-jausi-pat-scope: ingredients:read
       tags: [Ingredients]
       summary: Ingredient suggestions from the catalog
       description: >-
@@ -1305,6 +1364,8 @@ paths:
 
   /pantry:
     get:
+      security: [{ session: [] }, { personalAccessToken: [] }, { stagingPersonalAccessToken: [] }]
+      x-jausi-pat-scope: pantry:read
       tags: [Pantry]
       summary: Show the pantry
       parameters:
@@ -1328,6 +1389,8 @@ paths:
     parameters:
       - $ref: '#/components/parameters/IngredientId'
     put:
+      security: [{ session: [] }, { personalAccessToken: [] }, { stagingPersonalAccessToken: [] }]
+      x-jausi-pat-scope: pantry:write
       tags: [Pantry]
       summary: Add an ingredient to the pantry
       description: >-
@@ -1343,6 +1406,8 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
     delete:
+      security: [{ session: [] }, { personalAccessToken: [] }, { stagingPersonalAccessToken: [] }]
+      x-jausi-pat-scope: pantry:write
       tags: [Pantry]
       summary: Remove an ingredient from the pantry
       description: No confirmation; also 204 if the ingredient was not in the pantry.
@@ -1357,6 +1422,8 @@ paths:
     parameters:
       - $ref: '#/components/parameters/IngredientId'
     put:
+      security: [{ session: [] }, { personalAccessToken: [] }, { stagingPersonalAccessToken: [] }]
+      x-jausi-pat-scope: pantry:write
       tags: [Pantry]
       summary: Mark an ingredient as used up
       description: >-
@@ -1375,6 +1442,8 @@ paths:
 
   /household:
     get:
+      security: [{ session: [] }, { personalAccessToken: [] }, { stagingPersonalAccessToken: [] }]
+      x-jausi-pat-scope: household:read
       tags: [Pantry]
       summary: Read own household or null
       description: Requires the household feature grant and authenticated account.
@@ -1555,6 +1624,8 @@ paths:
 
   /household/pantry:
     get:
+      security: [{ session: [] }, { personalAccessToken: [] }, { stagingPersonalAccessToken: [] }]
+      x-jausi-pat-scope: household:read
       tags: [Pantry]
       summary: Show the shared household pantry
       parameters:
@@ -1579,6 +1650,8 @@ paths:
     parameters:
       - $ref: '#/components/parameters/IngredientId'
     put:
+      security: [{ session: [] }, { personalAccessToken: [] }, { stagingPersonalAccessToken: [] }]
+      x-jausi-pat-scope: household:pantry:write
       tags: [Pantry]
       summary: Add an ingredient to the pantry
       description: >-
@@ -1594,6 +1667,8 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
     delete:
+      security: [{ session: [] }, { personalAccessToken: [] }, { stagingPersonalAccessToken: [] }]
+      x-jausi-pat-scope: household:pantry:write
       tags: [Pantry]
       summary: Remove an ingredient from the pantry
       description: No confirmation; also 204 if the ingredient was not in the pantry.
@@ -1609,6 +1684,8 @@ paths:
     parameters:
       - $ref: '#/components/parameters/IngredientId'
     put:
+      security: [{ session: [] }, { personalAccessToken: [] }, { stagingPersonalAccessToken: [] }]
+      x-jausi-pat-scope: household:pantry:write
       tags: [Pantry]
       summary: Mark an ingredient as used up
       description: >-
@@ -1627,6 +1704,8 @@ paths:
 
   /shopping-lists:
     get:
+      security: [{ session: [] }, { personalAccessToken: [] }, { stagingPersonalAccessToken: [] }]
+      x-jausi-pat-scope: shopping:read
       tags: [Shopping]
       summary: Own and accepted shared shopping lists (optional beta)
       description: Requires enabled shopping-list audience and current session. Newest list first.
@@ -1641,6 +1720,8 @@ paths:
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '404': { $ref: '#/components/responses/NotFound' }
     post:
+      security: [{ session: [] }, { personalAccessToken: [] }, { stagingPersonalAccessToken: [] }]
+      x-jausi-pat-scope: shopping:write
       tags: [Shopping]
       summary: Create a personal shopping list
       requestBody:
@@ -1663,6 +1744,8 @@ paths:
     parameters:
       - $ref: '#/components/parameters/ShoppingListId'
     get:
+      security: [{ session: [] }, { personalAccessToken: [] }, { stagingPersonalAccessToken: [] }]
+      x-jausi-pat-scope: shopping:read
       tags: [Shopping]
       summary: Read own or accepted shared shopping list and items
       responses:
@@ -1674,6 +1757,8 @@ paths:
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '404': { $ref: '#/components/responses/NotFound' }
     put:
+      security: [{ session: [] }, { personalAccessToken: [] }, { stagingPersonalAccessToken: [] }]
+      x-jausi-pat-scope: shopping:write
       tags: [Shopping]
       summary: Rename shopping list (owner only)
       requestBody:
@@ -1692,6 +1777,8 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
     delete:
+      security: [{ session: [] }, { personalAccessToken: [] }, { stagingPersonalAccessToken: [] }]
+      x-jausi-pat-scope: shopping:write
       tags: [Shopping]
       summary: Delete own shopping list and its items (owner only)
       responses:
@@ -1704,6 +1791,8 @@ paths:
     parameters:
       - $ref: '#/components/parameters/ShoppingListId'
     post:
+      security: [{ session: [] }, { personalAccessToken: [] }, { stagingPersonalAccessToken: [] }]
+      x-jausi-pat-scope: shopping:write
       tags: [Shopping]
       summary: Confirm received checked items (owner only)
       description: >-
@@ -1732,6 +1821,8 @@ paths:
     parameters:
       - $ref: '#/components/parameters/ShoppingListId'
     put:
+      security: [{ session: [] }, { personalAccessToken: [] }, { stagingPersonalAccessToken: [] }]
+      x-jausi-pat-scope: shopping:write
       tags: [Shopping]
       summary: Set whether an owned shopping list stays active after finishing
       requestBody:
@@ -1770,6 +1861,8 @@ paths:
     parameters:
       - $ref: '#/components/parameters/ShoppingListId'
     post:
+      security: [{ session: [] }, { personalAccessToken: [] }, { stagingPersonalAccessToken: [] }]
+      x-jausi-pat-scope: shopping:write
       tags: [Shopping]
       summary: Add a batch of requested ingredients or independent shopping items
       description: >-
@@ -1810,6 +1903,8 @@ paths:
       - $ref: '#/components/parameters/ShoppingListId'
       - $ref: '#/components/parameters/ShoppingItemId'
     put:
+      security: [{ session: [] }, { personalAccessToken: [] }, { stagingPersonalAccessToken: [] }]
+      x-jausi-pat-scope: shopping:write
       tags: [Shopping]
       summary: Replace item category, quantity, stock, packaging and checked state
       description: Name and catalog identity do not change; absent/null quantity properties are cleared. Conflicts if the change duplicates another open item.
@@ -1830,6 +1925,8 @@ paths:
         '404': { $ref: '#/components/responses/NotFound' }
         '409': { $ref: '#/components/responses/Conflict' }
     patch:
+      security: [{ session: [] }, { personalAccessToken: [] }, { stagingPersonalAccessToken: [] }]
+      x-jausi-pat-scope: shopping:write
       tags: [Shopping]
       summary: Check or uncheck one item
       description: Idempotent. Does not change the pantry; receipt confirmation is a later separate operation. Reopening conflicts if a matching open item already exists.
@@ -1855,6 +1952,8 @@ paths:
         '404': { $ref: '#/components/responses/NotFound' }
         '409': { $ref: '#/components/responses/Conflict' }
     delete:
+      security: [{ session: [] }, { personalAccessToken: [] }, { stagingPersonalAccessToken: [] }]
+      x-jausi-pat-scope: shopping:write
       tags: [Shopping]
       summary: Remove an item from an accessible shopping list
       responses:
@@ -2015,6 +2114,8 @@ paths:
 
   /shopping-history:
     get:
+      security: [{ session: [] }, { personalAccessToken: [] }, { stagingPersonalAccessToken: [] }]
+      x-jausi-pat-scope: shopping:read
       tags: [Shopping]
       summary: Search the current account's past shopping items
       description: Matching historical names and catalog ingredients, prefix matches first, then ranked by use count and recency. Private, no-store. No old quantities or list metadata.
@@ -2047,6 +2148,8 @@ paths:
 
   /shopping-favorites:
     get:
+      security: [{ session: [] }, { personalAccessToken: [] }, { stagingPersonalAccessToken: [] }]
+      x-jausi-pat-scope: shopping:read
       tags: [Shopping]
       summary: Read the current account's reusable shopping favorites
       description: Requires enabled shopping-list audience. Up to 100 favorites, newest first. No stock or checked state is stored.
@@ -2093,6 +2196,8 @@ paths:
         required: true
         schema: { type: integer, minimum: 1, maximum: 9007199254740991 }
     delete:
+      security: [{ session: [] }, { personalAccessToken: [] }, { stagingPersonalAccessToken: [] }]
+      x-jausi-pat-scope: shopping:write
       tags: [Shopping]
       summary: Unstar an own shopping favorite
       responses:
@@ -2541,6 +2646,8 @@ paths:
 
   /recipes:
     get:
+      security: [{ session: [] }, { personalAccessToken: [] }, { stagingPersonalAccessToken: [] }]
+      x-jausi-pat-scope: recipes:read
       tags: [Recipes]
       summary: Recipe archive
       parameters:
@@ -2560,6 +2667,8 @@ paths:
                 items: { $ref: '#/components/schemas/Recipe' }
         '401': { $ref: '#/components/responses/Unauthenticated' }
     post:
+      security: [{ session: [] }, { personalAccessToken: [] }, { stagingPersonalAccessToken: [] }]
+      x-jausi-pat-scope: recipes:write
       tags: [Recipes]
       summary: Create a recipe
       requestBody:
@@ -2585,6 +2694,8 @@ paths:
 
   /recipes/starter/{starterKey}:
     get:
+      security: [{ session: [] }, { personalAccessToken: [] }, { stagingPersonalAccessToken: [] }]
+      x-jausi-pat-scope: recipes:read
       tags: [Recipes]
       summary: Retrieve the current account's personal copy of an example recipe
       parameters:
@@ -2638,6 +2749,8 @@ paths:
     parameters:
       - $ref: '#/components/parameters/RecipeId'
     get:
+      security: [{ session: [] }, { personalAccessToken: [] }, { stagingPersonalAccessToken: [] }]
+      x-jausi-pat-scope: recipes:read
       tags: [Recipes]
       summary: Show a recipe
       parameters:
@@ -2655,6 +2768,8 @@ paths:
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '404': { $ref: '#/components/responses/NotFound' }
     put:
+      security: [{ session: [] }, { personalAccessToken: [] }, { stagingPersonalAccessToken: [] }]
+      x-jausi-pat-scope: recipes:write
       tags: [Recipes]
       summary: Edit a recipe
       description: Replaces name, ingredients and instructions completely.
@@ -2676,6 +2791,8 @@ paths:
         '409': { $ref: '#/components/responses/Conflict' }
         '413': { $ref: '#/components/responses/PayloadTooLarge' }
     delete:
+      security: [{ session: [] }, { personalAccessToken: [] }, { stagingPersonalAccessToken: [] }]
+      x-jausi-pat-scope: recipes:write
       tags: [Recipes]
       summary: Delete a recipe
       description: The web app shows the confirmation beforehand.
@@ -2689,6 +2806,15 @@ paths:
 
 components:
   securitySchemes:
+    personalAccessToken:
+      type: http
+      scheme: bearer
+      description: Scoped personal access token; not a browser session or administrative credential.
+    stagingPersonalAccessToken:
+      type: apiKey
+      in: header
+      name: X-Jausi-PAT
+      description: Personal access token when the staging proxy uses Authorization for HTTP Basic.
     recipeIntegration:
       type: http
       scheme: bearer
@@ -2781,6 +2907,42 @@ components:
         id: { type: string, format: uuid }
         recipe: { $ref: '#/components/schemas/PortableRecipeAny' }
 
+    PersonalAccessTokenScope:
+      type: string
+      enum: ['ingredients:read', 'recipes:read', 'recipes:write', 'pantry:read', 'pantry:write', 'shopping:read', 'shopping:write', 'household:read', 'household:pantry:write']
+    PersonalAccessTokenSummary:
+      type: object
+      required: [id, name, scopes, createdAt, expiresAt]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        scopes:
+          type: array
+          items: { $ref: '#/components/schemas/PersonalAccessTokenScope' }
+        createdAt: { type: string, format: date-time }
+        expiresAt: { type: string, format: date-time }
+    PersonalAccessTokenIssued:
+      type: object
+      required: [id, name, scopes, createdAt, expiresAt, token]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        scopes:
+          type: array
+          items: { $ref: '#/components/schemas/PersonalAccessTokenScope' }
+        createdAt: { type: string, format: date-time }
+        expiresAt: { type: string, format: date-time }
+        token: { type: string }
+    PersonalAccessTokenList:
+      type: object
+      required: [scopes, tokens]
+      properties:
+        scopes:
+          type: array
+          items: { $ref: '#/components/schemas/PersonalAccessTokenScope' }
+        tokens:
+          type: array
+          items: { $ref: '#/components/schemas/PersonalAccessTokenSummary' }
     RecipeIntegrationScope:
       type: string
       enum: ['ingredients:read', 'recipes:read', 'recipes:write', 'catalog:drafts:write']
