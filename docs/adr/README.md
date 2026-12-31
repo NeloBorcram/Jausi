@@ -63,4 +63,6 @@ Ein ADR hält eine folgenreiche Entscheidung, ihre Alternativen und ihre Begrün
 
 | [0045](0045-adaptives-kochen.md) | Adaptive Kochansicht und Rezeptvarianten | Vorgeschlagen (T35) |
 
+| [0046](0046-persoenliche-api-tokens.md) | Persönliche API-Tokens | Vorgeschlagen |
+
 Die Entscheidungen dazu stehen in [teamfragen.md](../team/teamfragen.md#entschieden) (T1 bis T9).

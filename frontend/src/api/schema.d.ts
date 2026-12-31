@@ -4,6 +4,123 @@
  */
 
 export interface paths {
+  "/admin/personal-access-tokens": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List own personal access tokens and available scopes
+     * @description Requires an effective OWNER or ADMIN browser session. Secrets are never returned.
+     */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Token settings and own active tokens. */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["PersonalAccessTokenList"];
+          };
+        };
+        401: components["responses"]["Unauthenticated"];
+        403: components["responses"]["Forbidden"];
+        404: components["responses"]["NotFound"];
+      };
+    };
+    put?: never;
+    /**
+     * Create a personal access token for the current administrator
+     * @description Requires browser session and CSRF. Secret returned once.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": {
+            name: string;
+            scopes: components["schemas"]["PersonalAccessTokenScope"][];
+            validityHours: number;
+          };
+        };
+      };
+      responses: {
+        /** @description Token created; secret returned once. */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["PersonalAccessTokenIssued"];
+          };
+        };
+        400: components["responses"]["Validation"];
+        401: components["responses"]["Unauthenticated"];
+        403: components["responses"]["Forbidden"];
+        404: components["responses"]["NotFound"];
+        409: components["responses"]["Conflict"];
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/personal-access-tokens/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Revoke own personal access token */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Revoked. */
+        204: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        401: components["responses"]["Unauthenticated"];
+        403: components["responses"]["Forbidden"];
+        404: components["responses"]["NotFound"];
+      };
+    };
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/admin/monitoring": {
     parameters: {
       query?: never;
@@ -5172,6 +5289,42 @@ export interface components {
       /** Format: uuid */
       id: string;
       recipe: components["schemas"]["PortableRecipeAny"];
+    };
+    /** @enum {string} */
+    PersonalAccessTokenScope:
+      | "ingredients:read"
+      | "recipes:read"
+      | "recipes:write"
+      | "pantry:read"
+      | "pantry:write"
+      | "shopping:read"
+      | "shopping:write"
+      | "household:read"
+      | "household:pantry:write";
+    PersonalAccessTokenSummary: {
+      /** Format: uuid */
+      id: string;
+      name: string;
+      scopes: components["schemas"]["PersonalAccessTokenScope"][];
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      expiresAt: string;
+    };
+    PersonalAccessTokenIssued: {
+      /** Format: uuid */
+      id: string;
+      name: string;
+      scopes: components["schemas"]["PersonalAccessTokenScope"][];
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      expiresAt: string;
+      token: string;
+    };
+    PersonalAccessTokenList: {
+      scopes: components["schemas"]["PersonalAccessTokenScope"][];
+      tokens: components["schemas"]["PersonalAccessTokenSummary"][];
     };
     /** @enum {string} */
     RecipeIntegrationScope:
