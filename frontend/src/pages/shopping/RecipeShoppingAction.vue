@@ -258,29 +258,46 @@ async function savePlan(current: number): Promise<void> {
     :class="{ 'recipe-shopping--compact': compact }"
     :aria-label="t('shopping.plan')"
   >
-    <div class="shopping-actions shopping-entry">
+    <p class="shopping-entry-heading" :id="`${id}-shopping-entry`">
+      {{ t("shopping.addToList") }}
+    </p>
+    <div
+      class="shopping-actions shopping-entry"
+      role="group"
+      :aria-labelledby="`${id}-shopping-entry`"
+    >
       <button
         type="button"
         :class="compact ? 'btn-secondary' : ''"
         :aria-expanded="mode === 'missing'"
+        :aria-label="
+          props.missingIds === null
+            ? t('shopping.addMissing')
+            : t('shopping.addMissingCount', { count: props.missingIds.size })
+        "
         :disabled="
           preparing || busy || shoppingTransferBusy || failure === 'uncertain'
         "
         @click="mode === 'missing' ? close() : begin('missing', $event)"
       >
         <AppIcon name="shopping-cart" :size="18" />
-        {{ t("shopping.addMissing") }}
+        <span>{{
+          props.missingIds === null
+            ? t("shopping.missingShort")
+            : t("shopping.missingCount", { count: props.missingIds.size })
+        }}</span>
       </button>
       <button
         type="button"
         class="btn-secondary"
+        :aria-label="t('shopping.addAll')"
         :disabled="
           preparing || busy || shoppingTransferBusy || failure === 'uncertain'
         "
         @click="begin('all', $event)"
       >
         <AppIcon name="shopping-cart" :size="18" />
-        {{ t(compact ? "shopping.addAllShort" : "shopping.addAll") }}
+        <span>{{ t("shopping.allShort") }}</span>
       </button>
     </div>
     <p v-if="mode === null && failure === 'uncertain'" role="alert">
@@ -491,11 +508,19 @@ async function savePlan(current: number): Promise<void> {
 }
 .shopping-entry {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  align-items: stretch;
+}
+.shopping-entry-heading {
+  font-weight: 600;
+  margin: 0 0 var(--space-2);
 }
 .shopping-entry button {
   min-width: 0;
-  overflow-wrap: anywhere;
+  padding-inline: var(--space-2);
+  white-space: normal;
+  overflow-wrap: normal;
+  word-break: normal;
 }
 .shopping-entry :deep(svg) {
   flex: 0 0 auto;
