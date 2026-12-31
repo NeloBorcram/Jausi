@@ -37,7 +37,9 @@
     "about": "About Jausi",
     "aboutNewTab": "About Jausi (new tab)",
     "accountMenu": "Account menu",
-    "backAccountLabel": "Back to Account"
+    "backAccountLabel": "Back to Account",
+    "help": "Help",
+    "footer": "Help and legal"
   },
   "status": {
     "offline": "Offline",
@@ -256,6 +258,9 @@
     },
     "recipeIntegration": {
       "title": "Recipe import & integrations"
+    },
+    "help": {
+      "title": "Help & guide"
     }
   },
   "ingredients": {
@@ -1170,5 +1175,62 @@
     "reload": "Reload",
     "saved": "Cooking layout saved.",
     "failed": "The setting could not be saved. Please reload."
+  },
+  "help": {
+    "intro": "Learn how Jausi helps you cook with what you have. Some features depend on your account and installation.",
+    "signIn": "Sign in",
+    "topics": "Using Jausi",
+    "roleTopics": "Help for your management role",
+    "roleHint": "This guidance uses your currently confirmed roles. It does not grant permissions. The server decides whether an action is available.",
+    "sections": {
+      "start": {
+        "title": "Get started",
+        "text": "Sign in and open Pantry. Add a few ingredients you have at home. In Recipes, save your own meals or discover available example recipes. Cooking preferences are optional."
+      },
+      "pantry": {
+        "title": "Manage your pantry",
+        "text": "Search the ingredient catalogue or use quick selection if offered. Mark ingredients that have run out. Jausi matches ingredients by presence, not quantity."
+      },
+      "recipes": {
+        "title": "Find and save recipes",
+        "text": "Create a recipe with a name, ingredients and instructions. The archive shows matches and missing ingredients. When available, save an example as an independent private copy. Recipe quantities and servings are cooking guidance."
+      },
+      "cooking": {
+        "title": "Cooking and variants",
+        "text": "Open a recipe and start cooking mode if enabled. Recipes with step details let you expand extra guidance. When a complete vegetarian or vegan variant exists, you can select it explicitly. Always check ingredients for allergens yourself."
+      },
+      "shopping": {
+        "title": "Plan shopping",
+        "text": "If Shopping is enabled, create lists and add missing or all recipe ingredients. Check off purchases and explicitly finish the shop. Reuse or share lists. A guest link is check-only: share it only with people you trust."
+      },
+      "household": {
+        "title": "Shared household",
+        "text": "If households are enabled, open Household from the account menu. Create a household or accept an invitation. Shared and personal pantries stay separate. Review members and use invitations only for the intended household."
+      },
+      "account": {
+        "title": "Account, sign-in and privacy",
+        "text": "Jausi.at uses central sign-in via Keycloak, including Google. Use the sign-in method originally linked to your account. In Account, manage preferences, language and appearance, and use available security controls. Offline you can read saved data but cannot change it."
+      },
+      "integrations": {
+        "title": "Recipe import and API access",
+        "text": "When enabled, Recipes → Recipe import & integrations lets you review and import your own JSON recipes. Compatible tools can use recipe integration. Eligible accounts see Personal access tokens (PAT) under Account. Select only required scopes and a short lifetime. Copy the secret once, store it securely and revoke unused tokens."
+      },
+      "troubleshooting": {
+        "title": "When something is not loading",
+        "text": "Check your connection and wait for a confirmed load. If an update is available, use the update prompt. An optional area may be disabled for your account. Do not sign out in the middle of unsaved changes."
+      },
+      "moderator": {
+        "title": "Moderation",
+        "text": "Use only the areas offered by the management console. Moderators do not have general admin rights or access to other people's private recipes. If your role is eligible, create a personal PAT for permitted personal data. A public report queue is not yet available."
+      },
+      "admin": {
+        "title": "Administration and feature access",
+        "text": "Management offers accounts, features, audit and monitoring according to your permissions. Feature switches change the user experience, not roles. Check the target audience and environment before saving. Features also contains the role policy for personal API tokens. Use the audit log to trace changes."
+      },
+      "owner": {
+        "title": "Owner and operations",
+        "text": "Use privileged operations only with confirmed authentication and the required approvals. The operations view is separate from GitHub deployment and VPS maintenance. Role, account status, feature and token-policy changes can remove access. Review the impact and recovery path before changing anything."
+      }
+    }
   }
 }

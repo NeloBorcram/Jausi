@@ -37,7 +37,9 @@
     "about": "Über Jausi",
     "aboutNewTab": "Über Jausi (neuer Tab)",
     "accountMenu": "Konto-Menü",
-    "backAccountLabel": "Zurück zu Konto"
+    "backAccountLabel": "Zurück zu Konto",
+    "help": "Hilfe",
+    "footer": "Hilfe und Rechtliches"
   },
   "status": {
     "offline": "Offline",
@@ -256,6 +258,9 @@
     },
     "recipeIntegration": {
       "title": "Rezeptimport & Integrationen"
+    },
+    "help": {
+      "title": "Hilfe & Anleitung"
     }
   },
   "ingredients": {
@@ -1170,5 +1175,62 @@
     "reload": "Neu laden",
     "saved": "Kochansicht gespeichert.",
     "failed": "Die Einstellung konnte nicht gespeichert werden. Bitte neu laden."
+  },
+  "help": {
+    "intro": "Finde heraus, wie Jausi dir beim Kochen mit deinem Vorrat hilft. Manche Funktionen werden je Konto und Installation freigegeben.",
+    "signIn": "Anmelden",
+    "topics": "Jausi im Alltag",
+    "roleTopics": "Hilfe für deine Verwaltungsrolle",
+    "roleHint": "Diese Erläuterungen richten sich nach den aktuell bestätigten Rollen. Sie vergeben keine Rechte. Ob eine Aktion verfügbar ist, entscheidet der Server.",
+    "sections": {
+      "start": {
+        "title": "Loslegen",
+        "text": "Melde dich an und öffne Vorrat. Füge einige Lebensmittel hinzu, die du daheim hast. Unter Rezepte kannst du eigene Gerichte speichern oder angebotene Beispielrezepte entdecken. Kochvorlieben sind freiwillig."
+      },
+      "pantry": {
+        "title": "Vorrat pflegen",
+        "text": "Suche Zutaten aus dem Katalog oder nutze die Schnellauswahl, falls sie angeboten wird. Markiere aufgebrauchte Zutaten entsprechend. Jausi vergleicht vorhandene Zutaten, nicht ihre Mengen."
+      },
+      "recipes": {
+        "title": "Rezepte finden und speichern",
+        "text": "Lege ein Rezept mit Name, Zutaten und Zubereitung an. Das Archiv zeigt passende Gerichte und fehlende Zutaten. Wenn verfügbar, übernimm ein Beispiel als unabhängige private Kopie. Mengen und Portionen im Rezept sind Hinweise fürs Kochen."
+      },
+      "cooking": {
+        "title": "Kochen und Varianten",
+        "text": "Öffne ein Rezept und starte den Kochmodus, sofern freigegeben. Bei Rezepten mit Schrittdetails kannst du zusätzliche Erklärungen aufklappen. Gibt es eine passende vollständige vegetarische oder vegane Variante, kannst du sie bewusst auswählen. Prüfe Zutaten selbst auf Allergene."
+      },
+      "shopping": {
+        "title": "Einkauf planen",
+        "text": "Falls Einkauf freigegeben ist, erstelle Listen und füge fehlende oder alle Rezeptzutaten hinzu. Hake Gekauftes ab und schließe den Einkauf bewusst ab. Du kannst Listen erneut verwenden oder teilen. Ein Gastlink ist nur zum Abhaken gedacht: teile ihn nur mit Personen, denen du vertraust."
+      },
+      "household": {
+        "title": "Gemeinsamer Haushalt",
+        "text": "Falls Haushalte freigegeben sind, öffne Haushalt im Konto-Menü. Erstelle einen Haushalt oder nimm eine Einladung an. Gemeinsamer und persönlicher Vorrat bleiben getrennt. Prüfe die Mitglieder und verwende Freigaben nur für den vorgesehenen Haushalt."
+      },
+      "account": {
+        "title": "Konto, Anmeldung und Datenschutz",
+        "text": "Bei Jausi.at erfolgt die zentrale Anmeldung über Keycloak, einschließlich Google. Verwende die ursprünglich verknüpfte Anmeldemethode. In Konto kannst du Vorlieben, Sprache und Design verwalten sowie angebotene Sicherheitsfunktionen nutzen. Ohne Verbindung kannst du gespeicherte Daten lesen, aber nicht ändern."
+      },
+      "integrations": {
+        "title": "Rezepte importieren und API-Zugriff",
+        "text": "Wenn freigegeben, kannst du unter Rezepte → Rezeptimport & Integrationen eigene Rezeptdaten als JSON prüfen und importieren. Kompatible Werkzeuge können die Rezeptintegration nutzen. Berechtigte Konten sehen unter Konto die Persönlichen API-Zugriffstokens (PAT). Wähle nur benötigte Scopes und kurze Gültigkeit. Kopiere den geheimen Wert einmalig, speichere ihn sicher und widerrufe nicht benötigte Tokens."
+      },
+      "troubleshooting": {
+        "title": "Wenn etwas nicht lädt",
+        "text": "Prüfe deine Verbindung und warte auf einen bestätigten Ladevorgang. Ist eine neue Version verfügbar, nutze den Aktualisierungshinweis. Fehlt ein optionaler Bereich, kann er für dein Konto deaktiviert sein. Melde dich nicht mitten in ungespeicherten Änderungen ab."
+      },
+      "moderator": {
+        "title": "Moderation",
+        "text": "Nutze nur die Bereiche, die dir die Verwaltung anbietet. Eine Moderatorenrolle gewährt keine allgemeinen Admin-Rechte und keinen Zugriff auf fremde private Rezepte. Falls für deine Rolle erlaubt, kannst du einen persönlichen PAT für freigegebene eigene Daten anlegen. Eine öffentliche Meldungswarteschlange ist noch nicht verfügbar."
+      },
+      "admin": {
+        "title": "Administration und Funktionsfreigaben",
+        "text": "Unter Verwaltung findest du je nach Berechtigung Konten, Funktionen, Audit-Protokoll und Betriebsübersicht. Freigabeschalter ändern das Nutzererlebnis, nicht Rollen. Prüfe betroffene Zielgruppen und Umgebung vor dem Speichern. Unter Funktionen kannst du die Rollenfreigabe für persönliche API-Tokens verwalten. Nutze das Audit-Protokoll für nachvollziehbare Änderungen."
+      },
+      "owner": {
+        "title": "Owner und Betrieb",
+        "text": "Verwende privilegierte Aktionen nur mit bestätigter Anmeldung und den vorgesehenen Freigaben. Die Betriebsansicht ist von GitHub-Deployment und VPS-Wartung getrennt. Änderungen an Rollen, Sperren, Freigaben und Token-Regeln können Zugriff entziehen. Prüfe Auswirkungen und Rückweg vor einer Änderung."
+      }
+    }
   }
 }

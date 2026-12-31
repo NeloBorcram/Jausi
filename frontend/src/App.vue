@@ -103,6 +103,7 @@ const back = computed(() => {
   if (
     route.name === "account-avatar" ||
     route.name === "household" ||
+    route.name === "help" ||
     route.name === "privacy" ||
     route.name === "imprint"
   )
@@ -291,7 +292,8 @@ onUnmounted(() => {
     class="app-footer"
     :class="{ 'app-footer--above-bar': showNav }"
   >
-    <nav :aria-label="t('nav.legal')">
+    <nav :aria-label="t('nav.footer')">
+      <RouterLink :to="{ name: 'help' }">{{ t("nav.help") }}</RouterLink>
       <RouterLink :to="{ name: 'privacy' }">{{ t("nav.privacy") }}</RouterLink>
       <RouterLink :to="{ name: 'imprint' }">{{ t("nav.imprint") }}</RouterLink>
       <a v-if="signedOut" :href="landingUrl">{{ t("nav.about") }}</a>

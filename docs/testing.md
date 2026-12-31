@@ -113,6 +113,8 @@ Tests:
 
 ## Messwerte
 
+Aktuelle Release- und Testzahlen: [Projektstatus](team/projektstatus.md).
+
 26.12.2026: [main-CI](https://github.com/NeloBorcram/Jausi/actions/runs/51945632600); [Release-Test](https://github.com/NeloBorcram/Jausi/actions/runs/51898056180) (ältere Revision).
 
 | Suite | Tests | Zeilenabdeckung |

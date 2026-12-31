@@ -175,6 +175,12 @@ onUnmounted(() => {
         <span>{{ t("pages.admin.title") }}</span>
       </RouterLink>
       <NormalViewControl v-if="open" />
+      <RouterLink :to="{ name: 'help' }" @click="close(false)">
+        <span class="menu-tile menu-tile-violet">
+          <AppIcon name="book" :size="18" />
+        </span>
+        <span>{{ t("nav.help") }}</span>
+      </RouterLink>
       <RouterLink :to="{ name: 'privacy' }" @click="close(false)">
         <span class="menu-tile menu-tile-green">
           <AppIcon name="shield" :size="18" />
