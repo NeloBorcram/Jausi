@@ -15,7 +15,11 @@ type Input = components["schemas"]["AccountPreferenceInput"];
 type Diet = Input["diet"];
 
 const props = defineProps<{ wizard?: boolean }>();
-const emit = defineEmits<{ dismiss: []; completed: [] }>();
+const emit = defineEmits<{
+  dismiss: [];
+  completed: [];
+  saving: [active: boolean];
+}>();
 const { t } = useI18n();
 const session = useSession();
 const allowed = computed(
@@ -346,6 +350,7 @@ async function save(clear = false): Promise<void> {
   const address = session.email.value;
   const actor = session.accountId.value;
   busy.value = true;
+  if (props.wizard) emit("saving", true);
   message.value = "";
   try {
     if (!(await currentSession(address, actor))) {
@@ -371,6 +376,7 @@ async function save(clear = false): Promise<void> {
     if (props.wizard) emit("completed");
   } finally {
     if (run === generation) busy.value = false;
+    if (props.wizard) emit("saving", false);
   }
 }
 </script>

@@ -1,5 +1,6 @@
 import { computed, ref } from "vue";
 import { request } from "../api/client";
+import { CATALOG_TTL, readSessionData } from "../account/sessionReads";
 import { alertText, i18n } from "../i18n";
 import type { Ingredient } from "../components/useIngredientSuggestions";
 import type { PantryItem } from "./usePantry";
@@ -49,7 +50,13 @@ export function useQuickPicker(props: QuickPickerOptions) {
     loading.value = true;
     ready.value = false;
     loadError.value = "";
-    const result = await request("get", "/ingredients", {});
+    const { result } = await readSessionData(
+      "ingredients",
+      CATALOG_TTL,
+      () => request("get", "/ingredients", {}),
+      true,
+      true,
+    );
     if (disposed) return;
     loading.value = false;
     if (!result.ok) {

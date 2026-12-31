@@ -1,3 +1,4 @@
+import { FAVORITES_TTL, readSessionData } from "../account/sessionReads";
 import { computed, onScopeDispose, ref, watch } from "vue";
 import { captureSessionScope } from "../account/sessionScope";
 import {
@@ -136,6 +137,37 @@ export function useShoppingWorkspace(enabled: () => boolean) {
           list.value = null;
         }
         loaded.value = true;
+      },
+    );
+  }
+
+  /** The remembered id only starts the independent HTTP read early. Both responses must
+   * confirm current access before accepting a list; never display a cached shared list. */
+  function loadListsWithHint(id: number): Promise<boolean> {
+    if (busy.value || !available.value) return Promise.resolve(false);
+    list.value = null;
+    return run(
+      async () => {
+        const [index, detail] = await Promise.all([
+          request("get", "/shopping-lists"),
+          request("get", "/shopping-lists/{listId}", {
+            params: { listId: id },
+          }),
+        ]);
+        if (!index.ok) return index;
+        return { ok: true, data: { index: index.data, detail } } as const;
+      },
+      "load",
+      ({ index, detail }) => {
+        lists.value = index;
+        loaded.value = true;
+        if (
+          index.some((entry) => entry.id === id && !entry.archived) &&
+          detail.ok &&
+          detail.data.id === id &&
+          !detail.data.archived
+        )
+          acceptList(detail.data);
       },
     );
   }
@@ -309,9 +341,17 @@ export function useShoppingWorkspace(enabled: () => boolean) {
     favoritesLoaded.value = true;
   }
 
-  function loadFavorites(): Promise<boolean> {
+  function loadFavorites(warm = false): Promise<boolean> {
     return run(
-      () => request("get", "/shopping-favorites"),
+      async () =>
+        (
+          await readSessionData(
+            "shopping-favorites",
+            FAVORITES_TTL,
+            () => request("get", "/shopping-favorites"),
+            warm,
+          )
+        ).result,
       "load",
       acceptFavorites,
     );
@@ -532,6 +572,7 @@ export function useShoppingWorkspace(enabled: () => boolean) {
     failure,
     available,
     loadLists,
+    loadListsWithHint,
     openList,
     createList,
     closeList,

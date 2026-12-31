@@ -1,4 +1,5 @@
 import { createApp, watch } from "vue";
+import { listenForInteractiveActivity } from "./account/interactiveActivity";
 import App from "./App.vue";
 import { takePendingInvitation } from "./shopping/householdInvitation";
 import { loginRedirect } from "./account/returnTo";
@@ -20,6 +21,7 @@ import "./style.css";
 import "./theme/themes.css";
 import { initializeTheme, refreshThemePolicy } from "./theme/preferences";
 
+listenForInteractiveActivity();
 const cachedTheme = initializeTheme();
 const firstTheme = refreshThemePolicy(true);
 // Apply cached policy before rendering; a new visitor waits only briefly for the current default.

@@ -1,5 +1,12 @@
 import { ref } from "vue";
+import { recentInteractiveActivity } from "../account/interactiveActivity";
 import { i18n } from "../i18n";
+import {
+  catalogReads,
+  personalReads,
+  invalidateAfterMutation,
+  invalidateSessionReads,
+} from "./readCache";
 import type { components, paths } from "./schema";
 
 /**
@@ -90,6 +97,7 @@ let authenticationGeneration = 0;
 /** Invalidates authentication side effects and retries from the previous session. */
 export function authenticationChanged(): void {
   authenticationGeneration++;
+  invalidateSessionReads();
 }
 
 /**
@@ -98,6 +106,7 @@ export function authenticationChanged(): void {
  */
 export function connectionChanged(): void {
   connectionGeneration++;
+  invalidateSessionReads();
 }
 
 let unauthenticatedHandler: () => void = () => {};
@@ -203,7 +212,11 @@ export async function request<P extends PathWith<M>, M extends Method>(
     ? [options?: RequestOptions<P, M>]
     : [options: RequestOptions<P, M>]
 ): Promise<ApiResult<ResponseData<P, M>>> {
-  return transport(method, path, options);
+  try {
+    return await transport(method, path, options);
+  } finally {
+    if (method !== "get") invalidateAfterMutation(path);
+  }
 }
 
 export async function integrationRequest<
@@ -217,7 +230,11 @@ export async function integrationRequest<
     ? [options?: RequestOptions<P, M>]
     : [options: RequestOptions<P, M>]
 ): Promise<ApiResult<ResponseData<P, M>>> {
-  return transport(method, path, options);
+  try {
+    return await transport(method, path, options);
+  } finally {
+    if (method !== "get") invalidateAfterMutation(path);
+  }
 }
 
 async function transport<P extends Path, M extends Method>(
@@ -239,6 +256,7 @@ async function transport<P extends Path, M extends Method>(
     "Accept-Language": i18n.global.locale.value,
   });
   if (body !== undefined) headers.set("Content-Type", "application/json");
+  if (recentInteractiveActivity()) headers.set("X-Jausi-Interactive", "1");
   // Security snapshots and normal-view controls are transient, not connectivity probes. A stale 401
   // must not sign out a newly established session or disturb unsaved input.
   const controlMutation = new Set<string>([
@@ -325,6 +343,13 @@ async function transport<P extends Path, M extends Method>(
 
   if (!response.ok) {
     const error = await readError(response);
+    if (
+      (response.status === 401 || response.status === 403) &&
+      authentication === authenticationGeneration
+    ) {
+      personalReads.clear();
+      catalogReads.clear();
+    }
     if (
       response.status === 401 &&
       error.code !== "LOGIN_FAILED" &&

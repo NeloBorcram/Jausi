@@ -1,12 +1,9 @@
 <script setup lang="ts">
-import { onMounted, ref, watch } from "vue";
+import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
-import {
-  createPreferenceWizard,
-  dismissedWizardRevision,
-} from "../../account/preferenceWizard";
+import { dismissedWizardRevision } from "../../account/preferenceWizard";
 import { sessionRevision, useSession } from "../../account/useSession";
-import { request } from "../../api/client";
+import { useSessionContext } from "../../account/sessionContext";
 import { writesBlocked } from "../../offline/offlineStatus";
 import AccountPreferencesPanel from "../account/AccountPreferencesPanel.vue";
 
@@ -14,37 +11,34 @@ const emit = defineEmits<{ close: [] }>();
 const { t } = useI18n();
 const session = useSession();
 const completed = ref(false);
-const { visible, refresh, dismiss } = createPreferenceWizard(
-  session,
-  async () => {
-    const result = await request("get", "/auth/features");
-    return result.ok ? result.data : null;
-  },
-  async () => {
-    const result = await request("get", "/session");
-    return result.ok ? result.data : null;
-  },
-  sessionRevision,
-  writesBlocked,
-  dismissedWizardRevision,
+const saving = ref(false);
+const context = useSessionContext();
+const visible = computed(
+  () =>
+    session.state.value === "signedIn" &&
+    !writesBlocked.value &&
+    dismissedWizardRevision.value !== sessionRevision.value &&
+    (saving.value || context.exposure.value?.preferenceWizard === true),
 );
-
-onMounted(() => void refresh());
 watch(
   [
     session.state,
-    session.email,
     session.accountId,
+    session.email,
     sessionRevision,
     writesBlocked,
   ],
   () => {
     completed.value = false;
-    void refresh();
+    saving.value = false;
   },
 );
+function dismiss(): void {
+  dismissedWizardRevision.value = sessionRevision.value;
+}
 
 function close(saved = false): void {
+  saving.value = false;
   completed.value = saved;
   dismiss();
   emit("close");
@@ -57,6 +51,7 @@ function close(saved = false): void {
     wizard
     @dismiss="close()"
     @completed="close(true)"
+    @saving="saving = $event"
   />
   <p v-else-if="completed && !writesBlocked" role="status">
     {{ t("profile.saved") }}

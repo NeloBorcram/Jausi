@@ -65,4 +65,6 @@ Ein ADR hält eine folgenreiche Entscheidung, ihre Alternativen und ihre Begrün
 
 | [0046](0046-persoenliche-api-tokens.md) | Persönliche API-Tokens | Vorgeschlagen |
 
+| [0047](0047-sitzungskontext-und-lesecache.md) | Sitzungskontext und begrenzte Lesecaches | Vorgeschlagen |
+
 Die Entscheidungen dazu stehen in [teamfragen.md](../team/teamfragen.md#entschieden) (T1 bis T9).

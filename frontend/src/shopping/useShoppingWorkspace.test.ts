@@ -114,6 +114,30 @@ describe("shopping workspace: private list and server-acknowledged writes", () =
     expect(requestMock).not.toHaveBeenCalled();
   });
 
+  it("parallelizes a previously remembered list but accepts it only after both live reads", async () => {
+    const subject = workspace();
+    const index = deferred<ApiResult<ShoppingListSummary[]>>();
+    requestMock
+      .mockReturnValueOnce(index.promise)
+      .mockResolvedValueOnce(reply(list));
+    const pending = subject.loadListsWithHint(list.id);
+    expect(requestMock).toHaveBeenCalledTimes(2);
+    expect(subject.list.value).toBeNull();
+    index.resolve(reply(summaries));
+    expect(await pending).toBe(true);
+    expect(subject.list.value?.id).toBe(list.id);
+  });
+
+  it("never shows a hinted list missing from the live index even if its detail answered", async () => {
+    const subject = workspace();
+    requestMock
+      .mockResolvedValueOnce(reply([summary(second)]))
+      .mockResolvedValueOnce(reply(list));
+    expect(await subject.loadListsWithHint(list.id)).toBe(true);
+    expect(subject.list.value).toBeNull();
+    expect(subject.lists.value).toEqual([summary(second)]);
+  });
+
   it("discards a late response from another account even after new data loads", async () => {
     const subject = workspace();
     const late = deferred<ApiResult<ShoppingListSummary[]>>();

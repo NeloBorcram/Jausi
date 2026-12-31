@@ -34,6 +34,11 @@ export function rememberShoppingList(id: number): void {
   if (currentAccount() && Number.isSafeInteger(id) && id > 0) preferred = id;
 }
 
+/** Previously confirmed routing hint only. The caller must still check both live responses. */
+export function rememberedShoppingList(): number | undefined {
+  return currentAccount() ? preferred : undefined;
+}
+
 /** The server must have just returned these accessible lists. */
 export function preferredShoppingList(
   lists: readonly { id: number; archived?: boolean }[],

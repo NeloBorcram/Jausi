@@ -234,7 +234,8 @@ describe("preference wizard invitation", () => {
     isOffline.value = false;
     await settle();
     expect(opened(root)).toBeUndefined();
-    expect(api).toHaveBeenCalledTimes(2);
+    // Reconnect revalidates the shared context, even when the wizard stays dismissed.
+    expect(api).toHaveBeenCalledTimes(4);
 
     signIn("43", "other@example.org");
     await settle();

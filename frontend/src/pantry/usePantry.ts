@@ -44,7 +44,7 @@ export type Pantry = {
   unsent: Ref<UnsentChange | null>;
   /** Time of the local copy shown while offline; null when the data is live. */
   offlineSince: Ref<Date | null>;
-  load: () => Promise<void>;
+  load: (warm?: boolean) => Promise<void>;
   /** true while a GET /pantry is running. */
   loading: Ref<boolean>;
   /** Repeats the failed load ("Erneut versuchen"). */
@@ -121,12 +121,12 @@ export function usePantry(options: PantryOptions = {}): Pantry {
   const loading = ref(false);
   let loadGeneration = 0;
 
-  async function load(): Promise<void> {
+  async function load(warm = false): Promise<void> {
     const current = captureSessionScope();
     const run = ++loadGeneration;
     loading.value = true;
     try {
-      const result = await loadPantry();
+      const result = await loadPantry(warm);
       if (!current() || run !== loadGeneration) return;
       if (result.failure) {
         failure.value = result.failure;

@@ -1,5 +1,6 @@
 import { computed, ref, watch, type Ref } from "vue";
 import { request } from "../api/client";
+import { readSessionData, RECIPE_TTL } from "../account/sessionReads";
 import { sessionRevision, useSession } from "../account/useSession";
 import {
   captureSessionScope,
@@ -45,7 +46,7 @@ export type ArchiveMatching = {
   failure: Ref<Failure | null>;
   /** Time of the local copy shown while offline; null when the data is live. */
   offlineSince: Ref<Date | null>;
-  load: () => Promise<void>;
+  load: (warm?: boolean) => Promise<void>;
 };
 
 export type RecipeMatching = {
@@ -60,8 +61,8 @@ export type RecipeMatching = {
 };
 
 /** Loads the present ingredients of the pantry (not the used-up ones) as a set of IDs; offline from the local copy (US-30). */
-async function loadPantryIds(): Promise<Loaded<Set<number>>> {
-  const loaded = await loadPantry();
+async function loadPantryIds(warm = false): Promise<Loaded<Set<number>>> {
+  const loaded = await loadPantry(warm);
   if (loaded.failure) return loaded;
   const present = loaded.data.filter((item) => !item.usedUp);
   const ids = new Set(present.map((item) => item.ingredientId));
@@ -69,13 +70,18 @@ async function loadPantryIds(): Promise<Loaded<Set<number>>> {
 }
 
 /** Loads the archive; offline from the local copy (US-30). */
-async function loadRecipes(): Promise<Loaded<Recipe[]>> {
+async function loadRecipes(warm = false): Promise<Loaded<Recipe[]>> {
   const current = captureSessionScope();
-  const result = await request("get", "/recipes");
+  const { result, cached } = await readSessionData(
+    "recipes",
+    RECIPE_TTL,
+    () => request("get", "/recipes"),
+    warm,
+  );
   if (!current() || (result.ok && useSession().state.value === "signedOut"))
     return failed(staleSessionResult);
   if (result.ok) {
-    saveRecipes(result.data, new Date());
+    if (!cached) saveRecipes(result.data, new Date());
     return { data: result.data, savedAt: null, failure: null };
   }
   const copy = isUnreachable(result) ? readRecipes() : null;
@@ -172,7 +178,7 @@ export function useArchiveMatching(): ArchiveMatching {
   );
   const archiveEmpty = computed(() => loaded.value && items.value.length === 0);
 
-  async function load(): Promise<void> {
+  async function load(warm = false): Promise<void> {
     const current = captureSessionScope();
     const run = ++generation;
     const revision = sessionRevision.value;
@@ -181,8 +187,8 @@ export function useArchiveMatching(): ArchiveMatching {
     loading.value = true;
     try {
       const [recipes, pantry] = await Promise.all([
-        loadRecipes(),
-        loadPantryIds(),
+        loadRecipes(warm),
+        loadPantryIds(warm),
       ]);
       if (!current() || run !== generation) return;
       if (recipes.failure) {

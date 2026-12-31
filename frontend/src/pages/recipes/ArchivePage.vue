@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from "vue";
 import { useRoute } from "vue-router";
+import { useSession, sessionRevision } from "../../account/useSession";
 import { useExperiencePathHints } from "../../account/experiencePaths";
 import ActionBar from "../../components/ActionBar.vue";
 import AppIcon from "../../components/AppIcon.vue";
@@ -55,7 +56,11 @@ const noSearchHit = computed(
 const cardList = ref<HTMLUListElement | null>(null);
 useChipPlacement(cardList, () => visible.value);
 useOfflineCopy(() => offlineSince.value);
-onMounted(load);
+const session = useSession();
+onMounted(() => void load(true));
+watch([session.state, session.accountId, sessionRevision], ([state]) => {
+  if (state === "signedIn") void load(true);
+});
 // Catalog names come in the UI language: reload them after a language switch (#180).
 watch(locale, () => void load());
 // Back online: reload, so the banner and the list follow the connection (US-30).
@@ -199,7 +204,7 @@ function ingredientCountText(item: Item): string {
   </p>
   <p v-if="alertText(failure)" role="alert">{{ alertText(failure) }}</p>
   <p v-if="failure?.kind === 'error' && !loading">
-    <button type="button" class="btn-secondary" @click="load">
+    <button type="button" class="btn-secondary" @click="load()">
       {{ t("status.retry") }}
     </button>
   </p>
@@ -223,7 +228,7 @@ function ingredientCountText(item: Item): string {
     :title="t('offline.nothingStored')"
   >
     <template v-if="!loading" #actions>
-      <button type="button" class="btn-secondary" @click="load">
+      <button type="button" class="btn-secondary" @click="load()">
         {{ t("status.retry") }}
       </button>
     </template>
