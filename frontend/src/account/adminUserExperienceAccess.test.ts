@@ -98,6 +98,20 @@ afterEach(() => {
 });
 
 describe("per-account targeted experience management", () => {
+  it("continues showing known account grants with a future server flag", async () => {
+    const f = fixture();
+    f.api.loadFlags.mockResolvedValue([
+      selected,
+      { ...all, key: "future-feature" },
+    ]);
+    await f.action.refresh();
+    expect(f.action.status.value).toBe("ready");
+    expect(f.action.selectedFlags.value).toEqual([
+      { key: "starter-catalog", member: false },
+    ]);
+    expect(f.api.saveFlag).not.toHaveBeenCalled();
+  });
+
   it.each(["OWNER", "ADMIN"])(
     "loads only verified user membership on explicit refresh for %s",
     async (role) => {

@@ -35,6 +35,28 @@ async function prepareOnline(page: Page): Promise<void> {
   await waitForServiceWorker(page);
 }
 
+test("US-30: a controlled online navigation checks the origin for the current app shell", async ({
+  page,
+  context,
+  browserName,
+}) => {
+  // Playwright exposes service-worker-originated network requests in Chromium.
+  test.skip(
+    browserName !== "chromium",
+    "Worker request attribution is Chromium-only",
+  );
+  await register(page, uniqueEmail());
+  await waitForServiceWorker(page);
+  const fromOrigin = context.waitForEvent("request", {
+    predicate: (request) =>
+      request.serviceWorker() !== null &&
+      new URL(request.url()).pathname === "/recipes",
+  });
+  await page.goto("/recipes");
+  await fromOrigin;
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+});
+
 test("US-30 AK 1: pantry, archive and recipe detail are readable offline after a reload", async ({
   page,
   context,

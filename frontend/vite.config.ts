@@ -61,12 +61,33 @@ export default defineConfig(({ mode, command }) => ({
         // worker waits for the SKIP_WAITING message sent by the click on "Reload".
         clientsClaim: true,
         skipWaiting: false,
-        navigateFallback: "/index.html",
-        navigateFallbackDenylist: [
-          /^\/api\//,
-          /^\/swagger(?:\/|$)/,
-          /^\/oauth2\//,
-          /^\/login\/oauth2\//,
+        // A deployment must not leave online navigation on the old shell. Only
+        // known client routes may fall back to the precached HTML on network failure.
+        // Source: https://developer.chrome.com/docs/workbox/migration/migrate-from-v5
+        navigateFallback: null,
+        directoryIndex: null,
+        runtimeCaching: [
+          {
+            urlPattern: ({ request, url, sameOrigin }) =>
+              sameOrigin &&
+              request.mode === "navigate" &&
+              /^\/(?:|login|register|account(?:\/avatar)?|admin|pantry|household|join-household|shopping|cooking|join-shopping|shared-shopping|recipes(?:\/(?:new|integration|starter\/[^/]+|[0-9]+(?:\/edit)?))?|privacy|imprint)\/?$/.test(
+                url.pathname,
+              ),
+            handler: "NetworkOnly",
+            options: {
+              precacheFallback: { fallbackURL: "/index.html" },
+              plugins: [
+                {
+                  fetchDidSucceed: async ({ response }) => {
+                    if ([502, 503, 504].includes(response.status))
+                      throw new Error("App origin unavailable");
+                    return response;
+                  },
+                },
+              ],
+            },
+          },
         ],
         globPatterns: ["**/*.{js,css,html,svg,png,webp,woff2}"],
       },

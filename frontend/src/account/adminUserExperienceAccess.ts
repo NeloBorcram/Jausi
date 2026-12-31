@@ -4,6 +4,7 @@ import {
   parseBetaRoster,
   parseBetaUpdate,
   parseExperienceFlags,
+  parseExperienceFlagList,
   parseTargetIds,
   sameTargetIds,
   type BetaRoster,
@@ -109,7 +110,7 @@ export function createAdminUserExperienceAccess(
         api.loadBeta(),
       ]);
       if (!current(run)) return;
-      const verifiedFlags = parseExperienceFlags(rawFlags);
+      const verifiedFlags = parseExperienceFlagList(rawFlags);
       const verifiedBeta = parseBetaRoster(rawBeta);
       if (
         !verifiedFlags ||

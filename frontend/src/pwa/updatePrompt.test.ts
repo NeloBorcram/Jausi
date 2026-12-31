@@ -49,6 +49,42 @@ describe("update prompt", () => {
     expect(fake.updateSW).not.toHaveBeenCalled();
   });
 
+  it("checks for updates when the tab becomes visible and on reconnect", async () => {
+    vi.useFakeTimers();
+    const doc = new EventTarget();
+    Object.defineProperty(doc, "visibilityState", { value: "visible" });
+    const win = new EventTarget();
+    vi.stubGlobal("document", doc);
+    vi.stubGlobal("window", win);
+    const registration = { update: vi.fn(async () => {}), waiting: null };
+    try {
+      const fake = fakeRegister();
+      registerUpdatePrompt(fake.register);
+      fake
+        .options()
+        .onRegisteredSW?.(
+          "/sw.js",
+          registration as unknown as ServiceWorkerRegistration,
+        );
+      await vi.advanceTimersByTimeAsync(60_000);
+      expect(registration.update).toHaveBeenCalled();
+      registration.update.mockClear();
+      doc.dispatchEvent(new Event("visibilitychange"));
+      await Promise.resolve();
+      expect(registration.update).toHaveBeenCalledTimes(1);
+      await Promise.resolve();
+      registration.update.mockClear();
+      win.dispatchEvent(new Event("online"));
+      await Promise.resolve();
+      expect(registration.update).toHaveBeenCalledTimes(1);
+      expect(fake.updateSW).not.toHaveBeenCalled();
+    } finally {
+      resetUpdatePrompt();
+      vi.unstubAllGlobals();
+      vi.useRealTimers();
+    }
+  });
+
   it("applyUpdate activates the new worker and reloads", async () => {
     const fake = fakeRegister();
     registerUpdatePrompt(fake.register);
