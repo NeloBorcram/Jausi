@@ -34,7 +34,6 @@ test("mobile navigation benchmark with fixed API latency", async ({ page }) => {
         case "/api/auth/features":
           return route.fulfill({
             json: {
-              accountId: session.accountId,
               developerPreview: false,
               preferenceWizard: false,
               experienceFlags: { "shopping-list": true, household: false },

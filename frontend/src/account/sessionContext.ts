@@ -87,15 +87,9 @@ export function createSessionContext(
           invalidate();
           return;
         }
-        // New server responses bind the hints to the account in the same authenticated request.
-        // Old servers still require the separate legacy proof before sharing a snapshot.
-        const bound = Object.hasOwn(value, "accountId");
-        if (
-          (bound &&
-            (!validAccountId(value.accountId) ||
-              value.accountId !== accountId)) ||
-          (!bound && !(await legacyProof()))
-        ) {
+        // Feature responses intentionally expose no account identifiers. The separate
+        // live proof is performed once per cached snapshot, not by each consumer.
+        if (!(await sessionProof())) {
           if (current()) invalidate();
           return;
         }
@@ -106,7 +100,7 @@ export function createSessionContext(
         if (current()) invalidate();
       }
     })();
-    async function legacyProof(): Promise<boolean> {
+    async function sessionProof(): Promise<boolean> {
       const proof = await verify();
       return (
         current() &&

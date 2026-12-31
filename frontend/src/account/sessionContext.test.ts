@@ -13,7 +13,6 @@ function fixture() {
   const change = ref(0);
   let now = 0;
   const envelope = {
-    accountId: "42",
     developerPreview: false,
     experienceFlags: { "shopping-list": true },
   };
@@ -51,7 +50,7 @@ function fixture() {
 }
 
 describe("shared verified session context", () => {
-  it("uses one account-bound request across consumers and keeps it for five minutes", async () => {
+  it("shares a single feature request and live identity proof across consumers for five minutes", async () => {
     const f = fixture();
     await Promise.all([
       f.context.refresh(),
@@ -59,7 +58,7 @@ describe("shared verified session context", () => {
       f.context.refresh(),
     ]);
     expect(f.load).toHaveBeenCalledTimes(1);
-    expect(f.verify).not.toHaveBeenCalled();
+    expect(f.verify).toHaveBeenCalledTimes(1);
     expect(f.context.exposure.value?.experienceFlags).toEqual({
       "shopping-list": true,
     });
@@ -69,10 +68,11 @@ describe("shared verified session context", () => {
     f.advance(1);
     await f.context.refresh();
     expect(f.load).toHaveBeenCalledTimes(2);
+    expect(f.verify).toHaveBeenCalledTimes(2);
     f.scope.stop();
   });
 
-  it("checks legacy and rejects mismatched account-bound responses", async () => {
+  it("rejects a mismatched live identity proof even with a claimed identifier in the hint", async () => {
     const f = fixture();
     f.load.mockResolvedValueOnce({
       developerPreview: false,
@@ -81,10 +81,14 @@ describe("shared verified session context", () => {
     await f.context.refresh();
     expect(f.verify).toHaveBeenCalledTimes(1);
     f.change.value++;
-    f.load.mockResolvedValueOnce({ accountId: "99", developerPreview: false });
+    f.load.mockResolvedValueOnce({ accountId: "42", developerPreview: false });
+    f.verify.mockResolvedValueOnce({
+      accountId: "99",
+      email: "other@example.invalid",
+    });
     await f.context.refresh();
     expect(f.context.exposure.value).toBeNull();
-    expect(f.verify).toHaveBeenCalledTimes(1);
+    expect(f.verify).toHaveBeenCalledTimes(2);
     f.scope.stop();
   });
 

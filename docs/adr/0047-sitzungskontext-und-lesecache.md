@@ -28,7 +28,7 @@ Bei mobiler Navigation werden Funktionsfreigaben, Sitzungsnachweise und fachlich
 
 ## Entscheidung und Begründung
 
-Vorgeschlagen ist der gemeinsame flüchtige Sitzungskontext mit fünf Minuten für Anzeigehinweise. Gleichzeitige Abfragen teilen eine Anfrage. Die Live-API bleibt maßgeblich; die HTTP-Antwort bleibt nicht speicherbar.
+Vorgeschlagen ist der gemeinsame flüchtige Sitzungskontext mit fünf Minuten für Anzeigehinweise. Gleichzeitige Abfragen teilen einen Abruf und den dazugehörigen Live-Sitzungsnachweis. Die Funktionsantwort enthält weiterhin keine Kontoidentifikatoren. Der bestehende API-Vertrag und die serverseitige Autorisierung bleiben unverändert; die HTTP-Antwort bleibt nicht speicherbar.
 
 Gezielte fachliche Lesecaches haben eigene Fristen: persönlicher Vorrat 30 Sekunden, Rezeptarchiv und Einkaufsfavoriten 60 Sekunden, Zutatenkatalog 24 Stunden. Kontobezogene Schlüssel enthalten auch Sitzungsrevision und Sprache. Der Feature-Cache gilt fünf Minuten ab erfolgreichem Abruf; bei Navigation oder Rückkehr in die App wird nach Fristablauf erneut abgerufen, ohne Hintergrund-Polling nur für Flags. Die Browser-Tabs signalisieren lokale Änderungen ohne Daten oder Identitäten. Explizite Aktualisierung bleibt live. Bei Mutation, Sitzungswechsel, Verbindungswechsel oder Ablehnung verfallen betroffene Speicherungen. Gemeinsam genutzte Inhalte mit widerrufbarem Zugriff bleiben live.
 
@@ -42,7 +42,7 @@ Der vorgeschlagene serverseitige Refresh verwendet nur bereits autorisierte, sit
 
 ## Bestätigung
 
-Synthetische Vorher-Messung mit 360 px und 150 ms API-Latenz, fünf Runden: Vorrat 217 ms, Rezepte 199 ms, Einkauf 817 ms (Median). 40 Feature- und 30 Sitzungsabfragen, 5 Rezept- und 10 Vorratsabfragen. CI-Lauf 53000646184. Nachher (CI-Lauf 53003012062): 66/59/233 ms (Vorrat/Rezepte/Einkauf), keine weiteren Flag-, Sitzungs-, Vorrats-, Rezept- oder Favoritenabfragen, 15 statt 105 API-Abfragen. Die Einkaufslistenübersicht und die zuvor bestätigte Liste werden parallel live gelesen; die Liste wird nur gezeigt, wenn beide Antworten den Zugriff bestätigen.
+Synthetische Vorher-Messung mit 360 px und 150 ms API-Latenz, fünf Runden: Vorrat 217 ms, Rezepte 199 ms, Einkauf 817 ms (Median). 40 Feature- und 30 Sitzungsabfragen, 5 Rezept- und 10 Vorratsabfragen. CI-Lauf 53000646184. Zwischenmessung (CI-Lauf 53003012062): 66/59/233 ms (Vorrat/Rezepte/Einkauf), keine weiteren Flag-, Sitzungs-, Vorrats-, Rezept- oder Favoritenabfragen, 15 statt 105 API-Abfragen. Die Einkaufslistenübersicht und die zuvor bestätigte Liste werden parallel live gelesen; die Liste wird nur gezeigt, wenn beide Antworten den Zugriff bestätigen.
 
 Regressionstests für wiederholte Navigation, Kontowechsel, Invalidierung, Fehlschläge und Ablauf. Vorher und nachher identische Browser-Fixture mit festem Latenzprofil messen; Live-Abnahme separat.
 

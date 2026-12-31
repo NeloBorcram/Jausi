@@ -1437,8 +1437,6 @@ export interface paths {
           };
           content: {
             "application/json": {
-              /** @description Optional current account binding for in-memory presentation hints; legacy responses omit it. Never an authorization input. */
-              accountId?: string;
               developerPreview: boolean;
               /** @description Optional preference setup invitation for this current session. Missing means false; does not authorize preference writes. */
               preferenceWizard?: boolean;
