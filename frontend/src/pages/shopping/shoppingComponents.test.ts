@@ -481,7 +481,14 @@ describe("recipe-to-shopping action", () => {
         compact: false,
       },
     );
-    expect(action.html()).toContain("Add missing ingredients");
+    expect(action.html()).toContain("Add to shopping list");
+    expect(action.html()).toContain(
+      'aria-label="Missing (1) – add to shopping list"',
+    );
+    expect(action.html()).toContain(">Missing (1)</span>");
+    expect(action.html()).toContain(
+      'aria-label="Add all ingredients to shopping list"',
+    );
     await action.bindings.begin("missing", trigger());
     expect(action.html()).toContain(
       "Which ingredients do you already have enough of?",

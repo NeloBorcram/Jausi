@@ -542,6 +542,33 @@ test("shopping starts on first item, remembers the active list, and stock choice
   await page.getByRole("link", { name: "Rezepte", exact: true }).click();
   await page.getByRole("link", { name: "Pfannkuchen", exact: true }).click();
   const entry = page.locator(".shopping-entry");
+  await expect(
+    page.getByText("Zur Einkaufsliste hinzufügen", { exact: true }),
+  ).toBeVisible();
+  await expect(entry.getByRole("button").first()).toHaveText(/Fehlende/);
+  await expect(entry.getByRole("button").last()).toHaveText("Alle Zutaten");
+  for (const width of [320, 360]) {
+    await page.setViewportSize({ width, height: 740 });
+    const buttons = await entry.getByRole("button").all();
+    const bounds = await Promise.all(
+      buttons.map((button) => button.boundingBox()),
+    );
+    expect(
+      bounds.every(
+        (box) =>
+          box &&
+          box.x >= 0 &&
+          box.x + box.width <= width &&
+          box.height >= 44 &&
+          box.height <= 88,
+      ),
+    ).toBe(true);
+    expect(
+      await entry.evaluate(
+        (element) => element.scrollWidth <= element.clientWidth,
+      ),
+    ).toBe(true);
+  }
   const recipe = page.getByRole("region", { name: "Einkauf planen" });
   await entry.locator("button").first().click();
 
