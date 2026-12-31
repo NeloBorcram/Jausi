@@ -19,7 +19,7 @@
 
 Testdaten: `data/test/`, Matching: `matching-cases.csv`. Fakes und Stubs aus synthetischen OpenAPI-Beispielen ableiten, nie echten Kontodaten.
 
-**Backend:** Eigenständige JUnit-Tests prüfen Policies und Adapterfehler; HTTP-Integrationstests prüfen Datenbank- und Sicherheitsgrenzen.
+**Backend:** JUnit prüft Policies; HTTP-Tests prüfen Datenbank- und Sicherheitsgrenzen. PAT-Tests verwenden synthetische OIDC-Sitzungen.
 
 ### AI-erzeugte Tests und unabhängige Prüfung
 
@@ -103,7 +103,7 @@ Tests:
 
 | Thema | Tests |
 | --- | --- |
-| Fremdzugriff, CSRF, fehlende Anmeldung | BE `AccountResponseIdentityTest`, `SecurityRulesTest`, `*IsolationTest`, eigene Tests ohne CSRF-Token für Vorrat, Rezept löschen und Konto löschen; FE `setAvatar.test.ts`, `avatarSessionResponse.test.ts`, `clientSecurityControls.test.ts` |
+| Fremdzugriff, CSRF, fehlende Anmeldung | BE `AccountResponseIdentityTest`, `SecurityRulesTest`, `*IsolationTest`, CSRF-Negativtests (Vorrat, Rezept-/Kontolöschung); PAT `PersonalAccessTokenHttpTest` (Scopes, Konten, Widerruf); FE `setAvatar.test.ts`, `avatarSessionResponse.test.ts`, `clientSecurityControls.test.ts` |
 | Login-Sperre (#46, [ADR-0007](adr/0007-login-sperre.md)) | BE `Login*Test` (7 Klassen, 30 gleichzeitige Versuche in `LoginLimitsTest`); FE `account/loginThrottle.test.ts`; Löschen: `AccountDeletionThrottlingTest` |
 | Längengrenzen E-Mail und Passwort (#34) | BE `AccountLimitsTest`, `AccountDeletionLimitsTest`, `LegacyPasswordDeletionTest` |
 | Längengrenzen Rezept (T14) | BE `RecipeLimitsTest`; FE `recipes/recipeLimits.test.ts` |
