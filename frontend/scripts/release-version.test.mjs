@@ -15,6 +15,12 @@ describe("build-time release metadata", () => {
     });
   });
 
+  it("adds a deterministic numerical revision when provided", () => {
+    expect(releaseMetadata("0.8.0", sha, "24").version).toBe("0.8.0.24");
+    expect(releaseMetadata("0.8.1", sha, "0").version).toBe("0.8.1.0");
+    expect(() => releaseMetadata("0.8.1", sha, "01")).toThrow();
+  });
+
   it.each([
     undefined,
     "",

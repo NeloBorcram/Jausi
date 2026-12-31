@@ -4,6 +4,7 @@ import json
 import os
 import re
 from pathlib import Path
+from release_artifact import build_revision
 
 
 LABELS = {
@@ -31,7 +32,7 @@ def render(results, *, event, revision, version, repository, run_id,
            staging_requested, full_browser_suite):
     if (event not in ("pull_request", "push", "workflow_dispatch")
             or not re.fullmatch(r"[a-f0-9]{40}", revision)
-            or not re.fullmatch(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)", version)
+            or not re.fullmatch(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:\.(0|[1-9][0-9]*))?", version)
             or not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repository)
             or not re.fullmatch(r"[0-9]+", run_id)):
         raise ValueError("Invalid run metadata")
@@ -79,7 +80,7 @@ def main():
         json.loads(os.environ["PIPELINE_RESULTS"]),
         event=os.environ["GITHUB_EVENT_NAME"],
         revision=os.environ["GITHUB_SHA"],
-        version=Path("VERSION").read_text().strip(),
+        version=f'{Path("VERSION").read_text().strip()}.{build_revision(os.environ["GITHUB_SHA"])}',
         repository=os.environ["GITHUB_REPOSITORY"],
         run_id=os.environ["GITHUB_RUN_ID"],
         staging_requested=os.environ.get("STAGING_REQUESTED") == "true",

@@ -10,7 +10,11 @@ const version = readFileSync(
   new URL("../VERSION", import.meta.url),
   "utf8",
 ).trim();
-const release = releaseMetadata(version, process.env.GITHUB_SHA);
+const release = releaseMetadata(
+  version,
+  process.env.GITHUB_SHA,
+  process.env.JAUSI_BUILD_REVISION,
+);
 
 // Mode "mock" (npm run dev:mock): /api goes to the loopback contract preview.
 // It generates synthetic responses, not authenticated sessions.

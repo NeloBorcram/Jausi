@@ -15,7 +15,7 @@ INTERVAL_MINUTES = 15
 RETENTION_DAYS = 30
 MAX_SAMPLES = 3000
 STATUS_URL = "https://jausi.at/status/"
-VERSION = re.compile(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\Z")
+VERSION = re.compile(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:\.(0|[1-9][0-9]*))?\Z")
 
 
 class NoRedirect(HTTPRedirectHandler):

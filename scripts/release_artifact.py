@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import re
 import sys
+import subprocess
 import xml.etree.ElementTree as ET
 import zipfile
 
@@ -32,6 +33,27 @@ def check_version(root=ROOT):
         if value != version:
             raise ValueError(f"{source}: {value!r} does not match VERSION={version}")
     return version
+
+
+def build_revision(revision, root=ROOT):
+    """Count first-parent commits after the last VERSION change at an exact SHA."""
+    if not re.fullmatch(r"[a-f0-9]{40}", revision):
+        raise ValueError("An exact commit SHA is required")
+    def git(*args):
+        try:
+            return subprocess.check_output(
+                ["git", "-C", str(root), *args], text=True, stderr=subprocess.PIPE
+            ).strip()
+        except subprocess.CalledProcessError as error:
+            raise ValueError("Release Git history unavailable") from error
+    if git("rev-parse", "--is-shallow-repository") != "false":
+        raise ValueError("Complete Git history is required for build revisions")
+    if git("rev-parse", revision + "^{commit}") != revision:
+        raise ValueError("Invalid commit")
+    base = git("log", "--first-parent", "-1", "--format=%H", revision, "--", "VERSION")
+    if not re.fullmatch(r"[a-f0-9]{40}", base):
+        raise ValueError("VERSION history unavailable")
+    return int(git("rev-list", "--first-parent", "--count", base + ".." + revision))
 
 
 def find_app_jar(target_dir):
@@ -66,6 +88,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("check-version")
+    counter = commands.add_parser("build-revision")
+    counter.add_argument("revision")
     finder = commands.add_parser("find-jar")
     finder.add_argument("target_dir", type=Path)
     finder.add_argument("--expected-version")
@@ -73,6 +97,8 @@ def main():
     try:
         if args.command == "check-version":
             print(check_version())
+        elif args.command == "build-revision":
+            print(build_revision(args.revision))
         else:
             jar = find_app_jar(args.target_dir)
             if args.expected_version is not None and jar.name != f"jausi-{args.expected_version}.jar":

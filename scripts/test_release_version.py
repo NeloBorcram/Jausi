@@ -27,6 +27,32 @@ def boot_jar(path):
 
 
 class ReleaseVersionTest(unittest.TestCase):
+    def test_commit_count_resets_only_when_version_changes(self):
+        from release_artifact import build_revision
+
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            def git(*args):
+                return subprocess.check_output(["git", "-C", temp, *args], text=True).strip()
+            git("init", "-q")
+            git("config", "user.email", "test@example.invalid")
+            git("config", "user.name", "Test")
+            (root / "VERSION").write_text("0.8.0\n")
+            git("add", "VERSION")
+            git("commit", "-qm", "version")
+            first = git("rev-parse", "HEAD")
+            self.assertEqual(build_revision(first, root), 0)
+            git("commit", "--allow-empty", "-qm", "fix")
+            second = git("rev-parse", "HEAD")
+            self.assertEqual(build_revision(second, root), 1)
+            self.assertEqual(build_revision(second, root), 1)
+            (root / "VERSION").write_text("0.8.1\n")
+            git("commit", "-qam", "version bump")
+            self.assertEqual(build_revision(git("rev-parse", "HEAD"), root), 0)
+            self.assertEqual(build_revision(second, root), 1)
+            with self.assertRaises(ValueError):
+                build_revision("not-a-sha", root)
+
     def test_application_version_matches_frontend_package_lock_and_backend(self):
         version = (ROOT / "VERSION").read_text().strip()
         self.assertRegex(version, r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$")
@@ -87,15 +113,21 @@ class ReleaseVersionTest(unittest.TestCase):
             jar = fixture / f"backend/target/jausi-{version}.jar"
             boot_jar(jar)
             (fixture / "identity-release/identity-assets-manifest.json").write_text(json.dumps({"sha256": IDENTITY_HASH}))
+            subprocess.run(["git", "init", "-q", str(fixture)], check=True)
+            subprocess.run(["git", "-C", str(fixture), "add", "VERSION"], check=True)
+            subprocess.run(["git", "-C", str(fixture), "-c", "user.name=Test", "-c", "user.email=test@example.invalid", "commit", "-qm", "version"], check=True)
+            revision = subprocess.check_output(["git", "-C", str(fixture), "rev-parse", "HEAD"], text=True).strip()
             result = subprocess.run(["bash", "-c", step], cwd=fixture, env={
-                "PATH": "/usr/bin:/bin", "GITHUB_SHA": REVISION,
+                "PATH": "/usr/bin:/bin", "GITHUB_SHA": revision,
                 "COMPATIBILITY_BASE": BASELINE, "GITHUB_RUN_ID": "42",
                 "GITHUB_WORKSPACE": temp,
             }, capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)
             manifest = json.loads((fixture / "release/release-manifest.json").read_text())
             self.assertEqual(manifest["version"], version)
-            self.assertEqual(manifest["revision"], REVISION)
+            self.assertEqual(manifest["revision"], revision)
+            self.assertEqual(manifest["build_revision"], 0)
+            self.assertEqual(manifest["display_version"], version + ".0")
             self.assertEqual(manifest["compatibility_base"], BASELINE)
             self.assertEqual(manifest["identity_assets_sha256"], IDENTITY_HASH)
             self.assertEqual(manifest["run_id"], "42")
