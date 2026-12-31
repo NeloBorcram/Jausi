@@ -20,6 +20,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockFilterChain;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.client.OAuth2AuthorizedClient;
@@ -111,12 +112,25 @@ class SessionTokenRenewalFilterTest {
     }
 
     @Test
+    void parallelRequestWithPreviousJdbcSessionSnapshotCannotRefreshAgain() throws Exception {
+        String sid = request.getSession().getId();
+        filter.doFilter(request, response, new MockFilterChain());
+        var second = new MockHttpServletRequest("GET", "/api/pantry");
+        second.setSession(new MockHttpSession(request.getServletContext(), sid));
+        second.addHeader("X-Jausi-Interactive", "1");
+        when(clients.<OAuth2AuthorizedClient>loadAuthorizedClient(
+                        "keycloak", authentication, second))
+                .thenReturn(client);
+        filter.doFilter(second, new MockHttpServletResponse(), new MockFilterChain());
+        verify(manager, times(1)).authorize(any());
+    }
+
+    @Test
     void transientFailureLeavesAuthenticationUnchangedAndAvoidsRetryStorm() throws Exception {
         when(manager.authorize(any())).thenThrow(new IllegalStateException("unavailable"));
         filter.doFilter(request, response, new MockFilterChain());
         filter.doFilter(request, response, new MockFilterChain());
         verify(manager, times(1)).authorize(any());
-        assertThat(SecurityContextHolder.getContext().getAuthentication())
-                .isSameAs(authentication);
+        assertThat(SecurityContextHolder.getContext().getAuthentication()).isSameAs(authentication);
     }
 }

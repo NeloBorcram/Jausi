@@ -10,6 +10,8 @@ import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
 import java.time.Clock;
 import java.time.Instant;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.concurrent.locks.ReentrantLock;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.client.OAuth2AuthorizeRequest;
@@ -22,13 +24,13 @@ import org.springframework.web.filter.OncePerRequestFilter;
 /** Renew the existing OIDC client on application activity, not with a background keepalive. */
 final class SessionTokenRenewalFilter extends OncePerRequestFilter {
     static final long SKEW_SECONDS = 60;
-    private static final String RETRY_AFTER =
-            SessionTokenRenewalFilter.class.getName() + ".retryAfter";
+    private static final int MAX_ATTEMPTS = 2048;
     private final OAuth2AuthorizedClientRepository clients;
     private final OAuth2AuthorizedClientManager manager;
     private final CurrentAccount accounts;
     private final Clock clock;
     private final ReentrantLock[] locks = new ReentrantLock[64];
+    private final Map<String, Instant> attempts = new LinkedHashMap<>();
 
     SessionTokenRenewalFilter(
             OAuth2AuthorizedClientRepository clients,
@@ -84,8 +86,6 @@ final class SessionTokenRenewalFilter extends OncePerRequestFilter {
             HttpServletResponse response) {
         Instant now = clock.instant();
         try {
-            if (session.getAttribute(RETRY_AFTER) instanceof Long retryAfter
-                    && now.toEpochMilli() < retryAfter) return;
             OAuth2AuthorizedClient client =
                     clients.loadAuthorizedClient("keycloak", authentication, request);
             if (client == null
@@ -97,6 +97,9 @@ final class SessionTokenRenewalFilter extends OncePerRequestFilter {
                             .isAfter(now.plusSeconds(SKEW_SECONDS))) {
                 return;
             }
+            // A parallel request may have loaded the previous JDBC session snapshot even after
+            // the first refresh completed. Do not retry a possibly rotated refresh credential.
+            if (!reserveAttempt(session.getId(), now)) return;
             // An expired/disabled/revoked or unconfirmed account must never renew.
             accounts.get();
             manager.authorize(
@@ -106,13 +109,15 @@ final class SessionTokenRenewalFilter extends OncePerRequestFilter {
                             .attribute(HttpServletResponse.class.getName(), response)
                             .build());
         } catch (RuntimeException unavailableOrRevoked) {
-            // The framework discards invalid_grant clients. For a transient failure, back off;
-            // subsequent requests still require authoritative session validation, not this token.
-            try {
-                session.setAttribute(RETRY_AFTER, now.plusSeconds(30).toEpochMilli());
-            } catch (IllegalStateException alreadyInvalidated) {
-                // Concurrent logout won; do not recreate the session.
-            }
+            // The framework discards invalid_grant clients. The attempt window also bounds
+            // transient failures; subsequent requests still require authoritative validation.
         }
+    }
+
+    private synchronized boolean reserveAttempt(String sessionId, Instant now) {
+        attempts.values().removeIf(until -> !until.isAfter(now));
+        if (attempts.containsKey(sessionId) || attempts.size() >= MAX_ATTEMPTS) return false;
+        attempts.put(sessionId, now.plusSeconds(30));
+        return true;
     }
 }
