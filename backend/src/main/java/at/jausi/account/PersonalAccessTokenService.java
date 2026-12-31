@@ -9,15 +9,15 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Base64;
-import java.util.HexFormat;
 import java.util.HashSet;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -158,7 +158,8 @@ public class PersonalAccessTokenService {
         long owner = account.getId();
         Set<AppRole> eligible = issuingRoles(account);
         if (eligible.isEmpty())
-            throw new ApiException(HttpStatus.FORBIDDEN, "FORBIDDEN", "PAT issuance not permitted.", List.of());
+            throw new ApiException(
+                    HttpStatus.FORBIDDEN, "FORBIDDEN", "PAT issuance not permitted.", List.of());
         if (name == null
                 || name.isBlank()
                 || name.strip().length() > 80

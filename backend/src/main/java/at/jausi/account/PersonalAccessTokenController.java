@@ -99,7 +99,8 @@ class PersonalAccessTokenController {
                 throw ApiException.validation("other", "INVALID");
             }
         }
-        return ResponseEntity.ok().cacheControl(CacheControl.noStore())
+        return ResponseEntity.ok()
+                .cacheControl(CacheControl.noStore())
                 .body(access.changePolicy(roles, request.path("revision").longValue()));
     }
 }

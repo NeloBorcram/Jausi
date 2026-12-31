@@ -149,7 +149,9 @@ class PersonalAccessTokenServiceTest {
     void moderatorCanIssueOnlyWhenPolicyAllowsAndLosesAccessOnRoleLoss() {
         when(roles.roles()).thenReturn(Set.of(AppRole.USER, AppRole.MODERATOR));
         when(identity.directoryUser("subject", "test@example.org"))
-                .thenReturn(new KeycloakSessionClient.DirectoryUser(true, Set.of(AppRole.USER, AppRole.MODERATOR)));
+                .thenReturn(
+                        new KeycloakSessionClient.DirectoryUser(
+                                true, Set.of(AppRole.USER, AppRole.MODERATOR)));
         var issued = service.issue("Moderator", List.of("ingredients:read"), 1);
         var captor = ArgumentCaptor.forClass(PersonalAccessToken.class);
         verify(repository).saveAndFlush(captor.capture());
@@ -188,9 +190,14 @@ class PersonalAccessTokenServiceTest {
     @Test
     void policyCannotBeManagedByModerator() {
         when(roles.roles()).thenReturn(Set.of(AppRole.MODERATOR, AppRole.USER));
-        org.mockito.Mockito.doThrow(new ApiException(org.springframework.http.HttpStatus.FORBIDDEN,
-                "FORBIDDEN", "Permission denied.", List.of()))
-                .when(roles).requireAny(AppRole.OWNER, AppRole.ADMIN);
+        org.mockito.Mockito.doThrow(
+                        new ApiException(
+                                org.springframework.http.HttpStatus.FORBIDDEN,
+                                "FORBIDDEN",
+                                "Permission denied.",
+                                List.of()))
+                .when(roles)
+                .requireAny(AppRole.OWNER, AppRole.ADMIN);
         assertThatThrownBy(() -> service.adminPolicy()).isInstanceOf(ApiException.class);
     }
 

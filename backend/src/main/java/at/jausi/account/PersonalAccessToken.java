@@ -48,7 +48,15 @@ class PersonalAccessToken {
             List<String> scopes,
             Instant createdAt,
             Instant expiresAt) {
-        this(id, accountId, name, hash, scopes, createdAt, expiresAt, Set.of(AppRole.OWNER, AppRole.ADMIN));
+        this(
+                id,
+                accountId,
+                name,
+                hash,
+                scopes,
+                createdAt,
+                expiresAt,
+                Set.of(AppRole.OWNER, AppRole.ADMIN));
     }
 
     PersonalAccessToken(
