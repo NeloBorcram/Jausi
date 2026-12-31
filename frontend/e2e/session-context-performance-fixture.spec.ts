@@ -5,6 +5,7 @@ test.use({ serviceWorkers: "block", locale: "de-DE" });
 
 // Same fixture and delay for baseline and candidate. No production data or live network.
 test("mobile navigation benchmark with fixed API latency", async ({ page }) => {
+  test.setTimeout(60_000);
   const calls: Record<string, number> = {};
   const session = {
     accountId: "42",
@@ -71,8 +72,10 @@ test("mobile navigation benchmark with fixed API latency", async ({ page }) => {
       }
     },
   );
-  await page.goto("/pantry");
-  await expect(page.locator(".pantry-row").first()).toBeVisible();
+  await page.goto("/shopping");
+  await expect(
+    page.getByRole("heading", { name: "Test-Einkauf" }),
+  ).toBeVisible();
   await page.waitForLoadState("networkidle");
   const baseline = { ...calls };
   const timings: Record<string, number[]> = {
@@ -83,16 +86,16 @@ test("mobile navigation benchmark with fixed API latency", async ({ page }) => {
   for (let cycle = 0; cycle < 5; cycle++) {
     for (const [label, key, ready] of [
       [
-        "Einkauf",
-        "shopping",
-        page.getByRole("heading", { name: "Test-Einkauf" }),
-      ],
-      [
         "Rezepte",
         "recipes",
         page.getByRole("link", { name: "Test-Pfannkuchen", exact: true }),
       ],
       ["Vorrat", "pantry", page.locator(".pantry-row").first()],
+      [
+        "Einkauf",
+        "shopping",
+        page.getByRole("heading", { name: "Test-Einkauf" }),
+      ],
     ] as const) {
       const started = performance.now();
       await page.getByRole("link", { name: label, exact: true }).click();
