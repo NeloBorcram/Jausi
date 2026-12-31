@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import BuildVersion from "../../components/BuildVersion.vue";
 import LinkedAccountDeletionPanel from "./LinkedAccountDeletionPanel.vue";
+import PersonalAccessTokensPanel from "./PersonalAccessTokensPanel.vue";
 import PersonalSecurityPanel from "./PersonalSecurityPanel.vue";
 import AccountPreferencesPanel from "./AccountPreferencesPanel.vue";
 import StarterCopyPreferencePanel from "./StarterCopyPreferencePanel.vue";
@@ -329,6 +330,7 @@ async function confirmDeletion(): Promise<void> {
     </section>
 
     <AccountFeaturePreferencesPanel />
+    <PersonalAccessTokensPanel />
 
     <section aria-labelledby="personal-security-heading" class="group">
       <h2 id="personal-security-heading">{{ t("personalSecurity.title") }}</h2>

@@ -4,6 +4,197 @@
  */
 
 export interface paths {
+  "/account/personal-access-tokens": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List own personal access tokens and available scopes
+     * @description Requires a linked browser session. Available scopes are empty without issuance permission; existing tokens remain revocable. Secrets are never returned.
+     */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Token settings and own active tokens. */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["PersonalAccessTokenList"];
+          };
+        };
+        401: components["responses"]["Unauthenticated"];
+        403: components["responses"]["Forbidden"];
+        404: components["responses"]["NotFound"];
+      };
+    };
+    put?: never;
+    /**
+     * Create a personal access token for the current account
+     * @description Requires browser session, enabled effective role and CSRF. Secret returned once.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": {
+            name: string;
+            scopes: components["schemas"]["PersonalAccessTokenScope"][];
+            validityHours: number;
+          };
+        };
+      };
+      responses: {
+        /** @description Token created; secret returned once. */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["PersonalAccessTokenIssued"];
+          };
+        };
+        400: components["responses"]["Validation"];
+        401: components["responses"]["Unauthenticated"];
+        403: components["responses"]["Forbidden"];
+        404: components["responses"]["NotFound"];
+        409: components["responses"]["Conflict"];
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/account/personal-access-tokens/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Revoke own personal access token */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Revoked. */
+        204: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        401: components["responses"]["Unauthenticated"];
+        403: components["responses"]["Forbidden"];
+        404: components["responses"]["NotFound"];
+      };
+    };
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/personal-access-token-policy": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Read personal access token issuance policy
+     * @description Requires an effective OWNER or ADMIN browser session.
+     */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Installation role policy. */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["PersonalAccessTokenRolePolicy"];
+          };
+        };
+        401: components["responses"]["Unauthenticated"];
+        403: components["responses"]["Forbidden"];
+        404: components["responses"]["NotFound"];
+      };
+    };
+    /**
+     * Configure roles permitted to issue and use personal access tokens
+     * @description Requires OWNER or ADMIN, browser session and CSRF. USER is the baseline role of every account. Changes apply immediately to existing tokens.
+     */
+    put: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["PersonalAccessTokenRolePolicy"];
+        };
+      };
+      responses: {
+        /** @description Updated installation role policy. */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["PersonalAccessTokenRolePolicy"];
+          };
+        };
+        400: components["responses"]["Validation"];
+        401: components["responses"]["Unauthenticated"];
+        403: components["responses"]["Forbidden"];
+        404: components["responses"]["NotFound"];
+        409: components["responses"]["Conflict"];
+      };
+    };
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/admin/personal-access-tokens": {
     parameters: {
       query?: never;
@@ -13,6 +204,7 @@ export interface paths {
     };
     /**
      * List own personal access tokens and available scopes
+     * @deprecated
      * @description Requires an effective OWNER or ADMIN browser session. Secrets are never returned.
      */
     get: {
@@ -41,6 +233,7 @@ export interface paths {
     put?: never;
     /**
      * Create a personal access token for the current administrator
+     * @deprecated
      * @description Requires browser session and CSRF. Secret returned once.
      */
     post: {
@@ -92,7 +285,10 @@ export interface paths {
     get?: never;
     put?: never;
     post?: never;
-    /** Revoke own personal access token */
+    /**
+     * Revoke own personal access token
+     * @deprecated
+     */
     delete: {
       parameters: {
         query?: never;
@@ -5289,6 +5485,12 @@ export interface components {
       /** Format: uuid */
       id: string;
       recipe: components["schemas"]["PortableRecipeAny"];
+    };
+    /** @enum {string} */
+    PersonalAccessTokenRole: "USER" | "OWNER" | "ADMIN" | "MODERATOR";
+    PersonalAccessTokenRolePolicy: {
+      roles: components["schemas"]["PersonalAccessTokenRole"][];
+      revision: number;
     };
     /** @enum {string} */
     PersonalAccessTokenScope:
