@@ -83,7 +83,11 @@ const {
 } = usePantry();
 useOfflineCopy(() => offlineSince.value);
 
-onMounted(load);
+const session = useSession();
+onMounted(() => void load(true));
+watch([session.state, session.accountId, sessionRevision], ([state]) => {
+  if (state === "signedIn") void load(true);
+});
 // Catalog names come in the UI language: reload them after a language switch (#180).
 watch(locale, () => void load());
 // Back online: reload, so the banner and the list follow the connection (US-30).
@@ -93,7 +97,6 @@ const addField = ref<InstanceType<typeof IngredientInput> | null>(null);
 const quickOpen = ref(false);
 const recipeAction = ref<HTMLElement | null>(null);
 let quickTrigger: HTMLElement | null = null;
-const session = useSession();
 let openedRevision = -1;
 const canQuickWrite = () =>
   session.state.value === "signedIn" &&

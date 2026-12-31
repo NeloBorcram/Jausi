@@ -84,6 +84,7 @@ class FeatureExposureController {
                 .cacheControl(CacheControl.noStore())
                 .body(
                         new Features(
+                                Long.toString(actor),
                                 developerPreview,
                                 preferenceWizard,
                                 experienceFlags,
@@ -91,23 +92,13 @@ class FeatureExposureController {
     }
 
     record Features(
+            String accountId,
             boolean developerPreview,
             @JsonInclude(JsonInclude.Include.NON_DEFAULT) boolean preferenceWizard,
             @JsonInclude(JsonInclude.Include.NON_EMPTY) Map<String, Boolean> experienceFlags,
             @JsonInclude(JsonInclude.Include.NON_EMPTY) Map<String, Boolean> recipeIntegration) {
-        Features(
-                boolean developerPreview,
-                boolean preferenceWizard,
-                Map<String, Boolean> experienceFlags) {
-            this(developerPreview, preferenceWizard, experienceFlags, Map.of());
-        }
-
-        Features(boolean developerPreview) {
-            this(developerPreview, false, Map.of());
-        }
-
-        Features(boolean developerPreview, boolean preferenceWizard) {
-            this(developerPreview, preferenceWizard, Map.of());
+        Features(String accountId, boolean developerPreview) {
+            this(accountId, developerPreview, false, Map.of(), Map.of());
         }
     }
 }

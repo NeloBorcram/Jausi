@@ -145,8 +145,19 @@ async function followSession(revalidateAdmin: boolean): Promise<void> {
     await router.replace(loginRedirect(current.fullPath));
   }
 }
+let wasHidden = false;
 function checkVisible(): void {
-  if (document.visibilityState === "visible") void followSession(true);
+  if (document.visibilityState !== "visible") {
+    wasHidden = true;
+    return;
+  }
+  const returning = wasHidden;
+  wasHidden = false;
+  // Cookies may have changed in another tab. Re-confirm only on an actual return,
+  // never on every route or on native picker focus. Preserve unsaved input.
+  if (returning && session.state.value === "signedIn" && !isPageHeld()) {
+    void session.load().then(() => followSession(true));
+  } else void followSession(true);
 }
 function checkFocused(): void {
   // Native mobile pickers may temporarily take window focus without hiding the

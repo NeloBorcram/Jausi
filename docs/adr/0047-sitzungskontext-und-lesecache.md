@@ -30,9 +30,9 @@ Bei mobiler Navigation werden Funktionsfreigaben, Sitzungsnachweise und fachlich
 
 Vorgeschlagen ist der gemeinsame flüchtige Sitzungskontext mit fünf Minuten für Anzeigehinweise. Gleichzeitige Abfragen teilen eine Anfrage. Die Live-API bleibt maßgeblich; die HTTP-Antwort bleibt nicht speicherbar.
 
-Gezielte fachliche Lesecaches haben eigene Fristen. Explizite Aktualisierung bleibt live. Bei Mutation, Sitzungswechsel, Verbindungswechsel oder Ablehnung verfallen betroffene Speicherungen. Gemeinsam genutzte Inhalte mit widerrufbarem Zugriff bleiben live.
+Gezielte fachliche Lesecaches haben eigene Fristen: persönlicher Vorrat 30 Sekunden, Rezeptarchiv und Einkaufsfavoriten 60 Sekunden, Zutatenkatalog 24 Stunden. Kontobezogene Schlüssel enthalten auch Sitzungsrevision und Sprache. Der Feature-Cache gilt fünf Minuten ab erfolgreichem Abruf; bei Navigation oder Rückkehr in die App wird nach Fristablauf erneut abgerufen, ohne Hintergrund-Polling nur für Flags. Die Browser-Tabs signalisieren lokale Änderungen ohne Daten oder Identitäten. Explizite Aktualisierung bleibt live. Bei Mutation, Sitzungswechsel, Verbindungswechsel oder Ablehnung verfallen betroffene Speicherungen. Gemeinsam genutzte Inhalte mit widerrufbarem Zugriff bleiben live.
 
-Der vorgeschlagene serverseitige Refresh verwendet nur bereits autorisierte, sitzungsgebundene Keycloak-Clients. Er erweitert weder die signierten Rollen noch MFA-Nachweise und darf keine abgelaufene oder widerrufene Sitzung wiederherstellen. Lebensdauer und Erinnerungsfunktion werden getrennt von der Anzeigeoptimierung geprüft.
+Der vorgeschlagene serverseitige Refresh verwendet nur bereits autorisierte, sitzungsgebundene Keycloak-Clients. Er erweitert weder die signierten Rollen noch MFA-Nachweise und darf keine abgelaufene oder widerrufene Sitzung wiederherstellen. Nur sichtbare, kürzlich benutzte Browser können die Erneuerung auslösen: ein Aktivitätshinweis steuert den Refresh, nicht die Autorisierung. Der Refresh beginnt höchstens 60 Sekunden vor Ablauf des Access-Tokens und verwendet einen serverseitig an die HttpSession gebundenen Client. Fehlgeschlagene Erneuerungen lassen die bestehenden Live-Prüfungen unberührt; kein unbeaufsichtigtes Verlängern durch Einkaufslisten-Polling. Die bestehenden Grenzen (30 Minuten Inaktivität und 8 Stunden maximale Keycloak-Sitzung, 5 Minuten Access-Token) bleiben unverändert. Eine Konfigurationsänderung dieser Grenzen erfordert eine abgestimmte Anpassung der Realm-, Client- und Live-Prüfungs-Grenzen. Bereits vorhandene Sitzungen erhalten den neuen Refresh-Client nach erneuter Anmeldung.
 
 ## Folgen
 
@@ -41,6 +41,8 @@ Der vorgeschlagene serverseitige Refresh verwendet nur bereits autorisierte, sit
 - Messwerte im synthetischen Browserprofil sind keine Messung des öffentlichen Betriebs.
 
 ## Bestätigung
+
+Synthetische Vorher-Messung mit 360 px und 150 ms API-Latenz, fünf Runden: Vorrat 217 ms, Rezepte 199 ms, Einkauf 817 ms (Median). 40 Feature- und 30 Sitzungsabfragen, 5 Rezept- und 10 Vorratsabfragen. CI-Lauf 53000646184.
 
 Regressionstests für wiederholte Navigation, Kontowechsel, Invalidierung, Fehlschläge und Ablauf. Vorher und nachher identische Browser-Fixture mit festem Latenzprofil messen; Live-Abnahme separat.
 

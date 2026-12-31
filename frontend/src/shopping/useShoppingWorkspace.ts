@@ -1,3 +1,4 @@
+import { FAVORITES_TTL, readSessionData } from "../account/sessionReads";
 import { computed, onScopeDispose, ref, watch } from "vue";
 import { captureSessionScope } from "../account/sessionScope";
 import {
@@ -309,9 +310,17 @@ export function useShoppingWorkspace(enabled: () => boolean) {
     favoritesLoaded.value = true;
   }
 
-  function loadFavorites(): Promise<boolean> {
+  function loadFavorites(warm = false): Promise<boolean> {
     return run(
-      () => request("get", "/shopping-favorites"),
+      async () =>
+        (
+          await readSessionData(
+            "shopping-favorites",
+            FAVORITES_TTL,
+            () => request("get", "/shopping-favorites"),
+            warm,
+          )
+        ).result,
       "load",
       acceptFavorites,
     );

@@ -30,9 +30,9 @@ class FeatureExposureControllerTest {
         when(roles.roles()).thenReturn(Set.of(AppRole.USER, AppRole.DEV), Set.of(AppRole.USER));
         var result = controller.features();
         assertThat(result.getHeaders().getCacheControl()).isEqualTo("no-store");
-        assertThat(result.getBody()).isEqualTo(new FeatureExposureController.Features(true));
+        assertThat(result.getBody()).isEqualTo(new FeatureExposureController.Features("1", true));
         assertThat(controller.features().getBody())
-                .isEqualTo(new FeatureExposureController.Features(false));
+                .isEqualTo(new FeatureExposureController.Features("1", false));
     }
 
     @Test
@@ -48,7 +48,7 @@ class FeatureExposureControllerTest {
                     explicitDeveloperRollout().withProperty("jausi.features.rules", "invalid")
                 }) {
             assertThat(controller(configuration).features().getBody())
-                    .isEqualTo(new FeatureExposureController.Features(false));
+                    .isEqualTo(new FeatureExposureController.Features("1", false));
         }
     }
 
@@ -56,7 +56,7 @@ class FeatureExposureControllerTest {
     void roleSourceFailureIsNotExposure() {
         when(roles.roles()).thenThrow(new IllegalStateException("Unavailable"));
         assertThat(controller(explicitDeveloperRollout()).features().getBody())
-                .isEqualTo(new FeatureExposureController.Features(false));
+                .isEqualTo(new FeatureExposureController.Features("1", false));
     }
 
     @Test

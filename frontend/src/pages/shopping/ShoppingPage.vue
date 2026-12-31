@@ -296,7 +296,7 @@ async function refresh(preferRoute = false): Promise<void> {
   } else {
     workspace.closeList();
   }
-  await workspace.loadFavorites();
+  await workspace.loadFavorites(preferRoute);
 }
 
 async function openListed(id: number) {

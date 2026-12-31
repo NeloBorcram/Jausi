@@ -1,5 +1,10 @@
 import { useSession, sessionRevision } from "../account/useSession";
 import { request } from "../api/client";
+import {
+  PANTRY_TTL,
+  RECIPE_TTL,
+  readSessionData,
+} from "../account/sessionReads";
 import { i18n } from "../i18n";
 import type { Recipe } from "../recipes/types";
 import { sortRecipesByName } from "../recipes/recipeOrder";
@@ -20,8 +25,8 @@ async function loadOnce(): Promise<void> {
   if (owner === null) return;
   try {
     const [recipes, pantry] = await Promise.all([
-      request("get", "/recipes"),
-      request("get", "/pantry"),
+      readSessionData("recipes", RECIPE_TTL, () => request("get", "/recipes")),
+      readSessionData("pantry", PANTRY_TTL, () => request("get", "/pantry")),
     ]);
     // Signed out or another account in the meantime: these answers belong to nobody here.
     if (
@@ -30,8 +35,9 @@ async function loadOnce(): Promise<void> {
     )
       return;
     const now = new Date();
-    if (recipes.ok) saveRecipes(recipes.data, now);
-    if (pantry.ok) savePantry(pantry.data, now);
+    if (recipes.result.ok && !recipes.cached)
+      saveRecipes(recipes.result.data, now);
+    if (pantry.result.ok && !pantry.cached) savePantry(pantry.result.data, now);
   } catch {
     // Offline reading is a convenience; the pages load live data anyway.
   }

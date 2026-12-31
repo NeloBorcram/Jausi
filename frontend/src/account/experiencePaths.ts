@@ -1,12 +1,6 @@
-import { computed, onMounted, onScopeDispose, ref, watch, type Ref } from "vue";
-import { request } from "../api/client";
-import { writesBlocked } from "../offline/offlineStatus";
-import {
-  sessionRevision,
-  useSession,
-  validAccountId,
-  type Session,
-} from "./useSession";
+import { computed, onScopeDispose, ref, watch, type Ref } from "vue";
+import { useSessionContext } from "./sessionContext";
+import { validAccountId, type Session } from "./useSession";
 
 const PATHS = [
   "starter-catalog",
@@ -131,32 +125,19 @@ export function createExperiencePathHints(
   return { visible, refresh, invalidate };
 }
 
-/** Page-scoped live reads only; no request is started during SSR or while offline. */
+/** All pages use the same verified, expiring presentation snapshot. */
 export function useExperiencePathHints() {
-  const session = useSession();
-  const hints = createExperiencePathHints(
-    session,
-    async () => {
-      const result = await request("get", "/auth/features");
-      return result.ok ? result.data : null;
-    },
-    async () => {
-      const result = await request("get", "/session");
-      return result.ok ? result.data : null;
-    },
-    sessionRevision,
-    writesBlocked,
+  const context = useSessionContext();
+  const confirmed = computed(
+    () => parseExperiencePathHints(context.exposure.value) ?? {},
   );
-  onMounted(() => void hints.refresh());
-  watch(
-    [
-      session.state,
-      session.email,
-      session.accountId,
-      sessionRevision,
-      writesBlocked,
-    ],
-    () => void hints.refresh(),
-  );
-  return hints;
+  function visible(key: ExperiencePath): boolean {
+    return key === "shopping-list" ||
+      key === "shopping-guest" ||
+      key === "household" ||
+      key.startsWith("recipe-")
+      ? confirmed.value[key] === true
+      : confirmed.value[key] !== false;
+  }
+  return { visible, refresh: context.refresh, invalidate: context.invalidate };
 }

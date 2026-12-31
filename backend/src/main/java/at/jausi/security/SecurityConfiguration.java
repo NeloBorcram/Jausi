@@ -1,5 +1,6 @@
 package at.jausi.security;
 
+import at.jausi.account.CurrentAccount;
 import at.jausi.account.IdentityUserService;
 import at.jausi.web.ApiError;
 import at.jausi.web.RequestSizeLimitFilter;
@@ -9,6 +10,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
+import java.time.Clock;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -23,9 +25,11 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.client.OAuth2AuthorizedClientManager;
 import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
 import org.springframework.security.oauth2.client.web.DefaultOAuth2AuthorizationRequestResolver;
 import org.springframework.security.oauth2.client.web.OAuth2AuthorizationRequestCustomizers;
+import org.springframework.security.oauth2.client.web.OAuth2AuthorizedClientRepository;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.intercept.AuthorizationFilter;
 import org.springframework.security.web.authentication.www.BasicAuthenticationFilter;
@@ -56,7 +60,11 @@ class SecurityConfiguration {
             CookieSerializer sessionCookie,
             @Value("${jausi.identity.enabled:false}") boolean identityEnabled,
             ObjectProvider<ClientRegistrationRepository> clients,
-            ObjectProvider<IdentityUserService> identityUsers)
+            ObjectProvider<IdentityUserService> identityUsers,
+            ObjectProvider<OAuth2AuthorizedClientRepository> authorizedClients,
+            ObjectProvider<OAuth2AuthorizedClientManager> authorizedClientManager,
+            ObjectProvider<CurrentAccount> accounts,
+            Clock clock)
             throws Exception {
         if (identityEnabled) {
             DefaultOAuth2AuthorizationRequestResolver resolver =
@@ -71,6 +79,7 @@ class SecurityConfiguration {
             });
             http.oauth2Login(login ->
                     login.loginPage("/login")
+                            .authorizedClientRepository(authorizedClients.getObject())
                             .authorizationEndpoint(
                                     endpoint -> endpoint.authorizationRequestResolver(resolver))
                             .userInfoEndpoint(
@@ -84,6 +93,13 @@ class SecurityConfiguration {
                                     request.getSession(false).invalidate();
                                 response.sendRedirect("/login?identityError=1");
                             }));
+            http.addFilterAfter(
+                    new SessionTokenRenewalFilter(
+                            authorizedClients.getObject(),
+                            authorizedClientManager.getObject(),
+                            accounts.getObject(),
+                            clock),
+                    AuthorizationFilter.class);
         }
         return http.authorizeHttpRequests(authorize ->
                         authorize

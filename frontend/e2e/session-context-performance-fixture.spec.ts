@@ -126,4 +126,10 @@ test("mobile navigation benchmark with fixed API latency", async ({ page }) => {
     body: JSON.stringify(metrics, null, 2),
     contentType: "application/json",
   });
+  expect(warmCalls["/api/auth/features"] ?? 0).toBe(0);
+  expect(warmCalls["/api/session"] ?? 0).toBe(0);
+  expect(warmCalls["/api/recipes"]).toBeLessThanOrEqual(1);
+  expect(warmCalls["/api/pantry"]).toBeLessThanOrEqual(1);
+  // Shared shopping list access remains live.
+  expect(warmCalls["/api/shopping-lists"]).toBe(5);
 });
