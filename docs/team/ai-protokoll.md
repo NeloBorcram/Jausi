@@ -254,4 +254,6 @@ Jeder AI-Einsatz im Projekt mit Datum, Werkzeug, Aufgabe und menschlicher Entsch
 
 | 31.12.2026 | ChatGPT | Aktualisierung und mobile Einkaufsaktionen (#648, #647) | AI reproduzierte drei Fehler in Regressionstests und korrigierte die Online-Navigation, Funktionsabfragen und mobilen Einkaufsaktionen; 227 gezielte Unit-Tests, Build und Typprüfung bestanden, lokale Browserprüfung war blockiert. Manuel beauftragte getrennte PRs, Merge nach grüner CI und Staging-Auslieferung; unabhängige Prüfung und Live-Abnahme bleiben offen. |
 
+| 31.12.2026 | ChatGPT | Automatische Build-Revision und persönliche API-Tokens (#652, #653) | AI implementierte deterministische Git-Revisionen, explizite persönliche Scopes und den separaten Staging-Header; Versionsprüfungen, 1007 Backend-Tests und gezielte UI-Tests bestanden. Manuel beauftragte Push und Staging-Auslieferung, nicht Produktion; Live-Tokenprüfung und Teamentscheidung bleiben gesondert. |
+
 Neue Einträge: eine Zeile pro Aufgabe oder Sitzung, höchstens zwei Sätze (AI-Beitrag, menschliche Entscheidung). Nicht übernommene Vorschläge halten wir mit Begründung fest. Personenbezogene Daten und Zugangsdaten gehören nicht in AI-Eingaben.
