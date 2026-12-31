@@ -68,12 +68,17 @@ public class CurrentAccount {
                 || authentication instanceof AnonymousAuthenticationToken) {
             throw new AuthenticationCredentialsNotFoundException("No session");
         }
-        if (identityEnabled && strictSessionValidation
-                && authentication.getPrincipal() instanceof PersonalAccessTokenService.Principal token) {
+        if (identityEnabled
+                && strictSessionValidation
+                && authentication.getPrincipal()
+                        instanceof PersonalAccessTokenService.Principal token) {
             // The stateless token filter has checked scope, current identity and revocation.
-            Account linked = accounts.findById(token.accountId())
-                    .filter(Account::isLinked)
-                    .orElseThrow(() -> new AuthenticationCredentialsNotFoundException("Invalid token account"));
+            Account linked =
+                    accounts.findById(token.accountId())
+                            .filter(Account::isLinked)
+                            .orElseThrow(() ->
+                                    new AuthenticationCredentialsNotFoundException(
+                                            "Invalid token account"));
             if ((deletions != null && deletions.isPending(linked.getId()))
                     || !noPendingAccessChange(linked.getId())) {
                 throw new AuthenticationCredentialsNotFoundException("Invalid token account");

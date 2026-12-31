@@ -24,18 +24,29 @@ class PersonalAccessTokenFilterTest {
     @Test
     void proxyHeaderAuthenticatesWithOnlyGrantedAccountAndScope() throws Exception {
         when(service.authenticate(TOKEN))
-                .thenReturn(new PersonalAccessTokenService.Authorization(17, List.of("ingredients:read")));
+                .thenReturn(
+                        new PersonalAccessTokenService.Authorization(
+                                17, List.of("ingredients:read")));
         var request = new MockHttpServletRequest("GET", "/api/ingredients");
         request.addHeader("X-Jausi-PAT", TOKEN);
         var response = new MockHttpServletResponse();
         var called = new AtomicBoolean();
-        filter.doFilter(request, response, (req, res) -> {
-            called.set(true);
-            assertThat(SecurityContextHolder.getContext().getAuthentication().getPrincipal())
-                    .isEqualTo(new PersonalAccessTokenService.Principal(17));
-            assertThat(SecurityContextHolder.getContext().getAuthentication().getAuthorities())
-                    .isEmpty();
-        });
+        filter.doFilter(
+                request,
+                response,
+                (req, res) -> {
+                    called.set(true);
+                    assertThat(
+                                    SecurityContextHolder.getContext()
+                                            .getAuthentication()
+                                            .getPrincipal())
+                            .isEqualTo(new PersonalAccessTokenService.Principal(17));
+                    assertThat(
+                                    SecurityContextHolder.getContext()
+                                            .getAuthentication()
+                                            .getAuthorities())
+                            .isEmpty();
+                });
         assertThat(called).isTrue();
         assertThat(response.getHeader("Cache-Control")).isEqualTo("no-store");
         assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
@@ -45,14 +56,19 @@ class PersonalAccessTokenFilterTest {
     @Test
     void standardBearerCannotUseUnscopedWriteOrAdministrativeEndpoint() throws Exception {
         when(service.authenticate(TOKEN))
-                .thenReturn(new PersonalAccessTokenService.Authorization(17, List.of("ingredients:read")));
+                .thenReturn(
+                        new PersonalAccessTokenService.Authorization(
+                                17, List.of("ingredients:read")));
         for (String path : List.of("/api/pantry/1", "/api/admin/personal-access-tokens")) {
             var request = new MockHttpServletRequest("POST", path);
             request.addHeader("Authorization", "Bearer " + TOKEN);
             var response = new MockHttpServletResponse();
-            filter.doFilter(request, response, (req, res) -> {
-                throw new AssertionError("Denied token reached handler");
-            });
+            filter.doFilter(
+                    request,
+                    response,
+                    (req, res) -> {
+                        throw new AssertionError("Denied token reached handler");
+                    });
             assertThat(response.getStatus()).isEqualTo(403);
         }
     }
@@ -65,9 +81,12 @@ class PersonalAccessTokenFilterTest {
         request.addHeader("Authorization", "Bearer " + TOKEN);
         request.addHeader("X-Jausi-PAT", TOKEN);
         var response = new MockHttpServletResponse();
-        filter.doFilter(request, response, (req, res) -> {
-            throw new AssertionError("Ambiguous credentials reached handler");
-        });
+        filter.doFilter(
+                request,
+                response,
+                (req, res) -> {
+                    throw new AssertionError("Ambiguous credentials reached handler");
+                });
         assertThat(response.getStatus()).isEqualTo(401);
     }
 }

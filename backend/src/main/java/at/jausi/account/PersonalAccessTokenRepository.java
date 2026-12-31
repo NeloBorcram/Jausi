@@ -8,8 +8,12 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 interface PersonalAccessTokenRepository extends JpaRepository<PersonalAccessToken, UUID> {
     Optional<PersonalAccessToken> findByTokenHash(String tokenHash);
+
     Optional<PersonalAccessToken> findByIdAndAccountId(UUID id, long accountId);
-    List<PersonalAccessToken> findByAccountIdAndRevokedAtIsNullAndExpiresAtAfterOrderByCreatedAtDesc(
-            long accountId, Instant now);
+
+    List<PersonalAccessToken>
+            findByAccountIdAndRevokedAtIsNullAndExpiresAtAfterOrderByCreatedAtDesc(
+                    long accountId, Instant now);
+
     void deleteByAccountIdAndExpiresAtBefore(long accountId, Instant before);
 }

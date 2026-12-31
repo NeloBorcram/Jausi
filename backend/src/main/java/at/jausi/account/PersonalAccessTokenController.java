@@ -17,7 +17,10 @@ import tools.jackson.databind.JsonNode;
 @RestController
 class PersonalAccessTokenController {
     private final PersonalAccessTokenService access;
-    PersonalAccessTokenController(PersonalAccessTokenService access) { this.access = access; }
+
+    PersonalAccessTokenController(PersonalAccessTokenService access) {
+        this.access = access;
+    }
 
     @GetMapping("/api/admin/personal-access-tokens")
     ResponseEntity<PersonalAccessTokenService.Listing> list() {
@@ -39,8 +42,13 @@ class PersonalAccessTokenController {
             if (!scope.isTextual()) throw ApiException.validation("other", "INVALID");
             scopes.add(scope.asString());
         }
-        return ResponseEntity.status(HttpStatus.CREATED).cacheControl(CacheControl.noStore())
-                .body(access.issue(request.path("name").asString(), scopes, request.path("validityHours").intValue()));
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .cacheControl(CacheControl.noStore())
+                .body(
+                        access.issue(
+                                request.path("name").asString(),
+                                scopes,
+                                request.path("validityHours").intValue()));
     }
 
     @DeleteMapping("/api/admin/personal-access-tokens/{id}")

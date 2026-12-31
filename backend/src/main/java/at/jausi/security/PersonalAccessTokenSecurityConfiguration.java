@@ -31,17 +31,27 @@ import tools.jackson.databind.json.JsonMapper;
 class PersonalAccessTokenSecurityConfiguration {
     @Bean
     @Order(4)
-    SecurityFilterChain personalAccessTokenChain(HttpSecurity http, JsonMapper json,
-            PersonalAccessTokenService tokens) throws Exception {
-        return http.securityMatcher(request -> {
-                    String path = request.getRequestURI().substring(request.getContextPath().length());
-                    String authorization = request.getHeader("Authorization");
-                    return path.startsWith("/api/") && (request.getHeader("X-Jausi-PAT") != null
-                            || authorization != null && authorization.toLowerCase(Locale.ROOT).startsWith("bearer "));
-                })
+    SecurityFilterChain personalAccessTokenChain(
+            HttpSecurity http, JsonMapper json, PersonalAccessTokenService tokens)
+            throws Exception {
+        return http.securityMatcher(
+                        request -> {
+                            String path =
+                                    request.getRequestURI()
+                                            .substring(request.getContextPath().length());
+                            String authorization = request.getHeader("Authorization");
+                            return path.startsWith("/api/")
+                                    && (request.getHeader("X-Jausi-PAT") != null
+                                            || authorization != null
+                                                    && authorization
+                                                            .toLowerCase(Locale.ROOT)
+                                                            .startsWith("bearer "));
+                        })
                 .authorizeHttpRequests(authorize -> authorize.anyRequest().authenticated())
-                .securityContext(context -> context.securityContextRepository(new NullSecurityContextRepository()))
-                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .securityContext(context ->
+                        context.securityContextRepository(new NullSecurityContextRepository()))
+                .sessionManagement(
+                        session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .csrf(AbstractHttpConfigurer::disable)
                 .requestCache(AbstractHttpConfigurer::disable)
                 .logout(AbstractHttpConfigurer::disable)
@@ -53,18 +63,21 @@ class PersonalAccessTokenSecurityConfiguration {
     static final class TokenFilter extends OncePerRequestFilter {
         private final PersonalAccessTokenService tokens;
         private final JsonMapper json;
+
         TokenFilter(PersonalAccessTokenService tokens, JsonMapper json) {
             this.tokens = tokens;
             this.json = json;
         }
 
         @Override
-        protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
-                FilterChain chain) throws ServletException, IOException {
+        protected void doFilterInternal(
+                HttpServletRequest request, HttpServletResponse response, FilterChain chain)
+                throws ServletException, IOException {
             List<String> auth = Collections.list(request.getHeaders("Authorization"));
             List<String> alternate = Collections.list(request.getHeaders("X-Jausi-PAT"));
             String secret = null;
-            if (auth.size() == 1 && alternate.isEmpty()
+            if (auth.size() == 1
+                    && alternate.isEmpty()
                     && auth.getFirst().regionMatches(true, 0, "Bearer ", 0, 7))
                 secret = auth.getFirst().substring(7);
             else if (auth.isEmpty() && alternate.size() == 1) secret = alternate.getFirst();
@@ -76,15 +89,20 @@ class PersonalAccessTokenSecurityConfiguration {
                 deny(response, 401, "UNAUTHENTICATED");
                 return;
             }
-            String required = PersonalAccessTokenPolicy.required(request.getMethod(),
-                    request.getRequestURI().substring(request.getContextPath().length()));
+            String required =
+                    PersonalAccessTokenPolicy.required(
+                            request.getMethod(),
+                            request.getRequestURI().substring(request.getContextPath().length()));
             if (required == null || !grant.scopes().contains(required)) {
                 deny(response, 403, "FORBIDDEN");
                 return;
             }
             var context = SecurityContextHolder.createEmptyContext();
-            context.setAuthentication(UsernamePasswordAuthenticationToken.authenticated(
-                    new PersonalAccessTokenService.Principal(grant.accountId()), null, List.of()));
+            context.setAuthentication(
+                    UsernamePasswordAuthenticationToken.authenticated(
+                            new PersonalAccessTokenService.Principal(grant.accountId()),
+                            null,
+                            List.of()));
             SecurityContextHolder.setContext(context);
             try {
                 response.setHeader("Cache-Control", "no-store");
@@ -94,7 +112,8 @@ class PersonalAccessTokenSecurityConfiguration {
             }
         }
 
-        private void deny(HttpServletResponse response, int status, String code) throws IOException {
+        private void deny(HttpServletResponse response, int status, String code)
+                throws IOException {
             response.setStatus(status);
             response.setHeader("Cache-Control", "no-store");
             if (status == 401) response.setHeader("WWW-Authenticate", "Bearer");

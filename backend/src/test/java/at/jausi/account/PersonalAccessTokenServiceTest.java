@@ -34,8 +34,10 @@ class PersonalAccessTokenServiceTest {
     private final LinkedDeletionStore deletions = mock(LinkedDeletionStore.class);
     private final AdminActionLedgerRepository actions = mock(AdminActionLedgerRepository.class);
     private final KeycloakSessionClient identity = mock(KeycloakSessionClient.class);
+
     @SuppressWarnings("unchecked")
     private final ObjectProvider<KeycloakSessionClient> provider = mock(ObjectProvider.class);
+
     private final Account account = mock(Account.class);
     private PersonalAccessTokenService service;
 
@@ -53,9 +55,20 @@ class PersonalAccessTokenServiceTest {
         when(actions.hasPendingAccessChange(OWNER)).thenReturn(false);
         when(identity.directoryUser("subject", "test@example.org"))
                 .thenReturn(new KeycloakSessionClient.DirectoryUser(true, Set.of(AppRole.ADMIN)));
-        service = new PersonalAccessTokenService(
-                repository, current, roles, accounts, lock, deletions, actions, provider,
-                Clock.fixed(NOW, ZoneOffset.UTC), ISSUER, "auto", true);
+        service =
+                new PersonalAccessTokenService(
+                        repository,
+                        current,
+                        roles,
+                        accounts,
+                        lock,
+                        deletions,
+                        actions,
+                        provider,
+                        Clock.fixed(NOW, ZoneOffset.UTC),
+                        ISSUER,
+                        "auto",
+                        true);
     }
 
     @Test
@@ -80,7 +93,8 @@ class PersonalAccessTokenServiceTest {
                 .isInstanceOf(ApiException.class);
         assertThatThrownBy(() -> service.issue("Test", List.of("ingredients:read"), 721))
                 .isInstanceOf(ApiException.class);
-        assertThatThrownBy(() -> service.issue("Test", List.of("ingredients:read", "ingredients:read"), 1))
+        assertThatThrownBy(() ->
+                        service.issue("Test", List.of("ingredients:read", "ingredients:read"), 1))
                 .isInstanceOf(ApiException.class);
     }
 
@@ -128,9 +142,14 @@ class PersonalAccessTokenServiceTest {
     }
 
     private PersonalAccessToken grant(Instant expiry) {
-        return new PersonalAccessToken(UUID.randomUUID(), OWNER, "test",
-                PersonalAccessTokenService.digest(TOKEN), List.of("ingredients:read"),
-                NOW.minusSeconds(60), expiry);
+        return new PersonalAccessToken(
+                UUID.randomUUID(),
+                OWNER,
+                "test",
+                PersonalAccessTokenService.digest(TOKEN),
+                List.of("ingredients:read"),
+                NOW.minusSeconds(60),
+                expiry);
     }
 
     private void denied() {

@@ -2,21 +2,6 @@
 # Retry bounded transient artifact-resolution failures, never failed tests or integrity errors.
 set -euo pipefail
 
-# Temporary PR-only formatting diagnostic; remove before merging.
-# A changed tree still fails the check, even if its formatted code passes tests.
-formatting_required=0
-if [[ "${GITHUB_EVENT_NAME:-}" == pull_request &&
-      "${GITHUB_HEAD_REF:-}" == feat/scoped-personal-access-tokens &&
-      "${1:-}" == verify ]]; then
-  ./mvnw -B -ntp -Dstyle.color=never spotless:apply
-  if ! git diff --quiet -- src; then
-    echo PAT_FORMAT_PATCH_BEGIN
-    git diff -- src
-    echo PAT_FORMAT_PATCH_END
-    formatting_required=1
-  fi
-fi
-
 delay=${MAVEN_RETRY_DELAY_SECONDS:-45}
 jitter=${MAVEN_RETRY_JITTER_SECONDS:-15}
 if ! [[ "$delay" =~ ^(0|[1-9][0-9]?)$ && "$delay" -le 60 &&
@@ -41,7 +26,7 @@ retryable_resolution_failure() {
 max_attempts=3
 for ((attempt=1; attempt<=max_attempts; attempt++)); do
   if ./mvnw -B -ntp -Dstyle.color=never "$@" 2>&1 | tee "$log"; then
-    exit "$formatting_required"
+    exit 0
   else
     status=$?
   fi

@@ -33,13 +33,21 @@ public class PersonalAccessTokenService {
     private final String issuer;
     private final boolean enabled;
 
-    PersonalAccessTokenService(PersonalAccessTokenRepository tokens, CurrentAccount current,
-            CurrentRoles roles, AccountRepository accounts, AccountWriteLock lock,
-            LinkedDeletionStore deletions, AdminActionLedgerRepository actions,
-            ObjectProvider<KeycloakSessionClient> identity, Clock clock,
+    PersonalAccessTokenService(
+            PersonalAccessTokenRepository tokens,
+            CurrentAccount current,
+            CurrentRoles roles,
+            AccountRepository accounts,
+            AccountWriteLock lock,
+            LinkedDeletionStore deletions,
+            AdminActionLedgerRepository actions,
+            ObjectProvider<KeycloakSessionClient> identity,
+            Clock clock,
             @Value("${spring.security.oauth2.client.provider.keycloak.issuer-uri:}") String issuer,
             @Value("${jausi.personal-access-tokens.enabled:auto}") String setting,
-            @Value("${jausi.identity.strict-session-validation:${JAUSI_IDENTITY_STRICT_SESSION_VALIDATION:false}}") boolean strict) {
+            @Value(
+                            "${jausi.identity.strict-session-validation:${JAUSI_IDENTITY_STRICT_SESSION_VALIDATION:false}}")
+                    boolean strict) {
         this.tokens = tokens;
         this.current = current;
         this.roles = roles;
@@ -50,17 +58,34 @@ public class PersonalAccessTokenService {
         this.identity = identity;
         this.clock = clock;
         this.issuer = issuer;
-        this.enabled = strict && ("https://auth-staging.jausi.at/realms/jausi".equals(issuer)
-                && ("auto".equals(setting) || "true".equals(setting))
-                || "https://auth.jausi.at/realms/jausi".equals(issuer) && "true".equals(setting));
+        this.enabled =
+                strict
+                        && ("https://auth-staging.jausi.at/realms/jausi".equals(issuer)
+                                        && ("auto".equals(setting) || "true".equals(setting))
+                                || "https://auth.jausi.at/realms/jausi".equals(issuer)
+                                        && "true".equals(setting));
     }
 
     public record Principal(long accountId) {}
+
     public record Authorization(long accountId, List<String> scopes) {}
-    public record Summary(UUID id, String name, List<String> scopes, Instant createdAt, Instant expiresAt) {}
-    public record Issued(UUID id, String name, List<String> scopes, Instant createdAt, Instant expiresAt, String token) {
-        @Override public String toString() { return "Issued personal token " + id; }
+
+    public record Summary(
+            UUID id, String name, List<String> scopes, Instant createdAt, Instant expiresAt) {}
+
+    public record Issued(
+            UUID id,
+            String name,
+            List<String> scopes,
+            Instant createdAt,
+            Instant expiresAt,
+            String token) {
+        @Override
+        public String toString() {
+            return "Issued personal token " + id;
+        }
     }
+
     public record Listing(List<String> scopes, List<Summary> tokens) {}
 
     private Account administrator() {
@@ -74,34 +99,51 @@ public class PersonalAccessTokenService {
     @Transactional(readOnly = true)
     Listing list() {
         long owner = administrator().getId();
-        return new Listing(PersonalAccessTokenPolicy.scopes(), tokens
-                .findByAccountIdAndRevokedAtIsNullAndExpiresAtAfterOrderByCreatedAtDesc(owner, clock.instant())
-                .stream().map(PersonalAccessToken::summary).toList());
+        return new Listing(
+                PersonalAccessTokenPolicy.scopes(),
+                tokens
+                        .findByAccountIdAndRevokedAtIsNullAndExpiresAtAfterOrderByCreatedAtDesc(
+                                owner, clock.instant())
+                        .stream()
+                        .map(PersonalAccessToken::summary)
+                        .toList());
     }
 
     @Transactional
     Issued issue(String name, List<String> scopes, Integer validityHours) {
         Account account = administrator();
         long owner = account.getId();
-        if (name == null || name.isBlank() || name.strip().length() > 80
+        if (name == null
+                || name.isBlank()
+                || name.strip().length() > 80
                 || name.chars().anyMatch(Character::isISOControl)
-                || scopes == null || scopes.isEmpty() || scopes.size() > PersonalAccessTokenPolicy.scopes().size()
-                || scopes.stream().anyMatch(scope -> scope == null || !PersonalAccessTokenPolicy.scopes().contains(scope))
+                || scopes == null
+                || scopes.isEmpty()
+                || scopes.size() > PersonalAccessTokenPolicy.scopes().size()
+                || scopes.stream()
+                        .anyMatch(scope ->
+                                scope == null
+                                        || !PersonalAccessTokenPolicy.scopes().contains(scope))
                 || scopes.stream().distinct().count() != scopes.size()
-                || validityHours == null || validityHours < 1 || validityHours > 720)
-            throw ApiException.validation("other", "INVALID");
+                || validityHours == null
+                || validityHours < 1
+                || validityHours > 720) throw ApiException.validation("other", "INVALID");
         if (!lock.acquire(owner)) throw unauthenticated();
         Instant now = clock.instant();
         tokens.deleteByAccountIdAndExpiresAtBefore(owner, now.minus(90, ChronoUnit.DAYS));
-        if (tokens.findByAccountIdAndRevokedAtIsNullAndExpiresAtAfterOrderByCreatedAtDesc(owner, now).size() >= 10)
-            throw ApiException.conflict("Too many active personal access tokens.");
+        if (tokens.findByAccountIdAndRevokedAtIsNullAndExpiresAtAfterOrderByCreatedAtDesc(
+                                owner, now)
+                        .size()
+                >= 10) throw ApiException.conflict("Too many active personal access tokens.");
         byte[] entropy = new byte[32];
         RANDOM.nextBytes(entropy);
         String secret = "jp_" + Base64.getUrlEncoder().withoutPadding().encodeToString(entropy);
         UUID id = UUID.randomUUID();
         List<String> granted = scopes.stream().sorted().toList();
         Instant expiry = now.plus(validityHours, ChronoUnit.HOURS);
-        tokens.saveAndFlush(new PersonalAccessToken(id, owner, name.strip(), digest(secret), granted, now, expiry));
+        tokens.saveAndFlush(
+                new PersonalAccessToken(
+                        id, owner, name.strip(), digest(secret), granted, now, expiry));
         return new Issued(id, name.strip(), granted, now, expiry, secret);
     }
 
@@ -109,23 +151,34 @@ public class PersonalAccessTokenService {
     void revoke(UUID id) {
         long owner = administrator().getId();
         if (!lock.acquire(owner)) throw unauthenticated();
-        tokens.findByIdAndAccountId(id, owner).orElseThrow(PersonalAccessTokenService::unavailable).revoke(clock.instant());
+        tokens.findByIdAndAccountId(id, owner)
+                .orElseThrow(PersonalAccessTokenService::unavailable)
+                .revoke(clock.instant());
     }
 
     @Transactional(readOnly = true)
     public Authorization authenticate(String token) {
-        if (!enabled || token == null || !token.matches("jp_[A-Za-z0-9_-]{43}")) throw unauthenticated();
-        var grant = tokens.findByTokenHash(digest(token))
-                .filter(row -> row.active(clock.instant())).orElseThrow(PersonalAccessTokenService::unauthenticated);
-        var account = accounts.findById(grant.owner()).orElseThrow(PersonalAccessTokenService::unauthenticated);
+        if (!enabled || token == null || !token.matches("jp_[A-Za-z0-9_-]{43}"))
+            throw unauthenticated();
+        var grant =
+                tokens.findByTokenHash(digest(token))
+                        .filter(row -> row.active(clock.instant()))
+                        .orElseThrow(PersonalAccessTokenService::unauthenticated);
+        var account =
+                accounts.findById(grant.owner())
+                        .orElseThrow(PersonalAccessTokenService::unauthenticated);
         var client = identity.getIfAvailable();
-        if (client == null || !account.isLinked() || !issuer.equals(account.getOidcIssuer())
-                || deletions.isPending(account.getId()) || !Boolean.FALSE.equals(actions.hasPendingAccessChange(account.getId())))
+        if (client == null
+                || !account.isLinked()
+                || !issuer.equals(account.getOidcIssuer())
+                || deletions.isPending(account.getId())
+                || !Boolean.FALSE.equals(actions.hasPendingAccessChange(account.getId())))
             throw unauthenticated();
         try {
             var user = client.directoryUser(account.getOidcSubject(), account.getEmail());
-            if (!user.enabled() || (!user.roles().contains(AppRole.OWNER) && !user.roles().contains(AppRole.ADMIN)))
-                throw unauthenticated();
+            if (!user.enabled()
+                    || (!user.roles().contains(AppRole.OWNER)
+                            && !user.roles().contains(AppRole.ADMIN))) throw unauthenticated();
         } catch (RuntimeException unavailable) {
             throw unauthenticated();
         }
@@ -136,15 +189,19 @@ public class PersonalAccessTokenService {
 
     static String digest(String token) {
         try {
-            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
-                    .digest(token.getBytes(StandardCharsets.US_ASCII)));
+            return HexFormat.of()
+                    .formatHex(
+                            MessageDigest.getInstance("SHA-256")
+                                    .digest(token.getBytes(StandardCharsets.US_ASCII)));
         } catch (NoSuchAlgorithmException impossible) {
             throw new IllegalStateException(impossible);
         }
     }
+
     private static AuthenticationCredentialsNotFoundException unauthenticated() {
         return new AuthenticationCredentialsNotFoundException("Invalid personal access token.");
     }
+
     private static ApiException unavailable() {
         return ApiException.notFound("Personal access tokens unavailable.");
     }

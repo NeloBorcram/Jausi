@@ -16,15 +16,20 @@ class PersonalAccessTokenPolicyTest {
         assertThat(PersonalAccessTokenPolicy.required("DELETE", "/api/recipes/17"))
                 .isEqualTo("recipes:write");
         assertThat(PersonalAccessTokenPolicy.required("GET", "/api/admin/users")).isNull();
-        assertThat(PersonalAccessTokenPolicy.required("POST", "/api/admin/personal-access-tokens")).isNull();
+        assertThat(PersonalAccessTokenPolicy.required("POST", "/api/admin/personal-access-tokens"))
+                .isNull();
         assertThat(PersonalAccessTokenPolicy.required("POST", "/api/session")).isNull();
-        assertThat(PersonalAccessTokenPolicy.required("POST", "/api/household/invitation")).isNull();
-        assertThat(PersonalAccessTokenPolicy.required("GET", "/api/pantry/../admin/users")).isNull();
+        assertThat(PersonalAccessTokenPolicy.required("POST", "/api/household/invitation"))
+                .isNull();
+        assertThat(PersonalAccessTokenPolicy.required("GET", "/api/pantry/../admin/users"))
+                .isNull();
         assertThat(PersonalAccessTokenPolicy.required("GET", "/api/recipes/1%2Fedit")).isNull();
     }
 
     @Test
     void scopesHaveNoWildcardOrAdministrativePermission() {
-        assertThat(PersonalAccessTokenPolicy.scopes()).hasSize(9).doesNotContain("*", "admin:write");
+        assertThat(PersonalAccessTokenPolicy.scopes())
+                .hasSize(9)
+                .doesNotContain("*", "admin:write");
     }
 }

@@ -4,11 +4,12 @@ import { useI18n } from "vue-i18n";
 import { request } from "../../api/client";
 import type { components } from "../../api/schema";
 import { sessionRevision } from "../../account/useSession";
+import { formatDateTime, type Locale } from "../../i18n";
 import { writesBlocked } from "../../offline/offlineStatus";
 
 type Scope = components["schemas"]["PersonalAccessTokenScope"];
 type Token = components["schemas"]["PersonalAccessTokenSummary"];
-const { t: patText, d } = useI18n({
+const { t: patText, locale } = useI18n({
   useScope: "local",
   messages: {
     en: {
@@ -158,6 +159,8 @@ watch(
     rows.value = [];
     scopes.value = [];
     selected.value = [];
+    name.value = "";
+    duration.value = 24;
     void load();
   },
   { immediate: true },
@@ -233,7 +236,9 @@ onUnmounted(() => {
       <li v-for="row in rows" :key="row.id">
         <strong>{{ row.name }}</strong>
         <span>{{
-          patText("expiry", { date: d(new Date(row.expiresAt), "short") })
+          patText("expiry", {
+            date: formatDateTime(new Date(row.expiresAt), locale as Locale),
+          })
         }}</span>
         <span>{{ row.scopes.join(", ") }}</span>
         <button
