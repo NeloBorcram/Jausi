@@ -1,6 +1,6 @@
 # Externe Rezeptintegration
 
-[ADR-0041](../adr/0041-externe-rezeptintegration.md) und [OpenAPI](../../api/openapi.yaml) beschreiben den deaktivierten Produktpfad. Das [JSON-Schema](../../frontend/public/schemas/recipe/v1.json) wird auch unter `/schemas/recipe/v1.json` angeboten. Nutzer prüfen die Vorschau, korrigieren unklare Zutaten und bestätigen den privaten Import. Ein UUID-Anfrageschlüssel verhindert doppelte Übernahmen.
+[ADR-0041](../adr/0041-externe-rezeptintegration.md) und [OpenAPI](../../api/openapi.yaml) beschreiben den optionalen, installationsabhängig freigegebenen Produktpfad. Das [JSON-Schema](../../frontend/public/schemas/recipe/v1.json) wird auch unter `/schemas/recipe/v1.json` angeboten. Nutzer prüfen die Vorschau, korrigieren unklare Zutaten und bestätigen den privaten Import. Ein UUID-Anfrageschlüssel verhindert doppelte Übernahmen.
 
 Die optionale [JSON-Version 1.1](../../frontend/public/schemas/recipe/v1.1.json) erhält alle alten Pflichtfelder. Ergänzt werden Schritthilfen und vollständig verfasste Varianten; alle Zutaten benötigen eine eindeutige Zuordnung. Siehe [ADR-0045](../adr/0045-adaptives-kochen.md).
 
@@ -38,4 +38,4 @@ curl -H "Authorization: Bearer $JAUSI_RECIPE_TOKEN" \
 
 Der Editor kann eine einzelne Sprache vorschlagen und die zweite später ergänzen. Einträge sind vor Veröffentlichung zu prüfen; Ernährungsangaben sind keine Allergen-Garantie. Die vorhandenen statischen Beispielrezepte bleiben unverändert. Publizierte redaktionelle Rezepte werden als eigene Beispiele angezeigt und können in das private Archiv kopiert werden.
 
-MCP und REST nutzen dieselbe Importlogik. Zugriff auf Vorrat, Einkauf, Operations, fremde Konten und Publikation ist bewusst nicht über externe Tokens freigegeben. OAuth-Delegation und automatische AI-Anfragen aus Jausi sind nicht Teil dieses Entwurfs.
+Die kurzlebigen Rezept-Tokens sind von den [persönlichen API-Zugriffstokens (PAT)](swagger.md) getrennt; deren Bearer-Zugriff gilt für ausgewählte fachliche REST-Endpunkte. MCP und REST nutzen dieselbe Importlogik. Zugriff auf Vorrat, Einkauf, Operations, fremde Konten und Publikation ist bewusst nicht über externe Tokens freigegeben. OAuth-Delegation ist ein separater [offener Entwurf (#641)](https://github.com/NeloBorcram/Jausi/pull/641), nicht Teil von main. Automatische AI-Anfragen aus Jausi sind nicht vorgesehen.

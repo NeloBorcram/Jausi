@@ -203,8 +203,8 @@ WORD_BUDGETS = {
     "docs/team/recipe-integration.md": 700,
     "docs/team/swagger.md": 350,
     "README.md": 900,  # Getrennte Schnellstarts für Entwicklung, private Docker-Instanz und VPS
-    "docs/requirements.md": 6200,  # Akzeptanzkriterien aller Stories bleiben vollständig
-    "docs/mvp.md": 780,
+    "docs/requirements.md": 6220,  # Akzeptanzkriterien erhalten, Verweis auf Story-Stand
+    "docs/mvp.md": 790,  # Verweis auf Story-Abgleich
     "docs/ai-usage.md": 1420,  # kritische Reflexion der AI-Grenzen verlangt Phase 3/5
     "docs/architecture.md": 1200,
     "docs/hosting.md": 750,
@@ -212,7 +212,7 @@ WORD_BUDGETS = {
     "docs/api.md": 800,
     "docs/datenmodell.md": 900,
     "docs/personas.md": 500,
-    "docs/testing.md": 1585,  # Rückverfolgbarkeitstabellen, Abschnitt AI-Code-Review und AI-Tests zählen mit
+    "docs/testing.md": 1600,  # Rückverfolgbarkeit und Verweis auf aktuelle Messwerte
     "docs/ai-code-review.md": 1400,  # Review-Ergebnis Phase 4; passt nicht mehr ins Budget von testing.md
     "docs/evaluation.md": 3100,  # Phase 5: Teamreflexion erhalten; datierte technische Nachträge mit CI-Belegen bis v0.5.0
     "docs/team/kursvorgaben.md": 1000,  # Beurteilungskriterien aus CIS sind verbindlich; Phase 4 ergänzt
@@ -228,7 +228,8 @@ WORD_BUDGETS = {
     "docs/team/monitoring.md": 750,  # Betrieb außerhalb des Kurs-MVP
     "docs/team/stock-receipts.md": 1100,  # separater technischer Vertragsentwurf für Mengen und Erhaltsbuchung
     "docs/team/systemmodell.md": 1050,  # Zielbild und Ist-Modelle der vier Produktpfade, Mermaid-Quellen
-    "docs/team/projektstatus.md": 850,  # wiederholbarer Meilensteinbericht mit belegter Ausgangsbasis
+    "docs/team/projektstatus.md": 1100,  # Baseline und belegter aktueller Meilenstein
+    "docs/team/backlog-review.md": 900,  # Technische Übersicht aller Kurs-Stories und Epics, keine neue Anforderung
     "docs/team/agent-workflow.md": 650,  # Navigation und bedarfsweiser Kontext, keine zweite Architektur  # Vorlage mit leerer Protokolltabelle
 }
 ADR_BUDGET = 1000

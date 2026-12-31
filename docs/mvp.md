@@ -31,7 +31,7 @@ Der MVP umfasst aus [requirements.md](requirements.md) die User Stories US-01 bi
 
 ## 🗂️ Für später vorgemerkt
 
-Kurs-MVP getrennt; [Kochansicht](adr/0045-adaptives-kochen.md).
+Kurs-MVP getrennt; [Kochansicht](adr/0045-adaptives-kochen.md) · [Story-Abgleich](team/backlog-review.md).
 
 | Funktion | Bezug | Warum später |
 | --- | --- | --- |

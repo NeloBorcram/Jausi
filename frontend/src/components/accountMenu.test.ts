@@ -13,7 +13,7 @@ async function render(
 ): Promise<string> {
   const router = createRouter({
     history: createMemoryHistory(),
-    routes: ["account", "privacy", "imprint"].map((name) => ({
+    routes: ["account", "help", "privacy", "imprint"].map((name) => ({
       name,
       path: `/${name}`,
       component: { render: () => null },
@@ -55,6 +55,7 @@ describe("account menu, closed", () => {
     ).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
     expect(html).toContain('href="/account"');
+    expect(html).toContain('href="/help"');
     expect(html).toContain('href="/privacy"');
     expect(html).toContain('href="/imprint"');
   });

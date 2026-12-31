@@ -75,7 +75,7 @@ export default defineConfig(({ mode, command }) => ({
             urlPattern: ({ request, url, sameOrigin }) =>
               sameOrigin &&
               request.mode === "navigate" &&
-              /^\/(?:|login|register|account(?:\/avatar)?|admin|pantry|household|join-household|shopping|cooking|join-shopping|shared-shopping|recipes(?:\/(?:new|integration|starter\/[^/]+|[0-9]+(?:\/edit)?))?|privacy|imprint)\/?$/.test(
+              /^\/(?:|login|register|account(?:\/avatar)?|admin|pantry|household|join-household|shopping|cooking|join-shopping|shared-shopping|recipes(?:\/(?:new|integration|starter\/[^/]+|[0-9]+(?:\/edit)?))?|help|privacy|imprint)\/?$/.test(
                 url.pathname,
               ),
             handler: "NetworkOnly",

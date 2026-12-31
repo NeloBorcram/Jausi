@@ -23,6 +23,7 @@ describe("router", () => {
     ["admin", "/admin"],
     ["privacy", "/privacy"],
     ["imprint", "/imprint"],
+    ["help", "/help"],
   ])("contains the MVP route %s at %s", (name, path) => {
     expect(router.resolve(path).name).toBe(name);
   });
@@ -32,13 +33,14 @@ describe("router", () => {
     expect(router.currentRoute.value.name).toBe("pantry");
   });
 
-  it("makes only login, register, legal and shopping invitation or guest pages public", () => {
+  it("makes only login, register, help, legal and shopping invitation or guest pages public", () => {
     const publicRoutes = router
       .getRoutes()
       .filter((route) => route.meta.public)
       .map((route) => route.name)
       .sort();
     expect(publicRoutes).toEqual([
+      "help",
       "imprint",
       "join-household",
       "join-shopping",
@@ -51,7 +53,7 @@ describe("router", () => {
 
   it("gives every page a title key", () => {
     const pages = router.getRoutes().filter((route) => !route.redirect);
-    expect(pages).toHaveLength(21);
+    expect(pages).toHaveLength(22);
     expect(pages.map((route) => route.name)).toContain("recipe-integration");
     expect(pages.map((route) => route.name)).toContain("not-found");
     for (const route of pages) {

@@ -112,6 +112,8 @@ erDiagram
 
 ## User Stories mit Akzeptanzkriterien
 
+[Story-/Epic-Stand](team/backlog-review.md).
+
 Stories nutzen Akzeptanzkriterien (AK): Gegeben / Wenn / Dann. Texte dürfen sinngemäß umformuliert werden. Anmeldung nötig außer AF-6.
 
 ### Story Map

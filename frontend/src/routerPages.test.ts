@@ -26,6 +26,8 @@ describe("signed-out guard", () => {
 
     await router.push("/privacy");
     expect(router.currentRoute.value.name).toBe("privacy");
+    await router.push("/help");
+    expect(router.currentRoute.value.name).toBe("help");
     await router.push("/shared-shopping#" + "A".repeat(43));
     expect(router.currentRoute.value.name).toBe("shared-shopping");
     expect(router.currentRoute.value.hash).toBe("#" + "A".repeat(43));

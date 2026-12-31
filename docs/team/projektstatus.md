@@ -2,6 +2,19 @@
 
 **Kurzfassung:** Wiederholbare Vorlage für eine Bestandsaufnahme pro Meilenstein. Implementierung, Belege und menschliche Abnahme getrennt bewerten. Kein Prozentwert ohne definierten Nenner.
 
+## Aktueller Meilenstein: 31.12.2026
+
+| Ebene | Beleg |
+| --- | --- |
+| Staging, zuletzt ausgeliefert | v0.8.0.30, `2d3a32e`, [Release 53004996898](https://github.com/NeloBorcram/Jausi/actions/runs/53004996898): N−1, Keycloak-Matrix und öffentlicher Smoke grün; geschützter Smoke übersprungen |
+| Produktion, zuletzt promoviert | dieselbe Revision, [Auslieferung 53011193425](https://github.com/NeloBorcram/Jausi/actions/runs/53011193425) erfolgreich; [Statusseite](https://jausi.at/status/) meldete am 31.12. um 19:10 MEZ v0.8.0.30 |
+| main (Vorlage dieses Reviews) | `7d5e35d`: zusätzlich vier PAT-HTTP-Regressionsprüfungen, [CI 53014625330](https://github.com/NeloBorcram/Jausi/actions/runs/53014625330) · 1.024 Backend-Tests grün (vier neue Fälle in 4,4 s) |
+| Frontend | 1.802 Unit-Tests im genannten Staging-Release grün; gleiche Browser-Fixture: 15 statt 105 Folgeanfragen ([#661](https://github.com/NeloBorcram/Jausi/pull/661)), keine reale Mobilfunkmessung |
+
+Seit v0.7 ergänzt: adaptive Kochschritte, Haushalte, kontrollierte Produktfreigaben, SMTP-Versandstatus, JSON/MCP, PATs, Swagger, automatische Build-Revision und Monitoring. Siehe [Story-/Epic-Übersicht](backlog-review.md). Die neue Hilfe ist Teil des Quellstands; Auslieferung und Geräteprüfung separat.
+
+Externe PAT-Live-Abnahme in Produktion am 31.12.: Rezeptlesen, Anlegen und Ändern erfolgreich, nach manuellem Widerruf 401. Staging-Proxy-Fall ist in CI an der App-Grenze geprüft, authentifizierte Live-Prüfung bleibt separat. Keine Aussage über alle Produktfreigaben oder aktuelle Verfügbarkeit ohne neue Messung.
+
 ## Bewertungsmaßstab
 
 0 = fehlt; 1 = Entwurf; 2 = teilweise umgesetzt; 3 = Kernpfad umgesetzt; 4 = automatisiert breit geprüft; 5 = auf Zielgeräten abgenommen und betrieblich nachgewiesen. Unbekannt explizit markieren. Punkte sind Einschätzungen, keine Fertigstellungsprozente.

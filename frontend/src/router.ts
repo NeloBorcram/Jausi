@@ -129,6 +129,12 @@ export const routes: RouteRecordRaw[] = [
     meta: { titleKey: "pages.recipeEdit.title" },
   },
   {
+    path: "/help",
+    name: "help",
+    component: () => import("./pages/HelpPage.vue"),
+    meta: { titleKey: "pages.help.title", public: true },
+  },
+  {
     path: "/privacy",
     name: "privacy",
     component: () => import("./pages/legal/PrivacyPage.vue"),
