@@ -141,6 +141,37 @@ export function useShoppingWorkspace(enabled: () => boolean) {
     );
   }
 
+  /** The remembered id only starts the independent HTTP read early. Both responses must
+   * confirm current access before accepting a list; never display a cached shared list. */
+  function loadListsWithHint(id: number): Promise<boolean> {
+    if (busy.value || !available.value) return Promise.resolve(false);
+    list.value = null;
+    return run(
+      async () => {
+        const [index, detail] = await Promise.all([
+          request("get", "/shopping-lists"),
+          request("get", "/shopping-lists/{listId}", {
+            params: { listId: id },
+          }),
+        ]);
+        if (!index.ok) return index;
+        return { ok: true, data: { index: index.data, detail } } as const;
+      },
+      "load",
+      ({ index, detail }) => {
+        lists.value = index;
+        loaded.value = true;
+        if (
+          index.some((entry) => entry.id === id && !entry.archived) &&
+          detail.ok &&
+          detail.data.id === id &&
+          !detail.data.archived
+        )
+          acceptList(detail.data);
+      },
+    );
+  }
+
   function openList(listId: number): Promise<boolean> {
     if (busy.value || !available.value) return Promise.resolve(false);
     if (!lists.value.some((entry) => entry.id === listId))
@@ -541,6 +572,7 @@ export function useShoppingWorkspace(enabled: () => boolean) {
     failure,
     available,
     loadLists,
+    loadListsWithHint,
     openList,
     createList,
     closeList,

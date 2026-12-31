@@ -11,13 +11,14 @@ const emit = defineEmits<{ close: [] }>();
 const { t } = useI18n();
 const session = useSession();
 const completed = ref(false);
+const saving = ref(false);
 const context = useSessionContext();
 const visible = computed(
   () =>
     session.state.value === "signedIn" &&
     !writesBlocked.value &&
     dismissedWizardRevision.value !== sessionRevision.value &&
-    context.exposure.value?.preferenceWizard === true,
+    (saving.value || context.exposure.value?.preferenceWizard === true),
 );
 watch(
   [
@@ -29,6 +30,7 @@ watch(
   ],
   () => {
     completed.value = false;
+    saving.value = false;
   },
 );
 function dismiss(): void {
@@ -36,6 +38,7 @@ function dismiss(): void {
 }
 
 function close(saved = false): void {
+  saving.value = false;
   completed.value = saved;
   dismiss();
   emit("close");
@@ -48,6 +51,7 @@ function close(saved = false): void {
     wizard
     @dismiss="close()"
     @completed="close(true)"
+    @saving="saving = $event"
   />
   <p v-else-if="completed && !writesBlocked" role="status">
     {{ t("profile.saved") }}

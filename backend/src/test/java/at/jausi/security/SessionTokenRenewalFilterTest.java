@@ -33,18 +33,15 @@ class SessionTokenRenewalFilterTest {
     private static final Instant NOW = Instant.parse("2026-12-31T12:00:00Z");
     private final OAuth2AuthorizedClientRepository clients =
             mock(OAuth2AuthorizedClientRepository.class);
-    private final OAuth2AuthorizedClientManager manager =
-            mock(OAuth2AuthorizedClientManager.class);
+    private final OAuth2AuthorizedClientManager manager = mock(OAuth2AuthorizedClientManager.class);
     private final CurrentAccount accounts = mock(CurrentAccount.class);
     private final SessionTokenRenewalFilter filter =
             new SessionTokenRenewalFilter(
                     clients, manager, accounts, Clock.fixed(NOW, ZoneOffset.UTC));
-    private final OAuth2AuthenticationToken authentication =
-            mock(OAuth2AuthenticationToken.class);
+    private final OAuth2AuthenticationToken authentication = mock(OAuth2AuthenticationToken.class);
     private final OAuth2AuthorizedClient client = mock(OAuth2AuthorizedClient.class);
     private final OAuth2AccessToken access = mock(OAuth2AccessToken.class);
-    private final MockHttpServletRequest request =
-            new MockHttpServletRequest("GET", "/api/pantry");
+    private final MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/pantry");
     private final MockHttpServletResponse response = new MockHttpServletResponse();
 
     @BeforeEach

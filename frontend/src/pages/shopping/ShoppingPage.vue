@@ -10,6 +10,7 @@ import {
   defaultShoppingListName,
   preferredShoppingList,
   rememberShoppingList,
+  rememberedShoppingList,
   shoppingTransferBusy,
   startShoppingTransfer,
 } from "../../shopping/activeShoppingList";
@@ -51,7 +52,13 @@ const optionsOpen = ref(false);
 const optionsDialog = ref<HTMLDialogElement | null>(null);
 const optionsTitle = ref<HTMLElement | null>(null);
 const guestActive = ref(false);
+let optionsReturnFocus: HTMLElement | null = null;
 async function showOptions(view: OptionsView = "menu") {
+  if (!optionsOpen.value)
+    optionsReturnFocus =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
   if (view === "menu") {
     deleting.value = false;
     leaving.value = false;
@@ -68,8 +75,25 @@ async function showOptions(view: OptionsView = "menu") {
   }
 }
 function closeOptions() {
+  const wasOpen = optionsOpen.value;
   optionsOpen.value = false;
   optionsDialog.value?.close();
+  if (wasOpen) {
+    const trigger = optionsReturnFocus;
+    optionsReturnFocus = null;
+    void nextTick(
+      () => trigger?.isConnected && trigger.focus({ preventScroll: true }),
+    );
+  }
+}
+function escapeOptions(event: KeyboardEvent) {
+  // A checkbox can temporarily lose focus while a write is pending. Escape still closes
+  // the open dialog rather than relying on browser-specific native cancel handling.
+  if (optionsOpen.value && event.key === "Escape") {
+    event.preventDefault();
+    event.stopPropagation();
+    closeOptions();
+  }
 }
 function resetOptions() {
   optionsOpen.value = false;
@@ -287,12 +311,26 @@ function targetFromRoute(): number | null {
 
 async function refresh(preferRoute = false): Promise<void> {
   const preferred = preferRoute ? targetFromRoute() : list.value?.id;
-  if (!(await workspace.loadLists())) return;
+  const remembered = preferRoute ? rememberedShoppingList() : undefined;
+  const hinted =
+    remembered !== undefined && (preferred == null || preferred === remembered)
+      ? remembered
+      : undefined;
+  if (
+    !(await (hinted === undefined
+      ? workspace.loadLists()
+      : workspace.loadListsWithHint(hinted)))
+  )
+    return;
   const target =
     lists.value.find((entry) => entry.id === preferred)?.id ??
     preferredShoppingList(lists.value);
   if (target !== undefined) {
-    if (!(await workspace.openList(target))) return;
+    if (
+      (hinted === undefined || list.value?.id !== target) &&
+      !(await workspace.openList(target))
+    )
+      return;
   } else {
     workspace.closeList();
   }
@@ -357,6 +395,7 @@ watch(
 );
 onMounted(async () => {
   updateVisualViewport();
+  window.addEventListener("keydown", escapeOptions, true);
   window.visualViewport?.addEventListener("resize", updateVisualViewport);
   window.visualViewport?.addEventListener("scroll", updateVisualViewport);
   // The immediate check also supports direct links to a shopping list.
@@ -380,6 +419,7 @@ onMounted(async () => {
 });
 onUnmounted(() => {
   clearInterval(guestRefreshTimer);
+  window.removeEventListener("keydown", escapeOptions, true);
   window.visualViewport?.removeEventListener("resize", updateVisualViewport);
   window.visualViewport?.removeEventListener("scroll", updateVisualViewport);
 });

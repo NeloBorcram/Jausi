@@ -92,7 +92,9 @@ final class SessionTokenRenewalFilter extends OncePerRequestFilter {
                     || !authentication.getName().equals(client.getPrincipalName())
                     || client.getRefreshToken() == null
                     || client.getAccessToken().getExpiresAt() == null
-                    || client.getAccessToken().getExpiresAt().isAfter(now.plusSeconds(SKEW_SECONDS))) {
+                    || client.getAccessToken()
+                            .getExpiresAt()
+                            .isAfter(now.plusSeconds(SKEW_SECONDS))) {
                 return;
             }
             // An expired/disabled/revoked or unconfirmed account must never renew.
