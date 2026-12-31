@@ -258,4 +258,6 @@ Jeder AI-Einsatz im Projekt mit Datum, Werkzeug, Aufgabe und menschlicher Entsch
 
 | 31.12.2026 | ChatGPT | Rollenbasierte persönliche API-Zugriffstokens (PAT) (#657) | AI erweiterte die persönlichen Scopes um eine installationsweite, revisionsgesicherte Rollenfreigabe, lokalisierte Konto- und Verwaltungsansicht sowie Proxy-Negativprüfungen; 1791 Frontend-Tests bestanden und ein Architekturgrenztest führte zur Anpassung an die Kontoverwaltungsmodul. Manuel beauftragte Merge und Staging-Auslieferung mit anschließender Produktions-Promotion nur nach erfolgreicher authentifizierter Staging-PAT-Prüfung; diese und die Teamentscheidung bleiben gesonderte Nachweise. |
 
+| 31.12.2026 | ChatGPT | Sitzungs- und Navigationsperformance (#660) | AI vereinheitlichte Anzeige- und Lesecaches und ergänzte aktive serverseitige Token-Erneuerung; identische Browser-Fixtures maßen 15 statt 105 Folgeabfragen, 29 Browser-Tests bestanden. Manuel bestätigte fünf Minuten Feature-TTL, Merge und Staging; die abgestimmten Keycloak-Zeitgrenzen bleiben unverändert, authentifizierte Live-Abnahme und Teamentscheidung sind getrennt. |
+
 Neue Einträge: eine Zeile pro Aufgabe oder Sitzung, höchstens zwei Sätze (AI-Beitrag, menschliche Entscheidung). Nicht übernommene Vorschläge halten wir mit Begründung fest. Personenbezogene Daten und Zugangsdaten gehören nicht in AI-Eingaben.
