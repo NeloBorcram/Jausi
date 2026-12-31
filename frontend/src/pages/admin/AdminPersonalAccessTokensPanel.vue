@@ -8,7 +8,7 @@ import { writesBlocked } from "../../offline/offlineStatus";
 
 type Scope = components["schemas"]["PersonalAccessTokenScope"];
 type Token = components["schemas"]["PersonalAccessTokenSummary"];
-const { t, d } = useI18n({
+const { t: patText, d } = useI18n({
   useScope: "local",
   messages: {
     en: {
@@ -25,7 +25,7 @@ const { t, d } = useI18n({
       copy: "Copy token",
       copied: "Copied",
       dismiss: "Hide token",
-      expiry: "Expires",
+      expiry: "Expires: {date}",
       failed: "Request failed. Please refresh and try again.",
       refresh: "Refresh",
       empty: "No active tokens.",
@@ -45,7 +45,7 @@ const { t, d } = useI18n({
       copy: "Token kopieren",
       copied: "Kopiert",
       dismiss: "Token ausblenden",
-      expiry: "Gültig bis",
+      expiry: "Gültig bis: {date}",
       failed:
         "Anfrage fehlgeschlagen. Bitte aktualisieren und erneut versuchen.",
       refresh: "Aktualisieren",
@@ -174,15 +174,15 @@ onUnmounted(() => {
     class="admin-card pat-panel"
     aria-labelledby="personal-api-title"
   >
-    <h2 id="personal-api-title">{{ t("title") }}</h2>
-    <p>{{ t("intro") }}</p>
-    <p>{{ t("help") }}</p>
+    <h2 id="personal-api-title">{{ patText("title") }}</h2>
+    <p>{{ patText("intro") }}</p>
+    <p>{{ patText("help") }}</p>
     <form class="pat-form" @submit.prevent="issue">
       <label
-        >{{ t("name") }} <input v-model="name" maxlength="80" required
+        >{{ patText("name") }} <input v-model="name" maxlength="80" required
       /></label>
       <label
-        >{{ t("duration") }}
+        >{{ patText("duration") }}
         <input
           v-model.number="duration"
           type="number"
@@ -191,53 +191,57 @@ onUnmounted(() => {
           required
       /></label>
       <fieldset :disabled="busy || writesBlocked">
-        <legend>{{ t("scopes") }}</legend>
+        <legend>{{ patText("scopes") }}</legend>
         <label
           ><input
             type="checkbox"
             :checked="all"
             @change="selected = all ? [] : [...scopes]"
           />
-          {{ t("all") }}</label
+          {{ patText("all") }}</label
         >
         <label v-for="scope in scopes" :key="scope"
           ><input v-model="selected" type="checkbox" :value="scope" />
           <code>{{ scope }}</code></label
         >
       </fieldset>
-      <button type="submit" :disabled="!canIssue">{{ t("issue") }}</button>
+      <button type="submit" :disabled="!canIssue">
+        {{ patText("issue") }}
+      </button>
     </form>
     <div v-if="secret" class="pat-secret" role="status">
-      <strong>{{ t("secret") }}</strong>
+      <strong>{{ patText("secret") }}</strong>
       <input
         :value="secret"
         readonly
-        :aria-label="t('secret')"
+        :aria-label="patText('secret')"
         @focus="($event.target as HTMLInputElement).select()"
       />
       <button type="button" @click="copy">
-        {{ t(copied ? "copied" : "copy") }}
+        {{ patText(copied ? "copied" : "copy") }}
       </button>
-      <button type="button" @click="clearSecret">{{ t("dismiss") }}</button>
+      <button type="button" @click="clearSecret">
+        {{ patText("dismiss") }}
+      </button>
     </div>
-    <p v-if="error" role="alert">{{ t("failed") }}</p>
+    <p v-if="error" role="alert">{{ patText("failed") }}</p>
     <button type="button" :disabled="busy" @click="load">
-      {{ t("refresh") }}
+      {{ patText("refresh") }}
     </button>
-    <p v-if="rows.length === 0">{{ t("empty") }}</p>
+    <p v-if="rows.length === 0">{{ patText("empty") }}</p>
     <ul class="pat-list">
       <li v-for="row in rows" :key="row.id">
         <strong>{{ row.name }}</strong>
-        <span
-          >{{ t("expiry") }}: {{ d(new Date(row.expiresAt), "short") }}</span
-        >
+        <span>{{
+          patText("expiry", { date: d(new Date(row.expiresAt), "short") })
+        }}</span>
         <span>{{ row.scopes.join(", ") }}</span>
         <button
           type="button"
           :disabled="busy || writesBlocked"
           @click="revoke(row.id)"
         >
-          {{ t("revoke") }}
+          {{ patText("revoke") }}
         </button>
       </li>
     </ul>
