@@ -13,12 +13,40 @@ export type RegisterSW = (
 /** True while a new version is waiting and the notice is not closed. */
 export const needRefresh = ref(false);
 
+const UPDATE_INTERVAL_MS = 60_000;
+let stopChecking: (() => void) | null = null;
 let updateSW: ((reloadPage?: boolean) => Promise<void>) | null = null;
 
 /** Registers the service worker; a waiting new version sets needRefresh. */
 export function registerUpdatePrompt(register: RegisterSW): void {
+  stopChecking?.();
+  stopChecking = null;
   updateSW = register({
     immediate: true,
+    onRegisteredSW: (_url, registration) => {
+      if (!registration || typeof window === "undefined") return;
+      stopChecking?.();
+      let checking = false;
+      const check = () => {
+        if (document.visibilityState !== "visible" || checking) return;
+        if (registration.waiting) needRefresh.value = true;
+        checking = true;
+        void registration
+          .update()
+          .catch(() => undefined)
+          .finally(() => {
+            checking = false;
+          });
+      };
+      document.addEventListener("visibilitychange", check);
+      window.addEventListener("online", check);
+      const timer = setInterval(check, UPDATE_INTERVAL_MS);
+      stopChecking = () => {
+        clearInterval(timer);
+        document.removeEventListener("visibilitychange", check);
+        window.removeEventListener("online", check);
+      };
+    },
     onNeedRefresh: () => {
       needRefresh.value = true;
     },
@@ -48,4 +76,6 @@ export function dismiss(returnTo: HTMLElement | null = null): void {
 export function resetUpdatePrompt(): void {
   needRefresh.value = false;
   updateSW = null;
+  stopChecking?.();
+  stopChecking = null;
 }

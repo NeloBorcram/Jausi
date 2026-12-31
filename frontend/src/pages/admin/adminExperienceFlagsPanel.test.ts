@@ -205,6 +205,20 @@ describe("runtime experience flags panel", () => {
     },
   );
 
+  it("keeps known controls usable after a newer server adds a flag", async () => {
+    api.mockResolvedValueOnce(ok([NONE, { ...NONE, key: "future-feature" }]));
+    mount();
+    await settle();
+    expect(bindings.rows.value).toEqual([NONE]);
+    expect(elements("select")).toHaveLength(1);
+    expect(text()).not.toContain("future-feature");
+    expect(text()).not.toContain("Change not confirmed");
+    choose("NEW");
+    api.mockResolvedValueOnce(ok(NEW));
+    await bindings.save("preference-wizard");
+    expect(bindings.rows.value).toEqual([NEW]);
+  });
+
   it("loads only the approved controls and applies NEW with the displayed revision", async () => {
     api.mockResolvedValueOnce(ok([NONE]));
     mount();

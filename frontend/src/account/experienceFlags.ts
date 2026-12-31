@@ -186,3 +186,28 @@ export function parseExperienceFlags(value: unknown): ExperienceFlag[] | null {
   }
   return result;
 }
+
+/** The registry can grow between frontend and backend releases. Unknown optional
+ * flags are not rendered or writable; known rows and mutation responses stay strict. */
+export function parseExperienceFlagList(
+  value: unknown,
+): ExperienceFlag[] | null {
+  if (!Array.isArray(value)) return null;
+  const known: unknown[] = [];
+  const seen = new Set<string>();
+  for (const raw of value) {
+    if (typeof raw !== "object" || raw === null || Array.isArray(raw))
+      return null;
+    const key: unknown = (raw as Record<string, unknown>).key;
+    if (
+      typeof key !== "string" ||
+      !/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(key) ||
+      seen.has(key)
+    )
+      return null;
+    if (key === "operations" || /^admin(?:-|$)/.test(key)) return null;
+    seen.add(key);
+    if (knownKey(key)) known.push(raw);
+  }
+  return parseExperienceFlags(known);
+}

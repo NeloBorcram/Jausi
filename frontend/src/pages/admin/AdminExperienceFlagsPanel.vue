@@ -9,6 +9,7 @@ import {
   canManageExperienceFlags,
   canManageExperienceTargets,
   parseExperienceFlags,
+  parseExperienceFlagList,
   parseBetaRoster,
   parseBetaUpdate,
   parseTargetIds,
@@ -160,7 +161,7 @@ async function refresh() {
   try {
     const response = await request("get", "/admin/experience-flags");
     if (run !== generation || !canManage.value) return;
-    const data = response.ok ? parseExperienceFlags(response.data) : null;
+    const data = response.ok ? parseExperienceFlagList(response.data) : null;
     if (
       data === null ||
       (canTarget.value &&
