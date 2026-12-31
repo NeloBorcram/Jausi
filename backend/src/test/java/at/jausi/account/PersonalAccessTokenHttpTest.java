@@ -9,6 +9,7 @@ import at.jausi.support.ApiTest;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Base64;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -41,8 +42,8 @@ import tools.jackson.databind.JsonNode;
 
 /**
  * #663: regression of the public PAT API over HTTP using the real filter chains, PostgreSQL,
- * controllers and token persistence. Only OIDC login setup and the external directory transport
- * are synthetic; no production identity provider, users or tokens are used.
+ * controllers and token persistence. Only OIDC login setup and the external directory transport are
+ * synthetic; no production identity provider, users or tokens are used.
  */
 @ApiTest
 @Import(PersonalAccessTokenHttpTest.IdentityFixture.class)
@@ -123,8 +124,8 @@ class PersonalAccessTokenHttpTest {
         assertThat(rejected.headers().firstValue("WWW-Authenticate")).hasValue("Bearer");
         assertThat(rejected.headers().firstValue("Cache-Control")).hasValue("no-store");
         assertDenied(api.get(INGREDIENTS), 401, "UNAUTHENTICATED");
-        assertDenied(api.send("PUT", path, recipe("Must not change", rice, 30), false),
-                401, "UNAUTHENTICATED");
+        var rejectedUpdate = api.send("PUT", path, recipe("Must not change", rice, 30), false);
+        assertDenied(rejectedUpdate, 401, "UNAUTHENTICATED");
         assertDenied(proxyHeader(issued).get(path), 401, "UNAUTHENTICATED");
         assertThat(owner.get(path).json()).isEqualTo(read.json());
         assertThat(owner.get(TOKENS).json().path("tokens")).isEmpty();
@@ -142,16 +143,13 @@ class PersonalAccessTokenHttpTest {
         assertThat(readOnly.get(path).json()).isEqualTo(created.json());
         assertDenied(readOnly.get(INGREDIENTS), 403, "FORBIDDEN");
         assertDenied(readOnly.get("/api/pantry"), 403, "FORBIDDEN");
-        assertDenied(readOnly.send("POST", RECIPES, recipe("Denied", rice, 20), false),
-                403, "FORBIDDEN");
-        assertDenied(readOnly.send("PUT", path, recipe("Denied", rice, 20), false),
-                403, "FORBIDDEN");
+        var change = recipe("Denied", rice, 20);
+        assertDenied(readOnly.send("POST", RECIPES, change, false), 403, "FORBIDDEN");
+        assertDenied(readOnly.send("PUT", path, change, false), 403, "FORBIDDEN");
         assertDenied(readOnly.send("DELETE", path, null, false), 403, "FORBIDDEN");
         assertDenied(readOnly.get(TOKENS), 403, "FORBIDDEN");
-        assertDenied(readOnly.send("POST", TOKENS,
-                        Map.of("name", "Denied", "scopes", List.of("recipes:write"), "validityHours", 1),
-                        false),
-                403, "FORBIDDEN");
+        var tokenRequest = tokenRequest(List.of("recipes:write"));
+        assertDenied(readOnly.send("POST", TOKENS, tokenRequest, false), 403, "FORBIDDEN");
 
         var ingredientsOnly = issue(owner, List.of("ingredients:read"));
         assertThat(bearer(ingredientsOnly).get(INGREDIENTS).status()).isEqualTo(200);
@@ -165,8 +163,8 @@ class PersonalAccessTokenHttpTest {
         assertDenied(writeOnly.get(RECIPES), 403, "FORBIDDEN");
         var second = writeOnly.send("POST", RECIPES, recipe("Write only", rice, 10), false);
         assertThat(second.status()).isEqualTo(201);
-        assertDenied(writeOnly.get(RECIPES + "/" + second.json().path("id").asLong()),
-                403, "FORBIDDEN");
+        String secondPath = RECIPES + "/" + second.json().path("id").asLong();
+        assertDenied(writeOnly.get(secondPath), 403, "FORBIDDEN");
     }
 
     @Test
@@ -184,8 +182,8 @@ class PersonalAccessTokenHttpTest {
         assertThat(bobApi.get(RECIPES).status()).isEqualTo(200);
         assertThat(bobApi.get(RECIPES).json()).isEmpty();
         assertDenied(bobApi.get(path), 404, "NOT_FOUND");
-        assertDenied(bobApi.send("PUT", path, recipe("Foreign update", rice, 30), false),
-                404, "NOT_FOUND");
+        var foreignUpdate = bobApi.send("PUT", path, recipe("Foreign update", rice, 30), false);
+        assertDenied(foreignUpdate, 404, "NOT_FOUND");
         assertDenied(bobApi.send("DELETE", path, null, false), 404, "NOT_FOUND");
         assertDenied(bob.delete(TOKENS + "/" + aliceGrant.id()), 404, "NOT_FOUND");
         assertThat(aliceApi.get(path).json()).isEqualTo(created.json());
@@ -203,12 +201,12 @@ class PersonalAccessTokenHttpTest {
         assertThat(bearer(grant).get(RECIPES).status()).isEqualTo(200);
         String unknown =
                 "jp_" + Base64.getUrlEncoder().withoutPadding().encodeToString(new byte[32]);
-        assertDenied(new ApiClient(port).header("Authorization", "Bearer " + unknown).get(RECIPES),
-                401, "UNAUTHENTICATED");
-        assertDenied(owner.copy().header("Authorization", "Bearer " + unknown).get(RECIPES),
-                401, "UNAUTHENTICATED");
-        assertDenied(bearer(grant).header("X-Jausi-PAT", grant.secret()).get(RECIPES),
-                401, "UNAUTHENTICATED");
+        var invalid = new ApiClient(port).header("Authorization", "Bearer " + unknown);
+        assertDenied(invalid.get(RECIPES), 401, "UNAUTHENTICATED");
+        var withSession = owner.copy().header("Authorization", "Bearer " + unknown);
+        assertDenied(withSession.get(RECIPES), 401, "UNAUTHENTICATED");
+        var both = bearer(grant).header("X-Jausi-PAT", grant.secret());
+        assertDenied(both.get(RECIPES), 401, "UNAUTHENTICATED");
     }
 
     private ApiClient linkedBrowser(AppRole role) {
@@ -225,42 +223,37 @@ class PersonalAccessTokenHttpTest {
         when(directory.directoryUser(subject, email))
                 .thenReturn(new KeycloakSessionClient.DirectoryUser(true, roles));
         Instant now = Instant.now();
-        var idToken =
-                new OidcIdToken(
-                        "synthetic-id-token",
-                        now,
-                        now.plusSeconds(3600),
-                        Map.of(
-                                "iss", ISSUER,
-                                "sub", subject,
-                                "aud", List.of("jausi"),
-                                "sid", sid,
-                                "email", email,
-                                "email_verified", true,
-                                "resource_access", Map.of("jausi", Map.of("roles", List.of(role.name()))),
-                                "acr", "2",
-                                "amr", List.of("otp"),
-                                "auth_time", now.getEpochSecond()));
-        var principal =
-                new LinkedOidcUser(
-                        new DefaultOidcUser(
-                                List.of(new SimpleGrantedAuthority("ROLE_USER")), idToken),
-                        id);
+        var claims = new HashMap<String, Object>();
+        claims.put("iss", ISSUER);
+        claims.put("sub", subject);
+        claims.put("aud", List.of("jausi"));
+        claims.put("sid", sid);
+        claims.put("email", email);
+        claims.put("email_verified", true);
+        claims.put("resource_access", Map.of("jausi", Map.of("roles", List.of(role.name()))));
+        claims.put("acr", "2");
+        claims.put("amr", List.of("otp"));
+        claims.put("auth_time", now.getEpochSecond());
+        var idToken = new OidcIdToken("synthetic-id-token", now, now.plusSeconds(3600), claims);
+        var authorities = List.of(new SimpleGrantedAuthority("ROLE_USER"));
+        var principal = new LinkedOidcUser(new DefaultOidcUser(authorities, idToken), id);
         return sessionBrowser(sessions, principal);
     }
 
     private <S extends Session> ApiClient sessionBrowser(
             FindByIndexNameSessionRepository<S> repository, LinkedOidcUser principal) {
         S session = repository.createSession();
+        var authentication =
+                UsernamePasswordAuthenticationToken.authenticated(principal, null, List.of());
         session.setAttribute(
                 HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY,
-                new SecurityContextImpl(
-                        UsernamePasswordAuthenticationToken.authenticated(principal, null, List.of())));
+                new SecurityContextImpl(authentication));
         repository.save(session);
         // Use the application's actual cookie serializer instead of assuming the encoding.
         var request = new MockHttpServletRequest();
         var response = new MockHttpServletResponse();
-        sessionCookie.writeCookieValue(new CookieSerializer.CookieValue(request, response, session.getId()));
+        var cookieValue = new CookieSerializer.CookieValue(request, response, session.getId());
+        sessionCookie.writeCookieValue(cookieValue);
         String cookie = response.getHeader("Set-Cookie");
         assertThat(cookie).startsWith("SESSION=");
         String[] parts = cookie.split(";", 2)[0].split("=", 2);
@@ -275,10 +268,7 @@ class PersonalAccessTokenHttpTest {
     }
 
     private Grant issue(ApiClient browser, List<String> scopes) {
-        var response =
-                browser.post(
-                        TOKENS,
-                        Map.of("name", "API regression", "scopes", scopes, "validityHours", 1));
+        var response = browser.post(TOKENS, tokenRequest(scopes));
         assertThat(response.status()).isEqualTo(201);
         JsonNode grant = response.json();
         String secret = grant.path("token").asString();
@@ -289,6 +279,10 @@ class PersonalAccessTokenHttpTest {
         assertThat(granted).containsExactlyInAnyOrderElementsOf(scopes);
         assertThat(response.headers().firstValue("Cache-Control")).hasValue("no-store");
         return new Grant(grant.path("id").asString(), secret);
+    }
+
+    private static Map<String, Object> tokenRequest(List<String> scopes) {
+        return Map.of("name", "API regression", "scopes", scopes, "validityHours", 1);
     }
 
     private ApiClient bearer(Grant grant) {
@@ -311,12 +305,13 @@ class PersonalAccessTokenHttpTest {
     }
 
     private static Map<String, Object> recipe(String name, long rice, int minutes) {
-        return Map.of(
-                "name", name,
-                "ingredients", List.of(Map.of("ingredientId", rice, "quantity", "150 g")),
-                "instructions", "Cook the rice.",
-                "servings", 2,
-                "preparationMinutes", minutes);
+        var recipe = new HashMap<String, Object>();
+        recipe.put("name", name);
+        recipe.put("ingredients", List.of(Map.of("ingredientId", rice, "quantity", "150 g")));
+        recipe.put("instructions", "Cook the rice.");
+        recipe.put("servings", 2);
+        recipe.put("preparationMinutes", minutes);
+        return recipe;
     }
 
     private static void assertDenied(ApiResponse response, int status, String code) {
@@ -328,12 +323,13 @@ class PersonalAccessTokenHttpTest {
     static class IdentityFixture {
         @Bean
         ClientRegistrationRepository syntheticRegistration() {
-            // No OIDC network discovery or real authentication; the already validated session is seeded.
-            return new InMemoryClientRegistrationRepository(
+            // No OIDC network discovery or real authentication; seed the validated session.
+            var registration =
                     ClientRegistration.withRegistrationId("keycloak")
                             .clientId("jausi")
                             .clientSecret("fixture-only")
-                            .clientAuthenticationMethod(ClientAuthenticationMethod.CLIENT_SECRET_BASIC)
+                            .clientAuthenticationMethod(
+                                    ClientAuthenticationMethod.CLIENT_SECRET_BASIC)
                             .authorizationGrantType(AuthorizationGrantType.AUTHORIZATION_CODE)
                             .redirectUri("{baseUrl}/login/oauth2/code/{registrationId}")
                             .scope("openid")
@@ -341,7 +337,8 @@ class PersonalAccessTokenHttpTest {
                             .tokenUri("https://idp.invalid/token")
                             .jwkSetUri("https://idp.invalid/keys")
                             .issuerUri(ISSUER)
-                            .build());
+                            .build();
+            return new InMemoryClientRegistrationRepository(registration);
         }
     }
 }
