@@ -162,7 +162,7 @@ onScopeDispose(() => {
     <p v-if="failure" role="alert">{{ t("household.error") }}</p>
     <p v-else-if="!loaded && busy" role="status">{{ t("status.loading") }}</p>
     <p v-else-if="loaded && !items.length">{{ t("household.emptyPantry") }}</p>
-    <ul class="shared-pantry-items" v-if="present.length">
+    <ul v-if="present.length" class="shared-pantry-items">
       <li v-for="item in present" :key="item.ingredientId">
         <button
           type="button"

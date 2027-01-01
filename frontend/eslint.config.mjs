@@ -25,6 +25,15 @@ export default withVueTs(
       "vue/singleline-html-element-content-newline": "off",
       "vue/multiline-html-element-content-newline": "off",
       "vue/html-self-closing": "off",
+      "vue/html-indent": "off",
+      "vue/html-closing-bracket-newline": "off",
     },
+  },
+  {
+    // Test harnesses may define local mount wrappers and stub components.
+    // Keep the one-component rule for all production files.
+    name: "jausi/test-component-fixtures",
+    files: ["**/*.test.ts"],
+    rules: { "vue/one-component-per-file": "off" },
   },
 );

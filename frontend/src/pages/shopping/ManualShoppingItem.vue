@@ -190,6 +190,10 @@ async function submit(): Promise<void> {
           :aria-activedescendant="
             0 <= active ? searchId + '-' + active : undefined
           "
+          maxlength="100"
+          :placeholder="t('shopping.itemPlaceholder')"
+          :disabled="disabled"
+          required
           @focus="
             focused = true;
             suggest();
@@ -202,10 +206,6 @@ async function submit(): Promise<void> {
           @keydown.up.prevent="move(-1)"
           @keydown.esc.prevent="closeSuggestions"
           @keydown.enter="onEnter"
-          maxlength="100"
-          :placeholder="t('shopping.itemPlaceholder')"
-          :disabled="disabled"
-          required
         />
         <button type="submit" :disabled="!canSubmit">
           <AppIcon name="plus" :size="20" /> {{ t("shopping.add") }}
