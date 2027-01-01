@@ -23,7 +23,7 @@ const props = withDefaults(
     compact?: boolean;
     beforeBegin?: () => Promise<boolean>;
   }>(),
-  { missingIds: null, compact: false },
+  { missingIds: null, compact: false, beforeBegin: undefined },
 );
 const { t } = useI18n();
 const id = useId();
@@ -258,7 +258,7 @@ async function savePlan(current: number): Promise<void> {
     :class="{ 'recipe-shopping--compact': compact }"
     :aria-label="t('shopping.plan')"
   >
-    <p class="shopping-entry-heading" :id="`${id}-shopping-entry`">
+    <p :id="`${id}-shopping-entry`" class="shopping-entry-heading">
       {{ t("shopping.addToList") }}
     </p>
     <div

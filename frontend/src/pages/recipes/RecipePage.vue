@@ -479,11 +479,11 @@ async function remove(): Promise<void> {
             class="ghost-edit"
             :aria-label="t('recipes.detail.editIngredients')"
             :title="t('recipes.detail.editIngredients')"
+            :disabled="unsaved.adaptive"
             @click="
               selectedVariant = 'original';
               editing.ingredients = true;
             "
-            :disabled="unsaved.adaptive"
           >
             <AppIcon name="pencil" :size="22" />
           </button>
@@ -573,11 +573,11 @@ async function remove(): Promise<void> {
             class="ghost-edit"
             :aria-label="t('recipes.detail.editPreparation')"
             :title="t('recipes.detail.editPreparation')"
+            :disabled="unsaved.adaptive"
             @click="
               selectedVariant = 'original';
               editing.preparation = true;
             "
-            :disabled="unsaved.adaptive"
           >
             <AppIcon name="pencil" :size="22" />
           </button>

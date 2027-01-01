@@ -100,7 +100,6 @@ async function submit(): Promise<void> {
       <input
         id="register-email"
         v-model="email"
-        @input="delete fieldErrors.email"
         type="email"
         name="email"
         autocomplete="email"
@@ -109,6 +108,7 @@ async function submit(): Promise<void> {
         :aria-describedby="
           fieldErrors.email ? 'register-email-error' : undefined
         "
+        @input="delete fieldErrors.email"
       />
       <span v-if="fieldErrors.email" id="register-email-error" role="alert">
         {{
@@ -124,13 +124,13 @@ async function submit(): Promise<void> {
         id="register-password"
         ref="passwordField"
         v-model="password"
-        @input="delete fieldErrors.password"
         name="password"
         autocomplete="new-password"
         minlength="8"
         required
         aria-describedby="register-password-hint register-password-error"
         :aria-invalid="fieldErrors.password ? 'true' : undefined"
+        @input="delete fieldErrors.password"
       />
       <small id="register-password-hint">{{ t("account.passwordHint") }}</small>
       <span

@@ -434,7 +434,6 @@ async function confirmDeletion(): Promise<void> {
               id="delete-password"
               ref="passwordInput"
               v-model="password"
-              @input="passwordError = ''"
               type="password"
               name="password"
               autocomplete="current-password"
@@ -443,6 +442,7 @@ async function confirmDeletion(): Promise<void> {
               :aria-describedby="
                 passwordError ? 'delete-password-error' : undefined
               "
+              @input="passwordError = ''"
             />
             <span v-if="passwordError" id="delete-password-error" role="alert">
               {{ passwordError }}
